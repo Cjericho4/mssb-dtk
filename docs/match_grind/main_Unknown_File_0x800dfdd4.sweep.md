@@ -420,7 +420,7 @@ baseline: 92.24% [REORDER/OPCODE]
   [sweep 13f91a4d] loop: L11: for (j = 0; j < scale; ...) -> while -> 92.24% (same)
   [sweep 66067c43] loop: L11: for (j = 0; j < scale; ...) -> do/while -> 88.37% (worse)
 
-## fn_800E33AC (2026-12-09): 98.17% -> 98.24% (not applied)
+## HVQM4DecodeMacroblockTags (2026-12-09): 98.17% -> 98.24% (not applied)
 baseline: 98.17% [REG+imm+stack]
   [sweep 0baa9fcd] decl: swap declarations `u8 tag = (flag << 5) | ...` / `s32 i;` -> 98.17% (same)
   [sweep 9b4e9ba5] decl: swap declarations `s32 i;` / `s32 j;` -> 98.24% (better)
@@ -917,7 +917,7 @@ baseline: 99.95% [REG+imm]
   [sweep b151fad4] type: L6: `s32 copyW;` s32 -> int -> 100.00% (better)
   kept after round 1: type: L6: `s32 copyW;` s32 -> int -> 100.00%
 
-## fn_800E0D60 (2026-12-11): no improvement
+## HVQM4DecodeIpicBlockModes (2026-12-11): no improvement
 baseline: 99.95% [REG:gv]
   [sweep b2ead511] decl: swap declarations `s32 run;` / `u8* out;` -> 98.97% (worse)
   [sweep 7a5321d8] decl: swap declarations `u8* out;` / `s32 rows;` -> 99.65% (worse)
@@ -964,7 +964,7 @@ baseline: 99.95% [REG:gv]
   [sweep d2d707b9] compound: L70: outU += ... -> = outU + ... -> 99.95% (same)
   [sweep 96b8871c] compound: L71: outV += ... -> = outV + ... -> 99.95% (same)
 
-## fn_800E2580 (2026-12-11): no improvement
+## HVQM4DecodeRawOrWeightedBlock (2026-12-11): no improvement
 baseline: 98.36% [REG:gv]
   [sweep b175a74f] decl: swap declarations `s32 sums[16];` / `u8* tbl = lbl_80328DA0;` -> 98.36% (same)
   [sweep 288fc024] type: L1: `s32 sums[16];` s32 -> int -> - (build failed)
@@ -977,7 +977,7 @@ baseline: 98.36% [REG:gv]
   [sweep e73a2717] compound: L41: dst += ... -> = dst + ... -> 98.36% (same)
   [sweep a95d4504] compound: L46: dst += ... -> = dst + ... -> 98.36% (same)
 
-## fn_800E40E4 (2026-12-11): no improvement
+## HVQM4ReconstructIntraMacroblock (2026-12-11): no improvement
 baseline: 97.38% [REG:gs]
   [sweep 70b0aa92] type: L1: `s32 i;` s32 -> int -> 97.38% (same)
   [sweep 6801d422] type: L1: `s32 i;` s32 -> u32 -> 96.74% (worse)
@@ -1474,3 +1474,65 @@ baseline: 94.80% [REORDER/OPCODE]
   [sweep b6b1bd2e] loop: L9: for (j = 0; j < scale; ...) -> while -> 94.80% (same)
   [sweep 22652f22] loop: L9: for (j = 0; j < scale; ...) -> do/while -> 89.90% (regresses fn_800E46D4)
   [sweep 880c43d4] declarator: L1: `i, j` -> `j, i` -> 93.98% (worse)
+## fn_800E423C (2026-12-16): no improvement
+baseline: 98.48% [SIZE_DIFF]
+  [sweep 9fb4bac2] decl: swap declarations `HVQM4Work* w = seq->work;` / `const s32* transitions;` -> 98.48% (same)
+  [sweep f04eb384] decl: swap declarations `const s32* transitions;` / `s32 modeRun;` -> 98.48% (same)
+  [sweep 1604e49a] decl: swap declarations `s32 modeRun;` / `s32 stateRun;` -> 98.18% (worse)
+  [sweep 64739833] decl: swap declarations `s32 stateRun;` / `BOOL tagFlag;` -> 98.48% (same)
+  [sweep a21fbb38] decl: swap declarations `BOOL tagFlag;` / `s32 state;` -> 98.45% (worse)
+  [sweep 5636ec4f] decl: swap declarations `s32 state;` / `s32 col;` -> 98.45% (worse)
+  [sweep de768aeb] decl: swap declarations `s32 col;` / `s32 row;` -> 98.46% (worse)
+  [sweep d7d80696] decl: swap declarations `s32 row;` / `s16 v;` -> 98.48% (same)
+  [sweep 874cafa9] decl: swap declarations `s16 v;` / `s32 i;` -> 98.48% (same)
+  [sweep e936a582] decl: reverse all declarations -> 98.12% (worse)
+  [sweep 937fd1a3] decl: move `HVQM4Work* w = seq->work;` last -> 98.48% (same)
+  [sweep 48633665] decl: move `const s32* transitions;` last -> 98.48% (same)
+  [sweep 681d6b7e] decl: move `s32 modeRun;` first -> 98.48% (same)
+  [sweep 88e46b05] decl: move `s32 modeRun;` last -> 98.18% (worse)
+  [sweep 6051ce00] decl: move `s32 stateRun;` first -> 98.18% (worse)
+  [sweep def5685c] decl: move `s32 stateRun;` last -> 98.48% (same)
+  [sweep 31173397] decl: move `BOOL tagFlag;` first -> 98.48% (same)
+  [sweep f3d45e45] decl: move `BOOL tagFlag;` last -> 98.42% (worse)
+  [sweep a9130d36] decl: move `s32 state;` first -> 98.45% (worse)
+  [sweep 6cefe985] decl: move `s32 state;` last -> 98.44% (worse)
+  [sweep f7f70899] decl: move `s32 col;` first -> 98.44% (worse)
+  [sweep 0570d49b] decl: move `s32 col;` last -> 98.46% (worse)
+  [sweep 5958afc8] decl: move `s32 row;` first -> 98.42% (worse)
+  [sweep 90272fbc] decl: move `s32 row;` last -> 98.48% (same)
+  [sweep 3db9cb1e] decl: move `s16 v;` first -> 98.48% (same)
+  [sweep 29c15bae] decl: move `s32 i;` first -> 98.48% (same)
+  [sweep 3ec5ae99] type: L3: `s32 modeRun;` s32 -> int -> 98.48% (same)
+  [sweep 12ad70b3] type: L3: `s32 modeRun;` s32 -> u32 -> 98.28% (worse)
+  [sweep 1838127a] type: L4: `s32 stateRun;` s32 -> int -> 98.48% (same)
+  [sweep 0108b25d] type: L4: `s32 stateRun;` s32 -> u32 -> 98.28% (worse)
+  [sweep b5e440e2] type: L6: `s32 state;` s32 -> int -> 98.48% (same)
+  [sweep d8ce13de] type: L6: `s32 state;` s32 -> u32 -> 98.28% (worse)
+  [sweep 46fe01f3] type: L7: `s32 col;` s32 -> int -> 98.48% (same)
+  [sweep 8fcd0f9c] type: L7: `s32 col;` s32 -> u32 -> 98.28% (worse)
+  [sweep b4d416c9] type: L8: `s32 row;` s32 -> int -> 98.48% (same)
+  [sweep bb6b96e2] type: L8: `s32 row;` s32 -> u32 -> 98.28% (worse)
+  [sweep a2bc8f16] type: L9: `s16 v;` s16 -> int -> 98.48% (same)
+  [sweep 973829c3] type: L10: `s32 i;` s32 -> int -> 98.48% (same)
+  [sweep 07074626] type: L10: `s32 i;` s32 -> u32 -> 98.48% (same)
+  [sweep 3b424d13] loop: L35: for (row = 0; row < seq->height; ...) -> while -> 98.48% (same)
+  [sweep 1c7ec163] loop: L35: for (row = 0; row < seq->height; ...) -> do/while -> 96.04% (worse)
+  [sweep 68a02ac9] loop: L36: for (i = 0; i < 3; ...) -> while -> 98.48% (same)
+  [sweep f22cbaa0] loop: L36: for (i = 0; i < 3; ...) -> do/while -> 96.12% (worse)
+  [sweep 4a39c903] loop: L41: for (col = 0; col < seq->width; ...) -> while -> 98.48% (same)
+  [sweep c9eda9df] loop: L41: for (col = 0; col < seq->width; ...) -> do/while -> 96.74% (worse)
+  [sweep 7fea7ebd] loop: L72: for (i = 0; i < 3; ...) -> while -> 98.48% (same)
+  [sweep 3acc81e2] loop: L72: for (i = 0; i < 3; ...) -> do/while -> 79.14% (worse)
+  [sweep 62e985f6] loop: L79: for (i = 0; i < 3; ...) -> while -> 98.48% (same)
+  [sweep 4c9e6ffe] loop: L79: for (i = 0; i < 3; ...) -> do/while -> 89.27% (worse)
+  [sweep 48b7d0d4] invert: L54: invert if (state == 0) / else -> 82.60% (worse)
+  [sweep 4bba96a5] deinit: L1: `w` initialiser -> assignment after the declarations -> 98.48% (same)
+  [sweep 71147dc0] compound: L18: modeRun += ... -> = modeRun + ... -> 98.48% (same)
+  [sweep 8d98fd98] compound: L31: stateRun += ... -> = stateRun + ... -> 98.48% (same)
+  [sweep 4a68b5da] compound: L45: next += ... -> = next + ... -> 98.48% (same)
+  [sweep 29503992] compound: L50: stateRun += ... -> = stateRun + ... -> 98.48% (same)
+  [sweep 314c2568] compound: L62: tagFlag ^= ... -> = tagFlag ^ ... -> 98.48% (same)
+  [sweep edfb10ba] compound: L66: modeRun += ... -> = modeRun + ... -> 98.48% (same)
+  [sweep 29eb3faf] compound: L75: c->dstBuf += ... -> = c->dstBuf + ... -> 98.48% (same)
+  [sweep ab2407c9] compound: L76: c->data += ... -> = c->data + ... -> 98.48% (same)
+  [sweep 189c74f9] compound: L82: c->outY += ... -> = c->outY + ... -> 98.48% (same)

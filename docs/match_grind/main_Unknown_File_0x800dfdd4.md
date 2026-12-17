@@ -1,4 +1,4 @@
-# main/Unknown/File_0x800dfdd4  (.text 98.13%, 18/33 functions matched)
+# main/Unknown/File_0x800dfdd4  (.text 98.79%, 24/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -12,25 +12,24 @@ they are not the original names.
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800DFDD4 | pending | 96.62 | Header sample insert form; target hoists `channels - 8` into r10 |
-| fn_800E0D60 | pending | 99.95 | One volatile register in the chroma store (`v & 0xF` temp is r11 in the target) |
 | fn_800E10B4 | pending | 94.28 | Callee-saved numbering; prev is computed into a temp and copied (target: straight into its register) |
-| fn_800E2580 | pending | 98.36 | Mode-6 copy: the `*cursor` temp is r3 and `dst + stride` r5 in the target, swapped here |
 | fn_800E2AB0 | exhausted | 91.27 | Target keeps &plane->data in r30; callee-saved numbering |
 | fn_800E2C18 | pending | 98.39 | Row pointer d is r9 and s1 r8 in the target, swapped here (all four cases) |
 | fn_800E32E8 | pending | 94.80 | Callee-saved numbering: target cursor r31 / scale r24, ours scale r31 / cursor r22 |
-| fn_800E33AC | pending | 98.27 | Frame 0x50 vs 0x68 (inline slots); volatile numbering |
 | fn_800E3860 | pending | 94.36 | Final store loop: target unrolls 2 rows per pass and indexes acc[i*4+1..3] with lwzx |
 | fn_800E3E3C | pending | 92.47 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
-| fn_800E40E4 | pending | 97.38 | Register numbering |
-| fn_800E423C | pending | 98.10 | Frame 0xA8 vs 0xD8; tag bits: target stores the getBit result into the run value's slot per branch |
+| fn_800E423C | pending | 98.48 | First tag bit: the target keeps the flag (and the shared constant 1) in its spill slot |
 | fn_800E46D4 | pending | 97.02 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above |
-| fn_800E4FF4 | pending | 97.84 | First SETUP: target keeps `blocks` in r0, ours folds +0x48; READ_TREE reader address computed late |
-| fn_800E5940 | pending | 97.19 | No lead logged |
 
 ## Shared helpers
-- `decodeWeight` reads the tree from the indexed plane before it forms the reader pointer.
+- SETUP_STREAM starts at the block base and advances by the header offset. The inline readTree takes the
+  tree and stream separately from the reader before applying the sign and shift parameters.
+- Each HVQM4Cell holds a base byte followed by a mode byte, as read by MCBlockDecDCNest. A post-increment
+  on the cell pointer when writing mode gives the chroma stores in Ipic_BasisNumDec.
+  MCBlockDecDCNest walks plane and cursor together with the loop locals declared before both pointers.
+- `decodeSymbol` reads the tree before the bit cursor. It handles weights and decode_PB_cc run lengths.
   Return the leaf directly. This gives both fn_800E1708 and fn_800E1BB4 a 0x30-byte frame.
-- `huffDecode` keeps the bit and value locals for fn_800E0D60 and fn_800E33AC.
+- `huffDecode` keeps the bit and value locals for Ipic_BasisNumDec and decode_PB_cc.
   fn_800E10B4, fn_800E3860 and fn_800E423C call fn_800E0CC8 out of line.
 - `getByte` (8 READ_BITs into an s16) is the leaf read of fn_800E0904; its locals give the target's 0x30 frame.
 - `blockMean` (mean of 16 sums, with an `s32 sum` local) ends fn_800E20A0 / fn_800E2310; its slot puts block/acc at
@@ -45,19 +44,7 @@ worked:
   result (96.62, frame matches).
 dead ends:
 - Header sample in every spelling (operand order, hi/lo locals and types, `+` vs `|`, src[1] twice, masked forms).
-- Header as one 16-bit value masked with 0xFF80 / 0x7F (u16 93.7, s32 93.8, s16 91.6); the reference's
-  `sample = hi; sample <<= 8; sample |= lo & 0x80` (83.2).
   The target builds it as rlwinm(lo & 0x80) + rlwimi(hi << 8).
-
-## fn_800E0D60
-dead ends:
-- `v2` local, inner `s16 v`, `(u8)v`, V store first; match_sweep (2 rounds, nothing).
-- `(v >> 0) & 0xF` and `(u8)v & 0xF` (no change); the reference's `& 0xFFFF` on the decode (99.01); stores before the
-  run read (91.4).
-worked:
-- rows/cols loaded unsigned (behaviour fix: the old s16 sign-extended counts over 32767); cols loaded once, inner
-  for loop; huffDecode inline; declaration order run, out, rows, cols, readers; `out += 2` per branch;
-  declare-then-assign in load order with its own `run2` (99.95).
 
 ## fn_800E10B4
 worked:
@@ -71,14 +58,6 @@ dead ends:
 - delta as s16 (87.5); prev/pred/n back in the row block (93.5); delta/val at top; for loop for n; u8 val.
 - getDeltaDC returning s16 (89.1) or with an s32 delta (92.0, 85.5); the reference's running u8/s32 `value` loop (85).
 - With getDeltaDC: other declaration orders for prev/pred/n (94.06); match_sweep (once, nothing).
-
-## fn_800E2580
-worked:
-- Mode-6 raw copies row by row; the weighted path steps dst itself (62.6 -> 98.4).
-dead ends:
-- copyRaw inline (97.64); `d` set after row 0; `d` from dst; HVQM4Stream local; direct `w->stream[k].ptr++` (96.8);
-  stepping dst itself (98.59, loses the separate row pointer); row loops with s32/int/down counters (98.47-98.59);
-  `d` or cursor at function scope; match_sweep (2 rounds, nothing).
 
 ## fn_800E2AB0
 worked:
@@ -110,15 +89,6 @@ dead ends:
 - Declaration order of plane/offset/src/scale (no change); `s32 scale` (91.2); cursor[i] (92.1, 93.0 without plane);
   match_sweep with --perm (nothing).
 
-## fn_800E33AC
-worked:
-- plane->scale in a local per loop; `plane1 = &w->plane[1]` for the second half; `j` before `i` (72.5 -> 98.27).
-dead ends:
-- huffDecode body variants (see Shared helpers): frames 0x38-0x60, none 0x50 with the other users intact.
-- The reference's decode_PB_cc shape (indexed blockIndex[i], run test first, huff != 0 first; u8 or u32 tag; with
-  early return or else) (50.8-51.4).
-next: Find the decode body that gives the target's 0x50 frame without r28.
-
 ## fn_800E3860
 worked:
 - fn_800E2310 kept out of line (see Build): 54.41 -> 93.77.
@@ -139,31 +109,32 @@ dead ends:
 - xOdd/yOdd locals (90); inline per-block or per-plane helpers (46, not inlined); a `src + off` temporary; copyRaw
   with a second row pointer (87.8); match_sweep (2 rounds, nothing).
 
-## fn_800E40E4
-types: plane offsets are `blockIndex[4]` / `blockOffset[4]` (the reference's mcb_offset / pb_offset); target has no
-  mode-8 branch here, unlike the reference (1.5).
-worked:
-- Scale hoisted, mode as u8, down neighbour fetched after left and right (97.4).
-dead ends:
-- match_sweep (2 rounds, nothing). Target numbers i r31, data r30, width r29, stride r28; ours puts the params first.
-- The reference's indexed shape (cursor[i], plane->blockIndex[j], neighbours through data[(idx +- n) * 2]) (86.2);
-  the reference's u32 mode / base (94.9, 94.1, both 91.7); no plane local (no change);
-  cursor[i] instead of cursor++ (97.30, 97.38 with data before plane); body as a static inline behind a wrapper (82.9).
-- Diagnosis: GC/1.0, 1.1, 1.2.5n give the same scores for the whole unit, 1.3 and later are far worse, so the
-  numbering is not a compiler-version effect.
-
 ## fn_800E423C
 worked:
-- Rewritten in the target's shape (tag readers through w, three-plane cursor loops, chained data/dc stores, hoisted
-  scale and escape bounds); per-plane cursor pointer; 1-D transition index; `lo` as if/else; readEscaped; tag bits
-  through getBit (25.8 -> 97.31).
-- lbl_800E82D8 as `[2][3]` indexed `[bit ? 1 : 0][state]` directly (target: mulli 0xC, base held in a stack slot;
-  the reference's mcbtypetrans[2][3]) (97.31 -> 98.10).
+- Typed HVQM4Cell base, BOOL tagFlag, readTagBit inline, tagFlag before state and col before row, j local
+  to the DC loop. Matches the 0xD8 frame and spill slots. Advance the transition pointer by row then state.
+- The DC loop is a `static inline decode_PB_dc(w, cursor)` (the library function of that name) with its own `i` and `j` at the top, plane fields read as
+  `w->plane[i].` and `&w->dcReader[i]` passed straight to readEscaped: fixes the counter / reader base registers
+  and keeps the 0xD8 frame (a `plane` local there moves every spill slot by 4).
 dead ends:
-- match_sweep after the table change (once, nothing).
-- `[2][3]` through a `const s32 (*)[3]` local (96.35); tagFlag / lo straight from getBit or as if/else (95.1-97.1).
-- Pointer-compare cursor loops (23-28); an inline readRun for the run loops (90.7; frame 0xB8, still short of 0xD8);
-  match_sweep (2 rounds, nothing).
+- No type conflicts or raw reads. The closest matched instruction runs in fn_800E0904 and fn_800E0CC8
+  cover bit refill, not the initial mode flag.
+- First bit via READ_BIT, getBit, flag-return and out-parameter inlines, ternary or if/else with int/s32/u32
+  flags, and reader locals. The target reuses the 1 stored at sp+0x84 as the mask shift. Ours keeps it in r5.
+- DC loop in the body: declaration and load order, counter scope and widths, explicit reader pointer. Cursor pointer
+  comparisons paired with readRun inline on the reader or work/index both lose the unrolled loops.
+- decode_PB_dc with `j` declared after index/scale, plane before cursor, a walking cursor parameter, or the index
+  read inside the subscript.
+- Row start / next block / next row / DC reset as inlines with their own counters (frame changes, no gain).
+- First bit without the nested readTagBit -> getBit pair (value-first, early-return, if/else forms, a wrapper inline,
+  an init helper writing flag and run through pointers): the frame drops to 0xC8 or the result still joins in r5.
+  readTagBit return / shift / flag type combinations are neutral. Initialising tagFlag does not change the join.
+- The reference shape in full (spread_PB_descMap: init/get helpers for both run-coded tags writing value and count
+  through pointers or an RLDecoder struct): 85 to 89, the values go to memory. A `getBit` returning `bit ? 1 : 0` as
+  s16 (the reference's 1.3 form) adds an extsh and shrinks the frame; as int/s32 it is neutral or loses the frame.
+- `tagFlag = !tagFlag` / `1 - tagFlag`; readRun inline for the run sums; match_sweep after the decode_PB_dc change.
+next: The target's ternary result is the spilled flag itself (li 1, stw, lwz as the shift count; only the zero arm
+  stores). Ours keeps it in r5 and stores at the join. Look for what lets the copy into the flag coalesce.
 
 ## fn_800E46D4
 worked:
@@ -179,42 +150,41 @@ dead ends:
 - getBit in readMV (87.4; with an `int bit` local 94.85, frame 0x110); range wrap in an inline (73.3, 93.2 with
   getBit; frames 0x100 / 0x118); match_sweep (2 rounds, nothing).
 
-## fn_800E4FF4 / fn_800E5940
-worked:
-- READ_BE32 macro; SETUP_STREAM with a `blocks` local; READ_TREE copies the reader into a local (50 -> 97.8 / 97.2).
-dead ends:
-- `blocks` / `w` declaration and assignment orders (no change); `i` as u32/int, in block scope, or a while loop
-  (no change; target gives the final loop's i r30 and the plane pointer r28, ours the reverse);
-- READ_TREE setting the two globals before taking the reader / tree (95.9 / 94.0, and without the `_r` local 94.5 / 93.2); SETUP as a static inline on HVQM4Stream (97.38);
-  READ_TREE as a static inline (4FF4 97.45, 5940 86.0).
-
 ## Open questions
-- Callee-saved numbering is the main residue in 10B4, 2AB0, 32E8, 3E3C, 40E4, 46D4 and 4FF4, with one shared pattern:
-  the target gives the parameters (and their induction pointers) the lowest registers and the first loop counter
-  r31; ours gives the parameters the highest. Same under GC/1.0-1.2.5n, so it comes from the source shape.
-  Not explained by declaration order, an inline wrapper, or indexed vs walking cursors (see fn_800E40E4).
-  fn_800E32E8 breaks the pattern (target cursor r31), and matched fn_800E20A0 numbers its params r26-r31 in order.
-  Dropping the `plane` local helped 32E8 and 3E3C only. The reference's helper layering did not help anywhere it was
-  tried (2C18, 46D4, 40E4); the original 1.3 code is not split along the reference's (1.5) function lines below the
-  bl boundaries.
-- Reference source: Tilka/hvqm4 on GitHub (`h4m_audio_decode.c`, LGPL), a bit-exact clean-room decoder of HVQM4 1.3/1.5
-  written against the unoptimised SDK in "PK: Out of the Shadows". It gives the SDK's function names and helper
-  boundaries (our fn_ -> its name): 0488 init_global_constants, 07E8 setHVQPlaneDesc, 0904 _readTree, 0CC8 decodeHuff,
-  0D60 Ipic_BasisNumDec, 10B4 IpicDcvDec, 11C8 MakeNest, 156C WeightImBlock, 1708/1BB4 GetAotBasis/GetMCAotBasis,
-  20A0/2310 GetAotSum/GetMCAotSum, 2580 IntraAotBlock (OrgBlock inlined), 2898 IpicBlockDec, 29DC IpicLineDec,
-  2AB0 IpicPlaneDec, 2B8C initMCHandler, 2C18 _MotionComp, 32E8 MotionComp, 33AC decode_PB_cc, 3860 PrediAotBlock,
-  3E3C MCBlockDecMCNest, 40E4 MCBlockDecDCNest, 423C spread_PB_descMap, 46D4 BpicPlaneDec. Its code is restructured,
-  so use it for logic and helper boundaries, not statement order. Its audio decoder is hcs's, not Hudson's.
+- Mode 6 is the raw block path in IntraAotBlock and fn_800E3E3C. No HVQM4 mode enum is in the headers.
+  A stream pointer followed by a row pointer and a four-row countdown matches the raw copy in IntraAotBlock.
 - The three .bss tables (lbl_80328DA0 clamp, lbl_80328FA0 16-step reciprocal, lbl_80328FE0 1/n) keep their
   placeholder names. symbols.txt split lbl_80328FA0 (0x840) into 0x40 + lbl_80328FE0 0x800: fn_800E0488 fills them
   in two loops and fn_800E1708 / 1BB4 index the first only with a 4-bit difference.
-- HVQM4Plane +0x10 / +0x18 are the per-macroblock block index and pixel offset tables (reference: mcb_offset /
-  pb_offset), now arrays.
 - HVQM4Stream matches the first 0x10 bytes of HVQM4Reader (ptr, start, size, cur, mask), so the reader may be a
   {stream, tree} pair in the original. Measured only through a cast (see Shared helpers).
 - fn_800E11C8 mixes `int` (cols, rows, copyW) and `s32` locals; the `int` ones are what the target's scheduling needs.
-- Proposed names (not applied): fn_800E4AC8 HVQM4InitDecoder, fn_800E4AE8 HVQM4InitSeqObj, fn_800E4B1C HVQM4BuffSize,
-  fn_800E4B90 HVQM4SetBuffer, fn_800E4FF4 HVQM4DecodeIpic, fn_800E591C HVQM4DecodePpic, fn_800E5940 HVQM4DecodeBpic,
-  fn_800DFDD4 an IMA ADPCM audio decoder. Based on the public API shape; not checked against the library source.
+- Reference: github.com/Tilka/hvqm4 `h4m_audio_decode.c`, a public HVQM4 1.3/1.5 decoder. Its `symbols.inc` lists
+  the function symbols of the debug HVQM4 SDK build (README: "PK: Out of the Shadows" links it, nothing inlined);
+  the bodies and comments are the reimplementer's.
+  Checked against the reference body, arguments and callers: Ipic_BasisNumDec, IntraAotBlock, decode_PB_cc,
+  MCBlockDecDCNest (applied), fn_800E423C spread_PB_descMap, fn_800E2898 IpicBlockDec, fn_800E46D4 BpicPlaneDec,
+  fn_800E4FF4 HVQM4DecodeIpic, fn_800E591C HVQM4DecodePpic, fn_800E5940 HVQM4DecodeBpic.
+  Proposed from argument lists and position in the call graph only, not checked line by line:
+  fn_800E0488 init_global_constants (not in symbols.inc), fn_800E07E8 setHVQPlaneDesc (not in symbols.inc),
+  fn_800E0904 _readTree, fn_800E0CC8 decodeHuff, fn_800E10B4 IpicDcvDec, fn_800E11C8 MakeNest,
+  fn_800E156C WeightImBlock, fn_800E1708 GetAotBasis, fn_800E1BB4 GetMCAotBasis (not in symbols.inc),
+  fn_800E20A0 GetAotSum, fn_800E2310 GetMCAotSum, fn_800E29DC IpicLineDec, fn_800E2AB0 IpicPlaneDec,
+  fn_800E2B8C initMCHandler, fn_800E2C18 _MotionComp, fn_800E32E8 MotionComp, fn_800E3860 PrediAotBlock,
+  fn_800E3E3C MCBlockDecMCNest, fn_800E4AC8 HVQM4InitDecoder, fn_800E4AE8 HVQM4InitSeqObj,
+  fn_800E4B1C HVQM4BuffSize, fn_800E4B90 HVQM4SetBuffer.
+  The three picture entry points are 100% but declared in include/Unknown/File_0x800dfdd4.h and called from movie.c.
+  The inline helpers here correspond to library functions that this build inlined: decode_PB_dc, readTree, getBit,
+  getByte, decodeSOvfSym (readEscaped). fn_800DFDD4 is the IMA ADPCM audio decoder.
 - movie.h declares fn_800DFDD4 as (void*, void*, u8, u32, u32, void*); ours is (u8*, s16*, u8, u32, u32,
   HVQM4AudioState*), compatible at the ABI level.
+- Callee-saved numbering is the main residue in 10B4, 2AB0, 32E8, 3E3C and 46D4, with one shared pattern:
+  the target gives the parameters (and their induction pointers) the lowest registers and the first loop counter
+  r31; ours gives the parameters the highest. Same under GC/1.0-1.2.5n, so it comes from the source shape.
+  Not explained by declaration order, an inline wrapper, or indexed vs walking cursors (see MCBlockDecDCNest).
+  fn_800E32E8 breaks the pattern (target cursor r31), and matched fn_800E20A0 numbers its params r26-r31 in order.
+  Dropping the `plane` local helped 32E8 and 3E3C only. The reference's helper layering did not help anywhere it was
+  tried (2C18, 46D4, MCBlockDecDCNest); the original 1.3 code is not split along the reference's (1.5) function lines below the
+  bl boundaries.
+- HVQM4Plane +0x10 / +0x18 are the per-macroblock block index and pixel offset tables (reference: mcb_offset /
+  pb_offset), now arrays.

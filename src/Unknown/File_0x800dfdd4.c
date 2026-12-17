@@ -8,10 +8,15 @@
 #define HVQM4_CLAMP_COUNT 512
 #define HVQM4_RECIP_COUNT 512
 
+typedef struct HVQM4Cell {
+    u8 base;
+    u8 mode;
+} HVQM4Cell;
+
 // One image plane of the decoder's work buffer (0x38 bytes, three of them at +0).
 typedef struct HVQM4Plane {
     /* 0x00 */ u8* base;     // start of the plane's cell buffer (guard border included)
-    /* 0x04 */ u8* data;     // first visible cell; 16-bit cells, only the low byte is used
+    /* 0x04 */ u8* data;     // first visible cell (base and mode)
     /* 0x08 */ u16 cols;     // blocks per row
     /* 0x0A */ u16 rows;     // block rows
     /* 0x0C */ u16 stride;   // cols + 2 (guard cells)
@@ -119,7 +124,7 @@ typedef struct HVQM4PlaneCursor {
 extern void fn_800E2C18(u8* dst, s32 dstStride, u8* src, s32 srcStride, s32 xFrac, s32 yFrac);
 extern void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, u8* base, s32 blockStride, s32 k, s32 xFrac, s32 yFrac);
 // Mode transition table, indexed [bit][state].
-const s32 lbl_800E82D8[2][3] = { { 1, 2, 0 }, { 2, 0, 1 } };
+const s32 lbl_800E82D8[6] = { 1, 2, 0, 2, 0, 1 };
 
 s32 lbl_803CC3FC; // leaf value shift
 s32 lbl_803CC3F8; // sign-extend leaf values
@@ -371,13 +376,10 @@ static inline s16 huffDecode(HVQM4Reader* reader) {
     return value;
 }
 
-static inline s16 decodeWeight(HVQM4Work* w, s32 k) {
-    HVQM4Tree* tree = w->weightReader[k].tree;
-    HVQM4Reader* reader;
-    s16 node;
-
-    reader = &w->weightReader[k];
-    node = (s16)tree->root;
+static inline s16 decodeSymbol(HVQM4Reader* source) {
+    HVQM4Tree* tree = source->tree;
+    HVQM4Reader* reader = source;
+    s16 node = (s16)tree->root;
 
     while (node >= 0x100) {
         if (getBit(reader)) {
@@ -409,10 +411,10 @@ s16 fn_800E0CC8(HVQM4Reader* reader) {
     return value;
 }
 
-// Decodes the three downsampled "flat" planes: run-length coded zeros plus Huffman values.
-void fn_800E0D60(HVQM4Work* w) {
+// Decodes run-length coded block modes for luma and packed chroma.
+void Ipic_BasisNumDec(HVQM4Work* w) {
     s32 run;
-    u8* out;
+    HVQM4Cell* out;
     s32 rows;
     s32 cols;
     HVQM4Reader* valueReader;
@@ -423,7 +425,7 @@ void fn_800E0D60(HVQM4Work* w) {
     valueReader = &w->valueReader[0];
     runReader = &w->runReader[0];
     run = 0;
-    out = w->plane[0].data;
+    out = (HVQM4Cell*)w->plane[0].data;
     cols = w->plane[0].cols;
     rows = w->plane[0].rows;
     while (rows > 0) {
@@ -433,15 +435,13 @@ void fn_800E0D60(HVQM4Work* w) {
                 if (v == 0) {
                     run = huffDecode(runReader);
                 }
-                out[1] = v;
-                out += 2;
+                out++->mode = v;
             } else {
-                out[1] = 0;
-                out += 2;
+                out++->mode = 0;
                 run--;
             }
         }
-        out += 4;
+        out += 2;
         rows--;
     }
     {
@@ -450,12 +450,12 @@ void fn_800E0D60(HVQM4Work* w) {
         HVQM4Reader* runReader2;
         s32 run2;
         s32 rows2;
-        u8* outU;
-        u8* outV;
+        HVQM4Cell* outU;
+        HVQM4Cell* outV;
 
-        outU = w->plane[1].data;
+        outU = (HVQM4Cell*)w->plane[1].data;
         valueReader2 = &w->valueReader[1];
-        outV = w->plane[2].data;
+        outV = (HVQM4Cell*)w->plane[2].data;
         runReader2 = &w->runReader[1];
         cols2 = w->plane[1].cols;
         rows2 = w->plane[1].rows;
@@ -467,20 +467,16 @@ void fn_800E0D60(HVQM4Work* w) {
                     if (v == 0) {
                         run2 = huffDecode(runReader2);
                     }
-                    outU[1] = v & 0xF;
-                    outU += 2;
-                    outV[1] = (v >> 4) & 0xF;
-                    outV += 2;
+                    outU++->mode = v & 0xF;
+                    outV++->mode = (v >> 4) & 0xF;
                 } else {
-                    outU[1] = 0;
+                    outU++->mode = 0;
                     run2--;
-                    outU += 2;
-                    outV[1] = 0;
-                    outV += 2;
+                    outV++->mode = 0;
                 }
             }
-            outU += 4;
-            outV += 4;
+            outU += 2;
+            outV += 2;
             rows2--;
         }
     }
@@ -717,7 +713,7 @@ s32 fn_800E1708(HVQM4Work* w, u8* out, s32* acc, u8* base, s32 stride, s32 k) {
         MINMAX_PIX(14, *(p += colStep))
         MINMAX_PIX(15, *(p += colStep))
     }
-    v = decodeWeight(w, k);
+    v = decodeSymbol(&w->weightReader[k]);
     *acc += v;
     if (code & 0x8000) {
         return (*acc + ((code >> 13) & 3)) * -lbl_80328FA0[max - min];
@@ -769,7 +765,7 @@ s32 fn_800E1BB4(HVQM4Work* w, u8* out, s32* acc, u8* base, s32 stride, s32 k) {
         MINMAX_PIX(14, (*(p += colStep) >> 4) & 0xF)
         MINMAX_PIX(15, (*(p += colStep) >> 4) & 0xF)
     }
-    v = decodeWeight(w, k);
+    v = decodeSymbol(&w->weightReader[k]);
     *acc += v;
     if (code & 0x8000) {
         return (*acc + ((code >> 13) & 3)) * -lbl_80328FA0[max - min];
@@ -847,58 +843,48 @@ s32 fn_800E2310(HVQM4Work* w, s32* out, u8 count, u8* base, s32 stride, s32 k) {
     return blockMean(out);
 }
 
-// Reconstructs a 4x4 luma block: mode 6 copies raw bytes from the stream, otherwise the
-// weighted block sums are rescaled around `base` and saturated through the clamp table.
-void fn_800E2580(HVQM4Work* w, u8* dst, s32 stride, u8 base, u8 mode, s32 k) {
+// Mode 6 copies a raw 4x4 block from the stream. Other modes rescale the weighted
+// block sums around `base` and saturate them through the clamp table.
+void IntraAotBlock(HVQM4Work* w, u8* dst, s32 stride, u8 base, u8 mode, s32 k) {
     s32 sums[16];
-    u8* tbl = lbl_80328DA0;
+    u8* clamp = lbl_80328DA0;
 
     if (mode == 6) {
-        u8** cursor = &w->stream[k].ptr;
-        u8* d = dst + stride;
+        HVQM4Stream* stream = &w->stream[k];
+        u8* row = dst;
+        s32 rows;
 
-        dst[0] = *(*cursor)++;
-        dst[1] = *(*cursor)++;
-        dst[2] = *(*cursor)++;
-        dst[3] = *(*cursor)++;
-        d[0] = *(*cursor)++;
-        d[1] = *(*cursor)++;
-        d[2] = *(*cursor)++;
-        d[3] = *(*cursor)++;
-        d += stride;
-        d[0] = *(*cursor)++;
-        d[1] = *(*cursor)++;
-        d[2] = *(*cursor)++;
-        d[3] = *(*cursor)++;
-        d += stride;
-        d[0] = *(*cursor)++;
-        d[1] = *(*cursor)++;
-        d[2] = *(*cursor)++;
-        d[3] = *(*cursor)++;
+        for (rows = 4; rows > 0; rows--) {
+            row[0] = *stream->ptr++;
+            row[1] = *stream->ptr++;
+            row[2] = *stream->ptr++;
+            row[3] = *stream->ptr++;
+            row += stride;
+        }
     } else {
         u8 shift = w->shift;
         s32 bias = fn_800E20A0(w, sums, mode, w->block, w->blockW, k);
 
         bias = ((base + 0x80) << shift) - bias;
-        dst[0] = tbl[(sums[0] + bias) >> shift];
-        dst[1] = tbl[(sums[1] + bias) >> shift];
-        dst[2] = tbl[(sums[2] + bias) >> shift];
-        dst[3] = tbl[(sums[3] + bias) >> shift];
+        dst[0] = clamp[(sums[0] + bias) >> shift];
+        dst[1] = clamp[(sums[1] + bias) >> shift];
+        dst[2] = clamp[(sums[2] + bias) >> shift];
+        dst[3] = clamp[(sums[3] + bias) >> shift];
         dst += stride;
-        dst[0] = tbl[(sums[4] + bias) >> shift];
-        dst[1] = tbl[(sums[5] + bias) >> shift];
-        dst[2] = tbl[(sums[6] + bias) >> shift];
-        dst[3] = tbl[(sums[7] + bias) >> shift];
+        dst[0] = clamp[(sums[4] + bias) >> shift];
+        dst[1] = clamp[(sums[5] + bias) >> shift];
+        dst[2] = clamp[(sums[6] + bias) >> shift];
+        dst[3] = clamp[(sums[7] + bias) >> shift];
         dst += stride;
-        dst[0] = tbl[(sums[8] + bias) >> shift];
-        dst[1] = tbl[(sums[9] + bias) >> shift];
-        dst[2] = tbl[(sums[10] + bias) >> shift];
-        dst[3] = tbl[(sums[11] + bias) >> shift];
+        dst[0] = clamp[(sums[8] + bias) >> shift];
+        dst[1] = clamp[(sums[9] + bias) >> shift];
+        dst[2] = clamp[(sums[10] + bias) >> shift];
+        dst[3] = clamp[(sums[11] + bias) >> shift];
         dst += stride;
-        dst[0] = tbl[(sums[12] + bias) >> shift];
-        dst[1] = tbl[(sums[13] + bias) >> shift];
-        dst[2] = tbl[(sums[14] + bias) >> shift];
-        dst[3] = tbl[(sums[15] + bias) >> shift];
+        dst[0] = clamp[(sums[12] + bias) >> shift];
+        dst[1] = clamp[(sums[13] + bias) >> shift];
+        dst[2] = clamp[(sums[14] + bias) >> shift];
+        dst[3] = clamp[(sums[15] + bias) >> shift];
     }
 }
 
@@ -942,7 +928,7 @@ void fn_800E2898(HVQM4Work* w, u8* dst, s32 stride, HVQM4BlockCtx* ctx) {
         row[0] = fill;
         ctx->last = fill;
     } else {
-        fn_800E2580(w, dst, stride, ctx->base, ctx->mode, ctx->k);
+        IntraAotBlock(w, dst, stride, ctx->base, ctx->mode, ctx->k);
         ctx->last = ctx->nextBase;
     }
     ctx->upper += 2;
@@ -1143,31 +1129,41 @@ void fn_800E32E8(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
     }
 }
 
-// Reads the per-block mode tags of one picture type: mode 1 tags every block with a constant,
-// otherwise the tags come from run-length coded Huffman streams (luma, then packed chroma).
-void fn_800E33AC(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 mode, s32 flag) {
-    u8 tag = (flag << 5) | (mode << 4);
-    s32 j;
+// Tag the blocks of one macroblock. Mode 1 uses a constant tag. Other modes
+// include a Huffman-coded value for luma and packed chroma.
+void decode_PB_cc(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 mode, s32 flag) {
+    HVQM4Cell* data;
+    u16* index;
     s32 i;
+    u8 tag;
+    s32 j;
+
+    tag = (flag << 5) | (mode << 4);
 
     if (mode == 1) {
         for (i = 0; i < 3; i++) {
-            HVQM4Plane* plane = &w->plane[i];
-            u8* data = cursor[i].data;
-            u16* index = plane->blockIndex;
-            s32 scale = plane->scale;
+            s32 scale;
+
+            data = (HVQM4Cell*)cursor[i].data;
+            index = w->plane[i].blockIndex;
+            scale = w->plane[i].scale;
 
             for (j = 0; j < scale; j++) {
-                data[*index++ * 2 + 1] = tag;
+                data[*index++].mode = tag;
             }
         }
     } else {
-        HVQM4Reader* valueReader = &w->valueReader[0];
-        HVQM4Reader* runReader = &w->runReader[0];
-        u8* data = cursor[0].data;
-        u16* index = w->plane[0].blockIndex;
+        HVQM4Cell* dataY;
+        HVQM4Reader* valueReader;
+        HVQM4Reader* runReader;
         s16 v;
-        s32 scale = w->plane[0].scale;
+        s32 scale;
+
+        valueReader = &w->valueReader[0];
+        runReader = &w->runReader[0];
+        dataY = (HVQM4Cell*)cursor[0].data;
+        index = w->plane[0].blockIndex;
+        scale = w->plane[0].scale;
 
         for (j = 0; j < scale; j++) {
             s32 idx = *index++;
@@ -1175,41 +1171,46 @@ void fn_800E33AC(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 mode, s32 flag) {
             if (cursor[0].run == 0) {
                 v = huffDecode(valueReader);
                 if (v == 0) {
-                    data[idx * 2 + 1] = tag;
-                    cursor[0].run = huffDecode(runReader);
+                    dataY[idx].mode = tag;
+                    cursor[0].run = decodeSymbol(runReader);
                 } else {
-                    data[idx * 2 + 1] = tag | v;
+                    dataY[idx].mode = tag | v;
                 }
             } else {
-                data[idx * 2 + 1] = tag;
+                dataY[idx].mode = tag;
                 cursor[0].run--;
             }
         }
         {
-            HVQM4Plane* plane1 = &w->plane[1];
-            HVQM4Reader* valueReader2 = &w->valueReader[1];
-            HVQM4Reader* runReader2 = &w->runReader[1];
-            u8* dataU = cursor[1].data;
-            u8* dataV = cursor[2].data;
-            u16* index2 = plane1->blockIndex;
-            s32 scale2 = plane1->scale;
+            HVQM4Cell* dataU;
+            HVQM4Plane* plane1;
+            HVQM4Cell* dataV;
+            s32 scale2;
+
+            plane1 = &w->plane[1];
+            valueReader = &w->valueReader[1];
+            runReader = &w->runReader[1];
+            dataU = (HVQM4Cell*)cursor[1].data;
+            dataV = (HVQM4Cell*)cursor[2].data;
+            index = plane1->blockIndex;
+            scale2 = plane1->scale;
 
             for (j = 0; j < scale2; j++) {
-                s32 idx = *index2++;
+                s32 idx = *index++;
 
                 if (cursor[1].run == 0) {
-                    v = huffDecode(valueReader2);
+                    v = huffDecode(valueReader);
                     if (v == 0) {
-                        dataU[idx * 2 + 1] = tag;
-                        dataV[idx * 2 + 1] = tag;
-                        cursor[1].run = huffDecode(runReader2);
+                        dataU[idx].mode = tag;
+                        dataV[idx].mode = tag;
+                        cursor[1].run = decodeSymbol(runReader);
                     } else {
-                        dataU[idx * 2 + 1] = tag | (v & 0xF);
-                        dataV[idx * 2 + 1] = tag | ((v >> 4) & 0xF);
+                        dataU[idx].mode = tag | (v & 0xF);
+                        dataV[idx].mode = tag | ((v >> 4) & 0xF);
                     }
                 } else {
-                    dataU[idx * 2 + 1] = tag;
-                    dataV[idx * 2 + 1] = tag;
+                    dataU[idx].mode = tag;
+                    dataV[idx].mode = tag;
                     cursor[1].run--;
                 }
             }
@@ -1392,62 +1393,94 @@ void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
     }
 }
 
+static inline u8 neighborBase(const HVQM4Cell* cell, u8 base) {
+    return (cell->mode & 0x77) ? base : cell->base;
+}
+
 // Reconstructs the intra blocks of every plane from their codes.
-void fn_800E40E4(HVQM4Work* w, HVQM4PlaneCursor* cursor) {
+void MCBlockDecDCNest(HVQM4Work* work, HVQM4PlaneCursor* cursors) {
     s32 i;
+    HVQM4Cell* data;
+    s32 width;
+    s32 stride;
+    u16* index;
+    s32* offset;
+    s32 scale;
+    s32 j;
+    HVQM4Work* w;
+    HVQM4PlaneCursor* cursor = cursors;
+    HVQM4Plane* plane = (w = work)->plane;
 
     for (i = 0; i < 3; i++) {
-        HVQM4Plane* plane = &w->plane[i];
-        u8* data = cursor->data;
-        s32 width = plane->width;
-        s32 stride = plane->stride;
-        u8 scale = plane->scale;
-        u16* index = plane->blockIndex;
-        s32* offset = plane->blockOffset;
-        s32 j;
+        data = (HVQM4Cell*)cursor->data;
+        width = plane->width;
+        stride = plane->stride;
+        index = plane->blockIndex;
+        offset = plane->blockOffset;
+        scale = plane->scale;
 
         for (j = 0; j < scale; j++) {
             s32 idx = *index++;
-            u8* code = data + idx * 2;
-            u8 base = code[0];
+            HVQM4Cell* code = &data[idx];
+            u8 base = code->base;
             u8* dst = cursor->dstBuf + *offset++;
-            u8 mode = code[1] & 0xF;
+            u8 mode = code->mode & 0xF;
 
             if (mode == 0) {
-                u8* up = data + (idx - stride) * 2;
-                u8 upV = ((up[1] & 0x77) != 0) ? base : up[0];
-                u8 leftV = ((code[-1] & 0x77) != 0) ? base : code[-2];
-                u8 rightV = ((code[3] & 0x77) != 0) ? base : code[2];
-                u8* down = data + (idx + stride) * 2;
-                u8 downV = ((down[1] & 0x77) != 0) ? base : down[0];
+                u8 upV = neighborBase(&data[idx - stride], base);
+                u8 leftV = neighborBase(&code[-1], base);
+                u8 rightV = neighborBase(&code[1], base);
+                u8 downV = neighborBase(&data[idx + stride], base);
 
                 fn_800E156C(dst, width, base, upV, downV, leftV, rightV);
             } else {
-                fn_800E2580(w, dst, width, base, mode, i);
+                IntraAotBlock(w, dst, width, base, mode, i);
             }
         }
         cursor++;
+        plane++;
     }
 }
 
-// Decodes an intra picture: walks the macroblocks, decoding block tags (per-run mode changes)
-// and the DC values of the three planes.
-void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
-    HVQM4Work* w = seq->work;
-    s32 modeRun;
-    s32 stateRun;
-    s32 state;
-    s32 tagFlag;
-    s32 row;
-    s32 col;
-    s32 bit;
-    s16 v;
+static inline s32 readTagBit(HVQM4Reader* reader, s32 shift) {
+    int bit = getBit(reader);
+
+    return bit ? 1 << shift : 0;
+}
+
+// Adds the next escape-coded delta to each plane's running DC and stores it in the macroblock's cells.
+static inline void decode_PB_dc(HVQM4Work* w, HVQM4PlaneCursor* cursor) {
     s32 i;
     s32 j;
 
+    for (i = 0; i < 3; i++) {
+        HVQM4PlaneCursor* c = &cursor[i];
+        u16* index = w->plane[i].blockIndex;
+        s32 scale = w->plane[i].scale;
+
+        for (j = 0; j < scale; j++) {
+            s32 idx = *index++;
+
+            ((HVQM4Cell*)c->data)[idx].base = c->dc += readEscaped(w, &w->dcReader[i]);
+        }
+    }
+}
+
+// Decode reference choices, block tags and intra DC values for a predicted picture.
+void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
+    HVQM4Work* w = seq->work;
+    const s32* transitions;
+    s32 modeRun;
+    s32 stateRun;
+    BOOL tagFlag;
+    s32 state;
+    s32 col;
+    s32 row;
+    s16 v;
+    s32 i;
+
     if (w->tagReader[0].ptr != NULL) {
-        bit = getBit(&w->tagReader[0]);
-        tagFlag = bit ? 1 : 0;
+        tagFlag = readTagBit(&w->tagReader[0], 0);
         modeRun = 0;
         do {
             v = fn_800E0CC8(&w->tagReader[0]);
@@ -1458,14 +1491,8 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
         s32 hi;
         s32 lo;
 
-        bit = getBit(&w->tagReader[1]);
-        hi = bit ? 2 : 0;
-        bit = getBit(&w->tagReader[1]);
-        if (bit) {
-            lo = 1;
-        } else {
-            lo = 0;
-        }
+        hi = readTagBit(&w->tagReader[1], 1);
+        lo = readTagBit(&w->tagReader[1], 0);
         state = hi | lo;
         stateRun = 0;
         do {
@@ -1473,6 +1500,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
             stateRun += v;
         } while (v >= 0xFF);
     }
+    transitions = lbl_800E82D8;
     for (row = 0; row < seq->height; row += 8) {
         for (i = 0; i < 3; i++) {
             HVQM4PlaneCursor* c = &cursor[i];
@@ -1481,8 +1509,10 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
         }
         for (col = 0; col < seq->width; col += 8) {
             if (stateRun == 0) {
-                bit = getBit(&w->tagReader[1]);
-                state = lbl_800E82D8[bit ? 1 : 0][state];
+                const s32* next = transitions + readTagBit(&w->tagReader[1], 0) * 3;
+
+                next += state;
+                state = *next;
                 stateRun = 0;
                 do {
                     v = fn_800E0CC8(&w->tagReader[1]);
@@ -1491,20 +1521,8 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
             }
             stateRun--;
             if (state == 0) {
-                for (i = 0; i < 3; i++) {
-                    HVQM4PlaneCursor* c = &cursor[i];
-                    HVQM4Plane* plane = &w->plane[i];
-                    HVQM4Reader* reader = &w->dcReader[i];
-                    u16* index = plane->blockIndex;
-                    s32 scale = plane->scale;
-
-                    for (j = 0; j < scale; j++) {
-                        s32 idx = *index++;
-
-                        c->data[idx * 2] = c->dc += readEscaped(w, reader);
-                    }
-                }
-                fn_800E33AC(w, cursor, 0, state);
+                decode_PB_dc(w, cursor);
+                decode_PB_cc(w, cursor, 0, state);
             } else {
                 cursor[0].dc = 0x7F;
                 cursor[1].dc = 0x7F;
@@ -1518,7 +1536,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
                     } while (v >= 0xFF);
                 }
                 modeRun--;
-                fn_800E33AC(w, cursor, tagFlag, state);
+                decode_PB_cc(w, cursor, tagFlag, state);
             }
             for (i = 0; i < 3; i++) {
                 HVQM4PlaneCursor* c = &cursor[i];
@@ -1580,7 +1598,7 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
             s32 refSel = (tag >> 5) & 3;
 
             if (refSel == 0) {
-                fn_800E40E4(w, cursor);
+                MCBlockDecDCNest(w, cursor);
             } else {
                 s32 which = refSel - 1;
                 s32 shift;
@@ -1728,7 +1746,8 @@ void fn_800E4B90(HVQM4Seq* seq, HVQM4Work* buf) {
 // Points `stream` at the data block stored at the given picture offset (size 0 = absent).
 #define SETUP_STREAM(stream, data, blocks, index)                          \
     do {                                                                    \
-        u8* _block = (blocks) + READ_BE32((data) + 8 + (index) * 4);       \
+        u8* _block = (blocks);                                              \
+        _block += READ_BE32((data) + 8 + (index) * 4);                      \
         (stream)->size = READ_BE32(_block);                                 \
         if ((stream)->size == 0) {                                          \
             (stream)->ptr = (stream)->start = NULL;                         \
@@ -1739,19 +1758,19 @@ void fn_800E4B90(HVQM4Seq* seq, HVQM4Work* buf) {
     } while (0)
 
 // Reads the Huffman tree of `reader` (empty when the stream is absent).
-#define READ_TREE(reader, signExtend, shiftBits)                \
-    do {                                                        \
-        HVQM4Reader* _r = (reader);                             \
-        HVQM4Tree* _t = _r->tree;                               \
-        lbl_803CC3F8 = (signExtend);                            \
-        lbl_803CC3FC = (shiftBits);                             \
-        _t->count = 0x100;                                      \
-        if (_r->size != 0) {                                    \
-            _t->root = (s16)fn_800E0904(_t, _r);                \
-        } else {                                                \
-            _t->root = 0;                                       \
-        }                                                       \
-    } while (0)
+static inline void readTree(HVQM4Reader* reader, BOOL signExtend, s32 shiftBits) {
+    HVQM4Tree* tree = reader->tree;
+    HVQM4Reader* stream = reader;
+
+    lbl_803CC3F8 = signExtend;
+    lbl_803CC3FC = shiftBits;
+    tree->count = 0x100;
+    if (stream->size != 0) {
+        tree->root = (s16)fn_800E0904(tree, stream);
+    } else {
+        tree->root = 0;
+    }
+}
 
 // HVQM4DecodeIpic: decodes an intra picture into `out` (Y, U, V planes back to back).
 void fn_800E4FF4(HVQM4Seq* seq, u8* data, u8* out) {
@@ -1776,13 +1795,13 @@ void fn_800E4FF4(HVQM4Seq* seq, u8* data, u8* out) {
     SETUP_STREAM(&w->dcRunReader[0], data, blocks, 13);
     SETUP_STREAM(&w->dcRunReader[1], data, blocks, 14);
     SETUP_STREAM(&w->dcRunReader[2], data, blocks, 15);
-    READ_TREE(&w->valueReader[0], 0, 0);
-    READ_TREE(&w->runReader[0], 0, 0);
-    READ_TREE(&w->dcReader[0], 1, data[0]);
-    READ_TREE(&w->weightReader[0], 0, 2);
+    readTree(&w->valueReader[0], FALSE, 0);
+    readTree(&w->runReader[0], FALSE, 0);
+    readTree(&w->dcReader[0], TRUE, data[0]);
+    readTree(&w->weightReader[0], FALSE, 2);
     w->escapeLow = 0x7F << data[0];
     w->escapeHigh = -0x80 << data[0];
-    fn_800E0D60(w);
+    Ipic_BasisNumDec(w);
     fn_800E10B4(w);
     fn_800E11C8(w, (data[4] << 8) | data[5], (data[6] << 8) | data[7]);
     for (i = 0; i < 3; i++) {
@@ -1826,12 +1845,12 @@ void fn_800E5940(HVQM4Seq* seq, u8* data, u8* outY, u8* outU, u8* outV) {
     SETUP_STREAM(&w->mvReader[1], data, blocks, 14);
     SETUP_STREAM(&w->tagReader[1], data, blocks, 15);
     SETUP_STREAM(&w->tagReader[0], data, blocks, 16);
-    READ_TREE(&w->valueReader[0], 0, 0);
-    READ_TREE(&w->runReader[0], 0, 0);
-    READ_TREE(&w->dcReader[0], 1, data[0]);
-    READ_TREE(&w->weightReader[0], 0, 2);
-    READ_TREE(&w->mvReader[0], 1, 0);
-    READ_TREE(&w->tagReader[1], 0, 0);
+    readTree(&w->valueReader[0], FALSE, 0);
+    readTree(&w->runReader[0], FALSE, 0);
+    readTree(&w->dcReader[0], TRUE, data[0]);
+    readTree(&w->weightReader[0], FALSE, 2);
+    readTree(&w->mvReader[0], TRUE, 0);
+    readTree(&w->tagReader[1], FALSE, 0);
     w->escapeLow = 0x7F << data[0];
     w->escapeHigh = -0x80 << data[0];
     fn_800E46D4(seq, outY, outU, outV);

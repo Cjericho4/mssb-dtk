@@ -3,6 +3,7 @@
 #include "Unknown/File_0x8004a328.h"
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/mcard.h"
+#include "Unknown/File_0x80021410.h"
 #include "Unknown/save.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/ar.h"
@@ -36,12 +37,11 @@ typedef struct SceneNode {
 
 extern u8 lbl_80366158[0x30];
 extern u8 lbl_803616CC[0x454];
-extern u8 audioFileDescriptors[0x39C];
 
 extern u64 lbl_802D4AE0[4];
 extern ARQRequest lbl_802D4AC0;
 extern u16 lbl_803CB830[4];
-extern u32 lbl_803CBCB8;
+extern s32 lbl_803CBCB8;
 extern u32 lbl_803CBCBC;
 extern u32 lbl_803CBC48;
 extern u32 lbl_803CBC4C;
@@ -706,8 +706,8 @@ static inline void startCardSave(u8 slot, u8 arg16, u8 chan, u8 mode1A, u8 mode1
 }
 
 static inline void fillSaveHeader(SaveImage* save) {
-    save->options.soundMode = audioFileDescriptors[0x397];
-    save->options.enableMusic = audioFileDescriptors[0x398];
+    save->options.soundMode = audioFileDescriptors._397;
+    save->options.enableMusic = audioFileDescriptors.enableMusic;
     save->options.rumble = lbl_80366158[0x1F];
     memcpy(save->options.superstarUnlocked, superstarUnlocked, sizeof(save->options.superstarUnlocked));
     memcpy(save->options._148, lbl_803616CC, sizeof(save->options._148));
@@ -731,10 +731,8 @@ static inline void initializeSaveFile(void) {
     } while (i-- != 0);
 }
 
-static inline void storeSaveSlots(u8 mask, u8 slot) {
-    SaveImage* const save = &lbl_802D4B00;
+static inline void copySaveBlocks(u8 mask, u8 slot, SaveImage* save, u8* challengeSlotUsed) {
     SaveChallengeSlot* block = lbl_802D4B00.challenge;
-    u8* challengeSlotUsed = lbl_802D4B00.options.challengeSlotUsed;
     s32 i;
 
     fillSaveHeader(save);
@@ -751,6 +749,27 @@ static inline void storeSaveSlots(u8 mask, u8 slot) {
         block[i].header.size = sizeof(SaveChallengeSlot);
     }
     memcpy(challengeSlotUsed, lbl_80354768.challengeSlotUsed, sizeof(lbl_80354768.challengeSlotUsed));
+}
+
+static inline void storeSaveSlots(u8 mask, u8 slot) {
+    SaveImage* const save = &lbl_802D4B00;
+    u8* challengeSlotUsed = lbl_802D4B00.options.challengeSlotUsed;
+
+    copySaveBlocks(mask, slot, save, challengeSlotUsed);
+}
+
+static inline void createSave(SceneNode* task) {
+    SaveImage* const save = &lbl_802D4B00;
+    u8 slot;
+    u8 mask;
+    u8* challengeSlotUsed;
+
+    initializeSaveFile();
+    lbl_80366158[0x20] = 0;
+    slot = task->idx20;
+    mask = task->mode1B;
+    challengeSlotUsed = lbl_802D4B00.options.challengeSlotUsed;
+    copySaveBlocks(mask, slot, save, challengeSlotUsed);
 }
 
 static inline void clearSaveBlock(u8 slot) {
@@ -1112,9 +1131,7 @@ void sceneDrawingLogic(void) {
         }
         break;
     case 16:
-        initializeSaveFile();
-        lbl_80366158[0x20] = 0;
-        storeSaveSlots(task->mode1B, task->idx20);
+        createSave(task);
         startCardSave(task->slot, task->arg16, task->chan, task->mode1A, task->mode1B);
         fn_8004A34C(&cardCheck, task->slot, 22, 0, 0);
         task->step++;

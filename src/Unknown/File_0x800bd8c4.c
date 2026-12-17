@@ -7,6 +7,7 @@
 #include "string.h"
 
 void fn_800B4724(Actor* actor, int value);
+int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 
 static inline void applyEntryControl(ActorObjectEntry* entry) {
     Control* dst = &entry->actor->worldControl;

@@ -2343,13 +2343,9 @@ void scoutMissionProgress_update(void) {
         }
         if (scene->unk1C != 2) {
             for (i = 0; i < scene->unk1A; i++) {
-                GraphicsArrayEntry* records = graphicsRelatedArray;
-
                 for (k = 1; k <= 5; k++) {
-                    UIRecord* rec = (UIRecord*)records[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object;
-
-                    if ((rec->frame >> 16) > 40) {
-                        rec->frame = 60 << 16;
+                    if ((graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame >> 16) > 40) {
+                        graphicsRelatedArray[scoutMissionProgressRowBases[i] + k + scene->firstHandle].object->frame = 60 << 16;
                     }
                 }
             }
