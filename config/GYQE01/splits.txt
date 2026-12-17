@@ -1448,6 +1448,7 @@ Unknown/sprt.c:
 	.text       start:0x800B0D28 end:0x800B2AC8
 	.rodata     start:0x800E7D10 end:0x800E7D28
 	.data       start:0x80111340 end:0x80111640
+	.bss        start:0x802FE8B8 end:0x803009F8
 	.bss        start:0x803C8A24 end:0x803CB1FC align:4 common
 	.sdata      start:0x803CBB18 end:0x803CBB48
 	.sbss       start:0x803CC1C0 end:0x803CC1E8
