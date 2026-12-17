@@ -1725,3 +1725,9 @@ void mcardSetResult(s32 result) {
         break;
     }
 }
+
+u8 mcardWorkArea[CARD_WORKAREA_SIZE] ATTRIBUTE_ALIGN(32);
+CARDStat mcardStat;
+u8 mcardComment[0x40];
+char mcardFileName[CARD_FILENAME_MAX];
+u64 mcardSerialNo[2];
