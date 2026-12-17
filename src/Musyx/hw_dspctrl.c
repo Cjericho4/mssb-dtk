@@ -62,7 +62,7 @@ u16 dspCmdFirstSize = 0;
 
 u16* dspCmdList = NULL;
 
-u32 lbl_803CC35C = FALSE;
+u32 dspCompressorOn = FALSE;
 
 /* Compressor gain table for the DSP: 21 runs of 160 values. */
 u16 lbl_801133E0[21 * 160] = {
@@ -808,7 +808,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
   if (dspHRTFOn != FALSE) {
     cyclesUsed += 45000;
   }
-  if (lbl_803CC35C != FALSE) {
+  if (dspCompressorOn != FALSE) {
     cyclesUsed += 3000;
   }
   rampResetOffsetFlags[0] = 0;
@@ -1765,7 +1765,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
       dspCmdPtr += 3;
     }
   }
-  if (lbl_803CC35C != FALSE) {
+  if (dspCompressorOn != FALSE) {
     if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
       u16 size;
       dspCmdPtr[0] = 13; // MORE
