@@ -16,6 +16,24 @@
 
 */
 #include "musyx/musyx_priv.h"
+#include "Dolphin/OS/OSUtil.h"
+
+typedef struct DSPADPCMblock {
+  s16 Y0;     // offset 0x0, size 0x2
+  s16 Y1;     // offset 0x2, size 0x2
+  u8 PS;      // offset 0x4, size 0x1
+  u8 reserved; // offset 0x5, size 0x1
+} DSPADPCMblock;
+
+typedef struct DSPADPCMplusInfo {
+  u16 numCoef;       // offset 0x0, size 0x2
+  u8 initialPS;      // offset 0x2, size 0x1
+  u8 loopPS;         // offset 0x3, size 0x1
+  s16 loopY0;        // offset 0x4, size 0x2
+  s16 loopY1;        // offset 0x6, size 0x2
+  s16 coefTab[8][2]; // offset 0x8, size 0x20
+  DSPADPCMblock blk[1]; // offset 0x28
+} DSPADPCMplusInfo;
 
 #ifdef _DEBUG
 static u32 dbgActiveVoicesMax = 0;
@@ -536,225 +554,945 @@ static u32 sal_cmdSampleFormat(DSPvoice* voice, _PB* pb) {
   return addr;
 }
 
-void salBuildCommandList(signed short* dest, unsigned long nsDelay) {
-  static DSPvoice * voices[64];
-  u32 cycles;
-  u32 busClock;
-  u32 count;
-  u32 k;
-  u32 slot;
-  u32 addr;
-  u8 st;
-  u8 i;
-  DSPstudioinfo* sp;
-  DSPstudioinfo* src;
-  DSPvoice* voice;
-  DSPvoice* next;
-  _PB* pb;
-  u16* upd;
-  u32 adsrDone;
+void salBuildCommandList(s16* dest, u32 nsDelay) {
+  static const u16 pbOffsets[9] = {10, 12, 24, 14, 16, 26, 18, 20, 22};
+  static DSPvoice* voices[64];
 
+  u8 s;                        // r27
+  u8 mix_start;                // r1+0x17
+  u8 st;                       // r21
+  u8 st1;                      // r1+0x16
+  u8 getAuxFrame;              // r1+0x15
+  u16 rampResetOffsetFlags[5]; // r1+0xE4
+  DSPvoice* dsp_vptr;          // r30
+  DSPvoice* next_dsp_vptr;     // r1+0xE0
+  u32 tmp_addr;                // r1+0xDC
+  u32 addr;                    // r1+0xD8
+  u32 base;                    // r17
+  u32 in;                      // r1+0xD4
+  u32 voiceNum;                // r1+0xD0
+  u32 cyclesUsed;              // r24
+  u16* pptr;                   // r28
+  u16* pend;                   // r1+0xCC
+  u16 adsr_start;              // r1+0x34
+  u16 adsr_delta;              // r1+0x32
+  u16 old_adsr_delta;          // r1+0x30
+  s32 current_delta;           // r1+0xC8
+  s32 v;                       // r25
+  _PB* pb;                     // r31
+  _PB* last_pb;                // r20
+  u32 VoiceDone;               // r1+0xC4
+  u32 needsDelta;              // r19
+  u32 newVoice;                // r1+0xC0
+  _SPB* spb;                   // r26
+  DSPstudioinfo* stp;          // r29
+#ifdef _DEBUG
+  u32 dbgActiveVoices; // r1+0xBC
+#endif
+  u32 procVoiceFlag; // r1+0xB8
+  u32 offset;        // r1+0xB4
+  u32 endAddr;       // r1+0xB0
+  u32 loopAddr;      // r1+0xAC
+  u32 zeroAddr;      // r1+0x98
+  DSPvoice* sp78;
+  DSPvoice* sp74;
+
+#ifdef _DEBUG
+  dbgActiveVoices = 0;
+#endif
+  dspCmdCurBase = dspCmdPtr = dspCmdList;
+  dspCmdMaxPtr = dspCmdPtr + 0xC0;
   dspCmdLastLoad = NULL;
-  dspCmdPtr = dspCmdList;
-  dspCmdCurBase = dspCmdList;
-  dspCmdMaxPtr = (u16*)((u8*)dspCmdList + 0x180);
-
-  busClock = *(u32*)0x800000F8;
   if (nsDelay < 200) {
-    cycles = 0x28BE;
+    cyclesUsed = 10430;
   } else {
-    cycles = (nsDelay - 200) * (busClock / 400 / 5000) + 0x28BE;
+    cyclesUsed = ((nsDelay - 200) * ((__OSBusClock / 400) / 5000)) + 10430;
   }
   if (dspHRTFOn != FALSE) {
-    cycles += 0x10000 - 0x5038;
+    cyclesUsed += 45000;
   }
-  if (lbl_803CC35C != 0) {
-    cycles += 0xBB8;
-  }
-
-  for (st = 0; st < salMaxStudioNum; ++st) {
-    sp = &dspStudio[st];
-    if (sp->state != 1) {
-      continue;
-    }
-
-    voice = sp->voiceRoot;
-    while (voice != NULL) {
-      next = voice->next;
-      if (voice->postBreak != 0 || (voice->changed[0] & 0x20) != 0) {
-        HandleDepopVoice(sp, voice);
-        if (voice->virtualSampleID != 0xFFFFFFFF) {
-          salSynthSendMessage(voice, 3);
-        }
-        if (voice->state != 1 || voice->startupBreak != 0) {
-          salDeactivateVoice(voice);
-          voice->startupBreak = 0;
-        }
-      }
-      voice = next;
-    }
-
-    voice = sp->alienVoiceRoot;
-    while (voice != NULL) {
-      HandleDepopVoice(sp, voice);
-      voice = voice->nextAlien;
-    }
-    sp->alienVoiceRoot = NULL;
-
-    sal_cmdReserve(6);
-    sal_cmdPut16(0);
-    sal_cmdPutAddr((u32)sp->spb);
-
-    for (i = 0; i < sp->numInputs; ++i) {
-      src = &dspStudio[sp->in[i].studio];
-      sal_cmdReserve(12);
-      sal_cmdPut16(1);
-      sal_cmdPutAddr((u32)src->main[(salFrame ^ 1) & 1]);
-      sal_cmdPut16(sp->in[i].vol);
-      sal_cmdPut16(sp->in[i].volA);
-      sal_cmdPut16(sp->in[i].volB);
-    }
-
-    count = 0;
-    voice = sp->voiceRoot;
-    while (voice != NULL) {
-      voices[count++] = voice;
-      voice = voice->next;
-    }
-    SortVoices(voices, 0, count - 1);
-
-    for (k = count; k > 0; --k) {
-      voice = voices[k - 1];
-      if (voice->state == 0) {
-        continue;
-      }
-
-      pb = voice->pb;
-      if (voice->state == 1) {
-        voice->virtualSampleID = 0xFFFFFFFF;
-        pb->ve.currentDelta = 0x8000;
-        if (adsrSetup(&voice->adsr) != 0) {
-          salSynthSendMessage(voice, 0);
-          salDeactivateVoice(voice);
-          continue;
-        }
-        if (VOICE_U8(voice, 0x90) >= 5 && VOICE_U8(voice, 0x90) < 7) {
-          VOICE_U32(voice, 0x98) = 0;
-          voice->virtualSampleID = salSynthSendMessage(voice, 2);
-          if (VOICE_U32(voice, 0x98) == 0) {
-            salSynthSendMessage(voice, 1);
-            salDeactivateVoice(voice);
-            continue;
+  rampResetOffsetFlags[0] = 0;
+  for (st = 0; st < salMaxStudioNum; st++) {
+    if (dspStudio[st].state == 1) {
+      stp = &dspStudio[st];
+      for (dsp_vptr = stp->voiceRoot; dsp_vptr; dsp_vptr = next_dsp_vptr) {
+        next_dsp_vptr = dsp_vptr->next;
+        if ((dsp_vptr->postBreak != 0) || ((dsp_vptr->changed[0] & 0x20) != 0)) {
+          HandleDepopVoice(stp, dsp_vptr);
+          if (dsp_vptr->virtualSampleID != -1) {
+            salSynthSendMessage(dsp_vptr, 3);
+          }
+          if ((dsp_vptr->state != 1) || (dsp_vptr->startupBreak != 0)) {
+            salDeactivateVoice(dsp_vptr);
+            dsp_vptr->startupBreak = 0;
           }
         }
       }
-
-      pb->src.currentAddressFrac = 0;
-      pb->src.last_samples[0] = 0;
-      pb->src.last_samples[1] = 0;
-      pb->src.last_samples[2] = 0;
-      pb->src.last_samples[3] = 0;
-
-      if ((voice->flags & 1) != 0) {
-        memset(voice->itdBuffer, 0, 0x40);
-        DCFlushRange(voice->itdBuffer, 0x40);
-        pb->itd.targetShiftL = voice->itdShiftL;
-        pb->itd.targetShiftR = voice->itdShiftR;
-        pb->itd.flag = 1;
+      dsp_vptr = stp->alienVoiceRoot;
+      while (dsp_vptr) {
+        HandleDepopVoice(stp, dsp_vptr);
+        dsp_vptr = dsp_vptr->nextAlien;
+      }
+      stp->alienVoiceRoot = NULL;
+      if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
+        u16 size; // r1+0x2E
+        dspCmdPtr[0] = 13; // MORE
+        dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
+        dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+        size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
+        if (dspCmdLastLoad) {
+          dspCmdLastLoad[3] = size;
+          DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
+        } else {
+          dspCmdFirstSize = size;
+        }
+        dspCmdLastLoad = dspCmdPtr;
+        dspCmdLastSize = size;
+        dspCmdLastBase = dspCmdCurBase;
+        dspCmdCurBase = dspCmdPtr = dspCmdMaxPtr;
+        dspCmdMaxPtr = dspCmdPtr + 0xC0;
+      }
+      dspCmdPtr[0] = 0; // SETUP
+      dspCmdPtr[1] = (u32)stp->spb >> 16;
+      dspCmdPtr[2] = (u32)stp->spb;
+      dspCmdPtr += 3;
+      cyclesUsed += 0x2C62;
+      for (in = 0; in < stp->numInputs; in++) {
+        if ((dspCmdPtr + 6) > (dspCmdMaxPtr - 4)) {
+          u16 size; // r1+0x2C
+          dspCmdPtr[0] = 0xD; // MORE
+          dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
+          dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+          size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
+          if (dspCmdLastLoad) {
+            dspCmdLastLoad[3] = size;
+            DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
+          } else {
+            dspCmdFirstSize = size;
+          }
+          dspCmdLastLoad = dspCmdPtr;
+          dspCmdLastSize = size;
+          dspCmdLastBase = dspCmdCurBase;
+          dspCmdCurBase = dspCmdPtr = dspCmdMaxPtr;
+          dspCmdMaxPtr = dspCmdPtr + 0xC0;
+        }
+        dspCmdPtr[0] = 1; // DL_AND_VOL_MIX
+        dspCmdPtr[1] = (u32)dspStudio[stp->in[in].studio].main[salFrame ^ 1] >> 16;
+        dspCmdPtr[2] = (u32)dspStudio[stp->in[in].studio].main[salFrame ^ 1];
+        dspCmdPtr[3] = stp->in[in].vol;
+        dspCmdPtr[4] = stp->in[in].volA;
+        dspCmdPtr[5] = stp->in[in].volB;
+        dspCmdPtr += 6;
+        cyclesUsed += 0x294D;
+      }
+      last_pb = NULL;
+      for (v = 0, dsp_vptr = stp->voiceRoot, sp78 = dsp_vptr; dsp_vptr;
+           v++, dsp_vptr = dsp_vptr->next, sp74 = dsp_vptr) {
+        voices[v] = dsp_vptr;
+      }
+      voiceNum = (int)v;
+      SortVoices(voices, 0, voiceNum - 1);
+      procVoiceFlag = 0;
+      for (v = voiceNum; v > 0; v--) {
+        dsp_vptr = voices[v - 1];
+        if (dsp_vptr->state != 0) {
+          u8 i; // r1+0x14
+          pb = dsp_vptr->pb;
+          for (s = 1; s < 5; s++) {
+            rampResetOffsetFlags[s] = 0;
+          }
+          if (dsp_vptr->state == 1) {
+            dsp_vptr->virtualSampleID = -1;
+            dsp_vptr->pb->ve.currentDelta = 0x8000;
+            if (adsrSetup(&dsp_vptr->adsr) != 0) {
+              salSynthSendMessage(dsp_vptr, 0);
+              salDeactivateVoice(dsp_vptr);
+              continue;
+            }
+            dsp_vptr->virtualSampleID = -1;
+            switch (dsp_vptr->smp_info.compType) {
+            case 5:
+              dsp_vptr->vSampleInfo.loopBufferLength = 0;
+              dsp_vptr->virtualSampleID = salSynthSendMessage(dsp_vptr, 2);
+              if (dsp_vptr->vSampleInfo.loopBufferLength == 0) {
+                salSynthSendMessage(dsp_vptr, 1);
+                salDeactivateVoice(dsp_vptr);
+                continue;
+              }
+              break;
+            }
+            pb->src.currentAddressFrac = 0;
+            pb->src.last_samples[0] = 0;
+            pb->src.last_samples[1] = 0;
+            pb->src.last_samples[2] = 0;
+            pb->src.last_samples[3] = 0;
+            if ((dsp_vptr->flags & 0x80000000) != 0) {
+              memset(dsp_vptr->itdBuffer, 0, 0x40);
+              DCFlushRange(dsp_vptr->itdBuffer, 0x40);
+              pb->itd.targetShiftL = dsp_vptr->itdShiftL;
+              pb->itd.shiftL = dsp_vptr->itdShiftL;
+              pb->itd.targetShiftR = dsp_vptr->itdShiftR;
+              pb->itd.shiftR = dsp_vptr->itdShiftR;
+              pb->itd.flag = 1;
+            } else {
+              pb->itd.flag = 0;
+            }
+            switch (dsp_vptr->smp_info.compType) {
+            case 0:
+            case 4:
+            case 5: {
+              SNDADPCMinfo* adpcmInfo; // r18
+              u8 i;                    // r1+0x13
+              pb->addr.format = 0;
+              pb->adpcm.gain = 0;
+              adpcmInfo = dsp_vptr->smp_info.extraData;
+              pb->adpcm.yn2 = 0;
+              pb->adpcm.yn1 = 0;
+              pb->adpcm.pred_scale = adpcmInfo->initialPS;
+              for (i = 0; i < 8; i++) {
+                pb->adpcm.a[i][0] = adpcmInfo->coefTab[i][0];
+                pb->adpcm.a[i][1] = adpcmInfo->coefTab[i][1];
+              }
+              base = (u32)dsp_vptr->smp_info.addr * 2;
+              addr = base + 2;
+              dsp_vptr->playInfo.posHi = dsp_vptr->playInfo.posLo = 0;
+              if ((dsp_vptr->smp_info.compType == 4) || (dsp_vptr->smp_info.compType == 5)) {
+                pb->loopType = 1;
+              } else {
+                pb->adpcmLoop.loop_yn2 = adpcmInfo->loopY0;
+                pb->adpcmLoop.loop_yn1 = adpcmInfo->loopY1;
+                pb->adpcmLoop.loop_pred_scale = adpcmInfo->loopPS;
+                pb->loopType = 0;
+              }
+            } break;
+            case 1: {
+              DSPADPCMplusInfo* adpcmInfo; // r23
+              u8 i;                        // r1+0x12
+              pb->addr.format = 0;
+              pb->adpcm.gain = 0;
+              offset = (dsp_vptr->smp_info.offset + 0xD) / 14;
+              adpcmInfo = dsp_vptr->smp_info.extraData;
+              pb->adpcm.yn2 = adpcmInfo->blk[offset].Y0;
+              pb->adpcm.yn1 = adpcmInfo->blk[offset].Y1;
+              pb->adpcm.pred_scale = adpcmInfo->blk[offset].PS;
+              pb->adpcmLoop.loop_yn2 = adpcmInfo->loopY0;
+              pb->adpcmLoop.loop_yn1 = adpcmInfo->loopY1;
+              pb->adpcmLoop.loop_pred_scale = adpcmInfo->loopPS;
+              for (i = 0; i < 8; i++) {
+                pb->adpcm.a[i][0] = adpcmInfo->coefTab[i][0];
+                pb->adpcm.a[i][1] = adpcmInfo->coefTab[i][1];
+              }
+              base = (u32)dsp_vptr->smp_info.addr * 2;
+              addr = base + offset * 16 + 2;
+              dsp_vptr->playInfo.posHi = offset * 0xE;
+              dsp_vptr->playInfo.posLo = 0;
+            } break;
+            case 3: {
+              u8 i; // r1+0x11
+              pb->addr.format = 0x19;
+              pb->adpcm.gain = 0x100;
+              for (i = 0; i < 8; i++) {
+                pb->adpcm.a[i][0] = 0;
+                pb->adpcm.a[i][1] = 0;
+              }
+              addr = (u32)dsp_vptr->smp_info.offset + (base = (u32)dsp_vptr->smp_info.addr);
+              dsp_vptr->playInfo.posHi = dsp_vptr->smp_info.offset;
+              dsp_vptr->playInfo.posLo = 0;
+            } break;
+            case 2: {
+              u8 i; // r1+0x10
+              pb->addr.format = 0xA;
+              pb->adpcm.gain = 0x800;
+              for (i = 0; i < 8; i++) {
+                pb->adpcm.a[i][0] = 0;
+                pb->adpcm.a[i][1] = 0;
+              }
+              addr = dsp_vptr->smp_info.offset + (base = (u32)dsp_vptr->smp_info.addr >> 1);
+              dsp_vptr->playInfo.posHi = dsp_vptr->smp_info.offset;
+              dsp_vptr->playInfo.posLo = 0;
+            } break;
+            default:
+              MUSY_ASSERT(FALSE);
+              break;
+            }
+            pb->addr.currentAddressHi = addr >> 0x10;
+            pb->addr.currentAddressLo = addr;
+            dsp_vptr->currentAddr = addr;
+            if (dsp_vptr->smp_info.loopLength != 0) {
+              pb->addr.loopFlag = 1;
+              switch (dsp_vptr->smp_info.compType) {
+              case 0:
+              case 1:
+              case 4: {
+                u32 bn; // r1+0xA8
+                u32 bo; // r1+0xA4
+                bn = dsp_vptr->smp_info.loop / 14;
+                bo = dsp_vptr->smp_info.loop - (bn * 0xE);
+                loopAddr = base + bn * 16 + 2 + bo;
+                endAddr = dsp_vptr->smp_info.loop + dsp_vptr->smp_info.loopLength - 1;
+                bn = endAddr / 14;
+                bo = endAddr - (bn * 0xE);
+                endAddr = base + bn * 16 + 2 + bo;
+              } break;
+              case 5: {
+                u32 bn; // r1+0xA0
+                u32 bo; // r1+0x9C
+                loopAddr = ((u32)dsp_vptr->vSampleInfo.loopBufferAddr * 2) + 2;
+                endAddr = dsp_vptr->smp_info.loop + dsp_vptr->smp_info.loopLength - 1;
+                bn = endAddr / 14;
+                bo = endAddr - (bn * 0xE);
+                endAddr = base + bn * 16 + 2 + bo;
+                dsp_vptr->vSampleInfo.inLoopBuffer = 0;
+              } break;
+              case 2:
+              case 3:
+              default:
+                loopAddr = base + dsp_vptr->smp_info.loop;
+                endAddr = base + dsp_vptr->smp_info.loop + dsp_vptr->smp_info.loopLength - 1;
+                break;
+              }
+              pb->addr.loopAddressHi = loopAddr >> 16;
+              pb->addr.loopAddressLo = loopAddr;
+              pb->addr.endAddressHi = endAddr >> 16;
+              pb->addr.endAddressLo = endAddr;
+              pb->streamLoopCnt = 0;
+            } else {
+              pb->addr.loopFlag = 0;
+              switch (dsp_vptr->smp_info.compType) {
+              case 0:
+              case 1:
+              case 4:
+              case 5: {
+                u32 bn; // r1+0x94
+                u32 bo; // r1+0x90
+                bn = dsp_vptr->smp_info.length / 14;
+                bo = dsp_vptr->smp_info.length - (bn * 0xE);
+                tmp_addr = base + bn * 16 + 2 + bo;
+                zeroAddr = (dspARAMZeroBuffer * 2) + 2;
+              } break;
+              case 3:
+                tmp_addr = base + dsp_vptr->smp_info.length;
+                zeroAddr = dspARAMZeroBuffer;
+                break;
+              case 2:
+                tmp_addr = base + dsp_vptr->smp_info.length;
+                zeroAddr = dspARAMZeroBuffer >> 1;
+                break;
+              }
+              pb->addr.loopAddressHi = zeroAddr >> 16;
+              pb->addr.loopAddressLo = zeroAddr;
+              pb->addr.endAddressHi = tmp_addr >> 16;
+              pb->addr.endAddressLo = tmp_addr;
+            }
+            pb->srcSelect = dsp_vptr->srcTypeSelect;
+            pb->coefSelect = dsp_vptr->srcCoefSelect;
+            pb->state = (mix_start = dsp_vptr->singleOffset) ? 0 : 1;
+            pb->mix.vL = dsp_vptr->lastVolL = dsp_vptr->volL;
+            pb->mix.vR = dsp_vptr->lastVolR = dsp_vptr->volR;
+            pb->mix.vS = dsp_vptr->lastVolS = dsp_vptr->volS;
+            pb->mix.vAuxAL = dsp_vptr->lastVolLa = dsp_vptr->volLa;
+            pb->mix.vAuxAR = dsp_vptr->lastVolRa = dsp_vptr->volRa;
+            pb->mix.vAuxAS = dsp_vptr->lastVolSa = dsp_vptr->volSa;
+            pb->mixerCtrl = (pb->mix.vAuxAS | (pb->mix.vAuxAL | pb->mix.vAuxAR)) != 0 ? 1 : 0;
+            pb->mix.vAuxBL = dsp_vptr->lastVolLb = dsp_vptr->volLb;
+            pb->mix.vAuxBR = dsp_vptr->lastVolRb = dsp_vptr->volRb;
+            pb->mix.vAuxBS = dsp_vptr->lastVolSb = dsp_vptr->volSb;
+            pb->mix.vDeltaL = 0;
+            pb->mix.vDeltaR = 0;
+            pb->mix.vDeltaS = 0;
+            pb->mix.vDeltaAuxAL = 0;
+            pb->mix.vDeltaAuxAR = 0;
+            pb->mix.vDeltaAuxAS = 0;
+            pb->mix.vDeltaAuxBL = 0;
+            pb->mix.vDeltaAuxBR = 0;
+            pb->mix.vDeltaAuxBS = 0;
+            if (stp->type == SND_STUDIO_TYPE_STD) {
+              if ((pb->mix.vAuxBS | (pb->mix.vAuxBL | pb->mix.vAuxBR)) != 0) {
+                pb->mixerCtrl |= 2;
+              }
+              if ((pb->mix.vAuxBS | (pb->mix.vS | pb->mix.vAuxAS)) != 0) {
+                pb->mixerCtrl |= 4;
+              }
+            } else if ((pb->mix.vAuxAS | (pb->mix.vAuxBL | pb->mix.vAuxBR)) != 0) {
+              pb->mixerCtrl |= 0x10;
+            }
+            dsp_vptr->state = 2;
+            newVoice = 1;
+            goto block_186;
+          }
+          if ((dsp_vptr->smp_info.compType == 4) || (dsp_vptr->smp_info.compType == 5)) {
+            pb->adpcmLoop.loop_pred_scale = dsp_vptr->streamLoopPS;
+            if ((dsp_vptr->smp_info.compType == 5) && (dsp_vptr->vSampleInfo.inLoopBuffer == 0) &&
+                (pb->streamLoopCnt != 0)) {
+              u32 bn; // r1+0x8C
+              u32 bo; // r1+0x88
+              bn = (dsp_vptr->vSampleInfo.loopBufferLength - 1) / 14;
+              bo = (dsp_vptr->vSampleInfo.loopBufferLength - 1) - (bn * 14);
+              tmp_addr = ((u32)dsp_vptr->vSampleInfo.loopBufferAddr * 2) + bn * 16 + 2 + bo;
+              dsp_vptr->smp_info.addr = dsp_vptr->vSampleInfo.loopBufferAddr;
+              pb->addr.endAddressHi = tmp_addr >> 0x10;
+              pb->addr.endAddressLo = tmp_addr;
+              dsp_vptr->vSampleInfo.inLoopBuffer = 1;
+            }
+          }
+          if ((dsp_vptr->smp_info.loopLength == 0) &&
+              (dsp_vptr->playInfo.posHi >= dsp_vptr->smp_info.length)) {
+            salSynthSendMessage(dsp_vptr, 0);
+            salDeactivateVoice(dsp_vptr);
+            continue;
+          }
+          if (((dsp_vptr->changed[0] & 0x10) != 0) && (adsrSetup(&dsp_vptr->adsr) != 0)) {
+            salSynthSendMessage(dsp_vptr, 0);
+            salDeactivateVoice(dsp_vptr);
+            continue;
+          }
+          if ((dsp_vptr->changed[0] & 1) != 0) {
+            sal_setup_dspvol(&pb->mix.vDeltaL, &dsp_vptr->lastVolL, dsp_vptr->volL);
+            sal_setup_dspvol(&pb->mix.vDeltaR, &dsp_vptr->lastVolR, dsp_vptr->volR);
+            sal_setup_dspvol(&pb->mix.vDeltaS, &dsp_vptr->lastVolS, dsp_vptr->volS);
+            needsDelta = 1;
+          } else {
+            needsDelta =
+                salCheckVolErrorAndResetDelta(&pb->mix.vL, &pb->mix.vDeltaL, &dsp_vptr->lastVolL,
+                                              dsp_vptr->volL, rampResetOffsetFlags, 1);
+            needsDelta |=
+                salCheckVolErrorAndResetDelta(&pb->mix.vR, &pb->mix.vDeltaR, &dsp_vptr->lastVolR,
+                                              dsp_vptr->volR, rampResetOffsetFlags, 2);
+            needsDelta |=
+                salCheckVolErrorAndResetDelta(&pb->mix.vS, &pb->mix.vDeltaS, &dsp_vptr->lastVolS,
+                                              dsp_vptr->volS, rampResetOffsetFlags, 4);
+          }
+          if ((dsp_vptr->changed[0] & 2) != 0) {
+            sal_setup_dspvol(&pb->mix.vDeltaAuxAL, &dsp_vptr->lastVolLa, dsp_vptr->volLa);
+            sal_setup_dspvol(&pb->mix.vDeltaAuxAR, &dsp_vptr->lastVolRa, dsp_vptr->volRa);
+            sal_setup_dspvol(&pb->mix.vDeltaAuxAS, &dsp_vptr->lastVolSa, dsp_vptr->volSa);
+            if ((pb->mix.vDeltaAuxAS | (pb->mix.vDeltaAuxAL | pb->mix.vDeltaAuxAR)) != 0) {
+              pb->mixerCtrl |= 1;
+              needsDelta = 1;
+            } else if ((pb->mix.vAuxAS | (pb->mix.vAuxAL | pb->mix.vAuxAR)) != 0) {
+              pb->mixerCtrl |= 1;
+            } else {
+              pb->mixerCtrl &= ~1;
+            }
+          } else if ((pb->mixerCtrl & 1) != 0) {
+            u32 localNeedsDelta; // r1+0x84
+            localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vAuxAL, &pb->mix.vDeltaAuxAL,
+                                                            &dsp_vptr->lastVolLa, dsp_vptr->volLa,
+                                                            rampResetOffsetFlags, 8);
+            localNeedsDelta |= salCheckVolErrorAndResetDelta(&pb->mix.vAuxAR, &pb->mix.vDeltaAuxAR,
+                                                             &dsp_vptr->lastVolRa, dsp_vptr->volRa,
+                                                             rampResetOffsetFlags, 0x10);
+            localNeedsDelta |= salCheckVolErrorAndResetDelta(&pb->mix.vAuxAS, &pb->mix.vDeltaAuxAS,
+                                                             &dsp_vptr->lastVolSa, dsp_vptr->volSa,
+                                                             rampResetOffsetFlags, 0x20);
+            if ((localNeedsDelta | (pb->mix.vAuxAS | (pb->mix.vAuxAL | pb->mix.vAuxAR))) == 0) {
+              pb->mixerCtrl &= ~1;
+            } else {
+              needsDelta = 1;
+            }
+          } else {
+            pb->mix.vDeltaAuxAL = 0;
+            pb->mix.vDeltaAuxAR = 0;
+            pb->mix.vDeltaAuxAS = 0;
+          }
+          if ((dsp_vptr->changed[0] & 4) != 0) {
+            if (stp->type == SND_STUDIO_TYPE_STD) {
+              sal_setup_dspvol(&pb->mix.vDeltaAuxBL, &dsp_vptr->lastVolLb, dsp_vptr->volLb);
+              sal_setup_dspvol(&pb->mix.vDeltaAuxBR, &dsp_vptr->lastVolRb, dsp_vptr->volRb);
+              sal_setup_dspvol(&pb->mix.vDeltaAuxBS, &dsp_vptr->lastVolSb, dsp_vptr->volSb);
+              if ((pb->mix.vDeltaAuxBS | (pb->mix.vDeltaAuxBL | pb->mix.vDeltaAuxBR)) != 0) {
+                pb->mixerCtrl |= 2;
+                needsDelta = 1;
+              } else if ((pb->mix.vAuxBS | (pb->mix.vAuxBL | pb->mix.vAuxBR)) != 0) {
+                pb->mixerCtrl |= 2;
+              } else {
+                pb->mixerCtrl &= ~2;
+              }
+            } else {
+              sal_setup_dspvol(&pb->mix.vDeltaAuxBL, &dsp_vptr->lastVolLb, dsp_vptr->volLb);
+              sal_setup_dspvol(&pb->mix.vDeltaAuxBR, &dsp_vptr->lastVolRb, dsp_vptr->volRb);
+              if ((pb->mix.vDeltaAuxBL | pb->mix.vDeltaAuxBR) != 0) {
+                pb->mixerCtrl |= 0x10;
+                needsDelta = 1;
+              } else if ((pb->mix.vDeltaAuxAS |
+                          (pb->mix.vAuxAS | (pb->mix.vAuxBL | pb->mix.vAuxBR))) != 0) {
+                pb->mixerCtrl |= 0x10;
+              } else {
+                pb->mixerCtrl &= ~0x10;
+              }
+            }
+          } else if (stp->type == SND_STUDIO_TYPE_STD) {
+            if ((pb->mixerCtrl & 2) != 0) {
+              u32 localNeedsDelta; // r1+0x80
+              localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vAuxBL, &pb->mix.vDeltaAuxBL,
+                                                              &dsp_vptr->lastVolLb, dsp_vptr->volLb,
+                                                              rampResetOffsetFlags, 0x40);
+              localNeedsDelta |= salCheckVolErrorAndResetDelta(
+                  &pb->mix.vAuxBR, &pb->mix.vDeltaAuxBR, &dsp_vptr->lastVolRb, dsp_vptr->volRb,
+                  rampResetOffsetFlags, 0x80);
+              localNeedsDelta |= salCheckVolErrorAndResetDelta(
+                  &pb->mix.vAuxBS, &pb->mix.vDeltaAuxBS, &dsp_vptr->lastVolSb, dsp_vptr->volSb,
+                  rampResetOffsetFlags, 0x100);
+              if ((localNeedsDelta | (pb->mix.vAuxBS | (pb->mix.vAuxBL | pb->mix.vAuxBR))) == 0) {
+                pb->mixerCtrl &= ~2;
+              } else {
+                needsDelta = 1;
+              }
+            } else {
+              pb->mix.vDeltaAuxBL = 0;
+              pb->mix.vDeltaAuxBR = 0;
+              pb->mix.vDeltaAuxBS = 0;
+            }
+          } else if ((pb->mixerCtrl & 0x10) != 0) {
+            u32 localNeedsDelta; // r1+0x7C
+            localNeedsDelta = salCheckVolErrorAndResetDelta(&pb->mix.vAuxBL, &pb->mix.vDeltaAuxBL,
+                                                            &dsp_vptr->lastVolLb, dsp_vptr->volLb,
+                                                            rampResetOffsetFlags, 0x40);
+            localNeedsDelta |= salCheckVolErrorAndResetDelta(&pb->mix.vAuxBR, &pb->mix.vDeltaAuxBR,
+                                                             &dsp_vptr->lastVolRb, dsp_vptr->volRb,
+                                                             rampResetOffsetFlags, 0x80);
+            if ((localNeedsDelta | (pb->mix.vAuxBL | pb->mix.vAuxBR)) == 0) {
+              if ((pb->mix.vAuxAS | pb->mix.vDeltaAuxAS) == 0) {
+                pb->mixerCtrl &= ~0x10;
+              }
+            } else {
+              needsDelta = 1;
+            }
+          } else {
+            pb->mix.vDeltaAuxBL = 0;
+            pb->mix.vDeltaAuxBR = 0;
+            if ((pb->mix.vAuxAS | pb->mix.vDeltaAuxAS) != 0) {
+              pb->mixerCtrl |= 0x10;
+            }
+          }
+          if (needsDelta != 0) {
+            pb->mixerCtrl |= 8;
+          } else {
+            pb->mixerCtrl &= ~8;
+          }
+          if (stp->type == SND_STUDIO_TYPE_STD) {
+            if ((pb->mix.vS != 0) || (pb->mix.vDeltaS != 0) || (pb->mix.vAuxAS != 0) ||
+                (pb->mix.vDeltaAuxAS != 0) || (pb->mix.vAuxBS != 0) || (pb->mix.vDeltaAuxBS != 0)) {
+              pb->mixerCtrl |= 4;
+            } else {
+              pb->mixerCtrl &= ~4;
+            }
+          }
+          if ((dsp_vptr->changed[0] & 0x200) != 0) {
+            pb->itd.targetShiftL = dsp_vptr->itdShiftL;
+            pb->itd.targetShiftR = dsp_vptr->itdShiftR;
+          }
+          if ((dsp_vptr->changed[0] & 0x100) != 0) {
+            pb->srcSelect = dsp_vptr->srcTypeSelect;
+          }
+          if ((dsp_vptr->changed[0] & 0x80) != 0) {
+            pb->coefSelect = dsp_vptr->srcCoefSelect;
+          }
+          mix_start = 0;
+          newVoice = 0;
+          dsp_vptr->currentAddr = (pb->addr.currentAddressHi << 0x10) | pb->addr.currentAddressLo;
+        block_186:
+          if ((dsp_vptr->changed[mix_start] & 0x40) != 0) {
+            adsrRelease(&dsp_vptr->adsr);
+          }
+          if ((dsp_vptr->changed[mix_start] & 8) != 0) {
+            pb->src.ratioHi = dsp_vptr->pitch[mix_start] >> 0x10;
+            pb->src.ratioLo = dsp_vptr->pitch[mix_start];
+            dsp_vptr->playInfo.pitch = dsp_vptr->pitch[mix_start];
+          }
+          VoiceDone = adsrHandle(&dsp_vptr->adsr, &pb->ve.currentVolume, &pb->ve.currentDelta);
+          old_adsr_delta = pb->ve.currentDelta;
+          for (s = 0; s < 5; s++) {
+            pb->update.updNum[s] = 0;
+          }
+          pptr = dsp_vptr->patchData;
+          pend = (u16*)((u32)dsp_vptr->patchData + 0x80);
+          if (mix_start != 0) {
+            MUSY_ASSERT((pptr + 2) <= pend);
+            pptr[0] = 7;
+            pptr[1] = 1;
+            pptr += 2;
+            pb->update.updNum[mix_start]++;
+          }
+          sal_update_hostplayinfo(dsp_vptr);
+          for (s = mix_start + 1; s < 5; s++) {
+            if (VoiceDone != 0) {
+              MUSY_ASSERT((pptr + 2) <= pend);
+              pptr[0] = 7;
+              pptr[1] = 0;
+              pptr += 2;
+              pb->update.updNum[s]++;
+              salSynthSendMessage(dsp_vptr, 0);
+              salDeactivateVoice(dsp_vptr);
+              break;
+            } else {
+              if (rampResetOffsetFlags[s] != 0) {
+                for (i = 0; i < 9; i++) {
+                  if (((1 << i) & rampResetOffsetFlags[s]) != 0) {
+                    MUSY_ASSERT((pptr + 2) <= pend);
+                    pptr[0] = pbOffsets[i];
+                    pptr[1] = 0;
+                    pptr += 2;
+                    pb->update.updNum[s]++;
+                  }
+                }
+              }
+              if ((dsp_vptr->changed[s] & 0x20) != 0) {
+                adsrStartRelease(&dsp_vptr->adsr, 10);
+                dsp_vptr->postBreak = 1;
+              } else if (dsp_vptr->postBreak == 0) {
+                if ((dsp_vptr->changed[s] & 0x40) != 0) {
+                  adsrRelease(&dsp_vptr->adsr);
+                }
+                if ((dsp_vptr->changed[s] & 8) != 0) {
+                  MUSY_ASSERT((pptr + 4) <= pend);
+                  pptr[0] = 0x53;
+                  pptr[1] = dsp_vptr->pitch[s] >> 16;
+                  pptr[2] = 0x54;
+                  pptr[3] = dsp_vptr->pitch[s];
+                  pptr += 4;
+                  pb->update.updNum[s] += 2;
+                  dsp_vptr->playInfo.pitch = dsp_vptr->pitch[s];
+                }
+              }
+              current_delta = dsp_vptr->adsr.currentDelta;
+              VoiceDone = adsrHandle(&dsp_vptr->adsr, &adsr_start, &adsr_delta);
+              if (old_adsr_delta == adsr_delta) {
+                if (current_delta != 0) {
+                  MUSY_ASSERT((pptr + 2) <= pend);
+                  pptr[0] = 0x32;
+                  pptr[1] = adsr_start;
+                  pptr += 2;
+                  pb->update.updNum[s]++;
+                }
+              } else {
+                MUSY_ASSERT((pptr + 4) <= pend);
+                pptr[0] = 0x32;
+                pptr[1] = adsr_start;
+                pptr[2] = 0x33;
+                pptr[3] = adsr_delta;
+                pptr += 4;
+                pb->update.updNum[s] += 2;
+                old_adsr_delta = adsr_delta;
+              }
+              sal_update_hostplayinfo(dsp_vptr);
+            }
+          }
+          if (VoiceDone != 0) {
+            salSynthSendMessage(dsp_vptr, 0);
+            salDeactivateVoice(dsp_vptr);
+          }
+          DCStoreRangeNoSync(dsp_vptr->patchData, (u32)pptr - (u32)dsp_vptr->patchData);
+          cyclesUsed += dspMixerCycles[pb->mixerCtrl] + 0x4FE;
+          switch (pb->src.ratioHi) {
+          case 0:
+          case 1:
+            cyclesUsed += dspSRCCycles[pb->src.ratioHi][pb->srcSelect];
+            break;
+          default:
+            cyclesUsed += dspSRCCycles[2][pb->srcSelect];
+            break;
+          }
+          for (s = 0; s < 5; s++) {
+            cyclesUsed += pb->update.updNum[s] * 4;
+          }
+          if (cyclesUsed > (__OSBusClock / 400)) {
+            if ((newVoice == 0) && (VoiceDone == 0)) {
+              HandleDepopVoice(stp, dsp_vptr);
+            }
+            salDeactivateVoice(dsp_vptr);
+            salSynthSendMessage(dsp_vptr, 1);
+            for (v = v - 1; v > 0; v--) {
+              if (voices[v - 1]->state == 2) {
+                HandleDepopVoice(stp, voices[v - 1]);
+              }
+              salDeactivateVoice(voices[v - 1]);
+              salSynthSendMessage(voices[v - 1], 1);
+            }
+            for (st1 = st + 1; st1 < salMaxStudioNum; st1++) {
+              if (dspStudio[st1].state == 1) {
+                for (dsp_vptr = dspStudio[st1].voiceRoot; dsp_vptr; dsp_vptr = next_dsp_vptr) {
+                  next_dsp_vptr = dsp_vptr->next;
+                  if (dsp_vptr->state == 2) {
+                    HandleDepopVoice(&dspStudio[st1], dsp_vptr);
+                  }
+                  salDeactivateVoice(dsp_vptr);
+                  salSynthSendMessage(dsp_vptr, 1);
+                }
+              }
+            }
+            break;
+          } else {
+            if (!last_pb) {
+              if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
+                u16 size; // r1+0x2A
+                dspCmdPtr[0] = 13; // MORE
+                dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
+                dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+                size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
+                if (dspCmdLastLoad) {
+                  dspCmdLastLoad[3] = size;
+                  DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
+                } else {
+                  dspCmdFirstSize = size;
+                }
+                dspCmdLastLoad = dspCmdPtr;
+                dspCmdLastSize = size;
+                dspCmdLastBase = dspCmdCurBase;
+                dspCmdCurBase = dspCmdPtr = dspCmdMaxPtr;
+                dspCmdMaxPtr = dspCmdPtr + 0xC0;
+              }
+              dspCmdPtr[0] = 2; // PB_ADDR
+              dspCmdPtr[1] = (u32)pb >> 0x10;
+              dspCmdPtr[2] = (u32)pb;
+              dspCmdPtr += 3; // PROCESS
+#ifdef _DEBUG
+              dbgActiveVoices++;
+#endif
+              procVoiceFlag = 1;
+            } else {
+              last_pb->nextHi = (u32)pb >> 16;
+              last_pb->nextLo = (u32)pb;
+#ifdef _DEBUG
+              dbgActiveVoices++;
+#endif
+              procVoiceFlag = 1;
+              DCFlushRangeNoSync(last_pb, 0xBC);
+            }
+            last_pb = pb;
+          }
+        }
+      }
+      if (procVoiceFlag != 0) {
+        if ((dspCmdPtr + 1) > (dspCmdMaxPtr - 4)) {
+          u16 size; // r1+0x28;
+          dspCmdPtr[0] = 13; // MORE
+          dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
+          dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+          size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
+          if (dspCmdLastLoad) {
+            dspCmdLastLoad[3] = size;
+            DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
+          } else {
+            dspCmdFirstSize = size;
+          }
+          dspCmdLastLoad = dspCmdPtr;
+          dspCmdLastSize = size;
+          dspCmdLastBase = dspCmdCurBase;
+          dspCmdCurBase = dspCmdPtr = dspCmdMaxPtr;
+          dspCmdMaxPtr = dspCmdPtr + 0xC0;
+        }
+        *dspCmdPtr++ = 3; // PROCESS
+      }
+      if (last_pb) {
+        last_pb->nextHi = 0;
+        last_pb->nextLo = 0;
+        DCFlushRangeNoSync(last_pb, 0xBC);
+      }
+      getAuxFrame = (salAuxFrame + 1) % 3;
+      if (stp->auxAHandler) {
+        if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
+          u16 size; // r1+0x26
+          dspCmdPtr[0] = 13; // MORE
+          dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
+          dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+          size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
+          if (dspCmdLastLoad) {
+            dspCmdLastLoad[3] = size;
+            DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
+          } else {
+            dspCmdFirstSize = size;
+          }
+          dspCmdLastLoad = dspCmdPtr;
+          dspCmdLastSize = size;
+          dspCmdLastBase = dspCmdCurBase;
+          dspCmdCurBase = dspCmdPtr = dspCmdMaxPtr;
+          dspCmdMaxPtr = dspCmdPtr + 0xC0;
+        }
+        dspCmdPtr[0] = 4; // MIX_AUXA
+        dspCmdPtr[1] = (u32)stp->auxA[salAuxFrame] >> 16;
+        dspCmdPtr[2] = (u32)stp->auxA[salAuxFrame];
+        dspCmdPtr[3] = (u32)stp->auxA[getAuxFrame] >> 16;
+        dspCmdPtr[4] = (u32)stp->auxA[getAuxFrame];
+        dspCmdPtr += 5;
+      }
+      if (stp->type == SND_STUDIO_TYPE_STD) {
+        if (stp->auxBHandler) {
+          if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
+            u16 size; // r1+0x24
+            dspCmdPtr[0] = 13; // MORE
+            dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
+            dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+            size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
+            if (dspCmdLastLoad) {
+              dspCmdLastLoad[3] = size;
+              DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
+            } else {
+              dspCmdFirstSize = size;
+            }
+            dspCmdLastLoad = dspCmdPtr;
+            dspCmdLastSize = size;
+            dspCmdLastBase = dspCmdCurBase;
+            dspCmdCurBase = dspCmdPtr = dspCmdMaxPtr;
+            dspCmdMaxPtr = dspCmdPtr + 0xC0;
+          }
+          dspCmdPtr[0] = 5; // MIX_AUXB
+          dspCmdPtr[1] = (u32)stp->auxB[salAuxFrame] >> 16;
+          dspCmdPtr[2] = (u32)stp->auxB[salAuxFrame];
+          dspCmdPtr[3] = (u32)stp->auxB[getAuxFrame] >> 16;
+          dspCmdPtr[4] = (u32)stp->auxB[getAuxFrame];
+          dspCmdPtr += 5;
+        }
       } else {
-        pb->itd.flag = 0;
+        if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
+          u16 size; // r1+0x22
+          dspCmdPtr[0] = 13; // MORE
+          dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
+          dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+          size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
+          if (dspCmdLastLoad) {
+            dspCmdLastLoad[3] = size;
+            DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
+          } else {
+            dspCmdFirstSize = size;
+          }
+          dspCmdLastLoad = dspCmdPtr;
+          dspCmdLastSize = size;
+          dspCmdLastBase = dspCmdCurBase;
+          dspCmdCurBase = dspCmdPtr = dspCmdMaxPtr;
+          dspCmdMaxPtr = dspCmdPtr + 0xC0;
+        }
+        dspCmdPtr[0] = 16; // MIX_AUXB_LR
+        dspCmdPtr[1] = (u32)stp->auxB[salFrame] >> 16;
+        dspCmdPtr[2] = (u32)stp->auxB[salFrame];
+        dspCmdPtr[3] = (u32)stp->auxB[salFrame ^ 1] >> 16;
+        dspCmdPtr[4] = (u32)stp->auxB[salFrame ^ 1];
+        dspCmdPtr += 5;
       }
-
-      addr = sal_cmdSampleFormat(voice, pb);
-      pb->addr.currentAddressHi = (u16)(addr >> 16);
-      pb->addr.currentAddressLo = (u16)addr;
-      voice->currentAddr = addr;
-
-      sal_cmdSetupVolume(pb, voice);
-
-      upd = (u16*)voice->patchData;
-      adsrDone = 0;
-      for (slot = 0; slot < 5; ++slot) {
-        if ((voice->changed[slot] & 0x40) != 0) {
-          adsrRelease(&voice->adsr);
+      if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
+        u16 size; // r1+0x20
+        dspCmdPtr[0] = 13; // MORE
+        dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
+        dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+        size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
+        if (dspCmdLastLoad) {
+          dspCmdLastLoad[3] = size;
+          DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
+        } else {
+          dspCmdFirstSize = size;
         }
-        if ((voice->changed[slot] & 0x8) != 0) {
-          pb->src.ratioHi = (u16)(voice->pitch[slot] >> 16);
-          pb->src.ratioLo = (u16)voice->pitch[slot];
-          VOICE_U32(voice, 0xE4) = voice->pitch[slot];
-        }
-        adsrDone = adsrHandle(&voice->adsr, &pb->ve.currentVolume, &pb->ve.currentDelta);
-        for (i = 0; i < 5; ++i) {
-          pb->update.updNum[i] = 0;
-        }
-        if (slot != 0) {
-          upd[0] = 7;
-          upd[1] = 1;
-          upd += 2;
-          pb->update.updNum[slot] += 1;
-        }
-        sal_update_hostplayinfo(voice);
+        dspCmdLastLoad = dspCmdPtr;
+        dspCmdLastSize = size;
+        dspCmdLastBase = dspCmdCurBase;
+        dspCmdCurBase = dspCmdPtr = dspCmdMaxPtr;
+        dspCmdMaxPtr = dspCmdPtr + 0xC0;
       }
-
-      if (adsrDone != 0) {
-        salSynthSendMessage(voice, 0);
-        salDeactivateVoice(voice);
+      dspCmdPtr[0] = 6; // UPLOAD_LRS
+      dspCmdPtr[1] = (u32)stp->main[salFrame] >> 16;
+      dspCmdPtr[2] = (u32)stp->main[salFrame];
+      dspCmdPtr += 3;
+      spb = stp->spb;
+      DoDepopFade((long*)&spb->dpopLHi, (s16*)&spb->dpopLDelta, &stp->hostDPopSum.l);
+      DoDepopFade((long*)&spb->dpopRHi, (s16*)&spb->dpopRDelta, &stp->hostDPopSum.r);
+      DoDepopFade((long*)&spb->dpopSHi, (s16*)&spb->dpopSDelta, &stp->hostDPopSum.s);
+      DoDepopFade((long*)&spb->dpopALHi, (s16*)&spb->dpopALDelta, &stp->hostDPopSum.lA);
+      DoDepopFade((long*)&spb->dpopARHi, (s16*)&spb->dpopARDelta, &stp->hostDPopSum.rA);
+      DoDepopFade((long*)&spb->dpopASHi, (s16*)&spb->dpopASDelta, &stp->hostDPopSum.sA);
+      DoDepopFade((long*)&spb->dpopBLHi, (s16*)&spb->dpopBLDelta, &stp->hostDPopSum.lB);
+      DoDepopFade((long*)&spb->dpopBRHi, (s16*)&spb->dpopBRDelta, &stp->hostDPopSum.rB);
+      DoDepopFade((long*)&spb->dpopBSHi, (s16*)&spb->dpopBSDelta, &stp->hostDPopSum.sB);
+      DCFlushRangeNoSync(spb, 0x36);
+    }
+  }
+  if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
+    u16 size; // r1+0x1E
+    dspCmdPtr[0] = 13; // MORE
+    dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
+    dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+    size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
+    if (dspCmdLastLoad) {
+      dspCmdLastLoad[3] = size;
+      DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
+    } else {
+      dspCmdFirstSize = size;
+    }
+    dspCmdLastLoad = dspCmdPtr;
+    dspCmdLastSize = size;
+    dspCmdLastBase = dspCmdCurBase;
+    dspCmdCurBase = dspCmdPtr = dspCmdMaxPtr;
+    dspCmdMaxPtr = dspCmdPtr + 0xC0;
+  }
+  dspCmdPtr[0] = 17; // SET_OPPOSITE_LR
+  dspCmdPtr[1] = (u32)dspSurround >> 16;
+  dspCmdPtr[2] = (u32)dspSurround;
+  dspCmdPtr += 3;
+  for (st = 0; st < salMaxStudioNum; st++) {
+    if ((dspStudio[st].state == 1) && (dspStudio[st].isMaster != 0)) {
+      if ((dspCmdPtr + 3) > (dspCmdMaxPtr - 4)) {
+        u16 size; // r1+0x1C
+        dspCmdPtr[0] = 13; // MORE
+        dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
+        dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+        size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
+        if (dspCmdLastLoad) {
+          dspCmdLastLoad[3] = size;
+          DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
+        } else {
+          dspCmdFirstSize = size;
+        }
+        dspCmdLastLoad = dspCmdPtr;
+        dspCmdLastSize = size;
+        dspCmdLastBase = dspCmdCurBase;
+        dspCmdCurBase = dspCmdPtr = dspCmdMaxPtr;
+        dspCmdMaxPtr = dspCmdPtr + 0xC0;
       }
-
-      DCStoreRangeNoSync(voice->patchData, (u32)upd - (u32)voice->patchData);
+      dspCmdPtr[0] = 9; // MIX_AUXB_NOWRITE
+      dspCmdPtr[1] = (u32)dspStudio[st].main[salFrame] >> 16;
+      dspCmdPtr[2] = (u32)dspStudio[st].main[salFrame];
+      dspCmdPtr += 3;
     }
   }
-
-  for (st = 0; st < salMaxStudioNum; ++st) {
-    sp = &dspStudio[st];
-    if (sp->state != 1) {
-      continue;
+  if ((dspCmdPtr + 5) > (dspCmdMaxPtr - 4)) {
+    u16 size; // r1+0x1A
+    dspCmdPtr[0] = 13; // MORE
+    dspCmdPtr[1] = (u32)dspCmdMaxPtr >> 16;
+    dspCmdPtr[2] = (u32)dspCmdMaxPtr;
+    size = (((u32)(dspCmdPtr + 4) - (u32)dspCmdCurBase) + 3) & ~3;
+    if (dspCmdLastLoad) {
+      dspCmdLastLoad[3] = size;
+      DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
+    } else {
+      dspCmdFirstSize = size;
     }
-    if (sp->auxAHandler != NULL) {
-      sal_cmdReserve(6);
-      sal_cmdPut16(4);
-      sal_cmdPutAddr((u32)sp->auxA[salAuxFrame % 3]);
-    }
-    if (sp->type == 0 && sp->auxBHandler != NULL) {
-      sal_cmdReserve(6);
-      sal_cmdPut16(5);
-      sal_cmdPutAddr((u32)sp->auxB[salAuxFrame % 3]);
-    }
-    sal_cmdReserve(6);
-    sal_cmdPut16(6);
-    sal_cmdPutAddr((u32)sp->main[salAuxFrame & 1]);
-    sal_cmdDepopStudio(sp);
+    dspCmdLastLoad = dspCmdPtr;
+    dspCmdLastSize = size;
+    dspCmdLastBase = dspCmdCurBase;
+    dspCmdCurBase = dspCmdPtr = dspCmdMaxPtr;
+    dspCmdMaxPtr = dspCmdPtr + 0xC0;
   }
-
-  sal_cmdReserve(10);
-  sal_cmdPut16(0x11);
-  sal_cmdPutAddr((u32)dspSurround);
-  sal_cmdPut16(0);
-
-  for (st = 0; st < salMaxStudioNum; ++st) {
-    sp = &dspStudio[st];
-    if (sp->state == 1 && sp->isMaster != 0) {
-      sal_cmdReserve(6);
-      sal_cmdPut16(9);
-      sal_cmdPutAddr((u32)sp->main[salFrame & 1]);
+  {
+    u16 size; // r1+0x18
+    dspCmdPtr[0] = 14; // OUTPUT
+    dspCmdPtr[1] = (u32)dspSurround >> 16;
+    dspCmdPtr[2] = (u32)dspSurround;
+    dspCmdPtr[3] = (u32)dest >> 16;
+    dspCmdPtr[4] = (u32)dest;
+    dspCmdPtr += 5;
+    *dspCmdPtr++ = 15; // END
+    size = (((u32)dspCmdPtr - (u32)dspCmdCurBase) + 3) & ~3;
+    if (dspCmdLastLoad) {
+      dspCmdLastLoad[3] = size;
+      DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
+    } else {
+      dspCmdFirstSize = size;
     }
   }
-
-  if (lbl_803CC35C != 0) {
-    sal_cmdReserve(10);
-    sal_cmdPut16(0x12);
-    sal_cmdPut16(0x8000);
-    sal_cmdPut16(0x000A);
-    sal_cmdPutAddr(0x801133E0);
+  DCStoreRangeNoSync(dspCmdCurBase, (u32)dspCmdPtr - (u32)dspCmdCurBase);
+#ifdef _DEBUG
+  if (dbgActiveVoices > dbgActiveVoicesMax) {
+    dbgActiveVoicesMax = dbgActiveVoices;
   }
-
-  sal_cmdReserve(10);
-  sal_cmdPut16(0x0F);
-  sal_cmdPutAddr((u32)dspSurround);
-  sal_cmdPutAddr((u32)dest);
-
-  sal_cmdEndMarker();
-  sal_cmdFinishBlock();
+#endif
 }
 
 u32 salSynthSendMessage(DSPvoice* dsp_vptr, u32 mesg) {
