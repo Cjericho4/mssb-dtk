@@ -1075,3 +1075,17 @@ BOOL fn_800AF9B4(void* destination, u32 bytes) {
     lbl_803CC1A0 += bytes;
     return TRUE;
 }
+
+/* Two vertex buffers for the frame quad (lbl_803CBB00), the audio buffers,
+ * the projection, the decode and control threads, their message queue and
+ * their stacks. fn_800ADC40 reaches them through MovieThreadWork. */
+u8 lbl_802FC8A0[0x2000];
+u8 lbl_802FB8A0[0x1000] ATTRIBUTE_ALIGN(32);
+OSMessageQueue lbl_802FB870;
+OSMessage lbl_802FB850[8];
+OSThread lbl_802FB538;
+OSThread lbl_802FB220;
+Mtx44 lbl_802FB1E0;
+u8 lbl_802F93E0[2][0xF00] ATTRIBUTE_ALIGN(32);
+s16 lbl_802F93C0[12] ATTRIBUTE_ALIGN(32);
+s16 lbl_802F93A0[12] ATTRIBUTE_ALIGN(32);

@@ -171,7 +171,7 @@ extern void (*lbl_803CC190)(u32 frame);
 extern u8* lbl_803CC174;
 extern u32 lbl_803CC178;
 extern AIDCallback lbl_803CC18C;
-extern u8 lbl_802F93A0[];
+extern s16 lbl_802F93A0[12];
 extern ARQRequest lbl_803C78C4[2];
 extern ARQRequest lbl_803C7994[2];
 extern f32 lbl_803CCEEC;
