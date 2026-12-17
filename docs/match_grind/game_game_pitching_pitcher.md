@@ -1,23 +1,21 @@
-# game/game/pitching/pitcher  (.text 99.70%, 41/42 functions matched)
+# game/game/pitching/pitcher  (.text 99.98%, 41/42 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| pitchSetPhysicsConstants | pending | 94.18 | Register numbering on the veloZ/ballZ block; target reloads the 0x4330 bias constants per use |
+| pitchSetPhysicsConstants | pending | 99.69 | Pure FPR permutation: 18.44/dz/veloZ/dy/x-quotient get f8/f11/f10/f6/f7, target f6/f10/f11/f7/f8 |
 
 ## pitchSetPhysicsConstants
-dead ends:
-- Straight port 70.8; veloZ/ballZ/dz locals 73.8; re-reading ballVelocity.z as a readback 72.7
-- Statement-order hill-climbs: best 90.68 (DABCFGEIJHKL); E-before-G 88.54; shared inline helper with fn_3_70838 86.56
-- Int literals, named constants (18.44/100/0.001, all 8 combos): no effect
 worked:
-- horizontalGlobalParabolicVelo = pc[6] after the vertical midpoint calc, bulletBallConstants[bi+n] indexed separately (70.8 -> 81.18)
-- minigamePlayerSelectedOrder read as an s8 lvalue via MINIGAME_SELECTED_ORDER (88.27 -> 89.01)
-- Use the constant row directly and load ballZ before the X and Y velocity stores (93.77%).
+- Loop moved into `static inline findFrameWhenUnhittable(f32 ballZ, f32 veloZ)`; with the loop inline in the function the scheduler never loads ballZ early (93.77 -> 99.17)
+- dx, dy, dz locals assigned before the velocity.z store; the X/Y products read g_Pitcher.ballVelocity.z (gives dx*vz operand order)
+- Store order velocity.z, moundZ, velocity.x, velocity.y, pitchZ, airResistance (velocity.z before pitchZ gives the target's conversion slots and addi constant loads)
+- ballZ/veloZ main-function locals assigned right after the velocity.z store and passed to the helper (gives the fmr f11 copy) (99.17 -> 99.69)
 dead ends (current code):
-- 1750 random legal orders of the nine pre-loop statements, with and without ballZ in the X/Y denominators: none above the current order (best 92.68)
-- orders that follow the target's store order (velo.z, moundZ, pitchZ, velo.x, velo.y, airRes), 291 builds: best 89.01; velocity before pitchZ gives the target's conversion slots (pitchSpeed 0x8, 100-pc[4] 0x10) but scores 87.9
-- ballZ after the X/Y stores keeps the fmr (91.27); ballZ first removes it but 85.3
-- velo.z written first in the X/Y products: identical code (MWCC canonicalises); veloZ local in the products 86-88; dz local 82-85
-next: target multiplies (diff * velo.z readback) where ours has (readback * diff), and loads ballZ straight into the loop variable (no fmr); find what makes the readback vreg rank after the deltas, e.g. a different producer of the frsp.
+- every declaration order of ballZ, veloZ, dx, dy, dz: no change
+- all orders of moundZ, velocity.x, velocity.y, pitchZ, airResistance after the velocity.z store: none better
+- helper taking no parameters, or only ballZ or veloZ: 99.17; loop written inline with the same statement order: 85.66
+- order of the dx/dy/dz/pc assignments and where velocity.z goes among them: no change
+- older dead ends (statement orders without the helper, 1750+ random orders, literal forms) were all on the pre-helper code
+next: try `f32 mound = 18.44f` style local for moundZ, a local for the velocity.z value, or a parameterised helper for the velocity block (shared shape with fn_3_70838); declaration sweeps inside the helper.
 
 ## Open questions
 - Enum-shaped values with no enum: ChargePitchType, TypeOfPitch (2 = change-up), nonCaptainStarPitch.
