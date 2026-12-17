@@ -1626,6 +1626,7 @@ Musyx/synth_vsamples.c:
 
 Musyx/s_data.c:
 	.text       start:0x800D2E54 end:0x800D3A34
+	.bss        start:0x8031D6D8 end:0x8031DCF0
 	.sbss       start:0x803CC328 end:0x803CC338
 
 Musyx/hw_dspctrl.c:

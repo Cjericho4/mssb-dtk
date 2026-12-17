@@ -2,9 +2,8 @@
 #include "musyx/musyx_priv.h"
 #include "musyx/synth.h"
 
-/* Sample-data stack block. Lives in lbl_8031D6D8 (.bss, owned by another unit);
- * lbl_803CC330 heads the list of stacks and lbl_803CC32C is the one groups are
- * pushed to. */
+/* Sample-data stack block. lbl_803CC330 heads the list of stacks and
+ * lbl_803CC32C is the one groups are pushed to. */
 typedef struct SDATA_STACK {
   struct SDATA_STACK* next; // offset 0x0, size 0x4
   s32 unk4;                 // offset 0x4, size 0x4
@@ -15,7 +14,7 @@ typedef struct SDATA_STACK {
   u32 aramBase2;            // offset 0x614, size 0x4
 } SDATA_STACK;
 
-extern SDATA_STACK lbl_8031D6D8;
+SDATA_STACK lbl_8031D6D8;
 /* .sbss is laid out in reverse declaration order. */
 SDATA_STACK* lbl_803CC330;
 SDATA_STACK* lbl_803CC32C;
