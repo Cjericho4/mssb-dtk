@@ -38,6 +38,10 @@
 #include "Unknown/File_0x80034e20.h"
 #include "HugeAnimStruct.h"
 
+/* C3 defines this returning int (act.c); the game REL was built against a
+ * prototype returning u8, which sta_c6 fn_3_E5A84 needs to match. */
+u8 fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
+
 typedef struct _StadiumBounds {
     Vec min;
     Vec max;

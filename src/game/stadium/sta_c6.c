@@ -144,6 +144,9 @@ typedef struct _ToyFieldObj {
 
 #define TOY_MODELS (TOY_ANIM_TABLE->entries)
 
+/* C3 defines this returning int (act.c); the game REL was built against a
+ * prototype returning u8, which sta_c6 fn_3_E5A84 needs to match. */
+u8 fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 extern void fn_800BDA24(void* arg);
 extern void fn_800BD478(void* actor, void* file);
 extern u8 lbl_80366158[0x30];
