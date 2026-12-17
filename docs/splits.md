@@ -2900,3 +2900,49 @@ Result: `4 files OK`. `text_4D960` stays at 100% for every section. `text_50898`
 (97.37%), `fn_2_513E8` (96.97%) and `fn_2_51470` (98.39%) all reached 100%. No
 function dropped. The three removed stubs were already at 100%, and their
 bytes now belong to the functions above them.
+
+## 2026-12-17: menus.rel `.bss` from `0xB298`; the rest is common
+
+### Regular `.bss` up to `0xB644`
+
+| Unit | Range | Evidence |
+|---|---|---|
+| `rep_0DE0.c` | `.bss 0xB298-0xB2A8` | Its floats at `0xB29C`/`0xB2A0` and bytes at `0xB2A4`/`0xB2A5`. MWCC emits a REL `.bss` section 8-aligned, so the section starts at `0xB298` and the unreferenced word there is its first object. Starting the split at `0xB29C` linked the floats 4 bytes late. `lbl_2_bss_B2A5` is a `u8` (size `0x1`). The split ends at `0xB2A8`: dtk refuses an auto split at the 2-aligned `0xB2A6`. |
+| (unowned) | `0xB2A8-0xB2B8` | `lbl_2_bss_B2A8`, unreferenced. It is the tail of `rep_0DE0` or a section of `rep_0F10`/`text_8782C`; nothing decides. |
+| `rep_0F60.c` | `.bss 0xB2B8-0xB2C0` | One f32 (sized 4); the next word is alignment. |
+| `text_8ED4C.c` | `.bss 0xB2C0-0xB640` | The `TitlePrompt` pointer, then an unreferenced `0x37C` block (`static`, as `text_82CF0`'s `0x6D4` block). `text_744C8` (`mainMenuCursorShown` + `lbl_2_bss_A844`) and `main_menu` (`lbl_2_bss_20`) have the same `0x380` shape. |
+| `rep_1028.c` | `.bss 0xB640-0xB644` | One f32. |
+
+With these flags MWCC orders `.bss` by reverse declaration order, referenced or
+not: an unreferenced global declared last is emitted first.
+
+### `0xB644` to the end (`0x340DDC`) is common `.bss`
+
+`lbl_2_bss_B644` is read only by `text_00110` (early in link order) but sits
+after `rep_1028`'s `.bss` (late), so it cannot be regular `.bss`. From there on
+the readers rise in link order again (`text_00110`, `rep_01A0`, `text_0323C`,
+the captain units, `options_screen`, `text_1B1BC`, ..., `text_8782C`,
+`text_8ED4C`), which is how mwld lays out commons object by object. The
+GC/1.3.2 inflation bug (docs/common_bss.md) fits exactly:
+
+- `lbl_2_bss_DCE8` is `LineUpInfo[2][9]` (team stride `0x24`), `0x48` bytes,
+  but takes `0xBE4` = `0x48` + `lbl_2_bss_E8CC` (`0xB44`) + `menuCursors`
+  (`0x58`). One object, `text_0323C`'s.
+- `lbl_2_bss_1034C` takes `0x197E88` = `0x510` + `lbl_2_bss_1A81D4` (`0x5C`) +
+  the eight words `0x1A8230-0x1A824C` + `lbl_2_bss_1A8250`. The code memsets
+  `lbl_2_bss_1A8250` with `0x1978FC`, so it ends at `0x33FB4C`, where the next
+  reader's object starts. So there is one 1.6 MB buffer, not two.
+- `cssWork` uses `0x00-0x66` and takes `0xC4C` = `0x68` + `0xBE4`, the
+  `lbl_2_bss_DCE8` group again. This fits if its object also has those three
+  as tentative definitions from a header, which count toward the inflated size
+  but were already placed.
+- `lbl_2_bss_B644` is one `u32` (`OSGetTick`) but takes `0x2314`; its group is
+  not known.
+
+Not applied. objdiff does not count common symbols, so owning these ranges takes
+the bytes out of the data total; it does not match them. A `Matching` owner
+needs `-common on` (as `replay_inputs.c` and `camera.c` in game.rel). A partial
+claim does not link: the auto objects around it stay non-common and move ahead
+of every common. So the whole area has to become common at once, with owners
+where the arithmetic proves them and one-symbol `common_bss_<addr>.s` objects
+for the rest (the game.rel method).
