@@ -17,7 +17,7 @@ enum {
     DVD_BUFFER_SIZE = 0x20000
 };
 
-extern u8 lbl_802EAF80[0x2040];
+extern u8 thread2Stack[0x1000];
 
 void fn_800A68D4(u32 ptrToRequest);
 void fn_800A7A80(s32 result, DVDFileInfo* fileInfo);
@@ -114,7 +114,7 @@ void manageFileReadingProcess(void) {
                     OSCancelThread(&gDataDecompressorValues.t);
                     StartThreadForReadingFromDisk();
                     OSCancelThread(&lbl_803C6CF8.thread2);
-                    OSCreateThread(&lbl_803C6CF8.thread2, fn_800A77A0, NULL, lbl_802EAF80 + 0x1000,
+                    OSCreateThread(&lbl_803C6CF8.thread2, fn_800A77A0, NULL, thread2Stack + 0x1000,
                                    0x1000, 8, OS_THREAD_ATTR_DETACH);
                     OSResumeThread(&lbl_803C6CF8.thread2);
                     lbl_803C6CF8.cancel.flags[0] = DVD_READ_RETRY;
