@@ -1,4 +1,4 @@
-# main/Unknown/File_0x800dfdd4  (.text 97.69%, 18/33 functions matched)
+# main/Unknown/File_0x800dfdd4  (.text 98.10%, 18/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -16,14 +16,14 @@ they are not the original names.
 | fn_800E10B4 | pending | 94.13 | Callee-saved numbering (k is r15 in the target), an extra copy for prev |
 | fn_800E2580 | pending | 98.36 | Mode-6 copy: the `*cursor` temp is r3 and `dst + stride` r5 in the target, swapped here |
 | fn_800E2AB0 | exhausted | 91.27 | Target keeps &plane->data in r30; callee-saved numbering |
-| fn_800E2C18 | pending | 94.28 | Target strength-reduces the unrolled loop; row 1 s0 is a copy of row 0 s1 |
+| fn_800E2C18 | pending | 98.39 | Row pointer d is r9 and s1 r8 in the target, swapped here (all four cases) |
 | fn_800E32E8 | exhausted | 93.88 | Callee-saved numbering (cursor, scale) |
 | fn_800E33AC | pending | 98.27 | Frame 0x50 vs 0x68 (inline slots); volatile numbering |
-| fn_800E3860 | pending | 93.77 | Final store loop: target addresses acc[i+1..3] through lwzx with (i+n)*4 |
+| fn_800E3860 | pending | 94.36 | Final store loop: target unrolls 2 rows per pass and indexes acc[i*4+1..3] with lwzx |
 | fn_800E3E3C | exhausted | 92.21 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
 | fn_800E40E4 | pending | 97.38 | Register numbering |
-| fn_800E423C | pending | 97.31 | Frame 0xA8 vs 0xD8 (inline slots or spills); i/j register pairs; transition add order |
-| fn_800E46D4 | pending | 94.85 | Target frame 0x148 vs 0x108 (likely inline locals), keeps mvx/mvy = 0 in registers |
+| fn_800E423C | pending | 98.10 | Frame 0xA8 vs 0xD8; tag bits: target stores the getBit result into the run value's slot per branch |
+| fn_800E46D4 | pending | 96.47 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above |
 | fn_800E4FF4 | pending | 97.84 | First SETUP: target keeps `blocks` in r0, ours folds +0x48; READ_TREE reader address computed late |
 | fn_800E5940 | pending | 97.19 | No lead logged |
 
@@ -81,7 +81,12 @@ dead ends:
 ## fn_800E2C18
 worked:
 - Four half-pel cases spelled out row by row (45.5 -> 94.3).
-next: Reproduce the strength-reduced loop (row 1's s0 copies row 0's s1).
+- Vertical and bilinear cases: row 1 starts with `s0 = s1; s1 += srcStride;` (94.3 -> 98.39).
+dead ends:
+- Bilinear case as a row loop with pointers (61.1) or as the reference's nested i/j loop (68.2).
+- Copy case as a static inline helper (98.20); s0/s1/d declaration orders (no change or 98.20); d set before s0 (97.5).
+next: The d/s1 swap is the same in every case, so look for one shared cause (yFrac live into the cases, or per-case
+  inline helpers as in the reference's _MotionComp_00..11).
 
 ## fn_800E32E8
 worked:
@@ -100,8 +105,10 @@ worked:
 - fn_800E2310 kept out of line (see Build): 54.41 -> 93.77.
 - Summed mean; unrolled diff/min/max pass; locals for shift and escape bounds; readEscaped; `mean` declared last
   (45 -> 93.77).
+- Store loop as nested `i`/`j` loops (u32 j) indexing pred/acc with `i * 4 + j` (93.77 -> 94.36).
 dead ends:
 - Store-loop spellings (counters, row loops, sub-pointers, a storeBlock inline at 93.83 that still folds the indices).
+- Nested loops with s32 j (93.26) or `dst[i * stride + j]` (88.9).
 
 ## fn_800E3E3C
 worked:
@@ -122,14 +129,20 @@ worked:
 - Rewritten in the target's shape (tag readers through w, three-plane cursor loops, chained data/dc stores, hoisted
   scale and escape bounds); per-plane cursor pointer; 1-D transition index; `lo` as if/else; readEscaped; tag bits
   through getBit (25.8 -> 97.31).
+- lbl_800E82D8 as `[2][3]` indexed `[bit ? 1 : 0][state]` directly (target: mulli 0xC, base held in a stack slot;
+  the reference's mcbtypetrans[2][3]) (97.31 -> 98.10).
 dead ends:
+- `[2][3]` through a `const s32 (*)[3]` local (96.35); tagFlag / lo straight from getBit or as if/else (95.1-97.1).
 - Pointer-compare cursor loops (23-28); an inline readRun for the run loops (90.7; frame 0xB8, still short of 0xD8);
   match_sweep (2 rounds, nothing).
 
 ## fn_800E46D4
 worked:
+- Behaviour fix: mvx/mvy persist across macroblocks and reset to 0 only when the reference picture changes
+  (target: `li r23/r24, 0` inside the change branch, `add r24, r24, r6`; reference getMVector accumulates) (94.85 -> 96.47).
 - `static inline readMV(reader, shift)`; shift and range in locals; cursor set-up after the two calls (83.7 -> 94.85).
 dead ends:
+- The reference's `getMVector(&mv, reader, bits)` as a static inline (96.11, frame 0x108).
 - getBit in readMV (87.4; with an `int bit` local 94.85, frame 0x110); range wrap in an inline (73.3, 93.2 with
   getBit; frames 0x100 / 0x118); match_sweep (2 rounds, nothing).
 
@@ -141,6 +154,14 @@ dead ends:
   READ_TREE as a static inline (4FF4 97.45, 5940 86.0).
 
 ## Open questions
+- Reference source: Tilka/hvqm4 on GitHub (`h4m_audio_decode.c`, LGPL), a bit-exact clean-room decoder of HVQM4 1.3/1.5
+  written against the unoptimised SDK in "PK: Out of the Shadows". It gives the SDK's function names and helper
+  boundaries (our fn_ -> its name): 0488 init_global_constants, 07E8 setHVQPlaneDesc, 0904 _readTree, 0CC8 decodeHuff,
+  0D60 Ipic_BasisNumDec, 10B4 IpicDcvDec, 11C8 MakeNest, 156C WeightImBlock, 1708/1BB4 GetAotBasis/GetMCAotBasis,
+  20A0/2310 GetAotSum/GetMCAotSum, 2580 IntraAotBlock (OrgBlock inlined), 2898 IpicBlockDec, 29DC IpicLineDec,
+  2AB0 IpicPlaneDec, 2B8C initMCHandler, 2C18 _MotionComp, 32E8 MotionComp, 33AC decode_PB_cc, 3860 PrediAotBlock,
+  3E3C MCBlockDecMCNest, 40E4 MCBlockDecDCNest, 423C spread_PB_descMap, 46D4 BpicPlaneDec. Its code is restructured,
+  so use it for logic and helper boundaries, not statement order. Its audio decoder is hcs's, not Hudson's.
 - The three .bss tables (lbl_80328DA0 clamp, lbl_80328FA0 16-step reciprocal, lbl_80328FE0 1/n) keep their
   placeholder names. symbols.txt split lbl_80328FA0 (0x840) into 0x40 + lbl_80328FE0 0x800: fn_800E0488 fills them
   in two loops and fn_800E1708 / 1BB4 index the first only with a 4-bit difference.

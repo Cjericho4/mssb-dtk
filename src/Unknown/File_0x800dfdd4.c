@@ -124,8 +124,8 @@ typedef struct HVQM4PlaneCursor {
 
 extern void fn_800E2C18(u8* dst, s32 dstStride, u8* src, s32 srcStride, s32 xFrac, s32 yFrac);
 extern void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, u8* base, s32 blockStride, s32 k, s32 xFrac, s32 yFrac);
-// Mode transition table (2 x 3), indexed [bit * 3 + state].
-const s32 lbl_800E82D8[6] = { 1, 2, 0, 2, 0, 1 };
+// Mode transition table, indexed [bit][state].
+const s32 lbl_800E82D8[2][3] = { { 1, 2, 0 }, { 2, 0, 1 } };
 
 s32 lbl_803CC3FC; // leaf value shift
 s32 lbl_803CC3F8; // sign-extend leaf values
@@ -1079,8 +1079,8 @@ void fn_800E2C18(u8* dst, s32 dstStride, u8* src, s32 srcStride, s32 xFrac, s32 
         dst[1] = (src[1] + s1[1] + 1) >> 1;
         dst[2] = (src[2] + s1[2] + 1) >> 1;
         dst[3] = (src[3] + s1[3] + 1) >> 1;
-        s0 = src + srcStride;
-        s1 = s0 + srcStride;
+        s0 = s1;
+        s1 += srcStride;
         d = dst + dstStride;
         d[0] = (s0[0] + s1[0] + 1) >> 1;
         d[1] = (s0[1] + s1[1] + 1) >> 1;
@@ -1106,8 +1106,8 @@ void fn_800E2C18(u8* dst, s32 dstStride, u8* src, s32 srcStride, s32 xFrac, s32 
         dst[1] = (src[1] + src[2] + s1[1] + s1[2] + 2) >> 2;
         dst[2] = (src[2] + src[3] + s1[2] + s1[3] + 2) >> 2;
         dst[3] = (src[3] + src[4] + s1[3] + s1[4] + 2) >> 2;
-        s0 = src + srcStride;
-        s1 = s0 + srcStride;
+        s0 = s1;
+        s1 += srcStride;
         d = dst + dstStride;
         d[0] = (s0[0] + s0[1] + s1[0] + s1[1] + 2) >> 2;
         d[1] = (s0[1] + s0[2] + s1[1] + s1[2] + 2) >> 2;
@@ -1344,11 +1344,12 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, u8* base
     for (i = 0; i < 16; i++) {
         acc[i] = dc + contrast * diff[i] + acc[i];
     }
-    for (i = 0; i < 16; i += 4) {
-        dst[0] = tbl[pred[i] + (acc[i] >> shift) + 0x80];
-        dst[1] = tbl[pred[i + 1] + (acc[i + 1] >> shift) + 0x80];
-        dst[2] = tbl[pred[i + 2] + (acc[i + 2] >> shift) + 0x80];
-        dst[3] = tbl[pred[i + 3] + (acc[i + 3] >> shift) + 0x80];
+    for (i = 0; i < 4; i++) {
+        u32 j;
+
+        for (j = 0; j < 4; j++) {
+            dst[j] = tbl[pred[i * 4 + j] + (acc[i * 4 + j] >> shift) + 0x80];
+        }
         dst += stride;
     }
 }
@@ -1441,7 +1442,6 @@ void fn_800E40E4(HVQM4Work* w, HVQM4PlaneCursor* cursor) {
 // and the DC values of the three planes.
 void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
     HVQM4Work* w = seq->work;
-    const s32* transitions;
     s32 modeRun;
     s32 stateRun;
     s32 state;
@@ -1481,7 +1481,6 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
             stateRun += v;
         } while (v >= 0xFF);
     }
-    transitions = lbl_800E82D8;
     for (row = 0; row < seq->height; row += 8) {
         for (i = 0; i < 3; i++) {
             HVQM4PlaneCursor* c = &cursor[i];
@@ -1491,7 +1490,7 @@ void fn_800E423C(HVQM4Seq* seq, HVQM4PlaneCursor* cursor) {
         for (col = 0; col < seq->width; col += 8) {
             if (stateRun == 0) {
                 bit = getBit(&w->tagReader[1]);
-                state = transitions[(bit ? 1 : 0) * 3 + state];
+                state = lbl_800E82D8[bit ? 1 : 0][state];
                 stateRun = 0;
                 do {
                     v = fn_800E0CC8(&w->tagReader[1]);
@@ -1564,6 +1563,8 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
     HVQM4PlaneCursor cursor[3];
     HVQM4Work* w = seq->work;
     s32 refSet;
+    s32 mvx;
+    s32 mvy;
     s32 y;
     s32 x;
     s32 i;
@@ -1589,8 +1590,6 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
             if (refSel == 0) {
                 fn_800E40E4(w, cursor);
             } else {
-                s32 mvx = 0;
-                s32 mvy = 0;
                 s32 which = refSel - 1;
                 s32 shift;
                 s32 range;
@@ -1606,6 +1605,8 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
                         cursor[1].ref = cursor[1].outV;
                         cursor[2].ref = cursor[2].outV;
                     }
+                    mvy = 0;
+                    mvx = 0;
                 }
                 shift = w->mvShiftX[refSet];
                 range = 1 << (shift + 5);
