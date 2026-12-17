@@ -5,6 +5,9 @@
 #include "Dolphin/os.h"
 #include "musyx/musyx.h"
 
+u8 menuMusicStartVolume = 0x69;
+u8 lbl_803CB889 = 0x7D;
+
 void fn_8006295C(void) {
     if (audioFileDescriptors.enableMusic) {
         if (!menuMusic.playing2) {
