@@ -852,58 +852,48 @@ s32 fn_800E2310(HVQM4Work* w, s32* out, u8 count, u8* base, s32 stride, s32 k) {
     return blockMean(out);
 }
 
-// Reconstructs a 4x4 luma block: mode 6 copies raw bytes from the stream, otherwise the
-// weighted block sums are rescaled around `base` and saturated through the clamp table.
+// Mode 6 copies a raw 4x4 block from the stream. Other modes rescale the weighted
+// block sums around `base` and saturate them through the clamp table.
 void fn_800E2580(HVQM4Work* w, u8* dst, s32 stride, u8 base, u8 mode, s32 k) {
     s32 sums[16];
-    u8* tbl = lbl_80328DA0;
+    u8* clamp = lbl_80328DA0;
 
     if (mode == 6) {
-        u8** cursor = &w->stream[k].ptr;
-        u8* d = dst + stride;
+        HVQM4Stream* stream = &w->stream[k];
+        u8* row = dst;
+        s32 rows;
 
-        dst[0] = *(*cursor)++;
-        dst[1] = *(*cursor)++;
-        dst[2] = *(*cursor)++;
-        dst[3] = *(*cursor)++;
-        d[0] = *(*cursor)++;
-        d[1] = *(*cursor)++;
-        d[2] = *(*cursor)++;
-        d[3] = *(*cursor)++;
-        d += stride;
-        d[0] = *(*cursor)++;
-        d[1] = *(*cursor)++;
-        d[2] = *(*cursor)++;
-        d[3] = *(*cursor)++;
-        d += stride;
-        d[0] = *(*cursor)++;
-        d[1] = *(*cursor)++;
-        d[2] = *(*cursor)++;
-        d[3] = *(*cursor)++;
+        for (rows = 4; rows > 0; rows--) {
+            row[0] = *stream->ptr++;
+            row[1] = *stream->ptr++;
+            row[2] = *stream->ptr++;
+            row[3] = *stream->ptr++;
+            row += stride;
+        }
     } else {
         u8 shift = w->shift;
         s32 bias = fn_800E20A0(w, sums, mode, w->block, w->blockW, k);
 
         bias = ((base + 0x80) << shift) - bias;
-        dst[0] = tbl[(sums[0] + bias) >> shift];
-        dst[1] = tbl[(sums[1] + bias) >> shift];
-        dst[2] = tbl[(sums[2] + bias) >> shift];
-        dst[3] = tbl[(sums[3] + bias) >> shift];
+        dst[0] = clamp[(sums[0] + bias) >> shift];
+        dst[1] = clamp[(sums[1] + bias) >> shift];
+        dst[2] = clamp[(sums[2] + bias) >> shift];
+        dst[3] = clamp[(sums[3] + bias) >> shift];
         dst += stride;
-        dst[0] = tbl[(sums[4] + bias) >> shift];
-        dst[1] = tbl[(sums[5] + bias) >> shift];
-        dst[2] = tbl[(sums[6] + bias) >> shift];
-        dst[3] = tbl[(sums[7] + bias) >> shift];
+        dst[0] = clamp[(sums[4] + bias) >> shift];
+        dst[1] = clamp[(sums[5] + bias) >> shift];
+        dst[2] = clamp[(sums[6] + bias) >> shift];
+        dst[3] = clamp[(sums[7] + bias) >> shift];
         dst += stride;
-        dst[0] = tbl[(sums[8] + bias) >> shift];
-        dst[1] = tbl[(sums[9] + bias) >> shift];
-        dst[2] = tbl[(sums[10] + bias) >> shift];
-        dst[3] = tbl[(sums[11] + bias) >> shift];
+        dst[0] = clamp[(sums[8] + bias) >> shift];
+        dst[1] = clamp[(sums[9] + bias) >> shift];
+        dst[2] = clamp[(sums[10] + bias) >> shift];
+        dst[3] = clamp[(sums[11] + bias) >> shift];
         dst += stride;
-        dst[0] = tbl[(sums[12] + bias) >> shift];
-        dst[1] = tbl[(sums[13] + bias) >> shift];
-        dst[2] = tbl[(sums[14] + bias) >> shift];
-        dst[3] = tbl[(sums[15] + bias) >> shift];
+        dst[0] = clamp[(sums[12] + bias) >> shift];
+        dst[1] = clamp[(sums[13] + bias) >> shift];
+        dst[2] = clamp[(sums[14] + bias) >> shift];
+        dst[3] = clamp[(sums[15] + bias) >> shift];
     }
 }
 

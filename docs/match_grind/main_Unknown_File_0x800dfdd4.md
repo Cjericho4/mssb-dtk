@@ -1,4 +1,4 @@
-# main/Unknown/File_0x800dfdd4  (.text 97.69%, 19/33 functions matched)
+# main/Unknown/File_0x800dfdd4  (.text 97.74%, 20/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -13,7 +13,6 @@ they are not the original names.
 |---|---|---|---|
 | fn_800DFDD4 | pending | 96.62 | Header sample insert form; target hoists `channels - 8` into r10 |
 | fn_800E10B4 | pending | 94.13 | Callee-saved numbering (k is r15 in the target), an extra copy for prev |
-| fn_800E2580 | pending | 98.36 | Mode-6 copy: the `*cursor` temp is r3 and `dst + stride` r5 in the target, swapped here |
 | fn_800E2AB0 | exhausted | 91.27 | Target keeps &plane->data in r30; callee-saved numbering |
 | fn_800E2C18 | pending | 94.28 | Target strength-reduces the unrolled loop; row 1 s0 is a copy of row 0 s1 |
 | fn_800E32E8 | exhausted | 93.88 | Callee-saved numbering (cursor, scale) |
@@ -56,14 +55,6 @@ worked:
   (70 -> 94.13).
 dead ends:
 - delta as s16 (87.5); prev/pred/n back in the row block (93.5); delta/val at top; for loop for n; u8 val.
-
-## fn_800E2580
-worked:
-- Mode-6 raw copies row by row; the weighted path steps dst itself (62.6 -> 98.4).
-dead ends:
-- copyRaw inline (97.64); `d` set after row 0; `d` from dst; HVQM4Stream local; direct `w->stream[k].ptr++` (96.8);
-  stepping dst itself (98.59, loses the separate row pointer); row loops with s32/int/down counters (98.47-98.59);
-  `d` or cursor at function scope; match_sweep (2 rounds, nothing).
 
 ## fn_800E2AB0
 worked:
@@ -134,6 +125,8 @@ dead ends:
   READ_TREE as a static inline (4FF4 97.45, 5940 86.0).
 
 ## Open questions
+- Mode 6 is the raw block path in fn_800E2580 and fn_800E3E3C. No HVQM4 mode enum is in the headers.
+  A stream pointer followed by a row pointer and a four-row countdown matches the raw copy in fn_800E2580.
 - The three .bss tables (lbl_80328DA0 clamp, lbl_80328FA0 16-step reciprocal, lbl_80328FE0 1/n) keep their
   placeholder names. symbols.txt split lbl_80328FA0 (0x840) into 0x40 + lbl_80328FE0 0x800: fn_800E0488 fills them
   in two loops and fn_800E1708 / 1BB4 index the first only with a 4-bit difference.
