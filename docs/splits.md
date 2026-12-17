@@ -1439,7 +1439,7 @@ itself and is called only from `Unknown/movie.c` (`MovStreamThread`,
   `0x803CC3F8`. No other code reads any of them.
 - **Shared statics.** The two `.sbss` words are read by `fn_800E0904` and by
   `fn_800E4FF4`/`fn_800E5940` at the other end of the range; `.bss
-  lbl_80328DA0` by `fn_800E0488`, `fn_800E156C`, `HVQM4DecodeRawOrWeightedBlock` and
+  lbl_80328DA0` by `fn_800E0488`, `fn_800E156C`, `IntraAotBlock` and
   `fn_800E3860`.
 - No extab, no `.sdata2`. The `.bss` objects (`lbl_80328DA0`,
   `lbl_80328FA0`) sit in the block after the SDK `.bss` and stay unowned, as in

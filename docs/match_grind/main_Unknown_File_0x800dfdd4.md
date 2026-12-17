@@ -122,8 +122,8 @@ dead ends:
   getBit; frames 0x100 / 0x118); match_sweep (2 rounds, nothing).
 
 ## Open questions
-- Mode 6 is the raw block path in HVQM4DecodeRawOrWeightedBlock and fn_800E3E3C. No HVQM4 mode enum is in the headers.
-  A stream pointer followed by a row pointer and a four-row countdown matches the raw copy in HVQM4DecodeRawOrWeightedBlock.
+- Mode 6 is the raw block path in IntraAotBlock and fn_800E3E3C. No HVQM4 mode enum is in the headers.
+  A stream pointer followed by a row pointer and a four-row countdown matches the raw copy in IntraAotBlock.
 - The three .bss tables (lbl_80328DA0 clamp, lbl_80328FA0 16-step reciprocal, lbl_80328FE0 1/n) keep their
   placeholder names. symbols.txt split lbl_80328FA0 (0x840) into 0x40 + lbl_80328FE0 0x800: fn_800E0488 fills them
   in two loops and fn_800E1708 / 1BB4 index the first only with a 4-bit difference.
