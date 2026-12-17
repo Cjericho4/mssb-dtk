@@ -1,10 +1,10 @@
-# main/Unknown/File_0x8003ae64  (.text 99.74%, 9/12 functions matched)
+# main/Unknown/File_0x8003ae64  (.text 99.91%, 10/12 functions matched)
+readability pass pending: sceneDrawingLogic
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_8004053C | pending | 99.08 | step 5 load order (lbl_800E6910 before lbl_802D4AE0) |
 | fn_80040C14 | pending | 99.38 | register order in saveSizeErrors |
-| sceneDrawingLogic | pending | 99.58 | global base registers in steps 16 and 21 |
 
 ## fn_8004053C
 - Keep the u8 message arguments from the message box header. Keep the local message ID as u8 here and s32 in sceneDrawingLogic.
@@ -14,10 +14,12 @@
 - Keep the card serial as a u64. The compiler uses the empty argument register to compute its address.
 - The target uses r6 for the error mask, r7 for the requested blocks, r8 for the options size and r9 for the bit. A direct challenge[i - 1] access changes the loop. Declaring a size temporary or reordering locals did not finish the match.
 
-## sceneDrawingLogic
-- Step 16 keeps the save base in r26. Try a different boundary between initializeSaveFile and storeSaveSlots. Separate save and header locals did not recover the global register order.
+## Save helpers
+- sceneDrawingLogic step 16 goes through `createSave(task)`: initializeSaveFile, then slot, mask and the
+  challengeSlotUsed pointer in locals, passed with the save base to `copySaveBlocks`. storeSaveSlots is the same
+  copySaveBlocks call without the initialisation. Passing task fields or the global member directly at either call
+  loses the global base registers.
 - Check ARQ arguments at 0x8003CFA0 and 0x8003DCA0 for backups. Check 0x8003D334 and 0x8003E0B4 for restores. Only restores pass the ARAM address in r7.
-- Trace step 3 before changing the table at 0x803CB830. The halfword load at 0x8003C280 adds six bytes. The normal path from step 2 goes to 8 or 45. The next symbol at 0x803CB838 belongs to the graphics metrics unit.
 
 ## Save validation
 - Start at 0x8003FDB8 in fn_8003F2B8. Each of the three blocks starts at image offset 0x5F8 + slot * 0x450C. The state follows its four-byte header.

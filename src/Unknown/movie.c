@@ -12,19 +12,45 @@ static inline void pauseMovie(MovieDecoder* self) {
 }
 
 static inline void resumeMovie(MovieDecoder* self, u8 flag) {
-    u8 st;
-
     if (self == NULL) {
         return;
     }
-    st = self->flags;
-    if (st == 0 || st == 4) {
+    if (self->flags == 0 || self->flags == 4) {
         self->mode = flag;
         OSSendMessage(&lbl_802FB870, (OSMessage)1, OS_MESSAGE_NOBLOCK);
-    } else if (st & 2) {
+    } else if (self->flags & 2) {
         self->flags = 1;
         self->elapsed += OSGetTime() - self->startTime;
     }
+}
+
+u32 fn_800AD490(MovieDecoder* player) {
+    u8 flags;
+    s8 error;
+
+    if (player == NULL) {
+        return 0xC0000000;
+    }
+    flags = player->flags;
+    if (flags & 4) {
+        return 4;
+    }
+    error = (s8)lbl_803C6CF8.driveStatus;
+    switch (error) {
+    case 0:
+        break;
+    case -1:
+        return 0xA0000000;
+    default:
+        return error | 0x80000000;
+    }
+    if (flags & 2) {
+        return flags & 0x12;
+    }
+    if (flags & 1) {
+        return 1;
+    }
+    return 0;
 }
 
 void fn_800AD070(void) {
@@ -98,35 +124,6 @@ draw:
             lbl_803CC198 ^= 1;
         }
     }
-}
-
-u32 fn_800AD490(MovieDecoder* player) {
-    u8 flags;
-    s8 error;
-
-    if (player == NULL) {
-        return 0xC0000000;
-    }
-    flags = player->flags;
-    if (flags & 4) {
-        return 4;
-    }
-    error = (s8)lbl_803C6CF8.driveStatus;
-    switch (error) {
-    case 0:
-        break;
-    case -1:
-        return 0xA0000000;
-    default:
-        return error | 0x80000000;
-    }
-    if (flags & 2) {
-        return flags & 0x12;
-    }
-    if (flags & 1) {
-        return 1;
-    }
-    return 0;
 }
 
 void fn_800AD500(MovieDecoder* player, u8* data) {
