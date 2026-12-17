@@ -393,168 +393,6 @@ u32 adsrSetup(ADSR_VARS* adsr);
 u32 adsrHandle(ADSR_VARS* adsr, u16* adsr_start, u16* adsr_delta);
 void adsrStartRelease(ADSR_VARS* adsr, u32 time);
 
-#define VOICE_U8(v, off) (*(u8*)((u8*)(v) + (off)))
-#define VOICE_U32(v, off) (*(u32*)((u8*)(v) + (off)))
-
-static void sal_cmdSwitchBlock(void) {
-  u32 size;
-
-  dspCmdPtr[0] = 0x0D;
-  dspCmdPtr[1] = (u16)((u32)dspCmdMaxPtr >> 16);
-  dspCmdPtr[2] = (u16)(u32)dspCmdMaxPtr;
-  size = (((u32)dspCmdPtr + 8) - (u32)dspCmdCurBase + 3) & 0xFFF8;
-  if (dspCmdLastLoad != NULL) {
-    dspCmdLastLoad[3] = size;
-    DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
-  } else {
-    dspCmdFirstSize = size;
-  }
-
-  dspCmdLastLoad = dspCmdPtr;
-  dspCmdLastBase = dspCmdCurBase;
-  dspCmdLastSize = size;
-  dspCmdPtr = dspCmdMaxPtr;
-  dspCmdCurBase = dspCmdMaxPtr;
-  dspCmdMaxPtr = (u16*)((u8*)dspCmdMaxPtr + 0x180);
-}
-
-static void sal_cmdReserve(u32 bytes) {
-  if ((u32)dspCmdPtr + bytes > (u32)dspCmdMaxPtr - 8) {
-    sal_cmdSwitchBlock();
-  }
-}
-
-static void sal_cmdPut16(u32 v) {
-  *dspCmdPtr = (u16)v;
-  dspCmdPtr += 1;
-}
-
-static void sal_cmdPutAddr(u32 addr) {
-  sal_cmdPut16(addr >> 16);
-  sal_cmdPut16(addr & 0xFFFF);
-}
-
-static void sal_cmdEndMarker(void) {
-  sal_cmdReserve(2);
-  sal_cmdPut16(3);
-}
-
-static void sal_cmdFinishBlock(void) {
-  u32 size;
-
-  size = ((u32)dspCmdPtr - (u32)dspCmdCurBase + 3) & 0xFFF8;
-  if (dspCmdLastLoad != NULL) {
-    dspCmdLastLoad[3] = size;
-    DCStoreRangeNoSync(dspCmdLastBase, dspCmdLastSize);
-  } else {
-    dspCmdFirstSize = size;
-  }
-  DCStoreRangeNoSync(dspCmdCurBase, (u32)dspCmdPtr - (u32)dspCmdCurBase);
-}
-
-static void sal_cmdSetupVolume(_PB* pb, DSPvoice* dsp_vptr) {
-  if (dsp_vptr->changed[0] & 0x1) {
-    sal_setup_dspvol(&pb->mix.vDeltaL, &dsp_vptr->lastVolL, dsp_vptr->volL);
-    sal_setup_dspvol(&pb->mix.vDeltaR, &dsp_vptr->lastVolR, dsp_vptr->volR);
-    sal_setup_dspvol(&pb->mix.vDeltaS, &dsp_vptr->lastVolS, dsp_vptr->volS);
-    if (pb->mix.vDeltaL != 0 || pb->mix.vDeltaR != 0) {
-      pb->mixerCtrl |= 0x3;
-    } else {
-      pb->mixerCtrl &= ~0x3;
-    }
-  }
-}
-
-static void sal_cmdDepopStudio(DSPstudioinfo* sp) {
-  _SPB* spb = sp->spb;
-
-  DoDepopFade((long*)((u8*)spb + 0x00), (s16*)((u8*)spb + 0x04), &sp->hostDPopSum.l);
-  DoDepopFade((long*)((u8*)spb + 0x06), (s16*)((u8*)spb + 0x0A), &sp->hostDPopSum.r);
-  DoDepopFade((long*)((u8*)spb + 0x0C), (s16*)((u8*)spb + 0x10), &sp->hostDPopSum.s);
-  DoDepopFade((long*)((u8*)spb + 0x12), (s16*)((u8*)spb + 0x16), &sp->hostDPopSum.lA);
-  DoDepopFade((long*)((u8*)spb + 0x18), (s16*)((u8*)spb + 0x1C), &sp->hostDPopSum.rA);
-  DoDepopFade((long*)((u8*)spb + 0x1E), (s16*)((u8*)spb + 0x22), &sp->hostDPopSum.sA);
-  DoDepopFade((long*)((u8*)spb + 0x24), (s16*)((u8*)spb + 0x28), &sp->hostDPopSum.lB);
-  DoDepopFade((long*)((u8*)spb + 0x2A), (s16*)((u8*)spb + 0x2E), &sp->hostDPopSum.rB);
-  DoDepopFade((long*)((u8*)spb + 0x30), (s16*)((u8*)spb + 0x34), &sp->hostDPopSum.sB);
-  DCFlushRangeNoSync(spb, 0x36);
-}
-
-static u32 sal_cmdSampleFormat(DSPvoice* voice, _PB* pb) {
-  u8* si;
-  u8 fmt;
-  u32 len;
-  u32 start;
-  u32 addr;
-  u32 i;
-
-  fmt = VOICE_U8(voice, 0x90);
-  si = *(u8**)((u8*)voice + 0x7C);
-  len = VOICE_U32(voice, 0x78);
-  start = VOICE_U32(voice, 0x80);
-
-  if (fmt == 0 || fmt == 4 || fmt == 5) {
-    addr = len * 2;
-    addr += 2;
-    pb->addr.format = 0;
-    pb->adpcm.gain = 0;
-    pb->adpcm.yn1 = 0;
-    pb->adpcm.yn2 = 0;
-    pb->adpcm.pred_scale = si[2];
-    for (i = 0; i < 16; ++i) {
-      ((s16*)pb->adpcm.a)[i] = *(s16*)(si + 8 + i * 2);
-    }
-    if (fmt == 4 || fmt == 5) {
-      pb->loopType = 1;
-    } else {
-      pb->adpcmLoop.loop_yn2 = *(s16*)(si + 4);
-      pb->adpcmLoop.loop_yn1 = *(s16*)(si + 6);
-      pb->adpcmLoop.loop_pred_scale = si[3];
-      pb->loopType = 0;
-    }
-    VOICE_U32(voice, 0xDC) = 0;
-  } else if (fmt == 1) {
-    addr = len * 2;
-    addr += 2;
-    pb->addr.format = 0;
-    pb->adpcm.gain = 0;
-    pb->adpcm.yn2 = *(s16*)(si + 0x28);
-    pb->adpcm.yn1 = *(s16*)(si + 0x2A);
-    pb->adpcm.pred_scale = si[0x2C];
-    for (i = 0; i < 16; ++i) {
-      ((s16*)pb->adpcm.a)[i] = *(s16*)(si + 8 + i * 2);
-    }
-    pb->adpcmLoop.loop_yn2 = *(s16*)(si + 4);
-    pb->adpcmLoop.loop_yn1 = *(s16*)(si + 6);
-    pb->adpcmLoop.loop_pred_scale = si[3];
-    pb->loopType = 0;
-    VOICE_U32(voice, 0xDC) = 0;
-  } else if (fmt == 3) {
-    addr = start + len;
-    pb->addr.format = 0x19;
-    pb->adpcm.gain = 0x100;
-    for (i = 0; i < 16; ++i) {
-      ((s16*)pb->adpcm.a)[i] = 0;
-    }
-    pb->loopType = 0;
-    VOICE_U32(voice, 0xDC) = start;
-  } else if (fmt == 2 || fmt == 6) {
-    addr = start + (len >> 1);
-    pb->addr.format = 0x0A;
-    pb->adpcm.gain = 0x800;
-    for (i = 0; i < 16; ++i) {
-      ((s16*)pb->adpcm.a)[i] = 0;
-    }
-    pb->loopType = (fmt == 6) ? 1 : 0;
-    VOICE_U32(voice, 0xDC) = start;
-  } else {
-    return 0;
-  }
-
-  VOICE_U32(voice, 0xE0) = 0;
-  return addr;
-}
-
 void salBuildCommandList(s16* dest, u32 nsDelay) {
   static const u16 pbOffsets[9] = {10, 12, 24, 14, 16, 26, 18, 20, 22};
   static DSPvoice* voices[64];
@@ -716,6 +554,7 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             dsp_vptr->virtualSampleID = -1;
             switch (dsp_vptr->smp_info.compType) {
             case 5:
+            case 6:
               dsp_vptr->vSampleInfo.loopBufferLength = 0;
               dsp_vptr->virtualSampleID = salSynthSendMessage(dsp_vptr, 2);
               if (dsp_vptr->vSampleInfo.loopBufferLength == 0) {
@@ -803,7 +642,8 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               dsp_vptr->playInfo.posHi = dsp_vptr->smp_info.offset;
               dsp_vptr->playInfo.posLo = 0;
             } break;
-            case 2: {
+            case 2:
+            case 6: {
               u8 i;
               pb->addr.format = 0xA;
               pb->adpcm.gain = 0x800;
@@ -814,6 +654,9 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               addr = dsp_vptr->smp_info.offset + (base = (u32)dsp_vptr->smp_info.addr >> 1);
               dsp_vptr->playInfo.posHi = dsp_vptr->smp_info.offset;
               dsp_vptr->playInfo.posLo = 0;
+              if (dsp_vptr->smp_info.compType == 6) {
+                pb->loopType = 1;
+              }
             } break;
             default:
               MUSY_ASSERT(FALSE);
@@ -848,6 +691,11 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
                 endAddr = base + bn * 16 + 2 + bo;
                 dsp_vptr->vSampleInfo.inLoopBuffer = 0;
               } break;
+              case 6:
+                loopAddr = (u32)dsp_vptr->vSampleInfo.loopBufferAddr >> 1;
+                endAddr = dsp_vptr->smp_info.loop + (dsp_vptr->smp_info.loopLength + base - 1);
+                dsp_vptr->vSampleInfo.inLoopBuffer = 0;
+                break;
               case 2:
               case 3:
               default:
@@ -869,17 +717,18 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
               case 5: {
                 u32 bn;
                 u32 bo;
-                bn = dsp_vptr->smp_info.length / 14;
-                bo = dsp_vptr->smp_info.length - (bn * 0xE);
+                bn = (dsp_vptr->smp_info.length - 1) / 14;
+                bo = (dsp_vptr->smp_info.length - 1) - (bn * 0xE);
                 tmp_addr = base + bn * 16 + 2 + bo;
                 zeroAddr = (dspARAMZeroBuffer * 2) + 2;
               } break;
               case 3:
-                tmp_addr = base + dsp_vptr->smp_info.length;
+                tmp_addr = base + (dsp_vptr->smp_info.length - 1);
                 zeroAddr = dspARAMZeroBuffer;
                 break;
               case 2:
-                tmp_addr = base + dsp_vptr->smp_info.length;
+              case 6:
+                tmp_addr = base + (dsp_vptr->smp_info.length - 1);
                 zeroAddr = dspARAMZeroBuffer >> 1;
                 break;
               }
@@ -890,6 +739,12 @@ void salBuildCommandList(s16* dest, u32 nsDelay) {
             }
             pb->srcSelect = dsp_vptr->srcTypeSelect;
             pb->coefSelect = dsp_vptr->srcCoefSelect;
+            pb->lpf.enabled = dsp_vptr->filterSwitch != 0;
+            if (dsp_vptr->filterSwitch != 0) {
+              pb->lpf.a0 = dsp_vptr->filterCoefA;
+              pb->lpf.b1 = dsp_vptr->filterCoefB;
+              pb->lpf.yn1 = 0;
+            }
             pb->state = (mix_start = dsp_vptr->singleOffset) ? 0 : 1;
             pb->mix.vL = dsp_vptr->lastVolL = dsp_vptr->volL;
             pb->mix.vR = dsp_vptr->lastVolR = dsp_vptr->volR;
