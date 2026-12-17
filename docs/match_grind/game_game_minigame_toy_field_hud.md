@@ -11,7 +11,13 @@ dead ends:
 - Moving the symbol local and using separate counters for the three reels do not help.
 - Deriving both sound offsets from one ID and changing voice, volume and reverb temporaries left the first call unchanged.
 - Extracting helpers for stopping the reels, starting the reels and assigning icons did not change the stadium register.
-next: Compare the first sound call with other slot machine states that keep a settings pointer live across the switch.
+- Helper rewritten in the sta_c2 `palacePlayHazardSfx` if/else shape (`vol` local), with one sound ID (`id * 2` offsets), with a stadium getter, or voice declared first: byte-identical.
+- Case 1 voice in a block or function-scope local, `u8` stadium paired with the voice local, and `scene->state` stored first: no help or worse.
+- `count` as s32/u16/u8 or declared first, `i`/`count` as int, `frame` at function scope, a second `next` local in the icon loop: same or worse, stadium stays r24.
+- `else switch`, nested ifs in the cleanup block and in case 1, cases 7 and 8 merged or `default`, no inner `case 3`, `for` loops in case 0/1/icon loop, `++reelPos >= 7`, reelHudStage store before the `i == 2` stop: same or worse.
+- A `&g_Minigame` getter for the turn-end check: byte-identical.
+- tools/match_sweep.py plain run: nothing improved.
+next: Stadium shares r24 with the pre-switch g_Minigame base in ours, r28 with case 2's settings pointer in the target; small test files show case-local values take the colour of values from other cases, so look for a source difference in how g_Minigame is addressed before the switch (turn-end check) or in case 2/3/6.
 
 ## Open questions
 - The direction codes in `dir` (-1 none, 2/5 + 1/2) and the `4` argument to getAnimRelatedCoordinates have no enum.

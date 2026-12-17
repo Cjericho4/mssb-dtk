@@ -813,7 +813,7 @@
   "rule": "decl",
   "bucket": "REG+imm+stack",
   "unit": "main/Unknown/File_0x800dfdd4",
-  "function": "fn_800E33AC",
+  "function": "HVQM4DecodeMacroblockTags",
   "from": 98.173,
   "to": 98.239,
   "desc": "swap declarations `s32 i;` / `s32 j;`"
@@ -1105,5 +1105,14 @@
   "from": 99.548,
   "to": 100.0,
   "desc": "order parent,index,parentMtx,bone,actor,parentBone"
+ },
+ {
+  "rule": "type",
+  "bucket": "SIZE_DIFF",
+  "unit": "game/game/fielding/fielder",
+  "function": "updateSomeAutoMovementAssignments",
+  "from": 99.752,
+  "to": 99.97,
+  "desc": "L5: `int best[3];` int -> s32"
  }
 ]
