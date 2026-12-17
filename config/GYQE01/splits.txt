@@ -1370,6 +1370,7 @@ Unknown/File_0x800a8518.c:
 	extab       start:0x800066C8 end:0x80006750
 	extabindex  start:0x8000858C end:0x80008658
 	.text       start:0x800A8518 end:0x800A94C4
+	.bss        start:0x802EF140 end:0x802EF2C0
 	.sbss       start:0x803CC128 end:0x803CC158
 
 Unknown/File_0x800a9520.c:

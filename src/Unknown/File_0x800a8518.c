@@ -597,3 +597,12 @@ void fn_800A94A8(s32 result, DVDCommandBlock* block) {
     lbl_803CC12C = 1;
     lbl_803CC13C = 0;
 }
+
+DVDCommandBlock lbl_802EF290;
+DVDCommandBlock lbl_802EF260;
+DVDCommandBlock lbl_802EF230;
+DVDCommandBlock lbl_802EF200;
+DVDCommandBlock lbl_802EF1D0;
+DVDCommandBlock lbl_802EF1A0;
+DVDCommandBlock lbl_802EF170;
+DVDCommandBlock lbl_802EF140;
