@@ -4,6 +4,8 @@
 #include "Dolphin/os.h"
 #include "Unknown/File_0x800acf14.h"
 
+ShadowState drawShadows;
+
 void fn_800BDE8C(int arg0) {
     drawShadows._4C = (arg0 & 7) << 5;
 }
