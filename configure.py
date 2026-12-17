@@ -898,7 +898,7 @@ config.libs = [
             Object(Matching, "game/minigame/toy_field.c"),
             Object(Matching, "game/minigame/minigame_fielder_anim.c"),
             Object(Matching, "game/stadium/sta_c3.c"),
-            Object(NonMatching, "game/stadium/sta_c6.c"),
+            Object(Matching, "game/stadium/sta_c6.c"),
             Object(NonMatching, "game/minigame/toy_field_hud.c"),
             Object(NonMatching, "game/stadium/sta_c5.c"),
             Object(NonMatching, "game/stadium/sta_c4.c"),
