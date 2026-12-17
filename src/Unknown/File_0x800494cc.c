@@ -21,7 +21,7 @@ typedef struct MenuLabel {
 
 extern GameSetUpStep gameSetUpStep;
 extern u8 lbl_803C5EE0[0x18];
-extern u32 lbl_803CBCF0;
+u32 lbl_803CBCF0;
 extern u8 menuNumber[0x28];
 extern u8 lbl_800EFBA4[];
 extern MenuLabel lbl_800FEF70[];

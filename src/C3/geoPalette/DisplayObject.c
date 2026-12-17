@@ -10,6 +10,8 @@
 #include "Unknown/File_0x800bde8c.h"
 #include "C3/geoPalette/geoPalette.h"
 
+u32 lbl_803CBB58 = 1;
+
 static const GXColor lbl_803CCFF8 = {0, 0, 0, 0x80};
 
 FogSettings fogSettings = {GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, {0, 0, 0, 0}};
@@ -1164,3 +1166,15 @@ void DOGet(struct DODisplayObj** dispObj, DODisplayDataPtr pal, u16 id) {
     *dispObj = _OSAllocFromHeap(0x20, sizeof(struct DODisplayObj));
     InitDisplayObjWithLayout(*dispObj, layout);
 }
+
+void* lbl_803CC21C;
+f32 lbl_803CC218;
+u8 lbl_803CC210[8];
+UnkShadowCallback lbl_803CC20C;
+Mtx* SkinInverseArray;
+Mtx* SkinForwardArray;
+DOTevSetupCallback lbl_803CC200;
+f32 lbl_803CC1FC;
+f32 lbl_803CC1F8;
+DOTevStageCallback lbl_803CC1F4;
+struct Light* lbl_803CC1F0;

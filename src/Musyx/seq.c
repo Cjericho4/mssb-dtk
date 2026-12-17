@@ -1700,3 +1700,7 @@ void seqInit()
     ClearNotes();
     InitPublicIds();
 }
+
+u16 seqMIDIPriority[8][16];
+SEQ_INSTANCE seqInstance[8];
+NOTE seqNote[256];

@@ -2900,3 +2900,98 @@ Result: `4 files OK`. `text_4D960` stays at 100% for every section. `text_50898`
 (97.37%), `fn_2_513E8` (96.97%) and `fn_2_51470` (98.39%) all reached 100%. No
 function dropped. The three removed stubs were already at 100%, and their
 bytes now belong to the functions above them.
+
+## 2026-12-17: DOL `.bss`, `.sbss` and `.data` given to their units
+
+Each claim below adds one range to a unit that already exists, plus the
+definitions in its source. Every step gave `4 files OK` with no function score
+change. Project data went from 40.43% to 43.48%.
+
+| Unit | Range added | Objects |
+|---|---|---|
+| `Unknown/mb_subfunc.c` | `.bss 0x802E4CE8-0x802E5200`, `.sbss 0x803CBD18-0x803CBD30` | `lbl_802E4CE8[16][0x50]`, nine small globals |
+| `Unknown/File_0x800a64e0.c` | `.bss 0x802E9F80-0x802EAF80` | disk-read thread stack |
+| `Unknown/File_0x800a76bc.c` | `.bss 0x802EAF80-0x802ECFC0` | `thread2Stack`, `readThreadStack`, `loaderFileInfo` |
+| `Unknown/graphic.c` | `.bss 0x802ED140-0x802EF140` | draw-thread stack (`static`, the unit uses `-common on`) |
+| `Unknown/File_0x800a8518.c` | `.bss 0x802EF140-0x802EF2C0` | eight `DVDCommandBlock`s |
+| `Unknown/mcard.c` | `.bss 0x802EF2C0-0x802F93A0` | card work area, stat, comment, file name, serial numbers |
+| `Unknown/movie.c` | `.bss 0x802F93A0-0x802FE8A0` | volume tables, audio buffers, two threads, message queue, stacks |
+| `Unknown/sound.c` | `.bss 0x802FE8A0-0x802FE8B8` | two `SndHeap`s |
+| `Unknown/sprt.c` | `.bss 0x802FE8B8-0x803009F8` | sprite pool, projections, render states, display lists |
+| `Unknown/File_0x800bde8c.c` | `.bss 0x803009F8-0x80300A48` | `drawShadows` |
+| `Musyx/seq.c` | `.bss 0x80300A48-0x8030E388` | `seqMIDIPriority`, `seqInstance`, `seqNote` |
+| `Musyx/synth_vsamples.c` | `.bss 0x8031CB88-0x8031D6D8` | `vs` |
+| `Musyx/s_data.c` | `.bss 0x8031D6D8-0x8031DCF0` | the SDATA stack |
+| `Unknown/File_0x8004a1bc.c` | `.data 0x800FB5B0-0x800FB5C0` | `skyPanoramaFileDescriptor` |
+| `Unknown/File_0x8004b7f4.c` | `.data 0x800FC388-0x800FC398` | `specialBatAttachSlots` |
+| `Unknown/File_0x800494cc.c` | `.sbss 0x803CBCF0-0x803CBCF8` | `lbl_803CBCF0` |
+| `Unknown/File_0x8006295c.c` | `.sdata 0x803CB888-0x803CB890` | menu music start volumes |
+| `Unknown/objinit.c` | `.sbss 0x803CBC58-0x803CBC60` | `lbl_803CBC58`, `actorSize` |
+| `C3/geoPalette/DisplayObject.c` | `.sdata 0x803CBB58-0x803CBB60`, `.sbss 0x803CC1F0-0x803CC220` | `lbl_803CBB58`, eleven callback and skinning words |
+
+`objinit.c` and `File_0x8003ae64.c` also define objects that were already in
+their ranges but only declared `extern`. `lbl_802D3D80` was trimmed from
+`0xD40` to `0xD3C`, the size of its `TexSlotTable`, which took
+`File_0x8003a37c`'s `.bss` from 50% to 100%.
+
+Each claimed range sits between two ranges of other units, or between a
+unit's range and the next one, and nothing outside the unit reads the
+objects. Where another unit also reads one (for example `actorSize`, read by
+`File_0x80023b04.c`), that reader is an `extern`, and the address rules out
+any other owner: `0x803CBC5C` is 4 mod 8, so it cannot start a TU's `.sbss`.
+
+### Getting MWCC to lay out `.bss` in address order
+
+MWCC places a `.bss` object by first reference in emitted code when it is
+defined before its users. Changing the order of the definitions at the top of
+the file does not change that. What works: keep the `extern`s at the top and
+put the definitions at the end of the file, after every user, in reverse
+address order (highest address first). This reproduced the target layout for
+`File_0x800a8518.c`, `mcard.c`, `seq.c`, `movie.c`, `sprt.c`, `objinit.c`,
+`File_0x8003ae64.c` and `DisplayObject.c`. `.sbss` follows the same rule.
+
+Use `ATTRIBUTE_ALIGN(32)` only where the target has the gap: `movie.c`'s
+audio buffers and volume tables, and `mcard.c`'s work area.
+
+### objdiff scores a data section all or nothing
+
+objdiff pairs `.bss` symbols by name and size, and a section with one size
+mismatch scores 0 matched bytes. `mcard.c`'s `.bss` was 99.87% when
+`mcardStat` was trimmed to `0x6C` and gave no credit. It is back at `0x70`,
+the size of the repo's `CARDStat`. Several symbols that dtk sized to the next
+symbol had to be split or trimmed to the object's real size:
+
+- `movie.c`: `lbl_802FB220` (`0x650`) is two `OSThread`s; `lbl_802FB870`
+  (`0x3030`) is a message queue and two stacks.
+- `sprt.c`: `lbl_802FE918` and `lbl_802FF978` each hold a second array.
+- `File_0x800a76bc.c`: `lbl_802EAF80` (`0x2040`) is two `0x1000` stacks and
+  `loaderFileInfo`.
+- `mb_subfunc.c`: `lbl_802E4CE8` `0x518` to `0x500`; `lbl_803CBD24` `0xC` to `0x8`.
+
+### `dvdsys.c` and `File_0x800a76bc.c` are probably one TU
+
+`initializeDVDSystem` (in `dvdsys.c`) passes `thread2Stack` to
+`OSCreateThread`. The stack is in `File_0x800a76bc.c`'s `.bss`, where that
+unit's C declares it `static` beside `readThreadStack` and `loaderFileInfo`.
+A file static read from another unit means the two are one TU. Merging the two units would need `dvdsys.c`'s ranges
+moved, which this pass did not do.
+
+### Left open
+
+- `.data 0x801000A8-0x80108AA8` (`35,328` bytes): five `UIRecordDescriptor`
+  tables. `lbl_801000A8` and `lbl_801041C8` are read by
+  `File_0x80061b9c.c`, `lbl_801075A8` by `File_0x8006cebc.c`, `lbl_80107688`
+  by `File_0x80058050.c` and `lbl_80108048` by `File_0x80057c08.c`. They hold
+  no relocations, and their order follows no single unit's `.text` order.
+  `team_management_screens.c`, whose `.data` starts at `0x80108AA8`, is the
+  likeliest owner, but nothing proves it. Every break between tables is
+  8-aligned, so a split among several units is also possible.
+- `.data 0x80112C40` (`dspAttenuationTab`, `dspScale2IndexTab`,
+  `dspDLSVolTab`): MusyX's `synth_dbtab.c`, a data-only unit between
+  `synth_vsamples.c` and `s_data.c`. It needs a new unit.
+- `.bss 0x802E4BC0` (`lbl_802E4BC0`, `0x128`): read by `File_0x80063718.c`,
+  `File_0x80063958.c` and `File_0x800639bc.c`. No reader proves the owner.
+- `Unknown/File_0x8005268c.c`: every function is at 100%, but its `.sdata2`
+  pool is in a different order. The target order probably comes from a
+  dead-stripped function.
+- The common block from `0x803297E0`: objdiff does not score commons.

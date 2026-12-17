@@ -16,18 +16,21 @@ typedef u8 CharacterStatsBytes[9][sizeof(CharacterStats)];
 #define CHEMISTRY_OFFSET 0x3B
 
 extern u8 lineUpInfoStruct[2][9][4];
-extern u8 lbl_802E4CE8[][0x50];
 extern u8 lbl_800E88A4[][2];
 extern u8 jukeboxWork[][0x50];
-extern u16 lbl_803CBD24;
-extern u8 lbl_803CBD18;
-extern u8 lbl_803CBD19;
-extern u16 lbl_803CBD1A;
-extern u8 lbl_803CBD1C;
-extern u8 lbl_803CBD1D;
-extern u8 lbl_803CBD1E;
-extern u8 lbl_803CBD1F;
-extern u8 lbl_803CBD20;
+
+u8 lbl_802E4CE8[16][0x50];
+
+/* .sbss, declared from the highest address down. */
+u16 lbl_803CBD24[4];
+u8 lbl_803CBD20;
+u8 lbl_803CBD1F;
+u8 lbl_803CBD1E;
+u8 lbl_803CBD1D;
+u8 lbl_803CBD1C;
+u16 lbl_803CBD1A;
+u8 lbl_803CBD19;
+u8 lbl_803CBD18;
 
 extern void fn_800A8B78(void* stream);
 extern u16 fn_800A8864(void);
@@ -259,15 +262,15 @@ void setCaptainLocInRoster(void) {
 }
 
 BOOL fn_800697B0(void) {
-    switch (lbl_803CBD24) {
+    switch (lbl_803CBD24[0]) {
     case 0:
         screenTextArray.textBanks[1] = ARAMTransfer(testTextFileDescriptor, 0, 1, 0);
-        lbl_803CBD24++;
+        lbl_803CBD24[0]++;
         break;
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
             fn_800111B4(screenTextArray.textBanks[1]);
-            lbl_803CBD24 = 0;
+            lbl_803CBD24[0] = 0;
             return FALSE;
         }
         break;

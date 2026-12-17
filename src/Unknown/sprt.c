@@ -68,10 +68,10 @@ typedef struct SpritePool {
 extern void fn_800B2240(SpriteBufEntry* entry);
 extern s32 fn_800B1EBC(SpriteTexObj* tex, s32 id, u32 width, u32 height);
 
-extern u8 lbl_802FE918[];
-extern u8 lbl_802FEBF8[];
-extern u8 lbl_802FF978[];
-extern SpritePool lbl_802FE8B8;
+extern u32 lbl_802FE8B8[24];
+extern SpriteProjection lbl_802FE918[24];
+extern SpriteRenderState lbl_802FEBF8[24];
+extern SpriteRenderState lbl_802FF978[24];
 extern SpriteVertex lbl_803C8A24[];
 
 extern void addDrawCallback(s32 phase, SpriteBufEntry* node);
@@ -646,7 +646,7 @@ void fn_800B24D4(s32 idx) {
 }
 
 void fn_800B251C(void) {
-    SpritePool* pool = &lbl_802FE8B8;
+    SpritePool* pool = (SpritePool*)lbl_802FE8B8;
     u32* handle;
     s32 i;
     u32 len;
@@ -723,7 +723,7 @@ void fn_800B27DC(Mtx44 m, GXProjectionType type) {
 }
 
 void fn_800B2854(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u32* handles, u32* sizes) {
-    SpritePool* pool = &lbl_802FE8B8;
+    SpritePool* pool = (SpritePool*)lbl_802FE8B8;
     s32 half;
     SpriteProjection* dst;
     u8* front;
@@ -778,3 +778,12 @@ void fn_800B2854(u8* buf, s32 size, Mtx44 proj, s32 projType, s32 count, u32* ha
     lbl_803CC1D8[1] = NULL;
     lbl_803CC1D8[0] = NULL;
 }
+
+/* SpritePool's objects: draw handles, projections, an unreferenced block,
+ * the two render-state sets and the display lists. */
+GDCurrentDL lbl_803006F8[2][24];
+SpriteRenderState lbl_802FF978[24];
+SpriteRenderState lbl_802FEBF8[24];
+u8 lbl_802FEBB8[0x40];
+SpriteProjection lbl_802FE918[24];
+u32 lbl_802FE8B8[24];

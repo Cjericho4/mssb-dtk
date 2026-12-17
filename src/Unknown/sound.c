@@ -4,7 +4,7 @@
 #include "Dolphin/ar.h"
 #include "musyx/musyx.h"
 
-extern SndHeap lbl_802FE8A0[2];
+SndHeap lbl_802FE8A0[2];
 SndHeap* lbl_803CBB10 = lbl_802FE8A0;
 
 SndConfig lbl_801112F0 = {0x40, 0x30, 0x10, 1, 0, 0x800000};

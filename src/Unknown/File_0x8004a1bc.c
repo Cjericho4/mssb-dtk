@@ -9,7 +9,7 @@
 
 extern GameSetUpStep gameSetUpStep;
 
-extern u8 skyPanoramaFileDescriptor[0x10];
+u32 skyPanoramaFileDescriptor[4] = {0x40B, 0x4037CF5C, 0x18B3A800, 0x208AF0};
 
 void fn_80049D3C(void);
 

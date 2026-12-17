@@ -124,6 +124,7 @@ Unknown/objinit.c:
 	.text       start:0x80022DAC end:0x80023B04
 	.rodata     start:0x800E6698 end:0x800E6708
 	.bss        start:0x8017EB40 end:0x8017EC00
+	.sbss       start:0x803CBC58 end:0x803CBC60
 	.sdata2     start:0x803CC560 end:0x803CC568
 
 Unknown/File_0x80023b04.c:
@@ -287,6 +288,7 @@ Unknown/File_0x800494cc.c:
 	extab       start:0x80006078 end:0x80006080
 	extabindex  start:0x80007C14 end:0x80007C20
 	.text       start:0x800494CC end:0x80049878
+	.sbss       start:0x803CBCF0 end:0x803CBCF8
 
 Unknown/File_0x80049878.c:
 	.text       start:0x80049878 end:0x80049C80
@@ -305,6 +307,7 @@ Unknown/File_0x8004a1bc.c:
 	extab       start:0x80006090 end:0x80006098
 	extabindex  start:0x80007C38 end:0x80007C44
 	.text       start:0x8004A1BC end:0x8004A2BC
+	.data       start:0x800FB5B0 end:0x800FB5C0
 
 Unknown/File_0x8004a2bc.c:
 	extab       start:0x80006098 end:0x800060A0
@@ -337,6 +340,7 @@ Unknown/File_0x8004b7f4.c:
 	extab       start:0x800060F8 end:0x80006120
 	extabindex  start:0x80007CD4 end:0x80007D10
 	.text       start:0x8004B6EC end:0x8004BEB0
+	.data       start:0x800FC388 end:0x800FC398
 
 Unknown/File_0x8004beb0.c:
 	extab       start:0x80006120 end:0x80006128
@@ -474,6 +478,7 @@ Unknown/File_0x8006295c.c:
 	extabindex  start:0x80008124 end:0x8000813C
 	.text       start:0x8006295C end:0x80062BE4
 	.rodata     start:0x800E69A8 end:0x800E69B8
+	.sdata      start:0x803CB888 end:0x803CB890
 
 Unknown/File_0x80062be4.c:
 	extab       start:0x800063E8 end:0x80006418
@@ -513,7 +518,9 @@ Unknown/mb_subfunc.c:
 	.text       start:0x80064754 end:0x80069A98
 	.rodata     start:0x800E69B8 end:0x800E6A00
 	.data       start:0x80108DB8 end:0x8010924C
+	.bss        start:0x802E4CE8 end:0x802E5200
 	.sdata      start:0x803CB8D0 end:0x803CB8D8
+	.sbss       start:0x803CBD18 end:0x803CBD30
 
 Unknown/File_0x80069a98.c:
 	extab       start:0x80006500 end:0x80006510
@@ -1311,6 +1318,7 @@ Unknown/File_0x800a64e0.c:
 	extab       start:0x800065E0 end:0x80006618
 	extabindex  start:0x80008430 end:0x80008484
 	.text       start:0x800A64E0 end:0x800A6900
+	.bss        start:0x802E9F80 end:0x802EAF80
 	.bss        start:0x803C6990 end:0x803C6CF8 align:4 common
 
 Unknown/dvdsys.c:
@@ -1344,6 +1352,7 @@ Unknown/File_0x800a76bc.c:
 	extabindex  start:0x80008508 end:0x8000852C
 	.text       start:0x800A76BC end:0x800A7AD8
 	.data       start:0x8010F420 end:0x8010F454
+	.bss        start:0x802EAF80 end:0x802ECFC0
 
 Unknown/File_0x800a7ad8.c:
 	extab       start:0x80006688 end:0x80006698
@@ -1358,6 +1367,7 @@ Unknown/graphic.c:
 	extabindex  start:0x80008544 end:0x8000858C
 	.text       start:0x800A7C08 end:0x800A8518
 	.rodata     start:0x800E77C8 end:0x800E7800
+	.bss        start:0x802ED140 end:0x802EF140
 	.bss        start:0x803C7420 end:0x803C77B8 align:4 common
 	.sdata      start:0x803CBAD0 end:0x803CBAD8
 	.sdata2     start:0x803CCED0 end:0x803CCEE0
@@ -1366,6 +1376,7 @@ Unknown/File_0x800a8518.c:
 	extab       start:0x800066C8 end:0x80006750
 	extabindex  start:0x8000858C end:0x80008658
 	.text       start:0x800A8518 end:0x800A94C4
+	.bss        start:0x802EF140 end:0x802EF2C0
 	.sbss       start:0x803CC128 end:0x803CC158
 
 Unknown/File_0x800a9520.c:
@@ -1386,6 +1397,7 @@ Unknown/mcard.c:
 	.text       start:0x800A9864 end:0x800ACF14
 	.rodata     start:0x800E7800 end:0x800E7B50
 	.data       start:0x80110090 end:0x801101B0
+	.bss        start:0x802EF2C0 end:0x802F93A0
 	.sbss       start:0x803CC158 end:0x803CC170
 	.sdata2     start:0x803CCEE0 end:0x803CCEE8
 
@@ -1399,6 +1411,7 @@ Unknown/movie.c:
 	.text       start:0x800AD070 end:0x800AFBF0
 	.rodata     start:0x800E7B50 end:0x800E7CB0
 	.data       start:0x801101C0 end:0x801112F0
+	.bss        start:0x802F93A0 end:0x802FE8A0
 	.bss        start:0x803C78A4 end:0x803C78C4 align:4 common
 	.sdata      start:0x803CBAD8 end:0x803CBB10
 	.sbss       start:0x803CC170 end:0x803CC1A8
@@ -1422,6 +1435,7 @@ Unknown/sound.c:
 	.text       start:0x800B07FC end:0x800B0A14
 	.rodata     start:0x800E7CB0 end:0x800E7D10
 	.data       start:0x801112F0 end:0x80111300
+	.bss        start:0x802FE8A0 end:0x802FE8B8
 	.sdata      start:0x803CBB10 end:0x803CBB18
 	.sdata2     start:0x803CCF18 end:0x803CCF30
 
@@ -1440,6 +1454,7 @@ Unknown/sprt.c:
 	.text       start:0x800B0D28 end:0x800B2AC8
 	.rodata     start:0x800E7D10 end:0x800E7D28
 	.data       start:0x80111340 end:0x80111640
+	.bss        start:0x802FE8B8 end:0x803009F8
 	.bss        start:0x803C8A24 end:0x803CB1FC align:4 common
 	.sdata      start:0x803CBB18 end:0x803CBB48
 	.sbss       start:0x803CC1C0 end:0x803CC1E8
@@ -1499,6 +1514,8 @@ C3/geoPalette/DisplayObject.c:
 	.text       start:0x800B993C end:0x800BCB44
 	.rodata     start:0x800E7E78 end:0x800E7FC8
 	.data       start:0x80111700 end:0x80111750
+	.sdata      start:0x803CBB58 end:0x803CBB60
+	.sbss       start:0x803CC1F0 end:0x803CC220
 	.sdata2     start:0x803CCFF8 end:0x803CD058
 
 C3/geoPalette/normalTable.c:
@@ -1541,6 +1558,7 @@ Unknown/File_0x800bde8c.c:
 	extabindex  start:0x80008D24 end:0x80008D90
 	.text       start:0x800BDE8C end:0x800BF074
 	.rodata     start:0x800E8030 end:0x800E8060
+	.bss        start:0x803009F8 end:0x80300A48
 	.sdata      start:0x803CBB68 end:0x803CBB70
 	.sdata2     start:0x803CD068 end:0x803CD0E0
 
@@ -1564,6 +1582,7 @@ Unknown/File_0x800c07bc.c:
 Musyx/seq.c:
 	.text       start:0x800C0A8C end:0x800C4AB4
 	.data       start:0x801123A8 end:0x801123F8
+	.bss        start:0x80300A48 end:0x8030E388
 	.sbss       start:0x803CC228 end:0x803CC248
 	.sdata2     start:0x803CD0E0 end:0x803CD100
 
@@ -1613,9 +1632,11 @@ Musyx/synth_adsr.c:
 
 Musyx/synth_vsamples.c:
 	.text       start:0x800D24BC end:0x800D2E54
+	.bss        start:0x8031CB88 end:0x8031D6D8
 
 Musyx/s_data.c:
 	.text       start:0x800D2E54 end:0x800D3A34
+	.bss        start:0x8031D6D8 end:0x8031DCF0
 	.sbss       start:0x803CC328 end:0x803CC338
 
 Musyx/hw_dspctrl.c:

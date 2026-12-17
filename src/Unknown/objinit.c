@@ -10,8 +10,10 @@
 /* Size of each actor buffer in lbl_8017EB40 (cf. ACTOR_BUFFER_SIZE for lbl_8017EBB0). */
 #define OBJ_BUFFER_SIZE 0x1BC0
 
-extern u8* lbl_8017EB40[28];
-extern u32 lbl_803CBC58;
+u8* lbl_8017EBB0[20];
+u8* lbl_8017EB40[28];
+u32 actorSize;
+u32 lbl_803CBC58;
 
 void fn_800B4724(Actor* actor, int value);
 u8* fn_80023078(struct DODisplayObj* dispObj, DODisplayLayout* layout, u8* cursor);
