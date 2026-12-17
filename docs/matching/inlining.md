@@ -45,6 +45,7 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - Array lookup inside a loop gives `addi idx,4; lwzx`, target `add; lwz 4(r)` → getter that returns the array
 - Pooled data base and the parameter swap r30/r31 → compute a call argument in a static inline getter
 - Two field stores repeated in both arms of an if swap registers → one static inline setter called in each arm
+- SDK caller inlines one call to a helper and keeps another as a bl → port the SDK's layer of static helpers
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
 A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk. Under `-inline auto` the limit is a size count taken before optimisation, so a few nodes decide it. In File_0x800dfdd4 the Huffman decode stayed a bl once it ended `value = tree->left[node]; return value;` (no code change), and two accumulate helpers stayed a bl once their 16-step multiply-add loop was written out as 16 statements; a 16-step sum loop did the same but changed the helper's code. A one-line wrapper around a `static inline` body is also kept out of line, but its registers can differ.
@@ -220,3 +221,7 @@ seen: main/text/text
 ### Two field stores repeated in both arms of an if swap registers → one static inline setter called in each arm
 fn_8000F534 stores x and y to `blocks[channel->blockIndex]` in both arms. With the stores written out the registers differed. `static inline void setBlockPosition(s32 blockIndex, s16 x, s16 y)` called in both arms matched.
 seen: main/text/text
+
+### SDK caller inlines one call to a helper and keeps another as a bl → port the SDK's layer of static helpers
+Which nested calls inline depends on the helper layering, so a hand-flattened body cannot reproduce it. __OSBootDolSimple inlined GetApploaderPosition in one branch and kept two ReadDisc calls out of line. Its body was flattened by hand, so it needed a `dont_inline` bracket and stuck at 99.04%. The dolsdk2004 OSExec.c (doldecomp/ttyd) splits the work into StopStreaming, LoadApploader, LoadDol, IsNewApploader and StartDol. Porting that layout matched at 100% with the pragma removed: ReadDisc stays a bl inside LoadApploader but inlines inside LoadDol. The helpers' own copies are dead-stripped at link, and sha1 passed.
+seen: main/Dolphin/os/OSExec
