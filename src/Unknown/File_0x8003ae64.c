@@ -40,13 +40,13 @@ extern u8 lbl_803616CC[0x454];
 
 extern u64 lbl_802D4AE0[4];
 extern ARQRequest lbl_802D4AC0;
-extern u16 lbl_803CB830[4];
-extern s32 lbl_803CBCB8;
-extern u32 lbl_803CBCBC;
+u16 lbl_803CB830[4] = {'$', '$', '$', 0};
+u32 lbl_803CBCBC;
+s32 lbl_803CBCB8;
 extern u32 lbl_803CBC48;
 extern u32 lbl_803CBC4C;
 extern u32 lbl_803CBC50;
-extern const char lbl_800E6910[];
+const char lbl_800E6910[] = "MarioBaseball";
 
 static u8 lbl_800F7B00[0x40] = {
 #include "card/lbl_800F7B00.inc"
@@ -2835,3 +2835,6 @@ void fn_80040C14(void) {
     }
 }
 
+SaveImage lbl_802D4B00;
+u64 lbl_802D4AE0[4];
+ARQRequest lbl_802D4AC0;
