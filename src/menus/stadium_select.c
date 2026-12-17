@@ -464,6 +464,7 @@ void stadiumSelectControls(u8 idx) {
     u8 rerolling;
     u8 mode;
     s8 *port;
+    int *cursor;
 
     flag = FALSE;
 
@@ -534,9 +535,10 @@ void stadiumSelectControls(u8 idx) {
             lbl_803CBCD8[1] = 6;
         }
     } else if (input1 & INPUT_BUTTON_A) {
-        if (menuCursors[0x11] < 6) {
+        cursor = &menuCursors[0x11];
+        if (*cursor < 6) {
             if (superstarUnlocked[0xF5] == 0 &&
-                cursorToStadIDMapping[menuCursors[0x11]] == 1) {
+                cursorToStadIDMapping[*cursor] == STADIUM_ID_BOWSERS_CASTLE) {
                 sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
             } else if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
                 g_d_GameSettings.StadiumID = cursorToStadIDMapping[menuCursors[0x11]];

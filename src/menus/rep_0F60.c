@@ -126,6 +126,9 @@ typedef struct Rep0F60ChallengeFile {
 
 void fn_2_8ACDC(void);
 
+extern MatchFileDescriptor CharacterHandFiles[];
+extern MatchFileDescriptor HandPoseEventSetFiles[];
+
 Rep0F60ChallengeFile ChallengeMapCharacterFiles[13] = {
     { 0x0000040B, 0x4005A338, 0x19233000, 0x0003A448 },
     { 0x0000040B, 0x4004D644, 0x1926D800, 0x00030E60 },
@@ -199,13 +202,16 @@ MatchFileDescriptor lbl_2_data_2FA60[54] = {
     { 0x0000040B, 0x4003AD18, 0x19A4D800, 0x00021DBC },
 };
 
-u32 lbl_2_data_2FDC0[34] = {
+u32 lbl_2_data_2FDC0[32] = {
     0, 1, 2, 3, 4, 5, 6, 7,
     8, 9, 0xA, 0xB, 0xC, 0xD, 0xE, 0xF,
     0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x18, 0x1B,
     0x1C, 0x21, 0x25, 0x26, 0x27, 0x28, 0x29, 0x30,
-    0, 0,
 };
+
+/* Unreferenced; captain_model_load.c has the same pair of pointers. */
+MatchFileDescriptor *lbl_2_data_2FE40 = CharacterHandFiles;
+MatchFileDescriptor *lbl_2_data_2FE44 = HandPoseEventSetFiles;
 
 MatchFileDescriptor challengeMapModelsFileDescriptor[1] = {
     { 0x0000040B, 0x400D198C, 0x191D5800, 0x0005D268 },
