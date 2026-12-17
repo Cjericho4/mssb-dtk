@@ -1,4 +1,4 @@
-# main/Unknown/File_0x800dfdd4  (.text 98.29%, 23/33 functions matched)
+# main/Unknown/File_0x800dfdd4  (.text 98.32%, 24/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -18,7 +18,6 @@ they are not the original names.
 | fn_800E32E8 | exhausted | 93.88 | Callee-saved numbering (cursor, scale) |
 | fn_800E3860 | pending | 93.77 | Final store loop: target addresses acc[i+1..3] through lwzx with (i+n)*4 |
 | fn_800E3E3C | exhausted | 92.21 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
-| fn_800E40E4 | pending | 97.38 | Register numbering |
 | fn_800E423C | pending | 97.31 | Frame 0xA8 vs 0xD8 (inline slots or spills); i/j register pairs; transition add order |
 | fn_800E46D4 | pending | 94.85 | Target frame 0x148 vs 0x108 (likely inline locals), keeps mvx/mvy = 0 in registers |
 
@@ -27,6 +26,7 @@ they are not the original names.
   tree and stream separately from the reader before applying the sign and shift parameters.
 - Each HVQM4Cell holds a base byte followed by a mode byte, as read by fn_800E40E4. A post-increment
   on the cell pointer when writing mode gives the chroma stores in HVQM4DecodeIpicBlockModes.
+  fn_800E40E4 walks plane and cursor together with the loop locals declared before both pointers.
 - `decodeSymbol` reads the tree before the bit cursor. It handles weights and HVQM4DecodeMacroblockTags run lengths.
   Return the leaf directly. This gives both fn_800E1708 and fn_800E1BB4 a 0x30-byte frame.
 - `huffDecode` keeps the bit and value locals for HVQM4DecodeIpicBlockModes and HVQM4DecodeMacroblockTags.
@@ -86,12 +86,6 @@ worked:
 dead ends:
 - xOdd/yOdd locals (90); inline per-block or per-plane helpers (46, not inlined); a `src + off` temporary; copyRaw
   with a second row pointer (87.8); match_sweep (2 rounds, nothing).
-
-## fn_800E40E4
-worked:
-- Scale hoisted, mode as u8, down neighbour fetched after left and right (97.4).
-dead ends:
-- match_sweep (2 rounds, nothing). Target numbers i r31, data r30, width r29, stride r28; ours puts the params first.
 
 ## fn_800E423C
 worked:

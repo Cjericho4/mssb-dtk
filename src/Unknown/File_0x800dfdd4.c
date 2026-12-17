@@ -1400,34 +1400,44 @@ void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
     }
 }
 
+static inline u8 neighborBase(const HVQM4Cell* cell, u8 base) {
+    return (cell->mode & 0x77) ? base : cell->base;
+}
+
 // Reconstructs the intra blocks of every plane from their codes.
-void fn_800E40E4(HVQM4Work* w, HVQM4PlaneCursor* cursor) {
+void fn_800E40E4(HVQM4Work* work, HVQM4PlaneCursor* cursors) {
     s32 i;
+    HVQM4Cell* data;
+    s32 width;
+    s32 stride;
+    u16* index;
+    s32* offset;
+    s32 scale;
+    s32 j;
+    HVQM4Work* w;
+    HVQM4PlaneCursor* cursor = cursors;
+    HVQM4Plane* plane = (w = work)->plane;
 
     for (i = 0; i < 3; i++) {
-        HVQM4Plane* plane = &w->plane[i];
-        u8* data = cursor->data;
-        s32 width = plane->width;
-        s32 stride = plane->stride;
-        u8 scale = plane->scale;
-        u16* index = &plane->_10;
-        s32* offset = &plane->_18;
-        s32 j;
+        data = (HVQM4Cell*)cursor->data;
+        width = plane->width;
+        stride = plane->stride;
+        index = &plane->_10;
+        offset = &plane->_18;
+        scale = plane->scale;
 
         for (j = 0; j < scale; j++) {
             s32 idx = *index++;
-            u8* code = data + idx * 2;
-            u8 base = code[0];
+            HVQM4Cell* code = &data[idx];
+            u8 base = code->base;
             u8* dst = cursor->dstBuf + *offset++;
-            u8 mode = code[1] & 0xF;
+            u8 mode = code->mode & 0xF;
 
             if (mode == 0) {
-                u8* up = data + (idx - stride) * 2;
-                u8 upV = ((up[1] & 0x77) != 0) ? base : up[0];
-                u8 leftV = ((code[-1] & 0x77) != 0) ? base : code[-2];
-                u8 rightV = ((code[3] & 0x77) != 0) ? base : code[2];
-                u8* down = data + (idx + stride) * 2;
-                u8 downV = ((down[1] & 0x77) != 0) ? base : down[0];
+                u8 upV = neighborBase(&data[idx - stride], base);
+                u8 leftV = neighborBase(&code[-1], base);
+                u8 rightV = neighborBase(&code[1], base);
+                u8 downV = neighborBase(&data[idx + stride], base);
 
                 fn_800E156C(dst, width, base, upV, downV, leftV, rightV);
             } else {
@@ -1435,6 +1445,7 @@ void fn_800E40E4(HVQM4Work* w, HVQM4PlaneCursor* cursor) {
             }
         }
         cursor++;
+        plane++;
     }
 }
 
