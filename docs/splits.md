@@ -2860,47 +2860,6 @@ Result: `4 files OK`. All three units are `Matching`, at 100% `.text` and
 global, though all its readers are now in `text_744C8`. It could be `static`
 like the rest of that copy, but this was not tested.
 
-## 2026-12-13: menus.rel `text_4D960` / `text_50898` boundary moved to `0x5163C`
-
-The `.text` boundary between `menus/text_4D960.c` (`Matching`) and
-`menus/text_50898.c` moved from `0x512C0` to `0x5163C`. `.data` and `.bss`
-are unchanged. `fn_2_512C0` through `fn_2_515DC` now link in `text_4D960`.
-
-Evidence:
-
-- `fn_2_5135C` stores to three `u32[2]` arrays at `.bss 0x55E8`, `+8` and
-  `+0x10`. It reaches them from the `0x55E8` section base, the same base that
-  `fn_2_4EB9C` and `fn_2_50D40` use for `text_4D960`'s `.bss`. MWCC shares a
-  section base only inside one TU, so these are file statics of `text_4D960`.
-  Declared there as `static` arrays, the function matches (it was 55.78% before).
-- `fn_2_512C0` through `fn_2_515DC` read only `text_4D960`'s data (`.data
-  0x1F3A0`, `0x1F3B0`, `0x1F3E0`, `0x1F3E8` and the script state's glyph
-  counters and text bank). From `fn_2_51890` on, the code reads
-  `text_50898`'s data (`.bss 0x9E08`, `.data` from `0x1F4D8`).
-- `fn_2_5163C` reads no data from either unit. It links in either unit (both
-  `0x51890` and `0x5163C` gave `4 files OK` with every score unchanged). It went
-  to `text_50898` because its only caller, `fn_2_51C58`, is there. Like the rest
-  of that unit, it handles the Challenge save (it restores the saved lineup
-  from `g_Challenge`).
-
-`symbols.txt` changes, both required for the Matching link:
-
-- `fn_2_51358`, `fn_2_5146C` and `fn_2_51568` were removed. They were the
-  unreachable trailing `blr` of `fn_2_512C0`, `fn_2_513E8` and `fn_2_51470`
-  (each is a `for (;;)` loop that exits only by `return`). Those three
-  functions grow by 4 bytes to `0x9C`, `0x88` and `0xFC`. Nothing references
-  the removed symbols.
-- `lbl_2_bss_55E8` (`0x18`, global) became three 8-byte locals,
-  `lbl_2_bss_55E8`, `lbl_2_bss_55F0` and `lbl_2_bss_55F8`. These are the file
-  statics above, and the split clears the linker's FORCEACTIVE warning for the
-  old global.
-
-Result: `4 files OK`. `text_4D960` stays at 100% for every section. `text_50898`
-`.text` went from 99.19% to 100%. `fn_2_5135C` (55.78%), `fn_2_512C0`
-(97.37%), `fn_2_513E8` (96.97%) and `fn_2_51470` (98.39%) all reached 100%. No
-function dropped. The three removed stubs were already at 100%, and their
-bytes now belong to the functions above them.
-
 ## 2026-12-17: menus.rel `.bss` from `0xB298`; the rest is common
 
 ### Regular `.bss` up to `0xB644`
@@ -2946,3 +2905,44 @@ claim does not link: the auto objects around it stay non-common and move ahead
 of every common. So the whole area has to become common at once, with owners
 where the arithmetic proves them and one-symbol `common_bss_<addr>.s` objects
 for the rest (the game.rel method).
+
+## 2026-12-13: menus.rel `text_4D960` / `text_50898` boundary moved to `0x5163C`
+
+The `.text` boundary between `menus/text_4D960.c` (`Matching`) and
+`menus/text_50898.c` moved from `0x512C0` to `0x5163C`. `.data` and `.bss`
+are unchanged. `fn_2_512C0` through `fn_2_515DC` now link in `text_4D960`.
+
+Evidence:
+
+- `fn_2_5135C` stores to three `u32[2]` arrays at `.bss 0x55E8`, `+8` and
+  `+0x10`. It reaches them from the `0x55E8` section base, the same base that
+  `fn_2_4EB9C` and `fn_2_50D40` use for `text_4D960`'s `.bss`. MWCC shares a
+  section base only inside one TU, so these are file statics of `text_4D960`.
+  Declared there as `static` arrays, the function matches (it was 55.78% before).
+- `fn_2_512C0` through `fn_2_515DC` read only `text_4D960`'s data (`.data
+  0x1F3A0`, `0x1F3B0`, `0x1F3E0`, `0x1F3E8` and the script state's glyph
+  counters and text bank). From `fn_2_51890` on, the code reads
+  `text_50898`'s data (`.bss 0x9E08`, `.data` from `0x1F4D8`).
+- `fn_2_5163C` reads no data from either unit. It links in either unit (both
+  `0x51890` and `0x5163C` gave `4 files OK` with every score unchanged). It went
+  to `text_50898` because its only caller, `fn_2_51C58`, is there. Like the rest
+  of that unit, it handles the Challenge save (it restores the saved lineup
+  from `g_Challenge`).
+
+`symbols.txt` changes, both required for the Matching link:
+
+- `fn_2_51358`, `fn_2_5146C` and `fn_2_51568` were removed. They were the
+  unreachable trailing `blr` of `fn_2_512C0`, `fn_2_513E8` and `fn_2_51470`
+  (each is a `for (;;)` loop that exits only by `return`). Those three
+  functions grow by 4 bytes to `0x9C`, `0x88` and `0xFC`. Nothing references
+  the removed symbols.
+- `lbl_2_bss_55E8` (`0x18`, global) became three 8-byte locals,
+  `lbl_2_bss_55E8`, `lbl_2_bss_55F0` and `lbl_2_bss_55F8`. These are the file
+  statics above, and the split clears the linker's FORCEACTIVE warning for the
+  old global.
+
+Result: `4 files OK`. `text_4D960` stays at 100% for every section. `text_50898`
+`.text` went from 99.19% to 100%. `fn_2_5135C` (55.78%), `fn_2_512C0`
+(97.37%), `fn_2_513E8` (96.97%) and `fn_2_51470` (98.39%) all reached 100%. No
+function dropped. The three removed stubs were already at 100%, and their
+bytes now belong to the functions above them.
