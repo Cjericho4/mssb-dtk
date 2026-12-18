@@ -11,10 +11,11 @@
 #include "game/match_setup/match_main.h"
 #include "game/match_setup/match_loading.h"
 #include "static/UnknownHomes_Static.h"
+#include "main/file/assets.h"
 
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 
-MatchFileDescriptor rosterFileDescriptorGame = {0x00000000, 0x000046E0, 0x06CF8800, 0x000046E0};
+MatchFileDescriptor rosterFileDescriptorGame = {ASSET_DATA_CHARACTER_STATS_AND_PRESET_LINE_UPS_54_CHARACTER};
 
 char lbl_3_data_10[12][22] = {
     "Yokohama Stadium    ",

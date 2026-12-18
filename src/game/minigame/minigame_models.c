@@ -49,6 +49,7 @@
 #include "stl/math.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
+#include "main/file/assets.h"
 #undef g_Minigame
 
 extern f32 lbl_3_data_21A64[9];
@@ -59,8 +60,7 @@ extern VecXYZ pP_spawnerPositions[][4];
 extern UIRecordDescriptor flameSpriteRecords[];
 extern u8 animRelated[0x124];
 
-static u32 MinigameCommonFiles_game[12] = { 0x40B, 0x40001640, 0x08EB4800, 0xC38, 0x40B, 0x400B2D00,
-                                            0x08EB5800, 0x6A948, 0, 0x686, 0x08F20800, 0x688 };
+static u32 MinigameCommonFiles_game[12] = { ASSET_PROP_COIN00, ASSET_PROP_BALL_KAGE, ASSET_TEXT_TEXT_STRINGS_23 };
 static f32 mm_machinePos[3] = { 0.0f, -0.15f, 18.5f };
 static f32 mm_machineScale = 0.45f;
 static u8 lbl_3_data_22630[4] = { 0, 1, 3, 2 };

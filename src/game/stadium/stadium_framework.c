@@ -37,6 +37,7 @@
 #include "game/stadium/sta_c2.h"
 #include "main/ui/File_0x80034e20.h"
 #include "HugeAnimStruct.h"
+#include "main/file/assets.h"
 
 /* C3 defines this returning int (act.c); the game REL was built against a
  * prototype returning u8, which sta_c6 fn_3_E5A84 needs to match. */
@@ -71,13 +72,13 @@ void (*callStadiumPointerFun[7])(void**) = {
 };
 
 u32 StadiumPropFiles[7][4] = {
-    {0x0000040B, 0x40022EF0, 0x07684800, 0x00016B18},
-    {0x0000040B, 0x40020260, 0x0769B800, 0x00012864},
-    {0x0000040B, 0x4002FDC0, 0x076AE800, 0x000207F8},
-    {0x0000040B, 0x40024E2C, 0x076CF000, 0x000159AC},
-    {0x0000040B, 0x4001CB88, 0x076E5000, 0x0000EE60},
-    {0x0000040B, 0x40035BD0, 0x076F4000, 0x000257FC},
-    {0x0000040B, 0x400397CC, 0x07719800, 0x00023FF4},
+    {ASSET_STADIUM_PROPS_SEA00},
+    {ASSET_STADIUM_PROPS_PARTS01},
+    {ASSET_STADIUM_PROPS_WANWAN_00},
+    {ASSET_STADIUM_PROPS_PACKUN},
+    {ASSET_STADIUM_PROPS_PARTS00_00},
+    {ASSET_STADIUM_PROPS_TARU00},
+    {ASSET_STADIUM_PROPS_PARTS0600_00},
 };
 
 UIRecordDescriptor lbl_3_data_10B3C[7] = {

@@ -10,6 +10,7 @@
 #include "Dolphin/stl.h"
 #include "game/match_setup/match_loading.h"
 #include "HugeAnimStruct.h"
+#include "main/file/assets.h"
 
 // Practice-mode model load. The practice loading flow in match_loading.c
 // (fn_3_59C2C, installed by match_main only for GAME_TYPE_PRACTICE) polls
@@ -38,8 +39,8 @@ extern void mm_LoadModelAsset(s32, s32, s32, s32, s32);
 static const f32 lbl_3_rodata_3E50 = 0.5f;
 // ARAM file descriptors; only [1] (the packed model file) is loaded.
 static MatchFileDescriptor practiceModelFiles[2] = {
-    { 0x00000000, 0x00003C98, 0x08F21000, 0x00003C98 },
-    { 0x0000040B, 0x4000EBBC, 0x08F25000, 0x00009570 },
+    { ASSET_TEXT_TEXT_STRINGS_168 },
+    { ASSET_PROP_P_MACHINE00 },
 };
 
 // .text:0x001665E4 size:0xCC
