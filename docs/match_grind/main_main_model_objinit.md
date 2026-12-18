@@ -1,8 +1,8 @@
-# main/main/model/objinit  (.text 98.88%, 6/7 functions matched)
+# main/main/model/objinit  (.text 99.29%, 6/7 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| f_InitActorWithLayout | pending | 95.30 | Retail omits the initial skin pointer clear. The skin stores, descriptor loop registers and size sum still differ. |
+| f_InitActorWithLayout | pending | 97.00 | In the inlined getDisplayObj the target stores the new object pointer to the temporary straight from the cursor register, before the cursor update; ours copies it to r3 first and stores it after. Two string relocations differ only by symbol. |
 
 ## f_InitActorWithLayout
 
@@ -10,12 +10,15 @@ worked:
 - Use the same display object allocator for the skin and bone paths. A pointer to the skin field of a local Actor gives the 0x110 frame and the slot at 0x54.
 - Use the full matrix stride. The retail multiplies at 0x80022F6C, 0x80022F94, 0x80022FB0 and 0x80022FDC use 48 bytes per bone. MtxPtr arithmetic alone advances one row.
 - Walk the palette descriptors by pointer. The descriptor with compCount 6 supplies the skinned positions. Preserve the byte offset from positions to normals.
+- No initial clear of the temporary skin pointer, as in retail. The no-skin path copies the unset value into the actor and then overwrites it with NULL.
+- `sizeof(Actor)` first in the size sum (registers.md, "Long sum adds its first term last"): the target's add order.
 
 dead ends:
-- A lone skin pointer gives a shorter frame. Removing its initial clear gets 95.81% but reads an uninitialized field on the no-skin path.
+- A lone skin pointer gives a shorter frame. The temporary's skin field used directly with no pointer local: 93.11. Direct reads with the pointer kept for the call, or the pointer for the reads only: same code.
 - Splitting the aligned size sum into two locals, changing the add order or using a second actor pointer did not fix the instruction order.
+- getDisplayObj storing the object from `*heap` or `cursor` before bumping the cursor (three forms): 96.92, f_InitBone unchanged. Its locals in two other orders, a `(u8*)` cast on the cursor argument, `actor` assigned before the call: same code.
 
-next: Check how the original code copies the temporary actor header before the no-skin branch clears the destination. Keep a defined value for the temporary skin pointer.
+next: Find why the store to the temporary uses the cursor register (r24) in this copy only; f_InitBone's copy of the same helper matches. The `addi` rows for "objinit.c" and the bone-count message differ only because the target has one 0x70-byte .rodata symbol where ours has three strings (needs a symbols.txt split).
 
 ## Open questions
 - `lbl_8017EB40` (.bss, 0x70 = 28 pointers) and `lbl_803CBC58` (.sbss, 4 bytes, the memset size for fn_800238E0) have no declarations in the repo. They are declared extern in objinit.c only.

@@ -182,7 +182,6 @@ Actor* f_InitActorWithLayout(ActorLayout* layout, void* mem) {
     Mtx worldMtx;
     struct DODisplayObj** skin = &header.skinObject;
 
-    *skin = NULL;
     boneCount = 0;
     skinSize = 0;
     orientationInvSize = 0;
@@ -202,8 +201,8 @@ Actor* f_InitActorWithLayout(ActorLayout* layout, void* mem) {
 
     actor = (Actor*)mem;
     size = OBJ_ALIGN32(layout->totalBones * sizeof(sBone));
-    mem = (u8*)mem + OBJ_ALIGN32(boneArraySize + forwardSize + skinSize + orientationInvSize +
-                                skinInvTransposeSize + size + sizeof(Actor));
+    mem = (u8*)mem + OBJ_ALIGN32(sizeof(Actor) + boneArraySize + forwardSize + skinSize + orientationInvSize +
+                                skinInvTransposeSize + size);
     actor->boneArray = (sBone**)(actor + 1);
     actor->forwardMtxArray = (MtxPtr)((u8*)actor->boneArray + boneArraySize);
     actor->skinObject = *skin;
