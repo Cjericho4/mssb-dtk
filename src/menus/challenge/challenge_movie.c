@@ -7,6 +7,7 @@
 #include "menus/menu_work.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/ui/scene_transition.h"
+#include "main/file/assets.h"
 
 void restoreMenuHeapMarks(void);
 void saveMenuHeapMarks(void);
@@ -72,8 +73,8 @@ const f32 lbl_2_rodata_7F0[2][10] = {
     {1.0f, 1.5707964f, 1.0f, -1.0f, 4.712389f, 3.1415927f, -1.0f, 0.0f, -1.0f, 1.0f},
 };
 
-MatchFileDescriptor movie2FileDescriptor = {0, 0x33452C, 0x5245800, 0x33452C};
-MatchFileDescriptor movie3FileDescriptor = {0, 0x1700804, 0x557A000, 0x1700804};
+MatchFileDescriptor movie2FileDescriptor = {ASSET_MOVIE_MOVIE2};
+MatchFileDescriptor movie3FileDescriptor = {ASSET_MOVIE_MOVIE3};
 s32 lbl_2_data_12190[] = {1, 0, 0x12, 0, 0, 0x6E, 0x16, 0, 0, -0x80, S32_MAX};
 MovieCallbackTable movieCueCallbacks = {
     lbl_2_data_12190,

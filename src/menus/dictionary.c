@@ -29,6 +29,7 @@
 #include "main/model/File_0x8001f228.h"
 #include "menus/menu_screen.h"
 #include "main/ui/scene_transition.h"
+#include "main/file/assets.h"
 
 extern u8 lbl_803C6CF8[];
 void relocateTextBank(void *bank);
@@ -139,12 +140,12 @@ char lbl_2_data_1FF6C[12][2] = {
 };
 
 u32 recordsBookTexturesFileDescriptor[4] = {
-    0x0000040B, 0x4000A820, 0x18ED3800, 0x00003758,
+    ASSET_TEX_RECORDS_BOOK,
 };
 
 u32 RecordsBookFiles[2][4] = {
-    { 0x00000000, 0x00006526, 0x08EAE000, 0x00006528 },
-    { 0x0000040B, 0x40036CD8, 0x1945F800, 0x00023828 },
+    { ASSET_TEXT_TEXT_STRINGS_599 },
+    { ASSET_PROP_KINOJI00 },
 };
 
 UIRecordDescriptor lbl_2_data_1FFB4[49] = {

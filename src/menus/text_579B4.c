@@ -9,6 +9,7 @@
 #include "menus/records_screen.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/match_setup/match_loading.h"
+#include "main/file/assets.h"
 
 // Local prototypes for symbols owned by other units.
 s16 fn_2_53BC8(void *arg0);
@@ -30,9 +31,9 @@ typedef struct {
     /* 0xE */ s16 unkE;
 } MenuRowDef;
 
-MatchFileDescriptor menuBarsFileDescriptorRecordsScreen = { 0x0000040B, 0x40076AE0, 0x18ED7000, 0x00036BC8 };
+MatchFileDescriptor menuBarsFileDescriptorRecordsScreen = { ASSET_TEX_MENU_BARS_AND_CURSORS };
 
-MatchFileDescriptor recordsScreenTextFileDescriptor = { 0x00000000, 0x00006526, 0x08EAE000, 0x00006528 };
+MatchFileDescriptor recordsScreenTextFileDescriptor = { ASSET_TEXT_TEXT_STRINGS_599 };
 
 char lbl_2_data_20C10[4][10] = { "none", "bronze", "silver", "gold" };
 
