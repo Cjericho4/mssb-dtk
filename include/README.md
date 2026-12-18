@@ -66,6 +66,5 @@ that live in the main DOL rather than the match REL.
 |---|---|
 | `mssbTypes.h` | Core game-specific struct/type definitions. Likely your most-included header. |
 | `types.h` | Base typedefs (`u8`, `s32`, `f32`, etc.). |
-| `executor.h` | REL entry/exit glue (`_prolog`, `_epilog`, `_unresolved`). |
 | `header_rep_data.h` | The shared trig-table constant emitted into empty `rep_*` units — not meaningful on its own. |
 | `BuildSettings.h` | Template for build-time flags/tunables; mostly commented out, a reference for what mods might want to toggle. |
