@@ -1,8 +1,8 @@
-# menus/menus/stadium_select/stadium_select  (.text 99.59%, 5/6 functions matched)
+# menus/menus/stadium_select/stadium_select  (.text 99.67%, 5/6 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| stadiumSelectControls | pending | 98.11 | register choice in the port loop (flag r10, ptr r8; raw byte r5, extsb r6) and the left/right wrap (target: address r3, value r4); target holds a 0 in r6 from the dispatch entry for the right-wrap |
+| stadiumSelectControls | pending | 98.48 | register choice in the port loop (flag r10, ptr r8; raw byte r5, extsb r6) and the left/right wrap (target: address r3, value r4); target holds a 0 in r6 from the dispatch entry for the right-wrap |
 
 ## stadiumSelectControls
 dead ends:
@@ -25,6 +25,7 @@ worked:
 - `port = &Static_Stats_Tables.playerNumberByPort[idx]; p = *port; ... *port = p;` (95.61).
 - `mode` local for GameModeSelected reused by the R-trigger test (96.14).
 - A-press: `cursor = &menuCursors[0x11]; if (*cursor < 6)`, the lock test reads `cursorToStadIDMapping[*cursor]`, the success path reads `cursorToStadIDMapping[menuCursors[0x11]]` directly. Reproduces the target's reload in the success path (98.11). Case 6 of selectStadiumScreen in this file uses the same `cursor` pointer and `*cursor < 6`.
+- Left and right wraps read the cursor into `v` first, then step it (`v = menuCursors[0x11]; v = v - 1;` and `v = v + 1;`); found by decomp-permuter (98.48; either one alone 98.29). `v--`/`v++` or `-=`/`+=` in that form: same.
 measured, not kept:
 - `v = 0;` before the input reads and `if (menuCursors[0x11] + 1 != 6) v = menuCursors[0x11] + 1;` in the right branch: 99.07 on top of the A-press pointer, reproduces the target's hoisted `li r6, 0`; unnatural. The target computes `v = cur + 1; if (v == 6) v = Z;` with Z a separate non-constant-propagated register holding 0, so the original has some variable that is 0 at the dispatch entry and has more than one reaching definition (MWCC propagates a single constant definition).
 pragmas (modding-priority exception; none raises the score, none committed):

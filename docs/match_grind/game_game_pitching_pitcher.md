@@ -36,6 +36,7 @@ helpers (none gain):
 - moundZ: a `moundZ = 18.44f` local at the top, before pc or at the store, with or without pitchZ reading it; `setMoundZ(18.44f)`; `getMoundZ()`; the double literal 18.44: all 99.69.
 - Diagnosis: with everything after the loop helper removed, the same five FPRs still swap, so the colouring is decided in the velocity block and the helper.
 - pitch-constants row through `getPitchConstants(T type)`, T s32/int/u8: 99.46.
+- decomp-permuter (random mode, 5 minutes, about 6,900 candidates): nothing below the base score; setup in build/.match_grind/permuter/README.txt.
 next: the permutation is in colouring, not order. Untested: velocity block as its own static inline (fn_3_70838 has the same dx/dy/dz shape), and the loop helper declared with s32/u16 frame or returning the frame instead of storing it.
 
 ## Open questions
