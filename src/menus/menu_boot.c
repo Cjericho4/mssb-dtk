@@ -26,7 +26,7 @@ void setStickDeadZone(s32 a, s32 b);
 u32 OSGetTick(void);
 void sndVolume(u8 volume, u16 time, u8 volGroup);
 
-AssetLoadInstructions rosterFileDescriptorMenus = { ASSET_DATA_CHARACTER_STATS_AND_PRESET_LINE_UPS_54_CHARACTER };
+AssetLoadInstructions rosterFileDescriptorMenus = { ASSET_DATA_CHARACTER_STATS_AND_LINEUPS };
 
 #define OBJ_U8(obj, off) (*((u8 *)(obj) + (off)))
 #define NODE_U16(node, off) (*(u16 *)((u8 *)(node) + (off)))

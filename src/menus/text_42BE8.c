@@ -95,7 +95,7 @@ MatchFileDescriptor menuBarsFileDescriptor =
     {ASSET_TEX_MENU_BARS_AND_CURSORS};
 
 MatchFileDescriptor stadiumPreviewsFileDescriptor =
-    {ASSET_STADIUM_STADIUM_PREVIEW_PICTURES};
+    {ASSET_STADIUM_PREVIEWS};
 
 MatchFileDescriptor ChallengeTexFiles[7] = {
     {ASSET_TEX_CHALLENGE_MODE_BACKGROUNDS_STADIUM_BOWSER_FLAG},

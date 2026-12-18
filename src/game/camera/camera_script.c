@@ -1167,7 +1167,7 @@ s32 lbl_3_data_20FD0[] = {
     7, 7, 6,
 };
 u32 cameraDataFileDescriptor[] = {
-    ASSET_DATA_CAMERA_DATA_SETS_18_KEYFRAME_RECORDS_FLOAT_TABLE,
+    ASSET_DATA_CAMERA_DATA_SETS,
 };
 VecXYZ lbl_3_data_20FEC = {0.0f, 1.0f, 0.0f};
 VecXYZ lbl_3_data_20FF8 = {0.0f, 0.0f, 1.0f};

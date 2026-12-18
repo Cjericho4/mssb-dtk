@@ -15,7 +15,7 @@
 
 extern s8 lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM][4];
 
-MatchFileDescriptor rosterFileDescriptorGame = {ASSET_DATA_CHARACTER_STATS_AND_PRESET_LINE_UPS_54_CHARACTER};
+MatchFileDescriptor rosterFileDescriptorGame = {ASSET_DATA_CHARACTER_STATS_AND_LINEUPS};
 
 char lbl_3_data_10[12][22] = {
     "Yokohama Stadium    ",
