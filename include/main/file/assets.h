@@ -17,9 +17,14 @@
  * ASSET_<path>: offset is absolute in ZZZZ.dat.
  * ARAM_ASSET_<path>: the file is inside the ARAM chunk that starts at
  *     ASSET_ARAM_CHUNK_OFFSET, and its offset is relative to that chunk
- *     (AramCharacterFiles uses these). The comment gives the absolute offset.
+ *     (AramCharacterFiles uses these). Its path starts with aram/, which the
+ *     name leaves out. The comment gives the absolute offset.
  *
- * Names: the file's path without ".dat", every run of characters other than
+ * "dev:" in a comment is the file's original development name, where one is
+ * known: a path from debug.rel's file list (char/ninNN/...) or the asset name
+ * embedded in the file (stadium0.gpc). See docs/naming.md.
+ *
+ * Names: the file's path without ".dat" (and without a leading "aram/"), every run of characters other than
  * letters and digits turned into one "_", uppercased, with the prefix above.
  * If two paths give the same name, the files are taken in (offset, path)
  * order and the later ones get "_2", "_3", .... Every path in the list gets
@@ -43,26 +48,26 @@
 #define ASSET_TEX_TITLE_SCREEN_LOGO_AND_ARTWORK                     0x0000040B, 0x4006C850, 0x06C96000, 0x0002C884 /* tex/title_screen_logo_and_artwork.dat */
 #define ASSET_TEX_TITLE_SCREEN_MARIO_AND_DK_ARTWORK                 0x0000040B, 0x4005B178, 0x06CC3000, 0x0003555C /* tex/title_screen_mario_and_dk_artwork.dat */
 #define ASSET_DATA_CHARACTER_STATS_AND_PRESET_LINE_UPS_54_CHARACTER 0x00000000, 0x000046E0, 0x06CF8800, 0x000046E0 /* data/character_stats_and_preset_line_ups_54_character.dat */
-#define ASSET_STADIUM_MARIO_STADIUM                                 0x0000040B, 0x40168A6C, 0x06CFD000, 0x000C69A8 /* stadium/mario_stadium.dat */
-#define ASSET_STADIUM_MARIO_STADIUM_2                               0x0000040B, 0x401331E0, 0x06DC4000, 0x000B67C4 /* stadium/mario_stadium_2.dat */
-#define ASSET_STADIUM_STADIUM0                                      0x0000040B, 0x4011924C, 0x06E7A800, 0x000A5764 /* stadium/stadium0.dat */
-#define ASSET_STADIUM_STADIUM0_2                                    0x0000040B, 0x400FBAE0, 0x06F20000, 0x000BE038 /* stadium/stadium0_2.dat */
-#define ASSET_STADIUM_STADIUM0_3                                    0x0000040B, 0x400E5AC0, 0x06FDE800, 0x000B4FB8 /* stadium/stadium0_3.dat */
-#define ASSET_STADIUM_STADIUM0_4                                    0x0000040B, 0x40131200, 0x07093800, 0x000A317C /* stadium/stadium0_4.dat */
-#define ASSET_STADIUM_STADIUM0_5                                    0x0000040B, 0x4011B660, 0x07137000, 0x000D0294 /* stadium/stadium0_5.dat */
-#define ASSET_STADIUM_YOSHI_PARK                                    0x0000040B, 0x40141C60, 0x07207800, 0x000CE904 /* stadium/yoshi_park.dat */
-#define ASSET_STADIUM_STADIUM0_6                                    0x0000040B, 0x4013CA40, 0x072D6800, 0x000CA560 /* stadium/stadium0_6.dat */
-#define ASSET_STADIUM_STADIUM0_7                                    0x0000040B, 0x4016C138, 0x073A1000, 0x000ED41C /* stadium/stadium0_7.dat */
-#define ASSET_STADIUM_STADIUM0_8                                    0x0000040B, 0x401157B8, 0x0748E800, 0x000CA83C /* stadium/stadium0_8.dat */
-#define ASSET_STADIUM_STADIUM0_9                                    0x0000040B, 0x400EB1C0, 0x07559800, 0x000A3510 /* stadium/stadium0_9.dat */
-#define ASSET_STADIUM_STADIUM0_10                                   0x0000040B, 0x400D04E0, 0x075FD000, 0x00087390 /* stadium/stadium0_10.dat */
-#define ASSET_STADIUM_PROPS_SEA00                                   0x0000040B, 0x40022EF0, 0x07684800, 0x00016B18 /* stadium/props/sea00.dat */
-#define ASSET_STADIUM_PROPS_PARTS01                                 0x0000040B, 0x40020260, 0x0769B800, 0x00012864 /* stadium/props/parts01.dat */
-#define ASSET_STADIUM_PROPS_WANWAN_00                               0x0000040B, 0x4002FDC0, 0x076AE800, 0x000207F8 /* stadium/props/wanwan_00.dat */
-#define ASSET_STADIUM_PROPS_PACKUN                                  0x0000040B, 0x40024E2C, 0x076CF000, 0x000159AC /* stadium/props/packun.dat */
-#define ASSET_STADIUM_PROPS_PARTS00_00                              0x0000040B, 0x4001CB88, 0x076E5000, 0x0000EE60 /* stadium/props/parts00_00.dat */
-#define ASSET_STADIUM_PROPS_TARU00                                  0x0000040B, 0x40035BD0, 0x076F4000, 0x000257FC /* stadium/props/taru00.dat */
-#define ASSET_STADIUM_PROPS_PARTS0600_00                            0x0000040B, 0x400397CC, 0x07719800, 0x00023FF4 /* stadium/props/parts0600_00.dat */
+#define ASSET_STADIUM_MARIO_STADIUM                                 0x0000040B, 0x40168A6C, 0x06CFD000, 0x000C69A8 /* stadium/mario_stadium.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_MARIO_STADIUM_2                               0x0000040B, 0x401331E0, 0x06DC4000, 0x000B67C4 /* stadium/mario_stadium_2.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_STADIUM0                                      0x0000040B, 0x4011924C, 0x06E7A800, 0x000A5764 /* stadium/stadium0.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_STADIUM0_2                                    0x0000040B, 0x400FBAE0, 0x06F20000, 0x000BE038 /* stadium/stadium0_2.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_STADIUM0_3                                    0x0000040B, 0x400E5AC0, 0x06FDE800, 0x000B4FB8 /* stadium/stadium0_3.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_STADIUM0_4                                    0x0000040B, 0x40131200, 0x07093800, 0x000A317C /* stadium/stadium0_4.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_STADIUM0_5                                    0x0000040B, 0x4011B660, 0x07137000, 0x000D0294 /* stadium/stadium0_5.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_YOSHI_PARK                                    0x0000040B, 0x40141C60, 0x07207800, 0x000CE904 /* stadium/yoshi_park.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_STADIUM0_6                                    0x0000040B, 0x4013CA40, 0x072D6800, 0x000CA560 /* stadium/stadium0_6.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_STADIUM0_7                                    0x0000040B, 0x4016C138, 0x073A1000, 0x000ED41C /* stadium/stadium0_7.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_STADIUM0_8                                    0x0000040B, 0x401157B8, 0x0748E800, 0x000CA83C /* stadium/stadium0_8.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_STADIUM0_9                                    0x0000040B, 0x400EB1C0, 0x07559800, 0x000A3510 /* stadium/stadium0_9.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_STADIUM0_10                                   0x0000040B, 0x400D04E0, 0x075FD000, 0x00087390 /* stadium/stadium0_10.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_PROPS_SEA00                                   0x0000040B, 0x40022EF0, 0x07684800, 0x00016B18 /* stadium/props/sea00.dat, dev: sea00.gpc */
+#define ASSET_STADIUM_PROPS_PARTS01                                 0x0000040B, 0x40020260, 0x0769B800, 0x00012864 /* stadium/props/parts01.dat, dev: Parts01.gpc */
+#define ASSET_STADIUM_PROPS_WANWAN_00                               0x0000040B, 0x4002FDC0, 0x076AE800, 0x000207F8 /* stadium/props/wanwan_00.dat, dev: wanwan_00.gpc */
+#define ASSET_STADIUM_PROPS_PACKUN                                  0x0000040B, 0x40024E2C, 0x076CF000, 0x000159AC /* stadium/props/packun.dat, dev: packun.gpc */
+#define ASSET_STADIUM_PROPS_PARTS00_00                              0x0000040B, 0x4001CB88, 0x076E5000, 0x0000EE60 /* stadium/props/parts00_00.dat, dev: parts00_00.gpc */
+#define ASSET_STADIUM_PROPS_TARU00                                  0x0000040B, 0x40035BD0, 0x076F4000, 0x000257FC /* stadium/props/taru00.dat, dev: taru00.gpc */
+#define ASSET_STADIUM_PROPS_PARTS0600_00                            0x0000040B, 0x400397CC, 0x07719800, 0x00023FF4 /* stadium/props/parts0600_00.dat, dev: parts0600_00.gpc */
 #define ASSET_AUDIO_SEQUENCED_SONGS_19                              0x0000040B, 0x400098A0, 0x0773D800, 0x00003C88 /* audio/sequenced_songs_19.dat */
 #define ASSET_AUDIO_SEQUENCED_SONGS_1                               0x0000040B, 0x40000970, 0x07741800, 0x00000368 /* audio/sequenced_songs_1.dat */
 #define ASSET_AUDIO_GROUP_30                                        0x00000000, 0x0002B060, 0x07742000, 0x0002B060 /* audio/group_30.dat */
@@ -119,668 +124,668 @@
 #define ASSET_TEXT_TEXT_STRINGS_11                                  0x00000000, 0x000000B4, 0x08E98000, 0x000000B4 /* text/text_strings_11.dat */
 #define ASSET_TEXT_TEXT_STRINGS_954                                 0x00000000, 0x000150CE, 0x08E98800, 0x000150D0 /* text/text_strings_954.dat */
 #define ASSET_TEXT_TEXT_STRINGS_599                                 0x00000000, 0x00006526, 0x08EAE000, 0x00006528 /* text/text_strings_599.dat */
-#define ASSET_PROP_COIN00                                           0x0000040B, 0x40001640, 0x08EB4800, 0x00000C38 /* prop/coin00.dat */
-#define ASSET_PROP_BALL_KAGE                                        0x0000040B, 0x400B2D00, 0x08EB5800, 0x0006A948 /* prop/ball_kage.dat */
+#define ASSET_PROP_COIN00                                           0x0000040B, 0x40001640, 0x08EB4800, 0x00000C38 /* prop/coin00.dat, dev: coin00.gpc */
+#define ASSET_PROP_BALL_KAGE                                        0x0000040B, 0x400B2D00, 0x08EB5800, 0x0006A948 /* prop/ball_kage.dat, dev: ball_kage.gpc */
 #define ASSET_TEXT_TEXT_STRINGS_23                                  0x00000000, 0x00000686, 0x08F20800, 0x00000688 /* text/text_strings_23.dat */
 #define ASSET_TEXT_TEXT_STRINGS_168                                 0x00000000, 0x00003C98, 0x08F21000, 0x00003C98 /* text/text_strings_168.dat */
-#define ASSET_PROP_P_MACHINE00                                      0x0000040B, 0x4000EBBC, 0x08F25000, 0x00009570 /* prop/p_machine00.dat */
-#define ASSET_PROP_CHAIN                                            0x0000040B, 0x40000528, 0x09438800, 0x00000424 /* prop/chain.dat */
-#define ASSET_CHAR_MARIO_MODEL                                      0x0000040B, 0x4001E0CC, 0x09439000, 0x00012DE4 /* char/mario/model.dat */
-#define ASSET_CHAR_MARIO_MODEL_LOD                                  0x0000040B, 0x4000D740, 0x0944C000, 0x00009230 /* char/mario/model_lod.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTB                                  0x0000040B, 0x4006B68A, 0x09455800, 0x000482D0 /* char/mario/anim_motb.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTR                                  0x0000040B, 0x4003530A, 0x0949E000, 0x00022FBC /* char/mario/anim_motr.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTF                                  0x0000040B, 0x4006C460, 0x094C1000, 0x000461C4 /* char/mario/anim_motf.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTP                                  0x0000040B, 0x400463F6, 0x09507800, 0x0002F958 /* char/mario/anim_motp.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTC                                  0x0000040B, 0x40004F52, 0x09537800, 0x000032A0 /* char/mario/anim_motc.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTE                                  0x0000040B, 0x4004134C, 0x0953B000, 0x0002B6C4 /* char/mario/anim_mote.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTO                                  0x0000040B, 0x40060268, 0x09566800, 0x00039908 /* char/mario/anim_moto.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTBS                                 0x0000040B, 0x4003EF10, 0x095A0800, 0x00028C6C /* char/mario/anim_motbs.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTBT                                 0x0000040B, 0x40053C78, 0x095C9800, 0x000379C4 /* char/mario/anim_motbt.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTRT                                 0x0000040B, 0x4002151A, 0x09601800, 0x00014F54 /* char/mario/anim_motrt.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTRM                                 0x0000040B, 0x4000E51E, 0x09616800, 0x00008184 /* char/mario/anim_motrm.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTFM                                 0x0000040B, 0x4003FA2A, 0x0961F000, 0x00026DB4 /* char/mario/anim_motfm.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x09646000, 0x00000AE8 /* char/mario/anim_motrtoy.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTES                                 0x0000040B, 0x4000EFCE, 0x09647000, 0x00008CDC /* char/mario/anim_motes.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTEM                                 0x0000040B, 0x4002A1AE, 0x09650000, 0x0001BA08 /* char/mario/anim_motem.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTEC                                 0x0000040B, 0x40014CC8, 0x0966C000, 0x0000D1DC /* char/mario/anim_motec.dat */
-#define ASSET_CHAR_MARIO_ANIM_MOTPM                                 0x0000040B, 0x40039BD8, 0x09679800, 0x00026FD4 /* char/mario/anim_motpm.dat */
-#define ASSET_CHAR_LUIGI_MODEL                                      0x0000040B, 0x40025734, 0x096A0800, 0x0001803C /* char/luigi/model.dat */
-#define ASSET_CHAR_LUIGI_MODEL_LOD                                  0x0000040B, 0x40010340, 0x096B9000, 0x0000B790 /* char/luigi/model_lod.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTB                                  0x0000040B, 0x40071B74, 0x096C4800, 0x0004CBE0 /* char/luigi/anim_motb.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTR                                  0x0000040B, 0x400330EA, 0x09711800, 0x00021CB8 /* char/luigi/anim_motr.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTF                                  0x0000040B, 0x4006E90E, 0x09733800, 0x0004798C /* char/luigi/anim_motf.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTP                                  0x0000040B, 0x4003E156, 0x0977B800, 0x0002A490 /* char/luigi/anim_motp.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTC                                  0x0000040B, 0x400051F6, 0x097A6000, 0x0000356C /* char/luigi/anim_motc.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTE                                  0x0000040B, 0x400381B0, 0x097A9800, 0x00025678 /* char/luigi/anim_mote.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTO                                  0x0000040B, 0x400336E0, 0x097CF000, 0x0001FB54 /* char/luigi/anim_moto.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTBS                                 0x0000040B, 0x40042B48, 0x097EF000, 0x0002B5FC /* char/luigi/anim_motbs.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTBT                                 0x0000040B, 0x40057066, 0x0981A800, 0x0003A394 /* char/luigi/anim_motbt.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTRT                                 0x0000040B, 0x40020BB4, 0x09855000, 0x000150B8 /* char/luigi/anim_motrt.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTRM                                 0x0000040B, 0x40010964, 0x0986A800, 0x00009CE8 /* char/luigi/anim_motrm.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTFM                                 0x0000040B, 0x4003F8D8, 0x09874800, 0x0002706C /* char/luigi/anim_motfm.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x0989C000, 0x00000AE8 /* char/luigi/anim_motrtoy.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTES                                 0x0000040B, 0x4000E896, 0x0989D000, 0x00008ADC /* char/luigi/anim_motes.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTEM                                 0x0000040B, 0x40029E6C, 0x098A6000, 0x0001B9A4 /* char/luigi/anim_motem.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTEC                                 0x0000040B, 0x4000FB9C, 0x098C2000, 0x00009A00 /* char/luigi/anim_motec.dat */
-#define ASSET_CHAR_LUIGI_ANIM_MOTPM                                 0x0000040B, 0x40036258, 0x098CC000, 0x00024C3C /* char/luigi/anim_motpm.dat */
-#define ASSET_CHAR_DONKEY_KONG_MODEL                                0x0000040B, 0x4001D3B8, 0x098F1000, 0x00015034 /* char/donkey_kong/model.dat */
-#define ASSET_CHAR_DONKEY_KONG_MODEL_LOD                            0x0000040B, 0x4000EDE0, 0x09906800, 0x0000AD10 /* char/donkey_kong/model_lod.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTB                            0x0000040B, 0x4004F750, 0x09911800, 0x000330FC /* char/donkey_kong/anim_motb.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTR                            0x0000040B, 0x40026116, 0x09945000, 0x000176E8 /* char/donkey_kong/anim_motr.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTF                            0x0000040B, 0x400512CA, 0x0995C800, 0x000314FC /* char/donkey_kong/anim_motf.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTP                            0x0000040B, 0x40030326, 0x0998E000, 0x0001F2F4 /* char/donkey_kong/anim_motp.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTC                            0x0000040B, 0x40003DFA, 0x099AD800, 0x0000259C /* char/donkey_kong/anim_motc.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTE                            0x0000040B, 0x4002AE18, 0x099B0000, 0x0001B4AC /* char/donkey_kong/anim_mote.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTO                            0x0000040B, 0x40033688, 0x099CB800, 0x0001FBB8 /* char/donkey_kong/anim_moto.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTBS                           0x0000040B, 0x4002D4E4, 0x099EB800, 0x0001BC0C /* char/donkey_kong/anim_motbs.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTBT                           0x0000040B, 0x40041982, 0x09A07800, 0x00029C54 /* char/donkey_kong/anim_motbt.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTRT                           0x0000040B, 0x40019D7C, 0x09A31800, 0x0000EFDC /* char/donkey_kong/anim_motrt.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTRM                           0x0000040B, 0x4000C01A, 0x09A40800, 0x0000626C /* char/donkey_kong/anim_motrm.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTFM                           0x0000040B, 0x4002D21A, 0x09A47000, 0x00019420 /* char/donkey_kong/anim_motfm.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTRTOY                         0x0000040B, 0x40003D7E, 0x09A60800, 0x00000AE8 /* char/donkey_kong/anim_motrtoy.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTES                           0x0000040B, 0x4000A1B0, 0x09A61800, 0x00005930 /* char/donkey_kong/anim_motes.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTEM                           0x0000040B, 0x40015A48, 0x09A67800, 0x0000CFC0 /* char/donkey_kong/anim_motem.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTEC                           0x0000040B, 0x4001545A, 0x09A74800, 0x0000DCEC /* char/donkey_kong/anim_motec.dat */
-#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTPM                           0x0000040B, 0x40024B20, 0x09A82800, 0x00017880 /* char/donkey_kong/anim_motpm.dat */
-#define ASSET_CHAR_DIDDY_KONG_MODEL                                 0x0000040B, 0x40021A44, 0x09A9A800, 0x00015E08 /* char/diddy_kong/model.dat */
-#define ASSET_CHAR_DIDDY_KONG_MODEL_LOD                             0x0000040B, 0x40013E80, 0x09AB0800, 0x0000C09C /* char/diddy_kong/model_lod.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTB                             0x0000040B, 0x4005B674, 0x09ABD000, 0x0003B850 /* char/diddy_kong/anim_motb.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTR                             0x0000040B, 0x4002A888, 0x09AF9000, 0x0001AD54 /* char/diddy_kong/anim_motr.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTF                             0x0000040B, 0x40066E30, 0x09B14000, 0x0003FDB0 /* char/diddy_kong/anim_motf.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTP                             0x0000040B, 0x40034D20, 0x09B54000, 0x000229F8 /* char/diddy_kong/anim_motp.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTC                             0x0000040B, 0x40004FA6, 0x09B77000, 0x0000325C /* char/diddy_kong/anim_motc.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTE                             0x0000040B, 0x4002A838, 0x09B7A800, 0x0001AF58 /* char/diddy_kong/anim_mote.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTO                             0x0000040B, 0x400336E0, 0x09B95800, 0x0001FB54 /* char/diddy_kong/anim_moto.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTBS                            0x0000040B, 0x400326BC, 0x09BB5800, 0x0001ED5C /* char/diddy_kong/anim_motbs.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTBT                            0x0000040B, 0x40049FB6, 0x09BD4800, 0x0002F7F4 /* char/diddy_kong/anim_motbt.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTRT                            0x0000040B, 0x4001DBE2, 0x09C04000, 0x00011EB0 /* char/diddy_kong/anim_motrt.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTRM                            0x0000040B, 0x4000D434, 0x09C16000, 0x00007404 /* char/diddy_kong/anim_motrm.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTFM                            0x0000040B, 0x40037CB2, 0x09C1D800, 0x00020D5C /* char/diddy_kong/anim_motfm.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x09C3E800, 0x00000AE8 /* char/diddy_kong/anim_motrtoy.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTES                            0x0000040B, 0x4000D3E4, 0x09C3F800, 0x00007AC8 /* char/diddy_kong/anim_motes.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTEM                            0x0000040B, 0x400241E0, 0x09C47800, 0x00017754 /* char/diddy_kong/anim_motem.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTEC                            0x0000040B, 0x400074FA, 0x09C5F000, 0x00003B58 /* char/diddy_kong/anim_motec.dat */
-#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTPM                            0x0000040B, 0x400296F0, 0x09C63000, 0x0001B180 /* char/diddy_kong/anim_motpm.dat */
-#define ASSET_CHAR_PEACH_MODEL                                      0x0000040B, 0x4001DA50, 0x09C7E800, 0x00014788 /* char/peach/model.dat */
-#define ASSET_CHAR_PEACH_MODEL_LOD                                  0x0000040B, 0x40012940, 0x09C93000, 0x0000C298 /* char/peach/model_lod.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTB                                  0x0000040B, 0x4006A3E0, 0x09C9F800, 0x000433F4 /* char/peach/anim_motb.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTR                                  0x0000040B, 0x40027CE6, 0x09CE3000, 0x00019288 /* char/peach/anim_motr.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTF                                  0x0000040B, 0x4004CB76, 0x09CFC800, 0x0002E608 /* char/peach/anim_motf.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTP                                  0x0000040B, 0x4002CE6E, 0x09D2B000, 0x0001CD24 /* char/peach/anim_motp.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTC                                  0x0000040B, 0x400036F6, 0x09D48000, 0x000021D4 /* char/peach/anim_motc.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTE                                  0x0000040B, 0x4003C714, 0x09D4A800, 0x00026594 /* char/peach/anim_mote.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTO                                  0x0000040B, 0x40041E74, 0x09D71000, 0x00028DE4 /* char/peach/anim_moto.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTBS                                 0x0000040B, 0x400419F0, 0x09D9A000, 0x00027E8C /* char/peach/anim_motbs.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTBT                                 0x0000040B, 0x4005062C, 0x09DC2000, 0x00032064 /* char/peach/anim_motbt.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTRT                                 0x0000040B, 0x4001A68E, 0x09DF4800, 0x00010100 /* char/peach/anim_motrt.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTRM                                 0x0000040B, 0x4000BD0C, 0x09E05000, 0x00006490 /* char/peach/anim_motrm.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTFM                                 0x0000040B, 0x4002BA3A, 0x09E0B800, 0x00018890 /* char/peach/anim_motfm.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x09E24800, 0x00000AE8 /* char/peach/anim_motrtoy.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTES                                 0x0000040B, 0x4000C5B2, 0x09E25800, 0x00006B28 /* char/peach/anim_motes.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTEM                                 0x0000040B, 0x40020164, 0x09E2C800, 0x000136F8 /* char/peach/anim_motem.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTEC                                 0x0000040B, 0x4001CBB4, 0x09E40000, 0x00012298 /* char/peach/anim_motec.dat */
-#define ASSET_CHAR_PEACH_ANIM_MOTPM                                 0x0000040B, 0x400226E4, 0x09E52800, 0x00015C94 /* char/peach/anim_motpm.dat */
-#define ASSET_CHAR_DAISY_MODEL                                      0x0000040B, 0x40022118, 0x09E68800, 0x000187C0 /* char/daisy/model.dat */
-#define ASSET_CHAR_DAISY_MODEL_LOD                                  0x0000040B, 0x400123C0, 0x09E81000, 0x0000BFF0 /* char/daisy/model_lod.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTB                                  0x0000040B, 0x40050AD6, 0x09E8D000, 0x00033BC0 /* char/daisy/anim_motb.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTR                                  0x0000040B, 0x4002B29A, 0x09EC1000, 0x0001B754 /* char/daisy/anim_motr.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTF                                  0x0000040B, 0x4004A654, 0x09EDC800, 0x0002D3CC /* char/daisy/anim_motf.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTP                                  0x0000040B, 0x4002BEC8, 0x09F0A000, 0x0001C92C /* char/daisy/anim_motp.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTC                                  0x0000040B, 0x40003118, 0x09F27000, 0x00001D60 /* char/daisy/anim_motc.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTE                                  0x0000040B, 0x400247BA, 0x09F29000, 0x0001667C /* char/daisy/anim_mote.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTO                                  0x0000040B, 0x400336E0, 0x09F3F800, 0x0001FB54 /* char/daisy/anim_moto.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTBS                                 0x0000040B, 0x4003179A, 0x09F5F800, 0x0001E794 /* char/daisy/anim_motbs.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTBT                                 0x0000040B, 0x4003E9CA, 0x09F7E000, 0x000277FC /* char/daisy/anim_motbt.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTRT                                 0x0000040B, 0x4001C9AC, 0x09FA5800, 0x0001160C /* char/daisy/anim_motrt.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTRM                                 0x0000040B, 0x4000C6AE, 0x09FB7000, 0x00006854 /* char/daisy/anim_motrm.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTFM                                 0x0000040B, 0x4002C2A0, 0x09FBE000, 0x00018E60 /* char/daisy/anim_motfm.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x09FD7000, 0x00000AE8 /* char/daisy/anim_motrtoy.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTES                                 0x0000040B, 0x4000AEE6, 0x09FD8000, 0x00006214 /* char/daisy/anim_motes.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTEM                                 0x0000040B, 0x40018F00, 0x09FDE800, 0x0000F6DC /* char/daisy/anim_motem.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTEC                                 0x0000040B, 0x4000BBFC, 0x09FEE000, 0x00005C28 /* char/daisy/anim_motec.dat */
-#define ASSET_CHAR_DAISY_ANIM_MOTPM                                 0x0000040B, 0x40022828, 0x09FF4000, 0x000160CC /* char/daisy/anim_motpm.dat */
-#define ASSET_CHAR_YOSHI_MODEL                                      0x0000040B, 0x40018A20, 0x0A00A800, 0x00012304 /* char/yoshi/model.dat */
-#define ASSET_CHAR_YOSHI_MODEL_LOD                                  0x0000040B, 0x4000F780, 0x0A01D000, 0x0000AB70 /* char/yoshi/model_lod.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTB                                  0x0000040B, 0x4005A288, 0x0A028000, 0x00039AEC /* char/yoshi/anim_motb.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTR                                  0x0000040B, 0x400243C0, 0x0A062000, 0x00015F24 /* char/yoshi/anim_motr.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTF                                  0x0000040B, 0x400646EE, 0x0A078000, 0x0003CCEC /* char/yoshi/anim_motf.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTP                                  0x0000040B, 0x400367C6, 0x0A0B5000, 0x00023434 /* char/yoshi/anim_motp.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTC                                  0x0000040B, 0x40004876, 0x0A0D8800, 0x000029F8 /* char/yoshi/anim_motc.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTE                                  0x0000040B, 0x40034CBA, 0x0A0DB800, 0x00021AD0 /* char/yoshi/anim_mote.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTO                                  0x0000040B, 0x40047D12, 0x0A0FD800, 0x0002EC54 /* char/yoshi/anim_moto.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTBS                                 0x0000040B, 0x400365E6, 0x0A12C800, 0x000212F8 /* char/yoshi/anim_motbs.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTBT                                 0x0000040B, 0x4004AC40, 0x0A14E000, 0x0002F514 /* char/yoshi/anim_motbt.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTRT                                 0x0000040B, 0x400194C0, 0x0A17D800, 0x0000EB48 /* char/yoshi/anim_motrt.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTRM                                 0x0000040B, 0x4000B016, 0x0A18C800, 0x00005714 /* char/yoshi/anim_motrm.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTFM                                 0x0000040B, 0x40034024, 0x0A192000, 0x0001DD38 /* char/yoshi/anim_motfm.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x0A1B0000, 0x00000AE8 /* char/yoshi/anim_motrtoy.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTES                                 0x0000040B, 0x4000BDA2, 0x0A1B1000, 0x00006620 /* char/yoshi/anim_motes.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTEM                                 0x0000040B, 0x4001AD8C, 0x0A1B7800, 0x0000FC34 /* char/yoshi/anim_motem.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTEC                                 0x0000040B, 0x4001A11C, 0x0A1C7800, 0x00010ADC /* char/yoshi/anim_motec.dat */
-#define ASSET_CHAR_YOSHI_ANIM_MOTPM                                 0x0000040B, 0x40029CE2, 0x0A1D8800, 0x0001B300 /* char/yoshi/anim_motpm.dat */
-#define ASSET_CHAR_BABY_MARIO_MODEL                                 0x0000040B, 0x4001C328, 0x0A1F4000, 0x0001365C /* char/baby_mario/model.dat */
-#define ASSET_CHAR_BABY_MARIO_MODEL_LOD                             0x0000040B, 0x4000EAE0, 0x0A207800, 0x00008F28 /* char/baby_mario/model_lod.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTB                             0x0000040B, 0x4005B686, 0x0A210800, 0x0003AB30 /* char/baby_mario/anim_motb.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTR                             0x0000040B, 0x40024D32, 0x0A24B800, 0x00017034 /* char/baby_mario/anim_motr.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTF                             0x0000040B, 0x40052E02, 0x0A263000, 0x00032730 /* char/baby_mario/anim_motf.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTP                             0x0000040B, 0x400300AE, 0x0A295800, 0x0001E3C8 /* char/baby_mario/anim_motp.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTC                             0x0000040B, 0x40003006, 0x0A2B4000, 0x00001AD4 /* char/baby_mario/anim_motc.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTE                             0x0000040B, 0x400238FE, 0x0A2B6000, 0x00014504 /* char/baby_mario/anim_mote.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTO                             0x0000040B, 0x400336E0, 0x0A2CA800, 0x0001FB54 /* char/baby_mario/anim_moto.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTBS                            0x0000040B, 0x400368F4, 0x0A2EA800, 0x00021C08 /* char/baby_mario/anim_motbs.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTBT                            0x0000040B, 0x40048258, 0x0A30C800, 0x0002D55C /* char/baby_mario/anim_motbt.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTRT                            0x0000040B, 0x4001A49A, 0x0A33A000, 0x00010014 /* char/baby_mario/anim_motrt.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTRM                            0x0000040B, 0x4000B5B2, 0x0A34A800, 0x00005FE4 /* char/baby_mario/anim_motrm.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTFM                            0x0000040B, 0x4002E658, 0x0A350800, 0x0001A45C /* char/baby_mario/anim_motfm.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0A36B000, 0x00000AE8 /* char/baby_mario/anim_motrtoy.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTES                            0x0000040B, 0x4000B8F8, 0x0A36C000, 0x00006478 /* char/baby_mario/anim_motes.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTEM                            0x0000040B, 0x40019758, 0x0A372800, 0x0000ECA0 /* char/baby_mario/anim_motem.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTEC                            0x0000040B, 0x4000A088, 0x0A381800, 0x00004AC4 /* char/baby_mario/anim_motec.dat */
-#define ASSET_CHAR_BABY_MARIO_ANIM_MOTPM                            0x0000040B, 0x40025B00, 0x0A386800, 0x00017934 /* char/baby_mario/anim_motpm.dat */
-#define ASSET_CHAR_BABY_LUIGI_MODEL                                 0x0000040B, 0x4001D77C, 0x0A39E800, 0x00014104 /* char/baby_luigi/model.dat */
-#define ASSET_CHAR_BABY_LUIGI_MODEL_LOD                             0x0000040B, 0x400103C0, 0x0A3B3000, 0x00009A1C /* char/baby_luigi/model_lod.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTB                             0x0000040B, 0x4005EEA8, 0x0A3BD000, 0x0003D418 /* char/baby_luigi/anim_motb.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTR                             0x0000040B, 0x40025B5E, 0x0A3FA800, 0x00017480 /* char/baby_luigi/anim_motr.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTF                             0x0000040B, 0x40051204, 0x0A412000, 0x000316C0 /* char/baby_luigi/anim_motf.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTP                             0x0000040B, 0x4002F91C, 0x0A443800, 0x0001E5D4 /* char/baby_luigi/anim_motp.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTC                             0x0000040B, 0x40003006, 0x0A462000, 0x00001AD4 /* char/baby_luigi/anim_motc.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTE                             0x0000040B, 0x40020EC0, 0x0A464000, 0x00013524 /* char/baby_luigi/anim_mote.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTO                             0x0000040B, 0x400336E0, 0x0A477800, 0x0001FB54 /* char/baby_luigi/anim_moto.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTBS                            0x0000040B, 0x40039F6C, 0x0A497800, 0x000246BC /* char/baby_luigi/anim_motbs.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTBT                            0x0000040B, 0x4004CB3A, 0x0A4BC000, 0x00030AF0 /* char/baby_luigi/anim_motbt.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTRT                            0x0000040B, 0x400190BA, 0x0A4ED000, 0x0000F270 /* char/baby_luigi/anim_motrt.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTRM                            0x0000040B, 0x4000AB5A, 0x0A4FC800, 0x00005938 /* char/baby_luigi/anim_motrm.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTFM                            0x0000040B, 0x4002CB32, 0x0A502800, 0x00019510 /* char/baby_luigi/anim_motfm.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0A51C000, 0x00000AE8 /* char/baby_luigi/anim_motrtoy.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTES                            0x0000040B, 0x400072FA, 0x0A51D000, 0x00003440 /* char/baby_luigi/anim_motes.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTEM                            0x0000040B, 0x40016576, 0x0A520800, 0x0000D6B0 /* char/baby_luigi/anim_motem.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTEC                            0x0000040B, 0x4000B434, 0x0A52E000, 0x000056CC /* char/baby_luigi/anim_motec.dat */
-#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTPM                            0x0000040B, 0x400239BA, 0x0A533800, 0x000169B0 /* char/baby_luigi/anim_motpm.dat */
-#define ASSET_CHAR_BOWSER_MODEL                                     0x0000040B, 0x40018B54, 0x0A54A800, 0x00012A70 /* char/bowser/model.dat */
-#define ASSET_CHAR_BOWSER_MODEL_LOD                                 0x0000040B, 0x4000D540, 0x0A55D800, 0x00009CC0 /* char/bowser/model_lod.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTB                                 0x0000040B, 0x4004D7E4, 0x0A567800, 0x00031D7C /* char/bowser/anim_motb.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTR                                 0x0000040B, 0x40037FC6, 0x0A599800, 0x00022C80 /* char/bowser/anim_motr.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTF                                 0x0000040B, 0x4005EBEE, 0x0A5BC800, 0x000387F4 /* char/bowser/anim_motf.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTP                                 0x0000040B, 0x4002CF56, 0x0A5F5000, 0x0001D058 /* char/bowser/anim_motp.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTC                                 0x0000040B, 0x40002F1A, 0x0A612800, 0x000018FC /* char/bowser/anim_motc.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTE                                 0x0000040B, 0x40028434, 0x0A614800, 0x00018E74 /* char/bowser/anim_mote.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTO                                 0x0000040B, 0x400336E0, 0x0A62D800, 0x0001FB54 /* char/bowser/anim_moto.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTBS                                0x0000040B, 0x4002E0C0, 0x0A64D800, 0x0001C780 /* char/bowser/anim_motbs.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTBT                                0x0000040B, 0x4003E236, 0x0A66A000, 0x000273D0 /* char/bowser/anim_motbt.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTRT                                0x0000040B, 0x4002CCB6, 0x0A691800, 0x0001B1AC /* char/bowser/anim_motrt.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTRM                                0x0000040B, 0x4000FE7E, 0x0A6AD000, 0x00009080 /* char/bowser/anim_motrm.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTFM                                0x0000040B, 0x40033542, 0x0A6B6800, 0x0001CBAC /* char/bowser/anim_motfm.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTRTOY                              0x0000040B, 0x40003D7E, 0x0A6D3800, 0x00000AE8 /* char/bowser/anim_motrtoy.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTES                                0x0000040B, 0x4000AC66, 0x0A6D4800, 0x00005A5C /* char/bowser/anim_motes.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTEM                                0x0000040B, 0x40016AC0, 0x0A6DA800, 0x0000D1FC /* char/bowser/anim_motem.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTEC                                0x0000040B, 0x400123B4, 0x0A6E8000, 0x0000B4DC /* char/bowser/anim_motec.dat */
-#define ASSET_CHAR_BOWSER_ANIM_MOTPM                                0x0000040B, 0x40024998, 0x0A6F3800, 0x000176D0 /* char/bowser/anim_motpm.dat */
-#define ASSET_CHAR_WARIO_MODEL                                      0x0000040B, 0x40020F10, 0x0A70B000, 0x000147E0 /* char/wario/model.dat */
-#define ASSET_CHAR_WARIO_MODEL_LOD                                  0x0000040B, 0x400124A0, 0x0A71F800, 0x0000C3F4 /* char/wario/model_lod.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTB                                  0x0000040B, 0x400781B0, 0x0A72C000, 0x000503D0 /* char/wario/anim_motb.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTR                                  0x0000040B, 0x40031DC0, 0x0A77C800, 0x00020478 /* char/wario/anim_motr.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTF                                  0x0000040B, 0x4006F6A4, 0x0A79D000, 0x000474BC /* char/wario/anim_motf.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTP                                  0x0000040B, 0x4004A76A, 0x0A7E4800, 0x000323A0 /* char/wario/anim_motp.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTC                                  0x0000040B, 0x400045B8, 0x0A817000, 0x00002A84 /* char/wario/anim_motc.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTE                                  0x0000040B, 0x40053C9C, 0x0A81A000, 0x00036ED4 /* char/wario/anim_mote.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTO                                  0x0000040B, 0x400336E0, 0x0A851000, 0x0001FB54 /* char/wario/anim_moto.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTBS                                 0x0000040B, 0x40045274, 0x0A871000, 0x0002CA68 /* char/wario/anim_motbs.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTBT                                 0x0000040B, 0x4005D642, 0x0A89E000, 0x0003E028 /* char/wario/anim_motbt.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTRT                                 0x0000040B, 0x40022E6C, 0x0A8DC800, 0x000165FC /* char/wario/anim_motrt.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTRM                                 0x0000040B, 0x4000D904, 0x0A8F3000, 0x00007970 /* char/wario/anim_motrm.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTFM                                 0x0000040B, 0x4003A402, 0x0A8FB000, 0x00022C60 /* char/wario/anim_motfm.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x0A91E000, 0x00000AE8 /* char/wario/anim_motrtoy.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTES                                 0x0000040B, 0x40012FA4, 0x0A91F000, 0x0000B900 /* char/wario/anim_motes.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTEM                                 0x0000040B, 0x4002EF92, 0x0A92B000, 0x0001E018 /* char/wario/anim_motem.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTEC                                 0x0000040B, 0x4001F4E2, 0x0A949800, 0x000141D0 /* char/wario/anim_motec.dat */
-#define ASSET_CHAR_WARIO_ANIM_MOTPM                                 0x0000040B, 0x400343CA, 0x0A95E000, 0x00022780 /* char/wario/anim_motpm.dat */
-#define ASSET_CHAR_WALUIGI_MODEL                                    0x0000040B, 0x4001F64C, 0x0A980800, 0x00017088 /* char/waluigi/model.dat */
-#define ASSET_CHAR_WALUIGI_MODEL_LOD                                0x0000040B, 0x40012BE0, 0x0A998000, 0x0000CC14 /* char/waluigi/model_lod.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTB                                0x0000040B, 0x40068578, 0x0A9A5000, 0x00046BB4 /* char/waluigi/anim_motb.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTR                                0x0000040B, 0x40031280, 0x0A9EC000, 0x0002089C /* char/waluigi/anim_motr.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTF                                0x0000040B, 0x40069882, 0x0AA0D000, 0x000445B0 /* char/waluigi/anim_motf.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTP                                0x0000040B, 0x4003D6AA, 0x0AA51800, 0x00029480 /* char/waluigi/anim_motp.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTC                                0x0000040B, 0x40004B94, 0x0AA7B000, 0x00003224 /* char/waluigi/anim_motc.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTE                                0x0000040B, 0x4003BBE2, 0x0AA7E800, 0x000282E0 /* char/waluigi/anim_mote.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTO                                0x0000040B, 0x400336E0, 0x0AAA7000, 0x0001FB54 /* char/waluigi/anim_moto.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTBS                               0x0000040B, 0x40040560, 0x0AAC7000, 0x0002A4A0 /* char/waluigi/anim_motbs.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTBT                               0x0000040B, 0x40051990, 0x0AAF1800, 0x000369E4 /* char/waluigi/anim_motbt.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTRT                               0x0000040B, 0x400203A2, 0x0AB28800, 0x00014828 /* char/waluigi/anim_motrt.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTRM                               0x0000040B, 0x400101B6, 0x0AB3D800, 0x00009564 /* char/waluigi/anim_motrm.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTFM                               0x0000040B, 0x4003F2A8, 0x0AB47000, 0x00026994 /* char/waluigi/anim_motfm.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTRTOY                             0x0000040B, 0x40003D7E, 0x0AB6E000, 0x00000AE8 /* char/waluigi/anim_motrtoy.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTES                               0x0000040B, 0x40014482, 0x0AB6F000, 0x0000CC6C /* char/waluigi/anim_motes.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTEM                               0x0000040B, 0x4002A7F4, 0x0AB7C000, 0x0001BFE4 /* char/waluigi/anim_motem.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTEC                               0x0000040B, 0x4000E6B8, 0x0AB98000, 0x00008B44 /* char/waluigi/anim_motec.dat */
-#define ASSET_CHAR_WALUIGI_ANIM_MOTPM                               0x0000040B, 0x4002EA98, 0x0ABA1000, 0x0001EEC8 /* char/waluigi/anim_motpm.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_MODEL                           0x0000040B, 0x40020FDC, 0x0ABC0000, 0x00017938 /* char/koopa_troopa_red/model.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_MODEL_LOD                       0x0000040B, 0x4000DFC0, 0x0ABD8000, 0x0000A1FC /* char/koopa_troopa_red/model_lod.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTB                       0x0000040B, 0x40049138, 0x0ABE2800, 0x0002F164 /* char/koopa_troopa_red/anim_motb.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTR                       0x0000040B, 0x40031382, 0x0AC12000, 0x0001F8DC /* char/koopa_troopa_red/anim_motr.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTF                       0x0000040B, 0x4005105A, 0x0AC32000, 0x00030DEC /* char/koopa_troopa_red/anim_motf.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTP                       0x0000040B, 0x4002C1C6, 0x0AC63000, 0x0001CC24 /* char/koopa_troopa_red/anim_motp.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTC                       0x0000040B, 0x40002E32, 0x0AC80000, 0x00001974 /* char/koopa_troopa_red/anim_motc.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTE                       0x0000040B, 0x4001E428, 0x0AC82000, 0x00010C08 /* char/koopa_troopa_red/anim_mote.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTO                       0x0000040B, 0x400336E0, 0x0AC93000, 0x0001FB54 /* char/koopa_troopa_red/anim_moto.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTBS                      0x0000040B, 0x4002E522, 0x0ACB3000, 0x0001CD78 /* char/koopa_troopa_red/anim_motbs.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTBT                      0x0000040B, 0x40034EF2, 0x0ACD0000, 0x00021214 /* char/koopa_troopa_red/anim_motbt.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTRT                      0x0000040B, 0x40028D72, 0x0ACF1800, 0x0001A2BC /* char/koopa_troopa_red/anim_motrt.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTRM                      0x0000040B, 0x40010670, 0x0AD0C000, 0x000094DC /* char/koopa_troopa_red/anim_motrm.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTFM                      0x0000040B, 0x4002E65C, 0x0AD15800, 0x0001A2F0 /* char/koopa_troopa_red/anim_motfm.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTRTOY                    0x0000040B, 0x40003D7E, 0x0AD30000, 0x00000AE8 /* char/koopa_troopa_red/anim_motrtoy.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTES                      0x0000040B, 0x400094FC, 0x0AD31000, 0x00004898 /* char/koopa_troopa_red/anim_motes.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTEM                      0x0000040B, 0x4001327A, 0x0AD36000, 0x0000AE18 /* char/koopa_troopa_red/anim_motem.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTEC                      0x0000040B, 0x4000C15C, 0x0AD41000, 0x00005F60 /* char/koopa_troopa_red/anim_motec.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTPM                      0x0000040B, 0x40026034, 0x0AD47000, 0x00018D34 /* char/koopa_troopa_red/anim_motpm.dat */
-#define ASSET_CHAR_TOAD_RED_MODEL                                   0x0000040B, 0x400195B0, 0x0AD60000, 0x0000F888 /* char/toad_red/model.dat */
-#define ASSET_CHAR_TOAD_RED_MODEL_LOD                               0x0000040B, 0x4000E380, 0x0AD70000, 0x00009378 /* char/toad_red/model_lod.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTB                               0x0000040B, 0x40040FD2, 0x0AD79800, 0x000288D0 /* char/toad_red/anim_motb.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTR                               0x0000040B, 0x40028B14, 0x0ADA2800, 0x00018898 /* char/toad_red/anim_motr.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTF                               0x0000040B, 0x4004970A, 0x0ADBB800, 0x0002BF80 /* char/toad_red/anim_motf.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTP                               0x0000040B, 0x40027110, 0x0ADE7800, 0x00019234 /* char/toad_red/anim_motp.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTC                               0x0000040B, 0x40003240, 0x0AE01000, 0x00001D98 /* char/toad_red/anim_motc.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTE                               0x0000040B, 0x40021204, 0x0AE03000, 0x000126C4 /* char/toad_red/anim_mote.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTO                               0x0000040B, 0x400336E0, 0x0AE15800, 0x0001FB54 /* char/toad_red/anim_moto.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTBS                              0x0000040B, 0x400287E0, 0x0AE35800, 0x000185F8 /* char/toad_red/anim_motbs.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTBT                              0x0000040B, 0x40034F7C, 0x0AE4E000, 0x000208EC /* char/toad_red/anim_motbt.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTRT                              0x0000040B, 0x4001C13E, 0x0AE6F000, 0x000103B4 /* char/toad_red/anim_motrt.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTRM                              0x0000040B, 0x4000A8D6, 0x0AE7F800, 0x000053E4 /* char/toad_red/anim_motrm.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTFM                              0x0000040B, 0x4002C7BC, 0x0AE85000, 0x00018900 /* char/toad_red/anim_motfm.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTRTOY                            0x0000040B, 0x40003D7E, 0x0AE9E000, 0x00000AE8 /* char/toad_red/anim_motrtoy.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTES                              0x0000040B, 0x4000A956, 0x0AE9F000, 0x000058FC /* char/toad_red/anim_motes.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTEM                              0x0000040B, 0x400153CE, 0x0AEA5000, 0x0000BDEC /* char/toad_red/anim_motem.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTEC                              0x0000040B, 0x4000C1D4, 0x0AEB1000, 0x00006160 /* char/toad_red/anim_motec.dat */
-#define ASSET_CHAR_TOAD_RED_ANIM_MOTPM                              0x0000040B, 0x4001F8E2, 0x0AEB7800, 0x00013EC8 /* char/toad_red/anim_motpm.dat */
-#define ASSET_CHAR_BOO_MODEL                                        0x0000040B, 0x40015CE0, 0x0AECB800, 0x0000E0D0 /* char/boo/model.dat */
-#define ASSET_CHAR_BOO_MODEL_LOD                                    0x0000040B, 0x40010700, 0x0AEDA000, 0x00009E1C /* char/boo/model_lod.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTB                                    0x0000040B, 0x400263BC, 0x0AEE4000, 0x00017774 /* char/boo/anim_motb.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTR                                    0x0000040B, 0x40011560, 0x0AEFB800, 0x00009CA8 /* char/boo/anim_motr.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTF                                    0x0000040B, 0x4002BEEE, 0x0AF05800, 0x000182D8 /* char/boo/anim_motf.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTP                                    0x0000040B, 0x40018D02, 0x0AF1E000, 0x0000FEC8 /* char/boo/anim_motp.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTC                                    0x0000040B, 0x40003542, 0x0AF2E000, 0x00002188 /* char/boo/anim_motc.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTE                                    0x0000040B, 0x400111D2, 0x0AF30800, 0x00009B94 /* char/boo/anim_mote.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTO                                    0x0000040B, 0x400338F0, 0x0AF3A800, 0x0001FCB0 /* char/boo/anim_moto.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTBS                                   0x0000040B, 0x40017428, 0x0AF5A800, 0x0000C900 /* char/boo/anim_motbs.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTBT                                   0x0000040B, 0x4002243A, 0x0AF67800, 0x000147AC /* char/boo/anim_motbt.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTRT                                   0x0000040B, 0x40010B90, 0x0AF7C000, 0x000092D8 /* char/boo/anim_motrt.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTRM                                   0x0000040B, 0x40008F30, 0x0AF85800, 0x0000453C /* char/boo/anim_motrm.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTFM                                   0x0000040B, 0x4001D1D0, 0x0AF8A000, 0x0000EAF8 /* char/boo/anim_motfm.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTRTOY                                 0x0000040B, 0x40003D7E, 0x0AF99000, 0x00000AE8 /* char/boo/anim_motrtoy.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTES                                   0x0000040B, 0x40007FCC, 0x0AF9A000, 0x00003DD4 /* char/boo/anim_motes.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTEM                                   0x0000040B, 0x4000F10A, 0x0AF9E000, 0x000088EC /* char/boo/anim_motem.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTEC                                   0x0000040B, 0x40006260, 0x0AFA7000, 0x000029C8 /* char/boo/anim_motec.dat */
-#define ASSET_CHAR_BOO_ANIM_MOTPM                                   0x0000040B, 0x40018028, 0x0AFAA000, 0x0000F504 /* char/boo/anim_motpm.dat */
-#define ASSET_CHAR_TOADETTE_MODEL                                   0x0000040B, 0x40019EF0, 0x0AFB9800, 0x00010BDC /* char/toadette/model.dat */
-#define ASSET_CHAR_TOADETTE_MODEL_LOD                               0x0000040B, 0x400118C0, 0x0AFCA800, 0x0000A8D8 /* char/toadette/model_lod.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTB                               0x0000040B, 0x40057EF6, 0x0AFD5800, 0x00037E90 /* char/toadette/anim_motb.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTR                               0x0000040B, 0x4002D4BA, 0x0B00D800, 0x0001B2E8 /* char/toadette/anim_motr.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTF                               0x0000040B, 0x4005F900, 0x0B029000, 0x00039650 /* char/toadette/anim_motf.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTP                               0x0000040B, 0x4003328A, 0x0B062800, 0x00020D0C /* char/toadette/anim_motp.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTC                               0x0000040B, 0x4000445C, 0x0B083800, 0x00002914 /* char/toadette/anim_motc.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTE                               0x0000040B, 0x4002BB78, 0x0B086800, 0x000198BC /* char/toadette/anim_mote.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTO                               0x0000040B, 0x400336E0, 0x0B0A0800, 0x0001FB54 /* char/toadette/anim_moto.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTBS                              0x0000040B, 0x400367B0, 0x0B0C0800, 0x000215C8 /* char/toadette/anim_motbs.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTBT                              0x0000040B, 0x40046816, 0x0B0E2000, 0x0002C1C0 /* char/toadette/anim_motbt.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTRT                              0x0000040B, 0x40020532, 0x0B10E800, 0x00013118 /* char/toadette/anim_motrt.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTRM                              0x0000040B, 0x4000D9C4, 0x0B122000, 0x000071A8 /* char/toadette/anim_motrm.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTFM                              0x0000040B, 0x400348B2, 0x0B129800, 0x0001DC44 /* char/toadette/anim_motfm.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTRTOY                            0x0000040B, 0x40003D7E, 0x0B147800, 0x00000AE8 /* char/toadette/anim_motrtoy.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTES                              0x0000040B, 0x4000CEF0, 0x0B148800, 0x00007364 /* char/toadette/anim_motes.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTEM                              0x0000040B, 0x4001BA58, 0x0B150000, 0x00010264 /* char/toadette/anim_motem.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTEC                              0x0000040B, 0x4000D9EA, 0x0B160800, 0x00006DA0 /* char/toadette/anim_motec.dat */
-#define ASSET_CHAR_TOADETTE_ANIM_MOTPM                              0x0000040B, 0x4002A708, 0x0B167800, 0x0001B308 /* char/toadette/anim_motpm.dat */
-#define ASSET_CHAR_SHY_GUY_RED_MODEL                                0x0000040B, 0x40016320, 0x0B183000, 0x0000E1B8 /* char/shy_guy_red/model.dat */
-#define ASSET_CHAR_SHY_GUY_RED_MODEL_LOD                            0x0000040B, 0x40012C40, 0x0B191800, 0x0000B6EC /* char/shy_guy_red/model_lod.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTB                            0x0000040B, 0x400458E4, 0x0B19D000, 0x0002A024 /* char/shy_guy_red/anim_motb.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTR                            0x0000040B, 0x40020E66, 0x0B1C7800, 0x00012FA0 /* char/shy_guy_red/anim_motr.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTF                            0x0000040B, 0x4004D5C8, 0x0B1DA800, 0x0002C2FC /* char/shy_guy_red/anim_motf.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTP                            0x0000040B, 0x40027776, 0x0B207000, 0x000171A4 /* char/shy_guy_red/anim_motp.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTC                            0x0000040B, 0x400032EC, 0x0B21E800, 0x00001EDC /* char/shy_guy_red/anim_motc.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTE                            0x0000040B, 0x4001F090, 0x0B220800, 0x000107BC /* char/shy_guy_red/anim_mote.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTO                            0x0000040B, 0x400336E0, 0x0B231000, 0x0001FB54 /* char/shy_guy_red/anim_moto.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTBS                           0x0000040B, 0x4002A278, 0x0B251000, 0x000180AC /* char/shy_guy_red/anim_motbs.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTBT                           0x0000040B, 0x400360EE, 0x0B269800, 0x0002033C /* char/shy_guy_red/anim_motbt.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTRT                           0x0000040B, 0x4001768C, 0x0B28A000, 0x0000D18C /* char/shy_guy_red/anim_motrt.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTRM                           0x0000040B, 0x4000BB46, 0x0B297800, 0x00005F20 /* char/shy_guy_red/anim_motrm.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTFM                           0x0000040B, 0x4002C576, 0x0B29D800, 0x00017A08 /* char/shy_guy_red/anim_motfm.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTRTOY                         0x0000040B, 0x40003D7E, 0x0B2B5800, 0x00000AE8 /* char/shy_guy_red/anim_motrtoy.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTES                           0x0000040B, 0x4000A4DC, 0x0B2B6800, 0x00005138 /* char/shy_guy_red/anim_motes.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTEM                           0x0000040B, 0x4001464C, 0x0B2BC000, 0x0000B2AC /* char/shy_guy_red/anim_motem.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTEC                           0x0000040B, 0x4000A8BE, 0x0B2C7800, 0x00004E84 /* char/shy_guy_red/anim_motec.dat */
-#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTPM                           0x0000040B, 0x40020A94, 0x0B2CC800, 0x000128C4 /* char/shy_guy_red/anim_motpm.dat */
-#define ASSET_CHAR_BIRDO_MODEL                                      0x0000040B, 0x4001D724, 0x0B2DF800, 0x00012518 /* char/birdo/model.dat */
-#define ASSET_CHAR_BIRDO_MODEL_LOD                                  0x0000040B, 0x40012F00, 0x0B2F2000, 0x0000AB08 /* char/birdo/model_lod.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTB                                  0x0000040B, 0x4005D366, 0x0B2FD000, 0x0003C424 /* char/birdo/anim_motb.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTR                                  0x0000040B, 0x4002DF2C, 0x0B339800, 0x0001C508 /* char/birdo/anim_motr.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTF                                  0x0000040B, 0x40060B9A, 0x0B356000, 0x0003A5D4 /* char/birdo/anim_motf.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTP                                  0x0000040B, 0x400380CE, 0x0B390800, 0x000246B0 /* char/birdo/anim_motp.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTC                                  0x0000040B, 0x40004A8E, 0x0B3B5000, 0x000030B4 /* char/birdo/anim_motc.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTE                                  0x0000040B, 0x400298A0, 0x0B3B8800, 0x00019DFC /* char/birdo/anim_mote.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTO                                  0x0000040B, 0x400336E0, 0x0B3D2800, 0x0001FB54 /* char/birdo/anim_moto.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTBS                                 0x0000040B, 0x40036B26, 0x0B3F2800, 0x00021F44 /* char/birdo/anim_motbs.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTBT                                 0x0000040B, 0x4004DA60, 0x0B414800, 0x00031808 /* char/birdo/anim_motbt.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTRT                                 0x0000040B, 0x40021438, 0x0B446800, 0x000139F8 /* char/birdo/anim_motrt.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTRM                                 0x0000040B, 0x4000CF50, 0x0B45A800, 0x00006E08 /* char/birdo/anim_motrm.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTFM                                 0x0000040B, 0x40033E76, 0x0B461800, 0x0001DDE8 /* char/birdo/anim_motfm.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x0B47F800, 0x00000AE8 /* char/birdo/anim_motrtoy.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTES                                 0x0000040B, 0x4000C0B2, 0x0B480800, 0x00006B48 /* char/birdo/anim_motes.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTEM                                 0x0000040B, 0x4001AFF8, 0x0B487800, 0x00010BD8 /* char/birdo/anim_motem.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTEC                                 0x0000040B, 0x4000C984, 0x0B498800, 0x000066D0 /* char/birdo/anim_motec.dat */
-#define ASSET_CHAR_BIRDO_ANIM_MOTPM                                 0x0000040B, 0x4002D3D6, 0x0B49F000, 0x0001D1DC /* char/birdo/anim_motpm.dat */
-#define ASSET_CHAR_MONTY_MOLE_MODEL                                 0x0000040B, 0x40017DE0, 0x0B4BC800, 0x00010298 /* char/monty_mole/model.dat */
-#define ASSET_CHAR_MONTY_MOLE_MODEL_LOD                             0x0000040B, 0x4000F020, 0x0B4CD000, 0x00008B10 /* char/monty_mole/model_lod.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTB                             0x0000040B, 0x4003CBF8, 0x0B4D6000, 0x00026744 /* char/monty_mole/anim_motb.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTR                             0x0000040B, 0x40021AE4, 0x0B4FC800, 0x00014CF8 /* char/monty_mole/anim_motr.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTF                             0x0000040B, 0x40053E92, 0x0B511800, 0x000335AC /* char/monty_mole/anim_motf.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTP                             0x0000040B, 0x400283FA, 0x0B545000, 0x000198E0 /* char/monty_mole/anim_motp.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTC                             0x0000040B, 0x4000487E, 0x0B55F000, 0x00002F20 /* char/monty_mole/anim_motc.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTE                             0x0000040B, 0x4001D696, 0x0B562000, 0x00011754 /* char/monty_mole/anim_mote.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTO                             0x0000040B, 0x4009C7A8, 0x0B573800, 0x0005C1DC /* char/monty_mole/anim_moto.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTBS                            0x0000040B, 0x4002596A, 0x0B5D0000, 0x00016CB4 /* char/monty_mole/anim_motbs.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTBT                            0x0000040B, 0x40032728, 0x0B5E7000, 0x0001F8E4 /* char/monty_mole/anim_motbt.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTRT                            0x0000040B, 0x4001969E, 0x0B607000, 0x0000F278 /* char/monty_mole/anim_motrt.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTRM                            0x0000040B, 0x4000BB26, 0x0B616800, 0x000063F8 /* char/monty_mole/anim_motrm.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTFM                            0x0000040B, 0x40030CB0, 0x0B61D000, 0x0001C030 /* char/monty_mole/anim_motfm.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0B639800, 0x00000AE8 /* char/monty_mole/anim_motrtoy.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTES                            0x0000040B, 0x4000BCBA, 0x0B63A800, 0x00006588 /* char/monty_mole/anim_motes.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTEM                            0x0000040B, 0x40015AB0, 0x0B641000, 0x0000CE94 /* char/monty_mole/anim_motem.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTEC                            0x0000040B, 0x40006E06, 0x0B64E000, 0x00003464 /* char/monty_mole/anim_motec.dat */
-#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTPM                            0x0000040B, 0x40021344, 0x0B651800, 0x00014A5C /* char/monty_mole/anim_motpm.dat */
-#define ASSET_CHAR_BOWSER_JR_MODEL                                  0x0000040B, 0x4001ABB8, 0x0B666800, 0x0001390C /* char/bowser_jr/model.dat */
-#define ASSET_CHAR_BOWSER_JR_MODEL_LOD                              0x0000040B, 0x4000D5C0, 0x0B67A800, 0x00008CF0 /* char/bowser_jr/model_lod.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTB                              0x0000040B, 0x400511C0, 0x0B683800, 0x00033070 /* char/bowser_jr/anim_motb.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTR                              0x0000040B, 0x40029DF6, 0x0B6B7000, 0x0001A77C /* char/bowser_jr/anim_motr.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTF                              0x0000040B, 0x40056008, 0x0B6D1800, 0x000356FC /* char/bowser_jr/anim_motf.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTP                              0x0000040B, 0x40031126, 0x0B707000, 0x00020050 /* char/bowser_jr/anim_motp.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTC                              0x0000040B, 0x40003046, 0x0B727800, 0x00001CF4 /* char/bowser_jr/anim_motc.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTE                              0x0000040B, 0x4001E068, 0x0B729800, 0x00011720 /* char/bowser_jr/anim_mote.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTO                              0x0000040B, 0x400336E0, 0x0B73B000, 0x0001FB54 /* char/bowser_jr/anim_moto.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTBS                             0x0000040B, 0x4002C38C, 0x0B75B000, 0x0001A994 /* char/bowser_jr/anim_motbs.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTBT                             0x0000040B, 0x40045058, 0x0B776000, 0x0002B49C /* char/bowser_jr/anim_motbt.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTRT                             0x0000040B, 0x4001D1F8, 0x0B7A1800, 0x00011ED0 /* char/bowser_jr/anim_motrt.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTRM                             0x0000040B, 0x4000BB9E, 0x0B7B3800, 0x00006454 /* char/bowser_jr/anim_motrm.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTFM                             0x0000040B, 0x4002FF30, 0x0B7BA000, 0x0001B748 /* char/bowser_jr/anim_motfm.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTRTOY                           0x0000040B, 0x40003D7E, 0x0B7D5800, 0x00000AE8 /* char/bowser_jr/anim_motrtoy.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTES                             0x0000040B, 0x4000A028, 0x0B7D6800, 0x00005460 /* char/bowser_jr/anim_motes.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTEM                             0x0000040B, 0x40012554, 0x0B7DC000, 0x0000AEBC /* char/bowser_jr/anim_motem.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTEC                             0x0000040B, 0x4000B274, 0x0B7E7000, 0x00005774 /* char/bowser_jr/anim_motec.dat */
-#define ASSET_CHAR_BOWSER_JR_ANIM_MOTPM                             0x0000040B, 0x40026860, 0x0B7EC800, 0x00019188 /* char/bowser_jr/anim_motpm.dat */
-#define ASSET_CHAR_PARATROOPA_RED_MODEL                             0x0000040B, 0x40022D3C, 0x0B806000, 0x00019184 /* char/paratroopa_red/model.dat */
-#define ASSET_CHAR_PARATROOPA_RED_MODEL_LOD                         0x0000040B, 0x4000FD40, 0x0B81F800, 0x0000B93C /* char/paratroopa_red/model_lod.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTB                         0x0000040B, 0x4003B996, 0x0B82B800, 0x00025900 /* char/paratroopa_red/anim_motb.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTR                         0x0000040B, 0x400229E2, 0x0B851800, 0x000147AC /* char/paratroopa_red/anim_motr.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTF                         0x0000040B, 0x4003FFC8, 0x0B866000, 0x000257DC /* char/paratroopa_red/anim_motf.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTP                         0x0000040B, 0x4002C386, 0x0B88B800, 0x0001C328 /* char/paratroopa_red/anim_motp.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTC                         0x0000040B, 0x40002F9A, 0x0B8A8000, 0x00001A28 /* char/paratroopa_red/anim_motc.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTE                         0x0000040B, 0x400182F0, 0x0B8AA000, 0x0000CC9C /* char/paratroopa_red/anim_mote.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTO                         0x0000040B, 0x400336E0, 0x0B8B7000, 0x0001FB54 /* char/paratroopa_red/anim_moto.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTBS                        0x0000040B, 0x400213EE, 0x0B8D7000, 0x00013540 /* char/paratroopa_red/anim_motbs.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTBT                        0x0000040B, 0x40031ECA, 0x0B8EA800, 0x0001F04C /* char/paratroopa_red/anim_motbt.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTRT                        0x0000040B, 0x40018A28, 0x0B90A000, 0x0000E00C /* char/paratroopa_red/anim_motrt.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTRM                        0x0000040B, 0x4000BDEA, 0x0B918800, 0x000061F8 /* char/paratroopa_red/anim_motrm.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTFM                        0x0000040B, 0x40024616, 0x0B91F000, 0x000130CC /* char/paratroopa_red/anim_motfm.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTRTOY                      0x0000040B, 0x40003D7E, 0x0B932800, 0x00000AE8 /* char/paratroopa_red/anim_motrtoy.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTES                        0x0000040B, 0x40007B86, 0x0B933800, 0x000039A8 /* char/paratroopa_red/anim_motes.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTEM                        0x0000040B, 0x4000F814, 0x0B937800, 0x0000831C /* char/paratroopa_red/anim_motem.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTEC                        0x0000040B, 0x4000A68C, 0x0B940000, 0x00004D44 /* char/paratroopa_red/anim_motec.dat */
-#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTPM                        0x0000040B, 0x400246A6, 0x0B945000, 0x00017314 /* char/paratroopa_red/anim_motpm.dat */
-#define ASSET_CHAR_PIANTA_BLUE_MODEL                                0x0000040B, 0x4001881C, 0x0B95C800, 0x00010B50 /* char/pianta_blue/model.dat */
-#define ASSET_CHAR_PIANTA_BLUE_MODEL_LOD                            0x0000040B, 0x4000F500, 0x0B96D800, 0x00009DA8 /* char/pianta_blue/model_lod.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTB                            0x0000040B, 0x4005781C, 0x0B977800, 0x00037718 /* char/pianta_blue/anim_motb.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTR                            0x0000040B, 0x400275C6, 0x0B9AF000, 0x00017994 /* char/pianta_blue/anim_motr.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTF                            0x0000040B, 0x400537C0, 0x0B9C7000, 0x0003152C /* char/pianta_blue/anim_motf.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTP                            0x0000040B, 0x4002D706, 0x0B9F8800, 0x0001C6C4 /* char/pianta_blue/anim_motp.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTC                            0x0000040B, 0x400033A0, 0x0BA15000, 0x00001CF4 /* char/pianta_blue/anim_motc.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTE                            0x0000040B, 0x40027F1A, 0x0BA17000, 0x00018568 /* char/pianta_blue/anim_mote.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTO                            0x0000040B, 0x4004F674, 0x0BA2F800, 0x0002E878 /* char/pianta_blue/anim_moto.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTBS                           0x0000040B, 0x4003316A, 0x0BA5E800, 0x0001EF94 /* char/pianta_blue/anim_motbs.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTBT                           0x0000040B, 0x40044332, 0x0BA7D800, 0x0002A1E0 /* char/pianta_blue/anim_motbt.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTRT                           0x0000040B, 0x40019734, 0x0BAA8000, 0x0000EEC4 /* char/pianta_blue/anim_motrt.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTRM                           0x0000040B, 0x4000BA08, 0x0BAB7000, 0x0000610C /* char/pianta_blue/anim_motrm.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTFM                           0x0000040B, 0x4002BD48, 0x0BABD800, 0x00017EE0 /* char/pianta_blue/anim_motfm.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTRTOY                         0x0000040B, 0x40003D7E, 0x0BAD5800, 0x00000AE8 /* char/pianta_blue/anim_motrtoy.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTES                           0x0000040B, 0x4000D3D6, 0x0BAD6800, 0x00007510 /* char/pianta_blue/anim_motes.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTEM                           0x0000040B, 0x4002146A, 0x0BADE000, 0x000147E0 /* char/pianta_blue/anim_motem.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTEC                           0x0000040B, 0x40009344, 0x0BAF2800, 0x00004C7C /* char/pianta_blue/anim_motec.dat */
-#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTPM                           0x0000040B, 0x40024B40, 0x0BAF7800, 0x000170B8 /* char/pianta_blue/anim_motpm.dat */
-#define ASSET_CHAR_PIANTA_RED_MODEL                                 0x0000040B, 0x400176FC, 0x0BB0F000, 0x0000FEA4 /* char/pianta_red/model.dat */
-#define ASSET_CHAR_PIANTA_RED_MODEL_LOD                             0x0000040B, 0x4000F500, 0x0BB1F000, 0x00009D94 /* char/pianta_red/model_lod.dat */
-#define ASSET_CHAR_PIANTA_YELLOW_MODEL                              0x0000040B, 0x400176FC, 0x0BB29000, 0x0000FEA4 /* char/pianta_yellow/model.dat */
-#define ASSET_CHAR_PIANTA_YELLOW_MODEL_LOD                          0x0000040B, 0x4000F500, 0x0BB39000, 0x00009D90 /* char/pianta_yellow/model_lod.dat */
-#define ASSET_CHAR_NOKI_BLUE_MODEL                                  0x0000040B, 0x40011810, 0x0BB43000, 0x0000BAFC /* char/noki_blue/model.dat */
-#define ASSET_CHAR_NOKI_BLUE_MODEL_LOD                              0x0000040B, 0x4000BC80, 0x0BB4F000, 0x00007764 /* char/noki_blue/model_lod.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTB                              0x0000040B, 0x4004A62A, 0x0BB56800, 0x0002FAF0 /* char/noki_blue/anim_motb.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTR                              0x0000040B, 0x40026690, 0x0BB86800, 0x0001806C /* char/noki_blue/anim_motr.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTF                              0x0000040B, 0x4005235C, 0x0BB9F000, 0x00032A10 /* char/noki_blue/anim_motf.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTP                              0x0000040B, 0x4002B7DC, 0x0BBD2000, 0x0001BC18 /* char/noki_blue/anim_motp.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTC                              0x0000040B, 0x40002620, 0x0BBEE000, 0x00001438 /* char/noki_blue/anim_motc.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTE                              0x0000040B, 0x4001E502, 0x0BBEF800, 0x00011E68 /* char/noki_blue/anim_mote.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTO                              0x0000040B, 0x4009C7A4, 0x0BC01800, 0x0005C22C /* char/noki_blue/anim_moto.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTBS                             0x0000040B, 0x4002E758, 0x0BC5E000, 0x0001C634 /* char/noki_blue/anim_motbs.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTBT                             0x0000040B, 0x4003AD24, 0x0BC7A800, 0x00025248 /* char/noki_blue/anim_motbt.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTRT                             0x0000040B, 0x40019A3C, 0x0BCA0000, 0x0000F4A0 /* char/noki_blue/anim_motrt.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTRM                             0x0000040B, 0x4000A1D0, 0x0BCAF800, 0x000051CC /* char/noki_blue/anim_motrm.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTFM                             0x0000040B, 0x4002D9DC, 0x0BCB5000, 0x00019D60 /* char/noki_blue/anim_motfm.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTRTOY                           0x0000040B, 0x40003D7E, 0x0BCCF000, 0x00000AE8 /* char/noki_blue/anim_motrtoy.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTES                             0x0000040B, 0x400094DA, 0x0BCD0000, 0x00004DC0 /* char/noki_blue/anim_motes.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTEM                             0x0000040B, 0x400141EC, 0x0BCD5000, 0x0000C3D4 /* char/noki_blue/anim_motem.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTEC                             0x0000040B, 0x4000BBA0, 0x0BCE1800, 0x00005C40 /* char/noki_blue/anim_motec.dat */
-#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTPM                             0x0000040B, 0x40021A5E, 0x0BCE7800, 0x000153A4 /* char/noki_blue/anim_motpm.dat */
-#define ASSET_CHAR_NOKI_RED_MODEL                                   0x0000040B, 0x40011810, 0x0BCFD000, 0x0000BB1C /* char/noki_red/model.dat */
-#define ASSET_CHAR_NOKI_RED_MODEL_LOD                               0x0000040B, 0x4000BC80, 0x0BD09000, 0x00007784 /* char/noki_red/model_lod.dat */
-#define ASSET_CHAR_NOKI_GREEN_MODEL                                 0x0000040B, 0x40011810, 0x0BD10800, 0x0000BB48 /* char/noki_green/model.dat */
-#define ASSET_CHAR_NOKI_GREEN_MODEL_LOD                             0x0000040B, 0x4000BC80, 0x0BD1C800, 0x000077B0 /* char/noki_green/model_lod.dat */
-#define ASSET_CHAR_HAMMER_BRO_MODEL                                 0x0000040B, 0x4001A71C, 0x0BD24000, 0x0001128C /* char/hammer_bro/model.dat */
-#define ASSET_CHAR_HAMMER_BRO_MODEL_LOD                             0x0000040B, 0x4000F8E0, 0x0BD35800, 0x000098E4 /* char/hammer_bro/model_lod.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTB                             0x0000040B, 0x4003D09E, 0x0BD3F800, 0x00026BD8 /* char/hammer_bro/anim_motb.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTR                             0x0000040B, 0x4001CB5C, 0x0BD66800, 0x00011928 /* char/hammer_bro/anim_motr.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTF                             0x0000040B, 0x4004BA56, 0x0BD78800, 0x0002DB30 /* char/hammer_bro/anim_motf.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTP                             0x0000040B, 0x4001D9BA, 0x0BDA6800, 0x0001275C /* char/hammer_bro/anim_motp.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTC                             0x0000040B, 0x400034E6, 0x0BDB9000, 0x00001EF0 /* char/hammer_bro/anim_motc.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTE                             0x0000040B, 0x4001B818, 0x0BDBB000, 0x0000F9C8 /* char/hammer_bro/anim_mote.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTO                             0x0000040B, 0x400336E0, 0x0BDCB000, 0x0001FB54 /* char/hammer_bro/anim_moto.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTBS                            0x0000040B, 0x40024AC6, 0x0BDEB000, 0x000161B0 /* char/hammer_bro/anim_motbs.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTBT                            0x0000040B, 0x40033428, 0x0BE01800, 0x0001FF84 /* char/hammer_bro/anim_motbt.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTRT                            0x0000040B, 0x40013EBC, 0x0BE21800, 0x0000B978 /* char/hammer_bro/anim_motrt.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTRM                            0x0000040B, 0x4000A3F0, 0x0BE2D800, 0x000051B4 /* char/hammer_bro/anim_motrm.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTFM                            0x0000040B, 0x40029748, 0x0BE33000, 0x00017464 /* char/hammer_bro/anim_motfm.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0BE4A800, 0x00000AE8 /* char/hammer_bro/anim_motrtoy.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTES                            0x0000040B, 0x40008E8E, 0x0BE4B800, 0x00004890 /* char/hammer_bro/anim_motes.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTEM                            0x0000040B, 0x40010250, 0x0BE50800, 0x00009470 /* char/hammer_bro/anim_motem.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTEC                            0x0000040B, 0x4000C09C, 0x0BE5A000, 0x0000613C /* char/hammer_bro/anim_motec.dat */
-#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTPM                            0x0000040B, 0x40018694, 0x0BE60800, 0x0000F23C /* char/hammer_bro/anim_motpm.dat */
-#define ASSET_CHAR_TOADSWORTH_MODEL                                 0x0000040B, 0x4001CE58, 0x0BE70000, 0x000132DC /* char/toadsworth/model.dat */
-#define ASSET_CHAR_TOADSWORTH_MODEL_LOD                             0x0000040B, 0x4000FE80, 0x0BE83800, 0x0000A0FC /* char/toadsworth/model_lod.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTB                             0x0000040B, 0x4003EA32, 0x0BE8E000, 0x00026D14 /* char/toadsworth/anim_motb.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTR                             0x0000040B, 0x4001ED2C, 0x0BEB5000, 0x0001206C /* char/toadsworth/anim_motr.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTF                             0x0000040B, 0x4004EA54, 0x0BEC7800, 0x0002EE10 /* char/toadsworth/anim_motf.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTP                             0x0000040B, 0x4002275A, 0x0BEF6800, 0x00015F34 /* char/toadsworth/anim_motp.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTC                             0x0000040B, 0x40002CD0, 0x0BF0C800, 0x00001A20 /* char/toadsworth/anim_motc.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTE                             0x0000040B, 0x4001B8A4, 0x0BF0E800, 0x0000F6B0 /* char/toadsworth/anim_mote.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTO                             0x0000040B, 0x4009C7A8, 0x0BF1E000, 0x0005C1DC /* char/toadsworth/anim_moto.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTBS                            0x0000040B, 0x40028976, 0x0BF7A800, 0x0001830C /* char/toadsworth/anim_motbs.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTBT                            0x0000040B, 0x40034E38, 0x0BF93000, 0x00020530 /* char/toadsworth/anim_motbt.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTRT                            0x0000040B, 0x4001A288, 0x0BFB3800, 0x0000F210 /* char/toadsworth/anim_motrt.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTRM                            0x0000040B, 0x4000C7EC, 0x0BFC3000, 0x0000690C /* char/toadsworth/anim_motrm.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTFM                            0x0000040B, 0x4002C5BA, 0x0BFCA000, 0x00018BD0 /* char/toadsworth/anim_motfm.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0BFE3000, 0x00000AE8 /* char/toadsworth/anim_motrtoy.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTES                            0x0000040B, 0x4000A3F8, 0x0BFE4000, 0x000055E4 /* char/toadsworth/anim_motes.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTEM                            0x0000040B, 0x40011862, 0x0BFE9800, 0x0000A168 /* char/toadsworth/anim_motem.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTEC                            0x0000040B, 0x4000A984, 0x0BFF4000, 0x00004FF8 /* char/toadsworth/anim_motec.dat */
-#define ASSET_CHAR_TOADSWORTH_ANIM_MOTPM                            0x0000040B, 0x4001E0E0, 0x0BFF9000, 0x00012E10 /* char/toadsworth/anim_motpm.dat */
-#define ASSET_CHAR_TOAD_BLUE_MODEL                                  0x0000040B, 0x400195B0, 0x0C00C000, 0x0000F9DC /* char/toad_blue/model.dat */
-#define ASSET_CHAR_TOAD_BLUE_MODEL_LOD                              0x0000040B, 0x4000E380, 0x0C01C000, 0x0000961C /* char/toad_blue/model_lod.dat */
-#define ASSET_CHAR_TOAD_YELLOW_MODEL                                0x0000040B, 0x400195B0, 0x0C025800, 0x0000F9BC /* char/toad_yellow/model.dat */
-#define ASSET_CHAR_TOAD_YELLOW_MODEL_LOD                            0x0000040B, 0x4000E380, 0x0C035800, 0x00009368 /* char/toad_yellow/model_lod.dat */
-#define ASSET_CHAR_TOAD_GREEN_MODEL                                 0x0000040B, 0x400195B0, 0x0C03F000, 0x0000F8B0 /* char/toad_green/model.dat */
-#define ASSET_CHAR_TOAD_GREEN_MODEL_LOD                             0x0000040B, 0x4000E380, 0x0C04F000, 0x0000926C /* char/toad_green/model_lod.dat */
-#define ASSET_CHAR_TOAD_PURPLE_MODEL                                0x0000040B, 0x400195B0, 0x0C058800, 0x0000F8B0 /* char/toad_purple/model.dat */
-#define ASSET_CHAR_TOAD_PURPLE_MODEL_LOD                            0x0000040B, 0x4000E380, 0x0C068800, 0x00009278 /* char/toad_purple/model_lod.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_MODEL                             0x0000040B, 0x400150EC, 0x0C072000, 0x0000DD9C /* char/magikoopa_blue/model.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_MODEL_LOD                         0x0000040B, 0x4000F000, 0x0C080000, 0x00009BF8 /* char/magikoopa_blue/model_lod.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTB                         0x0000040B, 0x40049E14, 0x0C08A000, 0x0002EB64 /* char/magikoopa_blue/anim_motb.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTR                         0x0000040B, 0x40027298, 0x0C0B9000, 0x0001892C /* char/magikoopa_blue/anim_motr.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTF                         0x0000040B, 0x40054A5E, 0x0C0D2000, 0x00033308 /* char/magikoopa_blue/anim_motf.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTP                         0x0000040B, 0x4002A87C, 0x0C105800, 0x0001B6D8 /* char/magikoopa_blue/anim_motp.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTC                         0x0000040B, 0x40002DC4, 0x0C121000, 0x00001B18 /* char/magikoopa_blue/anim_motc.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTE                         0x0000040B, 0x40023C14, 0x0C123000, 0x00015948 /* char/magikoopa_blue/anim_mote.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTO                         0x0000040B, 0x4009C7A8, 0x0C139000, 0x0005C1DC /* char/magikoopa_blue/anim_moto.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTBS                        0x0000040B, 0x4002DC16, 0x0C195800, 0x0001BB68 /* char/magikoopa_blue/anim_motbs.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTBT                        0x0000040B, 0x4003BDA4, 0x0C1B1800, 0x0002535C /* char/magikoopa_blue/anim_motbt.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTRT                        0x0000040B, 0x4001D84C, 0x0C1D7000, 0x00011AE4 /* char/magikoopa_blue/anim_motrt.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTRM                        0x0000040B, 0x4000E09A, 0x0C1E9000, 0x00007BB0 /* char/magikoopa_blue/anim_motrm.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTFM                        0x0000040B, 0x40031D66, 0x0C1F1000, 0x0001C7FC /* char/magikoopa_blue/anim_motfm.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTRTOY                      0x0000040B, 0x40003D7E, 0x0C20D800, 0x00000AE8 /* char/magikoopa_blue/anim_motrtoy.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTES                        0x0000040B, 0x4000B4A4, 0x0C20E800, 0x000064C4 /* char/magikoopa_blue/anim_motes.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTEM                        0x0000040B, 0x40018C14, 0x0C215000, 0x0000F6E0 /* char/magikoopa_blue/anim_motem.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTEC                        0x0000040B, 0x4000B88E, 0x0C224800, 0x00005B3C /* char/magikoopa_blue/anim_motec.dat */
-#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTPM                        0x0000040B, 0x40022658, 0x0C22A800, 0x00015F24 /* char/magikoopa_blue/anim_motpm.dat */
-#define ASSET_CHAR_MAGIKOOPA_RED_MODEL                              0x0000040B, 0x400150EC, 0x0C240800, 0x0000DD6C /* char/magikoopa_red/model.dat */
-#define ASSET_CHAR_MAGIKOOPA_RED_MODEL_LOD                          0x0000040B, 0x4000F000, 0x0C24E800, 0x00009BCC /* char/magikoopa_red/model_lod.dat */
-#define ASSET_CHAR_MAGIKOOPA_GREEN_MODEL                            0x0000040B, 0x400150EC, 0x0C258800, 0x0000DD50 /* char/magikoopa_green/model.dat */
-#define ASSET_CHAR_MAGIKOOPA_GREEN_MODEL_LOD                        0x0000040B, 0x4000F000, 0x0C266800, 0x00009BAC /* char/magikoopa_green/model_lod.dat */
-#define ASSET_CHAR_MAGIKOOPA_YELLOW_MODEL                           0x0000040B, 0x400150EC, 0x0C270800, 0x0000DE80 /* char/magikoopa_yellow/model.dat */
-#define ASSET_CHAR_MAGIKOOPA_YELLOW_MODEL_LOD                       0x0000040B, 0x4000F000, 0x0C27E800, 0x00009CDC /* char/magikoopa_yellow/model_lod.dat */
-#define ASSET_CHAR_KING_BOO_MODEL                                   0x0000040B, 0x40017300, 0x0C288800, 0x0000F260 /* char/king_boo/model.dat */
-#define ASSET_CHAR_KING_BOO_MODEL_LOD                               0x0000040B, 0x40011D40, 0x0C298000, 0x0000AED0 /* char/king_boo/model_lod.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTB                               0x0000040B, 0x4002D4D6, 0x0C2A3000, 0x0001C5A4 /* char/king_boo/anim_motb.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTR                               0x0000040B, 0x40015DEE, 0x0C2BF800, 0x0000CFE0 /* char/king_boo/anim_motr.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTF                               0x0000040B, 0x4002DB4C, 0x0C2CC800, 0x00018E78 /* char/king_boo/anim_motf.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTP                               0x0000040B, 0x40019FE2, 0x0C2E5800, 0x00010C58 /* char/king_boo/anim_motp.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTC                               0x0000040B, 0x40003542, 0x0C2F6800, 0x00002188 /* char/king_boo/anim_motc.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTE                               0x0000040B, 0x400108C2, 0x0C2F9000, 0x00009730 /* char/king_boo/anim_mote.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTO                               0x0000040B, 0x4009C9B8, 0x0C302800, 0x0005C2D0 /* char/king_boo/anim_moto.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTBS                              0x0000040B, 0x4001E53A, 0x0C35F000, 0x000116C8 /* char/king_boo/anim_motbs.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTBT                              0x0000040B, 0x4002241E, 0x0C370800, 0x000147A4 /* char/king_boo/anim_motbt.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTRT                              0x0000040B, 0x40010B90, 0x0C385000, 0x000092D8 /* char/king_boo/anim_motrt.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTRM                              0x0000040B, 0x40008F30, 0x0C38E800, 0x0000453C /* char/king_boo/anim_motrm.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTFM                              0x0000040B, 0x4001D1D0, 0x0C393000, 0x0000EAF8 /* char/king_boo/anim_motfm.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTRTOY                            0x0000040B, 0x40003D7E, 0x0C3A2000, 0x00000AE8 /* char/king_boo/anim_motrtoy.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTES                              0x0000040B, 0x40007FCC, 0x0C3A3000, 0x00003DD4 /* char/king_boo/anim_motes.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTEM                              0x0000040B, 0x4000F10A, 0x0C3A7000, 0x000088EC /* char/king_boo/anim_motem.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTEC                              0x0000040B, 0x40004D48, 0x0C3B0000, 0x00001A78 /* char/king_boo/anim_motec.dat */
-#define ASSET_CHAR_KING_BOO_ANIM_MOTPM                              0x0000040B, 0x400188F6, 0x0C3B2000, 0x0000FBD8 /* char/king_boo/anim_motpm.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_MODEL                              0x0000040B, 0x400196C0, 0x0C3C2000, 0x000126C0 /* char/petey_piranha/model.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_MODEL_LOD                          0x0000040B, 0x40010B60, 0x0C3D4800, 0x0000B3F4 /* char/petey_piranha/model_lod.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTB                          0x0000040B, 0x4005DC16, 0x0C3E0000, 0x00038DAC /* char/petey_piranha/anim_motb.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTR                          0x0000040B, 0x40034C00, 0x0C419000, 0x0001E9A4 /* char/petey_piranha/anim_motr.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTF                          0x0000040B, 0x4005E28A, 0x0C438000, 0x00034A04 /* char/petey_piranha/anim_motf.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTP                          0x0000040B, 0x4003DFD2, 0x0C46D000, 0x00025B94 /* char/petey_piranha/anim_motp.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTC                          0x0000040B, 0x40002920, 0x0C493000, 0x000015AC /* char/petey_piranha/anim_motc.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTE                          0x0000040B, 0x4002B206, 0x0C494800, 0x00018DDC /* char/petey_piranha/anim_mote.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTO                          0x0000040B, 0x4009C7A8, 0x0C4AD800, 0x0005C1DC /* char/petey_piranha/anim_moto.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTBS                         0x0000040B, 0x4003AFA0, 0x0C50A000, 0x00022830 /* char/petey_piranha/anim_motbs.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTBT                         0x0000040B, 0x4004973E, 0x0C52D000, 0x0002BE60 /* char/petey_piranha/anim_motbt.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTRT                         0x0000040B, 0x40026E14, 0x0C559000, 0x00016560 /* char/petey_piranha/anim_motrt.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTRM                         0x0000040B, 0x4000CAC8, 0x0C56F800, 0x000066B4 /* char/petey_piranha/anim_motrm.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTFM                         0x0000040B, 0x4003594A, 0x0C576000, 0x0001C83C /* char/petey_piranha/anim_motfm.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTRTOY                       0x0000040B, 0x40003D7E, 0x0C593000, 0x00000AE8 /* char/petey_piranha/anim_motrtoy.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTES                         0x0000040B, 0x4000DD92, 0x0C594000, 0x00007374 /* char/petey_piranha/anim_motes.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTEM                         0x0000040B, 0x4001D630, 0x0C59B800, 0x000111C0 /* char/petey_piranha/anim_motem.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTEC                         0x0000040B, 0x4000C4E0, 0x0C5AD000, 0x00005BBC /* char/petey_piranha/anim_motec.dat */
-#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTPM                         0x0000040B, 0x40030736, 0x0C5B3000, 0x0001CAEC /* char/petey_piranha/anim_motpm.dat */
-#define ASSET_CHAR_DIXIE_KONG_MODEL                                 0x0000040B, 0x4001F27C, 0x0C5D0000, 0x000154D0 /* char/dixie_kong/model.dat */
-#define ASSET_CHAR_DIXIE_KONG_MODEL_LOD                             0x0000040B, 0x40012B00, 0x0C5E5800, 0x0000C0A4 /* char/dixie_kong/model_lod.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTB                             0x0000040B, 0x4005DE26, 0x0C5F2000, 0x0003CDD8 /* char/dixie_kong/anim_motb.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTR                             0x0000040B, 0x4002C266, 0x0C62F000, 0x0001B364 /* char/dixie_kong/anim_motr.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTF                             0x0000040B, 0x40063F5E, 0x0C64A800, 0x0003CA20 /* char/dixie_kong/anim_motf.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTP                             0x0000040B, 0x4003797E, 0x0C687800, 0x0002449C /* char/dixie_kong/anim_motp.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTC                             0x0000040B, 0x40004BAC, 0x0C6AC000, 0x00002FE0 /* char/dixie_kong/anim_motc.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTE                             0x0000040B, 0x4002A402, 0x0C6AF000, 0x00019B20 /* char/dixie_kong/anim_mote.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTO                             0x0000040B, 0x4009C7A8, 0x0C6C9000, 0x0005C1DC /* char/dixie_kong/anim_moto.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTBS                            0x0000040B, 0x4003A81A, 0x0C725800, 0x00024E1C /* char/dixie_kong/anim_motbs.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTBT                            0x0000040B, 0x4004C49A, 0x0C74A800, 0x00030B2C /* char/dixie_kong/anim_motbt.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTRT                            0x0000040B, 0x4001FD10, 0x0C77B800, 0x00012AC0 /* char/dixie_kong/anim_motrt.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTRM                            0x0000040B, 0x4000ECCE, 0x0C78E800, 0x000080A8 /* char/dixie_kong/anim_motrm.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTFM                            0x0000040B, 0x400358B2, 0x0C797000, 0x0001E9D4 /* char/dixie_kong/anim_motfm.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0C7B6000, 0x00000AE8 /* char/dixie_kong/anim_motrtoy.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTES                            0x0000040B, 0x4000D5B0, 0x0C7B7000, 0x00007A18 /* char/dixie_kong/anim_motes.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTEM                            0x0000040B, 0x4002085C, 0x0C7BF000, 0x000143AC /* char/dixie_kong/anim_motem.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTEC                            0x0000040B, 0x400093AE, 0x0C7D3800, 0x0000474C /* char/dixie_kong/anim_motec.dat */
-#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTPM                            0x0000040B, 0x4002CE76, 0x0C7D8000, 0x0001D144 /* char/dixie_kong/anim_motpm.dat */
-#define ASSET_CHAR_GOOMBA_MODEL                                     0x0000040B, 0x400118C8, 0x0C7F5800, 0x0000D7B8 /* char/goomba/model.dat */
-#define ASSET_CHAR_GOOMBA_MODEL_LOD                                 0x0000040B, 0x40007C20, 0x0C803000, 0x000052E8 /* char/goomba/model_lod.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTB                                 0x0000040B, 0x40041B10, 0x0C808800, 0x00028878 /* char/goomba/anim_motb.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTR                                 0x0000040B, 0x4001D6F4, 0x0C831800, 0x00011378 /* char/goomba/anim_motr.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTF                                 0x0000040B, 0x40047664, 0x0C843000, 0x0002A50C /* char/goomba/anim_motf.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTP                                 0x0000040B, 0x40021F52, 0x0C86D800, 0x000156BC /* char/goomba/anim_motp.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTC                                 0x0000040B, 0x400030E2, 0x0C883000, 0x00001C34 /* char/goomba/anim_motc.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTE                                 0x0000040B, 0x4001F04E, 0x0C885000, 0x00010888 /* char/goomba/anim_mote.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTO                                 0x0000040B, 0x4009C7A8, 0x0C896000, 0x0005C1DC /* char/goomba/anim_moto.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTBS                                0x0000040B, 0x400296AC, 0x0C8F2800, 0x00018924 /* char/goomba/anim_motbs.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTBT                                0x0000040B, 0x400347F4, 0x0C90B800, 0x0001FD6C /* char/goomba/anim_motbt.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTRT                                0x0000040B, 0x40016ED4, 0x0C92B800, 0x0000D008 /* char/goomba/anim_motrt.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTRM                                0x0000040B, 0x4000AA58, 0x0C939000, 0x00005630 /* char/goomba/anim_motrm.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTFM                                0x0000040B, 0x4002F530, 0x0C93E800, 0x0001A5B8 /* char/goomba/anim_motfm.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTRTOY                              0x0000040B, 0x40003D7E, 0x0C959000, 0x00000AE8 /* char/goomba/anim_motrtoy.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTES                                0x0000040B, 0x4000AA9C, 0x0C95A000, 0x00005AE0 /* char/goomba/anim_motes.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTEM                                0x0000040B, 0x40014292, 0x0C960000, 0x0000AD54 /* char/goomba/anim_motem.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTEC                                0x0000040B, 0x4000B870, 0x0C96B000, 0x00005714 /* char/goomba/anim_motec.dat */
-#define ASSET_CHAR_GOOMBA_ANIM_MOTPM                                0x0000040B, 0x4001AE56, 0x0C970800, 0x00010988 /* char/goomba/anim_motpm.dat */
-#define ASSET_CHAR_PARAGOOMBA_MODEL                                 0x0000040B, 0x40018028, 0x0C981800, 0x00012FD0 /* char/paragoomba/model.dat */
-#define ASSET_CHAR_PARAGOOMBA_MODEL_LOD                             0x0000040B, 0x4000A1E0, 0x0C994800, 0x00006CCC /* char/paragoomba/model_lod.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTB                             0x0000040B, 0x4004F4A8, 0x0C99B800, 0x0002FAF4 /* char/paragoomba/anim_motb.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTR                             0x0000040B, 0x4002BCF0, 0x0C9CB800, 0x000192D4 /* char/paragoomba/anim_motr.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTF                             0x0000040B, 0x40059A24, 0x0C9E5000, 0x0003356C /* char/paragoomba/anim_motf.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTP                             0x0000040B, 0x4002CCBE, 0x0CA18800, 0x0001AE14 /* char/paragoomba/anim_motp.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTC                             0x0000040B, 0x40004272, 0x0CA33800, 0x00002470 /* char/paragoomba/anim_motc.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTE                             0x0000040B, 0x4002BD44, 0x0CA36000, 0x00017730 /* char/paragoomba/anim_mote.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTO                             0x0000040B, 0x4009C7A8, 0x0CA4D800, 0x0005C1DC /* char/paragoomba/anim_moto.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTBS                            0x0000040B, 0x4002FBC0, 0x0CAAA000, 0x0001B5F0 /* char/paragoomba/anim_motbs.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTBT                            0x0000040B, 0x40040DCE, 0x0CAC5800, 0x000269B0 /* char/paragoomba/anim_motbt.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTRT                            0x0000040B, 0x40020A8A, 0x0CAEC800, 0x000123B4 /* char/paragoomba/anim_motrt.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTRM                            0x0000040B, 0x4000D5C8, 0x0CAFF000, 0x00007070 /* char/paragoomba/anim_motrm.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTFM                            0x0000040B, 0x4003A152, 0x0CB06800, 0x00020228 /* char/paragoomba/anim_motfm.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0CB27000, 0x00000AE8 /* char/paragoomba/anim_motrtoy.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTES                            0x0000040B, 0x4000E134, 0x0CB28000, 0x00007100 /* char/paragoomba/anim_motes.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTEM                            0x0000040B, 0x4001EFB4, 0x0CB2F800, 0x00010D88 /* char/paragoomba/anim_motem.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTEC                            0x0000040B, 0x4000D24C, 0x0CB40800, 0x00006478 /* char/paragoomba/anim_motec.dat */
-#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTPM                            0x0000040B, 0x4002656A, 0x0CB47000, 0x00017164 /* char/paragoomba/anim_motpm.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_GREEN_MODEL                         0x0000040B, 0x40020FDC, 0x0CB5E800, 0x00017934 /* char/koopa_troopa_green/model.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_GREEN_MODEL_LOD                     0x0000040B, 0x4000DFC0, 0x0CB76800, 0x0000A1F4 /* char/koopa_troopa_green/model_lod.dat */
-#define ASSET_CHAR_PARATROOPA_GREEN_MODEL                           0x0000040B, 0x40022D3C, 0x0CB81000, 0x000191A4 /* char/paratroopa_green/model.dat */
-#define ASSET_CHAR_PARATROOPA_GREEN_MODEL_LOD                       0x0000040B, 0x4000FD40, 0x0CB9A800, 0x0000B958 /* char/paratroopa_green/model_lod.dat */
-#define ASSET_CHAR_SHY_GUY_BLUE_MODEL                               0x0000040B, 0x40016320, 0x0CBA6800, 0x0000E1BC /* char/shy_guy_blue/model.dat */
-#define ASSET_CHAR_SHY_GUY_BLUE_MODEL_LOD                           0x0000040B, 0x40012C40, 0x0CBB5000, 0x0000B6F0 /* char/shy_guy_blue/model_lod.dat */
-#define ASSET_CHAR_SHY_GUY_YELLOW_MODEL                             0x0000040B, 0x40016320, 0x0CBC0800, 0x0000E198 /* char/shy_guy_yellow/model.dat */
-#define ASSET_CHAR_SHY_GUY_YELLOW_MODEL_LOD                         0x0000040B, 0x40012C40, 0x0CBCF000, 0x0000B6CC /* char/shy_guy_yellow/model_lod.dat */
-#define ASSET_CHAR_SHY_GUY_GREEN_MODEL                              0x0000040B, 0x40016320, 0x0CBDA800, 0x0000E1C4 /* char/shy_guy_green/model.dat */
-#define ASSET_CHAR_SHY_GUY_GREEN_MODEL_LOD                          0x0000040B, 0x40012C40, 0x0CBE9000, 0x0000B6F8 /* char/shy_guy_green/model_lod.dat */
-#define ASSET_CHAR_SHY_GUY_BLACK_MODEL                              0x0000040B, 0x40016320, 0x0CBF4800, 0x0000E0FC /* char/shy_guy_black/model.dat */
-#define ASSET_CHAR_SHY_GUY_BLACK_MODEL_LOD                          0x0000040B, 0x40012C40, 0x0CC03000, 0x0000B630 /* char/shy_guy_black/model_lod.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_MODEL                             0x0000040B, 0x40012910, 0x0CC0E800, 0x0000CF04 /* char/dry_bones_gray/model.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_MODEL_LOD                         0x0000040B, 0x4000D4C0, 0x0CC1B800, 0x000089BC /* char/dry_bones_gray/model_lod.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTB                         0x0000040B, 0x4004692A, 0x0CC24800, 0x0002BDA0 /* char/dry_bones_gray/anim_motb.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTR                         0x0000040B, 0x40022760, 0x0CC50800, 0x00014394 /* char/dry_bones_gray/anim_motr.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTF                         0x0000040B, 0x40058C62, 0x0CC65000, 0x00035348 /* char/dry_bones_gray/anim_motf.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTP                         0x0000040B, 0x4002A978, 0x0CC9A800, 0x0001AF6C /* char/dry_bones_gray/anim_motp.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTC                         0x0000040B, 0x40002E50, 0x0CCB5800, 0x00001A40 /* char/dry_bones_gray/anim_motc.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTE                         0x0000040B, 0x400219D2, 0x0CCB7800, 0x00012A88 /* char/dry_bones_gray/anim_mote.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTO                         0x0000040B, 0x4004E820, 0x0CCCA800, 0x0002E358 /* char/dry_bones_gray/anim_moto.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTBS                        0x0000040B, 0x4002CEBA, 0x0CCF9000, 0x0001AC10 /* char/dry_bones_gray/anim_motbs.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTBT                        0x0000040B, 0x4003BFE6, 0x0CD14000, 0x00024E48 /* char/dry_bones_gray/anim_motbt.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTRT                        0x0000040B, 0x4001A25C, 0x0CD39000, 0x0000EC58 /* char/dry_bones_gray/anim_motrt.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTRM                        0x0000040B, 0x4000BEC4, 0x0CD48000, 0x0000616C /* char/dry_bones_gray/anim_motrm.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTFM                        0x0000040B, 0x40033CDA, 0x0CD4E800, 0x0001D2AC /* char/dry_bones_gray/anim_motfm.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTRTOY                      0x0000040B, 0x40003D7E, 0x0CD6C000, 0x00000AE8 /* char/dry_bones_gray/anim_motrtoy.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTES                        0x0000040B, 0x4000B02E, 0x0CD6D000, 0x00005BDC /* char/dry_bones_gray/anim_motes.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTEM                        0x0000040B, 0x400168E2, 0x0CD73000, 0x0000CD08 /* char/dry_bones_gray/anim_motem.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTEC                        0x0000040B, 0x4000C4EC, 0x0CD80000, 0x00005E34 /* char/dry_bones_gray/anim_motec.dat */
-#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTPM                        0x0000040B, 0x4002346C, 0x0CD86000, 0x00016348 /* char/dry_bones_gray/anim_motpm.dat */
-#define ASSET_CHAR_DRY_BONES_GREEN_MODEL                            0x0000040B, 0x40012910, 0x0CD9C800, 0x0000CEDC /* char/dry_bones_green/model.dat */
-#define ASSET_CHAR_DRY_BONES_GREEN_MODEL_LOD                        0x0000040B, 0x4000D4C0, 0x0CDA9800, 0x00008994 /* char/dry_bones_green/model_lod.dat */
-#define ASSET_CHAR_DRY_BONES_RED_MODEL                              0x0000040B, 0x40013AD4, 0x0CDB2800, 0x0000DDC8 /* char/dry_bones_red/model.dat */
-#define ASSET_CHAR_DRY_BONES_RED_MODEL_LOD                          0x0000040B, 0x4000D7E0, 0x0CDC0800, 0x00008C38 /* char/dry_bones_red/model_lod.dat */
-#define ASSET_CHAR_DRY_BONES_BLUE_MODEL                             0x0000040B, 0x40012910, 0x0CDC9800, 0x0000CEB0 /* char/dry_bones_blue/model.dat */
-#define ASSET_CHAR_DRY_BONES_BLUE_MODEL_LOD                         0x0000040B, 0x4000D4C0, 0x0CDD6800, 0x00008968 /* char/dry_bones_blue/model_lod.dat */
-#define ASSET_CHAR_FIRE_BRO_MODEL                                   0x0000040B, 0x4001AE1C, 0x0CDDF800, 0x0001157C /* char/fire_bro/model.dat */
-#define ASSET_CHAR_FIRE_BRO_MODEL_LOD                               0x0000040B, 0x4000FFE0, 0x0CDF1000, 0x00009BD8 /* char/fire_bro/model_lod.dat */
-#define ASSET_CHAR_BOOMERANG_BRO_MODEL                              0x0000040B, 0x4001A71C, 0x0CDFB000, 0x000112D0 /* char/boomerang_bro/model.dat */
-#define ASSET_CHAR_BOOMERANG_BRO_MODEL_LOD                          0x0000040B, 0x4000F8E0, 0x0CE0C800, 0x00009924 /* char/boomerang_bro/model_lod.dat */
-#define ASSET_PROP_BALL                                             0x0000040B, 0x40093FF8, 0x0E581000, 0x0005F484 /* prop/ball.dat */
-#define ASSET_PROP_TOY_BALL                                         0x0000040B, 0x40095BB8, 0x0E5E0800, 0x0006053C /* prop/toy_ball.dat */
-#define ASSET_PROP_TEAMSTAR                                         0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 /* prop/teamstar.dat */
-#define ASSET_PROP_MAXTAME                                          0x0000040B, 0x4000D320, 0x0E666000, 0x00006364 /* prop/maxtame.dat */
+#define ASSET_PROP_P_MACHINE00                                      0x0000040B, 0x4000EBBC, 0x08F25000, 0x00009570 /* prop/p_machine00.dat, dev: p_machine00.gpc */
+#define ASSET_PROP_CHAIN                                            0x0000040B, 0x40000528, 0x09438800, 0x00000424 /* prop/chain.dat, dev: chain.gpc */
+#define ASSET_CHAR_MARIO_MODEL                                      0x0000040B, 0x4001E0CC, 0x09439000, 0x00012DE4 /* char/mario/model.dat, dev: char/nin00/model0.dat */
+#define ASSET_CHAR_MARIO_MODEL_LOD                                  0x0000040B, 0x4000D740, 0x0944C000, 0x00009230 /* char/mario/model_lod.dat, dev: char/nin00/model1.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTB                                  0x0000040B, 0x4006B68A, 0x09455800, 0x000482D0 /* char/mario/anim_motb.dat, dev: char/nin00/motb2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTR                                  0x0000040B, 0x4003530A, 0x0949E000, 0x00022FBC /* char/mario/anim_motr.dat, dev: char/nin00/motr2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTF                                  0x0000040B, 0x4006C460, 0x094C1000, 0x000461C4 /* char/mario/anim_motf.dat, dev: char/nin00/motf2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTP                                  0x0000040B, 0x400463F6, 0x09507800, 0x0002F958 /* char/mario/anim_motp.dat, dev: char/nin00/motp2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTC                                  0x0000040B, 0x40004F52, 0x09537800, 0x000032A0 /* char/mario/anim_motc.dat, dev: char/nin00/motc2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTE                                  0x0000040B, 0x4004134C, 0x0953B000, 0x0002B6C4 /* char/mario/anim_mote.dat, dev: char/nin00/mote2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTO                                  0x0000040B, 0x40060268, 0x09566800, 0x00039908 /* char/mario/anim_moto.dat, dev: char/nin00/moto.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTBS                                 0x0000040B, 0x4003EF10, 0x095A0800, 0x00028C6C /* char/mario/anim_motbs.dat, dev: char/nin00/motbs2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTBT                                 0x0000040B, 0x40053C78, 0x095C9800, 0x000379C4 /* char/mario/anim_motbt.dat, dev: char/nin00/motbt2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTRT                                 0x0000040B, 0x4002151A, 0x09601800, 0x00014F54 /* char/mario/anim_motrt.dat, dev: char/nin00/motrt2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTRM                                 0x0000040B, 0x4000E51E, 0x09616800, 0x00008184 /* char/mario/anim_motrm.dat, dev: char/nin00/motrm2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTFM                                 0x0000040B, 0x4003FA2A, 0x0961F000, 0x00026DB4 /* char/mario/anim_motfm.dat, dev: char/nin00/motfm2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x09646000, 0x00000AE8 /* char/mario/anim_motrtoy.dat, dev: char/nin00/motrtoy2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTES                                 0x0000040B, 0x4000EFCE, 0x09647000, 0x00008CDC /* char/mario/anim_motes.dat, dev: char/nin00/motes2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTEM                                 0x0000040B, 0x4002A1AE, 0x09650000, 0x0001BA08 /* char/mario/anim_motem.dat, dev: char/nin00/motem2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTEC                                 0x0000040B, 0x40014CC8, 0x0966C000, 0x0000D1DC /* char/mario/anim_motec.dat, dev: char/nin00/motec2.dat */
+#define ASSET_CHAR_MARIO_ANIM_MOTPM                                 0x0000040B, 0x40039BD8, 0x09679800, 0x00026FD4 /* char/mario/anim_motpm.dat, dev: char/nin00/motpm2.dat */
+#define ASSET_CHAR_LUIGI_MODEL                                      0x0000040B, 0x40025734, 0x096A0800, 0x0001803C /* char/luigi/model.dat, dev: char/nin01/model0.dat */
+#define ASSET_CHAR_LUIGI_MODEL_LOD                                  0x0000040B, 0x40010340, 0x096B9000, 0x0000B790 /* char/luigi/model_lod.dat, dev: char/nin01/model1.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTB                                  0x0000040B, 0x40071B74, 0x096C4800, 0x0004CBE0 /* char/luigi/anim_motb.dat, dev: char/nin01/motb2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTR                                  0x0000040B, 0x400330EA, 0x09711800, 0x00021CB8 /* char/luigi/anim_motr.dat, dev: char/nin01/motr2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTF                                  0x0000040B, 0x4006E90E, 0x09733800, 0x0004798C /* char/luigi/anim_motf.dat, dev: char/nin01/motf2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTP                                  0x0000040B, 0x4003E156, 0x0977B800, 0x0002A490 /* char/luigi/anim_motp.dat, dev: char/nin01/motp2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTC                                  0x0000040B, 0x400051F6, 0x097A6000, 0x0000356C /* char/luigi/anim_motc.dat, dev: char/nin01/motc2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTE                                  0x0000040B, 0x400381B0, 0x097A9800, 0x00025678 /* char/luigi/anim_mote.dat, dev: char/nin01/mote2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTO                                  0x0000040B, 0x400336E0, 0x097CF000, 0x0001FB54 /* char/luigi/anim_moto.dat, dev: char/nin01/moto.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTBS                                 0x0000040B, 0x40042B48, 0x097EF000, 0x0002B5FC /* char/luigi/anim_motbs.dat, dev: char/nin01/motbs2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTBT                                 0x0000040B, 0x40057066, 0x0981A800, 0x0003A394 /* char/luigi/anim_motbt.dat, dev: char/nin01/motbt2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTRT                                 0x0000040B, 0x40020BB4, 0x09855000, 0x000150B8 /* char/luigi/anim_motrt.dat, dev: char/nin01/motrt2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTRM                                 0x0000040B, 0x40010964, 0x0986A800, 0x00009CE8 /* char/luigi/anim_motrm.dat, dev: char/nin01/motrm2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTFM                                 0x0000040B, 0x4003F8D8, 0x09874800, 0x0002706C /* char/luigi/anim_motfm.dat, dev: char/nin01/motfm2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x0989C000, 0x00000AE8 /* char/luigi/anim_motrtoy.dat, dev: char/nin01/motrtoy2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTES                                 0x0000040B, 0x4000E896, 0x0989D000, 0x00008ADC /* char/luigi/anim_motes.dat, dev: char/nin01/motes2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTEM                                 0x0000040B, 0x40029E6C, 0x098A6000, 0x0001B9A4 /* char/luigi/anim_motem.dat, dev: char/nin01/motem2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTEC                                 0x0000040B, 0x4000FB9C, 0x098C2000, 0x00009A00 /* char/luigi/anim_motec.dat, dev: char/nin01/motec2.dat */
+#define ASSET_CHAR_LUIGI_ANIM_MOTPM                                 0x0000040B, 0x40036258, 0x098CC000, 0x00024C3C /* char/luigi/anim_motpm.dat, dev: char/nin01/motpm2.dat */
+#define ASSET_CHAR_DONKEY_KONG_MODEL                                0x0000040B, 0x4001D3B8, 0x098F1000, 0x00015034 /* char/donkey_kong/model.dat, dev: char/nin02/model0.dat */
+#define ASSET_CHAR_DONKEY_KONG_MODEL_LOD                            0x0000040B, 0x4000EDE0, 0x09906800, 0x0000AD10 /* char/donkey_kong/model_lod.dat, dev: char/nin02/model1.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTB                            0x0000040B, 0x4004F750, 0x09911800, 0x000330FC /* char/donkey_kong/anim_motb.dat, dev: char/nin02/motb2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTR                            0x0000040B, 0x40026116, 0x09945000, 0x000176E8 /* char/donkey_kong/anim_motr.dat, dev: char/nin02/motr2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTF                            0x0000040B, 0x400512CA, 0x0995C800, 0x000314FC /* char/donkey_kong/anim_motf.dat, dev: char/nin02/motf2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTP                            0x0000040B, 0x40030326, 0x0998E000, 0x0001F2F4 /* char/donkey_kong/anim_motp.dat, dev: char/nin02/motp2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTC                            0x0000040B, 0x40003DFA, 0x099AD800, 0x0000259C /* char/donkey_kong/anim_motc.dat, dev: char/nin02/motc2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTE                            0x0000040B, 0x4002AE18, 0x099B0000, 0x0001B4AC /* char/donkey_kong/anim_mote.dat, dev: char/nin02/mote2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTO                            0x0000040B, 0x40033688, 0x099CB800, 0x0001FBB8 /* char/donkey_kong/anim_moto.dat, dev: char/nin02/moto.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTBS                           0x0000040B, 0x4002D4E4, 0x099EB800, 0x0001BC0C /* char/donkey_kong/anim_motbs.dat, dev: char/nin02/motbs2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTBT                           0x0000040B, 0x40041982, 0x09A07800, 0x00029C54 /* char/donkey_kong/anim_motbt.dat, dev: char/nin02/motbt2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTRT                           0x0000040B, 0x40019D7C, 0x09A31800, 0x0000EFDC /* char/donkey_kong/anim_motrt.dat, dev: char/nin02/motrt2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTRM                           0x0000040B, 0x4000C01A, 0x09A40800, 0x0000626C /* char/donkey_kong/anim_motrm.dat, dev: char/nin02/motrm2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTFM                           0x0000040B, 0x4002D21A, 0x09A47000, 0x00019420 /* char/donkey_kong/anim_motfm.dat, dev: char/nin02/motfm2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTRTOY                         0x0000040B, 0x40003D7E, 0x09A60800, 0x00000AE8 /* char/donkey_kong/anim_motrtoy.dat, dev: char/nin02/motrtoy2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTES                           0x0000040B, 0x4000A1B0, 0x09A61800, 0x00005930 /* char/donkey_kong/anim_motes.dat, dev: char/nin02/motes2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTEM                           0x0000040B, 0x40015A48, 0x09A67800, 0x0000CFC0 /* char/donkey_kong/anim_motem.dat, dev: char/nin02/motem2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTEC                           0x0000040B, 0x4001545A, 0x09A74800, 0x0000DCEC /* char/donkey_kong/anim_motec.dat, dev: char/nin02/motec2.dat */
+#define ASSET_CHAR_DONKEY_KONG_ANIM_MOTPM                           0x0000040B, 0x40024B20, 0x09A82800, 0x00017880 /* char/donkey_kong/anim_motpm.dat, dev: char/nin02/motpm2.dat */
+#define ASSET_CHAR_DIDDY_KONG_MODEL                                 0x0000040B, 0x40021A44, 0x09A9A800, 0x00015E08 /* char/diddy_kong/model.dat, dev: char/nin03/model0.dat */
+#define ASSET_CHAR_DIDDY_KONG_MODEL_LOD                             0x0000040B, 0x40013E80, 0x09AB0800, 0x0000C09C /* char/diddy_kong/model_lod.dat, dev: char/nin03/model1.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTB                             0x0000040B, 0x4005B674, 0x09ABD000, 0x0003B850 /* char/diddy_kong/anim_motb.dat, dev: char/nin03/motb2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTR                             0x0000040B, 0x4002A888, 0x09AF9000, 0x0001AD54 /* char/diddy_kong/anim_motr.dat, dev: char/nin03/motr2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTF                             0x0000040B, 0x40066E30, 0x09B14000, 0x0003FDB0 /* char/diddy_kong/anim_motf.dat, dev: char/nin03/motf2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTP                             0x0000040B, 0x40034D20, 0x09B54000, 0x000229F8 /* char/diddy_kong/anim_motp.dat, dev: char/nin03/motp2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTC                             0x0000040B, 0x40004FA6, 0x09B77000, 0x0000325C /* char/diddy_kong/anim_motc.dat, dev: char/nin03/motc2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTE                             0x0000040B, 0x4002A838, 0x09B7A800, 0x0001AF58 /* char/diddy_kong/anim_mote.dat, dev: char/nin03/mote2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTO                             0x0000040B, 0x400336E0, 0x09B95800, 0x0001FB54 /* char/diddy_kong/anim_moto.dat, dev: char/nin03/moto.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTBS                            0x0000040B, 0x400326BC, 0x09BB5800, 0x0001ED5C /* char/diddy_kong/anim_motbs.dat, dev: char/nin03/motbs2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTBT                            0x0000040B, 0x40049FB6, 0x09BD4800, 0x0002F7F4 /* char/diddy_kong/anim_motbt.dat, dev: char/nin03/motbt2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTRT                            0x0000040B, 0x4001DBE2, 0x09C04000, 0x00011EB0 /* char/diddy_kong/anim_motrt.dat, dev: char/nin03/motrt2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTRM                            0x0000040B, 0x4000D434, 0x09C16000, 0x00007404 /* char/diddy_kong/anim_motrm.dat, dev: char/nin03/motrm2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTFM                            0x0000040B, 0x40037CB2, 0x09C1D800, 0x00020D5C /* char/diddy_kong/anim_motfm.dat, dev: char/nin03/motfm2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x09C3E800, 0x00000AE8 /* char/diddy_kong/anim_motrtoy.dat, dev: char/nin03/motrtoy2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTES                            0x0000040B, 0x4000D3E4, 0x09C3F800, 0x00007AC8 /* char/diddy_kong/anim_motes.dat, dev: char/nin03/motes2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTEM                            0x0000040B, 0x400241E0, 0x09C47800, 0x00017754 /* char/diddy_kong/anim_motem.dat, dev: char/nin03/motem2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTEC                            0x0000040B, 0x400074FA, 0x09C5F000, 0x00003B58 /* char/diddy_kong/anim_motec.dat, dev: char/nin03/motec2.dat */
+#define ASSET_CHAR_DIDDY_KONG_ANIM_MOTPM                            0x0000040B, 0x400296F0, 0x09C63000, 0x0001B180 /* char/diddy_kong/anim_motpm.dat, dev: char/nin03/motpm2.dat */
+#define ASSET_CHAR_PEACH_MODEL                                      0x0000040B, 0x4001DA50, 0x09C7E800, 0x00014788 /* char/peach/model.dat, dev: char/nin04/model0.dat */
+#define ASSET_CHAR_PEACH_MODEL_LOD                                  0x0000040B, 0x40012940, 0x09C93000, 0x0000C298 /* char/peach/model_lod.dat, dev: char/nin04/model1.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTB                                  0x0000040B, 0x4006A3E0, 0x09C9F800, 0x000433F4 /* char/peach/anim_motb.dat, dev: char/nin04/motb2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTR                                  0x0000040B, 0x40027CE6, 0x09CE3000, 0x00019288 /* char/peach/anim_motr.dat, dev: char/nin04/motr2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTF                                  0x0000040B, 0x4004CB76, 0x09CFC800, 0x0002E608 /* char/peach/anim_motf.dat, dev: char/nin04/motf2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTP                                  0x0000040B, 0x4002CE6E, 0x09D2B000, 0x0001CD24 /* char/peach/anim_motp.dat, dev: char/nin04/motp2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTC                                  0x0000040B, 0x400036F6, 0x09D48000, 0x000021D4 /* char/peach/anim_motc.dat, dev: char/nin04/motc2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTE                                  0x0000040B, 0x4003C714, 0x09D4A800, 0x00026594 /* char/peach/anim_mote.dat, dev: char/nin04/mote2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTO                                  0x0000040B, 0x40041E74, 0x09D71000, 0x00028DE4 /* char/peach/anim_moto.dat, dev: char/nin04/moto.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTBS                                 0x0000040B, 0x400419F0, 0x09D9A000, 0x00027E8C /* char/peach/anim_motbs.dat, dev: char/nin04/motbs2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTBT                                 0x0000040B, 0x4005062C, 0x09DC2000, 0x00032064 /* char/peach/anim_motbt.dat, dev: char/nin04/motbt2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTRT                                 0x0000040B, 0x4001A68E, 0x09DF4800, 0x00010100 /* char/peach/anim_motrt.dat, dev: char/nin04/motrt2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTRM                                 0x0000040B, 0x4000BD0C, 0x09E05000, 0x00006490 /* char/peach/anim_motrm.dat, dev: char/nin04/motrm2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTFM                                 0x0000040B, 0x4002BA3A, 0x09E0B800, 0x00018890 /* char/peach/anim_motfm.dat, dev: char/nin04/motfm2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x09E24800, 0x00000AE8 /* char/peach/anim_motrtoy.dat, dev: char/nin04/motrtoy2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTES                                 0x0000040B, 0x4000C5B2, 0x09E25800, 0x00006B28 /* char/peach/anim_motes.dat, dev: char/nin04/motes2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTEM                                 0x0000040B, 0x40020164, 0x09E2C800, 0x000136F8 /* char/peach/anim_motem.dat, dev: char/nin04/motem2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTEC                                 0x0000040B, 0x4001CBB4, 0x09E40000, 0x00012298 /* char/peach/anim_motec.dat, dev: char/nin04/motec2.dat */
+#define ASSET_CHAR_PEACH_ANIM_MOTPM                                 0x0000040B, 0x400226E4, 0x09E52800, 0x00015C94 /* char/peach/anim_motpm.dat, dev: char/nin04/motpm2.dat */
+#define ASSET_CHAR_DAISY_MODEL                                      0x0000040B, 0x40022118, 0x09E68800, 0x000187C0 /* char/daisy/model.dat, dev: char/nin05/model0.dat */
+#define ASSET_CHAR_DAISY_MODEL_LOD                                  0x0000040B, 0x400123C0, 0x09E81000, 0x0000BFF0 /* char/daisy/model_lod.dat, dev: char/nin05/model1.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTB                                  0x0000040B, 0x40050AD6, 0x09E8D000, 0x00033BC0 /* char/daisy/anim_motb.dat, dev: char/nin05/motb2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTR                                  0x0000040B, 0x4002B29A, 0x09EC1000, 0x0001B754 /* char/daisy/anim_motr.dat, dev: char/nin05/motr2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTF                                  0x0000040B, 0x4004A654, 0x09EDC800, 0x0002D3CC /* char/daisy/anim_motf.dat, dev: char/nin05/motf2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTP                                  0x0000040B, 0x4002BEC8, 0x09F0A000, 0x0001C92C /* char/daisy/anim_motp.dat, dev: char/nin05/motp2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTC                                  0x0000040B, 0x40003118, 0x09F27000, 0x00001D60 /* char/daisy/anim_motc.dat, dev: char/nin05/motc2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTE                                  0x0000040B, 0x400247BA, 0x09F29000, 0x0001667C /* char/daisy/anim_mote.dat, dev: char/nin05/mote2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTO                                  0x0000040B, 0x400336E0, 0x09F3F800, 0x0001FB54 /* char/daisy/anim_moto.dat, dev: char/nin05/moto.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTBS                                 0x0000040B, 0x4003179A, 0x09F5F800, 0x0001E794 /* char/daisy/anim_motbs.dat, dev: char/nin05/motbs2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTBT                                 0x0000040B, 0x4003E9CA, 0x09F7E000, 0x000277FC /* char/daisy/anim_motbt.dat, dev: char/nin05/motbt2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTRT                                 0x0000040B, 0x4001C9AC, 0x09FA5800, 0x0001160C /* char/daisy/anim_motrt.dat, dev: char/nin05/motrt2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTRM                                 0x0000040B, 0x4000C6AE, 0x09FB7000, 0x00006854 /* char/daisy/anim_motrm.dat, dev: char/nin05/motrm2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTFM                                 0x0000040B, 0x4002C2A0, 0x09FBE000, 0x00018E60 /* char/daisy/anim_motfm.dat, dev: char/nin05/motfm2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x09FD7000, 0x00000AE8 /* char/daisy/anim_motrtoy.dat, dev: char/nin05/motrtoy2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTES                                 0x0000040B, 0x4000AEE6, 0x09FD8000, 0x00006214 /* char/daisy/anim_motes.dat, dev: char/nin05/motes2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTEM                                 0x0000040B, 0x40018F00, 0x09FDE800, 0x0000F6DC /* char/daisy/anim_motem.dat, dev: char/nin05/motem2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTEC                                 0x0000040B, 0x4000BBFC, 0x09FEE000, 0x00005C28 /* char/daisy/anim_motec.dat, dev: char/nin05/motec2.dat */
+#define ASSET_CHAR_DAISY_ANIM_MOTPM                                 0x0000040B, 0x40022828, 0x09FF4000, 0x000160CC /* char/daisy/anim_motpm.dat, dev: char/nin05/motpm2.dat */
+#define ASSET_CHAR_YOSHI_MODEL                                      0x0000040B, 0x40018A20, 0x0A00A800, 0x00012304 /* char/yoshi/model.dat, dev: char/nin06/model0.dat */
+#define ASSET_CHAR_YOSHI_MODEL_LOD                                  0x0000040B, 0x4000F780, 0x0A01D000, 0x0000AB70 /* char/yoshi/model_lod.dat, dev: char/nin06/model1.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTB                                  0x0000040B, 0x4005A288, 0x0A028000, 0x00039AEC /* char/yoshi/anim_motb.dat, dev: char/nin06/motb2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTR                                  0x0000040B, 0x400243C0, 0x0A062000, 0x00015F24 /* char/yoshi/anim_motr.dat, dev: char/nin06/motr2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTF                                  0x0000040B, 0x400646EE, 0x0A078000, 0x0003CCEC /* char/yoshi/anim_motf.dat, dev: char/nin06/motf2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTP                                  0x0000040B, 0x400367C6, 0x0A0B5000, 0x00023434 /* char/yoshi/anim_motp.dat, dev: char/nin06/motp2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTC                                  0x0000040B, 0x40004876, 0x0A0D8800, 0x000029F8 /* char/yoshi/anim_motc.dat, dev: char/nin06/motc2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTE                                  0x0000040B, 0x40034CBA, 0x0A0DB800, 0x00021AD0 /* char/yoshi/anim_mote.dat, dev: char/nin06/mote2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTO                                  0x0000040B, 0x40047D12, 0x0A0FD800, 0x0002EC54 /* char/yoshi/anim_moto.dat, dev: char/nin06/moto.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTBS                                 0x0000040B, 0x400365E6, 0x0A12C800, 0x000212F8 /* char/yoshi/anim_motbs.dat, dev: char/nin06/motbs2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTBT                                 0x0000040B, 0x4004AC40, 0x0A14E000, 0x0002F514 /* char/yoshi/anim_motbt.dat, dev: char/nin06/motbt2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTRT                                 0x0000040B, 0x400194C0, 0x0A17D800, 0x0000EB48 /* char/yoshi/anim_motrt.dat, dev: char/nin06/motrt2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTRM                                 0x0000040B, 0x4000B016, 0x0A18C800, 0x00005714 /* char/yoshi/anim_motrm.dat, dev: char/nin06/motrm2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTFM                                 0x0000040B, 0x40034024, 0x0A192000, 0x0001DD38 /* char/yoshi/anim_motfm.dat, dev: char/nin06/motfm2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x0A1B0000, 0x00000AE8 /* char/yoshi/anim_motrtoy.dat, dev: char/nin06/motrtoy2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTES                                 0x0000040B, 0x4000BDA2, 0x0A1B1000, 0x00006620 /* char/yoshi/anim_motes.dat, dev: char/nin06/motes2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTEM                                 0x0000040B, 0x4001AD8C, 0x0A1B7800, 0x0000FC34 /* char/yoshi/anim_motem.dat, dev: char/nin06/motem2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTEC                                 0x0000040B, 0x4001A11C, 0x0A1C7800, 0x00010ADC /* char/yoshi/anim_motec.dat, dev: char/nin06/motec2.dat */
+#define ASSET_CHAR_YOSHI_ANIM_MOTPM                                 0x0000040B, 0x40029CE2, 0x0A1D8800, 0x0001B300 /* char/yoshi/anim_motpm.dat, dev: char/nin06/motpm2.dat */
+#define ASSET_CHAR_BABY_MARIO_MODEL                                 0x0000040B, 0x4001C328, 0x0A1F4000, 0x0001365C /* char/baby_mario/model.dat, dev: char/nin07/model0.dat */
+#define ASSET_CHAR_BABY_MARIO_MODEL_LOD                             0x0000040B, 0x4000EAE0, 0x0A207800, 0x00008F28 /* char/baby_mario/model_lod.dat, dev: char/nin07/model1.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTB                             0x0000040B, 0x4005B686, 0x0A210800, 0x0003AB30 /* char/baby_mario/anim_motb.dat, dev: char/nin07/motb2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTR                             0x0000040B, 0x40024D32, 0x0A24B800, 0x00017034 /* char/baby_mario/anim_motr.dat, dev: char/nin07/motr2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTF                             0x0000040B, 0x40052E02, 0x0A263000, 0x00032730 /* char/baby_mario/anim_motf.dat, dev: char/nin07/motf2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTP                             0x0000040B, 0x400300AE, 0x0A295800, 0x0001E3C8 /* char/baby_mario/anim_motp.dat, dev: char/nin07/motp2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTC                             0x0000040B, 0x40003006, 0x0A2B4000, 0x00001AD4 /* char/baby_mario/anim_motc.dat, dev: char/nin07/motc2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTE                             0x0000040B, 0x400238FE, 0x0A2B6000, 0x00014504 /* char/baby_mario/anim_mote.dat, dev: char/nin07/mote2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTO                             0x0000040B, 0x400336E0, 0x0A2CA800, 0x0001FB54 /* char/baby_mario/anim_moto.dat, dev: char/nin07/moto.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTBS                            0x0000040B, 0x400368F4, 0x0A2EA800, 0x00021C08 /* char/baby_mario/anim_motbs.dat, dev: char/nin07/motbs2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTBT                            0x0000040B, 0x40048258, 0x0A30C800, 0x0002D55C /* char/baby_mario/anim_motbt.dat, dev: char/nin07/motbt2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTRT                            0x0000040B, 0x4001A49A, 0x0A33A000, 0x00010014 /* char/baby_mario/anim_motrt.dat, dev: char/nin07/motrt2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTRM                            0x0000040B, 0x4000B5B2, 0x0A34A800, 0x00005FE4 /* char/baby_mario/anim_motrm.dat, dev: char/nin07/motrm2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTFM                            0x0000040B, 0x4002E658, 0x0A350800, 0x0001A45C /* char/baby_mario/anim_motfm.dat, dev: char/nin07/motfm2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0A36B000, 0x00000AE8 /* char/baby_mario/anim_motrtoy.dat, dev: char/nin07/motrtoy2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTES                            0x0000040B, 0x4000B8F8, 0x0A36C000, 0x00006478 /* char/baby_mario/anim_motes.dat, dev: char/nin07/motes2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTEM                            0x0000040B, 0x40019758, 0x0A372800, 0x0000ECA0 /* char/baby_mario/anim_motem.dat, dev: char/nin07/motem2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTEC                            0x0000040B, 0x4000A088, 0x0A381800, 0x00004AC4 /* char/baby_mario/anim_motec.dat, dev: char/nin07/motec2.dat */
+#define ASSET_CHAR_BABY_MARIO_ANIM_MOTPM                            0x0000040B, 0x40025B00, 0x0A386800, 0x00017934 /* char/baby_mario/anim_motpm.dat, dev: char/nin07/motpm2.dat */
+#define ASSET_CHAR_BABY_LUIGI_MODEL                                 0x0000040B, 0x4001D77C, 0x0A39E800, 0x00014104 /* char/baby_luigi/model.dat, dev: char/nin08/model0.dat */
+#define ASSET_CHAR_BABY_LUIGI_MODEL_LOD                             0x0000040B, 0x400103C0, 0x0A3B3000, 0x00009A1C /* char/baby_luigi/model_lod.dat, dev: char/nin08/model1.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTB                             0x0000040B, 0x4005EEA8, 0x0A3BD000, 0x0003D418 /* char/baby_luigi/anim_motb.dat, dev: char/nin08/motb2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTR                             0x0000040B, 0x40025B5E, 0x0A3FA800, 0x00017480 /* char/baby_luigi/anim_motr.dat, dev: char/nin08/motr2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTF                             0x0000040B, 0x40051204, 0x0A412000, 0x000316C0 /* char/baby_luigi/anim_motf.dat, dev: char/nin08/motf2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTP                             0x0000040B, 0x4002F91C, 0x0A443800, 0x0001E5D4 /* char/baby_luigi/anim_motp.dat, dev: char/nin08/motp2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTC                             0x0000040B, 0x40003006, 0x0A462000, 0x00001AD4 /* char/baby_luigi/anim_motc.dat, dev: char/nin08/motc2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTE                             0x0000040B, 0x40020EC0, 0x0A464000, 0x00013524 /* char/baby_luigi/anim_mote.dat, dev: char/nin08/mote2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTO                             0x0000040B, 0x400336E0, 0x0A477800, 0x0001FB54 /* char/baby_luigi/anim_moto.dat, dev: char/nin08/moto.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTBS                            0x0000040B, 0x40039F6C, 0x0A497800, 0x000246BC /* char/baby_luigi/anim_motbs.dat, dev: char/nin08/motbs2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTBT                            0x0000040B, 0x4004CB3A, 0x0A4BC000, 0x00030AF0 /* char/baby_luigi/anim_motbt.dat, dev: char/nin08/motbt2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTRT                            0x0000040B, 0x400190BA, 0x0A4ED000, 0x0000F270 /* char/baby_luigi/anim_motrt.dat, dev: char/nin08/motrt2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTRM                            0x0000040B, 0x4000AB5A, 0x0A4FC800, 0x00005938 /* char/baby_luigi/anim_motrm.dat, dev: char/nin08/motrm2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTFM                            0x0000040B, 0x4002CB32, 0x0A502800, 0x00019510 /* char/baby_luigi/anim_motfm.dat, dev: char/nin08/motfm2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0A51C000, 0x00000AE8 /* char/baby_luigi/anim_motrtoy.dat, dev: char/nin08/motrtoy2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTES                            0x0000040B, 0x400072FA, 0x0A51D000, 0x00003440 /* char/baby_luigi/anim_motes.dat, dev: char/nin08/motes2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTEM                            0x0000040B, 0x40016576, 0x0A520800, 0x0000D6B0 /* char/baby_luigi/anim_motem.dat, dev: char/nin08/motem2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTEC                            0x0000040B, 0x4000B434, 0x0A52E000, 0x000056CC /* char/baby_luigi/anim_motec.dat, dev: char/nin08/motec2.dat */
+#define ASSET_CHAR_BABY_LUIGI_ANIM_MOTPM                            0x0000040B, 0x400239BA, 0x0A533800, 0x000169B0 /* char/baby_luigi/anim_motpm.dat, dev: char/nin08/motpm2.dat */
+#define ASSET_CHAR_BOWSER_MODEL                                     0x0000040B, 0x40018B54, 0x0A54A800, 0x00012A70 /* char/bowser/model.dat, dev: char/nin09/model0.dat */
+#define ASSET_CHAR_BOWSER_MODEL_LOD                                 0x0000040B, 0x4000D540, 0x0A55D800, 0x00009CC0 /* char/bowser/model_lod.dat, dev: char/nin09/model1.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTB                                 0x0000040B, 0x4004D7E4, 0x0A567800, 0x00031D7C /* char/bowser/anim_motb.dat, dev: char/nin09/motb2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTR                                 0x0000040B, 0x40037FC6, 0x0A599800, 0x00022C80 /* char/bowser/anim_motr.dat, dev: char/nin09/motr2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTF                                 0x0000040B, 0x4005EBEE, 0x0A5BC800, 0x000387F4 /* char/bowser/anim_motf.dat, dev: char/nin09/motf2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTP                                 0x0000040B, 0x4002CF56, 0x0A5F5000, 0x0001D058 /* char/bowser/anim_motp.dat, dev: char/nin09/motp2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTC                                 0x0000040B, 0x40002F1A, 0x0A612800, 0x000018FC /* char/bowser/anim_motc.dat, dev: char/nin09/motc2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTE                                 0x0000040B, 0x40028434, 0x0A614800, 0x00018E74 /* char/bowser/anim_mote.dat, dev: char/nin09/mote2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTO                                 0x0000040B, 0x400336E0, 0x0A62D800, 0x0001FB54 /* char/bowser/anim_moto.dat, dev: char/nin09/moto.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTBS                                0x0000040B, 0x4002E0C0, 0x0A64D800, 0x0001C780 /* char/bowser/anim_motbs.dat, dev: char/nin09/motbs2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTBT                                0x0000040B, 0x4003E236, 0x0A66A000, 0x000273D0 /* char/bowser/anim_motbt.dat, dev: char/nin09/motbt2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTRT                                0x0000040B, 0x4002CCB6, 0x0A691800, 0x0001B1AC /* char/bowser/anim_motrt.dat, dev: char/nin09/motrt2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTRM                                0x0000040B, 0x4000FE7E, 0x0A6AD000, 0x00009080 /* char/bowser/anim_motrm.dat, dev: char/nin09/motrm2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTFM                                0x0000040B, 0x40033542, 0x0A6B6800, 0x0001CBAC /* char/bowser/anim_motfm.dat, dev: char/nin09/motfm2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTRTOY                              0x0000040B, 0x40003D7E, 0x0A6D3800, 0x00000AE8 /* char/bowser/anim_motrtoy.dat, dev: char/nin09/motrtoy2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTES                                0x0000040B, 0x4000AC66, 0x0A6D4800, 0x00005A5C /* char/bowser/anim_motes.dat, dev: char/nin09/motes2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTEM                                0x0000040B, 0x40016AC0, 0x0A6DA800, 0x0000D1FC /* char/bowser/anim_motem.dat, dev: char/nin09/motem2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTEC                                0x0000040B, 0x400123B4, 0x0A6E8000, 0x0000B4DC /* char/bowser/anim_motec.dat, dev: char/nin09/motec2.dat */
+#define ASSET_CHAR_BOWSER_ANIM_MOTPM                                0x0000040B, 0x40024998, 0x0A6F3800, 0x000176D0 /* char/bowser/anim_motpm.dat, dev: char/nin09/motpm2.dat */
+#define ASSET_CHAR_WARIO_MODEL                                      0x0000040B, 0x40020F10, 0x0A70B000, 0x000147E0 /* char/wario/model.dat, dev: char/nin10/model0.dat */
+#define ASSET_CHAR_WARIO_MODEL_LOD                                  0x0000040B, 0x400124A0, 0x0A71F800, 0x0000C3F4 /* char/wario/model_lod.dat, dev: char/nin10/model1.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTB                                  0x0000040B, 0x400781B0, 0x0A72C000, 0x000503D0 /* char/wario/anim_motb.dat, dev: char/nin10/motb2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTR                                  0x0000040B, 0x40031DC0, 0x0A77C800, 0x00020478 /* char/wario/anim_motr.dat, dev: char/nin10/motr2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTF                                  0x0000040B, 0x4006F6A4, 0x0A79D000, 0x000474BC /* char/wario/anim_motf.dat, dev: char/nin10/motf2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTP                                  0x0000040B, 0x4004A76A, 0x0A7E4800, 0x000323A0 /* char/wario/anim_motp.dat, dev: char/nin10/motp2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTC                                  0x0000040B, 0x400045B8, 0x0A817000, 0x00002A84 /* char/wario/anim_motc.dat, dev: char/nin10/motc2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTE                                  0x0000040B, 0x40053C9C, 0x0A81A000, 0x00036ED4 /* char/wario/anim_mote.dat, dev: char/nin10/mote2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTO                                  0x0000040B, 0x400336E0, 0x0A851000, 0x0001FB54 /* char/wario/anim_moto.dat, dev: char/nin10/moto.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTBS                                 0x0000040B, 0x40045274, 0x0A871000, 0x0002CA68 /* char/wario/anim_motbs.dat, dev: char/nin10/motbs2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTBT                                 0x0000040B, 0x4005D642, 0x0A89E000, 0x0003E028 /* char/wario/anim_motbt.dat, dev: char/nin10/motbt2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTRT                                 0x0000040B, 0x40022E6C, 0x0A8DC800, 0x000165FC /* char/wario/anim_motrt.dat, dev: char/nin10/motrt2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTRM                                 0x0000040B, 0x4000D904, 0x0A8F3000, 0x00007970 /* char/wario/anim_motrm.dat, dev: char/nin10/motrm2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTFM                                 0x0000040B, 0x4003A402, 0x0A8FB000, 0x00022C60 /* char/wario/anim_motfm.dat, dev: char/nin10/motfm2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x0A91E000, 0x00000AE8 /* char/wario/anim_motrtoy.dat, dev: char/nin10/motrtoy2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTES                                 0x0000040B, 0x40012FA4, 0x0A91F000, 0x0000B900 /* char/wario/anim_motes.dat, dev: char/nin10/motes2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTEM                                 0x0000040B, 0x4002EF92, 0x0A92B000, 0x0001E018 /* char/wario/anim_motem.dat, dev: char/nin10/motem2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTEC                                 0x0000040B, 0x4001F4E2, 0x0A949800, 0x000141D0 /* char/wario/anim_motec.dat, dev: char/nin10/motec2.dat */
+#define ASSET_CHAR_WARIO_ANIM_MOTPM                                 0x0000040B, 0x400343CA, 0x0A95E000, 0x00022780 /* char/wario/anim_motpm.dat, dev: char/nin10/motpm2.dat */
+#define ASSET_CHAR_WALUIGI_MODEL                                    0x0000040B, 0x4001F64C, 0x0A980800, 0x00017088 /* char/waluigi/model.dat, dev: char/nin11/model0.dat */
+#define ASSET_CHAR_WALUIGI_MODEL_LOD                                0x0000040B, 0x40012BE0, 0x0A998000, 0x0000CC14 /* char/waluigi/model_lod.dat, dev: char/nin11/model1.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTB                                0x0000040B, 0x40068578, 0x0A9A5000, 0x00046BB4 /* char/waluigi/anim_motb.dat, dev: char/nin11/motb2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTR                                0x0000040B, 0x40031280, 0x0A9EC000, 0x0002089C /* char/waluigi/anim_motr.dat, dev: char/nin11/motr2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTF                                0x0000040B, 0x40069882, 0x0AA0D000, 0x000445B0 /* char/waluigi/anim_motf.dat, dev: char/nin11/motf2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTP                                0x0000040B, 0x4003D6AA, 0x0AA51800, 0x00029480 /* char/waluigi/anim_motp.dat, dev: char/nin11/motp2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTC                                0x0000040B, 0x40004B94, 0x0AA7B000, 0x00003224 /* char/waluigi/anim_motc.dat, dev: char/nin11/motc2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTE                                0x0000040B, 0x4003BBE2, 0x0AA7E800, 0x000282E0 /* char/waluigi/anim_mote.dat, dev: char/nin11/mote2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTO                                0x0000040B, 0x400336E0, 0x0AAA7000, 0x0001FB54 /* char/waluigi/anim_moto.dat, dev: char/nin11/moto.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTBS                               0x0000040B, 0x40040560, 0x0AAC7000, 0x0002A4A0 /* char/waluigi/anim_motbs.dat, dev: char/nin11/motbs2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTBT                               0x0000040B, 0x40051990, 0x0AAF1800, 0x000369E4 /* char/waluigi/anim_motbt.dat, dev: char/nin11/motbt2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTRT                               0x0000040B, 0x400203A2, 0x0AB28800, 0x00014828 /* char/waluigi/anim_motrt.dat, dev: char/nin11/motrt2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTRM                               0x0000040B, 0x400101B6, 0x0AB3D800, 0x00009564 /* char/waluigi/anim_motrm.dat, dev: char/nin11/motrm2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTFM                               0x0000040B, 0x4003F2A8, 0x0AB47000, 0x00026994 /* char/waluigi/anim_motfm.dat, dev: char/nin11/motfm2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTRTOY                             0x0000040B, 0x40003D7E, 0x0AB6E000, 0x00000AE8 /* char/waluigi/anim_motrtoy.dat, dev: char/nin11/motrtoy2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTES                               0x0000040B, 0x40014482, 0x0AB6F000, 0x0000CC6C /* char/waluigi/anim_motes.dat, dev: char/nin11/motes2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTEM                               0x0000040B, 0x4002A7F4, 0x0AB7C000, 0x0001BFE4 /* char/waluigi/anim_motem.dat, dev: char/nin11/motem2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTEC                               0x0000040B, 0x4000E6B8, 0x0AB98000, 0x00008B44 /* char/waluigi/anim_motec.dat, dev: char/nin11/motec2.dat */
+#define ASSET_CHAR_WALUIGI_ANIM_MOTPM                               0x0000040B, 0x4002EA98, 0x0ABA1000, 0x0001EEC8 /* char/waluigi/anim_motpm.dat, dev: char/nin11/motpm2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_MODEL                           0x0000040B, 0x40020FDC, 0x0ABC0000, 0x00017938 /* char/koopa_troopa_red/model.dat, dev: char/nin12/model0.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_MODEL_LOD                       0x0000040B, 0x4000DFC0, 0x0ABD8000, 0x0000A1FC /* char/koopa_troopa_red/model_lod.dat, dev: char/nin12/model1.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTB                       0x0000040B, 0x40049138, 0x0ABE2800, 0x0002F164 /* char/koopa_troopa_red/anim_motb.dat, dev: char/nin12/motb2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTR                       0x0000040B, 0x40031382, 0x0AC12000, 0x0001F8DC /* char/koopa_troopa_red/anim_motr.dat, dev: char/nin12/motr2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTF                       0x0000040B, 0x4005105A, 0x0AC32000, 0x00030DEC /* char/koopa_troopa_red/anim_motf.dat, dev: char/nin12/motf2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTP                       0x0000040B, 0x4002C1C6, 0x0AC63000, 0x0001CC24 /* char/koopa_troopa_red/anim_motp.dat, dev: char/nin12/motp2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTC                       0x0000040B, 0x40002E32, 0x0AC80000, 0x00001974 /* char/koopa_troopa_red/anim_motc.dat, dev: char/nin12/motc2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTE                       0x0000040B, 0x4001E428, 0x0AC82000, 0x00010C08 /* char/koopa_troopa_red/anim_mote.dat, dev: char/nin12/mote2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTO                       0x0000040B, 0x400336E0, 0x0AC93000, 0x0001FB54 /* char/koopa_troopa_red/anim_moto.dat, dev: char/nin12/moto.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTBS                      0x0000040B, 0x4002E522, 0x0ACB3000, 0x0001CD78 /* char/koopa_troopa_red/anim_motbs.dat, dev: char/nin12/motbs2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTBT                      0x0000040B, 0x40034EF2, 0x0ACD0000, 0x00021214 /* char/koopa_troopa_red/anim_motbt.dat, dev: char/nin12/motbt2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTRT                      0x0000040B, 0x40028D72, 0x0ACF1800, 0x0001A2BC /* char/koopa_troopa_red/anim_motrt.dat, dev: char/nin12/motrt2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTRM                      0x0000040B, 0x40010670, 0x0AD0C000, 0x000094DC /* char/koopa_troopa_red/anim_motrm.dat, dev: char/nin12/motrm2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTFM                      0x0000040B, 0x4002E65C, 0x0AD15800, 0x0001A2F0 /* char/koopa_troopa_red/anim_motfm.dat, dev: char/nin12/motfm2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTRTOY                    0x0000040B, 0x40003D7E, 0x0AD30000, 0x00000AE8 /* char/koopa_troopa_red/anim_motrtoy.dat, dev: char/nin12/motrtoy2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTES                      0x0000040B, 0x400094FC, 0x0AD31000, 0x00004898 /* char/koopa_troopa_red/anim_motes.dat, dev: char/nin12/motes2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTEM                      0x0000040B, 0x4001327A, 0x0AD36000, 0x0000AE18 /* char/koopa_troopa_red/anim_motem.dat, dev: char/nin12/motem2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTEC                      0x0000040B, 0x4000C15C, 0x0AD41000, 0x00005F60 /* char/koopa_troopa_red/anim_motec.dat, dev: char/nin12/motec2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_MOTPM                      0x0000040B, 0x40026034, 0x0AD47000, 0x00018D34 /* char/koopa_troopa_red/anim_motpm.dat, dev: char/nin12/motpm2.dat */
+#define ASSET_CHAR_TOAD_RED_MODEL                                   0x0000040B, 0x400195B0, 0x0AD60000, 0x0000F888 /* char/toad_red/model.dat, dev: char/nin13/model0.dat */
+#define ASSET_CHAR_TOAD_RED_MODEL_LOD                               0x0000040B, 0x4000E380, 0x0AD70000, 0x00009378 /* char/toad_red/model_lod.dat, dev: char/nin13/model1.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTB                               0x0000040B, 0x40040FD2, 0x0AD79800, 0x000288D0 /* char/toad_red/anim_motb.dat, dev: char/nin13/motb2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTR                               0x0000040B, 0x40028B14, 0x0ADA2800, 0x00018898 /* char/toad_red/anim_motr.dat, dev: char/nin13/motr2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTF                               0x0000040B, 0x4004970A, 0x0ADBB800, 0x0002BF80 /* char/toad_red/anim_motf.dat, dev: char/nin13/motf2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTP                               0x0000040B, 0x40027110, 0x0ADE7800, 0x00019234 /* char/toad_red/anim_motp.dat, dev: char/nin13/motp2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTC                               0x0000040B, 0x40003240, 0x0AE01000, 0x00001D98 /* char/toad_red/anim_motc.dat, dev: char/nin13/motc2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTE                               0x0000040B, 0x40021204, 0x0AE03000, 0x000126C4 /* char/toad_red/anim_mote.dat, dev: char/nin13/mote2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTO                               0x0000040B, 0x400336E0, 0x0AE15800, 0x0001FB54 /* char/toad_red/anim_moto.dat, dev: char/nin13/moto.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTBS                              0x0000040B, 0x400287E0, 0x0AE35800, 0x000185F8 /* char/toad_red/anim_motbs.dat, dev: char/nin13/motbs2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTBT                              0x0000040B, 0x40034F7C, 0x0AE4E000, 0x000208EC /* char/toad_red/anim_motbt.dat, dev: char/nin13/motbt2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTRT                              0x0000040B, 0x4001C13E, 0x0AE6F000, 0x000103B4 /* char/toad_red/anim_motrt.dat, dev: char/nin13/motrt2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTRM                              0x0000040B, 0x4000A8D6, 0x0AE7F800, 0x000053E4 /* char/toad_red/anim_motrm.dat, dev: char/nin13/motrm2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTFM                              0x0000040B, 0x4002C7BC, 0x0AE85000, 0x00018900 /* char/toad_red/anim_motfm.dat, dev: char/nin13/motfm2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTRTOY                            0x0000040B, 0x40003D7E, 0x0AE9E000, 0x00000AE8 /* char/toad_red/anim_motrtoy.dat, dev: char/nin13/motrtoy2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTES                              0x0000040B, 0x4000A956, 0x0AE9F000, 0x000058FC /* char/toad_red/anim_motes.dat, dev: char/nin13/motes2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTEM                              0x0000040B, 0x400153CE, 0x0AEA5000, 0x0000BDEC /* char/toad_red/anim_motem.dat, dev: char/nin13/motem2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTEC                              0x0000040B, 0x4000C1D4, 0x0AEB1000, 0x00006160 /* char/toad_red/anim_motec.dat, dev: char/nin13/motec2.dat */
+#define ASSET_CHAR_TOAD_RED_ANIM_MOTPM                              0x0000040B, 0x4001F8E2, 0x0AEB7800, 0x00013EC8 /* char/toad_red/anim_motpm.dat, dev: char/nin13/motpm2.dat */
+#define ASSET_CHAR_BOO_MODEL                                        0x0000040B, 0x40015CE0, 0x0AECB800, 0x0000E0D0 /* char/boo/model.dat, dev: char/nin14/model0.dat */
+#define ASSET_CHAR_BOO_MODEL_LOD                                    0x0000040B, 0x40010700, 0x0AEDA000, 0x00009E1C /* char/boo/model_lod.dat, dev: char/nin14/model1.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTB                                    0x0000040B, 0x400263BC, 0x0AEE4000, 0x00017774 /* char/boo/anim_motb.dat, dev: char/nin14/motb2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTR                                    0x0000040B, 0x40011560, 0x0AEFB800, 0x00009CA8 /* char/boo/anim_motr.dat, dev: char/nin14/motr2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTF                                    0x0000040B, 0x4002BEEE, 0x0AF05800, 0x000182D8 /* char/boo/anim_motf.dat, dev: char/nin14/motf2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTP                                    0x0000040B, 0x40018D02, 0x0AF1E000, 0x0000FEC8 /* char/boo/anim_motp.dat, dev: char/nin14/motp2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTC                                    0x0000040B, 0x40003542, 0x0AF2E000, 0x00002188 /* char/boo/anim_motc.dat, dev: char/nin14/motc2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTE                                    0x0000040B, 0x400111D2, 0x0AF30800, 0x00009B94 /* char/boo/anim_mote.dat, dev: char/nin14/mote2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTO                                    0x0000040B, 0x400338F0, 0x0AF3A800, 0x0001FCB0 /* char/boo/anim_moto.dat, dev: char/nin14/moto.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTBS                                   0x0000040B, 0x40017428, 0x0AF5A800, 0x0000C900 /* char/boo/anim_motbs.dat, dev: char/nin14/motbs2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTBT                                   0x0000040B, 0x4002243A, 0x0AF67800, 0x000147AC /* char/boo/anim_motbt.dat, dev: char/nin14/motbt2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTRT                                   0x0000040B, 0x40010B90, 0x0AF7C000, 0x000092D8 /* char/boo/anim_motrt.dat, dev: char/nin14/motrt2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTRM                                   0x0000040B, 0x40008F30, 0x0AF85800, 0x0000453C /* char/boo/anim_motrm.dat, dev: char/nin14/motrm2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTFM                                   0x0000040B, 0x4001D1D0, 0x0AF8A000, 0x0000EAF8 /* char/boo/anim_motfm.dat, dev: char/nin14/motfm2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTRTOY                                 0x0000040B, 0x40003D7E, 0x0AF99000, 0x00000AE8 /* char/boo/anim_motrtoy.dat, dev: char/nin14/motrtoy2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTES                                   0x0000040B, 0x40007FCC, 0x0AF9A000, 0x00003DD4 /* char/boo/anim_motes.dat, dev: char/nin14/motes2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTEM                                   0x0000040B, 0x4000F10A, 0x0AF9E000, 0x000088EC /* char/boo/anim_motem.dat, dev: char/nin14/motem2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTEC                                   0x0000040B, 0x40006260, 0x0AFA7000, 0x000029C8 /* char/boo/anim_motec.dat, dev: char/nin14/motec2.dat */
+#define ASSET_CHAR_BOO_ANIM_MOTPM                                   0x0000040B, 0x40018028, 0x0AFAA000, 0x0000F504 /* char/boo/anim_motpm.dat, dev: char/nin14/motpm2.dat */
+#define ASSET_CHAR_TOADETTE_MODEL                                   0x0000040B, 0x40019EF0, 0x0AFB9800, 0x00010BDC /* char/toadette/model.dat, dev: char/nin15/model0.dat */
+#define ASSET_CHAR_TOADETTE_MODEL_LOD                               0x0000040B, 0x400118C0, 0x0AFCA800, 0x0000A8D8 /* char/toadette/model_lod.dat, dev: char/nin15/model1.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTB                               0x0000040B, 0x40057EF6, 0x0AFD5800, 0x00037E90 /* char/toadette/anim_motb.dat, dev: char/nin15/motb2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTR                               0x0000040B, 0x4002D4BA, 0x0B00D800, 0x0001B2E8 /* char/toadette/anim_motr.dat, dev: char/nin15/motr2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTF                               0x0000040B, 0x4005F900, 0x0B029000, 0x00039650 /* char/toadette/anim_motf.dat, dev: char/nin15/motf2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTP                               0x0000040B, 0x4003328A, 0x0B062800, 0x00020D0C /* char/toadette/anim_motp.dat, dev: char/nin15/motp2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTC                               0x0000040B, 0x4000445C, 0x0B083800, 0x00002914 /* char/toadette/anim_motc.dat, dev: char/nin15/motc2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTE                               0x0000040B, 0x4002BB78, 0x0B086800, 0x000198BC /* char/toadette/anim_mote.dat, dev: char/nin15/mote2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTO                               0x0000040B, 0x400336E0, 0x0B0A0800, 0x0001FB54 /* char/toadette/anim_moto.dat, dev: char/nin15/moto.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTBS                              0x0000040B, 0x400367B0, 0x0B0C0800, 0x000215C8 /* char/toadette/anim_motbs.dat, dev: char/nin15/motbs2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTBT                              0x0000040B, 0x40046816, 0x0B0E2000, 0x0002C1C0 /* char/toadette/anim_motbt.dat, dev: char/nin15/motbt2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTRT                              0x0000040B, 0x40020532, 0x0B10E800, 0x00013118 /* char/toadette/anim_motrt.dat, dev: char/nin15/motrt2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTRM                              0x0000040B, 0x4000D9C4, 0x0B122000, 0x000071A8 /* char/toadette/anim_motrm.dat, dev: char/nin15/motrm2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTFM                              0x0000040B, 0x400348B2, 0x0B129800, 0x0001DC44 /* char/toadette/anim_motfm.dat, dev: char/nin15/motfm2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTRTOY                            0x0000040B, 0x40003D7E, 0x0B147800, 0x00000AE8 /* char/toadette/anim_motrtoy.dat, dev: char/nin15/motrtoy2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTES                              0x0000040B, 0x4000CEF0, 0x0B148800, 0x00007364 /* char/toadette/anim_motes.dat, dev: char/nin15/motes2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTEM                              0x0000040B, 0x4001BA58, 0x0B150000, 0x00010264 /* char/toadette/anim_motem.dat, dev: char/nin15/motem2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTEC                              0x0000040B, 0x4000D9EA, 0x0B160800, 0x00006DA0 /* char/toadette/anim_motec.dat, dev: char/nin15/motec2.dat */
+#define ASSET_CHAR_TOADETTE_ANIM_MOTPM                              0x0000040B, 0x4002A708, 0x0B167800, 0x0001B308 /* char/toadette/anim_motpm.dat, dev: char/nin15/motpm2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_MODEL                                0x0000040B, 0x40016320, 0x0B183000, 0x0000E1B8 /* char/shy_guy_red/model.dat, dev: char/nin16/model0.dat */
+#define ASSET_CHAR_SHY_GUY_RED_MODEL_LOD                            0x0000040B, 0x40012C40, 0x0B191800, 0x0000B6EC /* char/shy_guy_red/model_lod.dat, dev: char/nin16/model1.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTB                            0x0000040B, 0x400458E4, 0x0B19D000, 0x0002A024 /* char/shy_guy_red/anim_motb.dat, dev: char/nin16/motb2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTR                            0x0000040B, 0x40020E66, 0x0B1C7800, 0x00012FA0 /* char/shy_guy_red/anim_motr.dat, dev: char/nin16/motr2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTF                            0x0000040B, 0x4004D5C8, 0x0B1DA800, 0x0002C2FC /* char/shy_guy_red/anim_motf.dat, dev: char/nin16/motf2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTP                            0x0000040B, 0x40027776, 0x0B207000, 0x000171A4 /* char/shy_guy_red/anim_motp.dat, dev: char/nin16/motp2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTC                            0x0000040B, 0x400032EC, 0x0B21E800, 0x00001EDC /* char/shy_guy_red/anim_motc.dat, dev: char/nin16/motc2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTE                            0x0000040B, 0x4001F090, 0x0B220800, 0x000107BC /* char/shy_guy_red/anim_mote.dat, dev: char/nin16/mote2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTO                            0x0000040B, 0x400336E0, 0x0B231000, 0x0001FB54 /* char/shy_guy_red/anim_moto.dat, dev: char/nin16/moto.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTBS                           0x0000040B, 0x4002A278, 0x0B251000, 0x000180AC /* char/shy_guy_red/anim_motbs.dat, dev: char/nin16/motbs2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTBT                           0x0000040B, 0x400360EE, 0x0B269800, 0x0002033C /* char/shy_guy_red/anim_motbt.dat, dev: char/nin16/motbt2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTRT                           0x0000040B, 0x4001768C, 0x0B28A000, 0x0000D18C /* char/shy_guy_red/anim_motrt.dat, dev: char/nin16/motrt2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTRM                           0x0000040B, 0x4000BB46, 0x0B297800, 0x00005F20 /* char/shy_guy_red/anim_motrm.dat, dev: char/nin16/motrm2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTFM                           0x0000040B, 0x4002C576, 0x0B29D800, 0x00017A08 /* char/shy_guy_red/anim_motfm.dat, dev: char/nin16/motfm2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTRTOY                         0x0000040B, 0x40003D7E, 0x0B2B5800, 0x00000AE8 /* char/shy_guy_red/anim_motrtoy.dat, dev: char/nin16/motrtoy2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTES                           0x0000040B, 0x4000A4DC, 0x0B2B6800, 0x00005138 /* char/shy_guy_red/anim_motes.dat, dev: char/nin16/motes2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTEM                           0x0000040B, 0x4001464C, 0x0B2BC000, 0x0000B2AC /* char/shy_guy_red/anim_motem.dat, dev: char/nin16/motem2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTEC                           0x0000040B, 0x4000A8BE, 0x0B2C7800, 0x00004E84 /* char/shy_guy_red/anim_motec.dat, dev: char/nin16/motec2.dat */
+#define ASSET_CHAR_SHY_GUY_RED_ANIM_MOTPM                           0x0000040B, 0x40020A94, 0x0B2CC800, 0x000128C4 /* char/shy_guy_red/anim_motpm.dat, dev: char/nin16/motpm2.dat */
+#define ASSET_CHAR_BIRDO_MODEL                                      0x0000040B, 0x4001D724, 0x0B2DF800, 0x00012518 /* char/birdo/model.dat, dev: char/nin17/model0.dat */
+#define ASSET_CHAR_BIRDO_MODEL_LOD                                  0x0000040B, 0x40012F00, 0x0B2F2000, 0x0000AB08 /* char/birdo/model_lod.dat, dev: char/nin17/model1.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTB                                  0x0000040B, 0x4005D366, 0x0B2FD000, 0x0003C424 /* char/birdo/anim_motb.dat, dev: char/nin17/motb2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTR                                  0x0000040B, 0x4002DF2C, 0x0B339800, 0x0001C508 /* char/birdo/anim_motr.dat, dev: char/nin17/motr2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTF                                  0x0000040B, 0x40060B9A, 0x0B356000, 0x0003A5D4 /* char/birdo/anim_motf.dat, dev: char/nin17/motf2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTP                                  0x0000040B, 0x400380CE, 0x0B390800, 0x000246B0 /* char/birdo/anim_motp.dat, dev: char/nin17/motp2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTC                                  0x0000040B, 0x40004A8E, 0x0B3B5000, 0x000030B4 /* char/birdo/anim_motc.dat, dev: char/nin17/motc2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTE                                  0x0000040B, 0x400298A0, 0x0B3B8800, 0x00019DFC /* char/birdo/anim_mote.dat, dev: char/nin17/mote2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTO                                  0x0000040B, 0x400336E0, 0x0B3D2800, 0x0001FB54 /* char/birdo/anim_moto.dat, dev: char/nin17/moto.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTBS                                 0x0000040B, 0x40036B26, 0x0B3F2800, 0x00021F44 /* char/birdo/anim_motbs.dat, dev: char/nin17/motbs2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTBT                                 0x0000040B, 0x4004DA60, 0x0B414800, 0x00031808 /* char/birdo/anim_motbt.dat, dev: char/nin17/motbt2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTRT                                 0x0000040B, 0x40021438, 0x0B446800, 0x000139F8 /* char/birdo/anim_motrt.dat, dev: char/nin17/motrt2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTRM                                 0x0000040B, 0x4000CF50, 0x0B45A800, 0x00006E08 /* char/birdo/anim_motrm.dat, dev: char/nin17/motrm2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTFM                                 0x0000040B, 0x40033E76, 0x0B461800, 0x0001DDE8 /* char/birdo/anim_motfm.dat, dev: char/nin17/motfm2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTRTOY                               0x0000040B, 0x40003D7E, 0x0B47F800, 0x00000AE8 /* char/birdo/anim_motrtoy.dat, dev: char/nin17/motrtoy2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTES                                 0x0000040B, 0x4000C0B2, 0x0B480800, 0x00006B48 /* char/birdo/anim_motes.dat, dev: char/nin17/motes2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTEM                                 0x0000040B, 0x4001AFF8, 0x0B487800, 0x00010BD8 /* char/birdo/anim_motem.dat, dev: char/nin17/motem2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTEC                                 0x0000040B, 0x4000C984, 0x0B498800, 0x000066D0 /* char/birdo/anim_motec.dat, dev: char/nin17/motec2.dat */
+#define ASSET_CHAR_BIRDO_ANIM_MOTPM                                 0x0000040B, 0x4002D3D6, 0x0B49F000, 0x0001D1DC /* char/birdo/anim_motpm.dat, dev: char/nin17/motpm2.dat */
+#define ASSET_CHAR_MONTY_MOLE_MODEL                                 0x0000040B, 0x40017DE0, 0x0B4BC800, 0x00010298 /* char/monty_mole/model.dat, dev: char/nin18/model0.dat */
+#define ASSET_CHAR_MONTY_MOLE_MODEL_LOD                             0x0000040B, 0x4000F020, 0x0B4CD000, 0x00008B10 /* char/monty_mole/model_lod.dat, dev: char/nin18/model1.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTB                             0x0000040B, 0x4003CBF8, 0x0B4D6000, 0x00026744 /* char/monty_mole/anim_motb.dat, dev: char/nin18/motb2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTR                             0x0000040B, 0x40021AE4, 0x0B4FC800, 0x00014CF8 /* char/monty_mole/anim_motr.dat, dev: char/nin18/motr2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTF                             0x0000040B, 0x40053E92, 0x0B511800, 0x000335AC /* char/monty_mole/anim_motf.dat, dev: char/nin18/motf2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTP                             0x0000040B, 0x400283FA, 0x0B545000, 0x000198E0 /* char/monty_mole/anim_motp.dat, dev: char/nin18/motp2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTC                             0x0000040B, 0x4000487E, 0x0B55F000, 0x00002F20 /* char/monty_mole/anim_motc.dat, dev: char/nin18/motc2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTE                             0x0000040B, 0x4001D696, 0x0B562000, 0x00011754 /* char/monty_mole/anim_mote.dat, dev: char/nin18/mote2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTO                             0x0000040B, 0x4009C7A8, 0x0B573800, 0x0005C1DC /* char/monty_mole/anim_moto.dat, dev: char/nin18/moto.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTBS                            0x0000040B, 0x4002596A, 0x0B5D0000, 0x00016CB4 /* char/monty_mole/anim_motbs.dat, dev: char/nin18/motbs2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTBT                            0x0000040B, 0x40032728, 0x0B5E7000, 0x0001F8E4 /* char/monty_mole/anim_motbt.dat, dev: char/nin18/motbt2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTRT                            0x0000040B, 0x4001969E, 0x0B607000, 0x0000F278 /* char/monty_mole/anim_motrt.dat, dev: char/nin18/motrt2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTRM                            0x0000040B, 0x4000BB26, 0x0B616800, 0x000063F8 /* char/monty_mole/anim_motrm.dat, dev: char/nin18/motrm2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTFM                            0x0000040B, 0x40030CB0, 0x0B61D000, 0x0001C030 /* char/monty_mole/anim_motfm.dat, dev: char/nin18/motfm2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0B639800, 0x00000AE8 /* char/monty_mole/anim_motrtoy.dat, dev: char/nin18/motrtoy2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTES                            0x0000040B, 0x4000BCBA, 0x0B63A800, 0x00006588 /* char/monty_mole/anim_motes.dat, dev: char/nin18/motes2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTEM                            0x0000040B, 0x40015AB0, 0x0B641000, 0x0000CE94 /* char/monty_mole/anim_motem.dat, dev: char/nin18/motem2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTEC                            0x0000040B, 0x40006E06, 0x0B64E000, 0x00003464 /* char/monty_mole/anim_motec.dat, dev: char/nin18/motec2.dat */
+#define ASSET_CHAR_MONTY_MOLE_ANIM_MOTPM                            0x0000040B, 0x40021344, 0x0B651800, 0x00014A5C /* char/monty_mole/anim_motpm.dat, dev: char/nin18/motpm2.dat */
+#define ASSET_CHAR_BOWSER_JR_MODEL                                  0x0000040B, 0x4001ABB8, 0x0B666800, 0x0001390C /* char/bowser_jr/model.dat, dev: char/nin19/model0.dat */
+#define ASSET_CHAR_BOWSER_JR_MODEL_LOD                              0x0000040B, 0x4000D5C0, 0x0B67A800, 0x00008CF0 /* char/bowser_jr/model_lod.dat, dev: char/nin19/model1.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTB                              0x0000040B, 0x400511C0, 0x0B683800, 0x00033070 /* char/bowser_jr/anim_motb.dat, dev: char/nin19/motb2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTR                              0x0000040B, 0x40029DF6, 0x0B6B7000, 0x0001A77C /* char/bowser_jr/anim_motr.dat, dev: char/nin19/motr2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTF                              0x0000040B, 0x40056008, 0x0B6D1800, 0x000356FC /* char/bowser_jr/anim_motf.dat, dev: char/nin19/motf2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTP                              0x0000040B, 0x40031126, 0x0B707000, 0x00020050 /* char/bowser_jr/anim_motp.dat, dev: char/nin19/motp2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTC                              0x0000040B, 0x40003046, 0x0B727800, 0x00001CF4 /* char/bowser_jr/anim_motc.dat, dev: char/nin19/motc2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTE                              0x0000040B, 0x4001E068, 0x0B729800, 0x00011720 /* char/bowser_jr/anim_mote.dat, dev: char/nin19/mote2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTO                              0x0000040B, 0x400336E0, 0x0B73B000, 0x0001FB54 /* char/bowser_jr/anim_moto.dat, dev: char/nin19/moto.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTBS                             0x0000040B, 0x4002C38C, 0x0B75B000, 0x0001A994 /* char/bowser_jr/anim_motbs.dat, dev: char/nin19/motbs2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTBT                             0x0000040B, 0x40045058, 0x0B776000, 0x0002B49C /* char/bowser_jr/anim_motbt.dat, dev: char/nin19/motbt2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTRT                             0x0000040B, 0x4001D1F8, 0x0B7A1800, 0x00011ED0 /* char/bowser_jr/anim_motrt.dat, dev: char/nin19/motrt2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTRM                             0x0000040B, 0x4000BB9E, 0x0B7B3800, 0x00006454 /* char/bowser_jr/anim_motrm.dat, dev: char/nin19/motrm2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTFM                             0x0000040B, 0x4002FF30, 0x0B7BA000, 0x0001B748 /* char/bowser_jr/anim_motfm.dat, dev: char/nin19/motfm2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTRTOY                           0x0000040B, 0x40003D7E, 0x0B7D5800, 0x00000AE8 /* char/bowser_jr/anim_motrtoy.dat, dev: char/nin19/motrtoy2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTES                             0x0000040B, 0x4000A028, 0x0B7D6800, 0x00005460 /* char/bowser_jr/anim_motes.dat, dev: char/nin19/motes2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTEM                             0x0000040B, 0x40012554, 0x0B7DC000, 0x0000AEBC /* char/bowser_jr/anim_motem.dat, dev: char/nin19/motem2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTEC                             0x0000040B, 0x4000B274, 0x0B7E7000, 0x00005774 /* char/bowser_jr/anim_motec.dat, dev: char/nin19/motec2.dat */
+#define ASSET_CHAR_BOWSER_JR_ANIM_MOTPM                             0x0000040B, 0x40026860, 0x0B7EC800, 0x00019188 /* char/bowser_jr/anim_motpm.dat, dev: char/nin19/motpm2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_MODEL                             0x0000040B, 0x40022D3C, 0x0B806000, 0x00019184 /* char/paratroopa_red/model.dat, dev: char/nin20/model0.dat */
+#define ASSET_CHAR_PARATROOPA_RED_MODEL_LOD                         0x0000040B, 0x4000FD40, 0x0B81F800, 0x0000B93C /* char/paratroopa_red/model_lod.dat, dev: char/nin20/model1.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTB                         0x0000040B, 0x4003B996, 0x0B82B800, 0x00025900 /* char/paratroopa_red/anim_motb.dat, dev: char/nin20/motb2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTR                         0x0000040B, 0x400229E2, 0x0B851800, 0x000147AC /* char/paratroopa_red/anim_motr.dat, dev: char/nin20/motr2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTF                         0x0000040B, 0x4003FFC8, 0x0B866000, 0x000257DC /* char/paratroopa_red/anim_motf.dat, dev: char/nin20/motf2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTP                         0x0000040B, 0x4002C386, 0x0B88B800, 0x0001C328 /* char/paratroopa_red/anim_motp.dat, dev: char/nin20/motp2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTC                         0x0000040B, 0x40002F9A, 0x0B8A8000, 0x00001A28 /* char/paratroopa_red/anim_motc.dat, dev: char/nin20/motc2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTE                         0x0000040B, 0x400182F0, 0x0B8AA000, 0x0000CC9C /* char/paratroopa_red/anim_mote.dat, dev: char/nin20/mote2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTO                         0x0000040B, 0x400336E0, 0x0B8B7000, 0x0001FB54 /* char/paratroopa_red/anim_moto.dat, dev: char/nin20/moto.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTBS                        0x0000040B, 0x400213EE, 0x0B8D7000, 0x00013540 /* char/paratroopa_red/anim_motbs.dat, dev: char/nin20/motbs2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTBT                        0x0000040B, 0x40031ECA, 0x0B8EA800, 0x0001F04C /* char/paratroopa_red/anim_motbt.dat, dev: char/nin20/motbt2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTRT                        0x0000040B, 0x40018A28, 0x0B90A000, 0x0000E00C /* char/paratroopa_red/anim_motrt.dat, dev: char/nin20/motrt2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTRM                        0x0000040B, 0x4000BDEA, 0x0B918800, 0x000061F8 /* char/paratroopa_red/anim_motrm.dat, dev: char/nin20/motrm2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTFM                        0x0000040B, 0x40024616, 0x0B91F000, 0x000130CC /* char/paratroopa_red/anim_motfm.dat, dev: char/nin20/motfm2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTRTOY                      0x0000040B, 0x40003D7E, 0x0B932800, 0x00000AE8 /* char/paratroopa_red/anim_motrtoy.dat, dev: char/nin20/motrtoy2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTES                        0x0000040B, 0x40007B86, 0x0B933800, 0x000039A8 /* char/paratroopa_red/anim_motes.dat, dev: char/nin20/motes2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTEM                        0x0000040B, 0x4000F814, 0x0B937800, 0x0000831C /* char/paratroopa_red/anim_motem.dat, dev: char/nin20/motem2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTEC                        0x0000040B, 0x4000A68C, 0x0B940000, 0x00004D44 /* char/paratroopa_red/anim_motec.dat, dev: char/nin20/motec2.dat */
+#define ASSET_CHAR_PARATROOPA_RED_ANIM_MOTPM                        0x0000040B, 0x400246A6, 0x0B945000, 0x00017314 /* char/paratroopa_red/anim_motpm.dat, dev: char/nin20/motpm2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_MODEL                                0x0000040B, 0x4001881C, 0x0B95C800, 0x00010B50 /* char/pianta_blue/model.dat, dev: char/nin21/model0.dat */
+#define ASSET_CHAR_PIANTA_BLUE_MODEL_LOD                            0x0000040B, 0x4000F500, 0x0B96D800, 0x00009DA8 /* char/pianta_blue/model_lod.dat, dev: char/nin21/model1.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTB                            0x0000040B, 0x4005781C, 0x0B977800, 0x00037718 /* char/pianta_blue/anim_motb.dat, dev: char/nin21/motb2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTR                            0x0000040B, 0x400275C6, 0x0B9AF000, 0x00017994 /* char/pianta_blue/anim_motr.dat, dev: char/nin21/motr2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTF                            0x0000040B, 0x400537C0, 0x0B9C7000, 0x0003152C /* char/pianta_blue/anim_motf.dat, dev: char/nin21/motf2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTP                            0x0000040B, 0x4002D706, 0x0B9F8800, 0x0001C6C4 /* char/pianta_blue/anim_motp.dat, dev: char/nin21/motp2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTC                            0x0000040B, 0x400033A0, 0x0BA15000, 0x00001CF4 /* char/pianta_blue/anim_motc.dat, dev: char/nin21/motc2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTE                            0x0000040B, 0x40027F1A, 0x0BA17000, 0x00018568 /* char/pianta_blue/anim_mote.dat, dev: char/nin21/mote2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTO                            0x0000040B, 0x4004F674, 0x0BA2F800, 0x0002E878 /* char/pianta_blue/anim_moto.dat, dev: char/nin21/moto.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTBS                           0x0000040B, 0x4003316A, 0x0BA5E800, 0x0001EF94 /* char/pianta_blue/anim_motbs.dat, dev: char/nin21/motbs2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTBT                           0x0000040B, 0x40044332, 0x0BA7D800, 0x0002A1E0 /* char/pianta_blue/anim_motbt.dat, dev: char/nin21/motbt2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTRT                           0x0000040B, 0x40019734, 0x0BAA8000, 0x0000EEC4 /* char/pianta_blue/anim_motrt.dat, dev: char/nin21/motrt2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTRM                           0x0000040B, 0x4000BA08, 0x0BAB7000, 0x0000610C /* char/pianta_blue/anim_motrm.dat, dev: char/nin21/motrm2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTFM                           0x0000040B, 0x4002BD48, 0x0BABD800, 0x00017EE0 /* char/pianta_blue/anim_motfm.dat, dev: char/nin21/motfm2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTRTOY                         0x0000040B, 0x40003D7E, 0x0BAD5800, 0x00000AE8 /* char/pianta_blue/anim_motrtoy.dat, dev: char/nin21/motrtoy2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTES                           0x0000040B, 0x4000D3D6, 0x0BAD6800, 0x00007510 /* char/pianta_blue/anim_motes.dat, dev: char/nin21/motes2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTEM                           0x0000040B, 0x4002146A, 0x0BADE000, 0x000147E0 /* char/pianta_blue/anim_motem.dat, dev: char/nin21/motem2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTEC                           0x0000040B, 0x40009344, 0x0BAF2800, 0x00004C7C /* char/pianta_blue/anim_motec.dat, dev: char/nin21/motec2.dat */
+#define ASSET_CHAR_PIANTA_BLUE_ANIM_MOTPM                           0x0000040B, 0x40024B40, 0x0BAF7800, 0x000170B8 /* char/pianta_blue/anim_motpm.dat, dev: char/nin21/motpm2.dat */
+#define ASSET_CHAR_PIANTA_RED_MODEL                                 0x0000040B, 0x400176FC, 0x0BB0F000, 0x0000FEA4 /* char/pianta_red/model.dat, dev: char/nin22/model0.dat */
+#define ASSET_CHAR_PIANTA_RED_MODEL_LOD                             0x0000040B, 0x4000F500, 0x0BB1F000, 0x00009D94 /* char/pianta_red/model_lod.dat, dev: char/nin22/model1.dat */
+#define ASSET_CHAR_PIANTA_YELLOW_MODEL                              0x0000040B, 0x400176FC, 0x0BB29000, 0x0000FEA4 /* char/pianta_yellow/model.dat, dev: char/nin23/model0.dat */
+#define ASSET_CHAR_PIANTA_YELLOW_MODEL_LOD                          0x0000040B, 0x4000F500, 0x0BB39000, 0x00009D90 /* char/pianta_yellow/model_lod.dat, dev: char/nin23/model1.dat */
+#define ASSET_CHAR_NOKI_BLUE_MODEL                                  0x0000040B, 0x40011810, 0x0BB43000, 0x0000BAFC /* char/noki_blue/model.dat, dev: char/nin24/model0.dat */
+#define ASSET_CHAR_NOKI_BLUE_MODEL_LOD                              0x0000040B, 0x4000BC80, 0x0BB4F000, 0x00007764 /* char/noki_blue/model_lod.dat, dev: char/nin24/model1.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTB                              0x0000040B, 0x4004A62A, 0x0BB56800, 0x0002FAF0 /* char/noki_blue/anim_motb.dat, dev: char/nin24/motb2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTR                              0x0000040B, 0x40026690, 0x0BB86800, 0x0001806C /* char/noki_blue/anim_motr.dat, dev: char/nin24/motr2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTF                              0x0000040B, 0x4005235C, 0x0BB9F000, 0x00032A10 /* char/noki_blue/anim_motf.dat, dev: char/nin24/motf2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTP                              0x0000040B, 0x4002B7DC, 0x0BBD2000, 0x0001BC18 /* char/noki_blue/anim_motp.dat, dev: char/nin24/motp2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTC                              0x0000040B, 0x40002620, 0x0BBEE000, 0x00001438 /* char/noki_blue/anim_motc.dat, dev: char/nin24/motc2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTE                              0x0000040B, 0x4001E502, 0x0BBEF800, 0x00011E68 /* char/noki_blue/anim_mote.dat, dev: char/nin24/mote2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTO                              0x0000040B, 0x4009C7A4, 0x0BC01800, 0x0005C22C /* char/noki_blue/anim_moto.dat, dev: char/nin24/moto.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTBS                             0x0000040B, 0x4002E758, 0x0BC5E000, 0x0001C634 /* char/noki_blue/anim_motbs.dat, dev: char/nin24/motbs2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTBT                             0x0000040B, 0x4003AD24, 0x0BC7A800, 0x00025248 /* char/noki_blue/anim_motbt.dat, dev: char/nin24/motbt2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTRT                             0x0000040B, 0x40019A3C, 0x0BCA0000, 0x0000F4A0 /* char/noki_blue/anim_motrt.dat, dev: char/nin24/motrt2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTRM                             0x0000040B, 0x4000A1D0, 0x0BCAF800, 0x000051CC /* char/noki_blue/anim_motrm.dat, dev: char/nin24/motrm2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTFM                             0x0000040B, 0x4002D9DC, 0x0BCB5000, 0x00019D60 /* char/noki_blue/anim_motfm.dat, dev: char/nin24/motfm2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTRTOY                           0x0000040B, 0x40003D7E, 0x0BCCF000, 0x00000AE8 /* char/noki_blue/anim_motrtoy.dat, dev: char/nin24/motrtoy2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTES                             0x0000040B, 0x400094DA, 0x0BCD0000, 0x00004DC0 /* char/noki_blue/anim_motes.dat, dev: char/nin24/motes2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTEM                             0x0000040B, 0x400141EC, 0x0BCD5000, 0x0000C3D4 /* char/noki_blue/anim_motem.dat, dev: char/nin24/motem2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTEC                             0x0000040B, 0x4000BBA0, 0x0BCE1800, 0x00005C40 /* char/noki_blue/anim_motec.dat, dev: char/nin24/motec2.dat */
+#define ASSET_CHAR_NOKI_BLUE_ANIM_MOTPM                             0x0000040B, 0x40021A5E, 0x0BCE7800, 0x000153A4 /* char/noki_blue/anim_motpm.dat, dev: char/nin24/motpm2.dat */
+#define ASSET_CHAR_NOKI_RED_MODEL                                   0x0000040B, 0x40011810, 0x0BCFD000, 0x0000BB1C /* char/noki_red/model.dat, dev: char/nin25/model0.dat */
+#define ASSET_CHAR_NOKI_RED_MODEL_LOD                               0x0000040B, 0x4000BC80, 0x0BD09000, 0x00007784 /* char/noki_red/model_lod.dat, dev: char/nin25/model1.dat */
+#define ASSET_CHAR_NOKI_GREEN_MODEL                                 0x0000040B, 0x40011810, 0x0BD10800, 0x0000BB48 /* char/noki_green/model.dat, dev: char/nin26/model0.dat */
+#define ASSET_CHAR_NOKI_GREEN_MODEL_LOD                             0x0000040B, 0x4000BC80, 0x0BD1C800, 0x000077B0 /* char/noki_green/model_lod.dat, dev: char/nin26/model1.dat */
+#define ASSET_CHAR_HAMMER_BRO_MODEL                                 0x0000040B, 0x4001A71C, 0x0BD24000, 0x0001128C /* char/hammer_bro/model.dat, dev: char/nin27/model0.dat */
+#define ASSET_CHAR_HAMMER_BRO_MODEL_LOD                             0x0000040B, 0x4000F8E0, 0x0BD35800, 0x000098E4 /* char/hammer_bro/model_lod.dat, dev: char/nin27/model1.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTB                             0x0000040B, 0x4003D09E, 0x0BD3F800, 0x00026BD8 /* char/hammer_bro/anim_motb.dat, dev: char/nin27/motb2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTR                             0x0000040B, 0x4001CB5C, 0x0BD66800, 0x00011928 /* char/hammer_bro/anim_motr.dat, dev: char/nin27/motr2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTF                             0x0000040B, 0x4004BA56, 0x0BD78800, 0x0002DB30 /* char/hammer_bro/anim_motf.dat, dev: char/nin27/motf2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTP                             0x0000040B, 0x4001D9BA, 0x0BDA6800, 0x0001275C /* char/hammer_bro/anim_motp.dat, dev: char/nin27/motp2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTC                             0x0000040B, 0x400034E6, 0x0BDB9000, 0x00001EF0 /* char/hammer_bro/anim_motc.dat, dev: char/nin27/motc2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTE                             0x0000040B, 0x4001B818, 0x0BDBB000, 0x0000F9C8 /* char/hammer_bro/anim_mote.dat, dev: char/nin27/mote2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTO                             0x0000040B, 0x400336E0, 0x0BDCB000, 0x0001FB54 /* char/hammer_bro/anim_moto.dat, dev: char/nin27/moto.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTBS                            0x0000040B, 0x40024AC6, 0x0BDEB000, 0x000161B0 /* char/hammer_bro/anim_motbs.dat, dev: char/nin27/motbs2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTBT                            0x0000040B, 0x40033428, 0x0BE01800, 0x0001FF84 /* char/hammer_bro/anim_motbt.dat, dev: char/nin27/motbt2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTRT                            0x0000040B, 0x40013EBC, 0x0BE21800, 0x0000B978 /* char/hammer_bro/anim_motrt.dat, dev: char/nin27/motrt2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTRM                            0x0000040B, 0x4000A3F0, 0x0BE2D800, 0x000051B4 /* char/hammer_bro/anim_motrm.dat, dev: char/nin27/motrm2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTFM                            0x0000040B, 0x40029748, 0x0BE33000, 0x00017464 /* char/hammer_bro/anim_motfm.dat, dev: char/nin27/motfm2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0BE4A800, 0x00000AE8 /* char/hammer_bro/anim_motrtoy.dat, dev: char/nin27/motrtoy2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTES                            0x0000040B, 0x40008E8E, 0x0BE4B800, 0x00004890 /* char/hammer_bro/anim_motes.dat, dev: char/nin27/motes2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTEM                            0x0000040B, 0x40010250, 0x0BE50800, 0x00009470 /* char/hammer_bro/anim_motem.dat, dev: char/nin27/motem2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTEC                            0x0000040B, 0x4000C09C, 0x0BE5A000, 0x0000613C /* char/hammer_bro/anim_motec.dat, dev: char/nin27/motec2.dat */
+#define ASSET_CHAR_HAMMER_BRO_ANIM_MOTPM                            0x0000040B, 0x40018694, 0x0BE60800, 0x0000F23C /* char/hammer_bro/anim_motpm.dat, dev: char/nin27/motpm2.dat */
+#define ASSET_CHAR_TOADSWORTH_MODEL                                 0x0000040B, 0x4001CE58, 0x0BE70000, 0x000132DC /* char/toadsworth/model.dat, dev: char/nin28/model0.dat */
+#define ASSET_CHAR_TOADSWORTH_MODEL_LOD                             0x0000040B, 0x4000FE80, 0x0BE83800, 0x0000A0FC /* char/toadsworth/model_lod.dat, dev: char/nin28/model1.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTB                             0x0000040B, 0x4003EA32, 0x0BE8E000, 0x00026D14 /* char/toadsworth/anim_motb.dat, dev: char/nin28/motb2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTR                             0x0000040B, 0x4001ED2C, 0x0BEB5000, 0x0001206C /* char/toadsworth/anim_motr.dat, dev: char/nin28/motr2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTF                             0x0000040B, 0x4004EA54, 0x0BEC7800, 0x0002EE10 /* char/toadsworth/anim_motf.dat, dev: char/nin28/motf2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTP                             0x0000040B, 0x4002275A, 0x0BEF6800, 0x00015F34 /* char/toadsworth/anim_motp.dat, dev: char/nin28/motp2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTC                             0x0000040B, 0x40002CD0, 0x0BF0C800, 0x00001A20 /* char/toadsworth/anim_motc.dat, dev: char/nin28/motc2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTE                             0x0000040B, 0x4001B8A4, 0x0BF0E800, 0x0000F6B0 /* char/toadsworth/anim_mote.dat, dev: char/nin28/mote2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTO                             0x0000040B, 0x4009C7A8, 0x0BF1E000, 0x0005C1DC /* char/toadsworth/anim_moto.dat, dev: char/nin28/moto.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTBS                            0x0000040B, 0x40028976, 0x0BF7A800, 0x0001830C /* char/toadsworth/anim_motbs.dat, dev: char/nin28/motbs2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTBT                            0x0000040B, 0x40034E38, 0x0BF93000, 0x00020530 /* char/toadsworth/anim_motbt.dat, dev: char/nin28/motbt2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTRT                            0x0000040B, 0x4001A288, 0x0BFB3800, 0x0000F210 /* char/toadsworth/anim_motrt.dat, dev: char/nin28/motrt2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTRM                            0x0000040B, 0x4000C7EC, 0x0BFC3000, 0x0000690C /* char/toadsworth/anim_motrm.dat, dev: char/nin28/motrm2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTFM                            0x0000040B, 0x4002C5BA, 0x0BFCA000, 0x00018BD0 /* char/toadsworth/anim_motfm.dat, dev: char/nin28/motfm2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0BFE3000, 0x00000AE8 /* char/toadsworth/anim_motrtoy.dat, dev: char/nin28/motrtoy2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTES                            0x0000040B, 0x4000A3F8, 0x0BFE4000, 0x000055E4 /* char/toadsworth/anim_motes.dat, dev: char/nin28/motes2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTEM                            0x0000040B, 0x40011862, 0x0BFE9800, 0x0000A168 /* char/toadsworth/anim_motem.dat, dev: char/nin28/motem2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTEC                            0x0000040B, 0x4000A984, 0x0BFF4000, 0x00004FF8 /* char/toadsworth/anim_motec.dat, dev: char/nin28/motec2.dat */
+#define ASSET_CHAR_TOADSWORTH_ANIM_MOTPM                            0x0000040B, 0x4001E0E0, 0x0BFF9000, 0x00012E10 /* char/toadsworth/anim_motpm.dat, dev: char/nin28/motpm2.dat */
+#define ASSET_CHAR_TOAD_BLUE_MODEL                                  0x0000040B, 0x400195B0, 0x0C00C000, 0x0000F9DC /* char/toad_blue/model.dat, dev: char/nin29/model0.dat */
+#define ASSET_CHAR_TOAD_BLUE_MODEL_LOD                              0x0000040B, 0x4000E380, 0x0C01C000, 0x0000961C /* char/toad_blue/model_lod.dat, dev: char/nin29/model1.dat */
+#define ASSET_CHAR_TOAD_YELLOW_MODEL                                0x0000040B, 0x400195B0, 0x0C025800, 0x0000F9BC /* char/toad_yellow/model.dat, dev: char/nin30/model0.dat */
+#define ASSET_CHAR_TOAD_YELLOW_MODEL_LOD                            0x0000040B, 0x4000E380, 0x0C035800, 0x00009368 /* char/toad_yellow/model_lod.dat, dev: char/nin30/model1.dat */
+#define ASSET_CHAR_TOAD_GREEN_MODEL                                 0x0000040B, 0x400195B0, 0x0C03F000, 0x0000F8B0 /* char/toad_green/model.dat, dev: char/nin31/model0.dat */
+#define ASSET_CHAR_TOAD_GREEN_MODEL_LOD                             0x0000040B, 0x4000E380, 0x0C04F000, 0x0000926C /* char/toad_green/model_lod.dat, dev: char/nin31/model1.dat */
+#define ASSET_CHAR_TOAD_PURPLE_MODEL                                0x0000040B, 0x400195B0, 0x0C058800, 0x0000F8B0 /* char/toad_purple/model.dat, dev: char/nin32/model0.dat */
+#define ASSET_CHAR_TOAD_PURPLE_MODEL_LOD                            0x0000040B, 0x4000E380, 0x0C068800, 0x00009278 /* char/toad_purple/model_lod.dat, dev: char/nin32/model1.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_MODEL                             0x0000040B, 0x400150EC, 0x0C072000, 0x0000DD9C /* char/magikoopa_blue/model.dat, dev: char/nin33/model0.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_MODEL_LOD                         0x0000040B, 0x4000F000, 0x0C080000, 0x00009BF8 /* char/magikoopa_blue/model_lod.dat, dev: char/nin33/model1.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTB                         0x0000040B, 0x40049E14, 0x0C08A000, 0x0002EB64 /* char/magikoopa_blue/anim_motb.dat, dev: char/nin33/motb2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTR                         0x0000040B, 0x40027298, 0x0C0B9000, 0x0001892C /* char/magikoopa_blue/anim_motr.dat, dev: char/nin33/motr2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTF                         0x0000040B, 0x40054A5E, 0x0C0D2000, 0x00033308 /* char/magikoopa_blue/anim_motf.dat, dev: char/nin33/motf2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTP                         0x0000040B, 0x4002A87C, 0x0C105800, 0x0001B6D8 /* char/magikoopa_blue/anim_motp.dat, dev: char/nin33/motp2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTC                         0x0000040B, 0x40002DC4, 0x0C121000, 0x00001B18 /* char/magikoopa_blue/anim_motc.dat, dev: char/nin33/motc2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTE                         0x0000040B, 0x40023C14, 0x0C123000, 0x00015948 /* char/magikoopa_blue/anim_mote.dat, dev: char/nin33/mote2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTO                         0x0000040B, 0x4009C7A8, 0x0C139000, 0x0005C1DC /* char/magikoopa_blue/anim_moto.dat, dev: char/nin33/moto.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTBS                        0x0000040B, 0x4002DC16, 0x0C195800, 0x0001BB68 /* char/magikoopa_blue/anim_motbs.dat, dev: char/nin33/motbs2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTBT                        0x0000040B, 0x4003BDA4, 0x0C1B1800, 0x0002535C /* char/magikoopa_blue/anim_motbt.dat, dev: char/nin33/motbt2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTRT                        0x0000040B, 0x4001D84C, 0x0C1D7000, 0x00011AE4 /* char/magikoopa_blue/anim_motrt.dat, dev: char/nin33/motrt2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTRM                        0x0000040B, 0x4000E09A, 0x0C1E9000, 0x00007BB0 /* char/magikoopa_blue/anim_motrm.dat, dev: char/nin33/motrm2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTFM                        0x0000040B, 0x40031D66, 0x0C1F1000, 0x0001C7FC /* char/magikoopa_blue/anim_motfm.dat, dev: char/nin33/motfm2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTRTOY                      0x0000040B, 0x40003D7E, 0x0C20D800, 0x00000AE8 /* char/magikoopa_blue/anim_motrtoy.dat, dev: char/nin33/motrtoy2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTES                        0x0000040B, 0x4000B4A4, 0x0C20E800, 0x000064C4 /* char/magikoopa_blue/anim_motes.dat, dev: char/nin33/motes2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTEM                        0x0000040B, 0x40018C14, 0x0C215000, 0x0000F6E0 /* char/magikoopa_blue/anim_motem.dat, dev: char/nin33/motem2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTEC                        0x0000040B, 0x4000B88E, 0x0C224800, 0x00005B3C /* char/magikoopa_blue/anim_motec.dat, dev: char/nin33/motec2.dat */
+#define ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_MOTPM                        0x0000040B, 0x40022658, 0x0C22A800, 0x00015F24 /* char/magikoopa_blue/anim_motpm.dat, dev: char/nin33/motpm2.dat */
+#define ASSET_CHAR_MAGIKOOPA_RED_MODEL                              0x0000040B, 0x400150EC, 0x0C240800, 0x0000DD6C /* char/magikoopa_red/model.dat, dev: char/nin34/model0.dat */
+#define ASSET_CHAR_MAGIKOOPA_RED_MODEL_LOD                          0x0000040B, 0x4000F000, 0x0C24E800, 0x00009BCC /* char/magikoopa_red/model_lod.dat, dev: char/nin34/model1.dat */
+#define ASSET_CHAR_MAGIKOOPA_GREEN_MODEL                            0x0000040B, 0x400150EC, 0x0C258800, 0x0000DD50 /* char/magikoopa_green/model.dat, dev: char/nin35/model0.dat */
+#define ASSET_CHAR_MAGIKOOPA_GREEN_MODEL_LOD                        0x0000040B, 0x4000F000, 0x0C266800, 0x00009BAC /* char/magikoopa_green/model_lod.dat, dev: char/nin35/model1.dat */
+#define ASSET_CHAR_MAGIKOOPA_YELLOW_MODEL                           0x0000040B, 0x400150EC, 0x0C270800, 0x0000DE80 /* char/magikoopa_yellow/model.dat, dev: char/nin36/model0.dat */
+#define ASSET_CHAR_MAGIKOOPA_YELLOW_MODEL_LOD                       0x0000040B, 0x4000F000, 0x0C27E800, 0x00009CDC /* char/magikoopa_yellow/model_lod.dat, dev: char/nin36/model1.dat */
+#define ASSET_CHAR_KING_BOO_MODEL                                   0x0000040B, 0x40017300, 0x0C288800, 0x0000F260 /* char/king_boo/model.dat, dev: char/nin37/model0.dat */
+#define ASSET_CHAR_KING_BOO_MODEL_LOD                               0x0000040B, 0x40011D40, 0x0C298000, 0x0000AED0 /* char/king_boo/model_lod.dat, dev: char/nin37/model1.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTB                               0x0000040B, 0x4002D4D6, 0x0C2A3000, 0x0001C5A4 /* char/king_boo/anim_motb.dat, dev: char/nin37/motb2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTR                               0x0000040B, 0x40015DEE, 0x0C2BF800, 0x0000CFE0 /* char/king_boo/anim_motr.dat, dev: char/nin37/motr2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTF                               0x0000040B, 0x4002DB4C, 0x0C2CC800, 0x00018E78 /* char/king_boo/anim_motf.dat, dev: char/nin37/motf2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTP                               0x0000040B, 0x40019FE2, 0x0C2E5800, 0x00010C58 /* char/king_boo/anim_motp.dat, dev: char/nin37/motp2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTC                               0x0000040B, 0x40003542, 0x0C2F6800, 0x00002188 /* char/king_boo/anim_motc.dat, dev: char/nin37/motc2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTE                               0x0000040B, 0x400108C2, 0x0C2F9000, 0x00009730 /* char/king_boo/anim_mote.dat, dev: char/nin37/mote2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTO                               0x0000040B, 0x4009C9B8, 0x0C302800, 0x0005C2D0 /* char/king_boo/anim_moto.dat, dev: char/nin37/moto.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTBS                              0x0000040B, 0x4001E53A, 0x0C35F000, 0x000116C8 /* char/king_boo/anim_motbs.dat, dev: char/nin37/motbs2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTBT                              0x0000040B, 0x4002241E, 0x0C370800, 0x000147A4 /* char/king_boo/anim_motbt.dat, dev: char/nin37/motbt2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTRT                              0x0000040B, 0x40010B90, 0x0C385000, 0x000092D8 /* char/king_boo/anim_motrt.dat, dev: char/nin37/motrt2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTRM                              0x0000040B, 0x40008F30, 0x0C38E800, 0x0000453C /* char/king_boo/anim_motrm.dat, dev: char/nin37/motrm2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTFM                              0x0000040B, 0x4001D1D0, 0x0C393000, 0x0000EAF8 /* char/king_boo/anim_motfm.dat, dev: char/nin37/motfm2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTRTOY                            0x0000040B, 0x40003D7E, 0x0C3A2000, 0x00000AE8 /* char/king_boo/anim_motrtoy.dat, dev: char/nin37/motrtoy2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTES                              0x0000040B, 0x40007FCC, 0x0C3A3000, 0x00003DD4 /* char/king_boo/anim_motes.dat, dev: char/nin37/motes2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTEM                              0x0000040B, 0x4000F10A, 0x0C3A7000, 0x000088EC /* char/king_boo/anim_motem.dat, dev: char/nin37/motem2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTEC                              0x0000040B, 0x40004D48, 0x0C3B0000, 0x00001A78 /* char/king_boo/anim_motec.dat, dev: char/nin37/motec2.dat */
+#define ASSET_CHAR_KING_BOO_ANIM_MOTPM                              0x0000040B, 0x400188F6, 0x0C3B2000, 0x0000FBD8 /* char/king_boo/anim_motpm.dat, dev: char/nin37/motpm2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_MODEL                              0x0000040B, 0x400196C0, 0x0C3C2000, 0x000126C0 /* char/petey_piranha/model.dat, dev: char/nin38/model0.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_MODEL_LOD                          0x0000040B, 0x40010B60, 0x0C3D4800, 0x0000B3F4 /* char/petey_piranha/model_lod.dat, dev: char/nin38/model1.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTB                          0x0000040B, 0x4005DC16, 0x0C3E0000, 0x00038DAC /* char/petey_piranha/anim_motb.dat, dev: char/nin38/motb2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTR                          0x0000040B, 0x40034C00, 0x0C419000, 0x0001E9A4 /* char/petey_piranha/anim_motr.dat, dev: char/nin38/motr2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTF                          0x0000040B, 0x4005E28A, 0x0C438000, 0x00034A04 /* char/petey_piranha/anim_motf.dat, dev: char/nin38/motf2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTP                          0x0000040B, 0x4003DFD2, 0x0C46D000, 0x00025B94 /* char/petey_piranha/anim_motp.dat, dev: char/nin38/motp2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTC                          0x0000040B, 0x40002920, 0x0C493000, 0x000015AC /* char/petey_piranha/anim_motc.dat, dev: char/nin38/motc2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTE                          0x0000040B, 0x4002B206, 0x0C494800, 0x00018DDC /* char/petey_piranha/anim_mote.dat, dev: char/nin38/mote2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTO                          0x0000040B, 0x4009C7A8, 0x0C4AD800, 0x0005C1DC /* char/petey_piranha/anim_moto.dat, dev: char/nin38/moto.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTBS                         0x0000040B, 0x4003AFA0, 0x0C50A000, 0x00022830 /* char/petey_piranha/anim_motbs.dat, dev: char/nin38/motbs2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTBT                         0x0000040B, 0x4004973E, 0x0C52D000, 0x0002BE60 /* char/petey_piranha/anim_motbt.dat, dev: char/nin38/motbt2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTRT                         0x0000040B, 0x40026E14, 0x0C559000, 0x00016560 /* char/petey_piranha/anim_motrt.dat, dev: char/nin38/motrt2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTRM                         0x0000040B, 0x4000CAC8, 0x0C56F800, 0x000066B4 /* char/petey_piranha/anim_motrm.dat, dev: char/nin38/motrm2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTFM                         0x0000040B, 0x4003594A, 0x0C576000, 0x0001C83C /* char/petey_piranha/anim_motfm.dat, dev: char/nin38/motfm2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTRTOY                       0x0000040B, 0x40003D7E, 0x0C593000, 0x00000AE8 /* char/petey_piranha/anim_motrtoy.dat, dev: char/nin38/motrtoy2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTES                         0x0000040B, 0x4000DD92, 0x0C594000, 0x00007374 /* char/petey_piranha/anim_motes.dat, dev: char/nin38/motes2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTEM                         0x0000040B, 0x4001D630, 0x0C59B800, 0x000111C0 /* char/petey_piranha/anim_motem.dat, dev: char/nin38/motem2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTEC                         0x0000040B, 0x4000C4E0, 0x0C5AD000, 0x00005BBC /* char/petey_piranha/anim_motec.dat, dev: char/nin38/motec2.dat */
+#define ASSET_CHAR_PETEY_PIRANHA_ANIM_MOTPM                         0x0000040B, 0x40030736, 0x0C5B3000, 0x0001CAEC /* char/petey_piranha/anim_motpm.dat, dev: char/nin38/motpm2.dat */
+#define ASSET_CHAR_DIXIE_KONG_MODEL                                 0x0000040B, 0x4001F27C, 0x0C5D0000, 0x000154D0 /* char/dixie_kong/model.dat, dev: char/nin39/model0.dat */
+#define ASSET_CHAR_DIXIE_KONG_MODEL_LOD                             0x0000040B, 0x40012B00, 0x0C5E5800, 0x0000C0A4 /* char/dixie_kong/model_lod.dat, dev: char/nin39/model1.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTB                             0x0000040B, 0x4005DE26, 0x0C5F2000, 0x0003CDD8 /* char/dixie_kong/anim_motb.dat, dev: char/nin39/motb2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTR                             0x0000040B, 0x4002C266, 0x0C62F000, 0x0001B364 /* char/dixie_kong/anim_motr.dat, dev: char/nin39/motr2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTF                             0x0000040B, 0x40063F5E, 0x0C64A800, 0x0003CA20 /* char/dixie_kong/anim_motf.dat, dev: char/nin39/motf2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTP                             0x0000040B, 0x4003797E, 0x0C687800, 0x0002449C /* char/dixie_kong/anim_motp.dat, dev: char/nin39/motp2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTC                             0x0000040B, 0x40004BAC, 0x0C6AC000, 0x00002FE0 /* char/dixie_kong/anim_motc.dat, dev: char/nin39/motc2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTE                             0x0000040B, 0x4002A402, 0x0C6AF000, 0x00019B20 /* char/dixie_kong/anim_mote.dat, dev: char/nin39/mote2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTO                             0x0000040B, 0x4009C7A8, 0x0C6C9000, 0x0005C1DC /* char/dixie_kong/anim_moto.dat, dev: char/nin39/moto.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTBS                            0x0000040B, 0x4003A81A, 0x0C725800, 0x00024E1C /* char/dixie_kong/anim_motbs.dat, dev: char/nin39/motbs2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTBT                            0x0000040B, 0x4004C49A, 0x0C74A800, 0x00030B2C /* char/dixie_kong/anim_motbt.dat, dev: char/nin39/motbt2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTRT                            0x0000040B, 0x4001FD10, 0x0C77B800, 0x00012AC0 /* char/dixie_kong/anim_motrt.dat, dev: char/nin39/motrt2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTRM                            0x0000040B, 0x4000ECCE, 0x0C78E800, 0x000080A8 /* char/dixie_kong/anim_motrm.dat, dev: char/nin39/motrm2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTFM                            0x0000040B, 0x400358B2, 0x0C797000, 0x0001E9D4 /* char/dixie_kong/anim_motfm.dat, dev: char/nin39/motfm2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0C7B6000, 0x00000AE8 /* char/dixie_kong/anim_motrtoy.dat, dev: char/nin39/motrtoy2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTES                            0x0000040B, 0x4000D5B0, 0x0C7B7000, 0x00007A18 /* char/dixie_kong/anim_motes.dat, dev: char/nin39/motes2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTEM                            0x0000040B, 0x4002085C, 0x0C7BF000, 0x000143AC /* char/dixie_kong/anim_motem.dat, dev: char/nin39/motem2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTEC                            0x0000040B, 0x400093AE, 0x0C7D3800, 0x0000474C /* char/dixie_kong/anim_motec.dat, dev: char/nin39/motec2.dat */
+#define ASSET_CHAR_DIXIE_KONG_ANIM_MOTPM                            0x0000040B, 0x4002CE76, 0x0C7D8000, 0x0001D144 /* char/dixie_kong/anim_motpm.dat, dev: char/nin39/motpm2.dat */
+#define ASSET_CHAR_GOOMBA_MODEL                                     0x0000040B, 0x400118C8, 0x0C7F5800, 0x0000D7B8 /* char/goomba/model.dat, dev: char/nin40/model0.dat */
+#define ASSET_CHAR_GOOMBA_MODEL_LOD                                 0x0000040B, 0x40007C20, 0x0C803000, 0x000052E8 /* char/goomba/model_lod.dat, dev: char/nin40/model1.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTB                                 0x0000040B, 0x40041B10, 0x0C808800, 0x00028878 /* char/goomba/anim_motb.dat, dev: char/nin40/motb2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTR                                 0x0000040B, 0x4001D6F4, 0x0C831800, 0x00011378 /* char/goomba/anim_motr.dat, dev: char/nin40/motr2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTF                                 0x0000040B, 0x40047664, 0x0C843000, 0x0002A50C /* char/goomba/anim_motf.dat, dev: char/nin40/motf2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTP                                 0x0000040B, 0x40021F52, 0x0C86D800, 0x000156BC /* char/goomba/anim_motp.dat, dev: char/nin40/motp2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTC                                 0x0000040B, 0x400030E2, 0x0C883000, 0x00001C34 /* char/goomba/anim_motc.dat, dev: char/nin40/motc2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTE                                 0x0000040B, 0x4001F04E, 0x0C885000, 0x00010888 /* char/goomba/anim_mote.dat, dev: char/nin40/mote2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTO                                 0x0000040B, 0x4009C7A8, 0x0C896000, 0x0005C1DC /* char/goomba/anim_moto.dat, dev: char/nin40/moto.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTBS                                0x0000040B, 0x400296AC, 0x0C8F2800, 0x00018924 /* char/goomba/anim_motbs.dat, dev: char/nin40/motbs2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTBT                                0x0000040B, 0x400347F4, 0x0C90B800, 0x0001FD6C /* char/goomba/anim_motbt.dat, dev: char/nin40/motbt2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTRT                                0x0000040B, 0x40016ED4, 0x0C92B800, 0x0000D008 /* char/goomba/anim_motrt.dat, dev: char/nin40/motrt2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTRM                                0x0000040B, 0x4000AA58, 0x0C939000, 0x00005630 /* char/goomba/anim_motrm.dat, dev: char/nin40/motrm2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTFM                                0x0000040B, 0x4002F530, 0x0C93E800, 0x0001A5B8 /* char/goomba/anim_motfm.dat, dev: char/nin40/motfm2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTRTOY                              0x0000040B, 0x40003D7E, 0x0C959000, 0x00000AE8 /* char/goomba/anim_motrtoy.dat, dev: char/nin40/motrtoy2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTES                                0x0000040B, 0x4000AA9C, 0x0C95A000, 0x00005AE0 /* char/goomba/anim_motes.dat, dev: char/nin40/motes2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTEM                                0x0000040B, 0x40014292, 0x0C960000, 0x0000AD54 /* char/goomba/anim_motem.dat, dev: char/nin40/motem2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTEC                                0x0000040B, 0x4000B870, 0x0C96B000, 0x00005714 /* char/goomba/anim_motec.dat, dev: char/nin40/motec2.dat */
+#define ASSET_CHAR_GOOMBA_ANIM_MOTPM                                0x0000040B, 0x4001AE56, 0x0C970800, 0x00010988 /* char/goomba/anim_motpm.dat, dev: char/nin40/motpm2.dat */
+#define ASSET_CHAR_PARAGOOMBA_MODEL                                 0x0000040B, 0x40018028, 0x0C981800, 0x00012FD0 /* char/paragoomba/model.dat, dev: char/nin41/model0.dat */
+#define ASSET_CHAR_PARAGOOMBA_MODEL_LOD                             0x0000040B, 0x4000A1E0, 0x0C994800, 0x00006CCC /* char/paragoomba/model_lod.dat, dev: char/nin41/model1.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTB                             0x0000040B, 0x4004F4A8, 0x0C99B800, 0x0002FAF4 /* char/paragoomba/anim_motb.dat, dev: char/nin41/motb2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTR                             0x0000040B, 0x4002BCF0, 0x0C9CB800, 0x000192D4 /* char/paragoomba/anim_motr.dat, dev: char/nin41/motr2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTF                             0x0000040B, 0x40059A24, 0x0C9E5000, 0x0003356C /* char/paragoomba/anim_motf.dat, dev: char/nin41/motf2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTP                             0x0000040B, 0x4002CCBE, 0x0CA18800, 0x0001AE14 /* char/paragoomba/anim_motp.dat, dev: char/nin41/motp2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTC                             0x0000040B, 0x40004272, 0x0CA33800, 0x00002470 /* char/paragoomba/anim_motc.dat, dev: char/nin41/motc2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTE                             0x0000040B, 0x4002BD44, 0x0CA36000, 0x00017730 /* char/paragoomba/anim_mote.dat, dev: char/nin41/mote2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTO                             0x0000040B, 0x4009C7A8, 0x0CA4D800, 0x0005C1DC /* char/paragoomba/anim_moto.dat, dev: char/nin41/moto.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTBS                            0x0000040B, 0x4002FBC0, 0x0CAAA000, 0x0001B5F0 /* char/paragoomba/anim_motbs.dat, dev: char/nin41/motbs2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTBT                            0x0000040B, 0x40040DCE, 0x0CAC5800, 0x000269B0 /* char/paragoomba/anim_motbt.dat, dev: char/nin41/motbt2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTRT                            0x0000040B, 0x40020A8A, 0x0CAEC800, 0x000123B4 /* char/paragoomba/anim_motrt.dat, dev: char/nin41/motrt2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTRM                            0x0000040B, 0x4000D5C8, 0x0CAFF000, 0x00007070 /* char/paragoomba/anim_motrm.dat, dev: char/nin41/motrm2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTFM                            0x0000040B, 0x4003A152, 0x0CB06800, 0x00020228 /* char/paragoomba/anim_motfm.dat, dev: char/nin41/motfm2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTRTOY                          0x0000040B, 0x40003D7E, 0x0CB27000, 0x00000AE8 /* char/paragoomba/anim_motrtoy.dat, dev: char/nin41/motrtoy2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTES                            0x0000040B, 0x4000E134, 0x0CB28000, 0x00007100 /* char/paragoomba/anim_motes.dat, dev: char/nin41/motes2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTEM                            0x0000040B, 0x4001EFB4, 0x0CB2F800, 0x00010D88 /* char/paragoomba/anim_motem.dat, dev: char/nin41/motem2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTEC                            0x0000040B, 0x4000D24C, 0x0CB40800, 0x00006478 /* char/paragoomba/anim_motec.dat, dev: char/nin41/motec2.dat */
+#define ASSET_CHAR_PARAGOOMBA_ANIM_MOTPM                            0x0000040B, 0x4002656A, 0x0CB47000, 0x00017164 /* char/paragoomba/anim_motpm.dat, dev: char/nin41/motpm2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_MODEL                         0x0000040B, 0x40020FDC, 0x0CB5E800, 0x00017934 /* char/koopa_troopa_green/model.dat, dev: char/nin42/model0.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_MODEL_LOD                     0x0000040B, 0x4000DFC0, 0x0CB76800, 0x0000A1F4 /* char/koopa_troopa_green/model_lod.dat, dev: char/nin42/model1.dat */
+#define ASSET_CHAR_PARATROOPA_GREEN_MODEL                           0x0000040B, 0x40022D3C, 0x0CB81000, 0x000191A4 /* char/paratroopa_green/model.dat, dev: char/nin43/model0.dat */
+#define ASSET_CHAR_PARATROOPA_GREEN_MODEL_LOD                       0x0000040B, 0x4000FD40, 0x0CB9A800, 0x0000B958 /* char/paratroopa_green/model_lod.dat, dev: char/nin43/model1.dat */
+#define ASSET_CHAR_SHY_GUY_BLUE_MODEL                               0x0000040B, 0x40016320, 0x0CBA6800, 0x0000E1BC /* char/shy_guy_blue/model.dat, dev: char/nin44/model0.dat */
+#define ASSET_CHAR_SHY_GUY_BLUE_MODEL_LOD                           0x0000040B, 0x40012C40, 0x0CBB5000, 0x0000B6F0 /* char/shy_guy_blue/model_lod.dat, dev: char/nin44/model1.dat */
+#define ASSET_CHAR_SHY_GUY_YELLOW_MODEL                             0x0000040B, 0x40016320, 0x0CBC0800, 0x0000E198 /* char/shy_guy_yellow/model.dat, dev: char/nin45/model0.dat */
+#define ASSET_CHAR_SHY_GUY_YELLOW_MODEL_LOD                         0x0000040B, 0x40012C40, 0x0CBCF000, 0x0000B6CC /* char/shy_guy_yellow/model_lod.dat, dev: char/nin45/model1.dat */
+#define ASSET_CHAR_SHY_GUY_GREEN_MODEL                              0x0000040B, 0x40016320, 0x0CBDA800, 0x0000E1C4 /* char/shy_guy_green/model.dat, dev: char/nin46/model0.dat */
+#define ASSET_CHAR_SHY_GUY_GREEN_MODEL_LOD                          0x0000040B, 0x40012C40, 0x0CBE9000, 0x0000B6F8 /* char/shy_guy_green/model_lod.dat, dev: char/nin46/model1.dat */
+#define ASSET_CHAR_SHY_GUY_BLACK_MODEL                              0x0000040B, 0x40016320, 0x0CBF4800, 0x0000E0FC /* char/shy_guy_black/model.dat, dev: char/nin47/model0.dat */
+#define ASSET_CHAR_SHY_GUY_BLACK_MODEL_LOD                          0x0000040B, 0x40012C40, 0x0CC03000, 0x0000B630 /* char/shy_guy_black/model_lod.dat, dev: char/nin47/model1.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_MODEL                             0x0000040B, 0x40012910, 0x0CC0E800, 0x0000CF04 /* char/dry_bones_gray/model.dat, dev: char/nin48/model0.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_MODEL_LOD                         0x0000040B, 0x4000D4C0, 0x0CC1B800, 0x000089BC /* char/dry_bones_gray/model_lod.dat, dev: char/nin48/model1.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTB                         0x0000040B, 0x4004692A, 0x0CC24800, 0x0002BDA0 /* char/dry_bones_gray/anim_motb.dat, dev: char/nin48/motb2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTR                         0x0000040B, 0x40022760, 0x0CC50800, 0x00014394 /* char/dry_bones_gray/anim_motr.dat, dev: char/nin48/motr2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTF                         0x0000040B, 0x40058C62, 0x0CC65000, 0x00035348 /* char/dry_bones_gray/anim_motf.dat, dev: char/nin48/motf2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTP                         0x0000040B, 0x4002A978, 0x0CC9A800, 0x0001AF6C /* char/dry_bones_gray/anim_motp.dat, dev: char/nin48/motp2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTC                         0x0000040B, 0x40002E50, 0x0CCB5800, 0x00001A40 /* char/dry_bones_gray/anim_motc.dat, dev: char/nin48/motc2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTE                         0x0000040B, 0x400219D2, 0x0CCB7800, 0x00012A88 /* char/dry_bones_gray/anim_mote.dat, dev: char/nin48/mote2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTO                         0x0000040B, 0x4004E820, 0x0CCCA800, 0x0002E358 /* char/dry_bones_gray/anim_moto.dat, dev: char/nin48/moto.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTBS                        0x0000040B, 0x4002CEBA, 0x0CCF9000, 0x0001AC10 /* char/dry_bones_gray/anim_motbs.dat, dev: char/nin48/motbs2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTBT                        0x0000040B, 0x4003BFE6, 0x0CD14000, 0x00024E48 /* char/dry_bones_gray/anim_motbt.dat, dev: char/nin48/motbt2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTRT                        0x0000040B, 0x4001A25C, 0x0CD39000, 0x0000EC58 /* char/dry_bones_gray/anim_motrt.dat, dev: char/nin48/motrt2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTRM                        0x0000040B, 0x4000BEC4, 0x0CD48000, 0x0000616C /* char/dry_bones_gray/anim_motrm.dat, dev: char/nin48/motrm2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTFM                        0x0000040B, 0x40033CDA, 0x0CD4E800, 0x0001D2AC /* char/dry_bones_gray/anim_motfm.dat, dev: char/nin48/motfm2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTRTOY                      0x0000040B, 0x40003D7E, 0x0CD6C000, 0x00000AE8 /* char/dry_bones_gray/anim_motrtoy.dat, dev: char/nin48/motrtoy2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTES                        0x0000040B, 0x4000B02E, 0x0CD6D000, 0x00005BDC /* char/dry_bones_gray/anim_motes.dat, dev: char/nin48/motes2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTEM                        0x0000040B, 0x400168E2, 0x0CD73000, 0x0000CD08 /* char/dry_bones_gray/anim_motem.dat, dev: char/nin48/motem2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTEC                        0x0000040B, 0x4000C4EC, 0x0CD80000, 0x00005E34 /* char/dry_bones_gray/anim_motec.dat, dev: char/nin48/motec2.dat */
+#define ASSET_CHAR_DRY_BONES_GRAY_ANIM_MOTPM                        0x0000040B, 0x4002346C, 0x0CD86000, 0x00016348 /* char/dry_bones_gray/anim_motpm.dat, dev: char/nin48/motpm2.dat */
+#define ASSET_CHAR_DRY_BONES_GREEN_MODEL                            0x0000040B, 0x40012910, 0x0CD9C800, 0x0000CEDC /* char/dry_bones_green/model.dat, dev: char/nin49/model0.dat */
+#define ASSET_CHAR_DRY_BONES_GREEN_MODEL_LOD                        0x0000040B, 0x4000D4C0, 0x0CDA9800, 0x00008994 /* char/dry_bones_green/model_lod.dat, dev: char/nin49/model1.dat */
+#define ASSET_CHAR_DRY_BONES_RED_MODEL                              0x0000040B, 0x40013AD4, 0x0CDB2800, 0x0000DDC8 /* char/dry_bones_red/model.dat, dev: char/nin50/model0.dat */
+#define ASSET_CHAR_DRY_BONES_RED_MODEL_LOD                          0x0000040B, 0x4000D7E0, 0x0CDC0800, 0x00008C38 /* char/dry_bones_red/model_lod.dat, dev: char/nin50/model1.dat */
+#define ASSET_CHAR_DRY_BONES_BLUE_MODEL                             0x0000040B, 0x40012910, 0x0CDC9800, 0x0000CEB0 /* char/dry_bones_blue/model.dat, dev: char/nin51/model0.dat */
+#define ASSET_CHAR_DRY_BONES_BLUE_MODEL_LOD                         0x0000040B, 0x4000D4C0, 0x0CDD6800, 0x00008968 /* char/dry_bones_blue/model_lod.dat, dev: char/nin51/model1.dat */
+#define ASSET_CHAR_FIRE_BRO_MODEL                                   0x0000040B, 0x4001AE1C, 0x0CDDF800, 0x0001157C /* char/fire_bro/model.dat, dev: char/nin52/model0.dat */
+#define ASSET_CHAR_FIRE_BRO_MODEL_LOD                               0x0000040B, 0x4000FFE0, 0x0CDF1000, 0x00009BD8 /* char/fire_bro/model_lod.dat, dev: char/nin52/model1.dat */
+#define ASSET_CHAR_BOOMERANG_BRO_MODEL                              0x0000040B, 0x4001A71C, 0x0CDFB000, 0x000112D0 /* char/boomerang_bro/model.dat, dev: char/nin53/model0.dat */
+#define ASSET_CHAR_BOOMERANG_BRO_MODEL_LOD                          0x0000040B, 0x4000F8E0, 0x0CE0C800, 0x00009924 /* char/boomerang_bro/model_lod.dat, dev: char/nin53/model1.dat */
+#define ASSET_PROP_BALL                                             0x0000040B, 0x40093FF8, 0x0E581000, 0x0005F484 /* prop/ball.dat, dev: ball.gpc */
+#define ASSET_PROP_TOY_BALL                                         0x0000040B, 0x40095BB8, 0x0E5E0800, 0x0006053C /* prop/toy_ball.dat, dev: toy_ball.gpc */
+#define ASSET_PROP_TEAMSTAR                                         0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 /* prop/teamstar.dat, dev: teamstar.gpc */
+#define ASSET_PROP_MAXTAME                                          0x0000040B, 0x4000D320, 0x0E666000, 0x00006364 /* prop/maxtame.dat, dev: maxtame.gpc */
 #define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_00_COPY                0x0000040B, 0x400004D8, 0x0E66C800, 0x00000340 /* char/shared/handpose_event_set_00_copy.dat */
 #define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_01_COPY                0x0000040B, 0x40000314, 0x0E66D000, 0x00000204 /* char/shared/handpose_event_set_01_copy.dat */
 #define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_02_COPY                0x0000040B, 0x40000280, 0x0E66D800, 0x000001C4 /* char/shared/handpose_event_set_02_copy.dat */
@@ -811,30 +816,30 @@
 #define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_27_COPY                0x0000040B, 0x4000021C, 0x0E67A000, 0x00000164 /* char/shared/handpose_event_set_27_copy.dat */
 #define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28_COPY                0x0000040B, 0x400000C8, 0x0E67A800, 0x0000004C /* char/shared/handpose_event_set_28_copy.dat */
 #define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_29_COPY                0x0000040B, 0x40000145, 0x0E67B000, 0x000000A4 /* char/shared/handpose_event_set_29_copy.dat */
-#define ASSET_PROP_MARIO00                                          0x0000040B, 0x40021A48, 0x0E67B800, 0x00018844 /* prop/mario00.dat */
-#define ASSET_PROP_KOOPA_T00                                        0x0000040B, 0x4001C1FC, 0x0E694800, 0x00016E90 /* prop/koopa_t00.dat */
-#define ASSET_PROP_PEACH_TEST00                                     0x0000040B, 0x4001E21C, 0x0E6AB800, 0x000146D0 /* prop/peach_test00.dat */
-#define ASSET_PROP_STA                                              0x0000040B, 0x4001ED7C, 0x0E6C0000, 0x00011D04 /* prop/sta.dat */
-#define ASSET_PROP_B_MARIO                                          0x0000040B, 0x40011A3C, 0x0E6D2000, 0x0000A890 /* prop/b_mario.dat */
-#define ASSET_PROP_DAISY_T00                                        0x0000040B, 0x4001F938, 0x0E6DD000, 0x000158FC /* prop/daisy_t00.dat */
-#define ASSET_PROP_DYDY_T00                                         0x0000040B, 0x4001A89C, 0x0E6F3000, 0x0001275C /* prop/dydy_t00.dat */
-#define ASSET_PROP_KOOPA_T00_2                                      0x0000040B, 0x4001C1FC, 0x0E705800, 0x00016E90 /* prop/koopa_t00_2.dat */
-#define ASSET_PROP_WARIO                                            0x0000040B, 0x400347F8, 0x0E71C800, 0x0001432C /* prop/wario.dat */
-#define ASSET_PROP_HEIHACHI                                         0x0000040B, 0x4002511C, 0x0E731000, 0x0001304C /* prop/heihachi.dat */
-#define ASSET_PROP_YOSHI00                                          0x0000040B, 0x4001A9C4, 0x0E744800, 0x000160C0 /* prop/yoshi00.dat */
-#define ASSET_PROP_KOOPA_SKINTEST00                                 0x0000040B, 0x400253B4, 0x0E75B000, 0x0001CEB0 /* prop/koopa_skintest00.dat */
-#define ASSET_PROP_B_MARIO00                                        0x0000040B, 0x40016040, 0x0E778000, 0x0000DCBC /* prop/b_mario00.dat */
-#define ASSET_PROP_B_LUIGI00                                        0x0000040B, 0x4001B060, 0x0E786000, 0x0001235C /* prop/b_luigi00.dat */
-#define ASSET_PROP_LUIGI00                                          0x0000040B, 0x4002573C, 0x0E798800, 0x0001D2B0 /* prop/luigi00.dat */
-#define ASSET_PROP_DYDY_SKIN_T00                                    0x0000040B, 0x40021FCC, 0x0E7B6000, 0x00016FBC /* prop/dydy_skin_t00.dat */
-#define ASSET_PROP_YAKYUKUN00                                       0x0000040B, 0x4000FEAC, 0x0E7CD000, 0x0000B05C /* prop/yakyukun00.dat */
-#define ASSET_PROP_TEST                                             0x0000040B, 0x400B0ADC, 0x0E7D8800, 0x00052EB0 /* prop/test.dat */
-#define ASSET_PROP_TEST_2                                           0x0000040B, 0x400B0A88, 0x0E82B800, 0x00052E98 /* prop/test_2.dat */
-#define ASSET_PROP_TEST_3                                           0x0000040B, 0x400B0ABC, 0x0E87E800, 0x00052EAC /* prop/test_3.dat */
-#define ASSET_PROP_TEST_4                                           0x0000040B, 0x400B0D7C, 0x0E8D1800, 0x00052F34 /* prop/test_4.dat */
-#define ASSET_PROP_TEST_5                                           0x0000040B, 0x400AA97C, 0x0E924800, 0x00050DF4 /* prop/test_5.dat */
-#define ASSET_PROP_TEST_6                                           0x0000040B, 0x4000289C, 0x0E975800, 0x00001C28 /* prop/test_6.dat */
-#define ASSET_PROP_TEST_7                                           0x0000040B, 0x40006588, 0x0E977800, 0x00002F60 /* prop/test_7.dat */
+#define ASSET_PROP_MARIO00                                          0x0000040B, 0x40021A48, 0x0E67B800, 0x00018844 /* prop/mario00.dat, dev: mario00.gpc */
+#define ASSET_PROP_KOOPA_T00                                        0x0000040B, 0x4001C1FC, 0x0E694800, 0x00016E90 /* prop/koopa_t00.dat, dev: koopa_t00.gpc */
+#define ASSET_PROP_PEACH_TEST00                                     0x0000040B, 0x4001E21C, 0x0E6AB800, 0x000146D0 /* prop/peach_test00.dat, dev: peach_test00.gpc */
+#define ASSET_PROP_STA                                              0x0000040B, 0x4001ED7C, 0x0E6C0000, 0x00011D04 /* prop/sta.dat, dev: sta.gpc */
+#define ASSET_PROP_B_MARIO                                          0x0000040B, 0x40011A3C, 0x0E6D2000, 0x0000A890 /* prop/b_mario.dat, dev: b_mario.gpc */
+#define ASSET_PROP_DAISY_T00                                        0x0000040B, 0x4001F938, 0x0E6DD000, 0x000158FC /* prop/daisy_t00.dat, dev: daisy_t00.gpc */
+#define ASSET_PROP_DYDY_T00                                         0x0000040B, 0x4001A89C, 0x0E6F3000, 0x0001275C /* prop/dydy_t00.dat, dev: dydy_t00.gpc */
+#define ASSET_PROP_KOOPA_T00_2                                      0x0000040B, 0x4001C1FC, 0x0E705800, 0x00016E90 /* prop/koopa_t00_2.dat, dev: koopa_t00.gpc */
+#define ASSET_PROP_WARIO                                            0x0000040B, 0x400347F8, 0x0E71C800, 0x0001432C /* prop/wario.dat, dev: wario.gpc */
+#define ASSET_PROP_HEIHACHI                                         0x0000040B, 0x4002511C, 0x0E731000, 0x0001304C /* prop/heihachi.dat, dev: heihachi.gpc */
+#define ASSET_PROP_YOSHI00                                          0x0000040B, 0x4001A9C4, 0x0E744800, 0x000160C0 /* prop/yoshi00.dat, dev: yoshi00.gpc */
+#define ASSET_PROP_KOOPA_SKINTEST00                                 0x0000040B, 0x400253B4, 0x0E75B000, 0x0001CEB0 /* prop/koopa_skintest00.dat, dev: koopa_skintest00.gpc */
+#define ASSET_PROP_B_MARIO00                                        0x0000040B, 0x40016040, 0x0E778000, 0x0000DCBC /* prop/b_mario00.dat, dev: b_mario00.gpc */
+#define ASSET_PROP_B_LUIGI00                                        0x0000040B, 0x4001B060, 0x0E786000, 0x0001235C /* prop/b_luigi00.dat, dev: b_luigi00.gpc */
+#define ASSET_PROP_LUIGI00                                          0x0000040B, 0x4002573C, 0x0E798800, 0x0001D2B0 /* prop/luigi00.dat, dev: luigi00.gpc */
+#define ASSET_PROP_DYDY_SKIN_T00                                    0x0000040B, 0x40021FCC, 0x0E7B6000, 0x00016FBC /* prop/dydy_skin_t00.dat, dev: dydy_skin_t00.gpc */
+#define ASSET_PROP_YAKYUKUN00                                       0x0000040B, 0x4000FEAC, 0x0E7CD000, 0x0000B05C /* prop/yakyukun00.dat, dev: yakyukun00.gpc */
+#define ASSET_PROP_TEST                                             0x0000040B, 0x400B0ADC, 0x0E7D8800, 0x00052EB0 /* prop/test.dat, dev: test.gpc */
+#define ASSET_PROP_TEST_2                                           0x0000040B, 0x400B0A88, 0x0E82B800, 0x00052E98 /* prop/test_2.dat, dev: test.gpc */
+#define ASSET_PROP_TEST_3                                           0x0000040B, 0x400B0ABC, 0x0E87E800, 0x00052EAC /* prop/test_3.dat, dev: test.gpc */
+#define ASSET_PROP_TEST_4                                           0x0000040B, 0x400B0D7C, 0x0E8D1800, 0x00052F34 /* prop/test_4.dat, dev: test.gpc */
+#define ASSET_PROP_TEST_5                                           0x0000040B, 0x400AA97C, 0x0E924800, 0x00050DF4 /* prop/test_5.dat, dev: test.gpc */
+#define ASSET_PROP_TEST_6                                           0x0000040B, 0x4000289C, 0x0E975800, 0x00001C28 /* prop/test_6.dat, dev: test.gpc */
+#define ASSET_PROP_TEST_7                                           0x0000040B, 0x40006588, 0x0E977800, 0x00002F60 /* prop/test_7.dat, dev: test.gpc */
 #define ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS                      0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC /* tex/team_name_logos_all_captains.dat */
 #define ASSET_TEX_TEAM_NAME_LOGOS_MARIO                             0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 /* tex/team_name_logos_mario.dat */
 #define ASSET_TEX_TEAM_NAME_LOGOS_LUIGI                             0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 /* tex/team_name_logos_luigi.dat */
@@ -859,60 +864,60 @@
 #define ASSET_TEX_DEBUG_DIGIT                                       0x0000040B, 0x40000478, 0x0EADF800, 0x00000208 /* tex/debug_digit.dat */
 #define ASSET_TEX_DEBUG_CAMP_ICON                                   0x0000040B, 0x40002E6C, 0x0EAE0000, 0x00001510 /* tex/debug_camp_icon.dat */
 #define ASSET_TEX_DEBUG_MENU_ICONS_5                                0x0000040B, 0x4000785C, 0x0EAE1800, 0x000023A8 /* tex/debug_menu_icons_5.dat */
-#define ASSET_PROP_MARIO                                            0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8 /* prop/mario.dat */
-#define ASSET_PROP_LUIGI                                            0x0000040B, 0x400431B4, 0x0EB1D800, 0x0002B22C /* prop/luigi.dat */
-#define ASSET_PROP_DK                                               0x0000040B, 0x400396A0, 0x0EB49000, 0x00026ED4 /* prop/dk.dat */
-#define ASSET_PROP_DIDDY                                            0x0000040B, 0x4003ED8C, 0x0EB70000, 0x00028C4C /* prop/diddy.dat */
-#define ASSET_PROP_PEACH                                            0x0000040B, 0x40036944, 0x0EB99000, 0x00022DF4 /* prop/peach.dat */
-#define ASSET_PROP_DAISY                                            0x0000040B, 0x40039B44, 0x0EBBC000, 0x00026618 /* prop/daisy.dat */
-#define ASSET_PROP_YOSHI                                            0x0000040B, 0x400320E4, 0x0EBE2800, 0x00021E2C /* prop/yoshi.dat */
-#define ASSET_PROP_BABY_MARIO                                       0x0000040B, 0x40030878, 0x0EC04800, 0x0001DD80 /* prop/baby_mario.dat */
-#define ASSET_PROP_BABY_LUIGI                                       0x0000040B, 0x4002D3C4, 0x0EC22800, 0x0001B3EC /* prop/baby_luigi.dat */
-#define ASSET_PROP_BOWSER                                           0x0000040B, 0x40035258, 0x0EC3E000, 0x000238DC /* prop/bowser.dat */
-#define ASSET_PROP_WARIO_2                                          0x0000040B, 0x40041ED0, 0x0EC62000, 0x00029B84 /* prop/wario_2.dat */
-#define ASSET_PROP_WALUIGI                                          0x0000040B, 0x400414AC, 0x0EC8C000, 0x0002D160 /* prop/waluigi.dat */
-#define ASSET_PROP_KOOPA_R                                          0x0000040B, 0x4002E988, 0x0ECB9800, 0x0001E0BC /* prop/koopa_r.dat */
-#define ASSET_PROP_TOAD_R                                           0x0000040B, 0x4002FED0, 0x0ECD8000, 0x0001C398 /* prop/toad_r.dat */
-#define ASSET_PROP_BOO                                              0x0000040B, 0x4001FF28, 0x0ECF4800, 0x00015000 /* prop/boo.dat */
-#define ASSET_PROP_TOADETTE                                         0x0000040B, 0x40032CF4, 0x0ED09800, 0x0001F4E4 /* prop/toadette.dat */
-#define ASSET_PROP_SHY_GUY_R                                        0x0000040B, 0x40021EF4, 0x0ED29000, 0x00015114 /* prop/shy_guy_r.dat */
-#define ASSET_PROP_BIRDO                                            0x0000040B, 0x40038998, 0x0ED3E800, 0x00023948 /* prop/birdo.dat */
-#define ASSET_PROP_MONTY                                            0x0000040B, 0x4001CE38, 0x0ED62800, 0x00011B30 /* prop/monty.dat */
-#define ASSET_PROP_BOWSER_JR                                        0x0000040B, 0x40032FDC, 0x0ED74800, 0x00021154 /* prop/bowser_jr.dat */
-#define ASSET_PROP_PARATROOPA                                       0x0000040B, 0x4002ED24, 0x0ED96000, 0x0001E94C /* prop/paratroopa.dat */
-#define ASSET_PROP_PIANTA_B                                         0x0000040B, 0x40031490, 0x0EDB5000, 0x0001F824 /* prop/pianta_b.dat */
-#define ASSET_PROP_PIANTA_R                                         0x0000040B, 0x40030370, 0x0EDD5000, 0x0001EB70 /* prop/pianta_r.dat */
-#define ASSET_PROP_PIANTA_Y                                         0x0000040B, 0x40030370, 0x0EDF4000, 0x0001EB70 /* prop/pianta_y.dat */
-#define ASSET_PROP_NOKI_B                                           0x0000040B, 0x400246C0, 0x0EE13000, 0x00016D78 /* prop/noki_b.dat */
-#define ASSET_PROP_NOKI_R                                           0x0000040B, 0x400244FC, 0x0EE2A000, 0x00016C4C /* prop/noki_r.dat */
-#define ASSET_PROP_NOKI_G                                           0x0000040B, 0x400244FC, 0x0EE41000, 0x00016C78 /* prop/noki_g.dat */
-#define ASSET_PROP_BRO_H                                            0x0000040B, 0x40032428, 0x0EE58000, 0x0001F020 /* prop/bro_h.dat */
-#define ASSET_PROP_TOADSWORTH                                       0x0000040B, 0x40036CD8, 0x0EE77800, 0x00023828 /* prop/toadsworth.dat */
-#define ASSET_PROP_TOAD_B                                           0x0000040B, 0x40029590, 0x0EE9B800, 0x000196B4 /* prop/toad_b.dat */
-#define ASSET_PROP_TOAD_Y                                           0x0000040B, 0x40029590, 0x0EEB5000, 0x00019400 /* prop/toad_y.dat */
-#define ASSET_PROP_TOAD_G                                           0x0000040B, 0x40029590, 0x0EECE800, 0x00019304 /* prop/toad_g.dat */
-#define ASSET_PROP_TOAD_P                                           0x0000040B, 0x40029590, 0x0EEE8000, 0x00019310 /* prop/toad_p.dat */
-#define ASSET_PROP_MAGIKOOPA_B                                      0x0000040B, 0x4002F524, 0x0EF01800, 0x0001E128 /* prop/magikoopa_b.dat */
-#define ASSET_PROP_MAGIKOOPA_R                                      0x0000040B, 0x4002F520, 0x0EF20000, 0x0001E100 /* prop/magikoopa_r.dat */
-#define ASSET_PROP_MAGIKOOPA_G                                      0x0000040B, 0x4002F520, 0x0EF3E800, 0x0001E0E4 /* prop/magikoopa_g.dat */
-#define ASSET_PROP_MAGIKOOPA_Y                                      0x0000040B, 0x4002F520, 0x0EF5D000, 0x0001E210 /* prop/magikoopa_y.dat */
-#define ASSET_PROP_KING_BOO                                         0x0000040B, 0x40024A18, 0x0EF7B800, 0x00016A9C /* prop/king_boo.dat */
-#define ASSET_PROP_PETEY                                            0x0000040B, 0x40025E78, 0x0EF92800, 0x00019A98 /* prop/petey.dat */
-#define ASSET_PROP_DIXIE                                            0x0000040B, 0x4003B93C, 0x0EFAC800, 0x00027A9C /* prop/dixie.dat */
-#define ASSET_PROP_GOOMBA                                           0x0000040B, 0x40016318, 0x0EFD4800, 0x0000F7B8 /* prop/goomba.dat */
-#define ASSET_PROP_PARAGOOMBA                                       0x0000040B, 0x4001BF1C, 0x0EFE4000, 0x00012754 /* prop/paragoomba.dat */
-#define ASSET_PROP_KOOPA_G                                          0x0000040B, 0x40035468, 0x0EFF6800, 0x00023CE4 /* prop/koopa_g.dat */
-#define ASSET_PROP_PARATROOPA_G                                     0x0000040B, 0x400357E0, 0x0F01A800, 0x00024580 /* prop/paratroopa_g.dat */
-#define ASSET_PROP_SHY_GUY_B                                        0x0000040B, 0x40021C78, 0x0F03F000, 0x00015000 /* prop/shy_guy_b.dat */
-#define ASSET_PROP_SHY_GUY_Y                                        0x0000040B, 0x4001E814, 0x0F054000, 0x00012450 /* prop/shy_guy_y.dat */
-#define ASSET_PROP_SHY_GUY_G                                        0x0000040B, 0x4001E814, 0x0F066800, 0x00012484 /* prop/shy_guy_g.dat */
-#define ASSET_PROP_SHY_GUY_BK                                       0x0000040B, 0x4001E814, 0x0F079000, 0x00012468 /* prop/shy_guy_bk.dat */
-#define ASSET_PROP_DRY_BONES_GY                                     0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4 /* prop/dry_bones_gy.dat */
-#define ASSET_PROP_DRY_BONES_G                                      0x0000040B, 0x400296E8, 0x0F0A6800, 0x0001AB78 /* prop/dry_bones_g.dat */
-#define ASSET_PROP_DRY_BONES_R                                      0x0000040B, 0x4002A908, 0x0F0C1800, 0x0001BABC /* prop/dry_bones_r.dat */
-#define ASSET_PROP_DRY_BONES_B                                      0x0000040B, 0x400296E8, 0x0F0DD800, 0x0001AB4C /* prop/dry_bones_b.dat */
-#define ASSET_PROP_BRO_F                                            0x0000040B, 0x4002A7E8, 0x0F0F8800, 0x00019ACC /* prop/bro_f.dat */
-#define ASSET_PROP_BRO_B                                            0x0000040B, 0x4002A0E8, 0x0F112800, 0x0001981C /* prop/bro_b.dat */
+#define ASSET_PROP_MARIO                                            0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8 /* prop/mario.dat, dev: mario00.gpc */
+#define ASSET_PROP_LUIGI                                            0x0000040B, 0x400431B4, 0x0EB1D800, 0x0002B22C /* prop/luigi.dat, dev: luigi00.gpc */
+#define ASSET_PROP_DK                                               0x0000040B, 0x400396A0, 0x0EB49000, 0x00026ED4 /* prop/dk.dat, dev: donkey00.gpc */
+#define ASSET_PROP_DIDDY                                            0x0000040B, 0x4003ED8C, 0x0EB70000, 0x00028C4C /* prop/diddy.dat, dev: diddy00.gpc */
+#define ASSET_PROP_PEACH                                            0x0000040B, 0x40036944, 0x0EB99000, 0x00022DF4 /* prop/peach.dat, dev: peach00.gpc */
+#define ASSET_PROP_DAISY                                            0x0000040B, 0x40039B44, 0x0EBBC000, 0x00026618 /* prop/daisy.dat, dev: daisy00.gpc */
+#define ASSET_PROP_YOSHI                                            0x0000040B, 0x400320E4, 0x0EBE2800, 0x00021E2C /* prop/yoshi.dat, dev: yoshi00.gpc */
+#define ASSET_PROP_BABY_MARIO                                       0x0000040B, 0x40030878, 0x0EC04800, 0x0001DD80 /* prop/baby_mario.dat, dev: b_mario00.gpc */
+#define ASSET_PROP_BABY_LUIGI                                       0x0000040B, 0x4002D3C4, 0x0EC22800, 0x0001B3EC /* prop/baby_luigi.dat, dev: b_luigi00.gpc */
+#define ASSET_PROP_BOWSER                                           0x0000040B, 0x40035258, 0x0EC3E000, 0x000238DC /* prop/bowser.dat, dev: koopa00.gpc */
+#define ASSET_PROP_WARIO_2                                          0x0000040B, 0x40041ED0, 0x0EC62000, 0x00029B84 /* prop/wario_2.dat, dev: wario00.gpc */
+#define ASSET_PROP_WALUIGI                                          0x0000040B, 0x400414AC, 0x0EC8C000, 0x0002D160 /* prop/waluigi.dat, dev: waluigi00.gpc */
+#define ASSET_PROP_KOOPA_R                                          0x0000040B, 0x4002E988, 0x0ECB9800, 0x0001E0BC /* prop/koopa_r.dat, dev: nokonoko00.gpc */
+#define ASSET_PROP_TOAD_R                                           0x0000040B, 0x4002FED0, 0x0ECD8000, 0x0001C398 /* prop/toad_r.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_BOO                                              0x0000040B, 0x4001FF28, 0x0ECF4800, 0x00015000 /* prop/boo.dat, dev: teresa00.gpc */
+#define ASSET_PROP_TOADETTE                                         0x0000040B, 0x40032CF4, 0x0ED09800, 0x0001F4E4 /* prop/toadette.dat, dev: kinopico00.gpc */
+#define ASSET_PROP_SHY_GUY_R                                        0x0000040B, 0x40021EF4, 0x0ED29000, 0x00015114 /* prop/shy_guy_r.dat, dev: heiho.gpc */
+#define ASSET_PROP_BIRDO                                            0x0000040B, 0x40038998, 0x0ED3E800, 0x00023948 /* prop/birdo.dat, dev: catherine00.gpc */
+#define ASSET_PROP_MONTY                                            0x0000040B, 0x4001CE38, 0x0ED62800, 0x00011B30 /* prop/monty.dat, dev: choropu00.gpc */
+#define ASSET_PROP_BOWSER_JR                                        0x0000040B, 0x40032FDC, 0x0ED74800, 0x00021154 /* prop/bowser_jr.dat, dev: koopa_jr00.gpc */
+#define ASSET_PROP_PARATROOPA                                       0x0000040B, 0x4002ED24, 0x0ED96000, 0x0001E94C /* prop/paratroopa.dat, dev: patapata00.gpc */
+#define ASSET_PROP_PIANTA_B                                         0x0000040B, 0x40031490, 0x0EDB5000, 0x0001F824 /* prop/pianta_b.dat, dev: monte_B00.gpc */
+#define ASSET_PROP_PIANTA_R                                         0x0000040B, 0x40030370, 0x0EDD5000, 0x0001EB70 /* prop/pianta_r.dat, dev: monte_B00.gpc */
+#define ASSET_PROP_PIANTA_Y                                         0x0000040B, 0x40030370, 0x0EDF4000, 0x0001EB70 /* prop/pianta_y.dat, dev: monte_B00.gpc */
+#define ASSET_PROP_NOKI_B                                           0x0000040B, 0x400246C0, 0x0EE13000, 0x00016D78 /* prop/noki_b.dat, dev: mare00.gpc */
+#define ASSET_PROP_NOKI_R                                           0x0000040B, 0x400244FC, 0x0EE2A000, 0x00016C4C /* prop/noki_r.dat, dev: mare00.gpc */
+#define ASSET_PROP_NOKI_G                                           0x0000040B, 0x400244FC, 0x0EE41000, 0x00016C78 /* prop/noki_g.dat, dev: mare00.gpc */
+#define ASSET_PROP_BRO_H                                            0x0000040B, 0x40032428, 0x0EE58000, 0x0001F020 /* prop/bro_h.dat, dev: HB00.gpc */
+#define ASSET_PROP_TOADSWORTH                                       0x0000040B, 0x40036CD8, 0x0EE77800, 0x00023828 /* prop/toadsworth.dat, dev: kinoji00.gpc */
+#define ASSET_PROP_TOAD_B                                           0x0000040B, 0x40029590, 0x0EE9B800, 0x000196B4 /* prop/toad_b.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_TOAD_Y                                           0x0000040B, 0x40029590, 0x0EEB5000, 0x00019400 /* prop/toad_y.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_TOAD_G                                           0x0000040B, 0x40029590, 0x0EECE800, 0x00019304 /* prop/toad_g.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_TOAD_P                                           0x0000040B, 0x40029590, 0x0EEE8000, 0x00019310 /* prop/toad_p.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_MAGIKOOPA_B                                      0x0000040B, 0x4002F524, 0x0EF01800, 0x0001E128 /* prop/magikoopa_b.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_MAGIKOOPA_R                                      0x0000040B, 0x4002F520, 0x0EF20000, 0x0001E100 /* prop/magikoopa_r.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_MAGIKOOPA_G                                      0x0000040B, 0x4002F520, 0x0EF3E800, 0x0001E0E4 /* prop/magikoopa_g.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_MAGIKOOPA_Y                                      0x0000040B, 0x4002F520, 0x0EF5D000, 0x0001E210 /* prop/magikoopa_y.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_KING_BOO                                         0x0000040B, 0x40024A18, 0x0EF7B800, 0x00016A9C /* prop/king_boo.dat, dev: king_teresa00.gpc */
+#define ASSET_PROP_PETEY                                            0x0000040B, 0x40025E78, 0x0EF92800, 0x00019A98 /* prop/petey.dat, dev: boss_packun.gpc */
+#define ASSET_PROP_DIXIE                                            0x0000040B, 0x4003B93C, 0x0EFAC800, 0x00027A9C /* prop/dixie.dat, dev: dixie00.gpc */
+#define ASSET_PROP_GOOMBA                                           0x0000040B, 0x40016318, 0x0EFD4800, 0x0000F7B8 /* prop/goomba.dat, dev: kuribo00.gpc */
+#define ASSET_PROP_PARAGOOMBA                                       0x0000040B, 0x4001BF1C, 0x0EFE4000, 0x00012754 /* prop/paragoomba.dat, dev: patakuri00.gpc */
+#define ASSET_PROP_KOOPA_G                                          0x0000040B, 0x40035468, 0x0EFF6800, 0x00023CE4 /* prop/koopa_g.dat, dev: nokonoko00.gpc */
+#define ASSET_PROP_PARATROOPA_G                                     0x0000040B, 0x400357E0, 0x0F01A800, 0x00024580 /* prop/paratroopa_g.dat, dev: patapata00.gpc */
+#define ASSET_PROP_SHY_GUY_B                                        0x0000040B, 0x40021C78, 0x0F03F000, 0x00015000 /* prop/shy_guy_b.dat, dev: heiho.gpc */
+#define ASSET_PROP_SHY_GUY_Y                                        0x0000040B, 0x4001E814, 0x0F054000, 0x00012450 /* prop/shy_guy_y.dat, dev: heiho.gpc */
+#define ASSET_PROP_SHY_GUY_G                                        0x0000040B, 0x4001E814, 0x0F066800, 0x00012484 /* prop/shy_guy_g.dat, dev: heiho.gpc */
+#define ASSET_PROP_SHY_GUY_BK                                       0x0000040B, 0x4001E814, 0x0F079000, 0x00012468 /* prop/shy_guy_bk.dat, dev: heiho.gpc */
+#define ASSET_PROP_DRY_BONES_GY                                     0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4 /* prop/dry_bones_gy.dat, dev: Karon00.gpc */
+#define ASSET_PROP_DRY_BONES_G                                      0x0000040B, 0x400296E8, 0x0F0A6800, 0x0001AB78 /* prop/dry_bones_g.dat, dev: Karon00.gpc */
+#define ASSET_PROP_DRY_BONES_R                                      0x0000040B, 0x4002A908, 0x0F0C1800, 0x0001BABC /* prop/dry_bones_r.dat, dev: bloodyKaron00.gpc */
+#define ASSET_PROP_DRY_BONES_B                                      0x0000040B, 0x400296E8, 0x0F0DD800, 0x0001AB4C /* prop/dry_bones_b.dat, dev: Karon00.gpc */
+#define ASSET_PROP_BRO_F                                            0x0000040B, 0x4002A7E8, 0x0F0F8800, 0x00019ACC /* prop/bro_f.dat, dev: HB.gpc */
+#define ASSET_PROP_BRO_B                                            0x0000040B, 0x4002A0E8, 0x0F112800, 0x0001981C /* prop/bro_b.dat, dev: HB.gpc */
 #define ASSET_CHAR_MARIO_HAND_L_BATTING                             0x0000040B, 0x40008900, 0x186A1800, 0x00005778 /* char/mario/hand_l_batting.dat */
 #define ASSET_CHAR_MARIO_HAND_R_BATTING                             0x0000040B, 0x400088E4, 0x186A7000, 0x000057D0 /* char/mario/hand_r_batting.dat */
 #define ASSET_CHAR_MARIO_GLOVE_L                                    0x0000040B, 0x40001B14, 0x186AC800, 0x0000144C /* char/mario/glove_l.dat */
@@ -1111,40 +1116,40 @@
 #define ASSET_CHAR_BOOMERANG_BRO_GLOVE_R                            0x0000040B, 0x40001928, 0x18938000, 0x000013FC /* char/boomerang_bro/glove_r.dat */
 #define ASSET_CHAR_BOOMERANG_BRO_HAND_L_PITCHING                    0x0000040B, 0x40005CDC, 0x18939800, 0x000039FC /* char/boomerang_bro/hand_l_pitching.dat */
 #define ASSET_CHAR_BOOMERANG_BRO_HAND_R_PITCHING                    0x0000040B, 0x40005CC4, 0x1893D800, 0x00003A34 /* char/boomerang_bro/hand_r_pitching.dat */
-#define ASSET_HAND_L_HAND07                                         0x0000040B, 0x40014D14, 0x18941800, 0x0000D8F8 /* hand/l_hand07.dat */
-#define ASSET_HAND_L_HAND07_2                                       0x0000040B, 0x40015488, 0x1894F800, 0x0000D818 /* hand/l_hand07_2.dat */
-#define ASSET_HAND_L_HAND07_3                                       0x0000040B, 0x40018270, 0x1895D800, 0x0000F8DC /* hand/l_hand07_3.dat */
-#define ASSET_HAND_L_HAND07_4                                       0x0000040B, 0x4001623C, 0x1896D800, 0x0000E490 /* hand/l_hand07_4.dat */
-#define ASSET_HAND_L_HAND07_5                                       0x0000040B, 0x40011E6C, 0x1897C000, 0x0000A778 /* hand/l_hand07_5.dat */
-#define ASSET_HAND_L_HAND07_6                                       0x0000040B, 0x40011FD8, 0x18986800, 0x0000A850 /* hand/l_hand07_6.dat */
-#define ASSET_HAND_L_HAND07_7                                       0x0000040B, 0x4001350C, 0x18991800, 0x0000C468 /* hand/l_hand07_7.dat */
-#define ASSET_HAND_L_HAND07_8                                       0x0000040B, 0x40013EEC, 0x1899E000, 0x0000BEAC /* hand/l_hand07_8.dat */
-#define ASSET_HAND_L_HAND07_9                                       0x0000040B, 0x40013F68, 0x189AA000, 0x0000BE84 /* hand/l_hand07_9.dat */
-#define ASSET_HAND_L_HAND07_10                                      0x0000040B, 0x40017428, 0x189B6000, 0x0000E704 /* hand/l_hand07_10.dat */
-#define ASSET_HAND_L_HAND07_11                                      0x0000040B, 0x40013954, 0x189C4800, 0x0000C884 /* hand/l_hand07_11.dat */
-#define ASSET_HAND_L_HAND07_12                                      0x0000040B, 0x400131A8, 0x189D1800, 0x0000C35C /* hand/l_hand07_12.dat */
-#define ASSET_HAND_L_HAND07_13                                      0x0000040B, 0x400109FC, 0x189DE000, 0x0000AA9C /* hand/l_hand07_13.dat */
-#define ASSET_HAND_L_HAND07_14                                      0x0000040B, 0x40013C48, 0x189E9000, 0x0000BA28 /* hand/l_hand07_14.dat */
-#define ASSET_HAND_L_HAND00                                         0x0000040B, 0x4000836C, 0x189F5000, 0x00006454 /* hand/l_hand00.dat */
-#define ASSET_HAND_L_HAND07_15                                      0x0000040B, 0x40013C0C, 0x189FB800, 0x0000BEE4 /* hand/l_hand07_15.dat */
-#define ASSET_HAND_L_HAND00_2                                       0x0000040B, 0x40007038, 0x18A07800, 0x00004CAC /* hand/l_hand00_2.dat */
-#define ASSET_HAND_L_HAND07_16                                      0x0000040B, 0x400149F0, 0x18A0C800, 0x0000D820 /* hand/l_hand07_16.dat */
-#define ASSET_HAND_L_HAND00_3                                       0x0000040B, 0x40008430, 0x18A1A800, 0x00005FE0 /* hand/l_hand00_3.dat */
-#define ASSET_HAND_L_HAND07_17                                      0x0000040B, 0x40013938, 0x18A20800, 0x0000B038 /* hand/l_hand07_17.dat */
-#define ASSET_HAND_L_HAND07_18                                      0x0000040B, 0x4001098C, 0x18A2C000, 0x0000AA3C /* hand/l_hand07_18.dat */
-#define ASSET_HAND_L_HAND07_19                                      0x0000040B, 0x40010C64, 0x18A37000, 0x0000A444 /* hand/l_hand07_19.dat */
-#define ASSET_HAND_L_HAND07_20                                      0x0000040B, 0x4000EDB8, 0x18A41800, 0x000090C0 /* hand/l_hand07_20.dat */
-#define ASSET_HAND_L_HAND07_21                                      0x0000040B, 0x400143A8, 0x18A4B000, 0x0000C2A4 /* hand/l_hand07_21.dat */
-#define ASSET_HAND_L_HAND07_22                                      0x0000040B, 0x400152A0, 0x18A57800, 0x0000DE78 /* hand/l_hand07_22.dat */
-#define ASSET_HAND_L_HAND07_23                                      0x0000040B, 0x400144D8, 0x18A65800, 0x0000CCBC /* hand/l_hand07_23.dat */
-#define ASSET_HAND_L_HAND00_4                                       0x0000040B, 0x4000B7DC, 0x18A72800, 0x00006E3C /* hand/l_hand00_4.dat */
-#define ASSET_HAND_L_HAND00_5                                       0x0000040B, 0x40001918, 0x18A79800, 0x00000CF4 /* hand/l_hand00_5.dat */
-#define ASSET_HAND_L_HAND07_24                                      0x0000040B, 0x400148FC, 0x18A7A800, 0x0000D9D8 /* hand/l_hand07_24.dat */
-#define ASSET_HAND_L_HAND00_6                                       0x0000040B, 0x400049BC, 0x18A88800, 0x00003804 /* hand/l_hand00_6.dat */
-#define ASSET_HAND_L_HAND00_7                                       0x0000040B, 0x4000495C, 0x18A8C800, 0x000037C8 /* hand/l_hand00_7.dat */
-#define ASSET_HAND_L_HAND07_25                                      0x0000040B, 0x40011210, 0x18A90000, 0x0000ADD4 /* hand/l_hand07_25.dat */
-#define ASSET_HAND_L_HAND07_26                                      0x0000040B, 0x40010908, 0x18A9B000, 0x0000A7D4 /* hand/l_hand07_26.dat */
-#define ASSET_HAND_L_HAND07_27                                      0x0000040B, 0x4000EDA8, 0x18AA5800, 0x00009B8C /* hand/l_hand07_27.dat */
+#define ASSET_HAND_L_HAND07                                         0x0000040B, 0x40014D14, 0x18941800, 0x0000D8F8 /* hand/l_hand07.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_2                                       0x0000040B, 0x40015488, 0x1894F800, 0x0000D818 /* hand/l_hand07_2.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_3                                       0x0000040B, 0x40018270, 0x1895D800, 0x0000F8DC /* hand/l_hand07_3.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_4                                       0x0000040B, 0x4001623C, 0x1896D800, 0x0000E490 /* hand/l_hand07_4.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_5                                       0x0000040B, 0x40011E6C, 0x1897C000, 0x0000A778 /* hand/l_hand07_5.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_6                                       0x0000040B, 0x40011FD8, 0x18986800, 0x0000A850 /* hand/l_hand07_6.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_7                                       0x0000040B, 0x4001350C, 0x18991800, 0x0000C468 /* hand/l_hand07_7.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_8                                       0x0000040B, 0x40013EEC, 0x1899E000, 0x0000BEAC /* hand/l_hand07_8.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_9                                       0x0000040B, 0x40013F68, 0x189AA000, 0x0000BE84 /* hand/l_hand07_9.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_10                                      0x0000040B, 0x40017428, 0x189B6000, 0x0000E704 /* hand/l_hand07_10.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_11                                      0x0000040B, 0x40013954, 0x189C4800, 0x0000C884 /* hand/l_hand07_11.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_12                                      0x0000040B, 0x400131A8, 0x189D1800, 0x0000C35C /* hand/l_hand07_12.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_13                                      0x0000040B, 0x400109FC, 0x189DE000, 0x0000AA9C /* hand/l_hand07_13.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_14                                      0x0000040B, 0x40013C48, 0x189E9000, 0x0000BA28 /* hand/l_hand07_14.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND00                                         0x0000040B, 0x4000836C, 0x189F5000, 0x00006454 /* hand/l_hand00.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_L_HAND07_15                                      0x0000040B, 0x40013C0C, 0x189FB800, 0x0000BEE4 /* hand/l_hand07_15.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND00_2                                       0x0000040B, 0x40007038, 0x18A07800, 0x00004CAC /* hand/l_hand00_2.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_L_HAND07_16                                      0x0000040B, 0x400149F0, 0x18A0C800, 0x0000D820 /* hand/l_hand07_16.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND00_3                                       0x0000040B, 0x40008430, 0x18A1A800, 0x00005FE0 /* hand/l_hand00_3.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_L_HAND07_17                                      0x0000040B, 0x40013938, 0x18A20800, 0x0000B038 /* hand/l_hand07_17.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_18                                      0x0000040B, 0x4001098C, 0x18A2C000, 0x0000AA3C /* hand/l_hand07_18.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_19                                      0x0000040B, 0x40010C64, 0x18A37000, 0x0000A444 /* hand/l_hand07_19.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_20                                      0x0000040B, 0x4000EDB8, 0x18A41800, 0x000090C0 /* hand/l_hand07_20.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_21                                      0x0000040B, 0x400143A8, 0x18A4B000, 0x0000C2A4 /* hand/l_hand07_21.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_22                                      0x0000040B, 0x400152A0, 0x18A57800, 0x0000DE78 /* hand/l_hand07_22.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_23                                      0x0000040B, 0x400144D8, 0x18A65800, 0x0000CCBC /* hand/l_hand07_23.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND00_4                                       0x0000040B, 0x4000B7DC, 0x18A72800, 0x00006E3C /* hand/l_hand00_4.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_L_HAND00_5                                       0x0000040B, 0x40001918, 0x18A79800, 0x00000CF4 /* hand/l_hand00_5.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_L_HAND07_24                                      0x0000040B, 0x400148FC, 0x18A7A800, 0x0000D9D8 /* hand/l_hand07_24.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND00_6                                       0x0000040B, 0x400049BC, 0x18A88800, 0x00003804 /* hand/l_hand00_6.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_L_HAND00_7                                       0x0000040B, 0x4000495C, 0x18A8C800, 0x000037C8 /* hand/l_hand00_7.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_L_HAND07_25                                      0x0000040B, 0x40011210, 0x18A90000, 0x0000ADD4 /* hand/l_hand07_25.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_26                                      0x0000040B, 0x40010908, 0x18A9B000, 0x0000A7D4 /* hand/l_hand07_26.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_L_HAND07_27                                      0x0000040B, 0x4000EDA8, 0x18AA5800, 0x00009B8C /* hand/l_hand07_27.dat, dev: L_hand07.gpc */
 #define ASSET_DATA_CAMERA_DATA_SETS_18_KEYFRAME_RECORDS_FLOAT_TABLE 0x0000040B, 0x40073538, 0x18AC7000, 0x00027344 /* data/camera_data_sets_18_keyframe_records_float_table.dat */
 #define ASSET_TEX_HELP_TEXT_PAGES                                   0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 /* tex/help_text_pages.dat */
 #define ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS              0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 /* tex/sky_and_stadium_background_panoramas.dat */
@@ -1162,94 +1167,94 @@
 #define ASSET_TEX_CAPTAIN_ARTWORK_BOWSER                            0x0000040B, 0x400AF4E8, 0x190E7800, 0x0004D804 /* tex/captain_artwork_bowser.dat */
 #define ASSET_TEX_MENU_FONT_NINTENDO_LOGO_AND_FRAMES                0x0000040B, 0x4023491C, 0x19135800, 0x00082928 /* tex/menu_font_nintendo_logo_and_frames.dat */
 #define ASSET_TEX_OPTIONS_SCREEN_TEXT                               0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 /* tex/options_screen_text.dat */
-#define ASSET_PROP_KINOKO_CUP                                       0x0000040B, 0x400204C0, 0x191C1800, 0x00013FCC /* prop/kinoko_cup.dat */
-#define ASSET_PROP_CH_GROUND                                        0x0000040B, 0x400D198C, 0x191D5800, 0x0005D268 /* prop/ch_ground.dat */
-#define ASSET_PROP_MARIO00_2                                        0x0000040B, 0x4005A338, 0x19233000, 0x0003A448 /* prop/mario00_2.dat */
-#define ASSET_PROP_PEACH00                                          0x0000040B, 0x4004D644, 0x1926D800, 0x00030E60 /* prop/peach00.dat */
-#define ASSET_PROP_WARIO00                                          0x0000040B, 0x40061CB0, 0x1929E800, 0x0003E260 /* prop/wario00.dat */
-#define ASSET_PROP_YOSHI00_2                                        0x0000040B, 0x40046B64, 0x192DD000, 0x0002E4EC /* prop/yoshi00_2.dat */
-#define ASSET_PROP_DONKEY00                                         0x0000040B, 0x4004A820, 0x1930B800, 0x000316E0 /* prop/donkey00.dat */
-#define ASSET_PROP_KOOPA00                                          0x0000040B, 0x40047D78, 0x1933D000, 0x0002F2DC /* prop/koopa00.dat */
-#define ASSET_PROP_KOOPA_JR00                                       0x0000040B, 0x40042A7C, 0x1936C800, 0x0002AD8C /* prop/koopa_jr00.dat */
-#define ASSET_PROP_MONTE_B00                                        0x0000040B, 0x40047B30, 0x19397800, 0x0002D5A8 /* prop/monte_b00.dat */
-#define ASSET_PROP_KINOPIO00                                        0x0000040B, 0x4003F9D0, 0x193C5000, 0x00025C68 /* prop/kinopio00.dat */
-#define ASSET_PROP_KAMEKKU00                                        0x0000040B, 0x400413A4, 0x193EB000, 0x000292B0 /* prop/kamekku00.dat */
-#define ASSET_PROP_HEIHO                                            0x0000040B, 0x40030574, 0x19414800, 0x0001D740 /* prop/heiho.dat */
-#define ASSET_PROP_NOKONOKO00                                       0x0000040B, 0x40044F28, 0x19432000, 0x0002D5EC /* prop/nokonoko00.dat */
-#define ASSET_PROP_KINOJI00                                         0x0000040B, 0x40036CD8, 0x1945F800, 0x00023828 /* prop/kinoji00.dat */
-#define ASSET_PROP_LUIGI00_2                                        0x0000040B, 0x40062C34, 0x19483800, 0x000405F4 /* prop/luigi00_2.dat */
-#define ASSET_PROP_DIDDY00                                          0x0000040B, 0x4005C0CC, 0x194C4000, 0x0003C38C /* prop/diddy00.dat */
-#define ASSET_PROP_DAISY00                                          0x0000040B, 0x4004E624, 0x19500800, 0x000333F4 /* prop/daisy00.dat */
-#define ASSET_PROP_B_MARIO00_2                                      0x0000040B, 0x40047BF8, 0x19534000, 0x0002D124 /* prop/b_mario00_2.dat */
-#define ASSET_PROP_B_LUIGI00_2                                      0x0000040B, 0x400474C4, 0x19561800, 0x0002D2C4 /* prop/b_luigi00_2.dat */
-#define ASSET_PROP_WALUIGI00                                        0x0000040B, 0x4005C08C, 0x1958F000, 0x0003F088 /* prop/waluigi00.dat */
-#define ASSET_PROP_TERESA00                                         0x0000040B, 0x4002F3E8, 0x195CE800, 0x0001E374 /* prop/teresa00.dat */
-#define ASSET_PROP_KINOPICO00                                       0x0000040B, 0x40049F94, 0x195ED000, 0x0002D67C /* prop/kinopico00.dat */
-#define ASSET_PROP_CATHERINE00                                      0x0000040B, 0x4004EB58, 0x1961A800, 0x00031A64 /* prop/catherine00.dat */
-#define ASSET_PROP_CHOROPU00                                        0x0000040B, 0x4002D3B8, 0x1964C800, 0x0001C224 /* prop/choropu00.dat */
-#define ASSET_PROP_PATAPATA00                                       0x0000040B, 0x400425E0, 0x19669000, 0x0002BC8C /* prop/patapata00.dat */
-#define ASSET_PROP_MONTE_B00_2                                      0x0000040B, 0x40040EF0, 0x19695000, 0x00028E20 /* prop/monte_b00_2.dat */
-#define ASSET_PROP_MARE00                                           0x0000040B, 0x40035DC0, 0x196BE000, 0x00021B80 /* prop/mare00.dat */
-#define ASSET_PROP_MARE00_2                                         0x0000040B, 0x40027FF8, 0x196E0000, 0x00018538 /* prop/mare00_2.dat */
-#define ASSET_PROP_MARE00_3                                         0x0000040B, 0x40027FF8, 0x196F8800, 0x00018538 /* prop/mare00_3.dat */
-#define ASSET_PROP_HB00                                             0x0000040B, 0x4003F0E8, 0x19711000, 0x00026FA4 /* prop/hb00.dat */
-#define ASSET_PROP_KINOPIO00_2                                      0x0000040B, 0x4003F9D0, 0x19738000, 0x00025C68 /* prop/kinopio00_2.dat */
-#define ASSET_PROP_KINOPIO00_3                                      0x0000040B, 0x4003F9D0, 0x1975E000, 0x00025C68 /* prop/kinopio00_3.dat */
-#define ASSET_PROP_KINOPIO00_4                                      0x0000040B, 0x4003F9D0, 0x19784000, 0x00025C68 /* prop/kinopio00_4.dat */
-#define ASSET_PROP_KINOPIO00_5                                      0x0000040B, 0x4003F9D0, 0x197AA000, 0x00025C68 /* prop/kinopio00_5.dat */
-#define ASSET_PROP_KAMEKKU00_2                                      0x0000040B, 0x40034750, 0x197D0000, 0x000200C4 /* prop/kamekku00_2.dat */
-#define ASSET_PROP_KAMEKKU00_3                                      0x0000040B, 0x40034750, 0x197F0800, 0x000200C4 /* prop/kamekku00_3.dat */
-#define ASSET_PROP_KAMEKKU00_4                                      0x0000040B, 0x40034750, 0x19811000, 0x000200C4 /* prop/kamekku00_4.dat */
-#define ASSET_PROP_KING_TERESA00                                    0x0000040B, 0x4002E558, 0x19831800, 0x0001C538 /* prop/king_teresa00.dat */
-#define ASSET_PROP_BOSS_PACKUN                                      0x0000040B, 0x4003CA98, 0x1984E000, 0x0002768C /* prop/boss_packun.dat */
-#define ASSET_PROP_DIXIE00                                          0x0000040B, 0x4005577C, 0x19875800, 0x000386A0 /* prop/dixie00.dat */
-#define ASSET_PROP_KURIBO00                                         0x0000040B, 0x40023EF8, 0x198AE000, 0x00017274 /* prop/kuribo00.dat */
-#define ASSET_PROP_PATAKURI00                                       0x0000040B, 0x4003307C, 0x198C5800, 0x000203B8 /* prop/patakuri00.dat */
-#define ASSET_PROP_NOKONOKO00_2                                     0x0000040B, 0x4003EF28, 0x198E6000, 0x000297C4 /* prop/nokonoko00_2.dat */
-#define ASSET_PROP_PATAPATA00_2                                     0x0000040B, 0x4003CC00, 0x1990F800, 0x00027F38 /* prop/patapata00_2.dat */
-#define ASSET_PROP_HEIHO_2                                          0x0000040B, 0x40030574, 0x19937800, 0x0001D740 /* prop/heiho_2.dat */
-#define ASSET_PROP_HEIHO_3                                          0x0000040B, 0x40030574, 0x19955000, 0x0001D740 /* prop/heiho_3.dat */
-#define ASSET_PROP_HEIHO_4                                          0x0000040B, 0x40030574, 0x19972800, 0x0001D740 /* prop/heiho_4.dat */
-#define ASSET_PROP_HEIHO_5                                          0x0000040B, 0x40030574, 0x19990000, 0x0001D740 /* prop/heiho_5.dat */
-#define ASSET_PROP_KARON00                                          0x0000040B, 0x40038A88, 0x199AD800, 0x00023C60 /* prop/karon00.dat */
-#define ASSET_PROP_KARON00_2                                        0x0000040B, 0x4002A408, 0x199D1800, 0x0001AB60 /* prop/karon00_2.dat */
-#define ASSET_PROP_KARON00_3                                        0x0000040B, 0x40038A88, 0x199EC800, 0x00023C60 /* prop/karon00_3.dat */
-#define ASSET_PROP_KARON00_4                                        0x0000040B, 0x4002A408, 0x19A10800, 0x0001AB60 /* prop/karon00_4.dat */
-#define ASSET_PROP_HB00_2                                           0x0000040B, 0x4003AD18, 0x19A2B800, 0x00021DBC /* prop/hb00_2.dat */
-#define ASSET_PROP_HB00_3                                           0x0000040B, 0x4003AD18, 0x19A4D800, 0x00021DBC /* prop/hb00_3.dat */
-#define ARAM_ASSET_CHAR_MARIO_ARAM_MODEL                            0x0000040B, 0x4001E0CC, 0x00000000, 0x00012DE4 /* char/mario/aram_model.dat @ 0x1A15E800 */
-#define ARAM_ASSET_CHAR_LUIGI_ARAM_MODEL                            0x0000040B, 0x40025734, 0x00012E00, 0x0001803C /* char/luigi/aram_model.dat @ 0x1A171600 */
-#define ARAM_ASSET_CHAR_DONKEY_KONG_ARAM_MODEL                      0x0000040B, 0x4001D3B8, 0x0002AE40, 0x00015034 /* char/donkey_kong/aram_model.dat @ 0x1A189640 */
-#define ARAM_ASSET_CHAR_DIDDY_KONG_ARAM_MODEL                       0x0000040B, 0x40021A44, 0x0003FE80, 0x00015E08 /* char/diddy_kong/aram_model.dat @ 0x1A19E680 */
-#define ARAM_ASSET_CHAR_PEACH_ARAM_MODEL                            0x0000040B, 0x4001DA50, 0x00055CA0, 0x00014788 /* char/peach/aram_model.dat @ 0x1A1B44A0 */
-#define ARAM_ASSET_CHAR_DAISY_ARAM_MODEL                            0x0000040B, 0x40022118, 0x0006A440, 0x000187C0 /* char/daisy/aram_model.dat @ 0x1A1C8C40 */
-#define ARAM_ASSET_CHAR_YOSHI_ARAM_MODEL                            0x0000040B, 0x40018A20, 0x00082C00, 0x00012304 /* char/yoshi/aram_model.dat @ 0x1A1E1400 */
-#define ARAM_ASSET_CHAR_BABY_MARIO_ARAM_MODEL                       0x0000040B, 0x4001C328, 0x00094F20, 0x0001365C /* char/baby_mario/aram_model.dat @ 0x1A1F3720 */
-#define ARAM_ASSET_CHAR_BABY_LUIGI_ARAM_MODEL                       0x0000040B, 0x4001D77C, 0x000A8580, 0x00014104 /* char/baby_luigi/aram_model.dat @ 0x1A206D80 */
-#define ARAM_ASSET_CHAR_BOWSER_ARAM_MODEL                           0x0000040B, 0x40018B54, 0x000BC6A0, 0x00012A70 /* char/bowser/aram_model.dat @ 0x1A21AEA0 */
-#define ARAM_ASSET_CHAR_WARIO_ARAM_MODEL                            0x0000040B, 0x40020F10, 0x000CF120, 0x000147E0 /* char/wario/aram_model.dat @ 0x1A22D920 */
-#define ARAM_ASSET_CHAR_WALUIGI_ARAM_MODEL                          0x0000040B, 0x4001F64C, 0x000E3900, 0x00017088 /* char/waluigi/aram_model.dat @ 0x1A242100 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_ARAM_MODEL                 0x0000040B, 0x40020FDC, 0x000FA9A0, 0x00017938 /* char/koopa_troopa_red/aram_model.dat @ 0x1A2591A0 */
-#define ARAM_ASSET_CHAR_TOAD_RED_ARAM_MODEL                         0x0000040B, 0x400195B0, 0x001122E0, 0x0000F888 /* char/toad_red/aram_model.dat @ 0x1A270AE0 */
-#define ARAM_ASSET_CHAR_BOO_ARAM_MODEL                              0x0000040B, 0x40015CE0, 0x00121B80, 0x0000E0D0 /* char/boo/aram_model.dat @ 0x1A280380 */
-#define ARAM_ASSET_CHAR_TOADETTE_ARAM_MODEL                         0x0000040B, 0x40019EF0, 0x0012FC60, 0x00010BDC /* char/toadette/aram_model.dat @ 0x1A28E460 */
-#define ARAM_ASSET_CHAR_SHY_GUY_RED_ARAM_MODEL                      0x0000040B, 0x40016320, 0x00140840, 0x0000E1B8 /* char/shy_guy_red/aram_model.dat @ 0x1A29F040 */
-#define ARAM_ASSET_CHAR_BIRDO_ARAM_MODEL                            0x0000040B, 0x4001D724, 0x0014EA00, 0x00012518 /* char/birdo/aram_model.dat @ 0x1A2AD200 */
-#define ARAM_ASSET_CHAR_MONTY_MOLE_ARAM_MODEL                       0x0000040B, 0x40017DE0, 0x00160F20, 0x00010298 /* char/monty_mole/aram_model.dat @ 0x1A2BF720 */
-#define ARAM_ASSET_CHAR_BOWSER_JR_ARAM_MODEL                        0x0000040B, 0x4001ABB8, 0x001711C0, 0x0001390C /* char/bowser_jr/aram_model.dat @ 0x1A2CF9C0 */
-#define ARAM_ASSET_CHAR_PARATROOPA_RED_ARAM_MODEL                   0x0000040B, 0x40022D3C, 0x00184AE0, 0x00019184 /* char/paratroopa_red/aram_model.dat @ 0x1A2E32E0 */
-#define ARAM_ASSET_CHAR_PIANTA_BLUE_ARAM_MODEL                      0x0000040B, 0x4001881C, 0x0019DC80, 0x00010B50 /* char/pianta_blue/aram_model.dat @ 0x1A2FC480 */
-#define ARAM_ASSET_CHAR_NOKI_BLUE_ARAM_MODEL                        0x0000040B, 0x40011810, 0x001AE7E0, 0x0000BAFC /* char/noki_blue/aram_model.dat @ 0x1A30CFE0 */
-#define ARAM_ASSET_CHAR_TOADSWORTH_ARAM_MODEL                       0x0000040B, 0x4001CE58, 0x001BA2E0, 0x000132DC /* char/toadsworth/aram_model.dat @ 0x1A318AE0 */
-#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_ARAM_MODEL                   0x0000040B, 0x400150EC, 0x001CD5C0, 0x0000DD9C /* char/magikoopa_blue/aram_model.dat @ 0x1A32BDC0 */
-#define ARAM_ASSET_CHAR_KING_BOO_ARAM_MODEL                         0x0000040B, 0x40017300, 0x001DB360, 0x0000F260 /* char/king_boo/aram_model.dat @ 0x1A339B60 */
-#define ARAM_ASSET_CHAR_PETEY_PIRANHA_ARAM_MODEL                    0x0000040B, 0x400196C0, 0x001EA5C0, 0x000126C0 /* char/petey_piranha/aram_model.dat @ 0x1A348DC0 */
-#define ARAM_ASSET_CHAR_DIXIE_KONG_ARAM_MODEL                       0x0000040B, 0x4001F27C, 0x001FCC80, 0x000154D0 /* char/dixie_kong/aram_model.dat @ 0x1A35B480 */
-#define ARAM_ASSET_CHAR_GOOMBA_ARAM_MODEL                           0x0000040B, 0x400118C8, 0x00212160, 0x0000D7B8 /* char/goomba/aram_model.dat @ 0x1A370960 */
-#define ARAM_ASSET_CHAR_PARAGOOMBA_ARAM_MODEL                       0x0000040B, 0x40018028, 0x0021F920, 0x00012FD0 /* char/paragoomba/aram_model.dat @ 0x1A37E120 */
-#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_ARAM_MODEL                   0x0000040B, 0x40012910, 0x00232900, 0x0000CF04 /* char/dry_bones_gray/aram_model.dat @ 0x1A391100 */
-#define ARAM_ASSET_CHAR_DRY_BONES_RED_ARAM_MODEL                    0x0000040B, 0x40013AD4, 0x0023F820, 0x0000DDC8 /* char/dry_bones_red/aram_model.dat @ 0x1A39E020 */
-#define ARAM_ASSET_CHAR_FIRE_BRO_ARAM_MODEL                         0x0000040B, 0x4001AE1C, 0x0024D600, 0x0001157C /* char/fire_bro/aram_model.dat @ 0x1A3ABE00 */
+#define ASSET_PROP_KINOKO_CUP                                       0x0000040B, 0x400204C0, 0x191C1800, 0x00013FCC /* prop/kinoko_cup.dat, dev: kinoko_cup.gpc */
+#define ASSET_PROP_CH_GROUND                                        0x0000040B, 0x400D198C, 0x191D5800, 0x0005D268 /* prop/ch_ground.dat, dev: ch_ground.gpc */
+#define ASSET_PROP_MARIO00_2                                        0x0000040B, 0x4005A338, 0x19233000, 0x0003A448 /* prop/mario00_2.dat, dev: mario00.gpc */
+#define ASSET_PROP_PEACH00                                          0x0000040B, 0x4004D644, 0x1926D800, 0x00030E60 /* prop/peach00.dat, dev: peach00.gpc */
+#define ASSET_PROP_WARIO00                                          0x0000040B, 0x40061CB0, 0x1929E800, 0x0003E260 /* prop/wario00.dat, dev: wario00.gpc */
+#define ASSET_PROP_YOSHI00_2                                        0x0000040B, 0x40046B64, 0x192DD000, 0x0002E4EC /* prop/yoshi00_2.dat, dev: yoshi00.gpc */
+#define ASSET_PROP_DONKEY00                                         0x0000040B, 0x4004A820, 0x1930B800, 0x000316E0 /* prop/donkey00.dat, dev: donkey00.gpc */
+#define ASSET_PROP_KOOPA00                                          0x0000040B, 0x40047D78, 0x1933D000, 0x0002F2DC /* prop/koopa00.dat, dev: koopa00.gpc */
+#define ASSET_PROP_KOOPA_JR00                                       0x0000040B, 0x40042A7C, 0x1936C800, 0x0002AD8C /* prop/koopa_jr00.dat, dev: koopa_jr00.gpc */
+#define ASSET_PROP_MONTE_B00                                        0x0000040B, 0x40047B30, 0x19397800, 0x0002D5A8 /* prop/monte_b00.dat, dev: monte_B00.gpc */
+#define ASSET_PROP_KINOPIO00                                        0x0000040B, 0x4003F9D0, 0x193C5000, 0x00025C68 /* prop/kinopio00.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_KAMEKKU00                                        0x0000040B, 0x400413A4, 0x193EB000, 0x000292B0 /* prop/kamekku00.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_HEIHO                                            0x0000040B, 0x40030574, 0x19414800, 0x0001D740 /* prop/heiho.dat, dev: heiho.gpc */
+#define ASSET_PROP_NOKONOKO00                                       0x0000040B, 0x40044F28, 0x19432000, 0x0002D5EC /* prop/nokonoko00.dat, dev: nokonoko00.gpc */
+#define ASSET_PROP_KINOJI00                                         0x0000040B, 0x40036CD8, 0x1945F800, 0x00023828 /* prop/kinoji00.dat, dev: kinoji00.gpc */
+#define ASSET_PROP_LUIGI00_2                                        0x0000040B, 0x40062C34, 0x19483800, 0x000405F4 /* prop/luigi00_2.dat, dev: luigi00.gpc */
+#define ASSET_PROP_DIDDY00                                          0x0000040B, 0x4005C0CC, 0x194C4000, 0x0003C38C /* prop/diddy00.dat, dev: diddy00.gpc */
+#define ASSET_PROP_DAISY00                                          0x0000040B, 0x4004E624, 0x19500800, 0x000333F4 /* prop/daisy00.dat, dev: daisy00.gpc */
+#define ASSET_PROP_B_MARIO00_2                                      0x0000040B, 0x40047BF8, 0x19534000, 0x0002D124 /* prop/b_mario00_2.dat, dev: b_mario00.gpc */
+#define ASSET_PROP_B_LUIGI00_2                                      0x0000040B, 0x400474C4, 0x19561800, 0x0002D2C4 /* prop/b_luigi00_2.dat, dev: b_luigi00.gpc */
+#define ASSET_PROP_WALUIGI00                                        0x0000040B, 0x4005C08C, 0x1958F000, 0x0003F088 /* prop/waluigi00.dat, dev: waluigi00.gpc */
+#define ASSET_PROP_TERESA00                                         0x0000040B, 0x4002F3E8, 0x195CE800, 0x0001E374 /* prop/teresa00.dat, dev: teresa00.gpc */
+#define ASSET_PROP_KINOPICO00                                       0x0000040B, 0x40049F94, 0x195ED000, 0x0002D67C /* prop/kinopico00.dat, dev: kinopico00.gpc */
+#define ASSET_PROP_CATHERINE00                                      0x0000040B, 0x4004EB58, 0x1961A800, 0x00031A64 /* prop/catherine00.dat, dev: catherine00.gpc */
+#define ASSET_PROP_CHOROPU00                                        0x0000040B, 0x4002D3B8, 0x1964C800, 0x0001C224 /* prop/choropu00.dat, dev: choropu00.gpc */
+#define ASSET_PROP_PATAPATA00                                       0x0000040B, 0x400425E0, 0x19669000, 0x0002BC8C /* prop/patapata00.dat, dev: patapata00.gpc */
+#define ASSET_PROP_MONTE_B00_2                                      0x0000040B, 0x40040EF0, 0x19695000, 0x00028E20 /* prop/monte_b00_2.dat, dev: monte_B00.gpc */
+#define ASSET_PROP_MARE00                                           0x0000040B, 0x40035DC0, 0x196BE000, 0x00021B80 /* prop/mare00.dat, dev: mare00.gpc */
+#define ASSET_PROP_MARE00_2                                         0x0000040B, 0x40027FF8, 0x196E0000, 0x00018538 /* prop/mare00_2.dat, dev: mare00.gpc */
+#define ASSET_PROP_MARE00_3                                         0x0000040B, 0x40027FF8, 0x196F8800, 0x00018538 /* prop/mare00_3.dat, dev: mare00.gpc */
+#define ASSET_PROP_HB00                                             0x0000040B, 0x4003F0E8, 0x19711000, 0x00026FA4 /* prop/hb00.dat, dev: HB00.gpc */
+#define ASSET_PROP_KINOPIO00_2                                      0x0000040B, 0x4003F9D0, 0x19738000, 0x00025C68 /* prop/kinopio00_2.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_KINOPIO00_3                                      0x0000040B, 0x4003F9D0, 0x1975E000, 0x00025C68 /* prop/kinopio00_3.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_KINOPIO00_4                                      0x0000040B, 0x4003F9D0, 0x19784000, 0x00025C68 /* prop/kinopio00_4.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_KINOPIO00_5                                      0x0000040B, 0x4003F9D0, 0x197AA000, 0x00025C68 /* prop/kinopio00_5.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_KAMEKKU00_2                                      0x0000040B, 0x40034750, 0x197D0000, 0x000200C4 /* prop/kamekku00_2.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_KAMEKKU00_3                                      0x0000040B, 0x40034750, 0x197F0800, 0x000200C4 /* prop/kamekku00_3.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_KAMEKKU00_4                                      0x0000040B, 0x40034750, 0x19811000, 0x000200C4 /* prop/kamekku00_4.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_KING_TERESA00                                    0x0000040B, 0x4002E558, 0x19831800, 0x0001C538 /* prop/king_teresa00.dat, dev: king_teresa00.gpc */
+#define ASSET_PROP_BOSS_PACKUN                                      0x0000040B, 0x4003CA98, 0x1984E000, 0x0002768C /* prop/boss_packun.dat, dev: boss_packun.gpc */
+#define ASSET_PROP_DIXIE00                                          0x0000040B, 0x4005577C, 0x19875800, 0x000386A0 /* prop/dixie00.dat, dev: dixie00.gpc */
+#define ASSET_PROP_KURIBO00                                         0x0000040B, 0x40023EF8, 0x198AE000, 0x00017274 /* prop/kuribo00.dat, dev: kuribo00.gpc */
+#define ASSET_PROP_PATAKURI00                                       0x0000040B, 0x4003307C, 0x198C5800, 0x000203B8 /* prop/patakuri00.dat, dev: patakuri00.gpc */
+#define ASSET_PROP_NOKONOKO00_2                                     0x0000040B, 0x4003EF28, 0x198E6000, 0x000297C4 /* prop/nokonoko00_2.dat, dev: nokonoko00.gpc */
+#define ASSET_PROP_PATAPATA00_2                                     0x0000040B, 0x4003CC00, 0x1990F800, 0x00027F38 /* prop/patapata00_2.dat, dev: patapata00.gpc */
+#define ASSET_PROP_HEIHO_2                                          0x0000040B, 0x40030574, 0x19937800, 0x0001D740 /* prop/heiho_2.dat, dev: heiho.gpc */
+#define ASSET_PROP_HEIHO_3                                          0x0000040B, 0x40030574, 0x19955000, 0x0001D740 /* prop/heiho_3.dat, dev: heiho.gpc */
+#define ASSET_PROP_HEIHO_4                                          0x0000040B, 0x40030574, 0x19972800, 0x0001D740 /* prop/heiho_4.dat, dev: heiho.gpc */
+#define ASSET_PROP_HEIHO_5                                          0x0000040B, 0x40030574, 0x19990000, 0x0001D740 /* prop/heiho_5.dat, dev: heiho.gpc */
+#define ASSET_PROP_KARON00                                          0x0000040B, 0x40038A88, 0x199AD800, 0x00023C60 /* prop/karon00.dat, dev: Karon00.gpc */
+#define ASSET_PROP_KARON00_2                                        0x0000040B, 0x4002A408, 0x199D1800, 0x0001AB60 /* prop/karon00_2.dat, dev: Karon00.gpc */
+#define ASSET_PROP_KARON00_3                                        0x0000040B, 0x40038A88, 0x199EC800, 0x00023C60 /* prop/karon00_3.dat, dev: Karon00.gpc */
+#define ASSET_PROP_KARON00_4                                        0x0000040B, 0x4002A408, 0x19A10800, 0x0001AB60 /* prop/karon00_4.dat, dev: Karon00.gpc */
+#define ASSET_PROP_HB00_2                                           0x0000040B, 0x4003AD18, 0x19A2B800, 0x00021DBC /* prop/hb00_2.dat, dev: HB00.gpc */
+#define ASSET_PROP_HB00_3                                           0x0000040B, 0x4003AD18, 0x19A4D800, 0x00021DBC /* prop/hb00_3.dat, dev: HB00.gpc */
+#define ARAM_ASSET_CHAR_MARIO_ARAM_MODEL                            0x0000040B, 0x4001E0CC, 0x00000000, 0x00012DE4 /* char/mario/aram_model.dat @ 0x1A15E800, dev: char/nin00/model0.dat */
+#define ARAM_ASSET_CHAR_LUIGI_ARAM_MODEL                            0x0000040B, 0x40025734, 0x00012E00, 0x0001803C /* char/luigi/aram_model.dat @ 0x1A171600, dev: char/nin01/model0.dat */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_ARAM_MODEL                      0x0000040B, 0x4001D3B8, 0x0002AE40, 0x00015034 /* char/donkey_kong/aram_model.dat @ 0x1A189640, dev: char/nin02/model0.dat */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_ARAM_MODEL                       0x0000040B, 0x40021A44, 0x0003FE80, 0x00015E08 /* char/diddy_kong/aram_model.dat @ 0x1A19E680, dev: char/nin03/model0.dat */
+#define ARAM_ASSET_CHAR_PEACH_ARAM_MODEL                            0x0000040B, 0x4001DA50, 0x00055CA0, 0x00014788 /* char/peach/aram_model.dat @ 0x1A1B44A0, dev: char/nin04/model0.dat */
+#define ARAM_ASSET_CHAR_DAISY_ARAM_MODEL                            0x0000040B, 0x40022118, 0x0006A440, 0x000187C0 /* char/daisy/aram_model.dat @ 0x1A1C8C40, dev: char/nin05/model0.dat */
+#define ARAM_ASSET_CHAR_YOSHI_ARAM_MODEL                            0x0000040B, 0x40018A20, 0x00082C00, 0x00012304 /* char/yoshi/aram_model.dat @ 0x1A1E1400, dev: char/nin06/model0.dat */
+#define ARAM_ASSET_CHAR_BABY_MARIO_ARAM_MODEL                       0x0000040B, 0x4001C328, 0x00094F20, 0x0001365C /* char/baby_mario/aram_model.dat @ 0x1A1F3720, dev: char/nin07/model0.dat */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_ARAM_MODEL                       0x0000040B, 0x4001D77C, 0x000A8580, 0x00014104 /* char/baby_luigi/aram_model.dat @ 0x1A206D80, dev: char/nin08/model0.dat */
+#define ARAM_ASSET_CHAR_BOWSER_ARAM_MODEL                           0x0000040B, 0x40018B54, 0x000BC6A0, 0x00012A70 /* char/bowser/aram_model.dat @ 0x1A21AEA0, dev: char/nin09/model0.dat */
+#define ARAM_ASSET_CHAR_WARIO_ARAM_MODEL                            0x0000040B, 0x40020F10, 0x000CF120, 0x000147E0 /* char/wario/aram_model.dat @ 0x1A22D920, dev: char/nin10/model0.dat */
+#define ARAM_ASSET_CHAR_WALUIGI_ARAM_MODEL                          0x0000040B, 0x4001F64C, 0x000E3900, 0x00017088 /* char/waluigi/aram_model.dat @ 0x1A242100, dev: char/nin11/model0.dat */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_ARAM_MODEL                 0x0000040B, 0x40020FDC, 0x000FA9A0, 0x00017938 /* char/koopa_troopa_red/aram_model.dat @ 0x1A2591A0, dev: char/nin12/model0.dat */
+#define ARAM_ASSET_CHAR_TOAD_RED_ARAM_MODEL                         0x0000040B, 0x400195B0, 0x001122E0, 0x0000F888 /* char/toad_red/aram_model.dat @ 0x1A270AE0, dev: char/nin13/model0.dat */
+#define ARAM_ASSET_CHAR_BOO_ARAM_MODEL                              0x0000040B, 0x40015CE0, 0x00121B80, 0x0000E0D0 /* char/boo/aram_model.dat @ 0x1A280380, dev: char/nin14/model0.dat */
+#define ARAM_ASSET_CHAR_TOADETTE_ARAM_MODEL                         0x0000040B, 0x40019EF0, 0x0012FC60, 0x00010BDC /* char/toadette/aram_model.dat @ 0x1A28E460, dev: char/nin15/model0.dat */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_ARAM_MODEL                      0x0000040B, 0x40016320, 0x00140840, 0x0000E1B8 /* char/shy_guy_red/aram_model.dat @ 0x1A29F040, dev: char/nin16/model0.dat */
+#define ARAM_ASSET_CHAR_BIRDO_ARAM_MODEL                            0x0000040B, 0x4001D724, 0x0014EA00, 0x00012518 /* char/birdo/aram_model.dat @ 0x1A2AD200, dev: char/nin17/model0.dat */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_ARAM_MODEL                       0x0000040B, 0x40017DE0, 0x00160F20, 0x00010298 /* char/monty_mole/aram_model.dat @ 0x1A2BF720, dev: char/nin18/model0.dat */
+#define ARAM_ASSET_CHAR_BOWSER_JR_ARAM_MODEL                        0x0000040B, 0x4001ABB8, 0x001711C0, 0x0001390C /* char/bowser_jr/aram_model.dat @ 0x1A2CF9C0, dev: char/nin19/model0.dat */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_ARAM_MODEL                   0x0000040B, 0x40022D3C, 0x00184AE0, 0x00019184 /* char/paratroopa_red/aram_model.dat @ 0x1A2E32E0, dev: char/nin20/model0.dat */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_ARAM_MODEL                      0x0000040B, 0x4001881C, 0x0019DC80, 0x00010B50 /* char/pianta_blue/aram_model.dat @ 0x1A2FC480, dev: char/nin21/model0.dat */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_ARAM_MODEL                        0x0000040B, 0x40011810, 0x001AE7E0, 0x0000BAFC /* char/noki_blue/aram_model.dat @ 0x1A30CFE0, dev: char/nin24/model0.dat */
+#define ARAM_ASSET_CHAR_TOADSWORTH_ARAM_MODEL                       0x0000040B, 0x4001CE58, 0x001BA2E0, 0x000132DC /* char/toadsworth/aram_model.dat @ 0x1A318AE0, dev: char/nin28/model0.dat */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_ARAM_MODEL                   0x0000040B, 0x400150EC, 0x001CD5C0, 0x0000DD9C /* char/magikoopa_blue/aram_model.dat @ 0x1A32BDC0, dev: char/nin33/model0.dat */
+#define ARAM_ASSET_CHAR_KING_BOO_ARAM_MODEL                         0x0000040B, 0x40017300, 0x001DB360, 0x0000F260 /* char/king_boo/aram_model.dat @ 0x1A339B60, dev: char/nin37/model0.dat */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_ARAM_MODEL                    0x0000040B, 0x400196C0, 0x001EA5C0, 0x000126C0 /* char/petey_piranha/aram_model.dat @ 0x1A348DC0, dev: char/nin38/model0.dat */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_ARAM_MODEL                       0x0000040B, 0x4001F27C, 0x001FCC80, 0x000154D0 /* char/dixie_kong/aram_model.dat @ 0x1A35B480, dev: char/nin39/model0.dat */
+#define ARAM_ASSET_CHAR_GOOMBA_ARAM_MODEL                           0x0000040B, 0x400118C8, 0x00212160, 0x0000D7B8 /* char/goomba/aram_model.dat @ 0x1A370960, dev: char/nin40/model0.dat */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_ARAM_MODEL                       0x0000040B, 0x40018028, 0x0021F920, 0x00012FD0 /* char/paragoomba/aram_model.dat @ 0x1A37E120, dev: char/nin41/model0.dat */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_ARAM_MODEL                   0x0000040B, 0x40012910, 0x00232900, 0x0000CF04 /* char/dry_bones_gray/aram_model.dat @ 0x1A391100, dev: char/nin48/model0.dat */
+#define ARAM_ASSET_CHAR_DRY_BONES_RED_ARAM_MODEL                    0x0000040B, 0x40013AD4, 0x0023F820, 0x0000DDC8 /* char/dry_bones_red/aram_model.dat @ 0x1A39E020, dev: char/nin50/model0.dat */
+#define ARAM_ASSET_CHAR_FIRE_BRO_ARAM_MODEL                         0x0000040B, 0x4001AE1C, 0x0024D600, 0x0001157C /* char/fire_bro/aram_model.dat @ 0x1A3ABE00, dev: char/nin52/model0.dat */
 #define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_ARAM_TEXTURES            0x0000040B, 0x40008740, 0x0025EB80, 0x00005084 /* char/koopa_troopa_green/aram_textures.dat @ 0x1A3BD380 */
 #define ARAM_ASSET_CHAR_TOAD_BLUE_ARAM_TEXTURES                     0x0000040B, 0x40007960, 0x00263C20, 0x00003E14 /* char/toad_blue/aram_textures.dat @ 0x1A3C2420 */
 #define ARAM_ASSET_CHAR_TOAD_YELLOW_ARAM_TEXTURES                   0x0000040B, 0x40007960, 0x00267A40, 0x00003DF4 /* char/toad_yellow/aram_textures.dat @ 0x1A3C6240 */
@@ -1501,38 +1506,38 @@
 #define ARAM_ASSET_CHAR_BOOMERANG_BRO_HANDPOSE_BATTING              0x0000040B, 0x40000124, 0x00407400, 0x000000A4 /* char/boomerang_bro/handpose_batting.dat @ 0x1A565C00 */
 #define ARAM_ASSET_CHAR_BOOMERANG_BRO_HANDPOSE_PITCHING             0x0000040B, 0x400000FC, 0x004074C0, 0x00000080 /* char/boomerang_bro/handpose_pitching.dat @ 0x1A565CC0 */
 #define ARAM_ASSET_CHAR_BOOMERANG_BRO_HANDPOSE_CATCHING             0x0000040B, 0x400000C8, 0x00407540, 0x00000058 /* char/boomerang_bro/handpose_catching.dat @ 0x1A565D40 */
-#define ARAM_ASSET_CHAR_MARIO_ARAM_RIG                              0x0000040B, 0x4000EFCE, 0x004075A0, 0x00008CDC /* char/mario/aram_rig.dat @ 0x1A565DA0 */
-#define ARAM_ASSET_CHAR_LUIGI_ARAM_RIG                              0x0000040B, 0x4000E896, 0x00410280, 0x00008ADC /* char/luigi/aram_rig.dat @ 0x1A56EA80 */
-#define ARAM_ASSET_CHAR_DONKEY_KONG_ARAM_RIG                        0x0000040B, 0x4000A1B0, 0x00418D60, 0x00005930 /* char/donkey_kong/aram_rig.dat @ 0x1A577560 */
-#define ARAM_ASSET_CHAR_DIDDY_KONG_ARAM_RIG                         0x0000040B, 0x4000D3E4, 0x0041E6A0, 0x00007AC8 /* char/diddy_kong/aram_rig.dat @ 0x1A57CEA0 */
-#define ARAM_ASSET_CHAR_PEACH_ARAM_RIG                              0x0000040B, 0x4000C5B2, 0x00426180, 0x00006B28 /* char/peach/aram_rig.dat @ 0x1A584980 */
-#define ARAM_ASSET_CHAR_DAISY_ARAM_RIG                              0x0000040B, 0x4000AEE6, 0x0042CCC0, 0x00006214 /* char/daisy/aram_rig.dat @ 0x1A58B4C0 */
-#define ARAM_ASSET_CHAR_YOSHI_ARAM_RIG                              0x0000040B, 0x4000BDA2, 0x00432EE0, 0x00006620 /* char/yoshi/aram_rig.dat @ 0x1A5916E0 */
-#define ARAM_ASSET_CHAR_BABY_MARIO_ARAM_RIG                         0x0000040B, 0x4000B8F8, 0x00439500, 0x00006478 /* char/baby_mario/aram_rig.dat @ 0x1A597D00 */
-#define ARAM_ASSET_CHAR_BABY_LUIGI_ARAM_RIG                         0x0000040B, 0x400072FA, 0x0043F980, 0x00003440 /* char/baby_luigi/aram_rig.dat @ 0x1A59E180 */
-#define ARAM_ASSET_CHAR_BOWSER_ARAM_RIG                             0x0000040B, 0x4000AC66, 0x00442DC0, 0x00005A5C /* char/bowser/aram_rig.dat @ 0x1A5A15C0 */
-#define ARAM_ASSET_CHAR_WARIO_ARAM_RIG                              0x0000040B, 0x40012FA4, 0x00448820, 0x0000B900 /* char/wario/aram_rig.dat @ 0x1A5A7020 */
-#define ARAM_ASSET_CHAR_WALUIGI_ARAM_RIG                            0x0000040B, 0x40014482, 0x00454120, 0x0000CC6C /* char/waluigi/aram_rig.dat @ 0x1A5B2920 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_ARAM_RIG                   0x0000040B, 0x400094FC, 0x00460DA0, 0x00004898 /* char/koopa_troopa_red/aram_rig.dat @ 0x1A5BF5A0 */
-#define ARAM_ASSET_CHAR_TOAD_RED_ARAM_RIG                           0x0000040B, 0x4000A956, 0x00465640, 0x000058FC /* char/toad_red/aram_rig.dat @ 0x1A5C3E40 */
-#define ARAM_ASSET_CHAR_BOO_ARAM_RIG                                0x0000040B, 0x40007FCC, 0x0046AF40, 0x00003DD4 /* char/boo/aram_rig.dat @ 0x1A5C9740 */
-#define ARAM_ASSET_CHAR_TOADETTE_ARAM_RIG                           0x0000040B, 0x4000CEF0, 0x0046ED20, 0x00007364 /* char/toadette/aram_rig.dat @ 0x1A5CD520 */
-#define ARAM_ASSET_CHAR_SHY_GUY_RED_ARAM_RIG                        0x0000040B, 0x4000A4DC, 0x004760A0, 0x00005138 /* char/shy_guy_red/aram_rig.dat @ 0x1A5D48A0 */
-#define ARAM_ASSET_CHAR_BIRDO_ARAM_RIG                              0x0000040B, 0x4000C0B2, 0x0047B1E0, 0x00006B48 /* char/birdo/aram_rig.dat @ 0x1A5D99E0 */
-#define ARAM_ASSET_CHAR_MONTY_MOLE_ARAM_RIG                         0x0000040B, 0x4000BCBA, 0x00481D40, 0x00006588 /* char/monty_mole/aram_rig.dat @ 0x1A5E0540 */
-#define ARAM_ASSET_CHAR_BOWSER_JR_ARAM_RIG                          0x0000040B, 0x4000A028, 0x004882E0, 0x00005460 /* char/bowser_jr/aram_rig.dat @ 0x1A5E6AE0 */
-#define ARAM_ASSET_CHAR_PARATROOPA_RED_ARAM_RIG                     0x0000040B, 0x40007B86, 0x0048D740, 0x000039A8 /* char/paratroopa_red/aram_rig.dat @ 0x1A5EBF40 */
-#define ARAM_ASSET_CHAR_PIANTA_BLUE_ARAM_RIG                        0x0000040B, 0x4000D3D6, 0x00491100, 0x00007510 /* char/pianta_blue/aram_rig.dat @ 0x1A5EF900 */
-#define ARAM_ASSET_CHAR_NOKI_BLUE_ARAM_RIG                          0x0000040B, 0x400094DA, 0x00498620, 0x00004DC0 /* char/noki_blue/aram_rig.dat @ 0x1A5F6E20 */
-#define ARAM_ASSET_CHAR_HAMMER_BRO_ARAM_RIG                         0x0000040B, 0x40008E8E, 0x0049D3E0, 0x00004890 /* char/hammer_bro/aram_rig.dat @ 0x1A5FBBE0 */
-#define ARAM_ASSET_CHAR_TOADSWORTH_ARAM_RIG                         0x0000040B, 0x4000A3F8, 0x004A1C80, 0x000055E4 /* char/toadsworth/aram_rig.dat @ 0x1A600480 */
-#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_ARAM_RIG                     0x0000040B, 0x4000B4A4, 0x004A7280, 0x000064C4 /* char/magikoopa_blue/aram_rig.dat @ 0x1A605A80 */
-#define ARAM_ASSET_CHAR_KING_BOO_ARAM_RIG                           0x0000040B, 0x40007FCC, 0x004AD760, 0x00003DD4 /* char/king_boo/aram_rig.dat @ 0x1A60BF60 */
-#define ARAM_ASSET_CHAR_PETEY_PIRANHA_ARAM_RIG                      0x0000040B, 0x4000DD92, 0x004B1540, 0x00007374 /* char/petey_piranha/aram_rig.dat @ 0x1A60FD40 */
-#define ARAM_ASSET_CHAR_DIXIE_KONG_ARAM_RIG                         0x0000040B, 0x4000D5B0, 0x004B88C0, 0x00007A18 /* char/dixie_kong/aram_rig.dat @ 0x1A6170C0 */
-#define ARAM_ASSET_CHAR_GOOMBA_ARAM_RIG                             0x0000040B, 0x4000AA9C, 0x004C02E0, 0x00005AE0 /* char/goomba/aram_rig.dat @ 0x1A61EAE0 */
-#define ARAM_ASSET_CHAR_PARAGOOMBA_ARAM_RIG                         0x0000040B, 0x4000E134, 0x004C5DC0, 0x00007100 /* char/paragoomba/aram_rig.dat @ 0x1A6245C0 */
-#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_ARAM_RIG                     0x0000040B, 0x4000B02E, 0x004CCEC0, 0x00005BDC /* char/dry_bones_gray/aram_rig.dat @ 0x1A62B6C0 */
+#define ARAM_ASSET_CHAR_MARIO_ARAM_RIG                              0x0000040B, 0x4000EFCE, 0x004075A0, 0x00008CDC /* char/mario/aram_rig.dat @ 0x1A565DA0, dev: char/nin00/motes2.dat */
+#define ARAM_ASSET_CHAR_LUIGI_ARAM_RIG                              0x0000040B, 0x4000E896, 0x00410280, 0x00008ADC /* char/luigi/aram_rig.dat @ 0x1A56EA80, dev: char/nin01/motes2.dat */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_ARAM_RIG                        0x0000040B, 0x4000A1B0, 0x00418D60, 0x00005930 /* char/donkey_kong/aram_rig.dat @ 0x1A577560, dev: char/nin02/motes2.dat */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_ARAM_RIG                         0x0000040B, 0x4000D3E4, 0x0041E6A0, 0x00007AC8 /* char/diddy_kong/aram_rig.dat @ 0x1A57CEA0, dev: char/nin03/motes2.dat */
+#define ARAM_ASSET_CHAR_PEACH_ARAM_RIG                              0x0000040B, 0x4000C5B2, 0x00426180, 0x00006B28 /* char/peach/aram_rig.dat @ 0x1A584980, dev: char/nin04/motes2.dat */
+#define ARAM_ASSET_CHAR_DAISY_ARAM_RIG                              0x0000040B, 0x4000AEE6, 0x0042CCC0, 0x00006214 /* char/daisy/aram_rig.dat @ 0x1A58B4C0, dev: char/nin05/motes2.dat */
+#define ARAM_ASSET_CHAR_YOSHI_ARAM_RIG                              0x0000040B, 0x4000BDA2, 0x00432EE0, 0x00006620 /* char/yoshi/aram_rig.dat @ 0x1A5916E0, dev: char/nin06/motes2.dat */
+#define ARAM_ASSET_CHAR_BABY_MARIO_ARAM_RIG                         0x0000040B, 0x4000B8F8, 0x00439500, 0x00006478 /* char/baby_mario/aram_rig.dat @ 0x1A597D00, dev: char/nin07/motes2.dat */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_ARAM_RIG                         0x0000040B, 0x400072FA, 0x0043F980, 0x00003440 /* char/baby_luigi/aram_rig.dat @ 0x1A59E180, dev: char/nin08/motes2.dat */
+#define ARAM_ASSET_CHAR_BOWSER_ARAM_RIG                             0x0000040B, 0x4000AC66, 0x00442DC0, 0x00005A5C /* char/bowser/aram_rig.dat @ 0x1A5A15C0, dev: char/nin09/motes2.dat */
+#define ARAM_ASSET_CHAR_WARIO_ARAM_RIG                              0x0000040B, 0x40012FA4, 0x00448820, 0x0000B900 /* char/wario/aram_rig.dat @ 0x1A5A7020, dev: char/nin10/motes2.dat */
+#define ARAM_ASSET_CHAR_WALUIGI_ARAM_RIG                            0x0000040B, 0x40014482, 0x00454120, 0x0000CC6C /* char/waluigi/aram_rig.dat @ 0x1A5B2920, dev: char/nin11/motes2.dat */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_ARAM_RIG                   0x0000040B, 0x400094FC, 0x00460DA0, 0x00004898 /* char/koopa_troopa_red/aram_rig.dat @ 0x1A5BF5A0, dev: char/nin12/motes2.dat */
+#define ARAM_ASSET_CHAR_TOAD_RED_ARAM_RIG                           0x0000040B, 0x4000A956, 0x00465640, 0x000058FC /* char/toad_red/aram_rig.dat @ 0x1A5C3E40, dev: char/nin13/motes2.dat */
+#define ARAM_ASSET_CHAR_BOO_ARAM_RIG                                0x0000040B, 0x40007FCC, 0x0046AF40, 0x00003DD4 /* char/boo/aram_rig.dat @ 0x1A5C9740, dev: char/nin14/motes2.dat */
+#define ARAM_ASSET_CHAR_TOADETTE_ARAM_RIG                           0x0000040B, 0x4000CEF0, 0x0046ED20, 0x00007364 /* char/toadette/aram_rig.dat @ 0x1A5CD520, dev: char/nin15/motes2.dat */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_ARAM_RIG                        0x0000040B, 0x4000A4DC, 0x004760A0, 0x00005138 /* char/shy_guy_red/aram_rig.dat @ 0x1A5D48A0, dev: char/nin16/motes2.dat */
+#define ARAM_ASSET_CHAR_BIRDO_ARAM_RIG                              0x0000040B, 0x4000C0B2, 0x0047B1E0, 0x00006B48 /* char/birdo/aram_rig.dat @ 0x1A5D99E0, dev: char/nin17/motes2.dat */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_ARAM_RIG                         0x0000040B, 0x4000BCBA, 0x00481D40, 0x00006588 /* char/monty_mole/aram_rig.dat @ 0x1A5E0540, dev: char/nin18/motes2.dat */
+#define ARAM_ASSET_CHAR_BOWSER_JR_ARAM_RIG                          0x0000040B, 0x4000A028, 0x004882E0, 0x00005460 /* char/bowser_jr/aram_rig.dat @ 0x1A5E6AE0, dev: char/nin19/motes2.dat */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_ARAM_RIG                     0x0000040B, 0x40007B86, 0x0048D740, 0x000039A8 /* char/paratroopa_red/aram_rig.dat @ 0x1A5EBF40, dev: char/nin20/motes2.dat */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_ARAM_RIG                        0x0000040B, 0x4000D3D6, 0x00491100, 0x00007510 /* char/pianta_blue/aram_rig.dat @ 0x1A5EF900, dev: char/nin21/motes2.dat */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_ARAM_RIG                          0x0000040B, 0x400094DA, 0x00498620, 0x00004DC0 /* char/noki_blue/aram_rig.dat @ 0x1A5F6E20, dev: char/nin24/motes2.dat */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_ARAM_RIG                         0x0000040B, 0x40008E8E, 0x0049D3E0, 0x00004890 /* char/hammer_bro/aram_rig.dat @ 0x1A5FBBE0, dev: char/nin27/motes2.dat */
+#define ARAM_ASSET_CHAR_TOADSWORTH_ARAM_RIG                         0x0000040B, 0x4000A3F8, 0x004A1C80, 0x000055E4 /* char/toadsworth/aram_rig.dat @ 0x1A600480, dev: char/nin28/motes2.dat */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_ARAM_RIG                     0x0000040B, 0x4000B4A4, 0x004A7280, 0x000064C4 /* char/magikoopa_blue/aram_rig.dat @ 0x1A605A80, dev: char/nin33/motes2.dat */
+#define ARAM_ASSET_CHAR_KING_BOO_ARAM_RIG                           0x0000040B, 0x40007FCC, 0x004AD760, 0x00003DD4 /* char/king_boo/aram_rig.dat @ 0x1A60BF60, dev: char/nin37/motes2.dat */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_ARAM_RIG                      0x0000040B, 0x4000DD92, 0x004B1540, 0x00007374 /* char/petey_piranha/aram_rig.dat @ 0x1A60FD40, dev: char/nin38/motes2.dat */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_ARAM_RIG                         0x0000040B, 0x4000D5B0, 0x004B88C0, 0x00007A18 /* char/dixie_kong/aram_rig.dat @ 0x1A6170C0, dev: char/nin39/motes2.dat */
+#define ARAM_ASSET_CHAR_GOOMBA_ARAM_RIG                             0x0000040B, 0x4000AA9C, 0x004C02E0, 0x00005AE0 /* char/goomba/aram_rig.dat @ 0x1A61EAE0, dev: char/nin40/motes2.dat */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_ARAM_RIG                         0x0000040B, 0x4000E134, 0x004C5DC0, 0x00007100 /* char/paragoomba/aram_rig.dat @ 0x1A6245C0, dev: char/nin41/motes2.dat */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_ARAM_RIG                     0x0000040B, 0x4000B02E, 0x004CCEC0, 0x00005BDC /* char/dry_bones_gray/aram_rig.dat @ 0x1A62B6C0, dev: char/nin48/motes2.dat */
 #define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_00                0x0000040B, 0x400004D8, 0x004D2AA0, 0x00000340 /* char/shared/handpose_event_set_00.dat @ 0x1A6312A0 */
 #define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_01                0x0000040B, 0x40000314, 0x004D2DE0, 0x00000204 /* char/shared/handpose_event_set_01.dat @ 0x1A6315E0 */
 #define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_02                0x0000040B, 0x40000280, 0x004D3000, 0x000001C4 /* char/shared/handpose_event_set_02.dat @ 0x1A631800 */

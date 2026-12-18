@@ -11,7 +11,9 @@ Usage:
     python tools/gen_assets_h.py            # reads config/GYQE01/assets.txt
 
 To rename a file, change its path in assets.txt, rerun this, and update the
-macro's uses in src/. The header is committed; rerun this whenever the list
+macro's uses in src/. The last column keeps the file's original development
+name where one is known (debug.rel's path list, or the asset name embedded in
+the file); it goes into the macro's comment and is never dropped on a rename. The header is committed; rerun this whenever the list
 changes.
 """
 
@@ -37,9 +39,9 @@ def read_list(path):
             if parts[0] == "aram_chunk":
                 aram_chunk = int(parts[1], 16)
                 continue
-            if len(parts) != 8:
+            if len(parts) != 9:
                 sys.exit(f"{path}: bad line: {line}")
-            name, offset, disc_size, flags_size, lookback, repeat, _slot, rel = parts
+            name, offset, disc_size, flags_size, lookback, repeat, _slot, rel, original = parts
             files.append(
                 {
                     "path": name,
@@ -49,6 +51,7 @@ def read_list(path):
                     "lookback": int(lookback),
                     "repeat": int(repeat),
                     "rel": rel == "1",
+                    "original": None if original == "-" else original,
                 }
             )
     if aram_chunk is None and any(f["rel"] for f in files):
@@ -57,7 +60,8 @@ def read_list(path):
 
 
 def macro_base(path, rel):
-    stem = re.sub(r"\.dat$", "", path)
+    # The ARAM_ prefix already says aram/, so the folder is dropped from the name.
+    stem = re.sub(r"\.dat$", "", re.sub(r"^aram/", "", path))
     stem = re.sub(r"[^A-Za-z0-9]+", "_", stem).strip("_").upper()
     return ("ARAM_ASSET_" if rel else "ASSET_") + stem
 
@@ -101,9 +105,14 @@ HEADER = """\
  * ASSET_<path>: offset is absolute in ZZZZ.dat.
  * ARAM_ASSET_<path>: the file is inside the ARAM chunk that starts at
  *     ASSET_ARAM_CHUNK_OFFSET, and its offset is relative to that chunk
- *     (AramCharacterFiles uses these). The comment gives the absolute offset.
+ *     (AramCharacterFiles uses these). Its path starts with aram/, which the
+ *     name leaves out. The comment gives the absolute offset.
  *
- * Names: the file's path without ".dat", every run of characters other than
+ * "dev:" in a comment is the file's original development name, where one is
+ * known: a path from debug.rel's file list (char/ninNN/...) or the asset name
+ * embedded in the file (stadium0.gpc). See docs/naming.md.
+ *
+ * Names: the file's path without ".dat" (and without a leading "aram/"), every run of characters other than
  * letters and digits turned into one "_", uppercased, with the prefix above.
  * If two paths give the same name, the files are taken in (offset, path)
  * order and the later ones get "_2", "_3", .... Every path in the list gets
@@ -130,6 +139,8 @@ def render(aram_chunk, files):
         comment = f["path"]
         if f["rel"]:
             comment += f" @ 0x{f['offset']:08X}"
+        if f["original"]:
+            comment += f", dev: {f['original']}"
         out.append(
             f"#define {f['macro']:<{width}} 0x{w0:08X}, 0x{flags:08X}, 0x{offset:08X}, 0x{size:08X} /* {comment} */\n"
         )
