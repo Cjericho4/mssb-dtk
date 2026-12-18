@@ -22,8 +22,8 @@ typedef struct AnimVsRow {
 extern AnimScreenState *lbl_3_common_bss_1323C;
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern AnimVsRow vsSituations[VS_ROW_COUNT];
-extern AnimSetupEntry lbl_3_data_1E434[];
-extern AnimSetupEntry lbl_3_data_1F090[];
+extern AnimSetupEntry animSetupEntries[];
+extern AnimSetupEntry animSetupFielderEntries[];
 extern AnimSetupEntry lbl_3_data_1D28[];
 extern u8 *lbl_3_data_1F40[];
 
@@ -127,7 +127,7 @@ void animSetup_applyEntry(int setupIndex, int queueAnim) {
     f32 direction;
     s32 animFlag;
 
-    entry = &lbl_3_data_1E434[setupIndex];
+    entry = &animSetupEntries[setupIndex];
     slot = entry->slot;
     lbl_3_common_bss_1323C->_240[slot] = setupIndex;
     if (slot <= 8) {
@@ -212,7 +212,7 @@ void animSetup_applyFielderEntry(int setupIndex) {
     int i;
     u8 slot;
 
-    entry = &lbl_3_data_1F090[setupIndex];
+    entry = &animSetupFielderEntries[setupIndex];
     slot = entry->slot;
 
     for (i = 0; i < 9; i++) {

@@ -378,7 +378,7 @@ static inline int getPanFromWorldPos(f32 x, f32 y, f32 z) {
     int pan = 0x3f;
 
     if (audioFileDescriptors.soundMode == 1) {
-        fn_3_1650C(&screenX, &screenY, TRUE, x, -y, z);
+        projectWorldToScreen(&screenX, &screenY, TRUE, x, -y, z);
         if (screenX < 0) {
             pan = 0;
         } else if (screenX > 640) {
@@ -562,7 +562,7 @@ SND_VOICEID animateThrownBall(int soundNumber, f32 x, f32 y, f32 z) {
     int pan = 0x3f;
 
     if (audioFileDescriptors.soundMode == 1) {
-        fn_3_1650C(&screenX, &screenY, TRUE, x, -y, z);
+        projectWorldToScreen(&screenX, &screenY, TRUE, x, -y, z);
         if (screenX < 0) {
             pan = 0;
         } else if (screenX > 640) {

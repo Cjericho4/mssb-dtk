@@ -728,7 +728,7 @@ s32 lbl_3_data_1E3E4[] = {
     1, 6, 14, 7, 0, 9, 1, 12, 9000, 2000,
     1, 13, 9000, 2000, 1, 5, 5, 3, 90, 2,
 };
-AnimSetupEntry lbl_3_data_1E434[113] = {
+AnimSetupEntry animSetupEntries[113] = {
     { {0.0f, -0.26f, 19.0f}, 0.0f, 63, 0, 0, 0, 1, 3, 1, 0, {0, 0} },
     { {0.0f, 0.0f, -3.0f}, 4.0f, 2, 0, 1, 0, 1, 3, 1, 0, {0, 0} },
     { {20.0f, 0.0f, 25.0f}, 0.6f, 2, 0, 2, 0, 1, 3, 1, 0, {0, 0} },
@@ -843,7 +843,7 @@ AnimSetupEntry lbl_3_data_1E434[113] = {
     { {8.0f, 0.0f, -1.0f}, 0.0f, 108, 0, 7, 0, 1, 3, 1, 0, {0, 0} },
     { {8.0f, 0.0f, -1.0f}, 0.0f, 108, 0, 8, 0, 1, 3, 1, 0, {0, 0} },
 };
-u32 lbl_3_data_1F090[] = {
+u32 animSetupFielderEntries[] = {
     0, 0x3e4ccccd, 0x41d00000, 0, 0x6e0000, 0x3, 0x1000000, 0x40400000, 0x3e4ccccd, 0x41f00000,
     0, 0x6c0000, 0x1000103, 0x1000000, 0xc0400000, 0x3e4ccccd, 0x41f00000, 0, 0x6c0000, 0x2000103,
     0x1000000, 0x40c00000, 0, 0x41f00000, 0, 0x6c0000, 0x3000103, 0x1000000, 0xc0c00000, 0,
@@ -1191,7 +1191,7 @@ BOOL fn_3_2281C(int);
 void fn_3_BA150(void);
 extern void** getAnimObjectActor(void*);
 static s16 lbl_3_bss_B67C[14];
-static s16 lbl_3_bss_B67A;
+static s16 camDebugPointCount;
 static s16 pad_05_0000B678_bss;
 void screenParticles_startFromScript(void);
 void fn_3_7BC0C(void);
@@ -1411,7 +1411,7 @@ static inline void camSetView(void) {
 #define CAM_SCRIPT_START() \
     do { \
         CTX->_0120 = camCountTableEntries(CAMF(u32*, 0x1B4)); \
-        memcpy(CTX->_0990, fn_3_1069B0(CAMF(u32*, 0x1B4), CTX->_0940), 0x8000); \
+        memcpy(CTX->_0990, camScript_getTableEntry(CAMF(u32*, 0x1B4), CTX->_0940), 0x8000); \
         camScriptResetState(); \
         camScriptRelocate(CTX->_0990); \
         camSetView(); \
@@ -1433,7 +1433,7 @@ void someAllocFunction(void) {
 }
 
 // .text:0x00106BA0 size:0x25C mapped:0x80745C34
-void fn_3_106BA0(void) {
+void camScript_initScripts(void) {
     int i;
     for (i = 0; i < 2; i++) {
         CAMG->scripts[i]._0124 = 1;
@@ -1472,7 +1472,7 @@ void fn_3_106BA0(void) {
         memcpy(&CAMG->scripts[i]._00B8, &g_pCamera->_284C, sizeof(VecXYZ));
     }
     g_pCamera->_28A9 = 0;
-    fn_3_FD5A8();
+    camSpline_resetBoth();
 }
 
 // .text:0x001069C0 size:0x1E0 mapped:0x80745A54
@@ -1485,11 +1485,11 @@ void camScriptResetState(void) {
     for (i = 0; i < 0x200; i++) {
         CTX->_0128[i] = 0;
     }
-    fn_3_FD5A8();
+    camSpline_resetBoth();
 }
 
 // .text:0x001069B0 size:0x10 mapped:0x80745A44
-u8* fn_3_1069B0(u32* table, int idx) {
+u8* camScript_getTableEntry(u32* table, int idx) {
     return (u8*)table + table[idx];
 }
 
@@ -1512,7 +1512,7 @@ static inline void camGetActorPosition(s32 slot, VecXYZ* pos) {
 }
 
 // .text:0x00106270 size:0x71C mapped:0x80745304
-void fn_3_106270(VecXYZ* out) {
+void camScript_getTargetPosition(VecXYZ* out) {
     g_Stats_s* stats = &g_Stats;
     s16 sel = CTX->_0946;
     VecXYZ loc;
@@ -1608,7 +1608,7 @@ void fn_3_106270(VecXYZ* out) {
 }
 
 // .text:0x0010617C size:0xF4 mapped:0x80745210
-BOOL fn_3_10617C(int idx, int bone, Vec* out) {
+BOOL camGetActorBonePosition(int idx, int bone, Vec* out) {
     CamActor* actor = ANIM_OBJ(idx);
     Vec tmp;
     if (actor == NULL) {
@@ -1632,46 +1632,46 @@ BOOL fn_3_10617C(int idx, int bone, Vec* out) {
 }
 
 // .text:0x001060D8 size:0xA4 mapped:0x8074516C
-void fn_3_1060D8(void) {
+void camDebugPoints_clear(void) {
     VecXYZ* pts = CTX->_0098;
     s32 i;
-    lbl_3_bss_B67A = 0;
+    camDebugPointCount = 0;
     for (i = 0; i < CAM_POINT_CAPACITY; i++) {
         pts[i].x = pts[i].y = pts[i].z = CAM_POINT_UNUSED;
     }
 }
 
 // .text:0x00106014 size:0xC4 mapped:0x807450A8
-void fn_3_106014(f32 x, f32 y, f32 z) {
+void camDebugPoints_add(f32 x, f32 y, f32 z) {
     VecXYZ* pts = CTX->_0098;
-    if (lbl_3_bss_B67A == 0) {
-        pts[lbl_3_bss_B67A].x = x;
-        pts[lbl_3_bss_B67A].y = y;
-        pts[lbl_3_bss_B67A].z = z;
-        lbl_3_bss_B67A++;
+    if (camDebugPointCount == 0) {
+        pts[camDebugPointCount].x = x;
+        pts[camDebugPointCount].y = y;
+        pts[camDebugPointCount].z = z;
+        camDebugPointCount++;
         return;
     }
-    if (x == pts[lbl_3_bss_B67A - 1].x) {
+    if (x == pts[camDebugPointCount - 1].x) {
         return;
     }
-    if (y == pts[lbl_3_bss_B67A - 1].y) {
+    if (y == pts[camDebugPointCount - 1].y) {
         return;
     }
-    if (z == pts[lbl_3_bss_B67A - 1].z) {
+    if (z == pts[camDebugPointCount - 1].z) {
         return;
     }
-    pts[lbl_3_bss_B67A].x = x;
-    pts[lbl_3_bss_B67A].y = y;
-    pts[lbl_3_bss_B67A].z = z;
-    if (lbl_3_bss_B67A >= CAM_POINT_CAPACITY) {
+    pts[camDebugPointCount].x = x;
+    pts[camDebugPointCount].y = y;
+    pts[camDebugPointCount].z = z;
+    if (camDebugPointCount >= CAM_POINT_CAPACITY) {
         return;
     }
-    lbl_3_bss_B67A++;
+    camDebugPointCount++;
 }
 
 #pragma dont_inline on
 // .text:0x00105E00 size:0x214 mapped:0x80744E94
-void fn_3_105E00(s16 x, s16 y, s16 w, s16 h) {
+void camDebug_drawRect(s16 x, s16 y, s16 w, s16 h) {
     Mtx44 proj;
     Mtx mtx;
     s16 right = x + w;
@@ -1710,7 +1710,7 @@ void fn_3_105E00(s16 x, s16 y, s16 w, s16 h) {
 #pragma dont_inline reset
 
 // .text:0x00105CDC size:0x124 mapped:0x80744D70
-void fn_3_105CDC(void) {
+void camDebugPoints_draw(void) {
     VecXYZ* pts = CTX->_0098;
     int i;
     for (i = 0; i < CAM_POINT_CAPACITY; i++) {
@@ -1726,7 +1726,7 @@ void fn_3_105CDC(void) {
             if (i == 5) {
                 i = 5;
             }
-            fn_3_105E00(sx / 50 + 150, -sz / 50 + 400, 2, 2);
+            camDebug_drawRect(sx / 50 + 150, -sz / 50 + 400, 2, 2);
         }
     }
 }
@@ -1756,7 +1756,7 @@ typedef struct CamTimeTable {
 } CamTimeTable;
 
 // .text:0x00105C28 size:0x5C mapped:0x80744CBC
-u32 fn_3_105C28(u8* script, u32 time) {
+u32 camScript_findTimeKey(u8* script, u32 time) {
     u16 frac;
     u32 found;
     u16 frame;
@@ -1786,7 +1786,7 @@ u32 fn_3_105C28(u8* script, u32 time) {
 }
 
 // .text:0x00105BD8 size:0x50 mapped:0x80744C6C
-void fn_3_105BD8(CamEval* e) {
+void camEval_reset(CamEval* e) {
     memset(e, 0, sizeof(CamEval));
     e->m[3][3] = 1.0f;
     e->m[2][2] = 1.0f;
@@ -2121,14 +2121,14 @@ void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
         pos.y = trans[3][1];
         pos.z = trans[3][2];
         PSMTX44Identity(rot);
-        fn_3_105BD8(&scratch.eval.child);
+        camEval_reset(&scratch.eval.child);
         fn_3_104B3C(script, time, ch->target, 0xFF, (CamEval*)((u8*)&scratch + CAM_EVAL_CHILD_OFFSET));
         target.x = view->_64.x = scratch.eval.child._58.x;
         target.y = view->_64.y = scratch.eval.child._58.y;
         target.z = view->_64.z = scratch.eval.child._58.z;
         if (CTX->_09B5 == 1) {
             PSVECSubtract(&pos, &target, &pos);
-            fn_3_106270((VecXYZ*)&target);
+            camScript_getTargetPosition((VecXYZ*)&target);
             PSVECAdd(&target, &pos, &pos);
             memcpy(&view->_58, &pos, sizeof(Vec));
         } else {
@@ -2387,7 +2387,7 @@ void fn_3_101CC4(void) {
                 CAM_COPY_POS();
                 CAM_INIT_POS_FILTER();
                 memcpy(&v, &CTX->_0088, sizeof(VecXYZ));
-                fn_3_106270(&v);
+                camScript_getTargetPosition(&v);
                 CAM_SET_VIEW_V();
                 CAM_INIT_V_FILTER();
                 camFilterLookAt(&v);
@@ -2408,7 +2408,7 @@ void fn_3_101CC4(void) {
                     CAM_ROTATE_AROUND(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z, ang);
                 }
                 memcpy(&v, &CTX->_0088, sizeof(VecXYZ));
-                fn_3_106270(&v);
+                camScript_getTargetPosition(&v);
                 CAM_SET_VIEW_V();
                 CAM_INIT_V_FILTER();
                 camFilterLookAt(&v);
@@ -2556,7 +2556,7 @@ void fn_3_101CC4(void) {
         case 7:
         case 8:
             memcpy(&v, &CTX->_0088, sizeof(VecXYZ));
-            fn_3_106270(&v);
+            camScript_getTargetPosition(&v);
             break;
         }
         CAM_SET_VIEW_V();
@@ -2619,7 +2619,7 @@ void fn_3_1000D8(void) {
                 CAM_COPY_POS();
 
                 memcpy(&v, &CTX->_0088, sizeof(VecXYZ));
-                fn_3_106270(&v);
+                camScript_getTargetPosition(&v);
                 CAM_SET_VIEW_V();
 
                 camFilterLookAt(&v);
@@ -2640,7 +2640,7 @@ void fn_3_1000D8(void) {
                     CAM_ROTATE_AROUND(g_Ball.AtBat_Contact_BallPos.x, g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z, ang);
                 }
                 memcpy(&v, &CTX->_0088, sizeof(VecXYZ));
-                fn_3_106270(&v);
+                camScript_getTargetPosition(&v);
                 CAM_SET_VIEW_V();
 
                 camFilterLookAt(&v);
@@ -2787,7 +2787,7 @@ void fn_3_1000D8(void) {
         case 7:
         case 8:
             memcpy(&v, &CTX->_0088, sizeof(VecXYZ));
-            fn_3_106270(&v);
+            camScript_getTargetPosition(&v);
             break;
         }
         CAM_SET_VIEW_V();
@@ -2812,7 +2812,7 @@ BOOL unkPauseSimulationCheck(void) {
 }
 
 // .text:0x00100038 size:0x44 mapped:0x8073F0CC
-void fn_3_100038(void) {
+void camScript_advanceTime(void) {
     if (CTX->_0118 > CTX->_011C) {
         if (CTX->_09B1 == 0) {
             CTX->_0118 = CTX->_011C;
@@ -2874,12 +2874,12 @@ BOOL fn_3_FDB30(void) {
 
     if (ctx->_0008 != 0) {
         ctx->_0008--;
-        fn_3_100038();
+        camScript_advanceTime();
         return FALSE;
     }
     if (ctx->_0014 != 0) {
         ctx->_0014--;
-        fn_3_100038();
+        camScript_advanceTime();
         return FALSE;
     }
 
@@ -2933,12 +2933,12 @@ BOOL fn_3_FDB30(void) {
             ctx->_0018 = 1;
             return TRUE;
         case 3:
-            fn_3_100038();
+            camScript_advanceTime();
             ctx->_0008 = ctx->_0000[1];
             ctx->_0000 += 2;
             break;
         case 98:
-            fn_3_100038();
+            camScript_advanceTime();
             ctx->_0008 = ctx->_0000[1];
             ctx->_0000 += 2;
             break;
@@ -3058,70 +3058,70 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 4;
             continue;
         case 15:
-            fn_3_100038();
+            camScript_advanceTime();
             if (g_Stats.playFrameCounter == CTX->_0954 + ctx->_0000[1]) {
                 ctx->_0000 += 2;
                 continue;
             }
             break;
         case 16:
-            fn_3_100038();
+            camScript_advanceTime();
             if (g_Stats.playFrameCounter != CTX->_0956 + ctx->_0000[1]) {
                 break;
             }
             ctx->_0000 += 2;
             continue;
         case 17:
-            fn_3_100038();
+            camScript_advanceTime();
             if (g_Stats.playFrameCounter != CTX->_0958 + ctx->_0000[1]) {
                 break;
             }
             ctx->_0000 += 2;
             continue;
         case 18:
-            fn_3_100038();
+            camScript_advanceTime();
             if (g_Stats.playFrameCounter != CTX->_095A + ctx->_0000[1]) {
                 break;
             }
             ctx->_0000 += 2;
             continue;
         case 19:
-            fn_3_100038();
+            camScript_advanceTime();
             if (g_Stats.playFrameCounter != CTX->_095E + ctx->_0000[1]) {
                 break;
             }
             ctx->_0000 += 2;
             continue;
         case 20:
-            fn_3_100038();
+            camScript_advanceTime();
             if (g_Stats.playFrameCounter != CTX->_0960 + ctx->_0000[1]) {
                 break;
             }
             ctx->_0000 += 2;
             continue;
         case 21:
-            fn_3_100038();
+            camScript_advanceTime();
             if (g_Stats.playFrameCounter != CTX->_0962 + ctx->_0000[1]) {
                 break;
             }
             ctx->_0000 += 2;
             continue;
         case 22:
-            fn_3_100038();
+            camScript_advanceTime();
             if (g_Stats.playFrameCounter != CTX->_099B[ctx->_0000[1]] + ctx->_0000[2]) {
                 break;
             }
             ctx->_0000 += 3;
             continue;
         case 23:
-            fn_3_100038();
+            camScript_advanceTime();
             ctx->_0014 = ctx->_0000[1];
             ctx->_0000 += 2;
             break;
         case 25: {
             CamScript* v;
             u8 slot;
-            fn_3_100038();
+            camScript_advanceTime();
             v = CTX;
             slot = v->_099F;
             if (g_Stats.playFrameCounter == v->_096C[slot] + ctx->_0000[1]) {
@@ -3145,14 +3145,14 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 1;
             continue;
         case 26:
-            fn_3_100038();
+            camScript_advanceTime();
             if (g_Stats.playFrameCounter != CTX->_0974 + ctx->_0000[1]) {
                 break;
             }
             ctx->_0000 += 2;
             continue;
         case 27:
-            fn_3_100038();
+            camScript_advanceTime();
             if (g_Stats.playFrameCounter != CTX->_0976 + ctx->_0000[1]) {
                 break;
             }
@@ -3176,7 +3176,7 @@ BOOL fn_3_FDB30(void) {
             }
             continue;
         case 34:
-            fn_3_100038();
+            camScript_advanceTime();
             if (g_Stats.playFrameCounter != CTX->_097C + ctx->_0000[1]) {
                 break;
             }
@@ -3205,7 +3205,7 @@ BOOL fn_3_FDB30(void) {
             }
             continue;
         case 41:
-            fn_3_100038();
+            camScript_advanceTime();
             if (lbl_3_common_bss_1323C->_23E - 1 != lbl_3_common_bss_1323C->_23C) {
                 break;
             }
@@ -3319,14 +3319,14 @@ BOOL fn_3_FDB30(void) {
             continue;
         }
         case 50:
-            fn_3_100038();
+            camScript_advanceTime();
             if (CTX->_0118 > 0x30000 && fn_3_2281C(ctx->_0000[1]) != 0) {
                 ctx->_0000 += 2;
                 continue;
             }
             break;
         case 77:
-            fn_3_100038();
+            camScript_advanceTime();
             if (CTX->_0118 > 0x30000 && fn_3_2273C(ctx->_0000[1]) != 0) {
                 ctx->_0000 += 2;
                 continue;
@@ -3389,7 +3389,7 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 2;
             continue;
         case 60:
-            fn_3_100038();
+            camScript_advanceTime();
             if (g_Stats.playFrameCounter != CTX->_0984 + ctx->_0000[1]) {
                 break;
             }
@@ -3477,7 +3477,7 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 = ctx->_0004;
             continue;
         case 69:
-            fn_3_100038();
+            camScript_advanceTime();
             idx = ctx->_0000[1];
             if (ANIM_OBJ(idx) == NULL) {
                 ctx->_0000 += 2;
@@ -3498,7 +3498,7 @@ BOOL fn_3_FDB30(void) {
             continue;
         case 72:
             if (gl->Team_CaptainRosterLoc[gs->humanTeamNumber] ==
-                ANIM_OBJ(lbl_3_data_1E434[ctx->_0000[1]].slot)->_257) {
+                ANIM_OBJ(animSetupEntries[ctx->_0000[1]].slot)->_257) {
                 animSetup_applyEntry(ctx->_0000[1], 0);
                 ctx->_0000 += 3;
             } else {
@@ -3629,7 +3629,7 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 1;
             continue;
         case 95:
-            fn_3_100038();
+            camScript_advanceTime();
             changeScene(3, 6);
             ctx->_0000 += 1;
             continue;
@@ -3645,14 +3645,14 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 2;
             break;
         case 101:
-            fn_3_100038();
+            camScript_advanceTime();
             if (ctx->_0000[1] > CAMF(s16, 0xA72)) {
                 break;
             }
             ctx->_0000 += 2;
             continue;
         case 103:
-            fn_3_100038();
+            camScript_advanceTime();
             lbl_3_common_bss_1323C->_25A += 1;
             if ((f32)lbl_3_common_bss_1323C->_25A >= 2.0f * lbl_3_data_1F3A0[trackerB]) {
                 ctx->_0000 += 1;
@@ -3711,12 +3711,12 @@ void manageDrawingItemState(void) {
 }
 
 // .text:0x000FD9FC size:0x20 mapped:0x8073CA90
-BOOL fn_3_FD9FC(void) {
+BOOL camScript_isFinished(void) {
     return CTX->_0018 == 1;
 }
 
 // .text:0x000FD670 size:0x38C mapped:0x8073C704
-void fn_3_FD670(void) {
+void camScript_update(void) {
     if (g_GameLogic.framesOfExitingToMenu == 0) {
         camSetView();
         fn_3_1000D8();
@@ -3732,7 +3732,7 @@ void fn_3_FD670(void) {
                     CTX->_09B0 = 0;
                 }
             } else if (CTX->_09AD == 1) {
-                fn_3_105C28(CTX->_0990, CTX->_0118);
+                camScript_findTimeKey(CTX->_0990, CTX->_0118);
                 if (CTX->_0118 >= CTX->_011C - 1) {
                     CTX->_09AD = 0;
                 } else {
@@ -3750,7 +3750,7 @@ void fn_3_FD670(void) {
 }
 
 // .text:0x000FD5A8 size:0xC8 mapped:0x8073C63C
-void fn_3_FD5A8(void) {
+void camSpline_resetBoth(void) {
     CamSpline* sp;
     VecXYZ up = {0.0f, 1.0f, 0.0f};
     int i;
@@ -3774,7 +3774,7 @@ void fn_3_FD5A8(void) {
 }
 
 // .text:0x000FD51C size:0x8C mapped:0x8073C5B0
-void fn_3_FD51C(int idx) {
+void camSpline_reset(int idx) {
     CamSpline* sp = SPL(idx);
     VecXYZ up = {0.0f, 1.0f, 0.0f};
     sp->_04 = 0;
@@ -4015,7 +4015,7 @@ void camera_switchScene(int scene) {
 }
 
 // .text:0x000FBD70 size:0x3C
-void fn_3_FBD70(void) {
+void camScript_stop(void) {
     CamScript *cam = CAM;
 
     cam->_09AF = FALSE;

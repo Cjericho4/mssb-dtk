@@ -6,7 +6,7 @@
 
 #define ANIM_SLOT_COUNT 13
 
-/* One row of the setup tables (lbl_3_data_1E434, lbl_3_data_1F090, lbl_3_data_1D28). */
+/* One row of the setup tables (animSetupEntries, animSetupFielderEntries, lbl_3_data_1D28). */
 typedef struct AnimSetupEntry {
     /*0x00*/ VecXYZ pos;
     /*0x0C*/ f32 _0C;

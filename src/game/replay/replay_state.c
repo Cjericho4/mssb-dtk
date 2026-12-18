@@ -97,14 +97,14 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
         CopyMoreStructs(0);
         changeScene(1, 6);
         stats->replayPending = 3;
-        fn_3_15D64();
+        camera_requestReplay();
     } else if (stats->_0038[0] == 1) {
         initializeReplayState();
         stats->_0038[0] = 2;
     }
     if (g_pCamera->_AC5 != 0) {
         fn_3_15D7C(0);
-        fn_3_15D64();
+        camera_requestReplay();
         if (stats->replayReason != 0xC && stats->replayReason != 1) {
             fn_3_15D28();
         }

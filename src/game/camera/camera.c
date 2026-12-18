@@ -55,7 +55,7 @@ typedef struct {
 static struct {
     u32 counter;
     u8 unk_4[0x50];
-} lbl_3_bss_44;
+} cameraShake;
 static u32 lbl_3_bss_40;
 extern u8 g_UnkSimulation_31AC0[];
 extern u8* lbl_3_common_bss_1323C;
@@ -250,7 +250,7 @@ rescan:
         unkStructPtr._0000 = (CamScript*)((u8*)g_pCamera + 0x120 + g_pCamera->_28A8 * sizeof(CamScript));
 
         if (unkStructPtr._0000->_09AB != 0) {
-            fn_3_FD670();
+            camScript_update();
             if (g_pCamera->_28A9 == 1) {
                 g_pCamera->_28A9 = 0;
                 goto rescan;
@@ -292,7 +292,7 @@ rescan:
     }
 
     if (g_Stats.replayInd != 0 && g_Stats.replayReason != 0xC) {
-        fn_3_15A98();
+        camera_checkReplayEvents();
     }
     if (g_Stats.atBatPitchThrown != 0) {
         assignFrameCountersToAPointer();
@@ -311,7 +311,7 @@ void fn_3_1CCC8(void) {
     fn_3_1C130();
     g_Camera._2818 = 0;
     g_Camera._2819 = 0;
-    fn_3_106BA0();
+    camScript_initScripts();
     fn_3_FC448();
 }
 
@@ -1318,7 +1318,7 @@ void cameraRelated(void) {
                status == GAME_STATUS_0xC) {
         resetCameraScene();
     } else if (lbl_3_common_bss_1323C[0x25C] != 0) {
-        fn_3_FD670();
+        camScript_update();
         resetCameraScene();
     } else if (g_Stats.replayInd != 0 && g_Stats.replayReason != 0xC && g_Stats.replayReason != 1) {
         fn_3_15F38();
@@ -1328,7 +1328,7 @@ void cameraRelated(void) {
         if (secondaryMode == SECONDARY_GAME_MODE_WALLBALL ||
             (u8)(secondaryMode - SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) <= 3 ||
             secondaryMode == SECONDARY_GAME_MODE_BARREL_BATTER) {
-            fn_3_1785C();
+            camera_loadMinigameHomePlateView();
         } else {
             gameplay_Camera();
         }
@@ -1400,7 +1400,7 @@ void gameplay_Camera(void) {
     } else if (g_GameLogic.sceneID == SCENE_ID_LIVE_BALL ||
                g_GameLogic.sceneID == SCENE_ID_REPLAY_LIVE_BALL) {
         if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY) {
-            fn_3_16F04();
+            camera_bobombDerbyLiveBall();
         } else {
             camera_matchLiveBall_regular_replay();
         }
@@ -1432,7 +1432,7 @@ void camera_matchLiveBall_regular_replay(void) {
 }
 
 // .text:0x0001785C size:0x294 mapped:0x806568F0
-void fn_3_1785C(void) {
+void camera_loadMinigameHomePlateView(void) {
     lbl_3_data_A40_s* p;
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_0x9) {
         p = &cameraData_homePlateViews[81];
@@ -1554,7 +1554,7 @@ void fn_3_17110(void) {
 }
 
 // .text:0x00016F04 size:0x20C mapped:0x80655F98
-void fn_3_16F04(void) {
+void camera_bobombDerbyLiveBall(void) {
     if (g_GameLogic.bOD_framesInLiveBallScene < 0) {
         g_GameLogic.bOD_framesInLiveBallScene = 0;
     }
@@ -1626,14 +1626,14 @@ void fn_3_16900(void) {
         if (g_GameLogic._125 == 3) {
             camera_switchScene(0x68);
         }
-        fn_3_FD670();
+        camScript_update();
     } else {
         lbl_3_data_A40_s* p = &lbl_3_data_1594[g_Minigame.GameMode_MiniGame];
         if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_Minigame.soloPlayerSlot >= 0) {
             if (g_GameLogic._125 == 1 && g_GameLogic.framesInGameStatus_copy == 0) {
                 camera_switchScene(0x69);
             }
-            fn_3_FD670();
+            camScript_update();
         } else {
             camLoadView(p);
             CAM_AIM_FROM_VIEW_ANGLES();
@@ -1648,7 +1648,7 @@ void fn_3_166F4(void) {
 }
 
 // .text:0x0001650C size:0x1E8 mapped:0x806555A0
-BOOL fn_3_1650C(int* outX, int* outY, BOOL behindCameraOK, f32 pX, f32 pY, f32 pZ) {
+BOOL projectWorldToScreen(int* outX, int* outY, BOOL behindCameraOK, f32 pX, f32 pY, f32 pZ) {
     Mtx44 frust;
     f32 proj[7];
     f32 viewport[6];
@@ -1679,7 +1679,7 @@ BOOL fn_3_1650C(int* outX, int* outY, BOOL behindCameraOK, f32 pX, f32 pY, f32 p
 }
 
 // .text:0x000164A8 size:0x64 mapped:0x8065553C
-int fn_3_164A8(void) {
+int camera_getMinigameSceneOffset(void) {
     switch (g_Minigame.GameMode_MiniGame) {
         case MINI_GAME_ID_NONE:
             return 6;
@@ -1706,42 +1706,42 @@ void fn_3_16328(void) {
         if (settings->GameModeSelected == GAME_TYPE_CHALLENGE) {
             camera_switchScene(settings->StadiumID + 0x39);
         } else if (settings->GameModeSelected == GAME_TYPE_MINIGAMES) {
-            camera_switchScene(RandomInt_Sim(0) + 0x24 + fn_3_164A8());
+            camera_switchScene(RandomInt_Sim(0) + 0x24 + camera_getMinigameSceneOffset());
         } else if (settings->GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            camera_switchScene(RandomInt_Sim(0) + 0x24 + fn_3_164A8());
+            camera_switchScene(RandomInt_Sim(0) + 0x24 + camera_getMinigameSceneOffset());
         } else {
             camera_switchScene(RandomInt_Sim(0) + 8 + settings->StadiumID);
         }
     }
-    fn_3_FD670();
+    camScript_update();
 }
 
 // .text:0x000161C0 size:0x168 mapped:0x80655254
 void fn_3_161C0(void) {    
     if (g_GameLogic.framesInGameStatus == 0) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-            camera_switchScene(RandomInt_Sim(0) + 0x2b + fn_3_164A8());
+            camera_switchScene(RandomInt_Sim(0) + 0x2b + camera_getMinigameSceneOffset());
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            camera_switchScene(RandomInt_Sim(0) + 0x2b + fn_3_164A8());
+            camera_switchScene(RandomInt_Sim(0) + 0x2b + camera_getMinigameSceneOffset());
         } else {
             camera_switchScene(RandomInt_Sim(0) + 0xf + g_d_GameSettings.StadiumID);
         }
     }
-    fn_3_FD670();
+    camScript_update();
 }
 
 // .text:0x00016058 size:0x168 mapped:0x806550EC
 void fn_3_16058(void) {
     if (g_GameLogic.framesInGameStatus <= 1) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
-            camera_switchScene(RandomInt_Sim(0) + 0x32 + fn_3_164A8());
+            camera_switchScene(RandomInt_Sim(0) + 0x32 + camera_getMinigameSceneOffset());
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            camera_switchScene(RandomInt_Sim(0) + 0x32 + fn_3_164A8());
+            camera_switchScene(RandomInt_Sim(0) + 0x32 + camera_getMinigameSceneOffset());
         } else {
             camera_switchScene(RandomInt_Sim(0) + 0x16 + g_d_GameSettings.StadiumID);
         }
     }
-    fn_3_FD670();
+    camScript_update();
 }
 
 // .text:0x00016034 size:0x24 mapped:0x806550C8
@@ -1751,7 +1751,7 @@ void fn_3_16034(void) {
 
 // .text:0x00016014 size:0x20 mapped:0x806550A8
 void fn_3_16014(void) {
-    fn_3_FD670();
+    camScript_update();
 }
 
 // .text:0x00015FF0 size:0x24 mapped:0x80655084
@@ -1761,7 +1761,7 @@ void fn_3_15FF0(void) {
 
 // .text:0x00015FD0 size:0x20 mapped:0x80655064
 void fn_3_15FD0(void) {
-    fn_3_FD670();
+    camScript_update();
 }
 
 // .text:0x00015F94 size:0x3C mapped:0x80655028
@@ -1771,7 +1771,7 @@ void pauseMenuCameraAngle(void) {
 
 // .text:0x00015F74 size:0x20 mapped:0x80655008
 void fn_3_15F74(void) {
-    fn_3_FD670();
+    camScript_update();
 }
 
 // .text:0x00015F38 size:0x3C mapped:0x80654FCC
@@ -1779,12 +1779,12 @@ void fn_3_15F38(void) {
     if (g_pCamera->_AD8 == 1) {
         camera_replay();
     }
-    fn_3_FD670();
+    camScript_update();
 }
 
 // .text:0x00015F18 size:0x20 mapped:0x80654FAC
 void fn_3_15F18(void) {
-    fn_3_FD670();
+    camScript_update();
 }
 
 // .text:0x00015D90 size:0x188 mapped:0x80654E24
@@ -1840,7 +1840,7 @@ void fn_3_15D7C(u8 b) {
 }
 
 // .text:0x00015D64 size:0x18 mapped:0x80654DF8
-void fn_3_15D64(void) {
+void camera_requestReplay(void) {
     g_pCamera->_AD8 = 1;
 }
 
@@ -1849,42 +1849,42 @@ void fn_3_15D28(void) {
     if (g_pCamera->_AD8 == 1) {
         camera_replay();
     }
-    fn_3_FD670();
+    camScript_update();
 }
 
 // .text:0x00015A98 size:0x290 mapped:0x80654B2C
-void fn_3_15A98(void) {
-    fn_3_154C4(0);
-    fn_3_15458(0);
-    fn_3_153F0(0);
-    fn_3_1537C(0);
-    fn_3_152E8(0);
-    fn_3_1527C(0);
-    fn_3_15220(0);
-    fn_3_15144(0);
+void camera_checkReplayEvents(void) {
+    camera_markPitchRelease(0);
+    camera_markSwingStart(0);
+    camera_markContact(0);
+    camera_markPredictedHit(0);
+    camera_markDeadBall(0);
+    camera_markBallHeld(0);
+    camera_markBodyCheck(0);
+    camera_markRunnerAdvance(0);
 }
 
 // .text:0x00015524 size:0x574 mapped:0x806545B8
 void assignFrameCountersToAPointer(void) {
-    fn_3_154C4(1);
-    fn_3_15458(1);
-    fn_3_153F0(1);
-    fn_3_1537C(1);    
-    fn_3_152E8(1);
-    fn_3_1527C(1);
-    fn_3_15220(1);
-    fn_3_15144(1);
+    camera_markPitchRelease(1);
+    camera_markSwingStart(1);
+    camera_markContact(1);
+    camera_markPredictedHit(1);    
+    camera_markDeadBall(1);
+    camera_markBallHeld(1);
+    camera_markBodyCheck(1);
+    camera_markRunnerAdvance(1);
     fn_3_150C0();
-    fn_3_15004();
+    camera_markRunnerScored();
     fn_3_14FC8();
-    fn_3_14F68();
+    camera_markBigPlayFielder();
     fn_3_14F24();
-    fn_3_14EE8();
-    fn_3_14EC0();
+    camera_markHitAngle();
+    camera_markStoredOuts();
 }
 
 // .text:0x000154C4 size:0x60 mapped:0x80654558
-void fn_3_154C4(int arg) {
+void camera_markPitchRelease(int arg) {
     if (g_Pitcher.windupCountdownUntilBallReleased == 1) {
         if (arg == 0) {
             g_pCamera->_AB4 = 1;
@@ -1900,8 +1900,8 @@ void fn_3_154C4(int arg) {
 // hit on frame 1 freezes framesSinceStartOfSwing at 2), so a mod that skips
 // the first swing frame has to keep this == 1 test in step (ProjectRio-ASM,
 // Gecko Codes/Match/Skip First Swing Frame.c; the inlined copies sit at
-// assignFrameCountersToAPointer+0x58 and fn_3_15A98+0x44).
-void fn_3_15458(int arg) {
+// assignFrameCountersToAPointer+0x58 and camera_checkReplayEvents+0x44).
+void camera_markSwingStart(int arg) {
     if (g_Batter.swingInd != 0 && g_Batter.framesSinceStartOfSwing == 1) {
         if (arg == 0) {
             g_pCamera->_AB5 = 1;
@@ -1912,7 +1912,7 @@ void fn_3_15458(int arg) {
 }
 
 // .text:0x000153F0 size:0x68 mapped:0x80654484
-void fn_3_153F0(int arg) {
+void camera_markContact(int arg) {
     if (g_Batter.swingInd != 0 && g_Batter.contactMadeInd == 1) {
         if (arg == 0) {
             g_pCamera->_AB6 = 1;
@@ -1923,7 +1923,7 @@ void fn_3_153F0(int arg) {
 }
 
 // .text:0x0001537C size:0x74 mapped:0x80654410
-void fn_3_1537C(int arg) {
+void camera_markPredictedHit(int arg) {
     if (g_Batter.predictedHitOutcome != PREDICTED_HIT_OUTCOME_NONE) {
         g_pCamera->_A7C++;
     }
@@ -1937,7 +1937,7 @@ void fn_3_1537C(int arg) {
 }
 
 // .text:0x000152E8 size:0x94 mapped:0x8065437C
-void fn_3_152E8(int arg) {
+void camera_markDeadBall(int arg) {
     if (g_Ball.deadBallReason != 0) {
         g_pCamera->_AB8 = 1;
         g_pCamera->_AC6 = g_Ball.deadBallReason;
@@ -1953,7 +1953,7 @@ void fn_3_152E8(int arg) {
 }
 
 // .text:0x0001527C size:0x6C mapped:0x80654310
-void fn_3_1527C(int arg) {
+void camera_markBallHeld(int arg) {
     if (g_Ball.ballState == BALL_STATE_HELD) {        
         if (arg == 0) {
             g_pCamera->_AB9 = 1;
@@ -1965,7 +1965,7 @@ void fn_3_1527C(int arg) {
 }
 
 // .text:0x00015220 size:0x5C mapped:0x806542B4
-void fn_3_15220(int arg) {
+void camera_markBodyCheck(int arg) {
     if (g_FieldingLogic.bodyCheckResult2 != 0) {
         if (arg == 0) {
             g_pCamera->_ABA = 1;
@@ -1976,7 +1976,7 @@ void fn_3_15220(int arg) {
 }
 
 // .text:0x00015144 size:0xDC mapped:0x806541D8
-void fn_3_15144(int arg) {
+void camera_markRunnerAdvance(int arg) {
     int i;
     for (i = 0; i < ARRAY_SIZE(g_Runners); i++) {
         if (g_Runners[i].runnerStatus != RUNNER_STATUS_ON_FIELD &&
@@ -2007,7 +2007,7 @@ void fn_3_150C0(void) {
 }
 
 // .text:0x00015004 size:0xBC mapped:0x80654098
-void fn_3_15004(void) {
+void camera_markRunnerScored(void) {
     int i;
     for (i = 0; i < ARRAY_SIZE(g_Runners); i++) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY && g_pCamera->_AC0[i] == 0) {
@@ -2026,7 +2026,7 @@ void fn_3_14FC8(void) {
 }
 
 // .text:0x00014F68 size:0x60 mapped:0x80653FFC
-void fn_3_14F68(void) {
+void camera_markBigPlayFielder(void) {
     if (g_FieldingLogic.bigPlayPotential != 2) {
         return;
     }
@@ -2046,44 +2046,44 @@ void fn_3_14F24(void) {
 }
 
 // .text:0x00014EE8 size:0x3C mapped:0x80653F7C
-void fn_3_14EE8(void) {
+void camera_markHitAngle(void) {
     if (g_Batter.contactMadeInd == 1 && g_pCamera->_AA6 == -1) {
         g_pCamera->_AA6 = g_Ball.Hit_HorizontalAngle;
     }
 }
 
 // .text:0x00014EC0 size:0x28 mapped:0x80653F54
-void fn_3_14EC0(void) {
+void camera_markStoredOuts(void) {
     if (g_pCamera->_A50 == -1) {
         g_pCamera->_A50 = g_BallsStrikesOuts.storedOuts;
     }
 }
 
 // .text:0x00014E84 size:0x3C mapped:0x80653F18
-void fn_3_14E84(void) {
+void camera_markBigPlayFrame(void) {
     if (g_FieldingLogic.bigPlayPotential == 2 && g_pCamera->_AA4 == 0) {
         g_pCamera->_AA4 = g_Stats.playFrameCounter;
     }
 }
 
 // .text:0x00014E50 size:0x34 mapped:0x80653EE4
-void fn_3_14E50(void) {
-    lbl_3_bss_44.counter = 5;
+void camera_startShake(void) {
+    cameraShake.counter = 5;
     
-    fn_800528AC(&fn_3_14BB4);
+    fn_800528AC(&camera_shakeCallback);
 }
 
 // .text:0x00014E1C size:0x34 mapped:0x80653EB0
-void fn_3_14E1C(void) {
-    lbl_3_bss_44.counter = 0;
+void camera_stopShake(void) {
+    cameraShake.counter = 0;
 
     fn_800528AC(NULL);
 }
 
 // .text:0x00014BB4 size:0x268 mapped:0x80653C48
-void fn_3_14BB4(camera_803c639c_s* arg) {
-    if (lbl_3_bss_44.counter == 0) {
-        fn_3_14E1C();
+void camera_shakeCallback(camera_803c639c_s* arg) {
+    if (cameraShake.counter == 0) {
+        camera_stopShake();
     } else {
         Mtx sp14;
         Vec sp8;
@@ -2094,6 +2094,6 @@ void fn_3_14BB4(camera_803c639c_s* arg) {
         PSMTXMultVecSR(sp14, &sp8, &sp8);
         VEC_ADD(&arg->eye, &arg->eye, &sp8);
         VEC_ADD(&arg->target, &arg->target, &sp8);
-        lbl_3_bss_44.counter--;
+        cameraShake.counter--;
     }
 }

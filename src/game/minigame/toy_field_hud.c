@@ -1583,7 +1583,7 @@ void toyfield_offScreenCharacterImage(void) {
             alphaX = 0xFF;
             alphaY = 0xFF;
             getAnimRelatedCoordinates(g_Minigame.playerSlots.characterIndex[slot], 4, &pos);
-            if (!fn_3_1650C(&sx, &sy, FALSE, pos.x, pos.y, pos.z)) {
+            if (!projectWorldToScreen(&sx, &sy, FALSE, pos.x, pos.y, pos.z)) {
                 for (k = 0; k < 3; k++) {
                     dx = g_pCamera->_284C.x - pos.x;
                     dz = g_pCamera->_284C.z - pos.z;
@@ -1591,7 +1591,7 @@ void toyfield_offScreenCharacterImage(void) {
                     dz *= 0.2f;
                     pos.x += dx;
                     pos.z += dz;
-                    if (fn_3_1650C(&sx, &sy, FALSE, pos.x, pos.y, pos.z)) {
+                    if (projectWorldToScreen(&sx, &sy, FALSE, pos.x, pos.y, pos.z)) {
                         break;
                     }
                 }

@@ -16,7 +16,7 @@
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
 
-extern void fn_3_FBD70(void);
+extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 extern void setScissorMode(int mode);
 extern void fn_8001B224(void);
@@ -177,7 +177,7 @@ void replaceGameStructs_postReplay(int arg) {
     memcpy(g_UnkAnimation_31EAC, COPY_AT(0x3DB4), 0x2F4);
     memcpy(lbl_3_common_bss_321A0, COPY_AT(0x40A8), 0x80);
     if (g_Stats.replayReason != 2 && stats->replayReason != 0xD) {
-        fn_3_FBD70();
+        camScript_stop();
         if (arg != 0) {
             fn_3_FBD58();
             fn_3_1CBCC();

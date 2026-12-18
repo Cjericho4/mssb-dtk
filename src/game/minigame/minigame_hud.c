@@ -2094,7 +2094,7 @@ void minigameHudResultBannerUpdate(void) {
                     getAnimRelatedCoordinates(g_Minigame.playerSlots.characterIndex[i], 9, &pos);
                     id = g_Minigame.playerSlots.charID[i];
                     pos.y = (f32)((0.01f * -(f32)barrelCollisionHitboxes[id]) * charSizeMultipliers[id][0]) - 0.5f;
-                    fn_3_1650C(&x, &y, 0, pos.x, pos.y, pos.z);
+                    projectWorldToScreen(&x, &y, 0, pos.x, pos.y, pos.z);
                     x = hudPlayerPositions[g_Minigame.miniGameNumberOfParticipants - 1][i];
                     HUD_RECORD(scene, count)->flags |= UI_FLAG_VISIBLE;
                     HUD_RECORD(scene, count)->playMode = UI_PLAY_FORWARD;

@@ -54,7 +54,7 @@ extern s16 challenge_baseCoinsAwarded[16];
 
 extern u8 challengeTransitionPortraitIDs[];
 extern u8 lbl_8037169C[];
-extern void fn_3_FBD70(void);
+extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 extern MatchEndFile CommonUIFiles_matchEnd[];
 extern int exitMenu(u16 buttons);
@@ -181,7 +181,7 @@ void matchEndGameScreenFunction(void) {
             changeScene(4, 6);
         }
         if (lbl_8037169C[0x13] != 0) {
-            fn_3_FBD70();
+            camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = 10;
             g_GameLogic.framesInGameStatus_copy = 0;

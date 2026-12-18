@@ -36,7 +36,7 @@ extern void resetAndRunAnimations(int arg);
 extern void fn_3_8C104(int arg);
 extern int fn_3_6B4C8(void);
 extern void minigameWinnerStars_stop(void);
-extern void fn_3_FBD70(void);
+extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 extern void fn_3_21AA8(void);
 extern void setScissorMode(int mode);
@@ -555,7 +555,7 @@ void postReplayBatterCelebration(void) {
         break;
     case 5:
         fn_3_24630();
-        fn_3_FBD70();
+        camScript_stop();
         fn_3_FBD58();
         replaceGameStructs_postReplay(1);
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
@@ -616,7 +616,7 @@ void homeRunEnd(void) {
         break;
     case 4:
         fn_3_24630();
-        fn_3_FBD70();
+        camScript_stop();
         fn_3_FBD58();
         replaceGameStructs_postReplay(1);
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
@@ -693,7 +693,7 @@ void homeRunTrot(void) {
     case 5:
         lbl_3_common_bss_1323C->_27E = 0;
         fn_3_24630();
-        fn_3_FBD70();
+        camScript_stop();
         fn_3_FBD58();
         g_GameLogic._125 = 6;
         break;
@@ -771,7 +771,7 @@ void starChanceVsScreenProcess(void) {
         break;
     case 3:
         fn_3_24630();
-        fn_3_FBD70();
+        camScript_stop();
         fn_3_FBD58();
         SetGameStatus(GAME_STATUS_DEFAULT);
         break;
@@ -788,7 +788,7 @@ void fn_3_230D4(void) {
         if (lbl_803C6CF8[0x715] == 1) {
             changeScene(1, 6);
             fn_3_24630();
-            fn_3_FBD70();
+            camScript_stop();
             fn_3_FBD58();
             SetGameStatus(GAME_STATUS_DEFAULT);
         }
@@ -817,7 +817,7 @@ void fn_3_230D4(void) {
         }
         if (lbl_3_common_bss_1323C->frame == lbl_3_common_bss_1323C->endFrame) {
             fn_3_24630();
-            fn_3_FBD70();
+            camScript_stop();
             fn_3_FBD58();
             SetGameStatus(GAME_STATUS_DEFAULT);
         }
@@ -887,7 +887,7 @@ void championshipScreen(void) {
     case 4:
         if (lbl_8037169C[0x13] != 0) {
             fn_3_24630();
-            fn_3_FBD70();
+            camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = 5;
         }

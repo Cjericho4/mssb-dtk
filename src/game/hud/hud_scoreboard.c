@@ -2099,7 +2099,7 @@ void offscreenFielderIndicator_update(void) {
         fielder = &g_Fielders[selected];
         REC(scene, 0)->flags |= UI_FLAG_VISIBLE;
         screenY = -2.0f - fielder->actionYOffset;
-        fn_3_1650C(&x, &y, FALSE, fielder->pos.x, screenY, fielder->pos.z);
+        projectWorldToScreen(&x, &y, FALSE, fielder->pos.x, screenY, fielder->pos.z);
         screenX = x;
         screenY = y;
         REC(scene, 0)->pos.x = screenX;
@@ -3033,7 +3033,7 @@ void ballLandingMarker_update(void) {
                 g_UnkSound_32718.hudPopupCode = 0;
                 return;
             }
-            fn_3_1650C(&x, &y, FALSE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y,
+            projectWorldToScreen(&x, &y, FALSE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y,
                        g_Ball.AtBat_Contact_BallPos.z);
             switch (g_UnkSound_32718.hudPopupCode) {
             case 1:

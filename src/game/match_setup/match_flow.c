@@ -60,8 +60,8 @@ extern void initializeSomethingDuringTransition(void);
 extern int fn_3_59BCC(int arg0);
 extern u8 challengeTransitionPortraitIDs[];
 extern u8 lbl_8037169C[];
-extern int fn_3_FD9FC(void);
-extern void fn_3_FBD70(void);
+extern int camScript_isFinished(void);
+extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 extern int championshipScreenGraphics(void);
 extern void recruitWholeTeamAfterMercy(void);
@@ -370,7 +370,7 @@ void exhibitionGameTransitionCalculations(void) {
                 g_GameLogic._125 = 9;
             }
         }
-        if (fn_3_FD9FC() != 0) {
+        if (camScript_isFinished() != 0) {
             g_GameLogic._125 = 9;
         }
         break;
@@ -382,7 +382,7 @@ void exhibitionGameTransitionCalculations(void) {
         break;
     case 10:
         ((u8*)lbl_3_common_bss_1323C[0])[0x25C] = 1;
-        fn_3_FBD70();
+        camScript_stop();
         SetGameStatus(GAME_STATUS_STAR_CHANCE_VS);
         break;
     }
@@ -1149,7 +1149,7 @@ void inningChange(void) {
                 g_GameLogic._125 = 7;
             }
         }
-        if (fn_3_FD9FC() != 0) {
+        if (camScript_isFinished() != 0) {
             g_GameLogic._125 = 7;
         }
     } else if (g_GameLogic._125 == 7) {
@@ -1163,7 +1163,7 @@ void inningChange(void) {
         pauseAnimations();
         pauseStateOnStadiums();
         hugeAnimStruct._3087 = 1;
-        fn_3_FBD70();
+        camScript_stop();
         fn_3_FBD58();
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     }
@@ -1345,7 +1345,7 @@ void endOfMatch(void) {
                 g_GameLogic._125 = 2;
             }
         }
-        if (fn_3_FD9FC() != 0) {
+        if (camScript_isFinished() != 0) {
             g_GameLogic._125 = 2;
         }
         break;
@@ -1361,7 +1361,7 @@ void endOfMatch(void) {
         break;
     case 3:
         if (lbl_8037169C[0x13] != 0) {
-            fn_3_FBD70();
+            camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = 4;
         }

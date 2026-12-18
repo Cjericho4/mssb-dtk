@@ -68,7 +68,7 @@ extern int fn_3_59AE4(void);
 extern void loadToyFieldCharacterFiles(void);
 extern int fn_80016F7C(void);
 extern int fn_3_90DD8(void);
-extern int fn_3_FD9FC(void);
+extern int camScript_isFinished(void);
 extern u8 lbl_3_data_21270;
 extern u8 us80893314[8];
 extern u8 animRelated[0x124];
@@ -76,7 +76,7 @@ extern void minigamePauseHelpUpdate(void);
 extern void minigame_rankPlayers(u8 (*order)[2], int mode);
 extern void fn_3_AFD80(int arg0);
 extern void fn_3_FBD58(void);
-extern void fn_3_FBD70(void);
+extern void camScript_stop(void);
 
 u8 minigamePauseMenuActions[20] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x00, 0x02,
@@ -646,7 +646,7 @@ void toyFieldGameStartMovie(void) {
         break;
     case 6:
         if (lbl_8037169C[0x12] != 0) {
-            if (g_GameLogic.framesInGameStatus >= 240 || fn_3_FD9FC() != 0) {
+            if (g_GameLogic.framesInGameStatus >= 240 || camScript_isFinished() != 0) {
                 if (checkForButtonPressToSkip(1, INPUT_BUTTON_A | INPUT_BUTTON_B | INPUT_BUTTON_START) != 0) {
                     g_GameLogic._125 = 7;
                 }
@@ -656,7 +656,7 @@ void toyFieldGameStartMovie(void) {
     case 7:
         changeScene(3, 6);
         if (lbl_8037169C[0x13] != 0) {
-            fn_3_FBD70();
+            camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = 8;
         }
@@ -1189,7 +1189,7 @@ void toyFieldLiveBallOutcome(void) {
 // .text:0x000DD37C size:0x80 mapped:0x8071C410
 void toyFieldFinishTurn(void) {
     if (g_Minigame.toyField_turnEndState != 0) {
-        fn_3_FBD70();
+        camScript_stop();
         fn_3_FBD58();
     }
     g_GameLogic.pre_PostMiniGameInd = 1;
@@ -1244,7 +1244,7 @@ void toyFieldInningTransition(void) {
         break;
     case 2:
         if (lbl_8037169C[0x13] != 0) {
-            fn_3_FBD70();
+            camScript_stop();
             fn_3_FBD58();
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         }

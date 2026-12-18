@@ -71,14 +71,14 @@ void fn_3_21AA8(void) {
         break;
     case 2:
         if ((obj->_279 & 2) || (obj->_279 & 1)) {
-            fn_3_14E50();
+            camera_startShake();
         }
         if (lbl_3_common_bss_1323C->_27E == 0) {
             node->_22 = 3;
         }
         break;
     case 3:
-        fn_3_14E1C();
+        camera_stopShake();
         lbl_3_common_bss_1323C->_27E = 0;
         ((RunnerDrawingNode *)currentDrawingItem)->currentDrawingItem->_10 = 1;
         removeCurrentDrawingItem();
