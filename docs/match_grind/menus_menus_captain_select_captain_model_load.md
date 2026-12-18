@@ -13,7 +13,7 @@ dead ends:
 - match_sweep (plain) found nothing.
 worked:
 - Use the two buffers at offsets 0x64 and 0. The effect in each starts at +4.
-next: The twin fn_2_8CD58 (rep_0F60) passes two table locals, so it does not show the order. Try the remaining dead ends in pairs with match_variants, then the sweep with --perm. The target forms r3 + 0x68 before it moves r23 to r5 only in the second call.
+next: The twin fn_2_8CD58 (challenge/challenge_map_models) passes two table locals, so it does not show the order. Try the remaining dead ends in pairs with match_variants, then the sweep with --perm. The target forms r3 + 0x68 before it moves r23 to r5 only in the second call.
 
 ## Open questions
 - Identify the animation sequence 0x6B that marks the captain preview as settled.

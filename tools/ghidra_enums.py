@@ -69,7 +69,7 @@ def decomp_enums():
     out = {}
     symbolic = []          # (enum, member, referenced-name)
     consts = {}            # numeric #defines, to resolve symbolic values
-    for h in (REPO / "include").rglob("*.h"):
+    for h in [h for d in ("include", "libs") for h in (REPO / d).rglob("*.h")]:
         for line in h.read_text(encoding="utf-8", errors="replace").splitlines():
             d = DEFINE_NUM.match(line)
             if d:
@@ -77,7 +77,7 @@ def decomp_enums():
                     consts[d.group(1)] = int(d.group(2), 0)
                 except ValueError:
                     pass
-    for h in (REPO / "include").rglob("*.h"):
+    for h in [h for d in ("include", "libs") for h in (REPO / d).rglob("*.h")]:
         depth = 0
         in_enum = False
         last = -1

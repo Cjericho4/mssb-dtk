@@ -11,7 +11,7 @@
 #include "game/match_setup/transition_init.h"
 #include "game/animation/animation_dispatch.h"
 #include "game/pitching/pitcher_stamina.h"
-#include "Unknown/File_0x800204cc.h"
+#include "main/ui/File_0x800204cc.h"
 #include "HugeAnimStruct.h"
 
 extern u8 lbl_80354768[];

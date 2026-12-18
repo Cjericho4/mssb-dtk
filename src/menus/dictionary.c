@@ -4,17 +4,17 @@
 #include "menus/menu_work.h"
 #include "menus/text_579B4.h"
 #include "menus/text_53408.h"
-#include "menus/rep_0F60.h"
-#include "Unknown/dvdsys.h"
-#include "Unknown/File_0x80035838.h"
-#include "challenge/unlocks.h"
+#include "menus/challenge/challenge_map_models.h"
+#include "main/file/dvdsys.h"
+#include "main/ui/File_0x80035838.h"
+#include "main/challenge/unlocks.h"
 #include "header_rep_data.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "main/system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
-#include "text/text.h"
+#include "main/text/text.h"
 #include "menus/yd_step.h"
-#include "menus/rep_0B08.h"
-#include "menus/text_94854.h"
+#include "menus/challenge/challenge_map_actors.h"
+#include "menus/options/options_ui.h"
 #include "game/challenge/challenge_state.h"
 #include "Dolphin/vec.h"
 #include "Dolphin/mtx.h"
@@ -23,57 +23,57 @@
 #include <string.h>
 #include "HugeAnimStruct.h"
 #include "menus/text_35EC0.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x80021410.h"
-#include "Unknown/File_0x800acf14.h"
-#include "Unknown/File_0x8001f228.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/sound/File_0x80021410.h"
+#include "main/system/memory_stack.h"
+#include "main/model/File_0x8001f228.h"
 
 extern u8 lbl_803C6CF8[];
-void fn_800111B4(void *bank);
-void fn_800216F8(u8 fileIndex, void* callback);
+void relocateTextBank(void *bank);
+void startAudioFileLoaderTask(u8 fileIndex, void* callback);
 int pushDictionaryAudioGroup(void);
 
-extern u8 *lbl_2_bss_1A8230;
-extern u8 *lbl_2_bss_1A8234;
+extern u8 *smallMenuTable;
+extern u8 *largeMenuTable;
 extern u8 *lbl_2_bss_1A823C;
-extern u8 *lbl_2_bss_1A8244;
-extern ChallengeState *lbl_2_bss_1A8248;
-extern u8 *lbl_2_bss_1A824C;
-extern u8 lbl_2_bss_1A8250[0x1978FC];
+extern u8 *superstarFlagsPtr;
+extern ChallengeState *challengeState;
+extern u8 *menuWork;
+extern u8 menuWorkBuffer[0x1978FC];
 extern u8 menuNumber[0x28];
 extern menuControlStruct *menuControlVariables;
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_800FEF70[0x5D0];
 extern u8 lbl_8037169C[0x1C];
 
-extern void fn_8000F4B8(int arg0, int arg1, int arg2, int arg3);
+extern void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
 extern void menuCamera_setFollowSlot(s16 slot);
 extern void menuCamera_setEyeFollowsSlot(u8 follows);
 extern void menuCamera_snapToPreset(void);
-extern void fn_8006295C(void);
+extern void menuMusicTask(void);
 extern void fn_2_71F60(void);
 extern void fn_2_72054(s32 arg0, s32 arg1);
-extern void fn_80053FE8(void);
-extern void fn_2_46D94(s16 *arg0, s16 *arg1, s16 arg2, int arg3, int arg4);
-extern void fn_80062948(void);
+extern void initMenuHeaderScene(void);
+extern void menuList_moveCursor(s16 *arg0, s16 *arg1, s16 arg2, int arg3, int arg4);
+extern void stopMenuVoice2(void);
 extern void changeScene(u8 scene, u16 arg1);
 extern void fn_2_47FF8(void);
 extern void fn_2_47CFC(void);
-extern void fn_2_4E7EC(void);
+extern void restoreMenuHeapMarks(void);
 extern void resetGameStadiumStateOnExit(void);
-extern void fn_800ACFB0(void *arg0);
+extern void freeMemoryBlock(void *arg0);
 extern void fn_80035B50(int arg0);
 extern void changeScreenVariables(u16 screen);
 
-#define WA(off)  (lbl_2_bss_1A8234[(off)])
-#define WAH(off) (*(s16 *)&lbl_2_bss_1A8234[(off)])
-#define WB(off)  (lbl_2_bss_1A824C[(off)])
-#define WBH(off) (*(s16 *)&lbl_2_bss_1A824C[(off)])
+#define WA(off)  (largeMenuTable[(off)])
+#define WAH(off) (*(s16 *)&largeMenuTable[(off)])
+#define WB(off)  (menuWork[(off)])
+#define WBH(off) (*(s16 *)&menuWork[(off)])
 
 // Local prototypes and externs for symbols owned by other units.
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
-s32 fn_80036214(void *scene, s32 a, s32 b, s32 c);
+s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
 
 DebugMenuText lbl_2_data_1F8F0 = {
     { "BAT FIRST", "BAT LAST" },
@@ -197,7 +197,7 @@ UIRecordDescriptor lbl_2_data_1FFB4[49] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-MenuRowDef lbl_2_data_205D4[43] = {
+MenuRowDef dictionaryRowLayout[43] = {
     { fn_2_58510, 0, 0, 0, 27, 0, 0 },
     { fn_2_58470, 1, 0, 0, 1, 0, 0 },
     { fn_2_58328, 2, 0, 0, 2, 0, 0 },
@@ -248,8 +248,8 @@ enum {
     DICTIONARY_CATEGORY_COUNT = ARRAY_COUNT(lbl_2_data_1FF54) - 1,
 };
 
-// Work area behind lbl_2_bss_1A824C (the 0x190000 window).
-#define WORK_BASE() (lbl_2_bss_1A824C + 0x190000)
+// Work area behind menuWork (the 0x190000 window).
+#define WORK_BASE() (menuWork + 0x190000)
 #define WORK_U8(off) (*(u8 *)(WORK_BASE() + (off)))
 #define REC_S16(rec, off) (*(s16 *)((u8 *)(rec) + (off)))
 
@@ -676,9 +676,9 @@ void fn_2_56688(TextScene *scene, TextHandleRec *rec) {
     }
 
     if (rec->unkA == workS16(0x76FA)) {
-        ret = fn_80036214(scene, 0x25, 0, 1);
+        ret = getUIPartColor(scene, 0x25, 0, 1);
     } else {
-        ret = fn_80036214(scene, 0x26, 0, 0);
+        ret = getUIPartColor(scene, 0x26, 0, 0);
     }
     nodeSetRGB(nodeOf(scene, rec), ret);
     screenTextArray.blocks[REC_S16(rec, 0x14)].justify = 0;
@@ -946,13 +946,13 @@ void fn_2_55AD4(TextScene *scene, TextHandleRec *rec) {
 // .text:0x00055A40 size:0x94 mapped:0x80694AD4
 void fn_2_55A40(void) {
     *(u8 *)(WORK_BASE() + 0x72BC) = 1;
-    fn_2_4E7EC();
+    restoreMenuHeapMarks();
     resetGameStadiumStateOnExit();
     maybeLoadsGameSoundFiles();
-    fn_800ACFB0(audioFileDescriptors.files[4]);
+    freeMemoryBlock(audioFileDescriptors.files[4]);
     fn_80035B50(10);
     if (screenTextArray.textBanks[2] != NULL) {
-        fn_800ACFB0(screenTextArray.textBanks[2]);
+        freeMemoryBlock(screenTextArray.textBanks[2]);
         screenTextArray.textBanks[2] = NULL;
     }
     *(u8 *)(lbl_2_bss_1A823C + 0x34) = 0;
@@ -991,18 +991,18 @@ s32 fn_2_5597C(void) {
 
 static inline void finishDictionaryFrame(void) {
     if (hugeAnimStruct._307A == 2) {
-        if (lbl_2_bss_1A8248->_44F2 != 4) {
+        if (challengeState->_44F2 != 4) {
             fn_2_68E68();
         }
         fn_2_47FF8();
-        if (lbl_2_bss_1A8248->_44F2 != 4) {
+        if (challengeState->_44F2 != 4) {
             fn_2_47CFC();
         }
     }
     GXSetZCompLoc(FALSE);
 }
 
-void fn_2_54BB0(void) {
+void dictionaryScreen(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     Static_MSSB_Data *st = &Static_Stats_Tables;
     MenuTableTask *task;
@@ -1013,12 +1013,12 @@ void fn_2_54BB0(void) {
     E(u16, INPUT_BUTTON) buttons;
     Vec v;
 
-    lbl_2_bss_1A824C = lbl_2_bss_1A8250;
-    lbl_2_bss_1A8248 = &g_Challenge;
-    lbl_2_bss_1A8244 = superstarUnlocked;
+    menuWork = menuWorkBuffer;
+    challengeState = &g_Challenge;
+    superstarFlagsPtr = superstarUnlocked;
     lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
-    lbl_2_bss_1A8234 = lbl_2_bss_1A8250;
-    lbl_2_bss_1A8230 = lbl_2_bss_1A8250 + 0x162998;
+    largeMenuTable = menuWorkBuffer;
+    smallMenuTable = menuWorkBuffer + 0x162998;
 
     if ((s32)g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].repeatDelay == 0xC) {
         g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep |= g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].hold;
@@ -1026,19 +1026,19 @@ void fn_2_54BB0(void) {
 
     switch (menuControlVariables->currentState) {
     case 0:
-        memset(lbl_2_bss_1A8250, 0, sizeof(lbl_2_bss_1A8250));
-        fn_2_54474();
+        memset(menuWorkBuffer, 0, sizeof(menuWorkBuffer));
+        menuTables_reset();
         WB(0x197848) = 1;
-        fn_2_94854(0);
+        menuCamera_setPreset(0);
         menuCamera_setFollowSlot(-1);
         menuCamera_setEyeFollowsSlot(FALSE);
         menuCamera_snapToPreset();
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
         WORK_U8(MENU_WORK_ACTIVE_PORT) = st->playerNumberByPort[0];
-        task = (MenuTableTask *)insertSceneTask(fn_2_549B4, 2);
+        task = (MenuTableTask *)insertSceneTask(dictionary_loadTask, 2);
         task->phase = 0;
         item->state = 0;
-        fn_8000F4B8(0, -1, -1, -1);
+        setTextSkipPorts(0, -1, -1, -1);
         menuControlVariables->currentState = 1;
         break;
 
@@ -1049,7 +1049,7 @@ void fn_2_54BB0(void) {
         break;
 
     case 2:
-        insertSceneTask(fn_8006295C, 2);
+        insertSceneTask(menuMusicTask, 2);
         changeScene(1, 6);
         fn_2_6ACF4();
         insertSceneTask(fn_2_71F60, 2);
@@ -1060,13 +1060,13 @@ void fn_2_54BB0(void) {
         menuNumber[0] = 0x5C;
         menuNumber[9] = menuNumber[8];
         menuNumber[8] = *(u16 *)&lbl_800FEF70[0x5C8];
-        insertSceneTask(fn_80053FE8, 0);
+        insertSceneTask(initMenuHeaderScene, 0);
         task = (MenuTableTask *)insertSceneTask(fn_2_5389C, 0);
         task->state = 0;
         task->_1E = 0;
-        rows = lbl_2_data_205D4;
-        for (i = 0; i < (s32)ARRAY_COUNT(lbl_2_data_205D4); i++) {
-            dst = lbl_2_bss_1A8234 + rows->group * 0x5100 + rows->slot * 0x18;
+        rows = dictionaryRowLayout;
+        for (i = 0; i < (s32)ARRAY_COUNT(dictionaryRowLayout); i++) {
+            dst = largeMenuTable + rows->group * 0x5100 + rows->slot * 0x18;
             *(DictionaryUpdate *)(dst + 0x00) = rows->func;
             *(s16 *)(dst + 0x08) = rows->slot;
             *(s16 *)(dst + 0x0A) = rows->row;
@@ -1192,7 +1192,7 @@ void fn_2_54BB0(void) {
         } else if (g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep == PAD_BUTTON_UP || g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep == PAD_BUTTON_DOWN) {
             WBH(0x197700) = WBH(0x1976FE);
             WBH(0x1976FC) = WBH(0x1976FA);
-            fn_2_46D94(&WBH(0x1976FA), &WBH(0x1976FE), WBH(0x19772E), 5, 9);
+            menuList_moveCursor(&WBH(0x1976FA), &WBH(0x1976FE), WBH(0x19772E), 5, 9);
             WBH(0x1976F4) = fn_2_5597C();
             WB(0x197822) = 0;
             WA(0x1626DC) = 1;
@@ -1235,7 +1235,7 @@ void fn_2_54BB0(void) {
 
     case 16:
         if (WAH(0x162600)-- == 0) {
-            fn_80062948();
+            stopMenuVoice2();
             changeScene(3, 6);
             menuControlVariables->currentState = 0x11;
         }
@@ -1245,20 +1245,20 @@ void fn_2_54BB0(void) {
         if (lbl_8037169C[0x13] != 0) {
             hugeAnimStruct._307A = 0;
             WA(0x162992) = 1;
-            lbl_2_bss_1A8230[0x32A86] = 1;
+            smallMenuTable[0x32A86] = 1;
             menuControlVariables->currentState = 0x12;
         }
         break;
 
     case 18:
         WB(0x1972BC) = 1;
-        fn_2_4E7EC();
+        restoreMenuHeapMarks();
         resetGameStadiumStateOnExit();
         maybeLoadsGameSoundFiles();
-        fn_800ACFB0(audioFileDescriptors.files[4]);
+        freeMemoryBlock(audioFileDescriptors.files[4]);
         fn_80035B50(10);
         if (screenTextArray.textBanks[2] != NULL) {
-            fn_800ACFB0(screenTextArray.textBanks[2]);
+            freeMemoryBlock(screenTextArray.textBanks[2]);
             screenTextArray.textBanks[2] = NULL;
         }
         lbl_2_bss_1A823C[0x34] = 0;
@@ -1293,7 +1293,7 @@ void fn_2_54B38(void) {
 }
 
 // .text:0x000549B4 size:0x184 mapped:0x80693A48
-void fn_2_549B4(void) {
+void dictionary_loadTask(void) {
     MenuTableTask *item = (MenuTableTask *)currentDrawingItem;
 
     switch (item->phase) {
@@ -1303,7 +1303,7 @@ void fn_2_549B4(void) {
         break;
     case 1:
         if ((s8)lbl_803C6CF8[0x715] == TRUE) {
-            fn_800111B4(screenTextArray.textBanks[2]);
+            relocateTextBank(screenTextArray.textBanks[2]);
             item->phase = 2;
         }
         break;
@@ -1314,7 +1314,7 @@ void fn_2_549B4(void) {
         break;
     case 3:
         item->childState = 0;
-        fn_800216F8(4, (void*)pushDictionaryAudioGroup);
+        startAudioFileLoaderTask(4, (void*)pushDictionaryAudioGroup);
         item->phase = 4;
         break;
     case 4:

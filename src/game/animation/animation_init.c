@@ -22,10 +22,10 @@ typedef struct AnimVsRow {
 extern AnimScreenState *lbl_3_common_bss_1323C;
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 extern AnimVsRow vsSituations[VS_ROW_COUNT];
-extern AnimSetupEntry lbl_3_data_1E434[];
-extern AnimSetupEntry lbl_3_data_1F090[];
+extern AnimSetupEntry animSetupEntries[];
+extern AnimSetupEntry animSetupFielderEntries[];
 extern AnimSetupEntry lbl_3_data_1D28[];
-extern u8 *lbl_3_data_1F40[];
+extern u8 *animSetupScripts[];
 
 // Narrower than File_0x8001b918.h: every call here truncates the frame offset to
 // a halfword and the handedness flag to a byte, as these declarations do.
@@ -45,8 +45,8 @@ void initializeAnimations(void) {
 }
 
 // .text:0x00024F24 size:0x1D8
-void fn_3_24F24(int scriptIndex) {
-    u8 *cursor = lbl_3_data_1F40[scriptIndex];
+void animSetup_startScript(int scriptIndex) {
+    u8 *cursor = animSetupScripts[scriptIndex];
     s32 extraRoll = 0;
     s32 i;
 
@@ -87,7 +87,7 @@ void fn_3_24F20(void) {
 }
 
 // .text:0x00024EA0 size:0x80
-void fn_3_24EA0(void) {
+void animSetup_clearSlots(void) {
     int i;
 
     for (i = 0; i < ANIM_SLOT_COUNT; i++) {
@@ -98,7 +98,7 @@ void fn_3_24EA0(void) {
 }
 
 // .text:0x00024DBC size:0xE4
-void fn_3_24DBC(int value) {
+void animSetup_resetState(int value) {
     int i;
 
     for (i = 0; i < ANIM_SLOT_COUNT; i++) {
@@ -119,7 +119,7 @@ void fn_3_24DBC(int value) {
 }
 
 // .text:0x00024ADC size:0x2E0
-void fn_3_24ADC(int setupIndex, int queueAnim) {
+void animSetup_applyEntry(int setupIndex, int queueAnim) {
     AnimSetupEntry *entry;
     s32 slot;
     AnimObject *obj;
@@ -127,7 +127,7 @@ void fn_3_24ADC(int setupIndex, int queueAnim) {
     f32 direction;
     s32 animFlag;
 
-    entry = &lbl_3_data_1E434[setupIndex];
+    entry = &animSetupEntries[setupIndex];
     slot = entry->slot;
     lbl_3_common_bss_1323C->_240[slot] = setupIndex;
     if (slot <= 8) {
@@ -206,13 +206,13 @@ void fn_3_24ADC(int setupIndex, int queueAnim) {
 }
 
 // .text:0x000249E8 size:0xF4
-void fn_3_249E8(int setupIndex) {
+void animSetup_applyFielderEntry(int setupIndex) {
     AnimSetupEntry *entry;
     f32 direction;
     int i;
     u8 slot;
 
-    entry = &lbl_3_data_1F090[setupIndex];
+    entry = &animSetupFielderEntries[setupIndex];
     slot = entry->slot;
 
     for (i = 0; i < 9; i++) {

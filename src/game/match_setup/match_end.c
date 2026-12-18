@@ -31,19 +31,19 @@
 #include "game/sound/m_sound.h"
 #include "game/stadium/stadium_framework.h"
 #include "musyx/musyx.h"
-#include "Unknown/File_0x8004abd8.h"
-#include "challenge/challenge_progress.h"
-#include "Unknown/File_0x8001e460.h"
-#include "Unknown/File_0x8001f228.h"
-#include "Unknown/File_0x800204cc.h"
-#include "Unknown/File_0x80035838.h"
-#include "Unknown/File_0x80062a50.h"
-#include "Unknown/File_0x800a7568.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x800203e0.h"
-#include "Unknown/File_0x80014d4c.h"
-#include "Unknown/File_0x80014e50.h"
-#include "Unknown/File_0x80014f40.h"
+#include "main/effects/hand_foot_effects.h"
+#include "main/challenge/challenge_progress.h"
+#include "main/model/File_0x8001e460.h"
+#include "main/model/File_0x8001f228.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/ui/File_0x80035838.h"
+#include "main/sound/File_0x80062a50.h"
+#include "main/file/dvd_cancel.h"
+#include "main/system/scene_task_list.h"
+#include "main/ui/File_0x800203e0.h"
+#include "main/model/File_0x80014d4c.h"
+#include "main/model/File_0x80014e50.h"
+#include "main/model/File_0x80014f40.h"
 #include "game/match_setup/pause_menu.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchEnd
 #include "header_rep_data.h"
@@ -54,7 +54,7 @@ extern s16 challenge_baseCoinsAwarded[16];
 
 extern u8 challengeTransitionPortraitIDs[];
 extern u8 lbl_8037169C[];
-extern void fn_3_FBD70(void);
+extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 extern MatchEndFile CommonUIFiles_matchEnd[];
 extern int exitMenu(u16 buttons);
@@ -92,7 +92,7 @@ void matchEndGameScreenFunction(void) {
         g_GameLogic._118 = 0;
         g_GameLogic._11A = -1;
         if (!g_d_GameSettings.exhibitionMatchInd) {
-            fn_3_5B41C();
+            awardChallengeCoins();
         }
         g_GameLogic._125 = 1;
         break;
@@ -150,7 +150,7 @@ void matchEndGameScreenFunction(void) {
         }
         break;
     case 6:
-        if (fn_3_5B220(0) != 0) {
+        if (endGame_memoryCardSaveStep(0) != 0) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic._125 = 7;
         }
@@ -181,7 +181,7 @@ void matchEndGameScreenFunction(void) {
             changeScene(4, 6);
         }
         if (lbl_8037169C[0x13] != 0) {
-            fn_3_FBD70();
+            camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = 10;
             g_GameLogic.framesInGameStatus_copy = 0;
@@ -367,7 +367,7 @@ void startChallengeModeMatch(void) {
 }
 
 // .text:0x0005B41C size:0x184 mapped:0x8069A4B0
-void fn_3_5B41C(void) {
+void awardChallengeCoins(void) {
     int result = 2;
     int diff;
 
@@ -393,7 +393,7 @@ void fn_3_5B41C(void) {
 }
 
 // .text:0x0005B408 size:0x14 mapped:0x8069A49C
-void fn_3_5B408(void) {
+void exitMenu_resetFrame(void) {
     g_GameLogic.frame_exitMenuShowing = 0;
 }
 
@@ -418,13 +418,13 @@ int exitMenu_main(u16 buttons) {
 }
 
 // .text:0x0005B368 size:0x18 mapped:0x8069A3FC
-void fn_3_5B368(void) {
+void endGame_resetSaveStage(void) {
     g_GameLogic.frames_memoryCardWriteOnMVP = 0;
     g_GameLogic.endGameStage = 0;
 }
 
 // .text:0x0005B220 size:0x148 mapped:0x8069A2B4
-int fn_3_5B220(int arg0) {
+int endGame_memoryCardSaveStep(int arg0) {
     if (g_GameLogic.frames_memoryCardWriteOnMVP < 0x7FFE) {
         g_GameLogic.frames_memoryCardWriteOnMVP++;
     } else {

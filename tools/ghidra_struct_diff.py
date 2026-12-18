@@ -62,7 +62,9 @@ def load_ghidra():
 def find_repo_struct(name):
     """Return (path, size, {offset: (type, fieldname)}) for a repo typedef."""
     end = re.compile(r"^\}\s*" + re.escape(name) + r"\s*;", re.M)
-    for h in list((REPO / "include").rglob("*.h")) + list((REPO / "src").rglob("*.c")):
+    for h in [h for d in ("include", "libs") for h in (REPO / d).rglob("*.h")] + [
+        c for d in ("src", "libs") for c in (REPO / d).rglob("*.c")
+    ]:
         text = h.read_text(encoding="utf-8", errors="replace")
         m = end.search(text)
         if not m:

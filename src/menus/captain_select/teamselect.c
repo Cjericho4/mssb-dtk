@@ -1,25 +1,25 @@
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "menus/captain_select/teamselect.h"
-#include "challenge/unlocks.h"
+#include "main/challenge/unlocks.h"
 #include "menus/yd_step.h"
 #include "game/challenge/challenge_state.h"
-#include "Unknown/mb_subfunc.h"
+#include "main/frontend/mb_subfunc.h"
 #include "Dolphin/os.h"
 #include "menus/captain_select/captain_model_load.h"
-#include "Unknown/File_0x800625a4.h"
-#include "Unknown/File_0x800204cc.h"
-#include "Unknown/File_0x80021410.h"
-#include "Unknown/File_0x80035ca4.h"
-#include "Unknown/File_0x80062a50.h"
-#include "Unknown/File_0x80062578.h"
-#include "Unknown/File_0x8004cc18.h"
+#include "main/frontend/process_code_update.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/sound/File_0x80021410.h"
+#include "main/ui/File_0x80035ca4.h"
+#include "main/sound/File_0x80062a50.h"
+#include "main/frontend/process_code.h"
+#include "main/frontend/File_0x8004cc18.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_teamselect
 #include "header_rep_data.h"
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/File_0x800acf14.h"
-#include "Unknown/File_0x800628d4.h"
+#include "main/system/memory_stack.h"
+#include "main/sound/File_0x800628d4.h"
 #include "menus/captain_select/captain_select.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "menus/css_work.h"
@@ -40,8 +40,8 @@ extern GameSetUpStep gameSetUpStep;
 void fn_8004D990(s32 port, s32 team, s32 challengeCaptain);
 void fn_8004D460(s32 team, s32 selection);
 extern u8 lbl_803CBBC4[8];
-void relatedToTeamSelection4(void);
-void fn_2_73758(void);
+void css_startScreenTasks(void);
+void captainSelect_initOverlay(void);
 void fn_8004EEF4(s32 port0, s32 port1, s32 port2, s32 port3, s32 active);
 void add_or_RemoveCharToATeam(s32 port, s32 characterID, s32 add);
 extern u8 menuNumber[0x28];
@@ -88,7 +88,7 @@ MatchFileDescriptor lbl_2_data_18B4[16] = {
     { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 },
 };
 
-void fn_2_738C8(void);
+void captainSelect_exitOverlay(void);
 void fn_2_11EA8(void);
 BOOL challengeTransitionRelated(s32 direction);
 BOOL relatedToTransitions(s32 direction);
@@ -132,7 +132,7 @@ void captainSelectScreen_manager(void) {
     case 1:
         menuControlVariables->currentState = 2;
         fn_2_12CD8();
-        fn_2_738C8();
+        captainSelect_exitOverlay();
         if (menuControlVariables->previousScreen == 5 ||
             (menuControlVariables->previousScreen == 12 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
             onlySetPort1ToActiveOnInitialCapSSLoad();
@@ -200,7 +200,7 @@ void captainSelectScreen_manager(void) {
             gameSetUpStep.screen = 0;
             memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
             Static_Stats_Tables._4744[0x11] = 3;
-            fn_80062A74();
+            stopMenuMusic();
             maybeLoadsGameSoundFiles();
             unregisterObjectByID(15);
             unregisterObjectByID(18);
@@ -218,7 +218,7 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._4744[0x11] = 3;
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 Static_Stats_Tables.sceneAlive = 0;
-                fn_800AD038(Static_Stats_Tables._46E8[0]);
+                setMemoryStackLo(Static_Stats_Tables._46E8[0]);
                 settingValuesTo0();
                 for (team = 0; team < 2; team++) {
                     for (player = 0; player < 9; player++) {
@@ -244,16 +244,16 @@ void captainSelectScreen_manager(void) {
                 menuNumber[0x26] = 1;
                 Static_Stats_Tables._48AF[3] = 1;
                 Static_Stats_Tables._48AF[0] = 1;
-                fn_800AD038(Static_Stats_Tables._46E8[0]);
+                setMemoryStackLo(Static_Stats_Tables._46E8[0]);
                 settingValuesTo0();
-                fn_80062A74();
+                stopMenuMusic();
                 fn_80035B50(15);
                 fn_80035B50(18);
                 fn_80035B50(9);
                 fn_80035B50(6);
-                fn_800AD054((s32)Static_Stats_Tables._46E8[2], (s32)Static_Stats_Tables._46E8[3]);
+                setMemoryStackRange((s32)Static_Stats_Tables._46E8[2], (s32)Static_Stats_Tables._46E8[3]);
                 maybeLoadsGameSoundFiles();
-                fn_800ACFB0(audioFileDescriptors.files[0x25]);
+                freeMemoryBlock(audioFileDescriptors.files[0x25]);
                 g_MenuControl.sceneMode = 0;
                 g_MenuControl.sceneState = 0;
                 changeScreenVariables(16);
@@ -285,7 +285,7 @@ void captainSelectScreen_manager(void) {
             }
             lbl_803CBCD8[5] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            fn_800AD038(Static_Stats_Tables._46E8[0]);
+            setMemoryStackLo(Static_Stats_Tables._46E8[0]);
             changeScreenVariables(12);
         } else {
             menuNumber[0x26] = 1;
@@ -300,7 +300,7 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._48AF[2] = 1;
             memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
             menuNumber[0x26] = 1;
-            fn_800AD038(Static_Stats_Tables._46E8[0]);
+            setMemoryStackLo(Static_Stats_Tables._46E8[0]);
             g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
             changeScreenVariables(5);
         }
@@ -494,8 +494,8 @@ void captainSelectDefaultProcess(void) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_LOAD);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_LOAD);
         } else {
-            relatedToTeamSelection4();
-            insertSceneTask(fn_2_73758, 0x3000);
+            css_startScreenTasks();
+            insertSceneTask(captainSelect_initOverlay, 0x3000);
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_LOAD);
             lbl_803CBBC4[0] = 1;
         }

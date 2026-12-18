@@ -165,7 +165,7 @@ class Project:
     def __init__(self):
         self.text, self.decls, self.by_name = {}, {}, collections.defaultdict(list)
         self.fields = collections.defaultdict(list)
-        for folder in ("include", "src"):
+        for folder in ("include", "src", "libs"):
             for path in sorted((ROOT / folder).rglob("*.[ch]")):
                 rel = path.relative_to(ROOT).as_posix()
                 if rel.startswith("src/data_only/"):

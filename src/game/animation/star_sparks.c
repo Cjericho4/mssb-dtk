@@ -4,9 +4,9 @@
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/File_0x8001b728.h"
-#include "Unknown/File_0x80052734.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "main/model/File_0x8001b728.h"
+#include "main/graphics/File_0x80052734.h"
+#include "main/system/scene_task_list.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/rand.h"
 #include "Dolphin/stl.h"
@@ -32,7 +32,7 @@ typedef struct _StarSparkParams {
 } StarSparkParams; // size: 0x50
 
 // Spark template, copied into a local record before every spawn.
-static StarSparkParams lbl_3_data_28508 = {
+static StarSparkParams starSparkTemplate = {
     0, { 0x20, 0x1, 0x24 }, { 0.0f, 0.0f, 0.0f }, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.25f, { 0xFF, 0 },
     { 0.0f, 0.0f, 0.0f }, { 0xFF, 0xFF, 0xFF }, 0,
 };
@@ -76,7 +76,7 @@ typedef struct _MagiSharedBlock {
     /*0x47A*/ u8 _47A[0x480 - 0x47A];
 } MagiSharedBlock;
 
-extern MagiSharedBlock lbl_3_common_bss_35154;
+extern MagiSharedBlock g_SceneEffects;
 
 static struct {
     s8 count;
@@ -108,7 +108,7 @@ static inline void fieldingSpawnSpark(FieldingDrawItem *item) {
     node = (s8)lbl_3_data_28558[(u32)rand() % 23];
     obj = item->obj;
     memset(&offset, 0, sizeof(offset));
-    memcpy(&spark, &lbl_3_data_28508, sizeof(spark));
+    memcpy(&spark, &starSparkTemplate, sizeof(spark));
     spark.texture = lbl_803CBD0C;
     if (!getAnimationCollisionOffset(obj->charIdx, node, &offset)) {
         memset(&offset, 0, sizeof(offset));
@@ -175,7 +175,7 @@ void fieldingRelatedAnimations(void *anim, s8 kind) {
 void fn_3_1680D4(void) {
     FieldingDrawItem *item = (FieldingDrawItem *)currentDrawingItem;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -191,7 +191,7 @@ void fn_3_1680D4(void) {
 void fn_3_167F14(void) {
     FieldingDrawItem *item = (FieldingDrawItem *)currentDrawingItem;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -206,7 +206,7 @@ void fn_3_167F14(void) {
 void fn_3_167D4C(void) {
     FieldingDrawItem *item = (FieldingDrawItem *)currentDrawingItem;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -219,7 +219,7 @@ void fn_3_167D4C(void) {
 
 // .text:0x00167CC4 size:0x88
 void fn_3_167CC4(void) {
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -235,7 +235,7 @@ void fn_3_1678A8(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
     int i;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -248,7 +248,7 @@ void fn_3_1678A8(void) {
             f32 angle;
             f32 scale;
 
-            memcpy(&p, &lbl_3_data_28508, sizeof(p));
+            memcpy(&p, &starSparkTemplate, sizeof(p));
             for (i = 0; i < 1; i++) {
                 p.texture = lbl_803CBD0C;
                 p.scaleEnd = p.scaleStart;
@@ -290,7 +290,7 @@ void fn_3_1674D0(void) {
     MagiDrawItem* item = (MagiDrawItem*)currentDrawingItem;
     u32 i;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -311,9 +311,9 @@ void fn_3_1674D0(void) {
                 vel.z = 5.0f * vel.z * ((f32)item->frame / 10.0f);
                 vel.y = vel.y * ((f32)item->frame / 10.0f);
                 PSVECAdd(&vel, &offset, &vel);
-                memcpy(&p, &lbl_3_data_28508, sizeof(p));
+                memcpy(&p, &starSparkTemplate, sizeof(p));
                 p.texture = lbl_803CBD0C;
-                PSMTXInverse(fn_80052768_getCamera(0)->view, mtx);
+                PSMTXInverse(getCameraByMode(0)->view, mtx);
                 for (i = 0; i < 5; i++) {
                     tmp.x = 0.5f * (2.0f * (rand() / 32767.0f - 0.5f));
                     tmp.y = 0.5f * (2.0f * (rand() / 32767.0f - 0.5f));
@@ -348,14 +348,14 @@ void fn_3_167178(void) {
     f32 angle;
     f32 speed;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
     } else {
         getAnimationCollisionOffset(item->obj->charIdx, 4, &offset);
-        PSMTXInverse(fn_80052768_getCamera(0)->view, mtx);
-        memcpy(&p, &lbl_3_data_28508, sizeof(p));
+        PSMTXInverse(getCameraByMode(0)->view, mtx);
+        memcpy(&p, &starSparkTemplate, sizeof(p));
         memcpy(&p.pos, &offset, sizeof(Vec));
         p.texture = lbl_803CBD0C;
         p.scaleEnd = p.scaleStart;
@@ -385,7 +385,7 @@ void fn_3_166FCC(void) {
     s16 state;
     s8 node;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -393,7 +393,7 @@ void fn_3_166FCC(void) {
         state = item->obj->animId;
         if (state == 0x26 || state == 0x27) {
             node = lbl_3_data_28558[(u32)rand() % 23];
-            fn_3_166C30(item->obj, node);
+            starSparks_spawnAtBone(item->obj, node);
         } else {
             removeCurrentDrawingItem();
         }
@@ -406,7 +406,7 @@ void fn_3_166E04(void) {
     s16 state;
     s8 node;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -414,7 +414,7 @@ void fn_3_166E04(void) {
         state = item->obj->animId;
         if (state == 0x22 || (g_Ball.ballState == BALL_STATE_HELD && (state == 5 || state == 7))) {
             node = lbl_3_data_28558[(u32)rand() % 23];
-            fn_3_166C30(item->obj, node);
+            starSparks_spawnAtBone(item->obj, node);
         } else {
             removeCurrentDrawingItem();
         }
@@ -427,7 +427,7 @@ void fn_3_166D40(void) {
     s16 state;
     s8 node;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
         removeCurrentDrawingItem();
@@ -443,12 +443,12 @@ void fn_3_166D40(void) {
 }
 
 // .text:0x00166C30 size:0x110 mapped:0x807A5CC4
-void fn_3_166C30(MagiAnimObj* obj, s8 node) {
+void starSparks_spawnAtBone(MagiAnimObj* obj, s8 node) {
     StarSparkParams p;
     Vec offset;
 
     memset(&offset, 0, sizeof(Vec));
-    memcpy(&p, &lbl_3_data_28508, sizeof(p));
+    memcpy(&p, &starSparkTemplate, sizeof(p));
     p.texture = lbl_803CBD0C;
     if (!getAnimationCollisionOffset(obj->charIdx, node, &offset)) {
         memset(&offset, 0, sizeof(Vec));
@@ -470,11 +470,11 @@ void applyStarRelatedTransformations(void) {
     MagiBallModel* model;
 
     memset(&offset, 0, sizeof(Vec));
-    memcpy(&p, &lbl_3_data_28508, sizeof(p));
+    memcpy(&p, &starSparkTemplate, sizeof(p));
     p.texture = lbl_803CBD0C;
     offset.x = 2.0f * (((f32)rand() / 32767.0f) - 0.5f);
     offset.y = 0.5f * (2.0f * (((f32)rand() / 32767.0f) - 0.5f));
-    PSMTXInverse(fn_80052768_getCamera(0)->view, mtx);
+    PSMTXInverse(getCameraByMode(0)->view, mtx);
     PSMTXMultVecSR(mtx, &offset, &offset);
     switch (g_Ball.currentStarSwing) {
     case CAPTAIN_STAR_TYPE_DK:
@@ -517,7 +517,7 @@ void magikoopaAnimationRelated(void) {
 
 // .text:0x0016689C size:0xD0 mapped:0x807A5930
 void fn_3_16689C(void) {
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.effectsDisabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.effectsDisabled != 0) {
         removeCurrentDrawingItem();
     } else if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL || g_GameLogic.framesOfExitingToMenu != 0 ||
                g_Ball.fielderWBallIndex < 0) {
@@ -532,13 +532,13 @@ void fn_3_16689C(void) {
 }
 
 // .text:0x001666B0 size:0x1EC mapped:0x807A5744
-void fn_3_1666B0(Vec* pos) {
+void starSparks_spawnAtPos(Vec* pos) {
     StarSparkParams p;
     Vec v;
 
     if (++lbl_3_bss_B9E0.count >= 5) {
         memset(&p, 0, sizeof(p));
-        memcpy(&p, &lbl_3_data_28508, sizeof(p));
+        memcpy(&p, &starSparkTemplate, sizeof(p));
         memcpy(&v, pos, sizeof(Vec));
         p.scaleEnd = 0.2f * p.scaleStart;
         if (v.y > 0.0f) {

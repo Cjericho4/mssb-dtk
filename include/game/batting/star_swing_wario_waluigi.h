@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-void fn_3_160578(void);
-void fn_3_160814(int side);
+void garlicStarSwing_update(void);
+void garlicStarSwing_start(int side);
 
 #endif // !__GAME_BATTING_STAR_SWING_WARIO_WALUIGI_H_

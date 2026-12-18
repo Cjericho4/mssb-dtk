@@ -1,6 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_8082C.h"
-#include "challenge/unlocks.h"
+#include "main/challenge/unlocks.h"
 #include "menus/text_7E380.h"
 #include "menus/text_7BFF8.h"
 #include "menus/text_744C8.h"
@@ -9,11 +9,11 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/challenge/challenge_state.h"
-#include "text/text.h"
-#include "Unknown/File_0x80062674.h"
-#include "Unknown/File_0x800363d8.h"
-#include "Unknown/File_0x80034cec.h"
-#include "Unknown/orderchange.h"
+#include "main/text/text.h"
+#include "main/frontend/cursor_lock.h"
+#include "main/ui/File_0x800363d8.h"
+#include "main/ui/File_0x80034cec.h"
+#include "main/team_management/orderchange.h"
 #include "menus/css_work.h"
 #include "menus/challenge_captain_icons.h"
 
@@ -22,7 +22,7 @@ extern CapSelectState capSelectState;
 extern CssWork cssWork;
 extern int menuCursors[];
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
-extern UIRecordDescriptor lbl_2_data_2B59C[];
+extern UIRecordDescriptor cssTeamPanelLayout[];
 void fn_2_CCE0(u8 channel);
 void updateCharacterSelectProcessCode(int port, u8 process);
 
@@ -62,7 +62,7 @@ static inline u16 firstHandle(MenuScene *scene) {
     return scene->firstHandle;
 }
 
-void relatedToTeamSelection3(void) {
+void css_initTeamPanelsTask(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
     s8 cpuPort;
     s32 controllerIcon;
@@ -73,7 +73,7 @@ void relatedToTeamSelection3(void) {
     int j;
 
     STATS_SCENE = scene;
-    addGraphicsElementToScene((DrawingSceneStruct *)scene, lbl_2_data_2B59C);
+    addGraphicsElementToScene((DrawingSceneStruct *)scene, cssTeamPanelLayout);
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && i != 0) {
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {

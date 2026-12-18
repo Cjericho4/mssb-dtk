@@ -2,16 +2,16 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0840
 #include "header_rep_data.h"
 #include "game/challenge/challenge_state.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "main/system/scene_task_list.h"
 #include "Dolphin/mtx.h"
 
-extern ChallengeState *lbl_2_bss_1A8248;
-extern u8 *lbl_2_bss_1A824C;
+extern ChallengeState *challengeState;
+extern u8 *menuWork;
 extern u8 lbl_2_data_3198[0x348];
 
 extern void fn_2_72054(s32 arg0, s32 arg1);
 extern void fn_2_92654(s32 arg0, s32 arg1);
-extern void fn_80062890(s32 arg0);
+extern void playMenuSound(s32 arg0);
 extern s32 fn_2_6AF9C(s32 arg0);
 extern void fn_2_6AF80(s32 arg0, s32 arg1);
 extern void fn_2_6AABC(s32 arg0, Vec *arg1);
@@ -40,14 +40,14 @@ void fn_2_3BD88(void) {
             break;
         case 2:
             if (SCENE_TIMER(item) == 0xc) {
-                if (lbl_2_bss_1A8248->_16C2 == 0x12) {
+                if (challengeState->_16C2 == 0x12) {
                     fn_2_92654(0x19, 9);
                 } else {
                     fn_2_92654(0x1a, 9);
                 }
             }
             if (SCENE_TIMER(item)-- == 0) {
-                fn_80062890(0xb);
+                playMenuSound(0xb);
             }
             if (fn_2_6AF9C(0) == 1) {
                 fn_2_6AF80(0, 0);
@@ -60,7 +60,7 @@ void fn_2_3BD88(void) {
         case 4: {
             Vec vec;
 
-            if (lbl_2_bss_1A8248->_16C0 == 0x30) {
+            if (challengeState->_16C0 == 0x30) {
                 memcpy(&vec, &lbl_2_data_3198[0x208], sizeof(Vec));
                 PSVECScale(&vec, 0.5f, &vec);
                 fn_2_6AABC(0, &vec);
@@ -82,12 +82,12 @@ void fn_2_3BD88(void) {
             if (fn_2_6AF9C(0) == 1) {
                 fn_2_6AF80(0, 0);
                 fn_2_72054(0, 4);
-                if (lbl_2_bss_1A8248->_16C0 == 0x30) {
-                    lbl_2_bss_1A8248->_16C2 = 0x32;
-                    lbl_2_bss_1A8248->_16C0 = 0x32;
+                if (challengeState->_16C0 == 0x30) {
+                    challengeState->_16C2 = 0x32;
+                    challengeState->_16C0 = 0x32;
                 } else {
-                    lbl_2_bss_1A8248->_16C2 = 0x12;
-                    lbl_2_bss_1A8248->_16C0 = 0x12;
+                    challengeState->_16C2 = 0x12;
+                    challengeState->_16C0 = 0x12;
                 }
                 SCENE_STEP(item) = 7;
             }
@@ -99,7 +99,7 @@ void fn_2_3BD88(void) {
             break;
     }
 
-    if (lbl_2_bss_1A824C[0x190000 + 0x783f] == 1) {
+    if (menuWork[0x190000 + 0x783f] == 1) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         SCENE_STEP(item) = 0;

@@ -1,5 +1,5 @@
 #include "menus/main_menu.h"
-#include "challenge/unlocks.h"
+#include "main/challenge/unlocks.h"
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "game/challenge/star_mission_data.h"
@@ -8,11 +8,11 @@
 #include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
-#include "Unknown/File_0x800204cc.h"
-#include "Unknown/File_0x80035838.h"
-#include "Unknown/File_0x800625a4.h"
-#include "Unknown/mb_subfunc.h"
-#include "Unknown/File_0x800acf14.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/ui/File_0x80035838.h"
+#include "main/frontend/process_code_update.h"
+#include "main/frontend/mb_subfunc.h"
+#include "main/system/memory_stack.h"
 
 extern u32 lbl_803CB750[4];
 extern GameSetUpStep gameSetUpStep;
@@ -33,18 +33,18 @@ extern u8 *currentDrawingItem;
 
 void settingValuesTo0(void);
 void initializeUnknown(void);
-void fn_80062764(void *arg0);
-int fn_80022B68(void);
+void requestMenuSoundGroupLoad(void *arg0);
+int updateFileLoadQueue(void);
 void fn_2_12988(void);
-int fn_800697B0(void);
+int loadTestTextFile(void);
 void startMemoryCardCheck(void);
 void startMenuMusic(void);
 void *insertSceneTask(void (*func)(void), u32 priority);
 
-void fn_2_74D8C(void);
+void mainMenu_startButtonScene(void);
 void fn_80021AC8(void);
-void relatedToTeamSelection4(void);
-void fn_80062A74(void);
+void css_startScreenTasks(void);
+void stopMenuMusic(void);
 void fn_80035B50(int arg0);
 void maybeLoadsGameSoundFiles(void);
 void changeScreenVariables(u16 screen);
@@ -54,7 +54,7 @@ void fn_800670A0(u8 arg0);
 extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
 
 void fn_800684A4(void);
-void fn_800649BC(void);
+void setDemoMatchSettings(void);
 void copyInfoToInMemRoster(void);
 void teamLogoDetermination(int team);
 void unsure_FillRosterPositions(u8 team);
@@ -107,7 +107,7 @@ char lbl_2_data_544[7][0x20] = {
 };
 
 // .text:0x00003204 size:0x38 mapped:0x80642298
-void fn_2_3204(void) {
+void reloadDemoMatch(void) {
     loadDemoMatch(g_TeamManagement.loadMatchRelInd, TRUE, TRUE);
 }
 
@@ -165,7 +165,7 @@ void loadDemoMatch(u8 mode, BOOL finish, BOOL rebuild) {
     case 0xC:
         selectRandomStadium();
         if (finish) {
-            fn_800649BC();
+            setDemoMatchSettings();
         }
         break;
     case 0xB:
@@ -175,7 +175,7 @@ void loadDemoMatch(u8 mode, BOOL finish, BOOL rebuild) {
 }
 
 // .text:0x00002D1C size:0x2A4 mapped:0x80641DB0
-void fn_2_2D1C(void) {
+void setDemoRosterWarioVsDK(void) {
     s32 t;
     s32 i;
 
@@ -202,7 +202,7 @@ void fn_2_2D1C(void) {
 }
 
 // .text:0x00002BB8 size:0x164 mapped:0x80641C4C
-void fn_2_2BB8(void) {
+void setDemoRosterFromCaptain(void) {
     int t;
     int i;
     E(s16, CHAR_ID) id;
@@ -272,7 +272,7 @@ void mainMenuScreen(void) {
         Static_Stats_Tables._4700[0] = 1;
 
         if (*(u16 *)(menuControlVariables + 6) != 1) {
-            fn_80062764(currentDrawingItem);
+            requestMenuSoundGroupLoad(currentDrawingItem);
         }
 
         lbl_2_bss_20[0]++;
@@ -282,7 +282,7 @@ void mainMenuScreen(void) {
         lbl_2_bss_20[0] = state + 1;
         /* fallthrough */
     case 2:
-        if (fn_80022B68() != 0) {
+        if (updateFileLoadQueue() != 0) {
             lbl_2_bss_20[0]++;
         }
         break;
@@ -293,7 +293,7 @@ void mainMenuScreen(void) {
         break;
 
     case 4:
-        if (fn_800697B0() == 0) {
+        if (loadTestTextFile() == 0) {
             lbl_2_bss_20[0]++;
         }
         break;
@@ -378,7 +378,7 @@ void mainMenuRelated(void) {
     switch (*(u16 *)(menuControlVariables + 4)) {
     case 0:
         if (*(u16 *)(menuControlVariables + 6) < 5) {
-            fn_2_1A88();
+            assignPlayerPorts();
         }
 
         p1 = &gameSetUpStep.stepFlags[0][0];
@@ -396,7 +396,7 @@ void mainMenuRelated(void) {
         gameSetUpStep.screen = 0;
         memset(p1, 0, 6);
         Static_Stats_Tables.sceneAlive = 0xFF;
-        fn_2_74D8C();
+        mainMenu_startButtonScene();
         updateCharacterSelectProcessCode(0, 0x54);
         *(u16 *)(menuControlVariables + 4) = *(u16 *)(menuControlVariables + 4) + 1;
         break;
@@ -493,7 +493,7 @@ void mainMenuRelated(void) {
         switch (Static_Stats_Tables.mainMenuOptionSelectedIndex) {
         case 0:
             fn_80021AC8();
-            relatedToTeamSelection4();
+            css_startScreenTasks();
             changeScene(3, 6);
             *(u16 *)(menuControlVariables + 4) = 3;
             break;
@@ -529,12 +529,12 @@ void mainMenuRelated(void) {
     case 6:
         ((u8 *)&Static_Stats_Tables)[0x48B4] = 0;
         lbl_803CBCE0[0] = 0;
-        fn_80062A74();
+        stopMenuMusic();
         fn_80035B50(0xF);
         fn_80035B50(0x12);
         fn_80035B50(9);
         fn_80035B50(6);
-        fn_800AD054(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
+        setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
         changeScreenVariables(1);
         lbl_2_bss_20[0] = 0;
         break;
@@ -561,14 +561,14 @@ void mainMenuRelated(void) {
                 changeScreenVariables(0xF);
             }
         } else {
-            fn_80062A74();
+            stopMenuMusic();
             fn_80035B50(0xF);
             fn_80035B50(0x12);
             fn_80035B50(9);
             fn_80035B50(6);
-            fn_800AD054(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
+            setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
             maybeLoadsGameSoundFiles();
-            fn_800ACFB0(*(void **)&audioFileDescriptors[0x98]);
+            freeMemoryBlock(*(void **)&audioFileDescriptors[0x98]);
             changeScreenVariables(4);
         }
 
@@ -587,14 +587,14 @@ void mainMenuRelated(void) {
         break;
 
     case 9:
-        fn_80062A74();
+        stopMenuMusic();
         fn_80035B50(0xF);
         fn_80035B50(0x12);
         fn_80035B50(9);
         fn_80035B50(6);
-        fn_800AD054(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
+        setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
         maybeLoadsGameSoundFiles();
-        fn_800ACFB0(*(void **)&audioFileDescriptors[0x98]);
+        freeMemoryBlock(*(void **)&audioFileDescriptors[0x98]);
         changeScreenVariables(7);
         lbl_2_bss_20[0] = 0;
         break;
@@ -604,7 +604,7 @@ void mainMenuRelated(void) {
         fn_80035B50(0x12);
         fn_80035B50(9);
         fn_80035B50(6);
-        fn_800AD054(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
+        setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
         changeScreenVariables(8);
         lbl_2_bss_20[0] = 0;
         break;
@@ -612,7 +612,7 @@ void mainMenuRelated(void) {
 }
 
 // .text:0x00001DC8 size:0x168 mapped:0x80640E5C
-void fn_2_1DC8(void) {
+void mainMenu_selectMode(void) {
     switch (menuCursors[0]) {
     case 0:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = 0;
@@ -657,7 +657,7 @@ void fn_2_1DC4(void) {
 }
 
 // .text:0x00001D54 size:0x70 mapped:0x80640DE8
-void fn_2_1D54(int *cursor, u8 port, int count) {
+void moveCursorVertical(int *cursor, u8 port, int count) {
     u16 input = Static_Stats_Tables.controllerInputs[port].processedInput;
 
     if (input & INPUT_BUTTON_UP) {
@@ -707,7 +707,7 @@ void cursorSndFx(u16 button) {
 }
 
 // .text:0x00001BAC size:0x88 mapped:0x80640C40
-void fn_2_1BAC(void) {
+void resetGameSetupState(void) {
     memset(&gameSetUpStep.stepFlags[0][0], 0, 0x54);
     gameSetUpStep.preventCursorMovement[1] = 0;
     gameSetUpStep.preventCursorMovement[0] = 0;
@@ -717,7 +717,7 @@ void fn_2_1BAC(void) {
 }
 
 // .text:0x00001A88 size:0x124 mapped:0x80640B1C
-void fn_2_1A88(void) {
+void assignPlayerPorts(void) {
     s8 *ports = (s8 *)&g_PadInput;
     int i;
     int n;
@@ -818,7 +818,7 @@ void fn_2_1800(void) {
 }
 
 // .text:0x00001578 size:0x288 mapped:0x8064060C
-void fn_2_1578(void) {
+void mainMenu_handleInput(void) {
     controllerInputStruct input;
 
     memset(&input, 0, sizeof(input));

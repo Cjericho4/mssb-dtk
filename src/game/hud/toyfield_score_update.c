@@ -4,7 +4,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/hud/outs_indicator.h"
 #include "game/hud/hud_scoreboard.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "main/system/scene_task_list.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_toyfieldScoreUpdate
 #include "header_rep_data.h"
 
@@ -16,7 +16,7 @@ void hud_ScoreUpdate_ToyFieldOffScreenPlayers(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && animRelated[0x97] == 0) {
         animRelated[0x97] = 1;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-            insertSceneTask(fn_3_912B4, 2);
+            insertSceneTask(outsIndicator_init, 2);
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             insertSceneTask(toyfield_offScreenCharacterImage_loadFn, 2);

@@ -1,6 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/batting/at_bat_results.h"
-#include "challenge/unlocks.h"
+#include "main/challenge/unlocks.h"
 #include "game/ball/ball_trajectory.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
@@ -109,7 +109,7 @@ BOOL fn_3_9EA1C(int team) {
 }
 
 // .text:0x0009E834 size:0x1E8 mapped:0x806DD8C8
-BOOL fn_3_9E834(void) {
+BOOL isAnySuperstarAvailable(void) {
     int i;
 
     if (!g_d_GameSettings.exhibitionMatchInd) {
@@ -275,9 +275,9 @@ void setAtBatResult(void) {
         } else if (g_GameLogic.gameStatus == GAME_STATUS_AT_BAT) {
             setStrikeoutOrWalkAtBatResult();
         } else if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
-            fn_3_9D594();
+            setHomeRunAtBatResult();
         } else if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL) {
-            fn_3_9D550();
+            setFoulAtBatResult();
         } else {
             if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
                 fielder = g_Ball.fielderWBallIndex;
@@ -363,7 +363,7 @@ void setStrikeoutOrWalkAtBatResult(void) {
 }
 
 // .text:0x0009D594 size:0x6C mapped:0x806DC628
-void fn_3_9D594(void) {
+void setHomeRunAtBatResult(void) {
     switch (g_RunningLogic.nOffensivePlayersAtStartOfPlay) {
         case 4:
             storedInningInfo.abResultFinal = 1;
@@ -381,7 +381,7 @@ void fn_3_9D594(void) {
 }
 
 // .text:0x0009D550 size:0x44 mapped:0x806DC5E4
-void fn_3_9D550(void) {
+void setFoulAtBatResult(void) {
     if (g_Ball.maybeBuntInd != 0 && g_BallsStrikesOuts.strikes >= 3) {
         storedInningInfo.abResultFinal = 0x27;
     } else {

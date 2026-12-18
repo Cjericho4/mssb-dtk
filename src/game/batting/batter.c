@@ -661,7 +661,7 @@ void batterUpdateChargeAndSwing(void) {
 }
 
 // UNUSED .text:0x00013614 size:0x188 mapped:0x806526a8
-static void fn_3_13614(void) {
+static void updateBatterChargeStatus(void) {
     // TODO: pitcher enum and define for charging floats
     if (g_Batter.swingInd) {
         g_Batter.chargeStatus = CHARGE_SWING_STAGE_SWING;
@@ -836,7 +836,7 @@ void starSwingSpendStars(void) {
                 c = g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID];
             }
             getAnimRelatedCoordinates(c, 26, &a);
-            fn_3_C0CE8(g_Batter.captainStarHitPitch, a.x, a.y, a.z);
+            queueStarHitEffect(g_Batter.captainStarHitPitch, a.x, a.y, a.z);
         }
     }
 }

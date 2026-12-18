@@ -6,7 +6,7 @@
 #include "Dolphin/mtx.h"
 #include "game/character_stats.h"   // CharacterStats
 #include "game/challenge/challenge_items.h"
-#include "Unknown/game_set_up_step.h" // GameSetUpStep
+#include "main/frontend/game_set_up_step.h" // GameSetUpStep
 
 typedef enum _P2_CPU_CODE {
     /* 0 */ P2_CPU_CODE_1_PLAYER_GAME,   // team 1 (P2 side) is the CPU
@@ -102,13 +102,13 @@ typedef void (*fn_800528AC_parameter)(camera_803c639c_s*);
  * (0x803C64EC) is the projection the menus' 3D previews are drawn with. */
 extern camera_803c639c_s cameras[4];
 
-extern void fn_800528AC(fn_800528AC_parameter);
-extern camera_803c639c_s* fn_80052768_getCamera(int);
+extern void setCameraShakeCallback(fn_800528AC_parameter);
+extern camera_803c639c_s* getCameraByMode(int);
 extern int loadAndAnimateCharacter(int, int);
 extern f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin, f32 nextMax);
 
 /* g_PadInput: the pad state readControllers fills each frame, one 0x20-byte
- * PadInput per port (0x80 bytes) from PADRead. rep_7BF0.c passes hold/trg/rep
+ * PadInput per port (0x80 bytes) from PADRead. bat_sim.c passes hold/trg/rep
  * to menuInput; UpdateControllerInputs reads the stick and trigger bytes. */
 typedef struct PadInput {
     /* 0x00 */ E(u16, INPUT_BUTTON) hold;
@@ -358,7 +358,7 @@ extern StatsScreenScoresStruct StatsScreenScores;
 
 /* The original symbol table gave Static_Stats_Tables a size of 0x5240,
  * but its last 0x48 bytes (0x80353B98) are a separate global: the menus
- * REL's fn_2_B508 (src/menus/text_0323C.c) writes the identical field
+ * REL's fn_2_B508 (src/menus/character_select/character_select.c) writes the identical field
  * offsets (0x2a/0x2e/0x32/.../0x46) into both this object and the
  * unrelated lineUpInfoStruct just past it, which only produces the
  * target's distinct @ha/@l relocation if it is its own symbol. Split out
@@ -514,7 +514,7 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x14 */ CHAR_SELECT_PROCESS_CSS_ROSTER_COMPLETE = 0x14,     // all 9 filled, cursor jumps to DONE
     /* 0x15 */ CHAR_SELECT_PROCESS_CSS_CURSOR_BACK_FROM_DONE = 0x15, // B on DONE/random: back into the lineup
     /* 0x16 */ CHAR_SELECT_PROCESS_CSS_RANDOM_FILL = 0x16,         // randomTeamMemberSelection
-    /* 0x17 */ CHAR_SELECT_PROCESS_CSS_CURSOR_TO_DONE = 0x17,      // fn_2_6098
+    /* 0x17 */ CHAR_SELECT_PROCESS_CSS_CURSOR_TO_DONE = 0x17,      // css_setLineupCursorDone
     /* 0x18 */ CHAR_SELECT_PROCESS_CSS_CURSOR_DONE_RANDOM_SWITCH = 0x18, // cursor between DONE (9) and random (10)
     /* 0x19 */ CHAR_SELECT_PROCESS_CSS_CLEAR_ROSTER = 0x19,        // then cssRandomFillRoster
     /* 0x1A */ CHAR_SELECT_PROCESS_CSS_LINEUP_EDIT_ENTER = 0x1A,   // R: fielding-position editor
@@ -548,7 +548,7 @@ typedef enum _CHAR_SELECT_PROCESS {
  * Row 2 (gameSetUpStep[0xD + port]) is the captain-select and
  * character-select action step (cssActions and its handlers), row 9
  * (gameSetUpStep[0x37 + port]) the team-management one (GameSetUpStep,
- * Unknown/game_set_up_step.h). */
+ * frontend/game_set_up_step.h). */
 typedef enum _SET_UP_STEP {
     /* 0 */ SET_UP_STEP_START,
     /* 1 */ SET_UP_STEP_PLAYING, // after makeCursorUnmovable

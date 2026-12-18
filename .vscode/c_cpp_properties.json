@@ -4,6 +4,7 @@
             "name": "Linux",
             "includePath": [
                 "${workspaceFolder}/include/**",
+                "${workspaceFolder}/libs/*/include/**",
                 "${workspaceFolder}/build/*/include"
             ],
             "cStandard": "c99",
@@ -13,7 +14,8 @@
             "configurationProvider": "ms-vscode.makefile-tools",
             "browse": {
                 "path": [
-                    "${workspaceFolder}/include"
+                    "${workspaceFolder}/include",
+                    "${workspaceFolder}/libs"
                 ],
                 "limitSymbolsToIncludedHeaders": true
             }

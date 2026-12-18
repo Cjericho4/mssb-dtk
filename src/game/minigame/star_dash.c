@@ -22,10 +22,10 @@
 #include "game/minigame/toy_field.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/stadium/sta_c1.h"
-#include "Unknown/File_0x8004c094.h"
-#include "Unknown/File_0x800204cc.h"
-#include "Unknown/particle_effects.h"
-#include "Unknown/sub.h"
+#include "main/effects/dust.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/effects/particle_effects.h"
+#include "main/system/sub.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
@@ -34,7 +34,7 @@
 #include "Dolphin/stl.h"
 #include "stl/stdlib.h"
 #include "stl/math.h"
-#include "Unknown/File_0x800acf14.h"
+#include "main/system/memory_stack.h"
 #include "musyx/musyx.h"
 #undef g_Minigame
 
@@ -150,7 +150,7 @@ static inline void sdUpdatePulseTexture(void) {
 
     sD_pulseFrame += !PauseSimulation;
     if ((sD_pulseFrame & 1) == 0) {
-        value = sD_pulseTexData[fn_800247E4(0, 0, 4, 4)];
+        value = sD_pulseTexData[getTiledTexelOffset(0, 0, 4, 4)];
         value += sD_pulseStep * 2;
         if (value > 255) {
             value = 255;
@@ -1206,7 +1206,7 @@ void sD_ThwompFall(SDThwomp* item) {
             item->frames = 0;
             item->state = 3;
             sD_cameraShakeFrames = sD_cameraShakeDuration;
-            fn_800528AC(sD_CameraShakeCallback);
+            setCameraShakeCallback(sD_CameraShakeCallback);
             sD_ThwompScatterCoins((Vec*)item);
             SD.x_1D78[item->owner] = 0;
             callSfx(0x2F7);
@@ -1514,7 +1514,7 @@ void sD_ThwompScatterCoins(Vec* pos) {
 // .text:0x001371E8 size:0x3C mapped:0x8077627C
 void sD_StartCameraShake(void) {
     sD_cameraShakeFrames = sD_cameraShakeDuration;
-    fn_800528AC(sD_CameraShakeCallback);
+    setCameraShakeCallback(sD_CameraShakeCallback);
 }
 
 // .text:0x001370A0 size:0x148 mapped:0x80776134
@@ -1534,7 +1534,7 @@ void sD_CameraShakeCallback(camera_803c639c_s* cam) {
     cam->target.z += offset.z;
     if (--sD_cameraShakeFrames <= 0) {
         sD_cameraShakeFrames = 0;
-        fn_800528B4();
+        clearCameraShakeCallback();
     }
 }
 
@@ -2608,7 +2608,7 @@ void sD_UpdateAI(void) {
         }
         state->ai[i].angle = SD_AI_ANGLE(character);
     } while (++i < SD_PLAYER_COUNT);
-    fn_800ACFB0(coins);
+    freeMemoryBlock(coins);
 }
 
 // .text:0x00133320 size:0x2C mapped:0x807723B4
@@ -2628,7 +2628,7 @@ void sD_InitPulseTexture(void) {
 
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
-            offset = fn_800247E4(j, i, 4, 4);
+            offset = getTiledTexelOffset(j, i, 4, 4);
             if (offset < 32) {
                 sD_pulseTexData[offset + 2] = 0xFF;
                 sD_pulseTexData[offset] = 0xFF;

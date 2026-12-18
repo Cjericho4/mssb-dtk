@@ -14,16 +14,16 @@
 #include "stl/math.h"
 #include "game/sound/m_sound.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/sub.h"
-#include "Unknown/File_0x80024d2c.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/File_0x80052734.h"
+#include "main/system/sub.h"
+#include "main/model/actor_util.h"
+#include "main/graphics/camera_projection.h"
+#include "main/graphics/File_0x80052734.h"
 #include "C3/actor/actorAnim.h"
-#include "Unknown/File_0x800bdc88.h"
-#include "Unknown/File_0x800bdd74.h"
-#include "Unknown/File_0x800acf14.h"
+#include "main/model/File_0x800bdc88.h"
+#include "main/model/File_0x800bdd74.h"
+#include "main/system/memory_stack.h"
 #include "C3/light/light.h"
-#include "Unknown/File_0x800bd478.h"
+#include "main/model/File_0x800bd478.h"
 #include "HugeAnimStruct.h"
 
 // One entry per outfield tree (10 slots; `usedFlag == 4` ends the list).
@@ -164,7 +164,7 @@ void loadMarioStadium(void** files) {
     }
     animateBallRelated(MARIO_ANIM_TABLE, slot, slot, files[ids[6]], 0, 0);
     for (i = 0; i < stadiumObjectCollision.propCount; i++) {
-        fn_800BD548(MARIO_ANIM_TABLE + i * 0x90 + 0x34, 4, stadiumObjectCollision.lights[0],
+        storeActorDrawArgs(MARIO_ANIM_TABLE + i * 0x90 + 0x34, 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
@@ -419,7 +419,7 @@ void sta_c0(void) {
     }
     for (y = 0; y < 64; y++) {
         for (x = 0; x < 128; x++) {
-            offset = fn_800247E4(x, y, 128, 2);
+            offset = getTiledTexelOffset(x, y, 128, 2);
             noiseTex[offset] = (u8)(rand() % 4) + 0x7E;
         }
     }
@@ -443,9 +443,9 @@ void fn_3_C9B5C(StadiumObject* obj) {
             for (x = 0; x < 128; x++) {
                 for (y = 0; y < 64; y++) {
                     if (y == 0) {
-                        prev = noiseTex[fn_800247E4(x, 63, 128, 2)];
+                        prev = noiseTex[getTiledTexelOffset(x, 63, 128, 2)];
                     }
-                    offset = fn_800247E4(x, y, 128, 2);
+                    offset = getTiledTexelOffset(x, y, 128, 2);
                     cur = noiseTex[offset];
                     noiseTex[offset] = prev;
                     prev = cur;

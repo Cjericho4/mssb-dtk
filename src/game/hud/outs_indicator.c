@@ -2,16 +2,16 @@
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
-#include "text/text.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x8003649c.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x80034cec.h"
+#include "main/text/text.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/ui/File_0x8003649c.h"
+#include "main/system/scene_task_list.h"
+#include "main/ui/File_0x80034cec.h"
 extern u8 animRelated[0x124];
 #define REP_HEADER_DATA_FN getRepHeaderData_outsIndicator
 #include "header_rep_data.h"
 
-extern UIRecordDescriptor lbl_3_data_D5B8[];
+extern UIRecordDescriptor outsIndicatorRecords[];
 
 static const f32 lbl_3_rodata_1660 = 56.0f;
 
@@ -27,13 +27,13 @@ typedef struct OutIndicatorScene {
 #define OUT_RECORD(scene, i) (*(UIRecord**)((u8*)graphicsRelatedArray + (((scene)->firstHandle + (i)) << 3)))
 
 // .text:0x000912B4 size:0x188 mapped:0x806D0348
-void fn_3_912B4(void) {
+void outsIndicator_init(void) {
     OutIndicatorScene* scene = (OutIndicatorScene*)currentDrawingItem;
     int outs;
     int i;
     int state;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_D5B8);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, outsIndicatorRecords);
     scene->shownOuts = 9;
     OUT_RECORD(scene, 1)->frame = 0;
     OUT_RECORD(scene, 2)->frame = 1 << 16;
@@ -60,11 +60,11 @@ void fn_3_912B4(void) {
         OUT_RECORD(scene, 2)->pos.y = lbl_3_rodata_1660;
     }
     scene->frameCount = 0;
-    currentDrawingItem->func = fn_3_911A8;
+    currentDrawingItem->func = outsIndicator_update;
 }
 
 // .text:0x000911A8 size:0x10C
-void fn_3_911A8(void) {
+void outsIndicator_update(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
     if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL) {
@@ -95,7 +95,7 @@ void fn_3_911A8(void) {
 }
 
 // .text:0x000910F4 size:0xB4
-void fn_3_910F4(DrawingSceneStruct *node) {
+void outsIndicator_setLamps(DrawingSceneStruct *node) {
     s32 i;
     s32 total = g_BallsStrikesOuts.outs;
 

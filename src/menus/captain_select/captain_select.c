@@ -1,7 +1,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_captain_select
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "menus/captain_select/captain_select.h"
-#include "challenge/unlocks.h"
+#include "main/challenge/unlocks.h"
 #include "menus/captain_select/captain_model_load.h"
 #include "menus/captain_select/debug_unlocks.h"
 #include "menus/yd_step.h"
@@ -11,13 +11,13 @@
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "C3/light/light.h"
-#include "Unknown/File_0x80052968.h"
-#include "Unknown/File_0x8001b918.h"
+#include "main/graphics/File_0x80052968.h"
+#include "main/model/File_0x8001b918.h"
 #include "dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "musyx/musyx.h"
-#include "Unknown/File_0x800625a4.h"
-#include "menus/text_0323C.h"
+#include "main/frontend/process_code_update.h"
+#include "menus/character_select/character_select.h"
 #include "menus/css_work.h"
 #include "HugeAnimStruct.h"
 
@@ -32,10 +32,10 @@ extern CapSelectState capSelectState;
 extern u8 captainIDOrderedOnCapSS[12];
 extern int menuCursors[0x16];
 
-int stadiumRandomizer(int min, int max);
+int randomRange(int min, int max);
 void add_or_RemoveCharToATeam(int team, int charID, BOOL add);
 
-void fn_2_1A88(void);
+void assignPlayerPorts(void);
 void *fn_8001CB10(void *arg0, int arg1);
 void fn_8001CCC8(void *arg0);
 
@@ -229,7 +229,7 @@ void fn_2_16460(void) {
 
     fn_80052D70();
 
-    cam = fn_80052768_getCamera(0);
+    cam = getCameraByMode(0);
     cam->eye.x = captainSelect_cameraEye.x;
     cam->eye.y = captainSelect_cameraEye.y;
     cam->eye.z = captainSelect_cameraEye.z;
@@ -244,7 +244,7 @@ void fn_2_16460(void) {
 
 // .text:0x0001641C size:0x44 mapped:0x806554B0
 void onlySetPort1ToActiveOnInitialCapSSLoad(void) {
-    fn_2_1A88();
+    assignPlayerPorts();
     Static_Stats_Tables.portsActiveInMatch[0] = 0;
     Static_Stats_Tables.portsActiveInMatch[1] = -1;
     Static_Stats_Tables.portsActiveInMatch[2] = -1;
@@ -335,7 +335,7 @@ commonTail:
         return;
     }
     if (capSelectState.debugUnlockMenu != 0) {
-        fn_2_14220(&input);
+        debugUnlocks_update(&input);
         return;
     }
 
@@ -728,7 +728,7 @@ void captainSelect_randomizeCaptainForSlot(int slot) {
     chosen[0] = captainIDOrderedOnCapSS[menuCursors[4]];
     chosen[1] = captainIDOrderedOnCapSS[menuCursors[5]];
     do {
-        chosen[slot] = stadiumRandomizer(0, 0x13);
+        chosen[slot] = randomRange(0, 0x13);
         for (i = 0; i < 12; i++) {
             if (captainIDOrderedOnCapSS[i] == chosen[slot]) {
                 break;

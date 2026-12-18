@@ -6,8 +6,8 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/camera/camera.h"
 #include "game/stadium/stadium_framework.h"
-#include "Unknown/File_0x8001b2d0.h"
-#include "Unknown/File_0x800204cc.h"
+#include "main/model/File_0x8001b2d0.h"
+#include "main/ui/File_0x800204cc.h"
 #include "Dolphin/stl.h"
 #include "HugeAnimStruct.h"
 
@@ -21,7 +21,7 @@ extern BOOL checkForButtonPressToSkip(int a, int b);
 u8 us80893314[8];
 u8 us80893310[4];
 u8 lbl_3_common_bss_32220[0x10];
-u8 lbl_3_common_bss_321A0[0x80];
+u8 g_RunnerAnimSlots[0x80];
 u8 g_UnkAnimation_31EAC[0x2F4];
 u8 g_UnkThrowing_31ACC[0x50];
 extern u8 lbl_8037169C[];
@@ -91,20 +91,20 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
             }
         }
     } else if (stats->atBatPitchThrown != 0) {
-        fn_3_7D39C();
+        recordReplayInputs();
         fn_3_7C190();
     } else if (stats->replayPending == 2) {
         CopyMoreStructs(0);
         changeScene(1, 6);
         stats->replayPending = 3;
-        fn_3_15D64();
+        camera_requestReplay();
     } else if (stats->_0038[0] == 1) {
         initializeReplayState();
         stats->_0038[0] = 2;
     }
     if (g_pCamera->_AC5 != 0) {
         fn_3_15D7C(0);
-        fn_3_15D64();
+        camera_requestReplay();
         if (stats->replayReason != 0xC && stats->replayReason != 1) {
             fn_3_15D28();
         }
@@ -112,7 +112,7 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
 }
 
 // .text:0x0007D39C size:0xBC mapped:0x806BC430
-void fn_3_7D39C(void) {
+void recordReplayInputs(void) {
     ReplayFrame* rec;
     int i;
 
@@ -132,7 +132,7 @@ void fn_3_7D39C(void) {
 }
 
 // .text:0x0007D2E0 size:0xBC mapped:0x806BC374
-void fn_3_7D2E0(void) {
+void recordReplayInputs_init(void) {
     ReplayFrame* rec;
     int i;
 
@@ -171,7 +171,7 @@ void initializeReplayState(void) {
     memcpy(STATS_AT(0x3DD6), lbl_3_common_bss_32220, 0xE);
     memcpy(STATS_AT(0x3DE4), g_UnkThrowing_31ACC, 0x14);
     memcpy(STATS_AT(0x3DF8), g_UnkAnimation_31EAC, 0x2F4);
-    memcpy(STATS_AT(0x40EC), lbl_3_common_bss_321A0, 0x80);
+    memcpy(STATS_AT(0x40EC), g_RunnerAnimSlots, 0x80);
     g_Stats.playFrameCounter = 0;
     g_Stats.atBatPitchThrown = 1;
     g_Stats.replayPending = 0;
@@ -183,7 +183,7 @@ void initializeReplayState(void) {
     g_Stats.prevAtBatResult = 0;
     g_Stats.replayPort[0] = g_GameLogic.teams[0];
     g_Stats.replayPort[1] = g_GameLogic.teams[1];
-    fn_3_7D2E0();
+    recordReplayInputs_init();
     copyAnimationStructures();
     if (((ReplayCameraTarget*)hugeAnimStruct.objects[9]) != NULL) {
         g_Stats._0034 = ((ReplayCameraTarget*)hugeAnimStruct.objects[9])->_68;

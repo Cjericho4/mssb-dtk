@@ -1,7 +1,7 @@
 #include "menus/text_44F14.h"
 #include "game/challenge/star_mission_data.h"
-#include "challenge/challenge_progress.h"
-#include "Unknown/File_0x8004c094.h"
+#include "main/challenge/challenge_progress.h"
+#include "main/effects/dust.h"
 
 typedef struct ChallengeMapCaptain {
     u8 _0[3];
@@ -22,9 +22,9 @@ typedef struct NewStarMenu {
     /*0x197868*/ E(s8, CHAR_ID) characters[NUM_CHOOSABLE_CHARACTERS];
 } NewStarMenu;
 
-extern ChallengeState *lbl_2_bss_1A8248;
-extern u8 *lbl_2_bss_1A8244;
-extern NewStarMenu *lbl_2_bss_1A824C;
+extern ChallengeState *challengeState;
+extern u8 *superstarFlagsPtr;
+extern NewStarMenu *menuWork;
 extern u8 challengeCaptainCharIDs[6];
 extern ParticleBurstParams *lbl_2_data_13374;
 void *memcpy(void *dst, const void *src, u32 n);
@@ -49,7 +49,7 @@ void fn_2_46ADC(void) {
     s32 i;
     s32 k;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        ChallengeTrackingStruct *c = &lbl_2_bss_1A8248->characters[i];
+        ChallengeTrackingStruct *c = &challengeState->characters[i];
         ScoutFlagTable *table = &scoutFlagTables[i];
         c->scoutFlagPointer = table;
         c->challengeCaptain = c->scoutFlagPointer->challengeCaptain;
@@ -63,7 +63,7 @@ void fn_2_46ADC(void) {
             c->inGameMissionTracker[k].shownOnPauseMenu =
                 c->saveFileMissionTracker[k].shownOnPauseMenu = FALSE;
         }
-        if ((s8)c->challengeCaptain == lbl_2_bss_1A8248->captain &&
+        if ((s8)c->challengeCaptain == challengeState->captain &&
             (s8)c->variantClassification <= CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_VARIANT) {
             c->recruitmentStatus = CHALLENGE_RECRUITMENT_CD_RECRUITED;
         } else {
@@ -76,7 +76,7 @@ void fn_2_46ADC(void) {
 void fn_2_468DC(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        ChallengeTrackingStruct *c = &lbl_2_bss_1A8248->characters[i];
+        ChallengeTrackingStruct *c = &challengeState->characters[i];
         ScoutFlagTable *table = &scoutFlagTables[i];
         c->scoutFlagPointer = table;
         c->challengeCaptain = c->scoutFlagPointer->challengeCaptain;
@@ -89,8 +89,8 @@ void fn_2_467FC(void) {
     ChallengeTrackingStruct *c;
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        c = &lbl_2_bss_1A8248->characters[i];
-        if ((s8)c->challengeCaptain == lbl_2_bss_1A8248->captain &&
+        c = &challengeState->characters[i];
+        if ((s8)c->challengeCaptain == challengeState->captain &&
             (s8)c->variantClassification <= CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_VARIANT) {
             c->recruitmentStatus = CHALLENGE_RECRUITMENT_CD_RECRUITED;
         } else {
@@ -104,7 +104,7 @@ void fn_2_466AC(void) {
     int i;
     s32 k;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        ChallengeTrackingStruct *c = &lbl_2_bss_1A8248->characters[i];
+        ChallengeTrackingStruct *c = &challengeState->characters[i];
         for (k = 0; k < STAR_MISSIONS_PER_CHARACTER; k++) {
             u8 row = characterStaticIndexes[i].requirementRow;
             s32 requirementType = starMissionRequirementsTable[row][k].type;
@@ -118,14 +118,14 @@ void fn_2_466AC(void) {
                 pair->shownOnPauseMenu = TRUE;
             }
             if (mode == MISSION_VISIBILITY_STARS) {
-                if (fn_8006CDC0(i) >= minStars && lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                if (countStarMissionsCompleted(i) >= minStars && challengeState->difficulty >= minScoutRow) {
                     pair->shownOnPauseMenu = TRUE;
                 } else {
                     pair->shownOnPauseMenu = FALSE;
                 }
             }
             if (mode == MISSION_VISIBILITY_CAPTAIN) {
-                if (lbl_2_bss_1A8248->captain == minStars && lbl_2_bss_1A8248->difficulty >= minScoutRow) {
+                if (challengeState->captain == minStars && challengeState->difficulty >= minScoutRow) {
                     pair->shownOnPauseMenu = TRUE;
                 }
             }
@@ -137,23 +137,23 @@ void fn_2_466AC(void) {
 }
 
 // .text:0x0004668C size:0x20 mapped:0x80685720
-void fn_2_4668C(s32 charID) {
-    ChallengeTrackingStruct *c = &lbl_2_bss_1A8248->characters[charID];
+void challenge_setRecruited(s32 charID) {
+    ChallengeTrackingStruct *c = &challengeState->characters[charID];
     c->recruitmentStatus = CHALLENGE_RECRUITMENT_CD_RECRUITED;
 }
 
 // .text:0x00046418 size:0x274 mapped:0x806854AC
 void fn_2_46418(void) {
     s32 i;
-    memcpy(lbl_2_bss_1A8248, &lbl_2_bss_1A8248->_0AF8,
-           sizeof(lbl_2_bss_1A8248->characters));
+    memcpy(challengeState, &challengeState->_0AF8,
+           sizeof(challengeState->characters));
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        lbl_2_bss_1A8248->characters[i]._7 = 0;
-        lbl_2_bss_1A8248->characters[i].scoutFlagsAchieved = 0;
-        lbl_2_bss_1A8248->characters[i]._8 = 0;
-        lbl_2_bss_1A8248->characters[i].recruitmentStatus = CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED;
+        challengeState->characters[i]._7 = 0;
+        challengeState->characters[i].scoutFlagsAchieved = 0;
+        challengeState->characters[i]._8 = 0;
+        challengeState->characters[i].recruitmentStatus = CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED;
     }
-    ((u8 *)lbl_2_bss_1A8248)[0x442A] = ((u8 *)lbl_2_bss_1A8248)[0x15F0];
+    ((u8 *)challengeState)[0x442A] = ((u8 *)challengeState)[0x15F0];
 }
 
 // .text:0x000460F8 size:0x320 mapped:0x8068518C
@@ -161,16 +161,16 @@ void fn_2_460F8(void) {
     s32 i;
     s32 k;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        lbl_2_bss_1A8248->characters[i]._7 = 0;
-        lbl_2_bss_1A8248->characters[i].scoutFlagsAchieved = 0;
-        lbl_2_bss_1A8248->characters[i]._8 = 0;
-        lbl_2_bss_1A8248->characters[i].recruitmentStatus = CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED;
+        challengeState->characters[i]._7 = 0;
+        challengeState->characters[i].scoutFlagsAchieved = 0;
+        challengeState->characters[i]._8 = 0;
+        challengeState->characters[i].recruitmentStatus = CHALLENGE_RECRUITMENT_CD_NOT_RECRUITED;
     }
-    memcpy(&lbl_2_bss_1A8248->_0AF8, lbl_2_bss_1A8248,
-           sizeof(lbl_2_bss_1A8248->characters));
-    ((u8 *)lbl_2_bss_1A8248)[0x15F0] = ((u8 *)lbl_2_bss_1A8248)[0x442A];
-    for (k = 0; k < (s32)sizeof(lbl_2_bss_1A8248->_43C2); k++) {
-        u8 *slot = (u8 *)lbl_2_bss_1A8248 + k;
+    memcpy(&challengeState->_0AF8, challengeState,
+           sizeof(challengeState->characters));
+    ((u8 *)challengeState)[0x15F0] = ((u8 *)challengeState)[0x442A];
+    for (k = 0; k < (s32)sizeof(challengeState->_43C2); k++) {
+        u8 *slot = (u8 *)challengeState + k;
         if ((s8)slot[0x15F1] == 0) {
             slot[0x15F1] = slot[CHALLENGE_STATE_OFFSET(_43C2)];
         }
@@ -196,7 +196,7 @@ void fn_2_460EC(void) {
 void fn_2_45FDC(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        ChallengeTrackingStruct *c = &lbl_2_bss_1A8248->characters[i];
+        ChallengeTrackingStruct *c = &challengeState->characters[i];
         c->_7 = c->scoutFlagsAchieved;
     }
 }
@@ -206,7 +206,7 @@ void fn_2_45E48(void) {
     s32 k;
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        ChallengeTrackingStruct *c = &lbl_2_bss_1A8248->characters[i];
+        ChallengeTrackingStruct *c = &challengeState->characters[i];
         for (k = 0; k < STAR_MISSIONS_PER_CHARACTER; k++) {
             c->saveFileMissionTracker[k].starMissionStatus = c->inGameMissionTracker[k].starMissionStatus;
             c->saveFileMissionTracker[k].shownOnPauseMenu = c->inGameMissionTracker[k].shownOnPauseMenu;
@@ -218,7 +218,7 @@ void fn_2_45E48(void) {
 void fn_2_45D38(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        ChallengeTrackingStruct *c = &lbl_2_bss_1A8248->characters[i];
+        ChallengeTrackingStruct *c = &challengeState->characters[i];
         c->scoutFlagsAchieved = c->_7;
     }
 }
@@ -228,7 +228,7 @@ void fn_2_45BA4(void) {
     s32 k;
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        ChallengeTrackingStruct *c = &lbl_2_bss_1A8248->characters[i];
+        ChallengeTrackingStruct *c = &challengeState->characters[i];
         for (k = 0; k < STAR_MISSIONS_PER_CHARACTER; k++) {
             c->inGameMissionTracker[k].starMissionStatus = c->saveFileMissionTracker[k].starMissionStatus;
             c->inGameMissionTracker[k].shownOnPauseMenu = c->saveFileMissionTracker[k].shownOnPauseMenu;
@@ -242,12 +242,12 @@ BOOL fn_2_45A84(void) {
     s32 k;
     BOOL found = FALSE;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        ChallengeTrackingStruct *c = &lbl_2_bss_1A8248->characters[i];
+        ChallengeTrackingStruct *c = &challengeState->characters[i];
         for (k = 0; k < STAR_MISSIONS_PER_CHARACTER; k++) {
             if (c->saveFileMissionTracker[k].starMissionStatus >= 0 &&
                 c->inGameMissionTracker[k].starMissionStatus < 0) {
                 found = TRUE;
-                lbl_2_bss_1A8248->_44B9[i] = TRUE;
+                challengeState->_44B9[i] = TRUE;
             }
         }
     }
@@ -259,21 +259,21 @@ void fn_2_45978(void) {
     s32 i;
     s32 k;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        ChallengeTrackingStruct *c = &lbl_2_bss_1A8248->characters[i];
+        ChallengeTrackingStruct *c = &challengeState->characters[i];
         c->_7 = c->scoutFlagsAchieved;
         for (k = 0; k < STAR_MISSIONS_PER_CHARACTER; k++) {
             c->saveFileMissionTracker[k].starMissionStatus = c->inGameMissionTracker[k].starMissionStatus;
             c->saveFileMissionTracker[k].shownOnPauseMenu = c->inGameMissionTracker[k].shownOnPauseMenu;
         }
-        lbl_2_bss_1A8248->recruitedChar[i] = FALSE;
-        lbl_2_bss_1A8248->_4483[i] = FALSE;
-        lbl_2_bss_1A8248->_44B9[i] = FALSE;
+        challengeState->recruitedChar[i] = FALSE;
+        challengeState->_4483[i] = FALSE;
+        challengeState->_44B9[i] = FALSE;
     }
 }
 
 // .text:0x00045938 size:0x40 mapped:0x806849CC
-BOOL fn_2_45938(s32 charIdx) {
-    ChallengeState *state = lbl_2_bss_1A8248;
+BOOL challenge_isMapCaptainUnrecruited(s32 charIdx) {
+    ChallengeState *state = challengeState;
     ChallengeMapCaptain *map = (ChallengeMapCaptain *)&state->_40EE[2];
     u8 captain = map[charIdx].captain;
     ChallengeTrackingStruct *c = &state->characters[challengeCaptainCharIDs[captain]];
@@ -284,7 +284,7 @@ BOOL fn_2_45938(s32 charIdx) {
 void fn_2_45810(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        lbl_2_bss_1A8248->charIsSuperstar[i] = FALSE;
+        challengeState->charIsSuperstar[i] = FALSE;
     }
 }
 
@@ -312,14 +312,14 @@ void fn_2_454E8(void) {
     s32 n;
     fn_2_45810();
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        s32 earned = fn_8006CDC0(i);
+        s32 earned = countStarMissionsCompleted(i);
         s32 count = countCharacterMissions(i);
         if (earned == count && count != 0) {
-            lbl_2_bss_1A8248->charIsSuperstar[i] = TRUE;
+            challengeState->charIsSuperstar[i] = TRUE;
             for (n = 0; n < NUM_CHOOSABLE_CHARACTERS; n++) {
                 CharStaticIndex *entry = &characterStaticIndexes[n];
                 if (entry->trackerIdx == i) {
-                    lbl_2_bss_1A8248->charIsSuperstar[n] = TRUE;
+                    challengeState->charIsSuperstar[n] = TRUE;
                 }
             }
         }
@@ -329,14 +329,14 @@ void fn_2_454E8(void) {
 // .text:0x00045354 size:0x194 mapped:0x806843E8
 void fn_2_45354(void) {
     s32 i;
-    lbl_2_bss_1A824C->count = 0;
+    menuWork->count = 0;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        lbl_2_bss_1A824C->characters[i] = CHAR_ID_NONE;
+        menuWork->characters[i] = CHAR_ID_NONE;
     }
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        if ((s8)lbl_2_bss_1A8248->_4483[i] == TRUE) {
-            lbl_2_bss_1A824C->characters[lbl_2_bss_1A824C->count] = i;
-            lbl_2_bss_1A824C->count++;
+        if ((s8)challengeState->_4483[i] == TRUE) {
+            menuWork->characters[menuWork->count] = i;
+            menuWork->count++;
         }
     }
 }
@@ -345,10 +345,10 @@ void fn_2_45354(void) {
 void fn_2_45204(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        s32 earned = fn_8006CDC0(i);
+        s32 earned = countStarMissionsCompleted(i);
         s32 count = countCharacterMissions(i);
-        if (earned == count && count != 0 && !lbl_2_bss_1A8248->charIsSuperstar[i]) {
-            lbl_2_bss_1A8248->_4483[i] = TRUE;
+        if (earned == count && count != 0 && !challengeState->charIsSuperstar[i]) {
+            challengeState->_4483[i] = TRUE;
         }
     }
 }
@@ -358,13 +358,13 @@ void fn_2_450E4(void) {
     s32 charID;
     s32 i;
     s32 n;
-    for (i = 0; i < lbl_2_bss_1A824C->count; i++) {
-        charID = lbl_2_bss_1A824C->characters[i];
-        lbl_2_bss_1A8248->charIsSuperstar[charID] = TRUE;
+    for (i = 0; i < menuWork->count; i++) {
+        charID = menuWork->characters[i];
+        challengeState->charIsSuperstar[charID] = TRUE;
         for (n = 0; n < NUM_CHOOSABLE_CHARACTERS; n++) {
             s32 base = characterStaticIndexes[n].trackerIdx;
             if (base == charID) {
-                lbl_2_bss_1A8248->charIsSuperstar[n] = TRUE;
+                challengeState->charIsSuperstar[n] = TRUE;
             }
         }
     }
@@ -374,18 +374,18 @@ void fn_2_450E4(void) {
 void fn_2_44F64(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        lbl_2_bss_1A8244[i] |= lbl_2_bss_1A8248->charIsSuperstar[i];
+        superstarFlagsPtr[i] |= challengeState->charIsSuperstar[i];
     }
 }
 
 // .text:0x00044F34 size:0x30 mapped:0x80683FC8
-BOOL fn_2_44F34(s32 charID) {
-    ChallengeTrackingStruct *c = &lbl_2_bss_1A8248->characters[charID];
+BOOL challenge_isPrimaryVariant(s32 charID) {
+    ChallengeTrackingStruct *c = &challengeState->characters[charID];
     return c->variantClassification <= CHARACTER_VARIANT_CLASSIFICATION_PRIMARY_VARIANT;
 }
 
 // .text:0x00044F14 size:0x20 mapped:0x80683FA8
-s32 fn_2_44F14(s32 charID) {
-    ChallengeTrackingStruct *c = &lbl_2_bss_1A8248->characters[charID];
+s32 challenge_getVariantClass(s32 charID) {
+    ChallengeTrackingStruct *c = &challengeState->characters[charID];
     return c->variantClassification;
 }

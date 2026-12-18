@@ -2545,6 +2545,6 @@ typedef struct _GameScoresControlsStruct {
 #include "game/batting/at_bat_results.h"
 #include "game/stats/stat_lookups.h"
 #include "game/match_setup/scene_skip.h"
-#include "Unknown/File_0x8001b80c.h"
+#include "main/model/File_0x8001b80c.h"
 
 #endif // !__UNKNOWN_HOMES_H_

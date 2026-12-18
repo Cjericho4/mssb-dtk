@@ -1,7 +1,0 @@
-# main/Unknown/File_0x8005268c  (.text 100.00%, 14/14 functions matched)
-Status: complete
-
-## Open questions
-- Switching this unit to Matching fails the main.dol SHA-1 check. The first four floats at 0x803CC870 are 0, 0.25, -1, 1. The compiler emits -1, 0, 1 and puts 0.25 eighth. Entries from 0x803CC890 onward match.
-- Two named constants at the front duplicate literals. Declaring the two floats together reproduces the bytes but changes the camera code.
-- fn_80052634 starts the fade task in File_0x800521b0. Check its unit boundary and return type. The caller in rep_0610 stores the result but model.c and rep_0F60.c declare a void return.

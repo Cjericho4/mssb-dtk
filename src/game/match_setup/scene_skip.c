@@ -5,7 +5,7 @@
 
 extern u8 lbl_80366158[0x30];
 extern u8 lbl_3_data_60E4[];
-extern void fn_800A97EC(int arg0, int arg1, int arg2);
+extern void startRumble(int arg0, int arg1, int arg2);
 
 // .text:0x0006CC30 size:0x158 mapped:0x806ABCC4
 BOOL isSkipButtonPressedForPlayer(int player, int inputKind, int mask) {
@@ -81,6 +81,6 @@ void setCharacterAnimations(int player, int anim) {
         } else {
             player = g_GameLogic.teams[player];
         }
-        fn_800A97EC(player, lbl_3_data_60E4[anim * 2], lbl_3_data_60E4[anim * 2 + 1]);
+        startRumble(player, lbl_3_data_60E4[anim * 2], lbl_3_data_60E4[anim * 2 + 1]);
     }
 }

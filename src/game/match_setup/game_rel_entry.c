@@ -3,10 +3,10 @@
 #include "game/UnknownHomes_Game.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_gameRelEntry
 #include "header_rep_data.h"
-#include "Unknown/dvdsys.h"
-#include "Unknown/File_0x800a7568.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x800bde8c.h"
+#include "main/file/dvdsys.h"
+#include "main/file/dvd_cancel.h"
+#include "main/system/scene_task_list.h"
+#include "main/graphics/shadow_map.h"
 #include "game/animation/scene_effects.h"
 #include "game/match_setup/match_main.h"
 #include "game/match_setup/match_loading.h"
@@ -52,65 +52,65 @@ static struct {
     E(u8, P2_CPU_CODE) cursor;
     u8 mode;
     u8 _04[4];
-} lbl_3_bss_10;
+} g_debugStadiumPicker;
 static void* lbl_3_bss_4[3];
 static u32 lbl_3_bss_0;
 
 void _prolog(void) {
     insertSceneTask(transferSomeValuesOnMatchLoad, 1);
-    fn_3_C0824();
-    fn_80036C88(lbl_3_data_118, &lbl_3_data_118[ARRAY_COUNT(lbl_3_data_118) / 2]);
+    sceneFx_queueClearPaused();
+    rebalanceUIPassSizes(lbl_3_data_118, &lbl_3_data_118[ARRAY_COUNT(lbl_3_data_118) / 2]);
     fn_800B0D28(&lbl_3_data_118[ARRAY_COUNT(lbl_3_data_118) / 2]);
-    fn_8004B270();
+    resetEffectState();
 }
 
 void _epilog(void) {
     g_d_GameSettings._55 = 0;
     maybeUpdateFunctionPointer(NULL);
-    fn_3_BF20C();
+    sceneFx_clearAnimEventHooks();
 }
 
-void fn_3_258(void) {
-    if (lbl_3_bss_10.mode == 0) {
+void debugStadiumPicker(void) {
+    if (g_debugStadiumPicker.mode == 0) {
         E(u16, INPUT_BUTTON) buttons = ((u16*)&g_PadInput)[2];
 
-        if ((buttons & INPUT_BUTTON_UP) && lbl_3_bss_10.step != 0) {
-            lbl_3_bss_10.step--;
+        if ((buttons & INPUT_BUTTON_UP) && g_debugStadiumPicker.step != 0) {
+            g_debugStadiumPicker.step--;
         }
-        if ((buttons & INPUT_BUTTON_DOWN) && lbl_3_bss_10.step < 1) {
-            lbl_3_bss_10.step++;
+        if ((buttons & INPUT_BUTTON_DOWN) && g_debugStadiumPicker.step < 1) {
+            g_debugStadiumPicker.step++;
         }
         if (buttons & INPUT_BUTTON_A) {
-            lbl_3_bss_10.mode = 1;
+            g_debugStadiumPicker.mode = 1;
         }
         return;
     }
-    if (lbl_3_bss_10.mode == 1 && lbl_3_bss_10.step == 0) {
+    if (g_debugStadiumPicker.mode == 1 && g_debugStadiumPicker.step == 0) {
         E(u16, INPUT_BUTTON) buttons = ((u16*)&g_PadInput)[2];
 
-        if ((buttons & INPUT_BUTTON_UP) && lbl_3_bss_10.cursor != P2_CPU_CODE_1_PLAYER_GAME) {
-            lbl_3_bss_10.cursor--;
+        if ((buttons & INPUT_BUTTON_UP) && g_debugStadiumPicker.cursor != P2_CPU_CODE_1_PLAYER_GAME) {
+            g_debugStadiumPicker.cursor--;
         }
-        if ((buttons & INPUT_BUTTON_DOWN) && lbl_3_bss_10.cursor < P2_CPU_CODE_CPU_VS_1_PLAYER) {
-            lbl_3_bss_10.cursor++;
+        if ((buttons & INPUT_BUTTON_DOWN) && g_debugStadiumPicker.cursor < P2_CPU_CODE_CPU_VS_1_PLAYER) {
+            g_debugStadiumPicker.cursor++;
         }
         if (buttons & INPUT_BUTTON_A) {
-            lbl_3_bss_10.mode = 3;
+            g_debugStadiumPicker.mode = 3;
         }
         if (buttons & INPUT_BUTTON_B) {
-            lbl_3_bss_10.mode = 0;
+            g_debugStadiumPicker.mode = 0;
         }
         return;
     }
-    if (lbl_3_bss_10.mode == 1 && lbl_3_bss_10.step == 1) {
+    if (g_debugStadiumPicker.mode == 1 && g_debugStadiumPicker.step == 1) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         currentDrawingItem->func = maybeProcessTeamData;
         return;
     }
-    if (lbl_3_bss_10.mode == 2) {
+    if (g_debugStadiumPicker.mode == 2) {
         return;
     }
-    if (lbl_3_bss_10.mode == 3) {
+    if (g_debugStadiumPicker.mode == 3) {
         E(u16, INPUT_BUTTON) buttons = ((u16*)&g_PadInput)[2];
 
         if ((buttons & INPUT_BUTTON_LEFT) && g_d_GameSettings.StadiumID != STADIUM_ID_MARIO_STADIUM) {
@@ -120,16 +120,16 @@ void fn_3_258(void) {
             g_d_GameSettings.StadiumID++;
         }
         if (buttons & INPUT_BUTTON_A) {
-            lbl_3_bss_10.mode = 4;
+            g_debugStadiumPicker.mode = 4;
         }
         if (buttons & INPUT_BUTTON_B) {
-            lbl_3_bss_10.mode = 1;
+            g_debugStadiumPicker.mode = 1;
         }
         return;
     }
-    if (lbl_3_bss_10.mode == 4) {
+    if (g_debugStadiumPicker.mode == 4) {
         g_d_GameSettings.GameModeSelected = GAME_TYPE_EXHIBITION_GAME;
-        g_d_GameSettings.p2_CPU_match_code = lbl_3_bss_10.cursor;
+        g_d_GameSettings.p2_CPU_match_code = g_debugStadiumPicker.cursor;
         currentDrawingItem->func = maybeProcessTeamData;
     }
 }
@@ -144,20 +144,20 @@ void maybeProcessTeamData(void) {
     teams[0] = g_d_GameSettings.maybeHomeAway[0];
     teams[1] = g_d_GameSettings.maybeHomeAway[1];
 
-    switch (lbl_3_bss_10.state) {
+    switch (g_debugStadiumPicker.state) {
     case 0:
         lbl_3_bss_4[0] = ARAMTransfer(&rosterFileDescriptorGame, 0, 1, 0);
-        lbl_3_bss_10.state++;
+        g_debugStadiumPicker.state++;
         break;
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
-            lbl_3_bss_10.state++;
+            g_debugStadiumPicker.state++;
         }
         break;
     case 2:
         memcpy(&inMemRoster[0], (u8*)lbl_3_bss_4[0] + teams[0] * sizeof(inMemRoster[0]), sizeof(inMemRoster[0]));
         memcpy(&inMemRoster[1], (u8*)lbl_3_bss_4[0] + teams[1] * sizeof(inMemRoster[0]), sizeof(inMemRoster[0]));
-        lbl_3_bss_10.state++;
+        g_debugStadiumPicker.state++;
         break;
     case 3:
         for (team = 0; team < TEAMS_PER_GAME; team++) {
@@ -179,7 +179,7 @@ void maybeProcessTeamData(void) {
                 }
             }
         }
-        lbl_3_bss_10.state++;
+        g_debugStadiumPicker.state++;
         break;
     }
 }

@@ -35,7 +35,7 @@ void fn_3_E7364(int idx);
 struct _StadiumDrawOrder;
 void processToyFieldObjectCollisions(Mtx view, struct _StadiumDrawOrder* order);
 void fn_3_E7424(void);
-TriangleGroup* fn_3_E751C(int offset, Mtx m);
+TriangleGroup* toyField_getHazardTriangles(int offset, Mtx m);
 void fn_3_E763C(void);
 void fn_3_E7A2C(struct _StadiumObject* obj);
 E(u8, BOOL) fn_3_E7B20(void** files, u32* ids);

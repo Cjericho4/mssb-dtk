@@ -5,10 +5,10 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/sound/m_sound.h"
 #include "game/match_setup/match_loading.h"
-#include "Unknown/File_0x80024d2c.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x800bdc88.h"
-#include "Unknown/File_0x800bdd74.h"
+#include "main/model/actor_util.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/model/File_0x800bdc88.h"
+#include "main/model/File_0x800bdd74.h"
 #include "static/UnknownHomes_Static.h"
 #include "C3/control.h"
 #include "game/animation/actor_transform.h"
@@ -18,12 +18,12 @@
 #include "Dolphin/stl.h"
 #include "stl/math.h"
 #include "stl/mem.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/sprt.h"
-#include "Unknown/File_0x80052734.h"
+#include "main/system/scene_task_list.h"
+#include "main/graphics/camera_projection.h"
+#include "main/graphics/sprt.h"
+#include "main/graphics/File_0x80052734.h"
 #include "Dolphin/mtxext.h"
-#include "Unknown/File_0x800a7568.h"
+#include "main/file/dvd_cancel.h"
 #include "HugeAnimStruct.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
@@ -97,7 +97,7 @@ typedef struct _SceneFx {
     /*0x47A*/ u8 _47A[0x6];
 } SceneFx; // size: 0x480
 
-extern SceneFx lbl_3_common_bss_35154;
+extern SceneFx g_SceneEffects;
 extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;
 extern u8 drawBufferIndex;
 typedef struct _SceneQuad {
@@ -176,13 +176,13 @@ static u8 lbl_3_bss_9D00[0x20];
 static s16 lbl_3_bss_9CFE;
 static s16 lbl_3_bss_9CFC;
 static VecXYZ lbl_3_bss_9CE4[2];
-static VecXYZ lbl_3_bss_9B34[2][18];
+static VecXYZ batterSwingTrailPoints[2][18];
 static VecXYZ lbl_3_bss_9978[37];
 static VecXYZ lbl_3_bss_996C;
 static u32 lbl_3_bss_9968;
 static f32 lbl_3_bss_9964;
 static s32 lbl_3_bss_9960;
-static u8 lbl_3_bss_995C;
+static u8 batterSwingTrailState;
 static s32 lbl_3_bss_9958;
 static s16 lbl_3_bss_9954;
 static s16 lbl_3_bss_9952;
@@ -309,7 +309,7 @@ typedef struct _SceneAnimModel {
 
 typedef void (*SceneStarFn)(void* arg);
 
-extern void fn_3_CB6B4(void* arg);
+extern void pitcherFire_initTexture(void* arg);
 
 static u8 lbl_3_data_111A8[8] = {
     0, 0, 1, 0, 0, 0, 0, 0,
@@ -345,7 +345,7 @@ static u8 lbl_3_data_11378[6] = {
 static MatchFileDescriptor teamStarModelFileDescriptorGame = { 0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 };
 
 static SceneStarFn lbl_3_data_11390[55] = {
-    fn_3_CB6B4, NULL, NULL, NULL, NULL, NULL,
+    pitcherFire_initTexture, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL,
@@ -357,7 +357,7 @@ static SceneStarFn lbl_3_data_11390[55] = {
     NULL,
 };
 
-static UIRecordDescriptor lbl_3_data_1146C[12] = {
+static UIRecordDescriptor contactWordRecords[12] = {
     { 0, 0x14, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 3, 0xA, 0xFF, 4, { 0x00, 0x00, 0x00, 0x3C, 0x75, 0xC2, 0x8F }, 0x101, 0 },
     { 0, 0x14, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 3, 0xA, 0xFF, 4, { 0x00, 0x00, 0x00, 0x3C, 0x75, 0xC2, 0x8F }, 0x101, 0 },
     { 0, 0x13, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 3, 0xA, 0xFF, 4, { 0x00, 0x00, 0x00, 0x3C, 0x75, 0xC2, 0x8F }, 0x101, 0 },
@@ -379,11 +379,11 @@ static s32 lbl_3_data_115FC[9] = {
     25, 9, 0,
 };
 
-static ContactWordBuf lbl_3_data_11620[4] = {
-    { 0, fn_3_BD8FC },
-    { 0, fn_3_BD8FC },
-    { 0, fn_3_BD8FC },
-    { 0, fn_3_BD8FC },
+static ContactWordBuf contactBurstBuffers[4] = {
+    { 0, contactBurst_draw },
+    { 0, contactBurst_draw },
+    { 0, contactBurst_draw },
+    { 0, contactBurst_draw },
 };
 
 static s32 lbl_3_data_12350 = -1;
@@ -1203,20 +1203,20 @@ static s32 lbl_3_data_17000[54] = {
     50000, 50000, 50000, 50000, 50000, 50000,
 };
 
-static s32 lbl_3_data_170D8[6] = {
+static s32 screenParticleParams[6] = {
     50, 2000, 1200000, 100000, 100000, 60,
 };
 
-extern void fn_8003A688(int a, f32 x, f32 y);
-extern void fn_800BD670(void* model, int arg);
-extern void fn_800BD548(void* model, int mode, ...);
+extern void setShadowBlobTexScale(int a, f32 x, f32 y);
+extern void drawActorObjectTable(void* model, int arg);
+extern void storeActorDrawArgs(void* model, int mode, ...);
 extern void fn_800BD8C4(void* model, int arg);
 extern void fn_8006C43C(void* fn);
 extern void fn_8006C3F0(void* fn);
-extern void fn_3_CABB4(void);
-extern void fn_3_CB538(int mode);
-extern void fn_3_15F574(void);
-extern void fn_3_160814(void);
+extern void perfectPitchTrail_stopAll(void);
+extern void fireStarSwing_spawnTrail(int mode);
+extern void bowserStarSwing_spawnTrail(void);
+extern void garlicStarSwing_start(void);
 extern void removeGraphicsElementFromScene(void* item);
 extern void* ARAMTransfer(void* file, s32 a, s32 b, s32 c);
 extern void bowserCastleSomething(void);
@@ -1226,24 +1226,24 @@ extern void minigamesSetSomePointers(void);
 extern void fn_3_C0854(void);
 extern void peachDaisyStarEffect_setup(int side);
 extern void peachDaisyStarPitch_updateEffectTarget(BOOL side);
-extern void pitchingMachinePitching(u8 arg);
+extern void freeParticleGroupsOfType(u8 arg);
 extern BOOL particleGroupTypeExists(u8 id);
 extern void* allocParticleEffect(void* func, int a, int b, int c, int d, u8 e);
 extern int rand(void);
-extern u8 fn_3_8D4(VecSrcDst* seg, CollisionStruct* hit);
-extern void fn_8003A550(int idx, Vec* pos, Vec* vel, int flag);
+extern u8 checkStadiumBoundingBoxCollision(VecSrcDst* seg, CollisionStruct* hit);
+extern void queueShadowBlob(int idx, Vec* pos, Vec* vel, int flag);
 extern void fn_8003A6B0(int idx, void* arg, f32 a, f32 b);
-extern void fn_8003A848(int a, int b, int c);
-extern void fn_8003A85C(int a);
+extern void setShadowBlobColor(int a, int b, int c);
+extern void resetShadowBlobs(int a);
 extern void fn_80028628(int a, int b, void* s0, void* pattern, void* p, void* s1, int d);
 extern u8 framesToSwitchCam[2];
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern u16 lbl_800F7860[8];
 extern void fn_80033B58(void* tex, int sub, int a, int b);
 extern void processStadiumFileObjects(u8* types, int count, u8* base, u32* out);
-extern void fn_8004B1B8(void* tex);
+extern void setEffectTexture(void* tex);
 extern void fn_80035750(void* a, void* b, int c);
-extern void fn_3_6750C(void* textures);
+extern void ballTrail_initTextures(void* textures);
 extern void convertTextureHeader(void* tex);
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void* skn);
@@ -1252,15 +1252,15 @@ extern void UpdateTexturePalettePointers(void* geo, void* tex);
 extern void haveActLayoutPointToGeoHeader(void* layout, void* geo);
 extern void fn_800245EC(camera_803c639c_s* cam, Mtx view, Vec* pos, f32* out, int a, int b);
 extern void minigameWinnerSpotlight_queue(int a, ...);
-extern void fn_3_169150(void);
+extern void actorFx_queueFrameReset(void);
 extern BOOL marioHandOnFire_endFireAnimation(BOOL clear);
 extern void animatePitchersHandOnFire(void);
 extern s32 fn_8004ABE0(void);
 extern void* _OSAllocFromHeap(s32 heap, s32 size);
-extern void fn_800ACFB0(void* p);
+extern void freeMemoryBlock(void* p);
 extern void fn_800246D4(void* cmp, void* base, void* scratch, int size, int count);
-extern int fn_3_BA174(SceneSortEntry* a, SceneSortEntry* b);
-extern void fn_800B24D4(int a);
+extern int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b);
+extern void selectSpriteRenderState(int a);
 extern void fn_800B27DC(camera_803c639c_s* cam, int a);
 extern SceneUiHandle graphicsRelatedArray[];
 extern void load_Icon(void* scene, int handle, u32 part, u32 element, int frame);
@@ -1268,39 +1268,39 @@ extern void fn_8003656C(void* scene, int handle, u32 part, u32 element, int fram
 extern SceneAnimModel* getAnimObjectActor(SceneActor* actor);
 extern void spline3D_resample(Vec* out, Vec* points, int count, int outCount);
 
-void fn_3_C0810(void);
-void fn_3_C0824(void);
+void sceneFx_clearPaused(void);
+void sceneFx_queueClearPaused(void);
 
 // .text:0x000C0824 size:0x30
-void fn_3_C0824(void) {
-    insertSceneTask(fn_3_C0810, 0xFFFF);
+void sceneFx_queueClearPaused(void) {
+    insertSceneTask(sceneFx_clearPaused, 0xFFFF);
 }
 
 // .text:0x000C0810 size:0x14
-void fn_3_C0810(void) {
-    lbl_3_common_bss_35154.paused = FALSE;
+void sceneFx_clearPaused(void) {
+    g_SceneEffects.paused = FALSE;
 }
 
 // .text:0x000C07B0 size:0x60 mapped:0x8070A844
-void fn_3_C07B0(void) {
-    if (particleGroupTypeExists(0x10) != 0 || allocParticleEffect(fn_3_C0134, 0x80, 0, 0, 0, 0x10) != NULL) {
-        lbl_3_bss_995C = 0;
+void batterSwingTrail_start(void) {
+    if (particleGroupTypeExists(0x10) != 0 || allocParticleEffect(batterSwingTrail_draw, 0x80, 0, 0, 0, 0x10) != NULL) {
+        batterSwingTrailState = 0;
     }
 }
 
 // .text:0x000C07A0 size:0x10 mapped:0x8070A834
 void chargeAnimRelated(void) {
-    lbl_3_bss_995C = 3;
+    batterSwingTrailState = 3;
 }
 
 // .text:0x000C0770 size:0x30 mapped:0x8070A804
-void fn_3_C0770(void) {
-    pitchingMachinePitching(0x10);
+void batterSwingTrail_stop(void) {
+    freeParticleGroupsOfType(0x10);
     lbl_3_bss_9952 = 0;
 }
 
 // .text:0x000C0134 size:0x63C mapped:0x806FF1C8
-int fn_3_C0134(void) {
+int batterSwingTrail_draw(void) {
     Vec spline[2][48];
     Vec off[2];
     Vec tmp;
@@ -1325,14 +1325,14 @@ int fn_3_C0134(void) {
         return 1;
     }
     model = getAnimObjectActor(actor);
-    state = lbl_3_bss_995C;
+    state = batterSwingTrailState;
     switch (state) {
     case 0:
         lbl_3_bss_9958 = 0;
         lbl_3_bss_9954 = 0;
         lbl_3_bss_9952 = 1;
         lbl_3_bss_9CFC = 0;
-        lbl_3_bss_995C = state + 1;
+        batterSwingTrailState = state + 1;
         break;
     case 1:
         if (lbl_80366158._28 == 0) {
@@ -1340,7 +1340,7 @@ int fn_3_C0134(void) {
             lbl_3_bss_9952 += (lbl_3_bss_9CFC | (lbl_80366158._28 != 0)) == 0;
             if (lbl_3_bss_9958 >= 0xFF) {
                 lbl_3_bss_9958 = 0xFF;
-                lbl_3_bss_995C = state + 1;
+                batterSwingTrailState = state + 1;
             }
         }
         break;
@@ -1350,7 +1350,7 @@ int fn_3_C0134(void) {
             lbl_3_bss_9952 -= (lbl_3_bss_9CFC | (lbl_80366158._28 != 0)) == 0;
             if (lbl_3_bss_9952 < 2) {
                 lbl_3_bss_9958 = 0;
-                lbl_3_bss_995C = 0;
+                batterSwingTrailState = 0;
                 return 1;
             }
         }
@@ -1367,39 +1367,39 @@ int fn_3_C0134(void) {
             off[1].y = (f32)lbl_3_data_115FC[4] / 100000.0f;
             off[1].z = (f32)lbl_3_data_115FC[5] / 100000.0f;
             if (lbl_3_bss_9952 > 1 && lbl_3_bss_9CFC == 0 && lbl_80366158._28 == 0) {
-                lbl_3_bss_9B34[0][0].x = lbl_3_bss_9CE4[0].x;
-                lbl_3_bss_9B34[0][0].y = lbl_3_bss_9CE4[0].y;
-                lbl_3_bss_9B34[0][0].z = lbl_3_bss_9CE4[0].z;
-                lbl_3_bss_9B34[1][0].x = lbl_3_bss_9CE4[1].x;
-                lbl_3_bss_9B34[1][0].y = lbl_3_bss_9CE4[1].y;
-                lbl_3_bss_9B34[1][0].z = lbl_3_bss_9CE4[1].z;
-                memmove(&lbl_3_bss_9B34[0][1], &lbl_3_bss_9B34[0][0], (lbl_3_bss_9952 - 1) * sizeof(Vec));
-                memmove(&lbl_3_bss_9B34[1][1], &lbl_3_bss_9B34[1][0], (lbl_3_bss_9952 - 1) * sizeof(Vec));
+                batterSwingTrailPoints[0][0].x = lbl_3_bss_9CE4[0].x;
+                batterSwingTrailPoints[0][0].y = lbl_3_bss_9CE4[0].y;
+                batterSwingTrailPoints[0][0].z = lbl_3_bss_9CE4[0].z;
+                batterSwingTrailPoints[1][0].x = lbl_3_bss_9CE4[1].x;
+                batterSwingTrailPoints[1][0].y = lbl_3_bss_9CE4[1].y;
+                batterSwingTrailPoints[1][0].z = lbl_3_bss_9CE4[1].z;
+                memmove(&batterSwingTrailPoints[0][1], &batterSwingTrailPoints[0][0], (lbl_3_bss_9952 - 1) * sizeof(Vec));
+                memmove(&batterSwingTrailPoints[1][1], &batterSwingTrailPoints[1][0], (lbl_3_bss_9952 - 1) * sizeof(Vec));
             }
             PSMTXMultVec(bone->worldMtx, &off[0], &tmp);
-            lbl_3_bss_9B34[0][0].x = actor->pos.x + tmp.x;
-            lbl_3_bss_9B34[0][0].y = actor->pos.y + tmp.y;
-            lbl_3_bss_9B34[0][0].z = actor->pos.z + tmp.z;
+            batterSwingTrailPoints[0][0].x = actor->pos.x + tmp.x;
+            batterSwingTrailPoints[0][0].y = actor->pos.y + tmp.y;
+            batterSwingTrailPoints[0][0].z = actor->pos.z + tmp.z;
             PSMTXMultVec(bone->worldMtx, &off[1], &tmp);
-            lbl_3_bss_9B34[1][0].x = actor->pos.x + tmp.x;
-            lbl_3_bss_9B34[1][0].y = actor->pos.y + tmp.y;
-            lbl_3_bss_9B34[1][0].z = actor->pos.z + tmp.z;
+            batterSwingTrailPoints[1][0].x = actor->pos.x + tmp.x;
+            batterSwingTrailPoints[1][0].y = actor->pos.y + tmp.y;
+            batterSwingTrailPoints[1][0].z = actor->pos.z + tmp.z;
             if (lbl_3_bss_9CFC == 0 && lbl_80366158._28 == 0) {
-                lbl_3_bss_9CE4[0].x = lbl_3_bss_9B34[0][0].x;
-                lbl_3_bss_9CE4[0].y = lbl_3_bss_9B34[0][0].y;
-                lbl_3_bss_9CE4[0].z = lbl_3_bss_9B34[0][0].z;
-                lbl_3_bss_9CE4[1].x = lbl_3_bss_9B34[1][0].x;
-                lbl_3_bss_9CE4[1].y = lbl_3_bss_9B34[1][0].y;
-                lbl_3_bss_9CE4[1].z = lbl_3_bss_9B34[1][0].z;
+                lbl_3_bss_9CE4[0].x = batterSwingTrailPoints[0][0].x;
+                lbl_3_bss_9CE4[0].y = batterSwingTrailPoints[0][0].y;
+                lbl_3_bss_9CE4[0].z = batterSwingTrailPoints[0][0].z;
+                lbl_3_bss_9CE4[1].x = batterSwingTrailPoints[1][0].x;
+                lbl_3_bss_9CE4[1].y = batterSwingTrailPoints[1][0].y;
+                lbl_3_bss_9CE4[1].z = batterSwingTrailPoints[1][0].z;
             }
         }
         lbl_3_bss_9954 = (lbl_3_bss_9954 + (lbl_80366158._28 == 0)) % 16;
     }
     if (lbl_3_bss_9952 >= 3) {
-        spline3D_resample(spline[0], (Vec*)lbl_3_bss_9B34[0], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
-        spline3D_resample(spline[1], (Vec*)lbl_3_bss_9B34[1], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
+        spline3D_resample(spline[0], (Vec*)batterSwingTrailPoints[0], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
+        spline3D_resample(spline[1], (Vec*)batterSwingTrailPoints[1], lbl_3_bss_9952, lbl_3_bss_9952 * 3 + 1);
         GXLoadPosMtxImm(returnFloatFromModeIndex(returnsCurrentMode())->view, GX_PNMTX0);
-        fn_80033B58((void*)lbl_3_common_bss_35154.texture, 1, 0, 0);
+        fn_80033B58((void*)g_SceneEffects.texture, 1, 0, 0);
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
         GXSetCullMode(GX_CULL_NONE);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
@@ -1422,7 +1422,7 @@ int fn_3_C0134(void) {
 }
 
 // .text:0x000BFDA4 size:0x390 mapped:0x806FEE38
-f32 fn_3_BFDA4(HudKey* keys, int count, int endFrame, u8 index, u8* outIndex, f32 t) {
+f32 spriteAnim_interpKeys(HudKey* keys, int count, int endFrame, u8 index, u8* outIndex, f32 t) {
     int dir;
     f32 span;
     f32 value;
@@ -1481,26 +1481,26 @@ f32 fn_3_BFDA4(HudKey* keys, int count, int endFrame, u8 index, u8* outIndex, f3
 }
 
 // .text:0x000BFB3C size:0x268 mapped:0x806FEBD0
-f32 fn_3_BFB3C(HudNode* node, int frame, Mtx out, f32 t) {
+f32 spriteAnim_evalNode(HudNode* node, int frame, Mtx out, f32 t) {
     Mtx tmp;
     f32 v;
 
     PSMTXIdentity(out);
     PSMTXIdentity(tmp);
     if (node->ch[0] != NULL) {
-        v = fn_3_BFDA4(node->ch[0], node->count[0], frame, node->index[0], &node->index[0], t);
+        v = spriteAnim_interpKeys(node->ch[0], node->count[0], frame, node->index[0], &node->index[0], t);
     } else {
         v = 1.0f;
     }
     out[0][0] = v;
     if (node->ch[1] != NULL) {
-        v = fn_3_BFDA4(node->ch[1], node->count[1], frame, node->index[1], &node->index[1], t);
+        v = spriteAnim_interpKeys(node->ch[1], node->count[1], frame, node->index[1], &node->index[1], t);
     } else {
         v = 1.0f;
     }
     out[1][1] = v;
     if (node->ch[6] != NULL) {
-        v = fn_3_BFDA4(node->ch[6], node->count[6], frame, node->index[6], &node->index[6], t);
+        v = spriteAnim_interpKeys(node->ch[6], node->count[6], frame, node->index[6], &node->index[6], t);
     } else {
         v = 0.0f;
     }
@@ -1509,7 +1509,7 @@ f32 fn_3_BFB3C(HudNode* node, int frame, Mtx out, f32 t) {
         PSMTXConcat(tmp, out, out);
     }
     if (node->ch[5] != NULL) {
-        v = fn_3_BFDA4(node->ch[5], node->count[5], frame, node->index[5], &node->index[5], t);
+        v = spriteAnim_interpKeys(node->ch[5], node->count[5], frame, node->index[5], &node->index[5], t);
     } else {
         v = 0.0f;
     }
@@ -1519,32 +1519,32 @@ f32 fn_3_BFB3C(HudNode* node, int frame, Mtx out, f32 t) {
     }
     PSMTXIdentity(tmp);
     if (node->ch[2] != NULL) {
-        v = fn_3_BFDA4(node->ch[2], node->count[2], frame, node->index[2], &node->index[2], t);
+        v = spriteAnim_interpKeys(node->ch[2], node->count[2], frame, node->index[2], &node->index[2], t);
     } else {
         v = 0.0f;
     }
     tmp[0][3] = v;
     if (node->ch[3] != NULL) {
-        v = fn_3_BFDA4(node->ch[3], node->count[3], frame, node->index[3], &node->index[3], t);
+        v = spriteAnim_interpKeys(node->ch[3], node->count[3], frame, node->index[3], &node->index[3], t);
     } else {
         v = 0.0f;
     }
     tmp[1][3] = v;
     if (node->ch[4] != NULL) {
-        v = fn_3_BFDA4(node->ch[4], node->count[4], frame, node->index[4], &node->index[4], t);
+        v = spriteAnim_interpKeys(node->ch[4], node->count[4], frame, node->index[4], &node->index[4], t);
     } else {
         v = 0.0f;
     }
     tmp[2][3] = v;
     PSMTXConcat(tmp, out, out);
     if (node->ch[7] != NULL) {
-        return fn_3_BFDA4(node->ch[7], node->count[7], frame, node->index[7], &node->index[7], t);
+        return spriteAnim_interpKeys(node->ch[7], node->count[7], frame, node->index[7], &node->index[7], t);
     }
     return 1.0f;
 }
 
 // .text:0x000BF8F8 size:0x244 mapped:0x806FE98C
-void fn_3_BF8F8(HudObj* obj, Mtx view, Vec* origin, HudEvalFn eval) {
+void spriteAnim_draw(HudObj* obj, Mtx view, Vec* origin, HudEvalFn eval) {
     Mtx concat;
     Mtx inv;
     VecXYZ quad[4];
@@ -1554,7 +1554,7 @@ void fn_3_BF8F8(HudObj* obj, Mtx view, Vec* origin, HudEvalFn eval) {
     int j;
 
     if (eval == NULL) {
-        eval = fn_3_BFB3C;
+        eval = spriteAnim_evalNode;
     }
     PSMTXInverse(view, inv);
     inv[0][3] = 0.0f;
@@ -1588,9 +1588,9 @@ void fn_3_BF8F8(HudObj* obj, Mtx view, Vec* origin, HudEvalFn eval) {
 // .text:0x000BF878 size:0x80 mapped:0x806FE90C
 BOOL maybeLoadHUDObjectFromMemory(void) {
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-        lbl_3_common_bss_35154.hudModel = ARAMTransfer(&teamStarModelFileDescriptorGame, 0, 0, 0);
+        g_SceneEffects.hudModel = ARAMTransfer(&teamStarModelFileDescriptorGame, 0, 0, 0);
         insertSceneTask(maybeHudRelated, 0);
-        lbl_3_common_bss_35154.hudLoaded = TRUE;
+        g_SceneEffects.hudLoaded = TRUE;
         return TRUE;
     }
     return FALSE;
@@ -1604,16 +1604,16 @@ void maybeHudRelated(void) {
     SceneActor* actor;
 
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-        processStadiumFileObjects(lbl_3_data_11378, 6, (u8*)lbl_3_common_bss_35154.hudModel, out);
-        lbl_3_common_bss_35154.texture = *(u32*)lbl_3_common_bss_35154.hudModel;
-        fn_8004B1B8((void*)lbl_3_common_bss_35154.texture);
-        fn_80035750(((void**)lbl_3_common_bss_35154.hudModel)[1], ((void**)lbl_3_common_bss_35154.hudModel)[2], 4);
+        processStadiumFileObjects(lbl_3_data_11378, 6, (u8*)g_SceneEffects.hudModel, out);
+        g_SceneEffects.texture = *(u32*)g_SceneEffects.hudModel;
+        setEffectTexture((void*)g_SceneEffects.texture);
+        fn_80035750(((void**)g_SceneEffects.hudModel)[1], ((void**)g_SceneEffects.hudModel)[2], 4);
         hugeAnimStruct.actorTables[4] = ActorObjectInitTable(1);
-        animateBallRelated(hugeAnimStruct.actorTables[4], 0, 0, ((void**)lbl_3_common_bss_35154.hudModel)[out[4]], 0, 0);
-        fn_8003A85C(lbl_3_data_111A8[g_d_GameSettings.StadiumID]);
-        fn_8003A848(lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 1], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 2]);
-        hud = *(u8**)((u8*)lbl_3_common_bss_35154.hudModel + 0x18);
-        lbl_3_common_bss_35154._3B1 = 1;
+        animateBallRelated(hugeAnimStruct.actorTables[4], 0, 0, ((void**)g_SceneEffects.hudModel)[out[4]], 0, 0);
+        resetShadowBlobs(lbl_3_data_111A8[g_d_GameSettings.StadiumID]);
+        setShadowBlobColor(lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 1], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 2]);
+        hud = *(u8**)((u8*)g_SceneEffects.hudModel + 0x18);
+        g_SceneEffects._3B1 = 1;
         for (i = 0; i < 13; i++) {
             actor = ANIM_OBJ(i);
             if (actor != NULL) {
@@ -1622,14 +1622,14 @@ void maybeHudRelated(void) {
                 fn_8003A6B0(i, hud + 4, lbl_3_data_111C8[0][0], lbl_3_data_111C8[0][1]);
             }
         }
-        fn_3_6750C((void*)lbl_3_common_bss_35154.texture);
-        lbl_3_common_bss_35154.contactWordFiles = ARAMTransfer(&contactWordModelsFileDescriptor, 0, 0, 0);
-        currentDrawingItem->func = fn_3_BF238;
+        ballTrail_initTextures((void*)g_SceneEffects.texture);
+        g_SceneEffects.contactWordFiles = ARAMTransfer(&contactWordModelsFileDescriptor, 0, 0, 0);
+        currentDrawingItem->func = contactWord_loadModels;
     }
 }
 
 // .text:0x000BF238 size:0x488 mapped:0x806FE2CC
-void fn_3_BF238(void) {
+void contactWord_loadModels(void) {
     void* tex;
     void* layout;
     void* geo;
@@ -1641,10 +1641,10 @@ void fn_3_BF238(void) {
 
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         actorCount = 0;
-        lbl_3_common_bss_35154.actorList = ActorObjectInitTable(7);
+        g_SceneEffects.actorList = ActorObjectInitTable(7);
         for (i = 0; i < 44; i++) {
-            if (lbl_3_common_bss_35154.contactWordFiles[i] != 0) {
-                lbl_3_common_bss_35154.contactWordFiles[i] += (u32)lbl_3_common_bss_35154.contactWordFiles;
+            if (g_SceneEffects.contactWordFiles[i] != 0) {
+                g_SceneEffects.contactWordFiles[i] += (u32)g_SceneEffects.contactWordFiles;
                 switch (i) {
                 case 0:
                 case 8:
@@ -1652,7 +1652,7 @@ void fn_3_BF238(void) {
                 case 24:
                 case 30:
                 case 36:
-                    tex = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                    tex = (void*)g_SceneEffects.contactWordFiles[i];
                     convertTextureHeader(tex);
                     break;
                 case 1:
@@ -1661,7 +1661,7 @@ void fn_3_BF238(void) {
                 case 25:
                 case 31:
                 case 37:
-                    layout = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                    layout = (void*)g_SceneEffects.contactWordFiles[i];
                     LoadActorLayout(layout);
                     break;
                 case 2:
@@ -1670,7 +1670,7 @@ void fn_3_BF238(void) {
                 case 26:
                 case 32:
                 case 38:
-                    geo = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                    geo = (void*)g_SceneEffects.contactWordFiles[i];
                     convertGeometryAndSknHeader(geo, NULL);
                     break;
                 case 3:
@@ -1679,67 +1679,67 @@ void fn_3_BF238(void) {
                 case 27:
                 case 33:
                 case 39:
-                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
+                    anim = (void*)g_SceneEffects.contactWordFiles[i];
                     ANIMGet(anim);
                     UpdateTexturePalettePointers(geo, tex);
                     haveActLayoutPointToGeoHeader(layout, geo);
-                    animateBallRelated(lbl_3_common_bss_35154.actorList, (u16)actorCount, (u16)actorCount, layout, (int)anim, 0);
-                    act = &lbl_3_common_bss_35154.actorList->entries[actorCount];
+                    animateBallRelated(g_SceneEffects.actorList, (u16)actorCount, (u16)actorCount, layout, (int)anim, 0);
+                    act = &g_SceneEffects.actorList->entries[actorCount];
                     ACTSetAnimation(act->actor, act->anim, NULL, act->seqNum, 0.0f, act->blendTime);
                     actorCount++;
                     break;
                 case 4:
                 case 5:
-                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
-                    effect = &lbl_3_common_bss_35154.effects[i - 4];
+                    anim = (void*)g_SceneEffects.contactWordFiles[i];
+                    effect = &g_SceneEffects.effects[i - 4];
                     effect->file = anim;
                     adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &lbl_3_common_bss_35154.actorList->entries[0]);
+                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[0]);
                     break;
                 case 12:
                 case 13:
                 case 14:
-                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
-                    effect = &lbl_3_common_bss_35154.effects[i - 10];
+                    anim = (void*)g_SceneEffects.contactWordFiles[i];
+                    effect = &g_SceneEffects.effects[i - 10];
                     effect->file = anim;
                     adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &lbl_3_common_bss_35154.actorList->entries[1]);
+                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[1]);
                     break;
                 case 22:
-                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
-                    effect = &lbl_3_common_bss_35154.effects[i - 17];
+                    anim = (void*)g_SceneEffects.contactWordFiles[i];
+                    effect = &g_SceneEffects.effects[i - 17];
                     effect->file = anim;
                     adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &lbl_3_common_bss_35154.actorList->entries[2]);
+                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[2]);
                     break;
                 case 28:
-                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
-                    effect = &lbl_3_common_bss_35154.effects[i - 22];
+                    anim = (void*)g_SceneEffects.contactWordFiles[i];
+                    effect = &g_SceneEffects.effects[i - 22];
                     effect->file = anim;
                     adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &lbl_3_common_bss_35154.actorList->entries[3]);
+                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[3]);
                     break;
                 case 34:
-                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
-                    effect = &lbl_3_common_bss_35154.effects[i - 27];
+                    anim = (void*)g_SceneEffects.contactWordFiles[i];
+                    effect = &g_SceneEffects.effects[i - 27];
                     effect->file = anim;
                     adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &lbl_3_common_bss_35154.actorList->entries[4]);
+                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[4]);
                     break;
                 case 40:
                 case 41:
-                    anim = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
-                    effect = &lbl_3_common_bss_35154.effects[i - 32];
+                    anim = (void*)g_SceneEffects.contactWordFiles[i];
+                    effect = &g_SceneEffects.effects[i - 32];
                     effect->file = anim;
                     adjustInternalPointers(anim);
-                    ACTActorRelated(anim, &lbl_3_common_bss_35154.actorList->entries[5]);
+                    ACTActorRelated(anim, &g_SceneEffects.actorList->entries[5]);
                     break;
                 case 6:
                 case 7:
                     {
                         int index = i - 6;
-                        lbl_3_common_bss_35154.effects[index].header = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
-                        effect = &lbl_3_common_bss_35154.effects[index];
+                        g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
+                        effect = &g_SceneEffects.effects[index];
                         actRelated(effect->file, effect);
                         actorRelated(effect, 0, 0);
                     }
@@ -1749,8 +1749,8 @@ void fn_3_BF238(void) {
                 case 17:
                     {
                         int index = i - 13;
-                        lbl_3_common_bss_35154.effects[index].header = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
-                        effect = &lbl_3_common_bss_35154.effects[index];
+                        g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
+                        effect = &g_SceneEffects.effects[index];
                         actRelated(effect->file, effect);
                         actorRelated(effect, 0, 0);
                     }
@@ -1758,8 +1758,8 @@ void fn_3_BF238(void) {
                 case 23:
                     {
                         int index = i - 18;
-                        lbl_3_common_bss_35154.effects[index].header = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
-                        effect = &lbl_3_common_bss_35154.effects[index];
+                        g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
+                        effect = &g_SceneEffects.effects[index];
                         actRelated(effect->file, effect);
                         actorRelated(effect, 0, 0);
                     }
@@ -1767,8 +1767,8 @@ void fn_3_BF238(void) {
                 case 29:
                     {
                         int index = i - 23;
-                        lbl_3_common_bss_35154.effects[index].header = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
-                        effect = &lbl_3_common_bss_35154.effects[index];
+                        g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
+                        effect = &g_SceneEffects.effects[index];
                         actRelated(effect->file, effect);
                         actorRelated(effect, 0, 0);
                     }
@@ -1776,8 +1776,8 @@ void fn_3_BF238(void) {
                 case 35:
                     {
                         int index = i - 28;
-                        lbl_3_common_bss_35154.effects[index].header = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
-                        effect = &lbl_3_common_bss_35154.effects[index];
+                        g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
+                        effect = &g_SceneEffects.effects[index];
                         actRelated(effect->file, effect);
                         actorRelated(effect, 0, 0);
                     }
@@ -1786,8 +1786,8 @@ void fn_3_BF238(void) {
                 case 43:
                     {
                         int index = i - 34;
-                        lbl_3_common_bss_35154.effects[index].header = (void*)lbl_3_common_bss_35154.contactWordFiles[i];
-                        effect = &lbl_3_common_bss_35154.effects[index];
+                        g_SceneEffects.effects[index].header = (void*)g_SceneEffects.contactWordFiles[i];
+                        effect = &g_SceneEffects.effects[index];
                         actRelated(effect->file, effect);
                         actorRelated(effect, 0, 0);
                     }
@@ -1795,14 +1795,14 @@ void fn_3_BF238(void) {
                 }
             }
         }
-        lbl_3_common_bss_35154.hudLoaded = 0;
-        insertSceneTask(fn_3_BEFF8, 6);
+        g_SceneEffects.hudLoaded = 0;
+        insertSceneTask(contactWord_init, 6);
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x000BF20C size:0x2C mapped:0x806FE2A0
-void fn_3_BF20C(void) {
+void sceneFx_clearAnimEventHooks(void) {
     fn_8006C43C(0);
     fn_8006C3F0(0);
 }
@@ -1813,12 +1813,12 @@ void pauseAnimations(void) {
 
     minigamesSetSomePointers();
     fn_3_C0854();
-    fn_3_CABB4();
+    perfectPitchTrail_stopAll();
     i = 12;
     do {
         ANIM_POOL(i)->_5C = 0;
     } while (i-- != 0);
-    lbl_3_common_bss_35154.paused = TRUE;
+    g_SceneEffects.paused = TRUE;
 }
 
 // .text:0x000BF158 size:0x54 mapped:0x806FE1EC
@@ -1838,10 +1838,10 @@ void fn_3_BF070(void) {
     int i;
     SceneActor* actor;
 
-    fn_8003A85C(lbl_3_data_111A8[g_d_GameSettings.StadiumID]);
-    fn_8003A848(lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 1], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 2]);
-    hud = *(u8**)((u8*)lbl_3_common_bss_35154.hudModel + 0x18);
-    lbl_3_common_bss_35154._3B1 = 1;
+    resetShadowBlobs(lbl_3_data_111A8[g_d_GameSettings.StadiumID]);
+    setShadowBlobColor(lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 1], lbl_3_data_111B0[g_d_GameSettings.StadiumID * 3 + 2]);
+    hud = *(u8**)((u8*)g_SceneEffects.hudModel + 0x18);
+    g_SceneEffects._3B1 = 1;
     for (i = 0; i < 13; i++) {
         actor = ANIM_OBJ(i);
         if (actor != NULL) {
@@ -1853,14 +1853,14 @@ void fn_3_BF070(void) {
 }
 
 // .text:0x000BEFF8 size:0x78 mapped:0x806FE08C
-void fn_3_BEFF8(void) {
+void contactWord_init(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
-    lbl_3_common_bss_35154.sceneItem = item;
-    addGraphicsElementToScene(item, lbl_3_data_1146C);
+    g_SceneEffects.sceneItem = item;
+    addGraphicsElementToScene(item, contactWordRecords);
     ((SceneNode*)item)->_18 = 0;
-    currentDrawingItem->func = fn_3_BE1D4;
-    lbl_3_common_bss_35154.flags = 0;
+    currentDrawingItem->func = contactWord_update;
+    g_SceneEffects.flags = 0;
 }
 
 static inline BOOL uiRecordDone(SceneUiRecord* rec) {
@@ -1868,7 +1868,7 @@ static inline BOOL uiRecordDone(SceneUiRecord* rec) {
 }
 
 // .text:0x000BE1D4 size:0xE24 mapped:0x806FD268
-void fn_3_BE1D4(void) {
+void contactWord_update(void) {
     SceneNode* node = (SceneNode*)currentDrawingItem;
     Vec pos;
     SceneAnimModel* pitcherModel;
@@ -1876,49 +1876,49 @@ void fn_3_BE1D4(void) {
     u8 alpha;
     int i;
 
-    if (lbl_3_common_bss_35154.sceneItem == NULL) {
+    if (g_SceneEffects.sceneItem == NULL) {
         removeCurrentDrawingItem();
         return;
     }
-    if (lbl_3_common_bss_35154.flags & 3) {
-        if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.paused != 0) {
-            UI_REC(lbl_3_common_bss_35154.contactHandle)->flags &= ~2;
-            UI_REC(lbl_3_common_bss_35154.contactHandle)->frame = 0;
-            lbl_3_common_bss_35154.flags &= ~3;
+    if (g_SceneEffects.flags & 3) {
+        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
+            UI_REC(g_SceneEffects.contactHandle)->flags &= ~2;
+            UI_REC(g_SceneEffects.contactHandle)->frame = 0;
+            g_SceneEffects.flags &= ~3;
         } else {
-            UI_REC(lbl_3_common_bss_35154.contactKind)->x = lbl_3_common_bss_35154.contactPos.x;
-            UI_REC(lbl_3_common_bss_35154.contactKind)->y = lbl_3_common_bss_35154.contactPos.y;
-            UI_REC(lbl_3_common_bss_35154.contactKind)->z = lbl_3_common_bss_35154.contactPos.z;
-            if (lbl_3_common_bss_35154.flags & 1) {
-                if (lbl_3_common_bss_35154.contactKind == 4) {
-                    lbl_3_common_bss_35154.contactHandle = 3;
+            UI_REC(g_SceneEffects.contactKind)->x = g_SceneEffects.contactPos.x;
+            UI_REC(g_SceneEffects.contactKind)->y = g_SceneEffects.contactPos.y;
+            UI_REC(g_SceneEffects.contactKind)->z = g_SceneEffects.contactPos.z;
+            if (g_SceneEffects.flags & 1) {
+                if (g_SceneEffects.contactKind == 4) {
+                    g_SceneEffects.contactHandle = 3;
                 } else {
-                    lbl_3_common_bss_35154.contactHandle = lbl_3_common_bss_35154.contactKind;
+                    g_SceneEffects.contactHandle = g_SceneEffects.contactKind;
                 }
-                UI_REC(lbl_3_common_bss_35154.contactHandle)->flags |= 2;
-                lbl_3_common_bss_35154.flags &= ~3;
-                lbl_3_common_bss_35154.flags |= 2;
-                if (lbl_3_common_bss_35154.contactKind == 4) {
-                    lbl_3_common_bss_35154.flags |= 0x40;
+                UI_REC(g_SceneEffects.contactHandle)->flags |= 2;
+                g_SceneEffects.flags &= ~3;
+                g_SceneEffects.flags |= 2;
+                if (g_SceneEffects.contactKind == 4) {
+                    g_SceneEffects.flags |= 0x40;
                 }
-            } else if (uiRecordDone(UI_REC(lbl_3_common_bss_35154.contactHandle))) {
+            } else if (uiRecordDone(UI_REC(g_SceneEffects.contactHandle))) {
                 if (g_Ball.framesSinceHit > 0) {
-                    UI_REC(lbl_3_common_bss_35154.contactHandle)->flags &= ~2;
-                    UI_REC(lbl_3_common_bss_35154.contactHandle)->frame = 0;
-                    lbl_3_common_bss_35154.flags &= ~3;
+                    UI_REC(g_SceneEffects.contactHandle)->flags &= ~2;
+                    UI_REC(g_SceneEffects.contactHandle)->frame = 0;
+                    g_SceneEffects.flags &= ~3;
                 }
             }
         }
     }
-    if (lbl_3_common_bss_35154.flags & 0x30) {
-        if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.paused != 0) {
+    if (g_SceneEffects.flags & 0x30) {
+        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(7)->flags &= ~2;
             UI_REC(7)->frame = 0;
             UI_REC(8)->flags &= ~2;
             UI_REC(9)->flags &= ~2;
             UI_REC(8)->frame = 0;
             UI_REC(9)->frame = 0;
-            lbl_3_common_bss_35154.flags &= ~0x30;
+            g_SceneEffects.flags &= ~0x30;
         } else {
             // Only the first actor with the pitcher character ID controls the overlay.
             pitcherModel = NULL;
@@ -1934,7 +1934,7 @@ void fn_3_BE1D4(void) {
             } else {
                 alpha = 0xFF;
             }
-            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&lbl_3_common_bss_35154.ballScreenPos, &pos);
+            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.ballScreenPos, &pos);
             PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
             if (g_Stats.replayInd != 0) {
                 pos.y = 0.0f;
@@ -1942,14 +1942,14 @@ void fn_3_BE1D4(void) {
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             for (i = 4; i < 10; i++) {
-                load_Icon(node, 8, i, 0xD, lbl_3_common_bss_35154.starHitLevel - 1);
+                load_Icon(node, 8, i, 0xD, g_SceneEffects.starHitLevel - 1);
             }
             for (i = 1; i < 5; i++) {
-                fn_8003656C(node, 6, i, 0x11, lbl_3_common_bss_35154.starHitLevel - 1);
+                fn_8003656C(node, 6, i, 0x11, g_SceneEffects.starHitLevel - 1);
             }
-            if (lbl_3_common_bss_35154.flags & 0x10) {
-                lbl_3_common_bss_35154.flags &= ~0x30;
-                lbl_3_common_bss_35154.flags |= 0x20;
+            if (g_SceneEffects.flags & 0x10) {
+                g_SceneEffects.flags &= ~0x30;
+                g_SceneEffects.flags |= 0x20;
                 UI_REC(7)->x = 320.0f + pos.x;
                 UI_REC(7)->y = 224.0f - pos.y;
                 UI_REC(7)->z = 0.0f;
@@ -1959,7 +1959,7 @@ void fn_3_BE1D4(void) {
             } else if ((UI_REC(7)->frame >> 16) == 0x23) {
                 UI_REC(7)->flags &= ~2;
                 UI_REC(7)->frame = 0;
-                if (lbl_3_common_bss_35154.starHitLevel != 0) {
+                if (g_SceneEffects.starHitLevel != 0) {
                     UI_REC(8)->x = 320.0f;
                     UI_REC(8)->y = 224.0f - pos.y;
                     UI_REC(8)->z = 0.0f;
@@ -1970,37 +1970,37 @@ void fn_3_BE1D4(void) {
                     UI_REC(9)->flags |= 2;
                     UI_REC(8)->rgba = (UI_REC(8)->rgba & 0xFFFFFF00) | alpha;
                     UI_REC(9)->rgba = (UI_REC(9)->rgba & 0xFFFFFF00) | alpha;
-                    fn_3_BDE14();
+                    contactBurst_startAtBatter();
                     playSoundEffect(0x1A6);
                 } else {
-                    lbl_3_common_bss_35154.flags &= ~0x30;
+                    g_SceneEffects.flags &= ~0x30;
                 }
             } else if ((UI_REC(8)->frame >> 16) == 0x3C) {
                 UI_REC(8)->flags &= ~2;
                 UI_REC(9)->flags &= ~2;
                 UI_REC(8)->frame = 0;
                 UI_REC(9)->frame = 0;
-                lbl_3_common_bss_35154.flags &= ~0x30;
+                g_SceneEffects.flags &= ~0x30;
             }
         }
     }
-    if (lbl_3_common_bss_35154.flags & 0xC0) {
-        if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.paused != 0) {
+    if (g_SceneEffects.flags & 0xC0) {
+        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(5)->flags &= ~2;
             UI_REC(6)->flags &= ~2;
             UI_REC(5)->frame = 0;
             UI_REC(6)->frame = 0;
-            lbl_3_common_bss_35154.flags &= ~0xC0;
-        } else if (lbl_3_common_bss_35154.starHitLevel != 0) {
-            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&lbl_3_common_bss_35154.hitScreenPos, &pos);
+            g_SceneEffects.flags &= ~0xC0;
+        } else if (g_SceneEffects.starHitLevel != 0) {
+            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.hitScreenPos, &pos);
             PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             for (i = 4; i < 10; i++) {
-                load_Icon(node, 5, i, 0xD, lbl_3_common_bss_35154.starHitLevel - 1);
+                load_Icon(node, 5, i, 0xD, g_SceneEffects.starHitLevel - 1);
             }
             for (i = 1; i < 5; i++) {
-                fn_8003656C(node, 6, i, 0x11, lbl_3_common_bss_35154.starHitLevel - 1);
+                fn_8003656C(node, 6, i, 0x11, g_SceneEffects.starHitLevel - 1);
             }
             UI_REC(5)->x = 320.0f;
             UI_REC(5)->y = 224.0f - pos.y;
@@ -2008,65 +2008,65 @@ void fn_3_BE1D4(void) {
             UI_REC(6)->x = 320.0f;
             UI_REC(6)->y = 224.0f;
             UI_REC(6)->z = 0.0f;
-            if (lbl_3_common_bss_35154.flags & 0x40) {
+            if (g_SceneEffects.flags & 0x40) {
                 UI_REC(5)->flags |= 2;
                 UI_REC(6)->flags |= 2;
-                lbl_3_common_bss_35154.flags &= ~0xC0;
-                lbl_3_common_bss_35154.flags |= 0x80;
+                g_SceneEffects.flags &= ~0xC0;
+                g_SceneEffects.flags |= 0x80;
             } else if ((UI_REC(5)->frame >> 16) == 0x34) {
                 UI_REC(5)->flags &= ~2;
                 UI_REC(6)->flags &= ~2;
                 UI_REC(5)->frame = 0;
                 UI_REC(6)->frame = 0;
-                lbl_3_common_bss_35154.flags &= ~0xC0;
+                g_SceneEffects.flags &= ~0xC0;
             }
         } else {
-            lbl_3_common_bss_35154.flags &= ~0xC0;
+            g_SceneEffects.flags &= ~0xC0;
         }
     }
-    if (lbl_3_common_bss_35154.flags & 0x300) {
-        if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.paused != 0) {
+    if (g_SceneEffects.flags & 0x300) {
+        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(4)->flags &= ~2;
             UI_REC(4)->frame = 0;
-            lbl_3_common_bss_35154.flags &= ~0x300;
+            g_SceneEffects.flags &= ~0x300;
         } else {
-            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&lbl_3_common_bss_35154.hitScreenPos, &pos);
+            PSMTXMultVec(returnFloatFromModeIndex(0)->view, (Vec*)&g_SceneEffects.hitScreenPos, &pos);
             PSMTX44MultVec(returnFloatFromModeIndex(0)->proj, &pos, &pos);
             pos.x *= 320.0f;
             pos.y *= 224.0f;
             UI_REC(4)->x = 320.0f + pos.x;
             UI_REC(4)->y = 224.0f - pos.y;
             UI_REC(4)->z = 0.0f;
-            if (lbl_3_common_bss_35154.flags & 0x100) {
+            if (g_SceneEffects.flags & 0x100) {
                 UI_REC(4)->flags |= 2;
-                lbl_3_common_bss_35154.flags &= ~0x300;
-                lbl_3_common_bss_35154.flags |= 0x200;
+                g_SceneEffects.flags &= ~0x300;
+                g_SceneEffects.flags |= 0x200;
                 playSoundEffect(0x1A5);
             } else if ((UI_REC(4)->frame >> 16) == 0x23) {
                 UI_REC(4)->flags &= ~2;
                 UI_REC(4)->frame = 0;
-                lbl_3_common_bss_35154.flags &= ~0x300;
+                g_SceneEffects.flags &= ~0x300;
                 playSoundEffect(0x1A6);
             }
         }
     }
-    if (lbl_3_common_bss_35154.flags & 0xC) {
-        if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.paused != 0) {
+    if (g_SceneEffects.flags & 0xC) {
+        if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
             UI_REC(10)->flags &= ~2;
             UI_REC(10)->frame = 0;
-            lbl_3_common_bss_35154.flags &= ~0xC;
+            g_SceneEffects.flags &= ~0xC;
         } else {
-            UI_REC(10)->x = lbl_3_common_bss_35154.starMarker.pos.x;
-            UI_REC(10)->y = lbl_3_common_bss_35154.starMarker.pos.y;
-            UI_REC(10)->z = lbl_3_common_bss_35154.starMarker.pos.z;
-            if (lbl_3_common_bss_35154.flags & 4) {
+            UI_REC(10)->x = g_SceneEffects.starMarker.pos.x;
+            UI_REC(10)->y = g_SceneEffects.starMarker.pos.y;
+            UI_REC(10)->z = g_SceneEffects.starMarker.pos.z;
+            if (g_SceneEffects.flags & 4) {
                 UI_REC(10)->flags |= 2;
-                lbl_3_common_bss_35154.flags &= ~0xC;
-                lbl_3_common_bss_35154.flags |= 8;
-            } else if (lbl_3_common_bss_35154.starMarker.active == 0) {
+                g_SceneEffects.flags &= ~0xC;
+                g_SceneEffects.flags |= 8;
+            } else if (g_SceneEffects.starMarker.active == 0) {
                 UI_REC(10)->flags &= ~2;
                 UI_REC(10)->frame = 0;
-                lbl_3_common_bss_35154.flags &= ~0xC;
+                g_SceneEffects.flags &= ~0xC;
             } else if (uiRecordDone(UI_REC(10))) {
                 UI_REC(10)->frame = 0;
             }
@@ -2078,31 +2078,31 @@ void fn_3_BE1D4(void) {
 void setContactWordSprite(int kind, f32 x, f32 y, f32 z) {
     DrawingSceneStruct* item;
 
-    lbl_3_common_bss_35154.flags |= 1;
-    lbl_3_common_bss_35154.contactPos.x = x;
-    lbl_3_common_bss_35154.contactPos.y = y;
-    lbl_3_common_bss_35154.contactPos.z = z;
-    lbl_3_common_bss_35154.contactKind = kind;
+    g_SceneEffects.flags |= 1;
+    g_SceneEffects.contactPos.x = x;
+    g_SceneEffects.contactPos.y = y;
+    g_SceneEffects.contactPos.z = z;
+    g_SceneEffects.contactKind = kind;
     if (kind == 4) {
-        item = insertSceneTask(fn_3_BDF74, 3);
+        item = insertSceneTask(contactBurst_startAtBall, 3);
         item->state = 2;
     }
 }
 
 // .text:0x000BE140 size:0x34 mapped:0x806FD1D4
-void fn_3_BE140(void) {
-    DrawingSceneStruct* item = insertSceneTask(fn_3_BDF74, 3);
+void contactBurst_queueAtBall(void) {
+    DrawingSceneStruct* item = insertSceneTask(contactBurst_startAtBall, 3);
 
     item->state = 2;
 }
 
 // .text:0x000BDF74 size:0x1CC mapped:0x806FD008
-void fn_3_BDF74(void) {
+void contactBurst_startAtBall(void) {
     ContactWordNode* node = (ContactWordNode*)currentDrawingItem;
     f32* ball;
     int i;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.paused != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else if (node->state != 0) {
         node->state--;
@@ -2112,49 +2112,49 @@ void fn_3_BDF74(void) {
         node->pos.y = -ball[1];
         node->pos.z = ball[2];
         node->count = framesToSwitchCam[1] - 2;
-        node->buf = &lbl_3_data_11620[2];
+        node->buf = &contactBurstBuffers[2];
         for (i = 0; i < 96; i++) {
             f32 angle = 6.2831855f * (f32)rand() / 32767.0f;
 
-            lbl_3_data_11620[2].ring[i][0] = 400.0 * cos(angle);
-            lbl_3_data_11620[2].ring[i][1] = 400.0 * sin(angle);
+            contactBurstBuffers[2].ring[i][0] = 400.0 * cos(angle);
+            contactBurstBuffers[2].ring[i][1] = 400.0 * sin(angle);
         }
-        memcpy(lbl_3_data_11620[3].ring, lbl_3_data_11620[2].ring, sizeof(lbl_3_data_11620[2].ring));
-        currentDrawingItem->func = fn_3_BDCA4;
+        memcpy(contactBurstBuffers[3].ring, contactBurstBuffers[2].ring, sizeof(contactBurstBuffers[2].ring));
+        currentDrawingItem->func = contactBurst_update;
     }
 }
 
 // .text:0x000BDE14 size:0x160 mapped:0x806FCEA8
-void fn_3_BDE14(void) {
-    ContactWordNode* node = (ContactWordNode*)insertSceneTask(fn_3_BDCA4, 3);
+void contactBurst_startAtBatter(void) {
+    ContactWordNode* node = (ContactWordNode*)insertSceneTask(contactBurst_update, 3);
     int i;
 
     getAnimRelatedCoordinates(0, 7, &node->pos);
     node->count = framesToSwitchCam[1] - 2;
-    node->buf = &lbl_3_data_11620[0];
+    node->buf = &contactBurstBuffers[0];
     for (i = 0; i < 96; i++) {
         f32 angle = 6.2831855f * (f32)rand() / 32767.0f;
 
-        lbl_3_data_11620[0].ring[i][0] = 400.0 * cos(angle);
-        lbl_3_data_11620[0].ring[i][1] = 400.0 * sin(angle);
+        contactBurstBuffers[0].ring[i][0] = 400.0 * cos(angle);
+        contactBurstBuffers[0].ring[i][1] = 400.0 * sin(angle);
     }
-    memcpy(lbl_3_data_11620[1].ring, lbl_3_data_11620[0].ring, sizeof(lbl_3_data_11620[0].ring));
+    memcpy(contactBurstBuffers[1].ring, contactBurstBuffers[0].ring, sizeof(contactBurstBuffers[0].ring));
 }
 
 // .text:0x000BDCA4 size:0x170 mapped:0x806FCD38
-void fn_3_BDCA4(void) {
+void contactBurst_update(void) {
     ContactWordNode* node = (ContactWordNode*)currentDrawingItem;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.paused != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.paused != 0) {
         removeCurrentDrawingItem();
     } else {
         node->count -= (lbl_80366158._28 != 2);
-        node->buf[drawBufferIndex].invZoom = 1.0f / fn_80052768_getCamera(0)->zoom;
+        node->buf[drawBufferIndex].invZoom = 1.0f / getCameraByMode(0)->zoom;
         node->buf[drawBufferIndex].pos.x = node->pos.x;
         node->buf[drawBufferIndex].pos.y = node->pos.y;
         node->buf[drawBufferIndex].pos.z = node->pos.z;
         node->buf[drawBufferIndex].count = node->count;
-        PSMTXCopy(fn_80052768_getCamera(0)->view, node->buf[drawBufferIndex].view);
+        PSMTXCopy(getCameraByMode(0)->view, node->buf[drawBufferIndex].view);
         addDrawCallback(0, &node->buf[drawBufferIndex]);
         if (node->count == 0) {
             removeCurrentDrawingItem();
@@ -2163,7 +2163,7 @@ void fn_3_BDCA4(void) {
 }
 
 // .text:0x000BD8FC size:0x3A8 mapped:0x806FC990
-void fn_3_BD8FC(ContactWordBuf* buf) {
+void contactBurst_draw(ContactWordBuf* buf) {
     Mtx ident;
     VecXYZ v;
     VecXYZ n;
@@ -2198,7 +2198,7 @@ void fn_3_BD8FC(ContactWordBuf* buf) {
         }
     }
     scale = 0.00078125f * buf->invZoom;
-    fn_800245EC(fn_80052768_getCamera(0), buf->view, (Vec*)&buf->pos, pos, 1, lbl_3_data_12350);
+    fn_800245EC(getCameraByMode(0), buf->view, (Vec*)&buf->pos, pos, 1, lbl_3_data_12350);
     cx = (-(640.0f * pos[0] + -320.0f)) * scale;
     cy = (-(448.0f * pos[1] + -224.0f)) * scale;
     GXClearVtxDesc();
@@ -2215,7 +2215,7 @@ void fn_3_BD8FC(ContactWordBuf* buf) {
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-    GXSetProjection(fn_80052768_getCamera(0)->proj, GX_PERSPECTIVE);
+    GXSetProjection(getCameraByMode(0)->proj, GX_PERSPECTIVE);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_FALSE);
     GXSetCullMode(GX_CULL_NONE);
     GXBegin(GX_TRIANGLES, GX_VTXFMT0, 0x120);
@@ -2241,28 +2241,28 @@ void fn_3_BD8FC(ContactWordBuf* buf) {
 }
 
 // .text:0x000BD8D8 size:0x24 mapped:0x806FC96C
-void fn_3_BD8D8(void) {
+void stadiumStar_installDrawHooks(void) {
     hugeAnimStruct.hookA = fn_3_BD80C;
     hugeAnimStruct.hookB = fn_3_BD7DC;
 }
 
 // .text:0x000BD80C size:0xCC mapped:0x806FC8A0
 void fn_3_BD80C(int arg) {
-    SceneStarMarker* star = &lbl_3_common_bss_35154.starMarker;
+    SceneStarMarker* star = &g_SceneEffects.starMarker;
     HugeAnimStruct* h = &hugeAnimStruct;
 
     if (star->active != 0) {
         CTRLSetTranslation(&h->actorTables[4]->entries[0].control, star->pos.x, star->pos.y, star->pos.z);
         CTRLSetRotation(&h->actorTables[4]->entries[0].control, 57.295776f * star->rot.x, 57.295776f * star->rot.y,
                         57.295776f * star->rot.z);
-        fn_800BD548(&h->actorTables[4]->entries[0], 4, h->lights[0], h->lights[1], h->lights[2], h->lights[3]);
+        storeActorDrawArgs(&h->actorTables[4]->entries[0], 4, h->lights[0], h->lights[1], h->lights[2], h->lights[3]);
     }
     fn_800BD8C4(h->actorTables[4], arg);
 }
 
 // .text:0x000BD7DC size:0x30 mapped:0x806FC870
 void fn_3_BD7DC(int arg) {
-    fn_800BD670(hugeAnimStruct.actorTables[4], arg);
+    drawActorObjectTable(hugeAnimStruct.actorTables[4], arg);
 }
 
 // .text:0x000BD7D8 size:0x4 mapped:0x806FC86C
@@ -2279,15 +2279,15 @@ void fn_3_BD758(void) {
     SceneNode* node = (SceneNode*)currentDrawingItem;
 
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-        lbl_3_common_bss_35154._418 = 0;
-        lbl_3_data_11390[node->idxA](lbl_3_common_bss_35154._40C[node->idxB]);
+        g_SceneEffects._418 = 0;
+        lbl_3_data_11390[node->idxA](g_SceneEffects._40C[node->idxB]);
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x000BD6AC size:0xAC mapped:0x806FC740
-void fn_3_BD6AC(BOOL isBatter, f32 x, f32 y, f32 z) {
-    SceneFx* fx = &lbl_3_common_bss_35154;
+void captainStarEffect_start(BOOL isBatter, f32 x, f32 y, f32 z) {
+    SceneFx* fx = &g_SceneEffects;
     u8 type;
 
     fx->_466 = TRUE;
@@ -2319,26 +2319,26 @@ void animationRelated(f32 x, f32 y, f32 z, BOOL isBatter) {
     u8 type;
 
     if (lbl_80366158._28 == 0) {
-        memcpy(&lbl_3_common_bss_35154.starEffectPrevPos, &lbl_3_common_bss_35154.starEffectPos, sizeof(VecXYZ));
-        lbl_3_common_bss_35154.starEffectPos.x = x;
-        lbl_3_common_bss_35154.starEffectPos.y = y;
-        lbl_3_common_bss_35154.starEffectPos.z = z;
+        memcpy(&g_SceneEffects.starEffectPrevPos, &g_SceneEffects.starEffectPos, sizeof(VecXYZ));
+        g_SceneEffects.starEffectPos.x = x;
+        g_SceneEffects.starEffectPos.y = y;
+        g_SceneEffects.starEffectPos.z = z;
     }
-    if (lbl_3_common_bss_35154._466 != 0) {
+    if (g_SceneEffects._466 != 0) {
         if (isBatter) {
             type = g_Ball.currentStarSwing;
             switch (type) {
             case CAPTAIN_STAR_TYPE_MARIO:
             case CAPTAIN_STAR_TYPE_LUIGI:
-                fn_3_CB538(type);
+                fireStarSwing_spawnTrail(type);
                 break;
             case CAPTAIN_STAR_TYPE_BOWSER:
             case CAPTAIN_STAR_TYPE_BOWSERJR:
-                fn_3_15F574();
+                bowserStarSwing_spawnTrail();
                 break;
             case CAPTAIN_STAR_TYPE_WARIO:
             case CAPTAIN_STAR_TYPE_WALUIGI:
-                fn_3_160814();
+                garlicStarSwing_start();
                 break;
             case CAPTAIN_STAR_TYPE_PEACH:
             case CAPTAIN_STAR_TYPE_DAISY:
@@ -2349,11 +2349,11 @@ void animationRelated(f32 x, f32 y, f32 z, BOOL isBatter) {
             switch (type) {
             case CAPTAIN_STAR_TYPE_MARIO:
             case CAPTAIN_STAR_TYPE_LUIGI:
-                fn_3_CB538(type);
+                fireStarSwing_spawnTrail(type);
                 break;
             case CAPTAIN_STAR_TYPE_BOWSER:
             case CAPTAIN_STAR_TYPE_BOWSERJR:
-                fn_3_15F574();
+                bowserStarSwing_spawnTrail();
                 break;
             case CAPTAIN_STAR_TYPE_PEACH:
             case CAPTAIN_STAR_TYPE_DAISY:
@@ -2362,14 +2362,14 @@ void animationRelated(f32 x, f32 y, f32 z, BOOL isBatter) {
             }
         }
         if (lbl_80366158._28 == 0) {
-            lbl_3_common_bss_35154._464++;
+            g_SceneEffects._464++;
         }
     }
 }
 
 // .text:0x000BD4F0 size:0x14 mapped:0x806FC584
-void fn_3_BD4F0(void) {
-    lbl_3_common_bss_35154._466 = FALSE;
+void captainStarEffect_stop(void) {
+    g_SceneEffects._466 = FALSE;
 }
 
 // .text:0x000BD434 size:0xBC mapped:0x806FC4C8
@@ -2377,24 +2377,24 @@ void setSunLocation(int a, int b) {
     SunLayer* layer;
     int i;
 
-    lbl_3_common_bss_35154.sunLayers = sunLayers[a + b * 7].layers;
-    lbl_3_common_bss_35154.sunPeriod = 0x1518;
-    lbl_3_common_bss_35154.sunTick = 0;
-    lbl_3_common_bss_35154._3D0 = 0.3125f;
-    lbl_3_common_bss_35154._3D4 = 0.0002f;
-    lbl_3_common_bss_35154._3D8 = 0.5f;
-    for (i = 0, layer = lbl_3_common_bss_35154.sunLayers; layer->kind < 4; layer++, i++) {
+    g_SceneEffects.sunLayers = sunLayers[a + b * 7].layers;
+    g_SceneEffects.sunPeriod = 0x1518;
+    g_SceneEffects.sunTick = 0;
+    g_SceneEffects._3D0 = 0.3125f;
+    g_SceneEffects._3D4 = 0.0002f;
+    g_SceneEffects._3D8 = 0.5f;
+    for (i = 0, layer = g_SceneEffects.sunLayers; layer->kind < 4; layer++, i++) {
     }
-    lbl_3_common_bss_35154.sunActive = TRUE;
-    lbl_3_common_bss_35154.sunPos.x = lbl_3_common_bss_35154.sunLayers[i].pos.x;
-    lbl_3_common_bss_35154.sunPos.y = lbl_3_common_bss_35154.sunLayers[i].pos.y;
-    lbl_3_common_bss_35154.sunPos.z = lbl_3_common_bss_35154.sunLayers[i].pos.z;
-    lbl_3_common_bss_35154._3DC = 128.0f;
+    g_SceneEffects.sunActive = TRUE;
+    g_SceneEffects.sunPos.x = g_SceneEffects.sunLayers[i].pos.x;
+    g_SceneEffects.sunPos.y = g_SceneEffects.sunLayers[i].pos.y;
+    g_SceneEffects.sunPos.z = g_SceneEffects.sunLayers[i].pos.z;
+    g_SceneEffects._3DC = 128.0f;
 }
 
 // .text:0x000BD1D8 size:0x25C mapped:0x806FC26C
 void sunRelated(Mtx view) {
-    camera_803c639c_s* cam = fn_80052768_getCamera(0);
+    camera_803c639c_s* cam = getCameraByMode(0);
     f32 invZoom = 1.0f / cam->zoom;
     VecSrcDst seg;
     CollisionStruct hit;
@@ -2409,8 +2409,8 @@ void sunRelated(Mtx view) {
     f32 left;
     f32 right;
 
-    lbl_3_common_bss_35154.sunTick = (u32)(lbl_3_common_bss_35154.sunTick + 1) % (u32)lbl_3_common_bss_35154.sunPeriod;
-    PSVECScale((Vec*)&lbl_3_common_bss_35154.sunPos, 1.0f, &tmp);
+    g_SceneEffects.sunTick = (u32)(g_SceneEffects.sunTick + 1) % (u32)g_SceneEffects.sunPeriod;
+    PSVECScale((Vec*)&g_SceneEffects.sunPos, 1.0f, &tmp);
     PSMTXMultVec(view, &tmp, (Vec*)&lbl_3_bss_9978[0]);
     if (lbl_3_bss_9978[0].z <= -1.0f) {
         halfH = -448.0f * lbl_3_bss_9978[0].z / 2 / -1280.0f * invZoom;
@@ -2425,24 +2425,24 @@ void sunRelated(Mtx view) {
         if (halfH < top && bottom < negH && halfW > left && right > negW) {
             inside = TRUE;
         }
-        lbl_3_common_bss_35154.sunOnScreen = inside;
+        g_SceneEffects.sunOnScreen = inside;
         if (inside) {
             lbl_3_bss_996C.x = 2.0f * -lbl_3_bss_9978[0].x;
             lbl_3_bss_996C.y = 2.0f * -lbl_3_bss_9978[0].y;
             lbl_3_bss_996C.z = 0.0f;
             if (g_UNK_StadiumDetails.numCollisionBoxes_77C != 0) {
-                memcpy(&seg.src, &fn_80052768_getCamera(0)->eye, sizeof(Vec));
-                memcpy(&seg.dst, &lbl_3_common_bss_35154.sunPos, sizeof(Vec));
-                lbl_3_common_bss_35154.sunVisible = fn_3_8D4(&seg, &hit);
-                if (lbl_3_common_bss_35154.sunVisible == 0) {
-                    memcpy(&seg.dst, &fn_80052768_getCamera(0)->eye, sizeof(Vec));
-                    memcpy(&seg.src, &lbl_3_common_bss_35154.sunPos, sizeof(Vec));
-                    lbl_3_common_bss_35154.sunVisible = fn_3_8D4(&seg, &hit);
+                memcpy(&seg.src, &getCameraByMode(0)->eye, sizeof(Vec));
+                memcpy(&seg.dst, &g_SceneEffects.sunPos, sizeof(Vec));
+                g_SceneEffects.sunVisible = checkStadiumBoundingBoxCollision(&seg, &hit);
+                if (g_SceneEffects.sunVisible == 0) {
+                    memcpy(&seg.dst, &getCameraByMode(0)->eye, sizeof(Vec));
+                    memcpy(&seg.src, &g_SceneEffects.sunPos, sizeof(Vec));
+                    g_SceneEffects.sunVisible = checkStadiumBoundingBoxCollision(&seg, &hit);
                 }
             }
         }
     } else {
-        lbl_3_common_bss_35154.sunOnScreen = FALSE;
+        g_SceneEffects.sunOnScreen = FALSE;
     }
 }
 
@@ -2455,7 +2455,7 @@ void fn_3_BD1D4(void) {
 
 // .text:0x000BCA20 size:0x7B4 mapped:0x806FBAB4
 void drawSun(void) {
-    f32 invZoom = 1.0f / fn_80052768_getCamera(0)->zoom;
+    f32 invZoom = 1.0f / getCameraByMode(0)->zoom;
     SunLayer* layer;
     SunLayer* layers;
     SunSpriteVtx sprite[4];
@@ -2485,10 +2485,10 @@ void drawSun(void) {
     int i;
 
     depthScale = SUN_DEPTH_SCALE;
-    if (lbl_3_common_bss_35154.sunOnScreen != 0) {
-        layers = lbl_3_common_bss_35154.sunLayers;
-        fn_800B24D4(10);
-        fn_800B27DC(fn_80052768_getCamera(0), 0);
+    if (g_SceneEffects.sunOnScreen != 0) {
+        layers = g_SceneEffects.sunLayers;
+        selectSpriteRenderState(10);
+        fn_800B27DC(getCameraByMode(0), 0);
         setTextRenderingMode(2);
         toSun.x = lbl_3_bss_9978[0].x;
         toSun.y = lbl_3_bss_9978[0].y;
@@ -2499,21 +2499,21 @@ void drawSun(void) {
         toSun.z = 0.0f;
         halfDiag = PSVECMag(&toSun);
         fade = -255.0f * dist / halfDiag;
-        angle = 3.1415925f * (f32)(u32)(lbl_3_common_bss_35154.sunTick * 2) / (f32)(u32)lbl_3_common_bss_35154.sunPeriod;
+        angle = 3.1415925f * (f32)(u32)(g_SceneEffects.sunTick * 2) / (f32)(u32)g_SceneEffects.sunPeriod;
         axis.x = lbl_3_bss_996C.y;
         axis.y = -lbl_3_bss_996C.x;
         axis.z = 0.0f;
         PSVECNormalize(&axis, &axis);
         n = 0;
         while ((layer = &layers[n])->pos.z) {
-            if (layer->zMode == 0 && lbl_3_common_bss_35154.sunVisible != 0) {
+            if (layer->zMode == 0 && g_SceneEffects.sunVisible != 0) {
                 n++;
                 continue;
             }
             fn_800B21A8(layer->zMode);
             PSVECScale((Vec*)&lbl_3_bss_996C, layer->pos.x, &toSun);
             PSVECAdd((Vec*)&lbl_3_bss_9978[0], &toSun, &toSun);
-            size = lbl_3_common_bss_35154._3DC * layer->pos.z / 100.0f;
+            size = g_SceneEffects._3DC * layer->pos.z / 100.0f;
             switch (layer->kind) {
             case 0:
             case 1:
@@ -2575,14 +2575,14 @@ void drawSun(void) {
                     break;
                 case 3:
                     spin = 3.1415925f * (2.0f * (lbl_3_bss_9978[0].x + lbl_3_bss_9978[0].y));
-                    spin *= lbl_3_common_bss_35154._3D4;
+                    spin *= g_SceneEffects._3D4;
                     spinSin = SINF(spin);
                     spinCos = COSF(spin);
                     qSpin.z = spinSin;
                     qSpin.w = spinCos;
                     qSpin.x = 0.0f;
                     qSpin.y = 0.0f;
-                    tilt = 3.141592502593994 * (0.5 * (lbl_3_common_bss_35154._3D0 * dist)) / halfDiag / 2;
+                    tilt = 3.141592502593994 * (0.5 * (g_SceneEffects._3D0 * dist)) / halfDiag / 2;
                     tiltSin = SINF(tilt);
                     tiltCos = COSF(tilt);
                     qTilt.w = tiltCos;
@@ -2591,7 +2591,7 @@ void drawSun(void) {
                     qTilt.z = axis.z * tiltSin;
                     PSQUATMultiply(&qTilt, &qSpin, &qTilt);
                     PSMTXQuat(rot, &qTilt);
-                    k = 1.0f + lbl_3_common_bss_35154._3D8 * dist / halfDiag;
+                    k = 1.0f + g_SceneEffects._3D8 * dist / halfDiag;
                     size = size * (invZoom * (k * k));
                     quad[0].x = -size * SUN_DEPTH_SCALE;
                     quad[0].y = -size * SUN_DEPTH_SCALE;
@@ -2637,7 +2637,7 @@ void drawSun(void) {
                 sprite[1].color = alpha;
                 sprite[2].color = alpha;
                 sprite[3].color = alpha;
-                DrawSprite_TexObj(sprite, lbl_3_common_bss_35154.textures + (layer->texture << 5));
+                DrawSprite_TexObj(sprite, g_SceneEffects.textures + (layer->texture << 5));
             }
             n++;
         }
@@ -2668,14 +2668,14 @@ void fn_3_BC888(void) {
                 if (flags == 0x10 && (actor->_275 & 0x7F) == 6) {
                     getAnimRelatedCoordinates(i, 0x22, (VecXYZ*)&pos);
                     pos.y = 0.0f;
-                    fn_8003A550(i, &pos, &vel, !actor->_25A);
+                    queueShadowBlob(i, &pos, &vel, !actor->_25A);
                 }
                 actor->_279 = (flags == 4);
                 flags = actor->_276 & 0xA;
                 if (flags == 8 && (actor->_275 & 0x7F) == 6) {
                     getAnimRelatedCoordinates(i, 0x1E, (VecXYZ*)&pos);
                     pos.y = 0.0f;
-                    fn_8003A550(i, &pos, &vel, actor->_25A);
+                    queueShadowBlob(i, &pos, &vel, actor->_25A);
                 }
                 actor->_279 |= (flags == 2) << 1;
             }
@@ -2685,7 +2685,7 @@ void fn_3_BC888(void) {
 
 // .text:0x000BC850 size:0x38 mapped:0x806FB91C
 void fn_3_BC850(int arg, int index) {
-    fn_8003A688(arg, lbl_3_data_111C8[index][0], lbl_3_data_111C8[index][1]);
+    setShadowBlobTexScale(arg, lbl_3_data_111C8[index][0], lbl_3_data_111C8[index][1]);
 }
 
 // .text:0x000BC6D8 size:0x178 mapped:0x806FB76C
@@ -2757,13 +2757,13 @@ BOOL fn_3_BC274(SceneActor* actor, VecXYZ* a, VecXYZ* b) {
 
 // .text:0x000BC25C size:0x18 mapped:0x806FB2F0
 void fn_3_BC25C(void) {
-    lbl_3_common_bss_35154.flags |= 0x40;
+    g_SceneEffects.flags |= 0x40;
 }
 
 // .text:0x000BC224 size:0x38 mapped:0x806FB2B8
-void fn_3_BC224(void) {
-    removeGraphicsElementFromScene(lbl_3_common_bss_35154.sceneItem);
-    lbl_3_common_bss_35154.sceneItem = NULL;
+void contactWord_removeSceneElement(void) {
+    removeGraphicsElementFromScene(g_SceneEffects.sceneItem);
+    g_SceneEffects.sceneItem = NULL;
 }
 
 // .text:0x000BBF94 size:0x290 mapped:0x806FB028
@@ -2801,7 +2801,7 @@ void spriteAnimations(void) {
     case GAME_STATUS_0x27:
     case GAME_STATUS_0x28:
     case GAME_STATUS_0x29:
-        lbl_3_common_bss_35154.paused = 1;
+        g_SceneEffects.paused = 1;
         break;
     }
     if (g_GameLogic.gameStatus < GAME_STATUS_0x1B) {
@@ -2813,12 +2813,12 @@ void spriteAnimations(void) {
         g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
         fn_3_BC888();
     }
-    if (lbl_3_common_bss_35154.winnerSpotlightActive != 0) {
-        minigameWinnerSpotlight_queue(lbl_3_common_bss_35154.winnerSpotlightSlots[0], lbl_3_common_bss_35154.winnerSpotlightSlots[1], lbl_3_common_bss_35154.winnerSpotlightSlots[2], lbl_3_common_bss_35154.winnerSpotlightSlots[3], lbl_3_common_bss_35154.winnerSpotlightSlots[4]);
+    if (g_SceneEffects.winnerSpotlightActive != 0) {
+        minigameWinnerSpotlight_queue(g_SceneEffects.winnerSpotlightSlots[0], g_SceneEffects.winnerSpotlightSlots[1], g_SceneEffects.winnerSpotlightSlots[2], g_SceneEffects.winnerSpotlightSlots[3], g_SceneEffects.winnerSpotlightSlots[4]);
     }
-    fn_3_169150();
-    fn_8006C43C((void*)fn_3_168CD8);
-    fn_8006C3F0((void*)fn_3_16892C);
+    actorFx_queueFrameReset();
+    fn_8006C43C((void*)actorFx_onAnimEventOneShot);
+    fn_8006C3F0((void*)actorFx_onAnimEventLoop);
     if (marioHandOnFire_endFireAnimation(TRUE)) {
         animatePitchersHandOnFire();
         if (fn_8004ABE0()) {
@@ -2828,35 +2828,35 @@ void spriteAnimations(void) {
 }
 
 // .text:0x000BBBC4 size:0x3D0 mapped:0x806FAC58
-void fn_3_BBBC4(void) {
-    SceneEffect* effect = allocParticleEffect(fn_3_BA7F4, 0x80, 0, lbl_3_data_170D8[0], 1, 0x19);
+void screenParticles_startFromScript(void) {
+    SceneEffect* effect = allocParticleEffect(screenParticles_draw, 0x80, 0, screenParticleParams[0], 1, 0x19);
 
     if (effect != NULL) {
-        fn_3_BB454(effect);
+        screenParticles_init(effect);
     }
 }
 
 // .text:0x000BB7F4 size:0x3D0 mapped:0x806FA888
-void fn_3_BB7F4(void) {
-    SceneEffect* effect = allocParticleEffect(fn_3_BA7F4, 0x80, 0, lbl_3_data_170D8[0], 1, 0x19);
+void screenParticles_start(void) {
+    SceneEffect* effect = allocParticleEffect(screenParticles_draw, 0x80, 0, screenParticleParams[0], 1, 0x19);
 
     if (effect != NULL) {
-        fn_3_BB454(effect);
+        screenParticles_init(effect);
     }
 }
 
 // .text:0x000BB454 size:0x3A0 mapped:0x806FA4E8
-void fn_3_BB454(SceneEffect* effect) {
+void screenParticles_init(SceneEffect* effect) {
     SceneParticle* p = effect->head;
     u32 i = 0;
     int n;
 
     do {
         p->_4A = i;
-        p->_38 = (f32)lbl_3_data_170D8[3] / 100000.0f;
-        p->_3C = (f32)lbl_3_data_170D8[4] / 100000.0f;
-        fn_3_BB15C(p);
-        n = lbl_3_data_170D8[0] / 5;
+        p->_38 = (f32)screenParticleParams[3] / 100000.0f;
+        p->_3C = (f32)screenParticleParams[4] / 100000.0f;
+        screenParticles_respawn(p);
+        n = screenParticleParams[0] / 5;
         p->_48 = ((i % 5) * n + rand() % n) * 2;
         i++;
         p = p->next;
@@ -2864,19 +2864,19 @@ void fn_3_BB454(SceneEffect* effect) {
 }
 
 // .text:0x000BB15C size:0x2F8 mapped:0x806FA1F0
-void fn_3_BB15C(SceneParticle* p) {
-    u8 base = lbl_3_data_170D8[5];
-    u8 range = 0xFF - lbl_3_data_170D8[5];
+void screenParticles_respawn(SceneParticle* p) {
+    u8 base = screenParticleParams[5];
+    u8 range = 0xFF - screenParticleParams[5];
     f32 speed;
 
-    p->x = (f32)(p->_4A * 2) / (f32)lbl_3_data_170D8[0] - 1.0f;
+    p->x = (f32)(p->_4A * 2) / (f32)screenParticleParams[0] - 1.0f;
     p->y = -1.0f;
     p->size = 50.0f * ((f32)rand() / 32767.0f) + 50.0f;
-    fn_3_BB07C(p, 0.0f);
+    screenParticles_setVelocity(p, 0.0f);
     p->_24 = 0.0f;
     p->_20 = 0.0f;
     p->_1C = 0.0f;
-    speed = (f32)lbl_3_data_170D8[2] / 100000.0f;
+    speed = (f32)screenParticleParams[2] / 100000.0f;
     p->_28 = speed * ((f32)rand() / 32767.0f);
     p->_2C = speed * ((f32)rand() / 32767.0f);
     p->_30 = speed * ((f32)rand() / 32767.0f);
@@ -2890,7 +2890,7 @@ void fn_3_BB15C(SceneParticle* p) {
 }
 
 // .text:0x000BB07C size:0xE0 mapped:0x806FA110
-void fn_3_BB07C(SceneParticle* p, f32 angle) {
+void screenParticles_setVelocity(SceneParticle* p, f32 angle) {
     struct {
         f32 x;
         f32 y;
@@ -2900,13 +2900,13 @@ void fn_3_BB07C(SceneParticle* p, f32 angle) {
     dir.x = SINF(rad);
     dir.y = COSF(rad);
 
-    p->velX = dir.x * (f32)lbl_3_data_170D8[1] / 100000.0f;
-    p->velY = dir.y * (f32)lbl_3_data_170D8[1] / 100000.0f;
+    p->velX = dir.x * (f32)screenParticleParams[1] / 100000.0f;
+    p->velY = dir.y * (f32)screenParticleParams[1] / 100000.0f;
     p->velZ = 0.0f;
 }
 
 // .text:0x000BA7F4 size:0x888 mapped:0x806F9888
-int fn_3_BA7F4(SceneEffect* effect) {
+int screenParticles_draw(SceneEffect* effect) {
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec dir;
     SceneParticle* p;
@@ -2914,15 +2914,15 @@ int fn_3_BA7F4(SceneEffect* effect) {
     f32 angle;
     f32 delta;
 
-    fn_3_BA3EC();
+    screenParticles_setupColorGX();
 
-    head = fn_3_BA1A0(effect->head, effect->count);
+    head = sceneParticle_sortByDepth(effect->head, effect->count);
     effect->head = head;
 
     p = head;
     do {
         if (p->_48 <= 0) {
-            fn_3_BA538((SceneQuad*)p);
+            screenParticles_drawQuad((SceneQuad*)p);
             PSVECAdd((Vec*)&p->velX, (Vec*)&p->x, (Vec*)&p->x);
             PSVECAdd((Vec*)&p->_28, (Vec*)&p->_1C, (Vec*)&p->_1C);
             if (fabs(p->x) > 1.0) {
@@ -2941,10 +2941,10 @@ int fn_3_BA7F4(SceneEffect* effect) {
                 } else {
                     angle = angle + delta;
                 }
-                fn_3_BB07C(p, angle);
+                screenParticles_setVelocity(p, angle);
             }
             if (p->y > 1.0f) {
-                fn_3_BB15C(p);
+                screenParticles_respawn(p);
             }
         } else {
             p->_48--;
@@ -2952,12 +2952,12 @@ int fn_3_BA7F4(SceneEffect* effect) {
         p = p->next;
     } while (p != NULL);
 
-    fn_3_BA268();
+    screenParticles_setupTexturedGX();
     return 0;
 }
 
 // .text:0x000BA538 size:0x2BC mapped:0x806F95CC
-void fn_3_BA538(SceneQuad* quad) {
+void screenParticles_drawQuad(SceneQuad* quad) {
     Control ctrl;
     VecXYZ verts[4];
     Mtx mtx;
@@ -3000,7 +3000,7 @@ void fn_3_BA538(SceneQuad* quad) {
 }
 
 // .text:0x000BA3EC size:0x14C
-void fn_3_BA3EC(void) {
+void screenParticles_setupColorGX(void) {
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXClearVtxDesc();
@@ -3021,7 +3021,7 @@ void fn_3_BA3EC(void) {
 }
 
 // .text:0x000BA268 size:0x184
-void fn_3_BA268(void) {
+void screenParticles_setupTexturedGX(void) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -3040,13 +3040,13 @@ void fn_3_BA268(void) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    GXLoadPosMtxImm(fn_80052768_getCamera(0)->view, GX_PNMTX0);
+    GXLoadPosMtxImm(getCameraByMode(0)->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(fn_80052768_getCamera(0)->proj, GX_PERSPECTIVE);
+    GXSetProjection(getCameraByMode(0)->proj, GX_PERSPECTIVE);
 }
 
 // .text:0x000BA1A0 size:0xC8
-SceneParticle* fn_3_BA1A0(SceneParticle* head, int count) {
+SceneParticle* sceneParticle_sortByDepth(SceneParticle* head, int count) {
     SceneSortEntry* sorted;
     SceneSortEntry* e;
     SceneParticle* p;
@@ -3058,7 +3058,7 @@ SceneParticle* fn_3_BA1A0(SceneParticle* head, int count) {
         e->depth = p->size;
         e++;
     }
-    fn_800246D4(fn_3_BA174, sorted, sorted, sizeof(SceneSortEntry), count);
+    fn_800246D4(sceneParticle_compareDepth, sorted, sorted, sizeof(SceneSortEntry), count);
     head = sorted[0].p;
     e = sorted;
     while (--count != 0) {
@@ -3066,12 +3066,12 @@ SceneParticle* fn_3_BA1A0(SceneParticle* head, int count) {
         e++;
     }
     e->p->next = NULL;
-    fn_800ACFB0(sorted);
+    freeMemoryBlock(sorted);
     return head;
 }
 
 // .text:0x000BA174 size:0x2C
-int fn_3_BA174(SceneSortEntry* a, SceneSortEntry* b) {
+int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b) {
     if (a->depth < b->depth) {
         return 1;
     }
@@ -3083,5 +3083,5 @@ int fn_3_BA174(SceneSortEntry* a, SceneSortEntry* b) {
 
 // .text:0x000BA150 size:0x24
 void fn_3_BA150(void) {
-    pitchingMachinePitching(0x19);
+    freeParticleGroupsOfType(0x19);
 }

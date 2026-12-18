@@ -1,12 +1,12 @@
 #include "menus/text_579B4.h"
-#include "text/text.h"
-#include "Unknown/File_0x80034e20.h"
+#include "main/text/text.h"
+#include "main/ui/File_0x80034e20.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "main/system/scene_task_list.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "menus/records_work.h"
-#include "menus/rep_0AB0.h"
+#include "menus/records_screen.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/match_setup/match_loading.h"
 
@@ -789,7 +789,7 @@ UIRecordDescriptor lbl_2_data_20C68[738] = {
     {UI_DESC_END},
 };
 
-MenuRowDef lbl_2_data_268A8[736] = {
+MenuRowDef recordsLayout[736] = {
     { fn_2_68234, 0, 0, 0, 0, 0, 0 },
     { fn_2_681A0, 1, 0, 0, 2, 0, 0 },
     { fn_2_67FEC, 2, 0, 1, 3, 0, 0 },
@@ -1546,7 +1546,7 @@ s16 lbl_2_data_29700[36] = {
 #define ITEM_STATE(item) (*(u8 *)((u8 *)(item) + 0x28))
 
 static inline u16 recordsButtons(void) {
-    return g_PadInput[lbl_2_bss_1A824C->activePort].trg;
+    return g_PadInput[menuWork->activePort].trg;
 }
 
 static inline TextGraphicsObject *nodeOf(TextScene *scene, TextHandleRec *rec) {
@@ -1574,7 +1574,7 @@ static inline void nodeSetFrame(TextGraphicsObject *node, u32 value) {
 }
 
 static inline s16 workTableLookup(void) {
-    return lbl_2_data_1FD84[lbl_2_bss_1A824C->selectedGroup + lbl_2_bss_1A824C->_1976FE];
+    return lbl_2_data_1FD84[menuWork->selectedGroup + menuWork->_1976FE];
 }
 
 static inline void copyRecordRankings(void) {
@@ -1605,8 +1605,8 @@ void fn_2_587F8(void) {
 
     switch ((s8)ITEM_STATE(item)) {
     case 0:
-        lbl_2_bss_1A824C->_1976A4 = 0;
-        lbl_2_bss_1A824C->debugSelection = 0;
+        menuWork->_1976A4 = 0;
+        menuWork->debugSelection = 0;
         ITEM_STATE(item) = 1;
         break;
     case 1:
@@ -1615,20 +1615,20 @@ void fn_2_587F8(void) {
             fn_2_1FF10(i);
             switch (i) {
             case 0:
-                if (lbl_2_bss_1A824C->debugSelection == i) {
+                if (menuWork->debugSelection == i) {
                     if ((recordsButtons() & INPUT_BUTTON_A) || g_PadInput[0].substickY > 50) {
                         ITEM_STATE(item) = 4;
                     }
                 }
                 break;
             case 1:
-                if (lbl_2_bss_1A824C->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
-                    lbl_2_bss_1A8244->_F4 ^= 1;
+                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                    superstarFlagsPtr->_F4 ^= 1;
                     fn_2_5EB78();
                 }
                 break;
             case 2:
-                if (lbl_2_bss_1A824C->debugSelection == i) {
+                if (menuWork->debugSelection == i) {
                     if (recordsButtons() & INPUT_BUTTON_LEFT) {
                         for (i = 0; i < 32; i++) {
                             lbl_2_bss_1A8240->_400[i] = (lbl_2_bss_1A8240->_400[i] + 3) % 4;
@@ -1651,20 +1651,20 @@ void fn_2_587F8(void) {
                 }
                 break;
             case 3:
-                if (lbl_2_bss_1A824C->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
-                    lbl_2_bss_1A824C->_19785E = (lbl_2_bss_1A824C->_19785E + 1) % 5;
+                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                    menuWork->_19785E = (menuWork->_19785E + 1) % 5;
                     fn_2_5EB78();
                 }
                 break;
             case 4:
-                if (lbl_2_bss_1A824C->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                         characterFlags->flags[i] = (characterFlags->flags[i] + 1) % 2;
                     }
                 }
                 break;
             case 5:
-                if (lbl_2_bss_1A824C->debugSelection == i) {
+                if (menuWork->debugSelection == i) {
                     if (recordsButtons() & INPUT_BUTTON_LEFT) {
                         settings->_12 = (settings->_12 + 2) % 3;
                         fn_2_5EB78();
@@ -1675,17 +1675,17 @@ void fn_2_587F8(void) {
                 }
                 break;
             case 6:
-                if (lbl_2_bss_1A824C->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
-                    lbl_2_bss_1A824C->showSampleRecords ^= 1;
+                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                    menuWork->showSampleRecords ^= 1;
                     fn_2_5EB78();
                     copyRecordRankings();
                 }
                 break;
             case 7:
-                if (lbl_2_bss_1A824C->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
+                if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                         idx = lbl_800E869C[i];
-                        lbl_2_bss_1A8244->starUnlocked[idx] = (lbl_2_bss_1A8244->starUnlocked[idx] + 1) % 2;
+                        superstarFlagsPtr->starUnlocked[idx] = (superstarFlagsPtr->starUnlocked[idx] + 1) % 2;
                     }
                 }
                 break;
@@ -1706,31 +1706,31 @@ void fn_2_587F8(void) {
 
 // .text:0x0005853C size:0x2BC mapped:0x806975D0
 void fn_2_5853C(void) {
-    s32 i = lbl_2_bss_1A824C->selectedCharacter;
+    s32 i = menuWork->selectedCharacter;
     s32 j;
 
     for (j = 0; j < 6; j++) {
-        lbl_2_bss_1A824C->character.values[j] = lbl_2_bss_1A8240->characters[i].values[j];
-        lbl_2_bss_1A824C->character.flags[j] = lbl_2_bss_1A8240->characters[i].flags[j];
+        menuWork->character.values[j] = lbl_2_bss_1A8240->characters[i].values[j];
+        menuWork->character.flags[j] = lbl_2_bss_1A8240->characters[i].flags[j];
     }
-    lbl_2_bss_1A824C->character._13 = lbl_2_bss_1A8240->characters[i]._13;
-    lbl_2_bss_1A824C->character._14 = lbl_2_bss_1A8240->characters[i]._14;
-    lbl_2_bss_1A824C->character._12 = lbl_2_bss_1A8240->characters[i]._12;
-    fn_8006C2B4(lbl_2_bss_1A824C->summary, &lbl_2_bss_1A824C->character);
-    memcpy(&lbl_2_bss_1A824C->original, &lbl_2_bss_1A824C->character, sizeof(CharacterRecord));
-    memcpy(lbl_2_bss_1A824C->originalSummary, lbl_2_bss_1A824C->summary, sizeof(lbl_2_bss_1A824C->summary));
-    lbl_2_bss_1A824C->character.values[0] = lbl_2_bss_1A824C->original.values[0];
-    lbl_2_bss_1A824C->character.values[1] = lbl_2_bss_1A824C->original.values[1];
-    lbl_2_bss_1A824C->character.values[2] = lbl_2_bss_1A824C->original.values[3];
-    lbl_2_bss_1A824C->character.values[3] = lbl_2_bss_1A824C->original.values[4];
-    lbl_2_bss_1A824C->character.values[4] = lbl_2_bss_1A824C->original.values[2];
-    lbl_2_bss_1A824C->character.values[5] = lbl_2_bss_1A824C->original.values[5];
-    lbl_2_bss_1A824C->summary[0] = lbl_2_bss_1A824C->originalSummary[0];
-    lbl_2_bss_1A824C->summary[1] = lbl_2_bss_1A824C->originalSummary[1];
-    lbl_2_bss_1A824C->summary[2] = lbl_2_bss_1A824C->originalSummary[3];
-    lbl_2_bss_1A824C->summary[3] = lbl_2_bss_1A824C->originalSummary[4];
-    lbl_2_bss_1A824C->summary[4] = lbl_2_bss_1A824C->originalSummary[2];
-    lbl_2_bss_1A824C->summary[5] = lbl_2_bss_1A824C->originalSummary[5];
+    menuWork->character._13 = lbl_2_bss_1A8240->characters[i]._13;
+    menuWork->character._14 = lbl_2_bss_1A8240->characters[i]._14;
+    menuWork->character._12 = lbl_2_bss_1A8240->characters[i]._12;
+    fn_8006C2B4(menuWork->summary, &menuWork->character);
+    memcpy(&menuWork->original, &menuWork->character, sizeof(CharacterRecord));
+    memcpy(menuWork->originalSummary, menuWork->summary, sizeof(menuWork->summary));
+    menuWork->character.values[0] = menuWork->original.values[0];
+    menuWork->character.values[1] = menuWork->original.values[1];
+    menuWork->character.values[2] = menuWork->original.values[3];
+    menuWork->character.values[3] = menuWork->original.values[4];
+    menuWork->character.values[4] = menuWork->original.values[2];
+    menuWork->character.values[5] = menuWork->original.values[5];
+    menuWork->summary[0] = menuWork->originalSummary[0];
+    menuWork->summary[1] = menuWork->originalSummary[1];
+    menuWork->summary[2] = menuWork->originalSummary[3];
+    menuWork->summary[3] = menuWork->originalSummary[4];
+    menuWork->summary[4] = menuWork->originalSummary[2];
+    menuWork->summary[5] = menuWork->originalSummary[5];
 }
 
 // .text:0x00058510 size:0x2C mapped:0x806975A4
@@ -1887,7 +1887,7 @@ void fn_2_57BF8(TextScene *scene, TextHandleRec *rec) {
         rec->state = 3;
         break;
     case 3: {
-        s32 selected = lbl_2_bss_1A824C->selectedGroup;
+        s32 selected = menuWork->selectedGroup;
         if (selected == rec->unkA) {
             if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= 0x14) {
                 nodeSetFrame(nodeOf(scene, rec), 0x140000);
@@ -1904,7 +1904,7 @@ void fn_2_57BF8(TextScene *scene, TextHandleRec *rec) {
         break;
     }
     case 0x25: {
-        s32 selected = lbl_2_bss_1A824C->selectedGroup;
+        s32 selected = menuWork->selectedGroup;
         if (selected == rec->unkA) {
             nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);
             if ((nodeFrame(nodeOf(scene, rec)) >> 16) >= 0x14) {

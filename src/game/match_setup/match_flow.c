@@ -31,19 +31,19 @@
 #include "game/sound/m_sound.h"
 #include "game/stadium/stadium_framework.h"
 #include "musyx/musyx.h"
-#include "Unknown/File_0x8004abd8.h"
-#include "challenge/challenge_progress.h"
-#include "Unknown/File_0x8001e460.h"
-#include "Unknown/File_0x8001f228.h"
-#include "Unknown/File_0x800204cc.h"
-#include "Unknown/File_0x80035838.h"
-#include "Unknown/File_0x80062a50.h"
-#include "Unknown/File_0x800a7568.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x800203e0.h"
-#include "Unknown/File_0x80014d4c.h"
-#include "Unknown/File_0x80014e50.h"
-#include "Unknown/File_0x80014f40.h"
+#include "main/effects/hand_foot_effects.h"
+#include "main/challenge/challenge_progress.h"
+#include "main/model/File_0x8001e460.h"
+#include "main/model/File_0x8001f228.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/ui/File_0x80035838.h"
+#include "main/sound/File_0x80062a50.h"
+#include "main/file/dvd_cancel.h"
+#include "main/system/scene_task_list.h"
+#include "main/ui/File_0x800203e0.h"
+#include "main/model/File_0x80014d4c.h"
+#include "main/model/File_0x80014e50.h"
+#include "main/model/File_0x80014f40.h"
 #include "game/match_setup/pause_menu.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchFlow
 #include "header_rep_data.h"
@@ -60,8 +60,8 @@ extern void initializeSomethingDuringTransition(void);
 extern int fn_3_59BCC(int arg0);
 extern u8 challengeTransitionPortraitIDs[];
 extern u8 lbl_8037169C[];
-extern int fn_3_FD9FC(void);
-extern void fn_3_FBD70(void);
+extern int camScript_isFinished(void);
+extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 extern int championshipScreenGraphics(void);
 extern void recruitWholeTeamAfterMercy(void);
@@ -74,11 +74,11 @@ extern void drawStadium(void);
 extern void possiblyTransitionBlackScreen(void);
 extern void initializeAIConstants(void);
 extern void initializeAnimations(void);
-extern void fn_3_AF5A4(void);
+extern void pauseMenu_update(void);
 extern u8 lbl_3_data_60F0;
-extern void fn_3_90AB0(int);
-extern int fn_3_90C14(int);
-extern void fn_8002024C(void);
+extern void soundBank_unloadCharacter(int);
+extern int soundBank_loadCharacterStep(int);
+extern void freeSceneTransitionTexture(void);
 extern void handleDVDCancelAndARQRemoval(void);
 extern int practice_checkForPause(void);
 extern void match_checkForPause(void);
@@ -120,7 +120,7 @@ void baseballMatchSimulation(void) {
         freePracticeSomething();
         break;
     case GAME_STATUS_LOAD_GAME:
-        fn_3_5FE88();
+        matchStartFadeIn();
         break;
     case GAME_STATUS_GAME_START_MOVIE:
         exhibitionGameTransitionCalculations();
@@ -141,7 +141,7 @@ void baseballMatchSimulation(void) {
         fn_3_5CD24();
         break;
     case GAME_STATUS_PAUSED:
-        fn_3_AF5A4();
+        pauseMenu_update();
         break;
     case GAME_STATUS_HOMERUN_END:
         homeRunEnd();
@@ -258,7 +258,7 @@ void initializeGame(void) {
 }
 
 // .text:0x0005FE88 size:0x88 mapped:0x8069EF1C
-void fn_3_5FE88(void) {
+void matchStartFadeIn(void) {
     switch (g_GameLogic._125) {
     case 0:
         insertSceneTask(possiblyTransitionBlackScreen, 2);
@@ -325,7 +325,7 @@ void exhibitionGameTransitionCalculations(void) {
             g_GameLogic.framesInGameStatus_copy = 0;
             HUGE_ANIM_FLAG(0x2D77) = 0;
             if (animRelated[0xA4] != 0) {
-                fn_8002024C();
+                freeSceneTransitionTexture();
             }
         }
         break;
@@ -370,7 +370,7 @@ void exhibitionGameTransitionCalculations(void) {
                 g_GameLogic._125 = 9;
             }
         }
-        if (fn_3_FD9FC() != 0) {
+        if (camScript_isFinished() != 0) {
             g_GameLogic._125 = 9;
         }
         break;
@@ -382,7 +382,7 @@ void exhibitionGameTransitionCalculations(void) {
         break;
     case 10:
         ((u8*)lbl_3_common_bss_1323C[0])[0x25C] = 1;
-        fn_3_FBD70();
+        camScript_stop();
         SetGameStatus(GAME_STATUS_STAR_CHANCE_VS);
         break;
     }
@@ -477,13 +477,13 @@ void matchTransitionPrepareNextAB(void) {
     case 3:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == 7) {
             if (g_GameLogic.framesInGameStatus_copy == 0) {
-                fn_3_90AB0(g_Practice.someCharID2);
+                soundBank_unloadCharacter(g_Practice.someCharID2);
                 g_Practice.someCharID2 =
                     inMemRoster[g_GameLogic.teamBatting][g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam] - 1]
                         .stats.CharID;
                 sound_crowd_EffectsStruct._2C = 0;
             }
-            if (fn_3_90C14(g_Practice.someCharID2) == 0) {
+            if (soundBank_loadCharacterStep(g_Practice.someCharID2) == 0) {
                 break;
             }
         }
@@ -1086,16 +1086,16 @@ void settingGameStatus(void) {
         (FrameCountOfEntireGame.frameCount >= 0x2A30 || g_UnkSimulation_31AC0._08 != 0)) {
         g_GameLogic.framesOfExitingToMenu = 1;
     } else if (g_GameLogic.EventTriggers_EndOfGame != 0) {
-        fn_3_5D9F8();
+        goToInningTransitionOrEndOfGame();
     } else if (g_BallsStrikesOuts.outs >= 3) {
-        fn_3_5D9F8();
+        goToInningTransitionOrEndOfGame();
     } else {
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     }
 }
 
 // .text:0x0005D9F8 size:0xA4 mapped:0x8069CA8C
-void fn_3_5D9F8(void) {
+void goToInningTransitionOrEndOfGame(void) {
     if (g_Stats.replayInd == 0) {
         g_Pitcher._15C = 0;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO && g_Scores.halfInning == 0) {
@@ -1149,7 +1149,7 @@ void inningChange(void) {
                 g_GameLogic._125 = 7;
             }
         }
-        if (fn_3_FD9FC() != 0) {
+        if (camScript_isFinished() != 0) {
             g_GameLogic._125 = 7;
         }
     } else if (g_GameLogic._125 == 7) {
@@ -1163,7 +1163,7 @@ void inningChange(void) {
         pauseAnimations();
         pauseStateOnStadiums();
         hugeAnimStruct._3087 = 1;
-        fn_3_FBD70();
+        camScript_stop();
         fn_3_FBD58();
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     }
@@ -1345,7 +1345,7 @@ void endOfMatch(void) {
                 g_GameLogic._125 = 2;
             }
         }
-        if (fn_3_FD9FC() != 0) {
+        if (camScript_isFinished() != 0) {
             g_GameLogic._125 = 2;
         }
         break;
@@ -1361,7 +1361,7 @@ void endOfMatch(void) {
         break;
     case 3:
         if (lbl_8037169C[0x13] != 0) {
-            fn_3_FBD70();
+            camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = 4;
         }

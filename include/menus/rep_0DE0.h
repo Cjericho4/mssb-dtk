@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
-#include "Unknown/File_0x800bdd74.h"
+#include "main/model/File_0x800bdd74.h"
 #include "HugeAnimStruct.h"
 #include "menus/menu_actor.h"
 

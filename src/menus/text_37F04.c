@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_37F04.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x800204cc.h"
+#include "main/system/scene_task_list.h"
+#include "main/ui/File_0x800204cc.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/text_44F14.h"
@@ -32,21 +32,21 @@ typedef struct ChallengeClearRecords {
     /*0xE8*/ E(u8, BOOL) clearedCaptain[6];
 } ChallengeClearRecords;
 
-extern u8 *lbl_2_bss_1A8234;
-extern ChallengeClearRecords *lbl_2_bss_1A8244;
-extern ChallengeState *lbl_2_bss_1A8248;
+extern u8 *largeMenuTable;
+extern ChallengeClearRecords *superstarFlagsPtr;
+extern ChallengeState *challengeState;
 extern SceneChangeState lbl_8037169C;
 BOOL fn_8006862C(u32 frames, u32 target);
-extern u8 *lbl_2_bss_1A824C;
-s32 fn_80062890(int sfx);
+extern u8 *menuWork;
+s32 playMenuSound(int sfx);
 int initializeTextParameters(int, int, int, int, u8, int, int);
 extern u8 lbl_800EFBA4[];
 u32 sndFXStartEx(u16, u8, u8, u8);
 
 #define CUR_NODE() ((FlowNode *)currentDrawingItem)
-#define BSS_1A8234_U8(off) (lbl_2_bss_1A8234[0x160000 + (off)])
-#define BSS_1A824C_U8(off) (lbl_2_bss_1A824C[0x190000 + (off)])
-#define BSS_1A824C_S16(off) (*(s16 *)&lbl_2_bss_1A824C[0x190000 + (off)])
+#define BSS_1A8234_U8(off) (largeMenuTable[0x160000 + (off)])
+#define BSS_1A824C_U8(off) (menuWork[0x190000 + (off)])
+#define BSS_1A824C_S16(off) (*(s16 *)&menuWork[0x190000 + (off)])
 
 static inline u16 pressedButtons(void) {
     return g_PadInput[(s8)BSS_1A824C_U8(MENU_WORK_ACTIVE_PORT)].trg;
@@ -227,7 +227,7 @@ void fn_2_391B4(void) {
         if (cur->sub == 0) {
             initializeTextParameters(4, 0x2E0, 100, 200, 9, -1, 0);
         } else {
-            initializeTextParameters(4, lbl_2_bss_1A8248->_4420[0] + 0x2ED, 100, 200, 9, -1, 0);
+            initializeTextParameters(4, challengeState->_4420[0] + 0x2ED, 100, 200, 9, -1, 0);
         }
         break;
     case 3:
@@ -256,15 +256,15 @@ void fn_2_38F48(void) {
     switch (cur->state) {
     case 0:
         activate = FALSE;
-        if (!lbl_2_bss_1A8244->clearedDifficulty[lbl_2_bss_1A8248->difficulty] &&
-            lbl_2_bss_1A8248->difficulty < 3) {
+        if (!superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] &&
+            challengeState->difficulty < 3) {
             activate = TRUE;
         }
         fn_2_38EA8();
         if (activate) {
             cur->timer = 18;
             BSS_1A8234_U8(0x264F) = TRUE;
-            fn_80062890(0x38);
+            playMenuSound(0x38);
             cur->state = 1;
         } else {
             cur->state = 4;
@@ -303,14 +303,14 @@ void fn_2_38F48(void) {
 
 // .text:0x00038EA8 size:0xA0 mapped:0x80677F3C
 void fn_2_38EA8(void) {
-    lbl_2_bss_1A8248->_4416[0] = lbl_2_bss_1A8248->difficulty;
-    lbl_2_bss_1A8244->clearedDifficulty[lbl_2_bss_1A8248->difficulty] = TRUE;
-    if (lbl_2_bss_1A8248->difficulty < 3) {
-        if (!lbl_2_bss_1A8244->clearedCaptain[lbl_2_bss_1A8248->captain]) {
-            lbl_2_bss_1A8244->clearedCaptain[lbl_2_bss_1A8248->captain] = TRUE;
+    challengeState->_4416[0] = challengeState->difficulty;
+    superstarFlagsPtr->clearedDifficulty[challengeState->difficulty] = TRUE;
+    if (challengeState->difficulty < 3) {
+        if (!superstarFlagsPtr->clearedCaptain[challengeState->captain]) {
+            superstarFlagsPtr->clearedCaptain[challengeState->captain] = TRUE;
         }
-        lbl_2_bss_1A8248->difficulty++;
-        lbl_2_bss_1A8244->clearsByCaptain[lbl_2_bss_1A8248->captain]++;
+        challengeState->difficulty++;
+        superstarFlagsPtr->clearsByCaptain[challengeState->captain]++;
     }
 }
 
@@ -399,7 +399,7 @@ void fn_2_38A40(void) {
 
     switch (cur->state) {
     case 0:
-        lbl_2_bss_1A8248->_44F2 = 3;
+        challengeState->_44F2 = 3;
         cur->timer = 0xF;
         if (BSS_1A824C_S16(0x729C) != 0) {
             BSS_1A8234_U8(0x264C) = TRUE;
@@ -411,7 +411,7 @@ void fn_2_38A40(void) {
             BSS_1A8234_U8(0x2653) = TRUE;
         }
         if ((s8)BSS_1A824C_U8(0x78FA) == 0) {
-            *(s32 *)&lbl_2_bss_1A824C[0x190000 + 0x76A8] = fn_80062890(0x11);
+            *(s32 *)&menuWork[0x190000 + 0x76A8] = playMenuSound(0x11);
         }
         BSS_1A824C_U8(0x78FA) = FALSE;
         cur->state = 1;
@@ -537,7 +537,7 @@ void fn_2_38538(void) {
                 break;
             }
         }
-        *(s32 *)&lbl_2_bss_1A824C[0x190000 + 0x76A8] = fn_80062890(0x11);
+        *(s32 *)&menuWork[0x190000 + 0x76A8] = playMenuSound(0x11);
         cur->state = 1;
         break;
     case 1:
@@ -546,7 +546,7 @@ void fn_2_38538(void) {
         }
         break;
     case 2:
-        lbl_2_bss_1A8248->_44F2 = 0;
+        challengeState->_44F2 = 0;
         BSS_1A824C_S16(0x72A6) = 0;
         BSS_1A824C_S16(0x72A4) = 0;
         CUR_NODE()->child->_10 = 1;
@@ -693,7 +693,7 @@ void fn_2_37F04(void) {
 
     switch (cur->state) {
     case 0:
-        if (lbl_2_bss_1A8248->currentShopItem != -1) {
+        if (challengeState->currentShopItem != -1) {
             cur->timer = 20;
             cur->state = 1;
         } else {
@@ -702,18 +702,18 @@ void fn_2_37F04(void) {
         break;
     case 1:
         if (cur->timer == 4) {
-            fn_80062890(0x43);
+            playMenuSound(0x43);
         }
         if (cur->timer-- == 0) {
             cur->state = 2;
         }
         break;
     case 2: {
-        s8 idx = lbl_2_bss_1A8248->currentShopItem;
+        s8 idx = challengeState->currentShopItem;
 
         settings->challengeShopItemActive[idx] = FALSE;
-        lbl_2_bss_1A8248->previousShopItem = -1;
-        lbl_2_bss_1A8248->currentShopItem = -1;
+        challengeState->previousShopItem = -1;
+        challengeState->currentShopItem = -1;
         BSS_1A8234_U8(0x281C) = TRUE;
         cur->timer = 0x3C;
         cur->state = 3;

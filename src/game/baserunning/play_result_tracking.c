@@ -129,7 +129,7 @@ void runnerResultCd_bunt(void) {
 }
 
 // .text:0x00079338 size:0xDC mapped:0x806B83CC
-void fn_3_79338(void) {
+void checkSacFlyPlayResult(void) {
     int i;
 
     if (g_BallsStrikesOuts.storedOuts == 2) {

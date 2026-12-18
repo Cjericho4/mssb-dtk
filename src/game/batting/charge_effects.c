@@ -13,11 +13,11 @@
 #include "Dolphin/os.h"
 #include "Dolphin/stl.h"
 #include "stl/math.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/File_0x80052734.h"
+#include "main/system/scene_task_list.h"
+#include "main/graphics/camera_projection.h"
+#include "main/graphics/File_0x80052734.h"
 #include "C3/actor/actorAnim.h"
-#include "Unknown/File_0x800bda94.h"
+#include "main/model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
 
 typedef void (*ChargeTevCallback)(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
@@ -91,7 +91,7 @@ typedef struct _ChargeAnimState {
     /*0x0C*/ s16 unkC;
 } ChargeAnimState;
 
-// The part of the shared effects block (lbl_3_common_bss_35154, used by ~30 units) that this
+// The part of the shared effects block (g_SceneEffects, used by ~30 units) that this
 // unit touches.
 typedef struct _ChargeSharedEffectsBlock {
     /*0x000*/ u8 _000[0x4];
@@ -119,7 +119,7 @@ typedef struct _ChargeSharedEffectsBlock {
     /*0x479*/ u8 _479[0x480 - 0x479];
 } ChargeSharedEffectsBlock;
 
-extern ChargeSharedEffectsBlock lbl_3_common_bss_35154;
+extern ChargeSharedEffectsBlock g_SceneEffects;
 #define ANIM_OBJ(i) ((ChargeAnimActor*)hugeAnimStruct.objects[i])
 extern u8 drawBufferIndex;
 extern struct {
@@ -163,8 +163,8 @@ static s32 chargeCharacterParams[54][2] = {
 static f32 chargeThreshold = 95.0f;
 static ChargeGlowNode* chargeDrawItems[2] = {NULL, NULL};
 static ChargeGlowEntry chargeGlowEntries[2][2] = {
-    {{0, fn_3_C095C}, {0, fn_3_C095C}},
-    {{0, fn_3_C095C}, {0, fn_3_C095C}},
+    {{0, chargeGlow_drawCallback}, {0, chargeGlow_drawCallback}},
+    {{0, chargeGlow_drawCallback}, {0, chargeGlow_drawCallback}},
 };
 
 static u8 chargeTexData[0x40] ATTRIBUTE_ALIGN(32);
@@ -189,7 +189,7 @@ static inline int getChargeEffectId(int slot) {
 }
 
 // .text:0x000C1930 size:0x34
-int fn_3_C1930(int actorIndex) {
+int chargeEffect_getSlot(int actorIndex) {
     return findChargeSlot(actorIndex);
 }
 
@@ -206,7 +206,7 @@ void maybeConfigureChargeEffectGraphics(int actorIndex) {
         return;
     }
 
-    chargeBurstParams.texture = lbl_3_common_bss_35154.burstTexture;
+    chargeBurstParams.texture = g_SceneEffects.burstTexture;
     chargeSlots[slot].actorIndex = actorIndex;
     chargeSlots[slot].origin.x = actor->pos.x;
     chargeSlots[slot].origin.z = actor->pos.z;
@@ -214,8 +214,8 @@ void maybeConfigureChargeEffectGraphics(int actorIndex) {
     memcpy(&chargeSlots[slot].pos, &chargeSlots[slot].origin, sizeof(VecXYZ));
     chargeSlots[slot].burstTimer = 0;
     fn_80027918(getChargeEffectId(slot), 0.0f);
-    fn_3_C0F8C();
-    lbl_3_common_bss_35154.glowActive[slot] = FALSE;
+    chargeTex_init();
+    g_SceneEffects.glowActive[slot] = FALSE;
 }
 
 // .text:0x000C1344 size:0x42C mapped:0x807003D8
@@ -246,22 +246,22 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
     }
     sin(charge * chargeWaveFreq[slot] / 100.0f);
     if (charge < 100.0f) {
-        fn_3_C0D10(slot, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2],
+        chargeTex_setRowColor(slot, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2],
                    chargeAlpha[slot] * (0.5 * sin(charge * chargeWaveFreq[slot] / 100.0f) + 0.5));
         chargeSlots[slot].phase = charge;
     } else {
-        fn_3_C0D10(slot, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2],
+        chargeTex_setRowColor(slot, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2],
                    chargeAlpha[slot] * (0.5 * sin(release * chargeWaveFreq[slot] / 100.0f) + 0.5));
         chargeSlots[slot].phase = release;
     }
-    if (fullyCharged && lbl_3_common_bss_35154.glowActive[slot] == FALSE) {
-        lbl_3_common_bss_35154.glowActive[slot] = TRUE;
-        fn_3_C0C4C(slot);
+    if (fullyCharged && g_SceneEffects.glowActive[slot] == FALSE) {
+        g_SceneEffects.glowActive[slot] = TRUE;
+        chargeGlow_start(slot);
     }
 }
 
 // .text:0x000C11CC size:0x178 mapped:0x80700260
-void fn_3_C11CC(int actorIndex, BOOL immediate) {
+void chargeEffect_end(int actorIndex, BOOL immediate) {
     int slot = findChargeSlot(actorIndex);
     ChargeAnimActor* actor;
     ChargeFadeNode* node;
@@ -300,12 +300,12 @@ void fn_3_C1004(void) {
         chargeSlots[slot].actorIndex = -1;
         removeCurrentDrawingItem();
     }
-    fn_3_C0D10(slot, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2], node->alpha * node->timer / 10);
+    chargeTex_setRowColor(slot, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2], node->alpha * node->timer / 10);
     fn_80027918(getChargeEffectId(slot), node->timer / 10.0f);
 }
 
 // .text:0x000C0F8C size:0x78 mapped:0x80700020
-void fn_3_C0F8C(void) {
+void chargeTex_init(void) {
     GXInitTexObj(&chargeTexObj, chargeTexData, 4, 4, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&chargeTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
 }
@@ -337,7 +337,7 @@ void fn_3_C0DD8(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapI
 // Writes one colour into the 4x4 RGBA8 glow texture: the AR half lives at
 // +0x00 and the GB half at +0x20 of the tile.
 // .text:0x000C0D10 size:0xC8 mapped:0x806FFDA4
-void fn_3_C0D10(int row, u8 r, u8 g, u8 b, u8 a) {
+void chargeTex_setRowColor(int row, u8 r, u8 g, u8 b, u8 a) {
     row *= 16;
 
     chargeTexData[row] = a;
@@ -357,17 +357,17 @@ void fn_3_C0D10(int row, u8 r, u8 g, u8 b, u8 a) {
 }
 
 // .text:0x000C0CE8 size:0x28 mapped:0x806FFD7C
-void fn_3_C0CE8(int pitch, f32 x, f32 y, f32 z) {
-    lbl_3_common_bss_35154.starHitPos.x = x;
-    lbl_3_common_bss_35154.starHitPos.y = y;
-    lbl_3_common_bss_35154.starHitPos.z = z;
-    lbl_3_common_bss_35154.starHitPitch = pitch;
-    lbl_3_common_bss_35154.flags |= 0x100;
+void queueStarHitEffect(int pitch, f32 x, f32 y, f32 z) {
+    g_SceneEffects.starHitPos.x = x;
+    g_SceneEffects.starHitPos.y = y;
+    g_SceneEffects.starHitPos.z = z;
+    g_SceneEffects.starHitPitch = pitch;
+    g_SceneEffects.flags |= 0x100;
 }
 
 // .text:0x000C0C4C size:0x9C mapped:0x806FFCE0
-void fn_3_C0C4C(int slot) {
-    ChargeGlowNode* node = (ChargeGlowNode*)insertSceneTask(fn_3_C0AD8, 1);
+void chargeGlow_start(int slot) {
+    ChargeGlowNode* node = (ChargeGlowNode*)insertSceneTask(chargeGlow_update, 1);
 
     node->frame = 0;
     node->actorIndex = chargeSlots[slot].actorIndex;
@@ -382,7 +382,7 @@ void fn_3_C0C4C(int slot) {
 }
 
 // .text:0x000C0AD8 size:0x174 mapped:0x806FFB6C
-void fn_3_C0AD8(void) {
+void chargeGlow_update(void) {
     ChargeGlowNode* node = (ChargeGlowNode*)currentDrawingItem;
     ChargeAnimActor* actor = ANIM_OBJ(node->actorIndex);
 
@@ -399,24 +399,24 @@ void fn_3_C0AD8(void) {
         chargeDrawItems[node->slot] = NULL;
         removeCurrentDrawingItem();
     }
-    if (node->frame >= lbl_3_common_bss_35154.glowFrames) {
+    if (node->frame >= g_SceneEffects.glowFrames) {
         chargeDrawItems[node->slot] = NULL;
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x000C095C size:0x17C mapped:0x806FF9F0
-void fn_3_C095C(ChargeGlowEntry* entry) {
+void chargeGlow_drawCallback(ChargeGlowEntry* entry) {
     Mtx mtx;
     void* handles[2];
     ChargeAnimState* states[2];
-    StadiumModel* model = (StadiumModel*)(lbl_3_common_bss_35154.glowOwner + 0x34);
+    StadiumModel* model = (StadiumModel*)(g_SceneEffects.glowOwner + 0x34);
     s32 i;
 
-    handles[0] = lbl_3_common_bss_35154.glowHandleA;
-    states[0] = &lbl_3_common_bss_35154.glowStateA;
-    handles[1] = lbl_3_common_bss_35154.glowHandleB;
-    states[1] = &lbl_3_common_bss_35154.glowStateB;
+    handles[0] = g_SceneEffects.glowHandleA;
+    states[0] = &g_SceneEffects.glowStateA;
+    handles[1] = g_SceneEffects.glowHandleB;
+    states[1] = &g_SceneEffects.glowStateB;
 
     PSMTXTrans(mtx, entry->pos.x, entry->pos.y, entry->pos.z);
     PSMTXConcat(returnFloatFromModeIndex(returnsCurrentMode())->view, mtx, mtx);
@@ -444,7 +444,7 @@ void fn_3_C0854(void) {
             chargeDrawItems[i]->stop = TRUE;
         }
         if (chargeSlots[i].actorIndex >= 0) {
-            fn_3_C11CC(chargeSlots[i].actorIndex, TRUE);
+            chargeEffect_end(chargeSlots[i].actorIndex, TRUE);
         }
     }
 }

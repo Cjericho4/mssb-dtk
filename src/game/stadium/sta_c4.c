@@ -17,22 +17,22 @@
 #include "game/sound/m_sound.h"
 #include "musyx/musyx.h"
 #include "static/UnknownHomes_Static.h"
-#include "text/text.h"
-#include "Unknown/sub.h"
-#include "Unknown/File_0x80024d2c.h"
-#include "Unknown/particle_effects.h"
-#include "Unknown/File_0x80034cec.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x80039aa8.h"
-#include "Unknown/File_0x80052734.h"
-#include "Unknown/File_0x800acf14.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "main/text/text.h"
+#include "main/system/sub.h"
+#include "main/model/actor_util.h"
+#include "main/effects/particle_effects.h"
+#include "main/ui/File_0x80034cec.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/graphics/screen_capture.h"
+#include "main/graphics/File_0x80052734.h"
+#include "main/system/memory_stack.h"
+#include "main/system/scene_task_list.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
-#include "Unknown/File_0x800bdc88.h"
-#include "Unknown/File_0x800bdd74.h"
+#include "main/model/File_0x800bdc88.h"
+#include "main/model/File_0x800bdd74.h"
 #include "C3/light/light.h"
-#include "Unknown/File_0x800bd478.h"
+#include "main/model/File_0x800bd478.h"
 #include "HugeAnimStruct.h"
 
 // The kinds of block the garden places; `variant` is the kind a block turns
@@ -241,7 +241,7 @@ typedef struct _GardenData {
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
-extern UIRecordDescriptor lbl_3_data_10E9C[];
+extern UIRecordDescriptor peachGardenRecords[];
 extern u8 lbl_3_data_10F7C[];
 extern u8 lbl_3_data_10F84[];
 extern u8 lbl_3_data_10F88[];
@@ -250,7 +250,7 @@ extern GardenCrowdSeat lbl_3_data_110A8[32];
 extern GardenCrowdSeat lbl_3_data_11138[16];
 extern void fn_80035750(void* a, void* b, int c);
 extern void fn_8003403C(f32 w, f32 h);
-extern void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY);
+extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 extern void fn_8003A144(void);
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern u8 drawBufferIndex;
@@ -391,7 +391,7 @@ static inline BOOL gardenGfxFinished(GardenGfxObject* obj) {
 void fn_3_FBCD0(void) {
     updateGameStatusFlag();
     if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
-        PSMTXCopy(fn_80052768_getCamera(0)->view, lbl_3_data_1BE94[drawBufferIndex].mtx);
+        PSMTXCopy(getCameraByMode(0)->view, lbl_3_data_1BE94[drawBufferIndex].mtx);
         addDrawCallback(1, &lbl_3_data_1BE94[drawBufferIndex]);
     }
 }
@@ -453,10 +453,10 @@ void fn_3_FB3D8(void* view) {
         }
     }
 
-    camera = fn_80052768_getCamera(0);
+    camera = getCameraByMode(0);
     mtx = ((GardenView*)view)->mtx;
     fn_800245EC(camera, mtx, lbl_3_data_1BF6C, ringUV, 21, 1);
-    fn_800245EC(fn_80052768_getCamera(0), mtx, pos, uv, 400, 1);
+    fn_800245EC(getCameraByMode(0), mtx, pos, uv, 400, 1);
 
     minY = minX = 16777215.0f;
     maxY = maxX = -minX;
@@ -533,7 +533,7 @@ void fn_3_FB3D8(void* view) {
         GXColor1u32(0xFFFFFFFF);
         GXTexCoord2f32(ringUV[c * 2], ringUV[c * 2 + 1]);
     }
-    fn_800ACFB0(uv);
+    freeMemoryBlock(uv);
 }
 
 // .text:0x000FA58C size:0xE4C mapped:0x80739620
@@ -562,7 +562,7 @@ void loadPeachGarden(void** files) {
     sprayTexture = (u32)files[0];
     fn_80035750(files[ids[16]], files[ids[15]], 5);
     hitFxScene = (GardenHitFxScene*)insertSceneTask(fn_3_F8E20, 2);
-    addGraphicsElementToScene((DrawingSceneStruct*)hitFxScene, lbl_3_data_10E9C);
+    addGraphicsElementToScene((DrawingSceneStruct*)hitFxScene, peachGardenRecords);
 
     hugeAnimStruct.actorTables[3] = ActorObjectInitTable(0x10);
     animateBallRelated(hugeAnimStruct.actorTables[3], 0, 0, files[ids[1]], 0, 0);
@@ -579,7 +579,7 @@ void loadPeachGarden(void** files) {
     animateBallRelated(hugeAnimStruct.actorTables[3], 15, 15, files[ids[8]], 0, 0);
     stadiumObjectCollision.propCount = 0x10;
     for (i = 0; i < 0x10; i++) {
-        fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
+        storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
@@ -1125,7 +1125,7 @@ void fn_3_F9088(Vec* p, int idx) {
     s16 sx;
     s16 sy;
 
-    fn_800528C0(p->x, p->y, p->z, &sx, &sy);
+    worldToScreen(p->x, p->y, p->z, &sx, &sy);
     ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.x = sx;
     ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.y = sy;
     ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.z = 0.0f;
@@ -1144,7 +1144,7 @@ void fn_3_F8E20(void) {
             s16 sy;
             s16 sx;
 
-            fn_800528C0(v->x, v->y, v->z, &sx, &sy);
+            worldToScreen(v->x, v->y, v->z, &sx, &sy);
             ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.x = sx;
             ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.y = sy;
             ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.z = 0.0f;
@@ -1157,7 +1157,7 @@ void fn_3_F8E20(void) {
             s16 sy;
             s16 sx;
 
-            fn_800528C0(v->x, v->y, v->z, &sx, &sy);
+            worldToScreen(v->x, v->y, v->z, &sx, &sy);
             ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.x = sx;
             ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.y = sy;
             ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.z = 0.0f;
@@ -1196,7 +1196,7 @@ void fn_3_F8D00(void) {
     }
     for (y = 0; y < 128; y++) {
         for (x = 0; x < 128; x++) {
-            offset = fn_800247E4(x, y, 128, 2);
+            offset = getTiledTexelOffset(x, y, 128, 2);
             noiseTex[offset] = (u8)(rand() % 4) + 0x7E;
         }
     }
@@ -1224,9 +1224,9 @@ void fn_3_F8BA8(GardenBlockObj* obj) {
         for (x = 0; x < 128; x++) {
             for (y = 0; y < 128; y++) {
                 if (y == 0) {
-                    prev = noiseTex[fn_800247E4(x, 127, 128, 2)];
+                    prev = noiseTex[getTiledTexelOffset(x, 127, 128, 2)];
                 }
-                offset = fn_800247E4(x, y, 128, 2);
+                offset = getTiledTexelOffset(x, y, 128, 2);
                 cur = noiseTex[offset];
                 noiseTex[offset] = prev;
                 prev = cur;

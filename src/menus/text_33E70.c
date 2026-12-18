@@ -1,18 +1,18 @@
 #include "menus/text_33E70.h"
-#include "text/text.h"
-#include "Unknown/File_0x80034e20.h"
+#include "main/text/text.h"
+#include "main/ui/File_0x80034e20.h"
 
 s16 fn_2_53BC8(void *arg0);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 s32 text_initializeNewChannel(UnkText988Arg *arg0, s32 indexOffset, u16 arg2, s32 arg3, s32 arg4, s32 useFlag8);
 void text_setPtrToWhereCharsAreStored(s32 blockIndex, s32 bankIndex, s32 stringIndex);
 
-extern u8 *lbl_2_bss_1A824C;
-extern u8 *lbl_2_bss_1A8248;
+extern u8 *menuWork;
+extern u8 *challengeState;
 extern s16 lbl_2_data_C924[];
 
-// Work area behind lbl_2_bss_1A824C (the 0x190000 window).
-#define WORK_BASE() (lbl_2_bss_1A824C + 0x190000)
+// Work area behind menuWork (the 0x190000 window).
+#define WORK_BASE() (menuWork + 0x190000)
 
 #define REC_S16(rec, off) (*(s16 *)((u8 *)(rec) + (off)))
 
@@ -25,7 +25,7 @@ static inline s16 workS16(s32 off) {
 }
 
 static inline u8 bank8248U8(s32 off) {
-    return *(u8 *)(lbl_2_bss_1A8248 + off);
+    return *(u8 *)(challengeState + off);
 }
 
 static inline TextGraphicsObject *nodeOf(TextScene *scene, TextHandleRec *rec) {

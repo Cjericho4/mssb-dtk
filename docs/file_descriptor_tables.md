@@ -107,7 +107,7 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 
 Symbols that hold descriptors but were left alone, and why:
 
-- `lbl_800EF508` (dol): This is a no-rename proposal. The symbol is already audioFileTable in config/GYQE01/symbols.txt (line 4207, size 0x300, which is 48 descriptors), and include/Unknown/File_0x80062a94.h documents it. The collision flag is set only because the name is this symbol's own existing name.
+- `lbl_800EF508` (dol): This is a no-rename proposal. The symbol is already audioFileTable in config/GYQE01/symbols.txt (line 4207, size 0x300, which is 48 descriptors), and include/main/sound/File_0x80062a94.h documents it. The collision flag is set only because the name is this symbol's own existing name.
 - `lbl_1_data_196C` (debug): The name rests on content alone. The function that reads the table was never decompiled, and the 'debug-menu sound test' index meaning is a guess. The table is also not a copy of audioFileTable: it has 50 slots, some entries appear twice, and entry 77 is missing, so its purpose is unknown. Repo poli
 - `lbl_800E8AA8` (dol): The address is already named relFileTable (size 0x440) at config/GYQE01/symbols.txt:4161, so there is nothing to rename. The collision flag is only the symbol matching itself. The existing name stays per policy. No split: nobody verified that code references +0x30 or +0x60 separately.
 - `lbl_1_data_FB98` (debug): No rename is correct. Per the proposal (not re-checked here), the symbol mixes 63 descriptors with float and viewer data under one float-typed object, so a whole-symbol name would mislead. Split it first.

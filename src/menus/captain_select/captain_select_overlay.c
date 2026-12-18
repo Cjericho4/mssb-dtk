@@ -1,0 +1,310 @@
+#define SQRT2_LINKAGE static
+#include "static/UnknownHomes_Static.h"
+#include "main/challenge/unlocks.h"
+#include "game/UnknownHomes_Game.h"
+#include "menus/captain_select/captain_select_overlay.h"
+#include "main/system/scene_task_list.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/ui/File_0x800363d8.h"
+#include "main/text/text.h"
+#include "game/challenge/challenge_state.h"
+#include "main/frontend/game_set_up_step.h"
+#include "main/team_management/orderchange.h"
+#include "main/frontend/process_code_update.h"
+#include "main/frontend/cursor_lock.h"
+#include "main/ui/File_0x80034cec.h"
+#include "game/match_setup/match_loading.h"
+
+extern u8 lbl_803CBBC4[8];
+extern u8 menuNumber[0x28];
+
+typedef struct {
+    u8 _00[8];
+    u16 id;
+    u8 _0A[6];
+} MenuEntry;
+
+extern MenuEntry lbl_800FEF70[0x5D0 / sizeof(MenuEntry)];
+extern s32 menuCursors[0x16];
+extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
+extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[6];
+extern u8 lbl_803CBCD8[8];
+extern u8 *menuControlVariables;
+extern void initMenuHeaderScene(void);
+extern void fn_8004E2EC(void);
+extern void fn_8004F964(void);
+
+/* This unit's copy of the debug-menu text and tables (the same values as
+ * DebugMenuText in menus/debug_menu_text.h). Kept as separate arrays, as in
+ * text_744C8.c, because the code below indexes lbl_2_data_2AF08 on its own. */
+static char lbl_2_data_2AC60[2][0x20] = { "BAT FIRST", "BAT LAST" };
+static char lbl_2_data_2ACA0[2][0x20] = { "FL", "PC" };
+static char lbl_2_data_2ACE0[4][4] = { "RR", "RL", "LR", "LL" };
+static char lbl_2_data_2ACF0[2][0x20] = { "OFF", "ON" };
+static char lbl_2_data_2AD30[5][0x20] = {
+    "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET",
+};
+static char lbl_2_data_2ADD0[8][0x20] = {
+    "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>",
+};
+static u32 lbl_2_data_2AED0[8] = { 0xFF0F, 0x880F, 0x0FFF, 0x088F, 0xF0FF, 0x808F, 0xF00F, 0x800F };
+static s16 lbl_2_data_2AEF0[12] = { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 };
+static u8 lbl_2_data_2AF08[12] = { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 };
+static u8 lbl_2_data_2AF14[16] = { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 };
+/* Unreferenced; an identical copy is in teamselect.c. */
+static u8 lbl_2_data_2AF24[40] = {
+    2, 5, 4, 3, 8, 3, 4, 5, 2, 6, 0, 1, 8, 6, 7, 1, 2, 0, 7, 4,
+    4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
+};
+
+UIRecordDescriptor captainSelectOverlayLayout[13] = {
+    { 0, 44, { 0 }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 9, { 0 }, 1, 0 },
+    { 0, 43, { 0 }, 0xFFFFFFFF, 0, 8, 0, 9, { 0 }, 1, 0 },
+    { 0, 0, { 0 }, 0xFFFFFFFF, 0, 6, 0, 15, { 0 }, 1, 10 },
+    { 0, 1, { 0 }, 0xFFFFFFFF, 0, 6, 0, 15, { 0 }, 1, 9 },
+    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 8 },
+    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 7 },
+    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 6 },
+    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 5 },
+    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 4 },
+    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 3 },
+    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 2 },
+    { 0, 25, { 0 }, 0xFFFFFFFF, 0, 6, 0, 9, { 0 }, 1, 1 },
+    { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+};
+
+#define SCENE_RECORD(scene, base) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base)].object)
+
+static inline BOOL isAnimationDone(MenuScene *scene, s32 handle, s32 frame) {
+    return !!maybeCheckAndResetGrapicsElement(scene, handle, frame);
+}
+
+static inline BOOL selectionFlagIs(int index, u8 value) {
+    return (lbl_803CBBC4[index] == value) ? TRUE : FALSE;
+}
+
+// .text:0x000738C8 size:0xCC
+void captainSelect_exitOverlay(void) {
+    if (*(u16 *)((u8 *)menuControlVariables + 6) == 5) {
+        insertSceneTask(initMenuHeaderScene, 0);
+    }
+    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+        menuNumber[0] = 0xD;
+        menuNumber[9] = menuNumber[8];
+        menuNumber[8] = lbl_800FEF70[13].id;
+        insertSceneTask(fn_8004E2EC, 0x3000);
+    } else {
+        menuNumber[0] = 0;
+        menuNumber[9] = menuNumber[8];
+        menuNumber[8] = lbl_800FEF70[0].id;
+        insertSceneTask(fn_8004F964, 0x3000);
+    }
+}
+
+// .text:0x00073758 size:0x170
+void captainSelect_initOverlay(void) {
+    DrawingSceneStruct *node = currentDrawingItem;
+    MenuScene *scene = (MenuScene *)node;
+    int i;
+
+    addGraphicsElementToScene(node, captainSelectOverlayLayout);
+    for (i = 0; i < 8; i++) {
+        SCENE_RECORD(scene, 4 + i)->frame = cursorPositions.roster.rosterCharID[0][1 + i] << 16;
+    }
+    lbl_803CBCD8[5] = 0;
+    currentDrawingItem->func = captainSelect_updateOverlay;
+}
+
+// .text:0x0007308C size:0x6CC
+void captainSelect_updateOverlay(void) {
+    MenuScene *scene = (MenuScene *)currentDrawingItem;
+
+    switch (lbl_803CBBC4[0]) {
+    case 1:
+        fn_2_72E54(scene);
+        fn_2_72DDC(scene);
+        break;
+    case 2:
+        fn_2_72D60(scene);
+        fn_2_72CB4(scene);
+        break;
+    case 3:
+        fn_2_72A88(scene);
+        fn_2_72A58();
+        break;
+    case 71:
+        fn_2_728C0(scene);
+        fn_2_72814(scene);
+        break;
+    }
+    if (lbl_803CBCD8[5]) {
+        lbl_803CBCD8[5] = 0;
+        removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
+        removeCurrentDrawingItem();
+    }
+}
+
+// .text:0x0007302C size:0x60
+s32 fn_2_7302C(void) {
+    s32 i;
+
+    for (i = 0; i < (superstarUnlocked[0xF4] ? 6 : 5); i++) {
+        if (Static_Stats_Tables.captainSelectedID[0] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][i]) {
+            return i;
+        }
+    }
+    return i;
+}
+
+// .text:0x00073028 size:0x4
+void fn_2_73028(void) {
+}
+
+// .text:0x00072E54 size:0x1D4
+void fn_2_72E54(MenuScene *scene) {
+    s32 found = -1;
+    s32 i;
+
+    if (selectionFlagIs(2, 0)) {
+        SCENE_RECORD(scene, 0)->frame = 0;
+        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+        SCENE_RECORD(scene, 1)->frame = 0;
+        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
+        for (i = 0; i < 6; i++) {
+            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]]) {
+                found = i;
+                break;
+            }
+        }
+        SCENE_RECORD(scene, 2)->frame = lbl_2_data_2AF08[found] << 18;
+        for (i = 0; i < 6; i++) {
+            if (captainIDOrderedOnCapSS[i] == mapCaptainCursorPositionToCharID[menuCursors[4]]) {
+                break;
+            }
+        }
+        lbl_803CBBC4[2] = 1;
+        lbl_803CBBC4[3] = 1;
+    }
+}
+
+// .text:0x00072DDC size:0x78
+void fn_2_72DDC(MenuScene *scene) {
+    if (selectionFlagIs(3, 1)) {
+        if ((maybeCheckAndResetGrapicsElement(scene, 0, 25) ? TRUE : FALSE) == TRUE) {
+            lbl_803CBBC4[3] = 0;
+            lbl_803CBBC4[2] = 0;
+            lbl_803CBBC4[0] = 0;
+        }
+    }
+}
+
+// .text:0x00072D60 size:0x7C
+void fn_2_72D60(MenuScene *scene) {
+    if (selectionFlagIs(2, 0)) {
+        SCENE_RECORD(scene, 0)->frame = 25 << 16;
+        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        SCENE_RECORD(scene, 1)->frame = 25 << 16;
+        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+        lbl_803CBBC4[2] = 1;
+        lbl_803CBBC4[3] = 1;
+    }
+}
+
+// .text:0x00072CB4 size:0xAC
+void fn_2_72CB4(MenuScene *scene) {
+    if (selectionFlagIs(3, 1)) {
+        s32 ready = isAnimationDone(scene, 0, 0);
+
+        ready += isAnimationDone(scene, 1, 0);
+        if (ready == 2) {
+            lbl_803CBBC4[3] = 0;
+            lbl_803CBBC4[2] = 0;
+            lbl_803CBBC4[0] = 0;
+            lbl_803CBBC4[4] = 1;
+        }
+    }
+}
+
+// .text:0x00072A88 size:0x22C
+void fn_2_72A88(MenuScene *scene) {
+    s32 found = -1;
+    s32 i;
+
+    if (selectionFlagIs(2, 0)) {
+        for (i = 0; i < 6; i++) {
+            if (captainIDOrderedOnCapSS[i] == challengeCaptainCharIDArray[superstarUnlocked[0xF4]][menuCursors[4]]) {
+                found = i;
+                break;
+            }
+        }
+        SCENE_RECORD(scene, 2)->frame = lbl_2_data_2AF08[found] << 18;
+        SCENE_RECORD(scene, 3)->frame = lbl_2_data_2AF08[found] << 18;
+        for (i = 0; i < 8; i++) {
+            SCENE_RECORD(scene, 4 + i)->frame = cursorPositions.roster.rosterCharID[0][1 + i] << 16;
+        }
+        lbl_803CBBC4[2] = 1;
+        lbl_803CBBC4[3] = 1;
+    }
+}
+
+// .text:0x00072A58 size:0x30
+void fn_2_72A58(void) {
+    if (selectionFlagIs(3, 1)) {
+        lbl_803CBBC4[3] = 0;
+        lbl_803CBBC4[2] = 0;
+        lbl_803CBBC4[0] = 0;
+    }
+}
+
+// .text:0x000729E0 size:0x78
+void fn_2_729E0(MenuScene *scene) {
+    if (selectionFlagIs(2, 0)) {
+        SCENE_RECORD(scene, 0)->frame = 25 << 16;
+        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
+        SCENE_RECORD(scene, 1)->frame = 25 << 16;
+        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_FORWARD;
+        lbl_803CBBC4[2] = 1;
+        lbl_803CBBC4[3] = 1;
+    }
+}
+
+// .text:0x0007293C size:0xA4
+void fn_2_7293C(MenuScene *scene) {
+    if (selectionFlagIs(3, 1)) {
+        s32 ready = isAnimationDone(scene, 0, 25);
+
+        ready += isAnimationDone(scene, 1, 25);
+        if (ready == 2) {
+            lbl_803CBBC4[3] = 0;
+            lbl_803CBBC4[2] = 0;
+            lbl_803CBBC4[0] = 0;
+        }
+    }
+}
+
+// .text:0x000728C0 size:0x7C
+void fn_2_728C0(MenuScene *scene) {
+    if (selectionFlagIs(2, 0)) {
+        SCENE_RECORD(scene, 0)->frame = 25 << 16;
+        SCENE_RECORD(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        SCENE_RECORD(scene, 1)->frame = 25 << 16;
+        SCENE_RECORD(scene, 1)->playMode = UI_PLAY_BACKWARD;
+        lbl_803CBBC4[2] = 1;
+        lbl_803CBBC4[3] = 1;
+    }
+}
+
+// .text:0x00072814 size:0xAC
+void fn_2_72814(MenuScene *scene) {
+    if (selectionFlagIs(3, 1)) {
+        s32 ready = isAnimationDone(scene, 0, 0);
+
+        ready += isAnimationDone(scene, 1, 0);
+        if (ready == 2) {
+            lbl_803CBBC4[3] = 0;
+            lbl_803CBBC4[2] = 0;
+            lbl_803CBBC4[0] = 0;
+            lbl_803CBBC4[4] = 1;
+        }
+    }
+}

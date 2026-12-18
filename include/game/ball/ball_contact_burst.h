@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void fn_3_15F648(void);
+void ballCollisionBurst_spawn(void);
 
 #endif // !__GAME_BALL_BALL_CONTACT_BURST_H_

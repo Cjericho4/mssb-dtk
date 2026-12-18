@@ -12,35 +12,35 @@
 #include "game/math/game_math.h"
 #include "game/ball/collision_primitives.h"
 #include "Dolphin/mtxext.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
+#include "main/graphics/File_0x80052734.h"
 #include "Dolphin/stl.h"
 #include "C3/control.h"
 #include "Dolphin/os.h"
 #include "game/fielding/fielder.h"
 #include "C3/actor/actorAnim.h"
-#include "text/text.h"
-#include "Unknown/File_0x80024d2c.h"
-#include "Unknown/particle_effects.h"
-#include "Unknown/File_0x8004c094.h"
-#include "Unknown/File_0x80034cec.h"
-#include "Unknown/File_0x800bde8c.h"
-#include "Unknown/File_0x8001b728.h"
+#include "main/text/text.h"
+#include "main/model/actor_util.h"
+#include "main/effects/particle_effects.h"
+#include "main/effects/dust.h"
+#include "main/ui/File_0x80034cec.h"
+#include "main/graphics/shadow_map.h"
+#include "main/model/File_0x8001b728.h"
 #include "game/stadium/stadium_star.h"
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
 #include "game/ball/ball_physics.h"
 #include "game/sound/m_sound.h"
-#include "Unknown/File_0x800acf14.h"
-#include "Unknown/File_0x800bdc88.h"
-#include "Unknown/File_0x800bdd74.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x80023b90.h"
+#include "main/system/memory_stack.h"
+#include "main/model/File_0x800bdc88.h"
+#include "main/model/File_0x800bdd74.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/system/scene_task_list.h"
+#include "main/model/character_lighting.h"
 #include "game/stadium/sta_c2.h"
-#include "Unknown/sub.h"
+#include "main/system/sub.h"
 #include "C3/light/light.h"
-#include "Unknown/File_0x800bd478.h"
+#include "main/model/File_0x800bd478.h"
 #include "HugeAnimStruct.h"
 
 typedef struct _CastleMaterialFlags {
@@ -217,7 +217,7 @@ typedef struct _CastleSmokeEmitter {
 
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern u8 drawBufferIndex;
-extern void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY);
+extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 extern void fn_800BDF70(StadiumModel* model);
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
@@ -323,7 +323,7 @@ typedef struct _CastleObjControl {
 } CastleObjControl;
 
 extern void fn_80035750(void* a, void* b, int c);
-extern UIRecordDescriptor lbl_3_data_10C1C[];
+extern UIRecordDescriptor bowserCastleRecords[];
 
 typedef enum _THWOMP_STATE {
     THWOMP_PERCHED,
@@ -438,7 +438,7 @@ static CastleFireSpawner BowserStadFireSpawners[11] = {
     { 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0 },
 };
 
-static CastleSlotPlacement lbl_3_data_17704[11] = {
+static CastleSlotPlacement castleSlotPlacements[11] = {
     { -12.891f, -5.93f, 87.961f, 348.0f, 4, 1, 1, 6 },
     { 12.891f, -5.93f, 87.961f, 12.0f, 4, 1, 1, 6 },
     { -23.0f, -0.02f, 72.0f, 0.0f, 5, 1, 2, 6 },
@@ -488,7 +488,7 @@ typedef struct _CastleSparkScene {
 static u32 lbl_3_bss_9F0C[5];
 static CastleActEffect lbl_3_bss_9EB0;
 static CastleActEffect lbl_3_bss_9E54;
-static CastleGfxScene* lbl_3_bss_9E50;
+static CastleGfxScene* castleGfxScene;
 static u8 lbl_3_bss_9E48[8];
 static Vec lbl_3_bss_9DE8[8];
 static u8 lbl_3_bss_9DE7;
@@ -598,7 +598,7 @@ void loadBowserCastle(void** files) {
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
     animateBallRelated(hugeAnimStruct.actorTables[3], idx + 1, idx + 1, files[ids[6]], 0, 0);
     for (i = 0; i < animCount; i++) {
-        fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
+        storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
@@ -616,8 +616,8 @@ void loadBowserCastle(void** files) {
     actRelated(files[ids[12]], &lbl_3_bss_9E54);
     actorRelated(&lbl_3_bss_9E54, 0, 0);
     fn_80035750(files[ids[15]], files[ids[14]], 5);
-    lbl_3_bss_9E50 = (CastleGfxScene*)insertSceneTask(fn_3_C3C2C, 2);
-    addGraphicsElementToScene((DrawingSceneStruct*)lbl_3_bss_9E50, lbl_3_data_10C1C);
+    castleGfxScene = (CastleGfxScene*)insertSceneTask(fn_3_C3C2C, 2);
+    addGraphicsElementToScene((DrawingSceneStruct*)castleGfxScene, bowserCastleRecords);
 
     stadiumObjectCollision.objectCount = 0x20;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, 32 * sizeof(StadiumObject));
@@ -780,13 +780,13 @@ void loadBowserCastle(void** files) {
         done = FALSE;
         lbl_3_bss_9DE1 = 0;
         lbl_3_bss_9DE0 = n;
-        for (j = 0, padCfg = lbl_3_data_17704; j < 10; j++, padCfg++) {
+        for (j = 0, padCfg = castleSlotPlacements; j < 10; j++, padCfg++) {
             if (padCfg->usedFlag == 7) {
                 done = TRUE;
             }
             if (done) {
                 for (k = j; k < 11; k++) {
-                    lbl_3_data_17704[k].usedFlag = 7;
+                    castleSlotPlacements[k].usedFlag = 7;
                 }
                 break;
             }
@@ -848,7 +848,7 @@ void loadBowserCastle(void** files) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         initBowserCastleCollisionBoxes();
     }
-    fn_800528AC(thwomp_screenShake);
+    setCameraShakeCallback(thwomp_screenShake);
     for (i = 0; i < 6; i++) {
         emitter = allocParticleEffect(fn_3_C30F0, 0x80, 0, 0x15, TRUE, 0);
         if (emitter != NULL) {
@@ -883,7 +883,7 @@ void initBowserCastleCollisionBoxes(void) {
 }
 
 // .text:0x000C823C size:0x78 mapped:0x807072D0
-TriangleGroup* fn_3_C823C(int offset, Mtx m) {
+TriangleGroup* bowserCastle_getHazardTriangles(int offset, Mtx m) {
     StadiumObject* obj = &stadiumObjectCollision.objects[offset];
 
     CTRLBuildMatrix((Control*)obj, m);
@@ -942,7 +942,7 @@ void thwomp_slamControl(CastleThwompObj* thwomp) {
             thwomp->state = THWOMP_PERCHED;
             thwomp->checkForSlam = TRUE;
             CTRLSetTranslation((Control*)thwomp, thwomp->pos.x, thwomp->pos.y, thwomp->pos.z);
-            pitchingMachinePitching(thwomp->index + 0x3E);
+            freeParticleGroupsOfType(thwomp->index + 0x3E);
             thwomp->resetPending = TRUE;
         }
         if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
@@ -994,7 +994,7 @@ void thwomp_slamControl(CastleThwompObj* thwomp) {
             thwomp->state = THWOMP_GROUNDED;
             thwomp->framesOnGround = 0;
             startScreenShake = TRUE;
-            fn_800528AC(thwomp_screenShake);
+            setCameraShakeCallback(thwomp_screenShake);
             initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 5, &soundPos,
                                            NULL, 9);
         }
@@ -1202,8 +1202,8 @@ void flameControl(CastleFireObj* fire) {
             fire->state = FLAME_IDLE;
             CTRLSetTranslation((Control*)fire, fire->pos.x, fire->pos.y, fire->pos.z);
             fire->visible = FALSE;
-            pitchingMachinePitching(fire->id + 0x2A);
-            pitchingMachinePitching(fire->id + 0x34);
+            freeParticleGroupsOfType(fire->id + 0x2A);
+            freeParticleGroupsOfType(fire->id + 0x34);
             fire->resetPending = TRUE;
         }
         return;
@@ -1262,7 +1262,7 @@ void flameControl(CastleFireObj* fire) {
             hit = 2;
         }
         if (hit) {
-            pitchingMachinePitching(fire->id + 0x2A);
+            freeParticleGroupsOfType(fire->id + 0x2A);
             if (hit == 1) {
                 handle = allocParticleEffect(fn_3_C4724, 0x80, 0, 0x18, TRUE, fire->id + 0x34);
                 if (handle != NULL) {
@@ -1377,7 +1377,7 @@ void fn_3_C597C(s32 objIndex) {
     StadiumObject* obj = &stadiumObjectCollision.objects[objIndex];
     CastleFireballEmitter* handle;
 
-    pitchingMachinePitching(((CastleHazardObj*)obj)->_A8 + 0x2A);
+    freeParticleGroupsOfType(((CastleHazardObj*)obj)->_A8 + 0x2A);
     handle = allocParticleEffect(fn_3_C4724, 0x80, 0, 0x18, TRUE, ((CastleHazardObj*)obj)->_A8 + 0x34);
     if (handle != NULL) {
         fn_3_C444C(handle, obj);
@@ -1398,7 +1398,7 @@ void preDrawCastleFireballParticles(StadiumObject* obj) {
 
     cam = returnFloatFromModeIndex(returnsCurrentMode());
     PSMTXMultVec(cam->view, &((CastleFireballTarget*)obj)->anchorPos, &anchorView);
-    handle = fn_800339F0(0, ((CastleHazardObj*)obj)->_A8 + 0x2A);
+    handle = findParticleGroup(0, ((CastleHazardObj*)obj)->_A8 + 0x2A);
     if (handle == NULL) {
         return;
     }
@@ -1420,7 +1420,7 @@ void preDrawCastleFireballParticles(StadiumObject* obj) {
 // .text:0x000C54D0 size:0x218 mapped:0x80704564
 void fn_3_C54D0(StadiumObject* obj) {
     CastleFlameEmitter* handle =
-        (CastleFlameEmitter*)fn_800339F0(0, ((CastleHazardObj*)obj)->_A8 + 0x2A);
+        (CastleFlameEmitter*)findParticleGroup(0, ((CastleHazardObj*)obj)->_A8 + 0x2A);
     CastleFlameParticle* p;
     camera_803c639c_s* cam;
 
@@ -1718,7 +1718,7 @@ void stadiumObjCollision_Castle(s32* idx, s32* count) {
             stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
         initBoundingBoxLimits();
         for (j = 0; j < 10; j++) {
-            if (i == lbl_3_data_17704[j].group && lbl_3_data_17704[j].usedFlag != 7) {
+            if (i == castleSlotPlacements[j].group && castleSlotPlacements[j].usedFlag != 7) {
                 if (stadiumObjectCollision.objects[j + lbl_3_bss_9DE0]._90b1) {
                     ((s32*)stadiumObjectCollision.vertexData)[off] = j + lbl_3_bss_9DE0;
                     off++;
@@ -1831,10 +1831,10 @@ void fn_3_C3E94(Vec* p, int idx) {
     s16 sx;
     s16 sy;
 
-    fn_800528C0(p->x, p->y, p->z, &sx, &sy);
-    ((CastleGfxObject*)graphicsRelatedArray[lbl_3_bss_9E50->firstHandle + idx].object)->pos.x = sx;
-    ((CastleGfxObject*)graphicsRelatedArray[lbl_3_bss_9E50->firstHandle + idx].object)->pos.y = sy;
-    ((CastleGfxObject*)graphicsRelatedArray[lbl_3_bss_9E50->firstHandle + idx].object)->pos.z = 0.0f;
+    worldToScreen(p->x, p->y, p->z, &sx, &sy);
+    ((CastleGfxObject*)graphicsRelatedArray[castleGfxScene->firstHandle + idx].object)->pos.x = sx;
+    ((CastleGfxObject*)graphicsRelatedArray[castleGfxScene->firstHandle + idx].object)->pos.y = sy;
+    ((CastleGfxObject*)graphicsRelatedArray[castleGfxScene->firstHandle + idx].object)->pos.z = 0.0f;
 }
 
 void fn_3_C3C2C(void) {
@@ -1860,7 +1860,7 @@ void fn_3_C3C2C(void) {
     }
     if (lbl_3_bss_9DE7 != 0) {
         removeCurrentDrawingItem();
-        removeGraphicsElementFromScene((DrawingSceneStruct*)lbl_3_bss_9E50);
+        removeGraphicsElementFromScene((DrawingSceneStruct*)castleGfxScene);
         lbl_3_bss_9DE7 = 0;
     }
 }
@@ -1873,7 +1873,7 @@ void thwomp_screenShake(camera_803c639c_s* cam) {
     if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL || cam == NULL) {
         thwompScreenShakeTimeRemaining = 0;
         startScreenShake = FALSE;
-        fn_800528B4();
+        clearCameraShakeCallback();
         return;
     }
     if (startScreenShake) {
@@ -1886,7 +1886,7 @@ void thwomp_screenShake(camera_803c639c_s* cam) {
     offset.x = (f32)(rand() % 20 - 10) / 17.0f;
     offset.y = (f32)(rand() % 20 - 10) / 17.0f;
     offset.z = 0.0f;
-    PSMTXInverse(fn_80052768_getCamera(0)->view, invView);
+    PSMTXInverse(getCameraByMode(0)->view, invView);
     PSMTXMultVecSR(invView, &offset, &offset);
     cam->eye.x += offset.x;
     cam->eye.y += offset.y;
@@ -2200,7 +2200,7 @@ void fn_3_C23E0(void) {
     StadiumObject* obj;
     s32 i;
 
-    fn_800BF058(fn_3_B8184);
+    setShadowModelCallback(fn_3_B8184);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         obj = &stadiumObjectCollision.objects[i];
 
@@ -2252,7 +2252,7 @@ void fn_3_C2244(void) {
     }
     if (*((u8*)item + 0x2A) != 0) {
         addDrawCallback(1, &lbl_3_data_17804[drawBufferIndex]);
-        PSMTXCopy(fn_80052768_getCamera(0)->view, lbl_3_data_17804[drawBufferIndex].mtx);
+        PSMTXCopy(getCameraByMode(0)->view, lbl_3_data_17804[drawBufferIndex].mtx);
         lbl_3_data_17804[drawBufferIndex].item = item;
     }
 }

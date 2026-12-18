@@ -31,19 +31,19 @@
 #include "game/sound/m_sound.h"
 #include "game/stadium/stadium_framework.h"
 #include "musyx/musyx.h"
-#include "Unknown/File_0x8004abd8.h"
-#include "challenge/challenge_progress.h"
-#include "Unknown/File_0x8001e460.h"
-#include "Unknown/File_0x8001f228.h"
-#include "Unknown/File_0x800204cc.h"
-#include "Unknown/File_0x80035838.h"
-#include "Unknown/File_0x80062a50.h"
-#include "Unknown/File_0x800a7568.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x800203e0.h"
-#include "Unknown/File_0x80014d4c.h"
-#include "Unknown/File_0x80014e50.h"
-#include "Unknown/File_0x80014f40.h"
+#include "main/effects/hand_foot_effects.h"
+#include "main/challenge/challenge_progress.h"
+#include "main/model/File_0x8001e460.h"
+#include "main/model/File_0x8001f228.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/ui/File_0x80035838.h"
+#include "main/sound/File_0x80062a50.h"
+#include "main/file/dvd_cancel.h"
+#include "main/system/scene_task_list.h"
+#include "main/ui/File_0x800203e0.h"
+#include "main/model/File_0x80014d4c.h"
+#include "main/model/File_0x80014e50.h"
+#include "main/model/File_0x80014f40.h"
 #include "game/match_setup/pause_menu.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_matchMain
 #include "header_rep_data.h"
@@ -58,8 +58,8 @@ extern void* lbl_3_common_bss_1323C[];
 extern u8 lbl_3_common_bss_134C4[];
 
 extern void unkPauseSimulationCheck(void);
-extern void cleanupCharacters(void);
-extern void fn_3_90434(void);
+extern void soundBank_unloadMinigamePlayers(void);
+extern void sound_stopAllForExit(void);
 extern void unregisterMatchHudObjects(void);
 extern void toyFieldInit(void);
 extern void minigames_init(void);
@@ -167,7 +167,7 @@ void transferSomeValuesOnMatchLoad(void) {
 }
 
 // .text:0x0005AE0C size:0x90 mapped:0x80699EA0
-void fn_3_5AE0C(void) {
+void initMatchAndStartSimulation(void) {
     resetInputTrackers();
     g_UnkSimulation_31AC0._08 = 0;
     g_UnkSimulation_31AC0._07 = 0;
@@ -179,7 +179,7 @@ void fn_3_5AE0C(void) {
     }
     g_Minigame._19AB = 0;
     fn_3_6C150();
-    fn_3_8F1C8();
+    sound_initMatchSound();
     currentDrawingItem->func = gameSimulationFunction;
 }
 
@@ -355,7 +355,7 @@ void exitToMenuControl(void) {
         pauseAnimations();
         animRelated[0x96] = 1;
         if (g_d_GameSettings.minigamesEnabled) {
-            cleanupCharacters();
+            soundBank_unloadMinigamePlayers();
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
                 cleanupMinigameResources();
             }
@@ -363,10 +363,10 @@ void exitToMenuControl(void) {
             cleanupMinigameResources();
         }
         setNullPtrForStadiumObjs();
-        fn_3_BC224();
+        contactWord_removeSceneElement();
         unregisterMatchHudObjects();
         resetGameStadiumStateOnExit();
-        fn_3_902FC();
+        sound_resetVolume();
         transitionToReplay();
         g_GameLogic.framesOfExitingToMenu++;
         g_d_GameSettings._55 = 1;
@@ -375,7 +375,7 @@ void exitToMenuControl(void) {
         g_GameLogic.framesOfExitingToMenu++;
         break;
     case 0x1D:
-        fn_3_90434();
+        sound_stopAllForExit();
         g_GameLogic.framesOfExitingToMenu++;
         break;
     case 0x1E:

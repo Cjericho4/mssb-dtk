@@ -44,7 +44,7 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `ball_contact_burst.c` | `rep_3C80` | 1 (0) | 556 | Particle burst and emitter at bat-ball contact; sole caller `ball_physics.c`. | med |
+| `ball_collision_burst.c` | `rep_3C80` | 1 (0) | 556 | Particle burst and emitter when the ball hits the stadium (water roll, burst by collision type); sole caller `ballCollisionLogic`. Was `ball_contact_burst.c` until 2026-12-17. | med |
 | `ball_fielder_collision.c` | `rep_4090` | 5 (2) | 4,808 | Ball↔fielder collision detection. | med |
 | `ball_physics.c` | `rep_540` | 44 (34) | 40,344 | Core ball state machine: bounce/roll, air→landed, fair/foul, dead ball, ground-rule double, hit classification, throw-time estimation. | high |
 | `ball_trajectory.c` | `rep_17E0` | 1 (1) | 672 | `categorizeBallTrajectory` only. | high |
@@ -116,7 +116,7 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 |---|---|---|---|---|---|
 | `hud_gauges.c` | `rep_1770` | 15 (9) | 13,292 | Star gauge, score/inning HUD, ball-strike-out counter, on-base chemistry links, and `matchHudDrawingControl`, which registers those draws. `.data 0xF4A8-0xF4E0` starts at the first table. The linker supplies the four alignment bytes at `0xF4A4`. | high |
 | `hud_scoreboard.c` | `rep_16B8` | 43 (23) | 23,588 | Scoreboard, RBI score updates, star-chance HUD, diamond minimap, end-of-game animation. Owns `.data 0x8D88-0xF4A4`, the HUD, minigame and practice UI descriptor tables formerly in `data_only/data_8D88.c`. | high |
-| `outs_indicator.c` | `rep_1610` + 2 fns from `character_loading.c` | 3 (0) | 840 | Outs indicator: creates the two out lamps and updates them each frame from `g_BallsStrikesOuts.outs` (Toy Field: outs remaining) via `setIndicatorSlotState`. | med |
+| `outs_indicator.c` | `rep_1610` + 2 fns from `character_loading.c` (now `sound/sound_bank_loading.c`) | 3 (0) | 840 | Outs indicator: creates the two out lamps and updates them each frame from `g_BallsStrikesOuts.outs` (Toy Field: outs remaining) via `setIndicatorSlotState`. | med |
 | `runner_items.c` | `rep_9B0` | 4 (0) | 708 | Small helpers used by the versus screens and replay (a `VsFadeItem` callback, an `AnimScreenState` setter, fielder roster-slot setup). No HUD drawing; the name is provisional. | inferred |
 | `toyfield_score_update.c` | `rep_1668` + `auto_00_0009143C` | 1 (1) | 228 | `hud_ScoreUpdate_ToyFieldOffScreenPlayers`: queues the off-screen-player and RBI score-update drawing functions. Matching. | high |
 
@@ -127,13 +127,14 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | `game_math.c` | `rep_1838` | 26 (24) | 5,524 | Angle and vector library: short-angle↔radian conversion, `atan2`, normalisation, line intersection, clamping, game RNG. | high |
 | `spline.c` | `rep_140` | 8 (7) | 8,496 | Generic 2D/3D spline build, resample and evaluate; `spline2D_evaluatePoints` is the baserunning wrapper. Also used by the camera, scene effects and Star Dash. | high |
 
-## sound/ — 1 file, 39 fns (19 named)
+## sound/ — 2 files, 56 fns (20 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `m_sound.c` | *(unchanged)* | 39 (19) | 22,208 | Stadium emitters, ball-bounce SFX, height-based adjustment, at-bat cues, replay transition. | high |
+| `sound_bank_loading.c` | gap `0x90754` | 17 (1) | 2,464 | Match-load steps that load, push and free sound banks: per-character voice banks, per-stadium banks and minigame banks (`audioFileDescriptors`, `fn_800216F8`/`fn_80021518`/`fn_800214D0`), called from `match_loading.c`. Was `match_setup/character_loading.c` until 2026-12-17. | med |
 
-## match_setup/ — 19 files, 139 fns (92 named)
+## match_setup/ — 18 files, 122 fns (91 named)
 
 The glue that stands a match up and tears it down — loading and transition state,
 controller input, the versus/championship/home-run screens and pause entry — plus the
@@ -148,7 +149,6 @@ moved out to `replay/`, `stats/` and `challenge/` on 2026-10-08.
 | `ai_tables.c` | `data_only/data_1880.c` | 0 (0) | — | Data-only TU: the AI probability tables and constants (`.data 0x1880-0x1D28`): pitcher AI (`invertAILevels`, `chargePitchProb`, `perfectPitchProb`, `changeUpProb`, `pickOffProb`, ...), then batter AI, `aiDashProbabilities`, fielder-AI, runner and batter-steal tables. Users (`batter_ai`, `pitcher_ai`, `fielder`, `fielder_ai`, `runner`, `ai_defaults`) all reach it by symbol; the pitcher tables come before the batter tables although `batter_ai.c` links first, so it is not any code unit's own `.data`. The versus-screen tables from `0x1D28` belong to `versus_screens.c`. | med |
 | `at_bat_setup.c` | `auto_00_0001E154` | 3 (3) | 664 | Between-at-bat setup: `betweenABSetPitcherBatter`, lineup/batting-order snapshot (`someRosterMemoryManagement`), `initializeAIConstants`. | med |
 | `character_constants.c` | `data_only/data_69C0.c` | 0 (0) | — | Data-only TU of per-character / per-actor constants (`.data 0x69C0-0x8088`), mostly 54-row tables indexed by character: `BatterHitbox`, `ChargePowerConstants`, `hitByPitchHitboxes`, `runnerCharConsts`, `FielderHitboxConsts`, `throwWindupReleaseFrames`, `bodyCheckFrameRelatedConstants`, `barrelCollisionHitboxes`; also a few per-fielder-position flag bytes and a minigame `UIRecordDescriptor` table. Users across batting, pitching, baserunning, fielding, animation, `roster_init` and the minigames all reach it by symbol. | med |
-| `character_loading.c` | gap `0x90754` | 17 (1) | 2,464 | Match-load step functions for character models and animation files, called from `match_loading.c`. | med |
 | `controller_input.c` | `rep_10E8` | 3 (3) | 2,012 | Controller input reading and magnitude interpretation; `resetInputTrackers`. | high |
 | `game_rel_entry.c` | `rep_0` | 0 (0) | — | REL `_prolog`/`_epilog`; a leftover debug mode/stadium picker (`fn_3_258`, whose data still lists Japanese NPB stadium names) and the roster ARAM load (`maybeProcessTeamData`). | med |
 | `loading_state.c` | `rep_60` | 1 (1) | 632 | `manageLoadingState`. | high |
@@ -296,7 +296,7 @@ Every such unit has now been paired and moved out of this folder; the last four
 
 The code units that used to sit here have all been named and moved out:
 `rep_3C28`, `rep_3C80` and `rep_3D50` on 2026-10-08
-(`batting/star_swing_bowser.c`, `ball/ball_contact_burst.c`,
+(`batting/star_swing_bowser.c`, `ball/ball_collision_burst.c`,
 `batting/star_swing_wario_waluigi.c`), and on 2026-10-18 `rep_3B70` ->
 `batting/star_effect_glow.c`, `rep_3CE0` -> `minigame/minigame_winner_spotlight.c`
 and `rep_3E00` -> `practice/practice_model_load.c` (with `hud/rep_21F8` ->
@@ -322,7 +322,7 @@ below is named but unfoldered because the module has exactly one scene dispatche
 On 2026-10-19 every remaining unclaimed `.text` gap except `0x0-0x110`
 (`_prolog`/`_epilog`) and `0x13BA4-0x14574` (now
 `captain_select/debug_unlocks.c`) was cut into 35 `text_XXXXX.c` stub units, named by
-`.text` offset like `text_0323C.c`. These are address-window cuts of roughly
+`.text` offset like `text_33E70.c`. These are address-window cuts of roughly
 8-10 KB at function boundaries, not recovered TU boundaries: a single gap may
 belong to the neighbouring `rep_XXXX` unit or to one of the rodata-only
 `repHeaderData` slots next to it, so expect merges and renames later.
@@ -332,7 +332,7 @@ only `.rodata`. The latter are `rep_0010`, `rep_0060`, `rep_00B0`,
 `rep_0100`, `rep_0150`, `rep_0278`, `rep_02C8`, `rep_0318`, `rep_0398`,
 `rep_06E0`, `rep_0898`, `rep_09B8`, `rep_0A08`, `rep_0C50`, `rep_0CA0`,
 `rep_0D40`, `rep_0D90`, `rep_0F10`, `rep_0FD8` and `rep_11C0`.
-The former `.rodata` units `rep_07F0.c` and `rep_0CF0.c` now contain
+The former `.rodata` units `rep_07F0.c` (now `challenge/challenge_movie.c`) and `rep_0CF0.c` (now `memory_card_check.c`) now contain
 movie playback and a memory card check, respectively.
 
 The table below records the original priority list from the 2026-08
@@ -340,18 +340,18 @@ objdiff report. For current scores, use the build report.
 
 | unit | fuzzy % | fns | notes |
 |---|---|---|---|
-| `rep_1028` | 2.72% | 88 | large, unnamed |
-| `rep_0B08` | 1.33% | 132 | large, 1/132 named (`checkForButtonPressToSkip_maybe`) |
+| `challenge/challenge_map_objects` (was `rep_1028`) | 2.72% | 88 | large, unnamed |
+| `challenge/challenge_map_actors` (was `rep_0B08`) | 1.33% | 132 | large, 1/132 named (`checkForButtonPressToSkip_maybe`) |
 | `rep_08E8` | 1.02% | 45 | unnamed |
 | `rep_0DE0` | 0.78% | 17 | unnamed |
-| `rep_0788` | 0.65% | 150 | unnamed; likely the character-select engine (its largest function calls `changeScreenVariables` with team-select/challenge-map/main-menu targets, the css transition set) |
-| `rep_0F60` | 0.61% | 25 | unnamed |
+| `challenge/challenge_board` (was `rep_0788`) | 0.65% | 150 | unnamed; likely the character-select engine (its largest function calls `changeScreenVariables` with team-select/challenge-map/main-menu targets, the css transition set) |
+| `challenge/challenge_map_models` (was `rep_0F60`) | 0.61% | 25 | unnamed |
 | `rep_0840` | 0.58% | 1 | unnamed, single function |
 | `menu_camera` (was `rep_10C0`) | 0.53% | 11 | menu-scene camera: presets, spring smoothing, debug free-look |
-| `rep_0AB0` | 0.23% | 12 | 1/12 named (`recordsScreen`) |
-| `rep_0730` | 0.12% | 1 | unnamed, single function |
+| `records_screen` (was `rep_0AB0`) | 0.23% | 12 | 1/12 named (`recordsScreen`) |
+| `menu_tables_init` (was `rep_0730`) | 0.12% | 1 | unnamed, single function |
 
-The 2026-08 report also placed `rep_01A0` at 98.50% fuzzy with 9/10
+The 2026-08 report also placed `menu_music` (then `rep_01A0`) at 98.50% fuzzy with 9/10
 functions matched. This menu sound unit now links as `Matching`.
 
 ### Menu code and data boundaries
@@ -366,26 +366,26 @@ See [the split history](splits.md) for the link evidence.
 | File | Section ranges | Purpose |
 |---|---|---|
 | `main_menu.c` | `.data 0x180-0x71C` | The debug table, file descriptors and menu names precede the jump tables at `0x624`. |
-| `text_0323C.c` | `.data 0x720-0x1000`, `.bss 0x3A0-0x758` | Character selection tables, handedness and saved roster IDs. `NonMatching`. |
+| `character_select/character_select.c` | `.data 0x720-0x1000`, `.bss 0x3A0-0x758` | Character selection tables, handedness and saved roster IDs. `NonMatching`. |
 | `text_35EC0.c` | `.text 0x35EC0-0x37460`, `.data 0x12040-0x12170` | Challenge screen controls and their two jump tables, up to the first movie descriptor. |
-| `rep_07F0.c` | `.text 0x37460-0x37D98`, `.rodata 0x7F0-0x840`, `.data 0x12170-0x12298`, `.bss 0x15A0-0x15B8` | Movie playback, constants, file descriptors, callback table and decoder work area. |
+| `challenge/challenge_movie.c` | `.text 0x37460-0x37D98`, `.rodata 0x7F0-0x840`, `.data 0x12170-0x12298`, `.bss 0x15A0-0x15B8` | Movie playback, constants, file descriptors, callback table and decoder work area. |
 | `text_37F04.c` | `.text 0x37D98-0x399C0` | Challenge screen tasks, starting with the timer after the movie. The record grid table at `0x122B8-0x12304` now belongs to `text_3A8FC.c`. |
 | `text_3A8FC.c` | `.text 0x399C0-0x3BD88`, `.data 0x122B8-0x12350` | Both record grids and the adjacent jump tables at `0x122B8` and `0x12304`. |
 | `text_3C03C.c` | `.text 0x3C03C-0x3E058`, `.data 0x12370-0x12430` | Ends before the pair of map task jump tables. |
 | `text_3E38C.c` | `.text 0x3E058-0x4078C`, `.data 0x12430-0x124A8` | Map tasks with adjacent phase switches at `0x3E058` and `0x3E38C`. |
-| `text_4078C.c` | `.text 0x4078C-0x42708`, `.data 0x12CE8-0x12EA8`, `.bss 0x15B8-0x55B8` | Challenge script runner, source pointer, jump table and script buffer. |
+| `challenge/challenge_script.c` | `.text 0x4078C-0x42708`, `.data 0x12CE8-0x12EA8`, `.bss 0x15B8-0x55B8` | Challenge script runner, source pointer, jump table and script buffer. |
 | `text_42BE8.c` | `.text 0x42708-0x44F14`, `.data 0x12EA8-0x13460` | Starts with Star Mission checks. Includes the two vectors and descriptor block. `NonMatching`. |
 | `rep_08E8.c` | `.bss 0x55B8-0x55E8` | Rotation angles and number formatting state. `NonMatching`. |
-| `text_4D960.c` | `.text 0x4D960-0x512C0`, `.bss 0x55E8-0x9E08` | Script interpreter, glyph helpers, script storage and text buffers. |
+| `challenge/challenge_message.c` | `.text 0x4D960-0x512C0`, `.bss 0x55E8-0x9E08` | Script interpreter, glyph helpers, script storage and text buffers. |
 | `text_50898.c` | `.text 0x512C0-0x53408`, `.data 0x1F8A4-0x1F8F0` | Code after the glyph helpers. Its jump table precedes the dictionary data. `NonMatching`. |
 | `text_53408.c` | `.text 0x53408-0x549B4` | Challenge map. The first dictionary callback and its table moved to `dictionary.c`. |
 | `dictionary.c` | `.text 0x549B4-0x579B4`, `.data 0x1F8F0-0x20BEC` | Dictionary task, main screen and row callbacks. |
-| `rep_0AB0.c` | `.text 0x5979C-0x6832C`, `.data 0x29768-0x2A1E4` | Records screen and callbacks. Includes the former `text_5E84C.c`, `text_60F7C.c`, `text_636A4.c` and `text_65E50.c`. |
-| `rep_0B08.c` | `.data 0x2A340-0x2A3C0` | Selection code uses the 12-byte vector before the jump tables at `0x2A34C`. |
-| `text_72814.c` | `.text 0x72814-0x73994`, `.data 0x2AC60-0x2B0EC` | Team-select overlay states (dispatcher `fn_2_7308C`, init `fn_2_73758` scheduled by `teamselect`, exit `fn_2_738C8`), with its debug-menu table copy and UI list. |
+| `records_screen.c` | `.text 0x5979C-0x6832C`, `.data 0x29768-0x2A1E4` | Records screen and callbacks. Includes the former `text_5E84C.c`, `text_60F7C.c`, `text_636A4.c` and `text_65E50.c`. |
+| `challenge/challenge_map_actors.c` | `.data 0x2A340-0x2A3C0` | Selection code uses the 12-byte vector before the jump tables at `0x2A34C`. |
+| `captain_select/captain_select_overlay.c` | `.text 0x72814-0x73994`, `.data 0x2AC60-0x2B0EC` | Team-select overlay states (dispatcher `fn_2_7308C`, init `fn_2_73758` scheduled by `teamselect`, exit `fn_2_738C8`), with its debug-menu table copy and UI list. |
 | `text_744C8.c` | `.text 0x73994-0x76874`, `.data 0x2B0F0-0x2D920` | Selection labels, stat bars, chemistry stars and icon descriptors. Starts with the captain-star icons and cursor animation helpers. |
-| `text_82CF0.c` | `.text 0x82CF0-0x854B0`, `.data 0x2D998-0x2E328`, `.bss 0xABC0-0xB298` | Stadium selection, animation and cursor state. |
-| `rep_0CF0.c` | `.text 0x854B0-0x8563C`, `.rodata 0xCF0-0xD40`, `.data 0x2E328-0x2E608` | Memory card check and its jump table after the debug labels. |
+| `stadium_select/stadium_select_ui.c` | `.text 0x82CF0-0x854B0`, `.data 0x2D998-0x2E328`, `.bss 0xABC0-0xB298` | Stadium selection, animation and cursor state. |
+| `memory_card_check.c` | `.text 0x854B0-0x8563C`, `.rodata 0xCF0-0xD40`, `.data 0x2E328-0x2E608` | Memory card check and its jump table after the debug labels. |
 
 ### Early menu screens
 
@@ -397,18 +397,18 @@ scored (2026-09). `tools/augment_splits.py`'s rodata-correlation heuristic
 could not split it (no rodata references at all), so the chunks were
 address-window cuts at named-function family boundaries, **not** recovered
 TU boundaries, named by `.text` offset rather than a `repHeaderData` slot to
-make that explicit. Once fully implemented, one of the three cuts (`text_01254.c`)
+make that explicit. Once fully implemented, one of the three cuts (`text_01254.c`, now `menu_utils.c`)
 turned out to straddle a real boundary and was split again -- see below; the
 other two are still address-window cuts, unconfirmed as real TUs:
 
 | unit | .text | fns (named) | bytes | what the names say |
 |---|---|---|---|---|
-| `text_01254.c` | `0x1254`-`0x1578` | 11 (0) | 660 | generic utility grab-bag: saturating-add helpers, a wide-string compare, an insertion sort, an LCG. No data references, no theme, no callers/callees outside the unit. |
+| `menu_utils.c` | `0x1254`-`0x1578` | 11 (0) | 660 | generic utility grab-bag: saturating-add helpers, a wide-string compare, an insertion sort, an LCG. No data references, no theme, no callers/callees outside the unit. |
 | `main_menu.c` | `0x1578`-`0x323C` | 15 (4) | 7,364 | `cursorSndFx`, `mainMenuRelated`, `mainMenuScreen`, `loadDemoMatch` -- a two-level main-menu state machine (`mainMenuScreen` drives states 0-12 and delegates to `mainMenuRelated`, states 0-10) |
-| `text_0323C.c` | `0x323C`-`0x112F4` | 67 (21) | 57,528 | the character-select engine: every `css*`/`characterSelect*`/`randChar*` symbol, and (since 2026-10-21) `teamSelectScreenMain`, the screen's top-level state machine |
+| `character_select/character_select.c` | `0x323C`-`0x112F4` | 67 (21) | 57,528 | the character-select engine: every `css*`/`characterSelect*`/`randChar*` symbol, and (since 2026-10-21) `teamSelectScreenMain`, the screen's top-level state machine |
 | `stadium_select.c` | `0x112F4`-`0x12238` | 6 (2) | 3,908 | the stadium-select screen: `selectStadiumScreen`, `stadiumSelectControls`, plus the roster copy `fn_2_11EA8` and the match-setup helpers after it. Was `text_110B0.c` without `teamSelectScreenMain` (2026-10-21) |
 
-`text_01254.c` / `main_menu.c` split at `0x1578` (2026-09), once four grind
+`menu_utils.c` / `main_menu.c` split at `0x1578` (2026-09), once four grind
 sessions confirmed the boundary directly: everything below it has zero data
 references and no relationship to anything above it (and vice versa), while
 everything from `0x1578` on shares state through `mainMenuScreen`. This is a
@@ -419,17 +419,17 @@ rationale.
 **2026-10-21 re-split** (see `splits.md`, "The character-select / stadium boundary"): `text_110B0.c`
 was two TUs. `teamSelectScreenMain` closes the character-select TU (its jump table is the last of
 that TU's `.data` run, `0xEAC-0xFDC`, and its case 1 is an inlined copy of the uncalled css function
-`fn_2_86EC`), so it moved to the end of `text_0323C.c`. The stadium functions from `0x112F4` are
+`fn_2_86EC`), so it moved to the end of `character_select/character_select.c`. The stadium functions from `0x112F4` are
 `stadium_select.c`, which owns `.data 0x1000-0x15C8` and the table that was `rep_03E8`
 (`.rodata 0x3E8-0x438`); its `.data` and `.rodata` are 100%.
 
 `stadium_select.c` now owns the former `rep_03E8` table. `rep_0318.c`
 still defines ten position labels at `.rodata 0x368-0x38C`. The pointer
-array in `text_0323C.c` starts at `.data 0xE3C`. The preceding `0xE14`
+array in `character_select/character_select.c` starts at `.data 0xE3C`. The preceding `0xE14`
 table holds 40 bytes of indices. A shared reference does not establish
 that the two units came from one source file.
 
-`text_0323C.c` is still one unit for 56 KB. Its `.data` shows a single TU from `0x720` to `0x1000`
+`character_select/character_select.c` is still one unit for 56 KB. Its `.data` shows a single TU from `0x720` to `0x1000`
 (one debug-menu table, then the jump tables of `fn_2_3624`, `fn_2_57F0` and
 `teamSelectScreenMain`), but a TU that includes neither the debug-menu header nor a `switch`
 would leave no trace there.
@@ -462,16 +462,16 @@ feature absent from the USA disc. This is stronger evidence than any internal
 inference tier in this document, since it is direct behavioural confirmation
 rather than a read of the code -- every other piece of evidence (the kana tabs,
 the progress-state reads/writes as likely unlock-gating rather than editing) is
-consistent with it in hindsight. `src/menus/rep_1028.c` shares this screen's
+consistent with it in hindsight. `src/menus/challenge/challenge_map_objects.c` shares this screen's
 `lbl_2_bss_1A8230-1A8250` object-array neighbourhood, which briefly looked like
 it might connect the two (a dictionary screen paired with a 3D model-viewer
-pane, which `rep_1028.c`'s "29-object animation state machine with lighting
+pane, which `challenge/challenge_map_objects.c`'s "29-object animation state machine with lighting
 fade and stick-driven anchor movement" resembles) -- **checked and refuted**:
 neither `dictionary.c` nor its 17 row-widget callbacks reference any of
-`rep_1028.c`'s functions or data, so the two are not directly wired together;
+`challenge/challenge_map_objects.c`'s functions or data, so the two are not directly wired together;
 the shared scratch-memory neighbourhood is real but unexplained (REL `.bss` is
 commonly time-shared between screens that are never simultaneously active).
-See `rep_1028.c`'s own checkpoint for the full test. `menuControlVariables->currentState` value 9 in
+See `challenge/challenge_map_objects.c`'s own checkpoint for the full test. `menuControlVariables->currentState` value 9 in
 `src/menus/main_menu.c` (`mainMenuRelated`) is the only place anywhere in the
 menu REL that transitions into this screen, and no code path anywhere in the
 decompiled USA build reaches that state -- so the screen is compiled in,
@@ -500,7 +500,7 @@ category sibling in this REL.
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `options_screen.c` | `rep_05F0` + `0x194BC-0x19F2C` | 9 (1) | 2,672 | The options (sound) screen: `optionsScreen` is the screen's state machine (`.data 0x2798-0x2B78`: debug-menu table, the unreferenced labels "MUSIC" ... "OFF", then the jump table at `0x2B5C`), `fn_2_197AC` reads the controller and edits music on/off, sound mode (mono/stereo/surround) and rumble in the `lbl_2_bss_1033C` working copy, `fn_2_195DC` applies the edited item, and `fn_2_194E8`/`19520`/`19554`/`19778`/`194BC`/`195D8` are the out-of-line copies of helpers `197AC`/`optionsScreen` inline. | med |
-| `settings_reset.c` | `rep_0640` + `0x19F2C-0x1A1B4` | 1 (1) | 648 | `settingValuesTo0`: zeroes the `hugeAnimStruct` actor tables (called by `main_menu`, `teamselect` and `text_0323C` when a screen is torn down). The name is the existing symbol; it is the only function of the unit. | low |
+| `settings_reset.c` | `rep_0640` + `0x19F2C-0x1A1B4` | 1 (1) | 648 | `settingValuesTo0`: zeroes the `hugeAnimStruct` actor tables (called by `main_menu`, `teamselect` and `character_select/character_select` when a screen is torn down). The name is the existing symbol; it is the only function of the unit. | low |
 | `challenge_file_select.c` | `rep_0690` + `0x1A1B4-0x1A4C8` | 3 (1) | 788 | `challengeFileSelect` (screen steps, `changeScene(3, 6)` then `changeScreenVariables`), `fn_2_1A2AC` (the file-select drawing task: waits for the scene change, then A) and `fn_2_1A420` (challenge-state predicate). Owns `.data 0x2B78-0x2E40` (the shared debug-menu text table and a zero `GXColor`). | med |
 
 ### captain_select/ — 4 files, 58 fns (18 named)
@@ -546,6 +546,163 @@ One further unit holds a `captainSelect*` symbol and would belong in this folder
 supports a name: whichever unit holds `captainSelectUnloadCSSLoadRelated` at
 `.text:0x000800B0`.
 
+### Units renamed in the 2026-12-17 naming round
+
+Renames and moves only: no unit boundary changed. The evidence is in each unit's own symbols. Paths are under `src/menus` unless they start with `game/`, `src/` or `libs/` (the DOL units that were in `src/Unknown`, and the debug.rel units under `src/debug`). Merges the
+`.data` layout suggests (for example `text_33E70`/`text_35EC0` into `challenge/challenge_board.c`, or the
+`text_744C8`..`text_8082C` run) are still to be link-tested in their own change.
+
+| file | was | conf | purpose |
+|---|---|---|---|
+| `menu_rel.c` | `text_00000.c` | inferred | `_prolog`/`_epilog` and the two draw-setup helpers they call |
+| `menu_boot.c` | `text_00110.c` | med | REL boot task, port input latching and the stadium-load request queue |
+| `menu_music.c` | `rep_01A0.c` | high | menu song table, `playMenuMusic` and the per-slot music state |
+| `menu_utils.c` | `text_01254.c` | med | saturating adds, insertion sort, glyph-string compare/width, `randomRange` |
+| `menu_tables_init.c` | `rep_0730.c` | inferred | one function that clears the menu-table records |
+| `records_screen.c` | `rep_0AB0.c` | high | `recordsScreen` (screen 8) and its element callbacks |
+| `title_screen.c` | `text_8ED4C.c` | high | `titleScreen` (screen 1), demo-match setup, memory-card check start |
+| `memory_card_check.c` | `rep_0CF0.c` | high | `memoryCardCheckScreen` (screen 17) |
+| `character_select/character_select.c` | `text_0323C.c` | high | the character-select engine and `teamSelectScreenMain` (screen 10) |
+| `character_select/character_select_overlay.c` | `text_71EC4.c` | med | overlay init/dispatcher started by `teamSelectScreenMain` |
+| `captain_select/captain_select_overlay.c` | `text_72814.c` | med | overlay init/dispatcher/exit used by `teamselect.c` |
+| `stadium_select/stadium_select.c` | `stadium_select.c` | med | `selectStadiumScreen` (screen 12) |
+| `stadium_select/stadium_select_ui.c` | `text_82CF0.c` | med | stadium-select scene tasks; also the shared background task `fn_2_82CF0`/`fn_2_82DE8` |
+| `options/options_screen.c` | `options_screen.c` | med | `optionsScreen` |
+| `options/options_ui.c` | `text_94854.c` | med | options labels and UI; its first function `fn_2_94854` is `menu_camera.c`'s `menuCamera_setPreset` (not moved yet) |
+| `challenge/challenge_file_select.c` | `challenge_file_select.c` | med | `challengeFileSelect` |
+| `challenge/challenge_screen.c` | `text_1B1BC.c` | med | `challengeModeScreen` (screen 16) and its loading tasks |
+| `challenge/challenge_board.c` | `rep_0788.c` | med | the board main loop `challenge_boardMain` and its layout tables |
+| `challenge/challenge_movie.c` | `rep_07F0.c` | med | movie2/movie3 decoder tasks and `movieWork` |
+| `challenge/challenge_script.c` | `text_4078C.c` | high | `challengeScript_*`, `challengeScriptTable`, dialogue text loader |
+| `challenge/challenge_results.c` | `text_4B1AC.c` | med | `StatsScreenScores`, `challenge_leftoverTeammatesJoinBowserJr` |
+| `challenge/challenge_message.c` | `text_4D960.c` | med | message-script interpreter `menuMessage_*` and text/file loaders |
+| `challenge/challenge_map_actors.c` | `rep_0B08.c` | inferred | map actor behaviour state machines (`Rep0B08Slot`) |
+| `challenge/challenge_map_hud.c` | `text_8782C.c` | inferred | `ChallengeMapSceneFiles` and the map-screen task `fn_2_89F70` |
+| `challenge/challenge_map_models.c` | `rep_0F60.c` | med | `ChallengeMapCharacterFiles`, `challengeMapModelsFileDescriptor`, `cupModels` |
+| `challenge/challenge_map_objects.c` | `rep_1028.c` | inferred | the 29 map objects at `g_Challenge+0x21E0` and their state tables |
+| `game/sound/sound_bank_loading.c` | `game/match_setup/character_loading.c` | med | match-load steps that load and free sound banks; no model or animation loading |
+| `game/ball/ball_collision_burst.c` | `game/ball/ball_contact_burst.c` | med | burst on ball-vs-stadium collision, not bat-ball contact |
+| `src/main/system/main.c` | `Unknown/File_0x80008e00.c` | high | main, PostRetraceCallback, checkResetRequested; main's TU by its .sbss |
+| `src/main/system/loader_files.c` | `Unknown/File_0x800096dc.c` | inferred | PrepFilesToBeLoaded only; strings aaaa.dat/ZZZZ.dat, s32ProgId |
+| `src/main/system/rel_loader.c` | `Unknown/File_0x800097a0.c` | high | handleLoadingProcess: OSLink/OSUnlink, "Load dll. (%d) at %x", relFileTable (rel_loader.md) |
+| `src/main/sound/sound_setup.c` | `Unknown/File_0x800211f0.c` | high | f_initSound, sndSetHooks allocator, audio groups, audioFileLoaderTask |
+| `src/main/file/character_files.c` | `Unknown/File_0x80021ac8.c` | med | CharacterFiles/StadiumFiles/HandPoseEventSetFiles tables and the ARAM file-load queue |
+| `src/main/system/progressive_mode.c` | `Unknown/File_0x80023cf4.c` | high | OSSetProgressiveMode setter/getters and the .sbss flag |
+| `src/main/system/sub.c` | `Unknown/sub.c` | high | own "sub.c" literal; mixed helpers (gOz_GXSetTexture, VecRing, LERP); move only |
+| `src/main/mcard/mcard_scene.c` | `Unknown/File_0x8003ae64.c` | med | sceneDrawingLogic, startMemoryCardCheck, mcard* scene tasks; sCardIcon/sCardBanner |
+| `src/main/mcard/save_data.c` | `Unknown/File_0x80040fe0.c` | med | save image CRC stamp/check, apply loaded data, validation (comments) |
+| `src/main/mcard/mcard_message_box.c` | `Unknown/File_0x8004a328.c` | med | memory-card message box with its .data table (file comment) |
+| `src/main/sound/menu_sound.c` | `Unknown/File_0x80062764.c` | med | menu sound helpers: group pushes, playMenuSound, playPlayerSelectedSound (file comment) |
+| `src/main/sound/menu_music.c` | `Unknown/File_0x8006295c.c` | med | the fx-484 menu music routine ("sound end"), startMenuMusic (menu_music.md) |
+| `src/main/file/File_0x800a6304.c` | `Unknown/File_0x800a6304.c` | keep | small ring/accumulator on `lbl_803C6780`; purpose unclear, so the placeholder name stays |
+| `src/main/file/disk_read.c` | `Unknown/File_0x800a64e0.c` | high | SetReadParameters, StartThreadForReadingFromDisk, ReadDataFromDisk, DecompressDiskData, ReadBits |
+| `src/main/file/dvdsys.c` | `Unknown/dvdsys.c` | high | own "dvdsys.c" literal; move only |
+| `src/main/file/convert_path.c` | `Unknown/File_0x800a7544.c` | inferred | ConvertPathToEntryNum only (merge candidate, dvdsys.c) |
+| `src/main/file/dvd_cancel.c` | `Unknown/File_0x800a7568.c` | inferred | handleDVDCancelAndARQRemoval only (merge candidate) |
+| `src/main/file/dvd_cancel_callback1.c` | `Unknown/File_0x800a75ec.c` | inferred | cancelReadCallback1 only (merge candidate) |
+| `src/main/file/dvd_cancel_callback2.c` | `Unknown/File_0x800a7670.c` | inferred | cancelReadCallback2 only (merge candidate) |
+| `src/main/file/dvd_init.c` | `Unknown/File_0x800a76bc.c` | med | initializeDVDSystem; splits.md says it is probably one TU with dvdsys.c |
+| `src/main/sound/jukebox.c` | `Unknown/File_0x800a8518.c` | high | jukeboxCmd, jukeboxStop, LoadFile, DVD streaming (custom_music.md) |
+| `src/main/system/controller.c` | `Unknown/File_0x800a9520.c` | high | readControllers, rumble, stick dead zone |
+| `src/main/system/controller_init.c` | `Unknown/File_0x800a983c.c` | inferred | initInputDevices only (merge candidate with controller.c) |
+| `src/main/mcard/mcard.c` | `Unknown/mcard.c` | high | own "mcard.c" literal; move only |
+| `src/main/system/memory_stack.c` | `Unknown/File_0x800acf14.c` | high | the two-ended stack allocator (allocate/free/resize, lo/hi setters) |
+| `src/main/movie/movie.c` | `Unknown/movie.c` | high | own "movie.c" literal; move only |
+| `src/main/movie/movie_stream.c` | `Unknown/movie_stream.c` | inferred | move only |
+| `src/main/sound/sound.c` | `Unknown/sound.c` | high | own "4sound.c" literal; move only |
+| `src/main/system/scene_task_list.c` | `Unknown/File_0x800b0a14.c` | high | insertSceneTask, removeCurrentDrawingItem, resetAllDrawingStructs |
+| `src/main/system/scene_task_run.c` | `Unknown/File_0x800b0cb8.c` | high | runSceneTasks only (merge candidate with scene_task_list.c) |
+| `src/main/system/merge_sort.c` | `Unknown/File_0x800c07bc.c` | high | the stable merge sort (comment), used by particle zsort and collision sorts |
+| `src/main/ui/bezier.c` | `Unknown/File_0x80009e94.c` | med | interpolatePointsUnknown, BezierInterpolate; used by the UI keyframe code |
+| `src/main/ui/ui_keyframe.c` | `Unknown/File_0x8000a0ac.c` | med | keyframe path and blend helpers, relocateUILayout (comments) |
+| `src/main/ui/ui_draw.c` | `Unknown/File_0x8000ba3c.c` | med | updateMenuOrBackgroundUI, updateHUDRelatedUI, triggerDefaultHUDAction, handleUIAction, SetSpriteRect |
+| `src/main/model/model.c` | `Unknown/model.c` | high | own "model.c" literal; move only |
+| `src/main/ui/transition_portrait_draw.c` | `Unknown/File_0x8001fe00.c` | inferred | one sprite/text draw (DrawSprite_TexObj, lbl_8037169C transition state); called only by the transition code |
+| `src/main/ui/match_transition.c` | `Unknown/File_0x80020048.c` | inferred | calledWhenStartingMatch + two lbl_8037169C helpers |
+| `src/main/ui/scene_transition.c` | `Unknown/File_0x80020278.c` | med | changeScene, challenge_setTransitionScreenCharacterPortrait, transition texture and overlay tasks |
+| `src/main/model/objinit.c` | `Unknown/objinit.c` | high | own "objinit.c" literal; move only |
+| `src/main/model/actor_array.c` | `Unknown/File_0x80023b04.c` | inferred | initActorArray only |
+| `src/main/model/character_lighting.c` | `Unknown/File_0x80023b90.c` | inferred | characterLightingRelated only (rotates light dirs) |
+| `src/main/model/actor_util.c` | `Unknown/File_0x80024d2c.c` | inferred | getHandTrackFlags, ACTActorRelated, adjustInternalPointers, actorRelated, actRelated |
+| `src/main/model/bone_look_at.c` | `Unknown/File_0x80026134.c` | med | aimBoneAtTarget (head look-at, comment) |
+| `src/main/effects/particle_effects.c` | `Unknown/particle_effects.c` | med | move only |
+| `src/main/ui/spani_default.c` | `Unknown/spani_default.c` | high | own "spani_default.c" literal; move only |
+| `src/main/model/body_physics.c` | `Unknown/File_0x80037054.c` | med | rigid rod, rope and tracked-body simulations (file comment) |
+| `src/main/graphics/screen_capture.c` | `Unknown/File_0x80039aa8.c` | med | GetUITexture, captureBlurFrame, frame-copy overlay (file comment) |
+| `src/main/graphics/shadow_blob.c` | `Unknown/File_0x8003a37c.c` | med | shadow-texture capture and blob queue (file comment) |
+| `src/main/graphics/gx_perf_overlay.c` | `Unknown/File_0x80048c14.c` | med | GXPerf counter overlay (file comment) |
+| `src/main/effects/hand_foot_effects.c` | `Unknown/File_0x8004abd8.c` | inferred | effect-spawn parameters, hand/foot effect state, Set_803cb848, marioHandOnFire_endFireAnimation |
+| `src/main/effects/foot_effect.c` | `Unknown/File_0x8004b284.c` | inferred | stadium-coloured foot/impact effect spawner (file comment) |
+| `src/main/model/hand_items.c` | `Unknown/File_0x8004b7f4.c` | inferred | processCharacterStateBasedOnGameMode, updateSpecialBatAttach, initSpecialHandBones |
+| `src/main/effects/dust_window_effect.c` | `Unknown/File_0x8004beb0.c` | inferred | dust/impact effect in a per-character frame window (file comment) |
+| `src/main/effects/dust.c` | `Unknown/File_0x8004c094.c` | inferred | spawnDust and three siblings (file comment) |
+| `src/main/effects/slide_effect.c` | `Unknown/File_0x8004c5f8.c` | inferred | landing/slide effect spawner (file comment) |
+| `src/main/model/actor_fade.c` | `Unknown/File_0x800521b0.c` | med | actor fade task and updateActorFade (file comment) |
+| `src/main/graphics/camera_projection.c` | `Unknown/File_0x8005268c.c` | med | getCamera, setScissorAndProjection, isWorldPosOnScreen, worldToScreen, camera shake callback |
+| `src/main/effects/terrain_effects.c` | `Unknown/File_0x80062be4.c` | inferred | small particle front ends skipped when paused, bone callback (file comment) |
+| `src/main/model/bone_matrix.c` | `Unknown/File_0x80063028.c` | med | two bone matrix builders (file comment) |
+| `src/main/model/bone_callbacks.c` | `Unknown/File_0x80063718.c` | inferred | two bone callbacks, installers, fielder terrain reset (file comment) |
+| `src/main/effects/fielder_terrain.c` | `Unknown/File_0x80063958.c` | inferred | maybeUpdateFielderTerrainStatus only |
+| `src/main/effects/ball_water.c` | `Unknown/File_0x800639bc.c` | inferred | handleBallRollInWater, spawnDustPuff and fn_800639BC (fielder collision effects) |
+| `src/main/effects/frame_effect_hooks.c` | `Unknown/File_0x8006c3f0.c` | inferred | two per-frame effect hooks (file comment) |
+| `src/main/graphics/debug_font.c` | `Unknown/File_0x800a7ad8.c` | inferred | debug font texture setup and wakeDrawThread |
+| `src/main/graphics/graphic.c` | `Unknown/graphic.c` | high | own "graphic.c" literal; move only |
+| `src/main/graphics/look_at.c` | `Unknown/File_0x800b0724.c` | inferred | makeLookAtMatrix only |
+| `src/main/graphics/sprt.c` | `Unknown/sprt.c` | high | own "sprt.c" literal; move only |
+| `src/main/model/actor_draw_table.c` | `Unknown/File_0x800bd548.c` | med | stores/replays the draw args of ActorObjectEntry and draws the table (file comment) |
+| `src/main/model/actor_object.c` | `Unknown/File_0x800bd8c4.c` | inferred | sknRelated, animateBallRelated, ActorObjectInitTable |
+| `src/main/graphics/shadow_map.c` | `Unknown/File_0x800bde8c.c` | med | setVectors, DrawShadows, GetDrawShadows, shadow projection and buffers |
+| `src/main/graphics/texture_header.c` | `Unknown/File_0x800c0770.c` | inferred | convertTextureHeader only |
+| `src/main/challenge/cap_application.c` | `Unknown/File_0x8004207c.c` | inferred | capApplicationFunction only (Challenge stat buffs) |
+| `src/main/team_management/orderchange.c` | `Unknown/orderchange.c` | high | own "orderchange.c" literal; move only |
+| `src/main/team_management/team_management.c` | `Unknown/File_0x8004617c.c` | med | teamManagement_takeInputs, initTeamManagementScreen, pauseMenuSelection |
+| `src/main/team_management/create_team_management_ingame.c` | `Unknown/File_0x800486e0.c` | inferred | createTeamManagementScreen_inGame only |
+| `src/main/team_management/create_team_management_pregame.c` | `Unknown/File_0x80048764.c` | inferred | createTeamManagementScreen_preGame plus the debug-menu input/draw pair (odd neighbours; see needs a person) |
+| `src/main/frontend/start_game.c` | `Unknown/File_0x80048eb8.c` | inferred | startGameRelated ("Goto Game ..... option end") |
+| `src/main/frontend/control_options_screen.c` | `Unknown/File_0x80049220.c` | inferred | controlOptionsScreen only |
+| `src/main/frontend/game_settings_input.c` | `Unknown/File_0x800494cc.c` | inferred | gameSettingsControllerInputs only |
+| `src/main/frontend/File_0x80049878.c` | `Unknown/File_0x80049878.c` | keep | `possiblyTransferDataBetweenDifferentRels` only; purpose unclear, so the placeholder name stays |
+| `src/main/frontend/stadium_select_dol.c` | `Unknown/File_0x80049c80.c` | inferred | stadiumSelect only |
+| `src/main/frontend/game_settings_values.c` | `Unknown/File_0x80049d8c.c` | inferred | gameSettingsLeftRightPressed plus two gameSettings helpers |
+| `src/main/frontend/game_settings_related.c` | `Unknown/File_0x8004a1bc.c` | inferred | gameSettingsRelated only (weak function name; see needs a person) |
+| `src/main/frontend/game_settings_screen.c` | `Unknown/File_0x8004a2bc.c` | inferred | gameSettingsScreen only |
+| `src/main/frontend/character_select.c` | `Unknown/File_0x8004c9fc.c` | med | the character-select (CSS) unit by its .data (file comment); captainSelect, charSelectStruct |
+| `src/main/frontend/menu_header.c` | `Unknown/File_0x800531d0.c` | med | menu header scene (file comment) and two siblings |
+| `src/main/frontend/game_setup_screen.c` | `Unknown/File_0x800542c4.c` | inferred | newMenuRelated and gameSetUpStep/gameSettings screen functions |
+| `src/main/frontend/menu_numbers.c` | `Unknown/File_0x800569c8.c` | inferred | updateMenuNumbers only |
+| `src/main/team_management/star_progression_menu.c` | `Unknown/File_0x80056ae4.c` | inferred | drawStarProgressionMenu only |
+| `src/main/team_management/challenge_star_menu1.c` | `Unknown/File_0x80056f70.c` | inferred | someChallengeStarFunction only (weak; see needs a person) |
+| `src/main/team_management/challenge_star_menu2.c` | `Unknown/File_0x800572c0.c` | inferred | someChallengeStarFunction2 only (weak) |
+| `src/main/team_management/check_stars_menu.c` | `Unknown/File_0x800576f0.c` | inferred | challengeCheckStarsMenuLoading only |
+| `src/main/team_management/star_menu.c` | `Unknown/File_0x80057c08.c` | inferred | starMenu only |
+| `src/main/team_management/scout_flag_menu.c` | `Unknown/File_0x80058050.c` | inferred | scoutFlagMenu plus its task |
+| `src/main/team_management/z_menu.c` | `Unknown/File_0x80058394.c` | inferred | zMenuLoadGraphics and three batting-order draw helpers |
+| `src/main/team_management/team_management_screens.c` | `Unknown/team_management_screens.c` | high | already named; move only |
+| `src/main/team_management/team_management_load.c` | `Unknown/File_0x80061b9c.c` | inferred | teamManagementGraphics_initialLoad only |
+| `src/main/frontend/set_menu_number.c` | `Unknown/File_0x8006236c.c` | inferred | SetMenuNumber only |
+| `src/main/frontend/process_code.c` | `Unknown/File_0x80062578.c` | inferred | noActiveProcessInd only |
+| `src/main/frontend/process_code_update.c` | `Unknown/File_0x800625a4.c` | inferred | updateCharacterSelectProcessCode ("(%d) Step No %d") |
+| `src/main/frontend/cursor_lock.c` | `Unknown/File_0x80062674.c` | med | makeCursorMovable, makeCursorUnmovable, resetCursorFramesTillMovable |
+| `src/main/frontend/mb_subfunc.c` | `Unknown/mb_subfunc.c` | high | own "mb_subfunc.c" literal; move only |
+| `src/main/frontend/end_demo.c` | `Unknown/File_0x80069a98.c` | inferred | endDemo plus two scene tasks |
+| `src/main/frontend/boot_scenes.c` | `Unknown/File_0x80069b68.c` | med | title / boot-sequence scenes (file comment), BootSequenceFiles |
+| `src/main/frontend/stat_rating.c` | `Unknown/File_0x8006c100.c` | inferred | derived-rating helpers for minigame result records (file comment) |
+| `src/main/frontend/menu_graphics_load.c` | `Unknown/File_0x8006cebc.c` | inferred | menu-graphics load/unload pair (file comment) |
+| `libs/Dolphin/src/gd/GDTexture.c` | `Unknown/File_0x800a1a70.c` | high | the SDK GD library (GDBase, GDPixel and GDTexture code in one unit; splitting it along the SDK files needs a splits change) |
+| `libs/HVQM4/src/hvqm4dec.c` | `Unknown/File_0x800dfdd4.c` | med | the HVQM4 1.3 decoder (strings in movie.c, SDK function names); the SDK file name is unknown |
+| `src/debug/debug_menu.c` | `debug/rep_0010.c` | high | the debug.rel root menu: `debugMenu_init`/`debugMenu_update` launch the 10 tools; shared GX helpers `debugSetupVtxFormat`, `debugDrawGrid` |
+| `src/debug/stadium_viewer/collision_draw.c` | `debug/rep_00B0.c` | high | collision prims, boxes and test ray drawn as a GD display list ("Gd Buffer overflow:%d"); used only by the stadium viewer, shares `gStadiumView` with it |
+| `src/debug/stadium_viewer/stadium_viewer.c` | `debug/rep_0138.c` | high | root menu row 0: stadium/variant select (`StadiumFiles_debug_8D0`), fog editor, free camera, collision ray tool |
+| `src/debug/viewer_2d.c` | `debug/rep_0250.c` | high | root menu row 1: "2D VIEWER" (`DebugTexFiles` pages) and "MOVIE VIEWER" ("TEST MOVIE 0..2") |
+| `src/debug/sound_test.c` | `debug/rep_02A8.c` | high | root menu row 6: "Voice Test", "Voice Test2", "Training Se Test", "SE Test", "Surround Test" screens |
+| `src/debug/character_viewer.c` | `debug/rep_0610.c` | med | root menu row 2: character select over CHAR_ID, the 2052-row model/motion file table, motion categories, lights and camera pages; mostly a motion viewer |
+| `src/debug/skin_test.c` | `debug/rep_74A0.c` | med | root menu row 4: "test/obj/skin/*/model11.dat" models in BONE_ONLY/MODEL_ONLY/MIX modes, plus its particle demo |
+| `src/debug/test_scenes.c` | `debug/rep_7730.c` | inferred | root menu rows 5 and 7: a sprite file viewer ("spr.c") and a 4-entry test menu (body sim, cos/rand test, chain sim, stadium texture test) |
+| `src/debug/debug_camera.c` | `debug/rep_7978.c` | high | `DbgCam` init, matrices, load and free-fly control used by three tools |
+| `src/debug/particle_editor.c` | `debug/rep_7A28.c` | high | root menu row 3: "Fire 0", "Fire 1", "Smoke", "Fireball" preset editor with a 3D preview |
+| `src/debug/movie_player.c` | `debug/rep_7BA0.c` | high | root menu row 8: plays `movie1FileDescriptorDebug` through `movie/movie.c` |
+| `src/debug/bat_sim.c` | `debug/rep_7BF0.c` | high | root menu row 9: bat rigid-body sim ("BAT MENU", "SIM NUM", "LENGTH", "MASS", "A:Sim Start X:Sim Step") |
+
 ---
 
 ## Modules
@@ -559,10 +716,10 @@ completely disjoint, with nothing shared or common between them.
 
 | module | what it is | units | source tree | state |
 |---|---|---|---|---|
-| `main` | the DOL | 480 named + ~600 `auto_*` | `src/Dolphin`, `src/Musyx`, `src/C3`, `src/Unknown` | SDK libraries decompiled; every DOL unit holding a hand-named function now has a source file (see below) |
+| `main` | the DOL | 480 named + ~600 `auto_*` | `libs/` (`Dolphin`, `PowerPC_EABI_Support`, `TRK_MINNOW_DOLPHIN`, `Musyx`, `C3`, `HVQM4`) and the game's DOL folders under `src/` | SDK libraries decompiled; every DOL unit holding a hand-named function now has a source file (see below) |
 | `game` | match REL | 92 | `src/game/**` | all 92 units have a file, sorted into the 14 folders documented above |
 | `menus` | menu REL | 75 | `src/menus/**` | 55 units with code, 1,233 functions in total. The four `captain_select/` units include the debug unlock menu. |
-| `debug` | the game's unused developer debug menu | 13 | `src/debug/**` | stubs for all 13 units, 307 functions |
+| `debug` | the game's unused developer debug menu | 13 | `src/debug/**` | all 13 units match; named for the root menu's tools in the 2026-12-17 naming round (the table of renamed units above), with the stadium viewer's two files in `stadium_viewer/`; `rep_7920.c` keeps its placeholder |
 
 ### DOL loader and movie playback
 
@@ -570,18 +727,18 @@ See [the loader split](splits.md#loader-descriptors-in-the-dol) and
 [the movie split](splits.md#movie-playback-and-streaming-in-the-dol)
 for the exception tables and common symbol layout.
 
-| File in `src/Unknown` | Ranges | Purpose and evidence | Confidence |
+| File in `src/` | Ranges | Purpose and evidence | Confidence |
 |---|---|---|---|
-| `File_0x800096dc.c` | `.text 0x800096DC-0x800097A0` | `PrepFilesToBeLoaded` resolves two paths. Their file entries now belong to the next unit. | high |
-| `File_0x800097a0.c` | `.text 0x800097A0-0x80009E94`, `.data 0x800E8AA8-0x800E8F44` | `handleLoadingProcess` uses descriptor groups of 3, 3 and 62 entries. Two file entries and the jump table follow. | high |
-| `movie.c` | `.text 0x800AD070-0x800AFBF0`, common `.bss 0x803C78A4-0x803C78C4` | Movie decoding, colour conversion and playback. The texture object precedes four stream commons in a generated object at `0x803C78C4-0x803C7A24`. `NonMatching`. | med |
-| `movie_stream.c` | `.text 0x800AFBF0-0x800B0724`, `.sbss 0x803CC1A8-0x803CC1B0` | `fn_800AFC10` primes the circular buffer. `fn_800B0230` reads from ARAM and `fn_800B03F4` writes to ARAM. The name describes these 12 functions. The original filename is unknown. | inferred |
+| `system/loader_files.c` | `.text 0x800096DC-0x800097A0` | `PrepFilesToBeLoaded` resolves two paths. Their file entries now belong to the next unit. | high |
+| `system/rel_loader.c` | `.text 0x800097A0-0x80009E94`, `.data 0x800E8AA8-0x800E8F44` | `handleLoadingProcess` uses descriptor groups of 3, 3 and 62 entries. Two file entries and the jump table follow. | high |
+| `movie/movie.c` | `.text 0x800AD070-0x800AFBF0`, common `.bss 0x803C78A4-0x803C78C4` | Movie decoding, colour conversion and playback. The texture object precedes four stream commons in a generated object at `0x803C78C4-0x803C7A24`. `NonMatching`. | med |
+| `movie/movie_stream.c` | `.text 0x800AFBF0-0x800B0724`, `.sbss 0x803CC1A8-0x803CC1B0` | `fn_800AFC10` primes the circular buffer. `fn_800B0230` reads from ARAM and `fn_800B03F4` writes to ARAM. The name describes these 12 functions. The original filename is unknown. | inferred |
 
 ### DOL roster and emitter buffers
 
-`Unknown/orderchange.c` owns `.bss 0x802E4B00-0x802E4B28`. The Star Player
+`team_management/orderchange.c` owns `.bss 0x802E4B00-0x802E4B28`. The Star Player
 buffer starts at `0x802E4B00` and the chemistry buffer at `0x802E4B14`.
-`Unknown/File_0x8004617c.c` uses both during swaps. It retains its own
+`team_management/team_management.c` uses both during swaps. It retains its own
 `.sbss 0x803CBCC8-0x803CBCD8`.
 
 `Musyx/snd3d.c` owns `.bss 0x8031E3D0-0x8031F620`. The temporary emitter
@@ -633,18 +790,18 @@ DOL function, `0x80026130`, is likewise reduced to a bare `blr` stub.
 Both are called from real, live call sites inside `debug.rel` (three for
 `fn_80048BEC`, two for `0x80026130`) — the REL is functional, it is only
 the DOL-side developer-only renderers it depends on that were removed
-from the shipped game. See `docs/match_grind/debug_debug_rep_7BF0.md`
+from the shipped game. See `docs/match_grind/debug_debug_bat_sim.md`
 for the full finding, exact call-site offsets, and the renderer's
 struct-argument layout.
 
-Debug menu entry 3 (`rep_7A28.c`) is a particle/effect parameter editor
+Debug menu entry 3 (`particle_editor.c`) is a particle/effect parameter editor
 (fire/smoke/fireball/tail presets across 4 tunable-field tables), not a
 camera viewer; its grid+sphere 3D view is a live preview pane for whichever
 preset is being edited.
 
 The mapped addresses are not assumed. The menu REL loads at `0x8063F094`, the
 same slot as the match REL, and every generated address was checked against the
-`AtGameSettingsScreen` snapshot — `rep_01A0`'s four functions land on
+`AtGameSettingsScreen` snapshot — `menu_music`'s four functions land on
 `FUN_8063fb04`, `FUN_8063fbcc`, `FUN_8063fcac`, `FUN_8063fd08` with matching
 sizes. `debug.rel` is resident in neither snapshot, so its load address is
 unknown and its stubs carry offset and size but **no** `mapped:` comment; add it
@@ -671,11 +828,7 @@ in-match screens, the pause menu, practice mode — not menu-REL code that ended
 in the wrong folder. The split config assigns every one of those units to the
 `game` module, and no split path is declared by two modules.
 
-`src/executor.c` is declared by no module at all: `_prolog`/`_epilog` exist in both
-the `game` and `menus` symbol tables, but the file itself is not in any splits file
-or in `configure.py`.
-
-## src/text — the DOL text engine (3 files, 17 fns incl. 5 without C)
+## src/main/text — the DOL text engine (3 files, 17 fns incl. 5 without C)
 
 The pool of 30 `ScreenText` blocks at `0x80366B18` and everything that fills,
 measures, draws and frees them (main.dol `.text` 0x8000F150-0x80011000).
@@ -694,23 +847,22 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 
 | tree | files | contents |
 |---|---|---|
-| `src/Dolphin` | 189 | GameCube SDK, organised by library: `os` (24), `MSL_C` (59), `TRK_MINNOW_DOLPHIN` (28), `card` (16), `gx` (15), `dvd` (8), `mtx` (7), `Runtime` (6), `gba` (4), `dsp` (3), plus `ai`/`ar`/`exi`/`si`/`vi`/`pad`/`thp`/`gd`/`db`/`base`. |
-| `src/Musyx` | 26 | MusyX audio engine — synth (`synth*.c`, `seq*.c`), hardware/DSP (`hw_*.c`), effects (`reverb*.c`, `chorus_fx.c`), streaming. |
-| `src/C3/texPalette`, `src/C3/structures` | 4 | The SDK `texPalette.c` (`TEXGet`) and `structures` modules (`List.c`: `DSInitList`/`DSInsertListObject`; `dolphinString.c`: `Strcmp`; `Tree.c`: `DSInitTree`/`DSInsertBranchBelow`), main.dol `.text` `0x80091450-0x80091608`; replaces `Unknown/File_0x80091450.c`. |
-| `src/C3/actor` | 2 | `act.c` (the actor: `ACTSort`, layout loading, bone matrices, shadow-pass bone update; main.dol `.text` `0x800B2AC8-0x800B4A44`, `NonMatching`) and `actorAnim.c` (per-bone animation control: `AnimateActorBones`, `ACTSetAnimation`; `0x800B4A44-0x800B4E9C`, `Matching`). Replace `Unknown/File_0x800b2ac8 ... 4908.c`. |
-| `src/C3/anim` | 2 | `animBank.c` (`ANIMGet`, `ANIMGetSequence`, `ANIMGetTrackFromSequence`, `ANIMGetKeyFrameFromTrack`; `Matching`) and `animPipe.c` (the `Do*Animation` interpolators, `ANIMTick`, `ANIMBind`; main.dol `.text` `0x800B516C-0x800B79D0`, still stubs). The binary names the second one: its `OSPanic` strings say `animPipe.c`. |
-| `src/C3/actor/boneAnim.c` | 1 | `ACTSetBoneTrack` (`0x800B79D0-0x800B7D3C`, stub). Listed with `src/C3/actor` above. |
-| `src/C3/geoPalette` | 3 | `DisplayObject.c` (the display-object renderer, `0x800B993C-0x800BCB44`, 21 functions, `Matching`, built with `GC/2.6`), `normalTable.c` (the 254-normal table and its quantize byte, `Matching`) and `geoPalette.c` (`LoadGeoPalette`, the geometry-palette pointer fixups, `0x800BCB44-0x800BD1F0`, `NonMatching`). |
-| `src/C3/skinning`, `src/C3/light` | 4 | `GQRSetup.c` (`__MTGQR5-7`, `GQRSetup7/6/5`, `0x800BD1F0-0x800BD2B0`) and `light.c` (the ambient override plus `LITXForm`, `LITInit*`, `LITAlloc`, `0x800BD2B0-0x800BD478`); both `Matching`, and `SKNControl.c` (`SKNLoadFile`, `SKNInit`, the flush/zero helpers and the two skinning drivers, `0x800BF074-0x800BFE90`) and `SKNAsm.c` (the six vertex kernels, `0x800BFE90-0x800C0770`, stubs; name is a proposal). |
-| `src/C3/control` | 2 | `control.c` — the CTRL actor/transform layer stadium and minigame code calls into (`CTRLSetScale`, `CTRLSetRotation`, `CTRLSetQuat`; main.dol `.text` `0x800B845C-0x800B993C`) and `frustum.c`, the view-frustum setup and culling stubs (`fn_800B806C`, `checkObjectVisibility`; `0x800B7D3C-0x800B845C`, name is a proposal). |
-| `src/challenge` | 1 | `challenge_progress.c` — the Challenge-mode star mission and scout flag tables (`.data 0x80109420-0x8010B610`), star drawing on the mission menu, recruitment, intermediate stat buffs and star rank (main.dol `.text` `0x8006C48C-0x8006CEBC`); replaces `Unknown/File_0x8006c48c/7c4/9d8/be4/ca4.c`. The REL half of Challenge mode is `src/game/challenge`. |
-| `src/Unknown/sprt.c` | 1 | the sprite renderer (`AllocateSprite`, `DrawSprite` and its wrappers `DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj`, `setTextRenderingMode`, plus 11 functions without C; main.dol `.text` `0x800B0D28-0x800B2AC8`, `NonMatching`); named by its own `OSPanic` file string. |
-| `src/Unknown/File_0x800bde8c.c` | 1 | the shadow-map pass (`setVectors`, `DrawShadows`/`GetDrawShadows`/`ShouldDrawShadows`, `loadTlutRelated` and eight functions without C; main.dol `.text` `0x800BDE8C-0x800BF074`, `NonMatching`); address-named because the binary gives no file name. |
-| `src/Unknown/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
-| `src/Unknown/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initShortsHandleCompressedDiskReads`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `NonMatching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
-| `src/Unknown/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `maybeProcessUIUpdates`, `diskReadRelated`, `unregisterObjectByID`, `load_Icon`, `setIndicatorSlotState`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
-| `src/Unknown` | 98 | DOL translation units named by address because their role is not yet identified (98 files as of 2026-11-21: the 2026-11-20 literal-pool merges, then the 2026-11-21 data-order pass in docs/splits.md, which folded 32 small units into larger ones and added gap-only units). Among them: `File_0x80008e00.c` (`main`'s TU with `PostRetraceCallback`), `File_0x8004617c.c` (team management / pause menu), `File_0x8004c9fc.c` (character select, `0x8004C9FC-0x80052188`), `File_0x80021ac8.c` (character / stadium file loading), `File_0x800211f0.c` (sound setup), `File_0x800a8518.c` (the DVD-stream jukebox), `File_0x800a1a70.c` (a sprite/GX helper linked between the OdemuExi2 and exi SDK libraries) and `File_0x800dfdd4.c` (the HVQM4 movie decoder, the last code in the DOL). Two were written by hand (`File_0x800a6304.c`, a small ring-buffer/accumulator with 3/5 functions matched, and `File_0x800a64e0.c`); the rest were promoted from `auto_*` — see below. The text engine's 8 units moved to `src/text` (see above). |
-| `src/executor.c` | 1 | REL glue: `_prolog`, `_epilog`, `_unresolved`. |
+| `libs/Dolphin/src` | 189 | GameCube SDK, organised by library: `os` (24), `MSL_C` (59), `TRK_MINNOW_DOLPHIN` (28), `card` (16), `gx` (15), `dvd` (8), `mtx` (7), `Runtime` (6), `gba` (4), `dsp` (3), plus `ai`/`ar`/`exi`/`si`/`vi`/`pad`/`thp`/`gd`/`db`/`base`. |
+| `libs/Musyx/src` | 26 | MusyX audio engine — synth (`synth*.c`, `seq*.c`), hardware/DSP (`hw_*.c`), effects (`reverb*.c`, `chorus_fx.c`), streaming. |
+| `libs/C3/src/texPalette`, `libs/C3/src/structures` | 4 | The SDK `texPalette.c` (`TEXGet`) and `structures` modules (`List.c`: `DSInitList`/`DSInsertListObject`; `dolphinString.c`: `Strcmp`; `Tree.c`: `DSInitTree`/`DSInsertBranchBelow`), main.dol `.text` `0x80091450-0x80091608`; replaces `Unknown/File_0x80091450.c`. |
+| `libs/C3/src/actor` | 2 | `act.c` (the actor: `ACTSort`, layout loading, bone matrices, shadow-pass bone update; main.dol `.text` `0x800B2AC8-0x800B4A44`, `NonMatching`) and `actorAnim.c` (per-bone animation control: `AnimateActorBones`, `ACTSetAnimation`; `0x800B4A44-0x800B4E9C`, `Matching`). Replace `Unknown/File_0x800b2ac8 ... 4908.c`. |
+| `libs/C3/src/anim` | 2 | `animBank.c` (`ANIMGet`, `ANIMGetSequence`, `ANIMGetTrackFromSequence`, `ANIMGetKeyFrameFromTrack`; `Matching`) and `animPipe.c` (the `Do*Animation` interpolators, `ANIMTick`, `ANIMBind`; main.dol `.text` `0x800B516C-0x800B79D0`, still stubs). The binary names the second one: its `OSPanic` strings say `animPipe.c`. |
+| `libs/C3/src/actor/boneAnim.c` | 1 | `ACTSetBoneTrack` (`0x800B79D0-0x800B7D3C`, stub). Listed with `libs/C3/src/actor` above. |
+| `libs/C3/src/geoPalette` | 3 | `DisplayObject.c` (the display-object renderer, `0x800B993C-0x800BCB44`, 21 functions, `Matching`, built with `GC/2.6`), `normalTable.c` (the 254-normal table and its quantize byte, `Matching`) and `geoPalette.c` (`LoadGeoPalette`, the geometry-palette pointer fixups, `0x800BCB44-0x800BD1F0`, `NonMatching`). |
+| `libs/C3/src/skinning`, `libs/C3/src/light` | 4 | `GQRSetup.c` (`__MTGQR5-7`, `GQRSetup7/6/5`, `0x800BD1F0-0x800BD2B0`) and `light.c` (the ambient override plus `LITXForm`, `LITInit*`, `LITAlloc`, `0x800BD2B0-0x800BD478`); both `Matching`, and `SKNControl.c` (`SKNLoadFile`, `SKNInit`, the flush/zero helpers and the two skinning drivers, `0x800BF074-0x800BFE90`) and `SKNAsm.c` (the six vertex kernels, `0x800BFE90-0x800C0770`, stubs; name is a proposal). |
+| `libs/C3/src/control` | 2 | `control.c` — the CTRL actor/transform layer stadium and minigame code calls into (`CTRLSetScale`, `CTRLSetRotation`, `CTRLSetQuat`; main.dol `.text` `0x800B845C-0x800B993C`) and `frustum.c`, the view-frustum setup and culling stubs (`fn_800B806C`, `checkObjectVisibility`; `0x800B7D3C-0x800B845C`, name is a proposal). |
+| `src/main/challenge` | 1 | `challenge_progress.c` — the Challenge-mode star mission and scout flag tables (`.data 0x80109420-0x8010B610`), star drawing on the mission menu, recruitment, intermediate stat buffs and star rank (main.dol `.text` `0x8006C48C-0x8006CEBC`); replaces `Unknown/File_0x8006c48c/7c4/9d8/be4/ca4.c`. The REL half of Challenge mode is `src/game/challenge`. |
+| `src/main/graphics/sprt.c` | 1 | the sprite renderer (`AllocateSprite`, `DrawSprite` and its wrappers `DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj`, `setTextRenderingMode`, plus 11 functions without C; main.dol `.text` `0x800B0D28-0x800B2AC8`, `NonMatching`); named by its own `OSPanic` file string. |
+| `src/main/graphics/shadow_map.c` | 1 | the shadow-map pass (`setVectors`, `DrawShadows`/`GetDrawShadows`/`ShouldDrawShadows`, `loadTlutRelated` and eight functions without C; main.dol `.text` `0x800BDE8C-0x800BF074`, `NonMatching`); address-named because the binary gives no file name. |
+| `src/main/sound/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
+| `src/main/model/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initShortsHandleCompressedDiskReads`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `NonMatching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
+| `src/main/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `maybeProcessUIUpdates`, `diskReadRelated`, `unregisterObjectByID`, `load_Icon`, `setIndicatorSlotState`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
+| `src/main/system`, `file`, `graphics`, `model`, `effects`, `ui`, `sound`, `movie`, `mcard`, `frontend`, `team_management` | 105 | the game's own DOL code, sorted by subsystem in the 2026-12-17 naming round (the table of renamed units above lists each file with its old `Unknown/` name): `system` (boot, main loop, REL loader, scene task list, memory stack, controllers), `file` (DVD/ARAM loading and file tables), `graphics` (render setup, sprites, shadows, screen capture, camera projection), `model` (models, actors, bones, lighting), `effects` (particles and effect spawners), `ui` (the 2D UI record pool, keyframes, scene transitions), `sound` (MusyX wrapper, sound setup, jukebox, menu sound and music), `movie` (movie playback), `mcard` (memory card and save data), `frontend` (DOL-side menu and set-up screens shared by the RELs; menus.rel itself is `src/menus`) and `team_management` (pause and team management screens with the Challenge star and scout menus). `challenge/cap_application.c` joined `src/main/challenge`. Two keep their address names because their purpose is unclear: `frontend/File_0x80049878.c` and `file/File_0x800a6304.c`. The SDK GD library and the HVQM4 decoder moved to `libs/Dolphin/src/gd/GDTexture.c` and `libs/HVQM4/src/hvqm4dec.c`. |
 
 ---
 

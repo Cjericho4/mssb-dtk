@@ -12,30 +12,30 @@
 #include "game/minigame/minigame_framework.h"
 #include "game/minigame/toy_field_hud.h"
 #include "musyx/musyx.h"
-#include "Unknown/dvdsys.h"
-#include "Unknown/File_0x800a7568.h"
-#include "Unknown/File_0x800363d8.h"
-#include "Unknown/File_0x80024d2c.h"
+#include "main/file/dvdsys.h"
+#include "main/file/dvd_cancel.h"
+#include "main/ui/File_0x800363d8.h"
+#include "main/model/actor_util.h"
 #include "C3/geoPalette/geoPalette.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
 #include "game/match_setup/match_flow.h"
 #include "game/fielding/fielder.h"
-#include "Unknown/File_0x8001d0d0.h"
-#include "Unknown/File_0x8001d110.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/File_0x80052734.h"
-#include "Unknown/File_0x80034cec.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "text/text.h"
+#include "main/model/File_0x8001d0d0.h"
+#include "main/model/File_0x8001d110.h"
+#include "main/graphics/camera_projection.h"
+#include "main/graphics/File_0x80052734.h"
+#include "main/ui/File_0x80034cec.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/system/scene_task_list.h"
+#include "main/text/text.h"
 #include "C3/control.h"
-#include "Unknown/File_0x800bdc88.h"
+#include "main/model/File_0x800bdc88.h"
 #include "C3/light/light.h"
-#include "Unknown/File_0x800bd478.h"
-#include "Unknown/File_0x800bdd74.h"
-#include "Unknown/File_0x800acf14.h"
-#include "Unknown/particle_effects.h"
+#include "main/model/File_0x800bd478.h"
+#include "main/model/File_0x800bdd74.h"
+#include "main/system/memory_stack.h"
+#include "main/effects/particle_effects.h"
 #include "game/stadium/stadium_framework.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
@@ -56,7 +56,7 @@ extern VecXYZ lbl_3_data_21A48;
 extern s16 lbl_3_data_21A04[8];
 extern VecXYZ pP_fielderStartPositions[4];
 extern VecXYZ pP_spawnerPositions[][4];
-extern UIRecordDescriptor lbl_3_data_69D0[];
+extern UIRecordDescriptor flameSpriteRecords[];
 extern u8 animRelated[0x124];
 
 static u32 MinigameCommonFiles_game[12] = { 0x40B, 0x40001640, 0x08EB4800, 0xC38, 0x40B, 0x400B2D00,
@@ -173,9 +173,9 @@ static inline void pmSetupQuadState(void) {
 }
 
 static inline void pmSetupQuadCamera(int sub) {
-    GXLoadPosMtxImm(fn_80052768_getCamera(returnsCurrentMode())->view, GX_PNMTX0);
+    GXLoadPosMtxImm(getCameraByMode(returnsCurrentMode())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(fn_80052768_getCamera(returnsCurrentMode())->proj, GX_PERSPECTIVE);
+    GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
     fn_80033B58(*(void**)(animRelated + 0x6C), sub, 0, 0);
 }
 
@@ -216,7 +216,7 @@ typedef struct {
 #define PM_WALL(i) ((MaybeWallBallStruct*)((u8*)&g_Minigame + MINIGAME_OFFSET(wallBallStruct) + (i) * PM_WALL_SIZE))
 
 extern void wallBall_spawnWallHitPuff(MaybeWallBallStruct* wall, u8 flag);
-extern void fn_3_1666B0(MaybeWallBallStruct* wall);
+extern void starSparks_spawnAtPos(MaybeWallBallStruct* wall);
 
 static u8 lbl_3_bss_B6C0[0x40];
 static f32 machineRecoil;
@@ -225,11 +225,11 @@ static u32 lbl_3_bss_B6B8;
 extern void fn_80035B50(int arg);
 extern void fn_3_5E60(void);
 extern void fn_80018B38(void);
-extern void fn_3_909B0(void);
-extern void fn_3_9081C(void);
+extern void soundBank_unloadStadium(void);
+extern void soundBank_unloadMinigame(void);
 extern void fn_80011B64(int player);
-extern void fn_800B993C(void);
-extern void cleanupCharacters(void);
+extern void DOClearTevSetupCallback(void);
+extern void soundBank_unloadMinigamePlayers(void);
 
 static inline void pmDisableWallBallEffects(void) {
     FX(0xFB).visible = FALSE;
@@ -376,7 +376,7 @@ void mm_LoadModelAsset(int asset, int start, int count, int animation, int skin)
 
     for (i = start; i < start + count; i++) {
         animateBallRelated(PM_MODEL_TABLE, i, i, hugeAnimStruct.sources[asset].layout, animation, skin);
-        fn_800BD548(&PM_ACTORS->entries[i], 4, hugeAnimStruct.lights[0], hugeAnimStruct.lights[1], hugeAnimStruct.lights[2],
+        storeActorDrawArgs(&PM_ACTORS->entries[i], 4, hugeAnimStruct.lights[0], hugeAnimStruct.lights[1], hugeAnimStruct.lights[2],
                     hugeAnimStruct.lights[3]);
         CTRLSetTranslation(&PM_ACTORS->entries[i].control, 0.0f, 0.0f, 0.0f);
         CTRLSetRotation(&PM_ACTORS->entries[i].control, 0.0f, 0.0f, 0.0f);
@@ -432,17 +432,17 @@ void mm_UnloadModels(void) {
         PM_MODEL_TABLE[i * 0x90 + 0xA0] = 0;
     }
     for (i = hugeAnimStruct.actorCount - 1; i >= 0; i--) {
-        fn_800B4CDC(PM_MODEL(i)->model);
+        ACTFreeAnimPipes(PM_MODEL(i)->model);
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         for (i = hugeAnimStruct.actorCount - 1; i >= 0; i--) {
             fn_800B4278(PM_MODEL(i)->model);
         }
-        fn_800ACFB0(PM_MODEL_TABLE);
-        fn_800ACFB0(PM_EFFECTS);
+        freeMemoryBlock(PM_MODEL_TABLE);
+        freeMemoryBlock(PM_EFFECTS);
     }
-    fn_800B993C();
-    cleanupCharacters();
+    DOClearTevSetupCallback();
+    soundBank_unloadMinigamePlayers();
     if (g_Minigame.retryInd == 0 || g_Minigame.grandPrixInd != 0) {
         mm_CleanupResources();
     }
@@ -461,8 +461,8 @@ void mm_CleanupResources(void) {
     cleanupMinigameResources();
     fn_3_5E60();
     fn_80018B38();
-    fn_3_909B0();
-    fn_3_9081C();
+    soundBank_unloadStadium();
+    soundBank_unloadMinigame();
     fn_80035B50(0x11);
 }
 
@@ -757,7 +757,7 @@ void mm_UpdateWallBallBlocks(void) {
             idx = i + 0xF4;
         } else {
             idx = i + 0x10A;
-            fn_3_1666B0(wall);
+            starSparks_spawnAtPos(wall);
         }
         fx = &FX(idx);
         fx->visible = TRUE;
@@ -1392,7 +1392,7 @@ void mm_AddFlameSprites(void) {
     DrawingSceneStruct* node = currentDrawingItem;
     int i;
 
-    addGraphicsElementToScene(node, lbl_3_data_69D0);
+    addGraphicsElementToScene(node, flameSpriteRecords);
     for (i = 0; i < (s32)ARRAY_SIZE(SD.fireBarFlame); i++) {
         ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->frame = 0x20000;
     }

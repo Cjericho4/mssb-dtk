@@ -16,16 +16,16 @@
 #include "game/ball/ball_physics.h"
 #include "game/fielding/fielder.h"
 #include "game/sound/m_sound.h"
-#include "text/text.h"
-#include "Unknown/File_0x80014d4c.h"
-#include "Unknown/File_0x80021410.h"
-#include "Unknown/particle_effects.h"
-#include "Unknown/File_0x80034cec.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x8004cc18.h"
-#include "Unknown/File_0x800363d8.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x8004e5b4.h"
+#include "main/text/text.h"
+#include "main/model/File_0x80014d4c.h"
+#include "main/sound/File_0x80021410.h"
+#include "main/effects/particle_effects.h"
+#include "main/ui/File_0x80034cec.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/frontend/File_0x8004cc18.h"
+#include "main/ui/File_0x800363d8.h"
+#include "main/system/scene_task_list.h"
+#include "main/frontend/File_0x8004e5b4.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 
@@ -56,7 +56,7 @@ extern void fn_80011BE4(int arg0);
 extern void fn_8004D0F0(void);
 extern void fn_80050F78(int arg0);
 extern void fn_80051D00(void);
-extern void fn_80053FE8(void);
+extern void initMenuHeaderScene(void);
 extern void matchTransitionFunction2(void);
 extern void practiceRelatedReset(void);
 extern void practice_loadCharacter(int arg0, int arg1, int arg2, int arg3);
@@ -148,19 +148,19 @@ void practice_drawHud(void) {
         animRelated[0xA6] = 0;
         animRelated[0xA7] = 0xFF;
         if (level == 4) {
-            insertSceneTask(fn_3_9976C, 2);
+            insertSceneTask(chargeGaugeHud_init, 2);
         } else if (level == 5) {
-            insertSceneTask(fn_3_99BDC, 2);
+            insertSceneTask(minigameGaugeHud_init, 2);
         } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
             insertSceneTask(init_BallStrikeOutHud, 2);
             insertSceneTask(draw_initStarGuageHud, 2);
         } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING) {
             if (level == 1) {
-                insertSceneTask(fn_3_99BDC, 2);
+                insertSceneTask(minigameGaugeHud_init, 2);
             }
         } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING) {
             if (level == 1) {
-                insertSceneTask(fn_3_9976C, 2);
+                insertSceneTask(chargeGaugeHud_init, 2);
             }
         }
     }
@@ -209,7 +209,7 @@ void animationOrDrawingRelated(void) {
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
         if (animRelated[0xD9] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
             insertSceneTask(minigameHudBannerInit, 2);
-            insertSceneTask(fn_80053FE8, 2);
+            insertSceneTask(initMenuHeaderScene, 2);
             menuNumber[0] = 0x3C;
             menuNumber[9] = menuNumber[8];
             menuNumber[8] = *(u16*)&lbl_800FEF70[0x3C8];

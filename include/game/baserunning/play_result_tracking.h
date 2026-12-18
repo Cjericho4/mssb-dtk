@@ -8,7 +8,7 @@ void pickoff_infieldThrow_related(int throwingFielder);
 void monitorForErrors(void);
 void update_runnersBeingTargetedWhileBatterCanBeForcedOut(void);
 void initialize_runnersBeingTargetedWhileBatterCanBeForcedOut(void);
-void fn_3_79338(void);
+void checkSacFlyPlayResult(void);
 void runnerResultCd_bunt(void);
 void adjustTotalBasesOnHit(void);
 

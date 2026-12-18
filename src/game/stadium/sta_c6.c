@@ -13,17 +13,17 @@
 #include "C3/control.h"
 #include "static/UnknownHomes_Static.h"
 #include "C3/actor/actorAnim.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/File_0x80052734.h"
-#include "Unknown/File_0x800bda94.h"
+#include "main/graphics/camera_projection.h"
+#include "main/graphics/File_0x80052734.h"
+#include "main/model/File_0x800bda94.h"
 #include "musyx/musyx.h"
 #include "Dolphin/pad.h"
-#include "Unknown/File_0x800bdc88.h"
-#include "Unknown/File_0x800bdd74.h"
-#include "Unknown/File_0x800acf14.h"
+#include "main/model/File_0x800bdc88.h"
+#include "main/model/File_0x800bdd74.h"
+#include "main/system/memory_stack.h"
 #include "game/sound/m_sound.h"
 #include "C3/light/light.h"
-#include "Unknown/File_0x800bd478.h"
+#include "main/model/File_0x800bd478.h"
 #include "HugeAnimStruct.h"
 
 // A display-list colour attribute: `formatBits >> 4` is the GXCompType colour format.
@@ -148,7 +148,7 @@ typedef struct _ToyFieldObj {
  * prototype returning u8, which sta_c6 fn_3_E5A84 needs to match. */
 u8 fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 extern void fn_800BDA24(void* arg);
-extern void fn_800BD478(void* actor, void* file);
+extern void attachShadowDisplayObjects(void* actor, void* file);
 extern u8 lbl_80366158[0x30];
 #define PauseSimulation lbl_80366158[0x28]
 extern u16 stadiumHazardSoundIDs[16];
@@ -395,10 +395,10 @@ void loadToyField(void** files) {
     setActorAnimFrame(TOY_MODELS[29].actor, TOY_MODELS[29].frame);
     stadiumObjectCollision.propCount = 30;
     for (i = 0; i < stadiumObjectCollision.propCount; i++) {
-        fn_800BD478(&TOY_MODELS[i], files[ids[i + 1]]);
+        attachShadowDisplayObjects(&TOY_MODELS[i], files[ids[i + 1]]);
     }
     for (i = 0; i < 30; i++) {
-        fn_800BD548(&TOY_MODELS[i], 4, stadiumObjectCollision.lights[0],
+        storeActorDrawArgs(&TOY_MODELS[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
@@ -811,7 +811,7 @@ void fn_3_E763C(void) {
 }
 
 // .text:0x000E751C size:0x120 mapped:0x807265B0
-TriangleGroup* fn_3_E751C(int idx, Mtx m) {
+TriangleGroup* toyField_getHazardTriangles(int idx, Mtx m) {
     Control ctrl;
     ToyFieldObj* obj;
 
@@ -935,7 +935,7 @@ void fn_3_E6D90(StadiumObject* object) {
     fn_3_E5FEC(obj);
     fn_3_E6578(obj);
     if (obj->extraModel != NULL) {
-        sknRelated(obj->extraModel, fn_80052768_getCamera(returnsCurrentMode())->view);
+        sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
         obj->extraModel->root->nodes[2]->dispObj = obj->extraModel->root->nodes[2]->altDispObj;
     }
 }
@@ -948,7 +948,7 @@ void fn_3_E6A48(StadiumObject* object) {
     fn_3_E6578(obj);
     if (obj->extraModel != NULL) {
         fn_3_E5FEC(obj);
-        sknRelated(obj->extraModel, fn_80052768_getCamera(returnsCurrentMode())->view);
+        sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyFieldBallStateResult != 0 &&
         g_Minigame.toyFieldBallStateResult == lbl_3_data_1972C[obj->state] && lbl_3_data_1963F == obj->slot &&
@@ -960,7 +960,7 @@ void fn_3_E6A48(StadiumObject* object) {
 // .text:0x000E698C size:0xBC mapped:0x80725A20
 void fn_3_E698C(ToyFieldObj* obj) {
     void* actor = obj->model->root;
-    f32 frame = fn_800B4C40(obj->model->root);
+    f32 frame = ACTGetAnimTime(obj->model->root);
     u8 prop = obj->state - TOY_PROP_SLOT;
 
     if (!lbl_3_data_196B4[prop]) {
@@ -976,7 +976,7 @@ void fn_3_E698C(ToyFieldObj* obj) {
 void fn_3_E68A8(StadiumObject* object) {
     ToyFieldObj* obj = (ToyFieldObj*)object;
     ToyActorRoot* extraRoot = obj->extraModel->root;
-    f32 frame = fn_800B4C40(obj->model->root) - obj->model->animSpeed;
+    f32 frame = ACTGetAnimTime(obj->model->root) - obj->model->animSpeed;
 
     if (frame < 0.0f) {
         frame = 0.0f;
@@ -987,7 +987,7 @@ void fn_3_E68A8(StadiumObject* object) {
         fn_800BDA24(obj->extraModel);
         obj->extraModel->root->drawFlags =
             fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
-        sknRelated(obj->extraModel, fn_80052768_getCamera(returnsCurrentMode())->view);
+        sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
     }
 }
 
@@ -1315,7 +1315,7 @@ void fn_3_E5A84(ToyFieldObj* obj) {
 void fn_3_E5A1C(StadiumObject* obj) {
     ACTActor* act = ((ACTActor*)obj->model)->actor;
 
-    if (1.0f + fn_800B4C40(act) > 420.0f) {
+    if (1.0f + ACTGetAnimTime(act) > 420.0f) {
         setActorAnimFrame(act, 60.0f);
     }
     AnimateActorBones(act);
@@ -1325,7 +1325,7 @@ void fn_3_E5A1C(StadiumObject* obj) {
 void fn_3_E59B4(StadiumObject* obj) {
     ACTActor* act = ((ACTActor*)obj->model)->actor;
 
-    if (1.0f + fn_800B4C40(act) > 340.0f) {
+    if (1.0f + ACTGetAnimTime(act) > 340.0f) {
         setActorAnimFrame(act, 20.0f);
     }
     AnimateActorBones(act);

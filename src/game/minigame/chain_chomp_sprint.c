@@ -16,10 +16,10 @@
 #include "game/minigame/kinoko.h"
 #include "game/stadium/sta_c2.h"
 #include "game/stadium/stadium_framework.h"
-#include "Unknown/File_0x8004c094.h"
-#include "Unknown/File_0x800204cc.h"
-#include "Unknown/particle_effects.h"
-#include "Unknown/sub.h"
+#include "main/effects/dust.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/effects/particle_effects.h"
+#include "main/system/sub.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/stl.h"
 #include "stl/stdlib.h"
@@ -1136,7 +1136,7 @@ void ccs_startCameraShake(u8 type) {
     default:
         return;
     }
-    fn_800528AC(ccs_cameraShakeCallback);
+    setCameraShakeCallback(ccs_cameraShakeCallback);
 }
 
 // .text:0x0013DFBC size:0x1B8 mapped:0x8077D050
@@ -1159,7 +1159,7 @@ void ccs_cameraShakeCallback(camera_803c639c_s* cam) {
     if (--ccs_cameraShakeFrames <= 0) {
         ccs_cameraShakeFrames = 0;
         ccs_cameraShakeMagnitude = 0.0f;
-        fn_800528B4();
+        clearCameraShakeCallback();
     }
 }
 

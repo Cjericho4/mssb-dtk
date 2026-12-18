@@ -3,10 +3,10 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_loadingState
 #include "header_rep_data.h"
 #include "Dolphin/os.h"
-#include "Unknown/dvdsys.h"
-#include "Unknown/File_0x800a7568.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x8001cbd4.h"
+#include "main/file/dvdsys.h"
+#include "main/file/dvd_cancel.h"
+#include "main/system/scene_task_list.h"
+#include "main/model/File_0x8001cbd4.h"
 #include "game/stadium/stadium_draw.h"
 #include "game/match_setup/match_loading.h"
 #include "game/minigame/minigame_framework.h"
@@ -23,8 +23,8 @@ extern struct {
 } lbl_803716B8;
 
 extern MatchFileDescriptor StadiumFiles[];
-extern u8 lbl_3_common_bss_35154[0x480];
-extern void fn_800229CC(void);
+extern u8 g_SceneEffects[0x480];
+extern void cancelStadiumFileLoad(void);
 
 void manageLoadingState(void) {
     DrawingSceneStruct* node = currentDrawingItem;
@@ -57,7 +57,7 @@ void manageLoadingState(void) {
         if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             updateStadiumFileHeaders(*(void**)&node->unk_14);
             node->state = 2;
-            fn_800229CC();
+            cancelStadiumFileLoad();
         }
         break;
     case 2:
@@ -81,7 +81,7 @@ void manageLoadingState(void) {
         }
         break;
     case 5:
-        if (lbl_3_common_bss_35154[0x3B0] == 0) {
+        if (g_SceneEffects[0x3B0] == 0) {
             node->state = 6;
         }
         break;

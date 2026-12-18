@@ -10,11 +10,11 @@
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/sub.h"
-#include "Unknown/File_0x8001b728.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/File_0x80052734.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "main/system/sub.h"
+#include "main/model/File_0x8001b728.h"
+#include "main/graphics/camera_projection.h"
+#include "main/graphics/File_0x80052734.h"
+#include "main/system/scene_task_list.h"
 
 // Powerup visual effects shared by Star Dash and Chain Chomp Sprint ("kinoko" =
 // mushroom): a pulsing glow texture applied to the powerup holder's model, and the
@@ -371,7 +371,7 @@ void kinoko_updateRibbons(void) {
 
 // .text:0x00169E70 size:0x20C mapped:0x807A8F04
 void kinoko_buildRibbonEdges(RibbonPoint* points) {
-    camera_803c639c_s* cam = fn_80052768_getCamera(0);
+    camera_803c639c_s* cam = getCameraByMode(0);
     RibbonPoint* p = points;
     Vec forward;
     Vec prevPos;
@@ -461,7 +461,7 @@ void kinoko_drawRibbons(void) {
     RibbonQuad* quad;
     int k;
 
-    PSMTXCopy(fn_80052768_getCamera(returnsCurrentMode())->view, view);
+    PSMTXCopy(getCameraByMode(returnsCurrentMode())->view, view);
     front = 0;
     back = RIBBON_QUADS - 1;
     for (i = 0; i < RIBBON_QUADS; i++) {
@@ -519,9 +519,9 @@ void kinoko_setupRibbonGX(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_DISABLE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_DISABLE, GX_TEVPREV);
-    GXLoadPosMtxImm(fn_80052768_getCamera(returnsCurrentMode())->view, GX_PNMTX0);
+    GXLoadPosMtxImm(getCameraByMode(returnsCurrentMode())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(fn_80052768_getCamera(returnsCurrentMode())->proj, GX_PERSPECTIVE);
+    GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
 }
 
 // .text:0x00169600 size:0x204 mapped:0x807A8694
@@ -534,7 +534,7 @@ void kinoko_initPulseTextures(void) {
 
     for (i = 0; i < PULSE_TEX_DIM; i++) {
         for (j = 0; j < PULSE_TEX_DIM; j++) {
-            offset = fn_800247E4(j, i, PULSE_TEX_DIM, PULSE_TEX_DIM);
+            offset = getTiledTexelOffset(j, i, PULSE_TEX_DIM, PULSE_TEX_DIM);
             if (offset < 32) {
                 texA[offset + 2] = 0xFF;
                 texA[offset] = 0xFF;
@@ -550,7 +550,7 @@ void kinoko_initPulseTextures(void) {
     }
     for (y = 0; y < PULSE_TEX_DIM; y++) {
         for (x = 0; x < PULSE_TEX_DIM; x++) {
-            offset = fn_800247E4(x, y, PULSE_TEX_DIM, PULSE_TEX_DIM);
+            offset = getTiledTexelOffset(x, y, PULSE_TEX_DIM, PULSE_TEX_DIM);
             if (offset < 32) {
                 texB[offset + 2] = 0xFF;
                 texB[offset] = 0xFF;
@@ -596,7 +596,7 @@ void kinoko_updatePulseTexture(void) {
 
     pulseFrame += !PauseSimulation;
     if ((pulseFrame & 1) == 0) {
-        value = curTex[fn_800247E4(0, 0, PULSE_TEX_DIM, PULSE_TEX_DIM)];
+        value = curTex[getTiledTexelOffset(0, 0, PULSE_TEX_DIM, PULSE_TEX_DIM)];
         value += pulseStep * 2;
         if (value > 255) {
             value = 255;

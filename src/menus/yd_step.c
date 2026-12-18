@@ -1,34 +1,34 @@
 #include "menus/yd_step.h"
 #include "header_rep_data.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "main/system/scene_task_list.h"
 #include "Dolphin/os.h"
-#include "menus/text_8ED4C.h"
+#include "menus/title_screen.h"
 #include "menus/main_menu.h"
-#include "menus/options_screen.h"
+#include "menus/options/options_screen.h"
 #include "menus/dictionary.h"
-#include "menus/rep_0AB0.h"
+#include "menus/records_screen.h"
 #include "menus/captain_select/teamselect.h"
-#include "menus/text_0323C.h"
-#include "Unknown/File_0x80048764.h"
-#include "menus/stadium_select.h"
-#include "Unknown/File_0x8004a2bc.h"
-#include "menus/challenge_file_select.h"
+#include "menus/character_select/character_select.h"
+#include "main/team_management/create_team_management_pregame.h"
+#include "menus/stadium_select/stadium_select.h"
+#include "main/frontend/game_settings_screen.h"
+#include "menus/challenge/challenge_file_select.h"
 #include "menus/text_53408.h"
-#include "menus/text_1B1BC.h"
-#include "menus/text_82CF0.h"
-#include "menus/rep_0CF0.h"
+#include "menus/challenge/challenge_screen.h"
+#include "menus/stadium_select/stadium_select_ui.h"
+#include "menus/memory_card_check.h"
 
 extern menuControlStruct *menuControlVariables;
 extern DrawingSceneStruct *currentDrawingItem;
 void (*pCurrentScreenControlFunction[])(void) = {
-    fn_2_119C,
+    emptyStep,
     titleScreen,
     removedStep,
     removedStep,
-    fn_2_1164,
+    endStep,
     mainMenuScreen,
     optionsScreen,
-    fn_2_54BB0,
+    dictionaryScreen,
     recordsScreen,
     captainSelectScreen_manager,
     teamSelectScreenMain,
@@ -37,11 +37,11 @@ void (*pCurrentScreenControlFunction[])(void) = {
     gameSettingsScreen,
     challengeFileSelect,
     challengeMap,
-    fn_2_1B7B4,
-    fn_2_854B0,
+    challengeModeScreen,
+    memoryCardCheckScreen,
 };
 extern void *audioFileDescriptors[];
-extern int fn_80021518(int arg0, void *arg1);
+extern int pushSoundGroup(int arg0, void *arg1);
 
 // NOTE: -inline deferred makes MWCC emit functions in REVERSE source order,
 // so definitions below are written in reverse of their final .text addresses.
@@ -65,23 +65,23 @@ void changeScreenVariables(u16 screen) {
 }
 
 // .text:0x0000119C size:0x4 mapped:0x8064022C
-void fn_2_119C(void) {
+void emptyStep(void) {
 }
 
 // .text:0x00001164 size:0x38 mapped:0x806401F8
-void fn_2_1164(void) {
+void endStep(void) {
     currentDrawingItem->currentDrawingItem->state = 1;
     removeCurrentDrawingItem();
 }
 
 // .text:0x00001130 size:0x34 mapped:0x806401C4
-void fn_2_1130(s16 state) {
+void endStepWithState(s16 state) {
     currentDrawingItem->currentDrawingItem->state = state;
     removeCurrentDrawingItem();
 }
 
 // .text:0x000010FC size:0x34 mapped:0x80640190
-int fn_2_10FC(void) {
-    fn_80021518(0x1F, audioFileDescriptors[3]);
+int loadMenuAudioGroup(void) {
+    pushSoundGroup(0x1F, audioFileDescriptors[3]);
     return 0;
 }

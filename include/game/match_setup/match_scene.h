@@ -2,10 +2,10 @@
 #define __GAME_MATCH_SETUP_MATCH_SCENE_H_
 
 #include "mssbTypes.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "main/system/scene_task_list.h"
 
 void manageEventStates(void);
-void fn_3_972A0(DrawingSceneStruct* node, int slot, int handle, int state);
+void setHudRecordSlotState(DrawingSceneStruct* node, int slot, int handle, int state);
 void unregisterMatchHudObjects(void);
 void animateMatchScene(void);
 void initAnimStruct(void);

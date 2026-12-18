@@ -13,7 +13,7 @@ typedef struct {
     VecXYZ previousPosition;
 } Rep3C28SceneFx;
 
-extern Rep3C28SceneFx lbl_3_common_bss_35154;
+extern Rep3C28SceneFx g_SceneEffects;
 extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;
 
 typedef struct {
@@ -21,7 +21,7 @@ typedef struct {
     s32 params[15];
 } Rep3C28Effect;
 
-static Rep3C28Effect lbl_3_data_27C98[3] = {
+static Rep3C28Effect bowserStarSwingEmitters[3] = {
     {0, {4, 6, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFFFF00, 0, 50000, 20000}},
     {0, {4, 6, 110000, 1000, 90000, 40, 1, 102000, 101000, 100, 10000000, 0xFFFFFF00, 0, 50000, 20000}},
     {0, {4, 6, 150000, 1000, 90000, 40, 1, 102000, 101000, 100, 2000000, 0xFFFFFF00, 0, 50000, 20000}},
@@ -30,7 +30,7 @@ static Rep3C28Effect lbl_3_data_27C98[3] = {
 extern void fn_8002C2D0(VecXYZ*, VecXYZ*, void*);
 
 // .text:0x0015F574 size:0xD4 mapped:0x8079E608
-void fn_3_15F574(void) {
+void bowserStarSwing_spawnTrail(void) {
     VecXYZ delta;
     VecXYZ* position;
     int effectIndex;
@@ -42,12 +42,12 @@ void fn_3_15F574(void) {
         effectIndex = frames > 0;
     }
 
-    position = &lbl_3_common_bss_35154.position;
-    PSVECSubtract((Vec*)&lbl_3_common_bss_35154.previousPosition, (Vec*)position, (Vec*)&delta);
+    position = &g_SceneEffects.position;
+    PSVECSubtract((Vec*)&g_SceneEffects.previousPosition, (Vec*)position, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
-        lbl_3_data_27C98[effectIndex].texture = lbl_3_common_bss_35154.texture;
+        bowserStarSwingEmitters[effectIndex].texture = g_SceneEffects.texture;
         if (lbl_80366158._28 == FALSE) {
-            fn_8002C2D0(position, &delta, &lbl_3_data_27C98[effectIndex]);
+            fn_8002C2D0(position, &delta, &bowserStarSwingEmitters[effectIndex]);
         }
     }
 }

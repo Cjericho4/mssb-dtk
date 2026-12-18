@@ -8,7 +8,7 @@ typedef struct Text92394Entry Text92394Entry;
 
 typedef void (*Text92394Fn)(Text92394Entry *entry);
 
-// Entry in the array at lbl_2_bss_1A8248 + 0x21E0, stride 0xBC.
+// Entry in the array at challengeState + 0x21E0, stride 0xBC.
 struct Text92394Entry {
     /* 0x00 */ u8 _pad0[0x78];
     /* 0x78 */ s32 slot;

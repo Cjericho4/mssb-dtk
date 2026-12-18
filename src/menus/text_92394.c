@@ -3,8 +3,8 @@
 #include "C3/light/light.h"
 
 extern u8 *lbl_2_bss_340140;
-extern u8 *lbl_2_bss_1A8248;
-extern u8 *lbl_2_bss_1A824C;
+extern u8 *challengeState;
+extern u8 *menuWork;
 extern Text92394Fn lbl_2_data_30804[];
 extern Text92394Fn lbl_2_data_307F0[];
 extern Text92394Fn lbl_2_data_307F8[];
@@ -40,7 +40,7 @@ void fn_2_9267C(Vec *out, Vec *a, Vec *b, Vec *c, f32 t, f32 kA, f32 kB, f32 kC)
 void fn_2_92654(s32 slot, u8 value) {
     Text92394Entry *entry;
 
-    entry = (Text92394Entry *)(lbl_2_bss_1A8248 + 0x21E0 + slot * 0xBC);
+    entry = (Text92394Entry *)(challengeState + 0x21E0 + slot * 0xBC);
     entry->unkAB = value;
     entry->state = 0;
 }
@@ -51,15 +51,15 @@ void fn_2_9257C(void) {
     Text92394Entry *entry;
     u8 *flagBase;
 
-    if (lbl_2_bss_1A8248[0x44F2] == 1 || lbl_2_bss_1A8248[0x44F2] == 2 || lbl_2_bss_1A8248[0x44F2] == 3) {
+    if (challengeState[0x44F2] == 1 || challengeState[0x44F2] == 2 || challengeState[0x44F2] == 3) {
         return;
     }
     for (i = 0; i < 0x1D; i++) {
-        entry = (Text92394Entry *)(lbl_2_bss_1A8248 + 0x21E0 + i * 0xBC);
+        entry = (Text92394Entry *)(challengeState + 0x21E0 + i * 0xBC);
         entry->unkB8 = lbl_2_data_308B4[entry->unkAB];
         entry->unkB8(entry);
     }
-    flagBase = lbl_2_bss_1A824C + 0x190000;
+    flagBase = menuWork + 0x190000;
     if (flagBase[0x72C0] != 0) {
         flagBase[0x72C0] = 0;
         removeCurrentDrawingItem();
@@ -107,7 +107,7 @@ void fn_2_923E4(Text92394Entry *entry) {
 
     fn_2_8AC84(entry->slot, 1);
     slot = entry->slot;
-    slotEntry = (Text92394Entry *)(lbl_2_bss_1A8248 + 0x21E0 + slot * 0xBC);
+    slotEntry = (Text92394Entry *)(challengeState + 0x21E0 + slot * 0xBC);
     rec = *(u8 **)(lbl_2_bss_340140 + 0x2D94);
     if (rec != NULL) {
         slotEntry->unkA6 = 0;

@@ -1,15 +1,15 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_78F78.h"
 #include "menus/text_744C8.h"
-#include "menus/text_0323C.h"
-#include "menus/text_00110.h"
+#include "menus/character_select/character_select.h"
+#include "menus/menu_boot.h"
 #include "game/UnknownHomes_Game.h"
-#include "Unknown/File_0x800625a4.h"
+#include "main/frontend/process_code_update.h"
 #include "static/UnknownHomes_Static.h"
-#include "text/text.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x80062674.h"
-#include "Unknown/orderchange.h"
+#include "main/text/text.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/frontend/cursor_lock.h"
+#include "main/team_management/orderchange.h"
 #include "menus/css_work.h"
 
 extern GameSetUpStep gameSetUpStep;

@@ -6,7 +6,7 @@
 #include "game/camera/camera.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "main/system/scene_task_list.h"
 #include "HugeAnimStruct.h"
 
 /* The drawing-script node in currentDrawingItem, with the fields this file uses. */
@@ -71,14 +71,14 @@ void fn_3_21AA8(void) {
         break;
     case 2:
         if ((obj->_279 & 2) || (obj->_279 & 1)) {
-            fn_3_14E50();
+            camera_startShake();
         }
         if (lbl_3_common_bss_1323C->_27E == 0) {
             node->_22 = 3;
         }
         break;
     case 3:
-        fn_3_14E1C();
+        camera_stopShake();
         lbl_3_common_bss_1323C->_27E = 0;
         ((RunnerDrawingNode *)currentDrawingItem)->currentDrawingItem->_10 = 1;
         removeCurrentDrawingItem();
@@ -88,7 +88,7 @@ void fn_3_21AA8(void) {
 }
 
 // .text:0x000219CC size:0xDC
-void fn_3_219CC(void) {
+void assignFielderRosterSlotsSkippingCaptain(void) {
     int i;
     int count = 0;
     GameInitVariables *settings = &g_d_GameSettings;

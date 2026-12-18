@@ -32,28 +32,28 @@ Problems that show up when a unit reaches 100% and is flipped to Object(Matching
 
 ### `extab or extabindex at 0% with .text at 100% → add -cpp_exceptions on to the unit's Object`
 The original build used `-cpp_exceptions on` for DOL units with extab. Without it the object emits no exception tables, so extab or extabindex score 0% and the unit cannot flip. Adding the flag to the 51 Unknown units with extab or extabindex in splits.txt changed no .text.
-seen: main/Unknown (51 units), text/text_channel, Unknown/File_0x800b0cb8, main/Unknown/File_0x800a76bc, and 1 more
+seen: main/Unknown (51 units), text/text_channel, system/scene_task_run, main/main/file/dvd_init, and 1 more
 
 ### `sha1 fails with .rodata 0x50 bytes short in a second flipped unit → define REP_HEADER_DATA_FN per unit`
 `repHeaderData` in include/header_rep_data.h is a weak local static, named after the enclosing function. mwld folds identically named weak symbols, so one copy vanishes. Moving the include does not help. Add `#define REP_HEADER_DATA_FN getRepHeaderData_<unit>` before the include in each newly flipped unit of a module that already has a Matching unit using the header.
 seen: game/game/batting/batter, game/game/minigame/toy_field_hud, game/game/ball/foul_detection, at_bat_setup, and 1 more
 
 ### `REL unit with out-of-order functions or .rodata → write the definitions in reverse address order`
-With `-inline deferred`, MWCC emits functions in reverse source order, and the literal pool follows. objdiff can still score 100% while the linked REL is laid out backwards. Write the definitions highest .text offset first, and keep static inline helpers above their callers. In captain_select, reversing 17 definitions moved .rodata from 58.70% to 97.78% and .text from 91.64% to 92.10%. No function regressed. objdiff.json sets reverse_fn_order for rep_0788.
-seen: menus/captain_select/captain_select, menus/rep_0788, menus/yd_step, debug/rep_7A28, and 1 more
+With `-inline deferred`, MWCC emits functions in reverse source order, and the literal pool follows. objdiff can still score 100% while the linked REL is laid out backwards. Write the definitions highest .text offset first, and keep static inline helpers above their callers. In captain_select, reversing 17 definitions moved .rodata from 58.70% to 97.78% and .text from 91.64% to 92.10%. No function regressed. objdiff.json sets reverse_fn_order for challenge/challenge_board.
+seen: menus/captain_select/captain_select, menus/challenge/challenge_board, menus/yd_step, debug/particle_editor, and 1 more
 
 ### `sha1 fails with .data 0x10 bytes short → end the .data split at the last real byte`
 MWCC does not emit trailing alignment padding, and our linker does not insert it. A split that covers the padding comes out 0x10 bytes short. End the split at the last real byte (0x273DC, not 0x273E0) and shrink dtk's gap symbol to match. After the flip, objdiff can stay near 99% because our relocations use `...data.0+off` and the target uses `lbl_3_data_*+off`. Trust the sha1 check.
 For adjacent linked objects, leave alignment outside both splits. In game.rel, end star_effect_glow at 0x273DC and start stat_book at 0x273E0. Assigning the four bytes to stat_book scores 99.91% for its .data. The gap gives both objects 100% and all four hashes pass.
-seen: data_only/rep_3B70, data_only/rep_3C80, debug REL (rep_0010), main/Musyx/hw_dspctrl (.data and .rodata in the DOL: shrinking the symbols to 0x12 and ending both splits at the last real byte took them to 100%, sha1 unchanged)
+seen: data_only/rep_3B70, data_only/rep_3C80, debug REL (debug_menu), main/Musyx/hw_dspctrl (.data and .rodata in the DOL: shrinking the symbols to 0x12 and ending both splits at the last real byte took them to 100%, sha1 unchanged)
 
 ### `section sizes agree but sha1 fails with relocation addends off by 2 or 4 → check the .bss array type and size`
 The relocation addends are what differs in the linked REL. A `.bss` array that dtk sized from a gap gives this result. In one case the real object was a plain `u16`, and the last 4 bytes were inter-unit padding. The compiler lays `.bss` out in reverse declaration order, so check the declaration order too.
-seen: debug REL (rep_0010, rep_7920), game/game/batting/batter
+seen: debug REL (debug_menu, rep_7920), game/game/batting/batter
 
 ### `objdiff shows 100% but sha1 fails → the layout is wrong, not the code → diff the linked REL against orig`
 objdiff matches functions by name, so a layout fault can score 100%. If a module .rel fails, binary-diff it against `orig/GYQE01/files/<module>.rel` before guessing. Then fix the layout in source: the end of a .data split, a `.bss` array, a weak fold, or the definition order.
-seen: game/game/batting/batter, debug REL (rep_0010)
+seen: game/game/batting/batter, debug REL (debug_menu)
 
 ### `flipped unit has .rodata 0x60 bytes more than the target → drop the unused include before flipping`
 objdiff scores .text only, so the unit showed 100% while our object still carried a `repHeaderData` from an unused `#include "header_rep_data.h"`, plus `_half` and `_three` from dolsqrtf2. Compare the section lists with `llvm-objdump -h`.
@@ -64,8 +64,8 @@ dtk names string literals `lbl_N_rodata_NNN` and FORCEACTIVEs every global. Our 
 seen: menus/yd_step (applies to all REL units), menus/menus/rep_0840
 
 ### `DOL link fails with undefined symbol from another unit's object → merge the symbols first`
-After the unit was set to Matching, the link failed with `undefined: 'lbl_802706FE'`, referenced from File_0x8003ae64.o. The flip succeeded after the symbols were merged.
-seen: main/Unknown/File_0x80039aa8
+After the unit was set to Matching, the link failed with `undefined: 'lbl_802706FE'`, referenced from mcard/mcard_scene.o. The flip succeeded after the symbols were merged.
+seen: main/main/graphics/screen_capture
 
 ### `sha1 fails with a file-static outside the unit's split → check that all unit data falls inside its split`
 hw_dolphin's `dram_image` is file-static and lies outside the unit's split, so the flip failed.
@@ -73,19 +73,19 @@ seen: hw_dolphin
 
 ### `extab below 100% and extabindex at 0% → define the functions in address order`
 With the functions defined out of address order, extab was 78.57% and extabindex 0%. Reordering into address order gave 100%. REL units use reverse order instead (see the reverse-order entry).
-seen: main/Unknown/File_0x80069b68
+seen: main/main/frontend/boot_scenes
 
 ### `extab score moves with each function's saved GPR and FPR set → fix the register set, not the extab`
 extab encodes each function's saved GPR and FPR set. A draft with the wrong saved set scored 91.67%, and it fell to 87.50% after the redraft. The extab clears when each function matches register for register.
-seen: main/Unknown/File_0x800bde8c
+seen: main/main/graphics/shadow_map
 
 ### `old-style mflr and stwu prologues in SDK code → the unit uses mw_version GC/1.2.5n`
 Dolphin SDK code shows `mflr; stw r0,4(r1); stwu` prologues in the target. These appear only with `mw_version GC/1.2.5n`. This is a build fact.
-seen: main/Unknown/File_0x800a1a70
+seen: main/Dolphin/gd/GDTexture
 
 ### `unit at 100% with the linked build consuming the C object and all four hashes passing → flip to Object(Matching)`
-After three title-screen stubs matched, text_8ED4C went from 1.28% to 100%. The linked build consumed the C object, and all four hashes passed. The unit was flipped only after `dtk shasum -c` passed on all four files.
-seen: menus/text_8ED4C
+After three title-screen stubs matched, title_screen went from 1.28% to 100%. The linked build consumed the C object, and all four hashes passed. The unit was flipped only after `dtk shasum -c` passed on all four files.
+seen: menus/title_screen
 
 ### `link fails with multiply-defined globals from auto_NN_..._bss.o → the unit's .bss is missing from its split`
 synth.c defines 13 `.bss` globals (synthInfo, inpAuxA and others, 0x8030E388-0x8030F970), but its splits.txt entry has only .text, .sbss and .sdata2. dtk puts those globals in an auto bss object, so the flipped unit defines them a second time. objdiff still showed 100% because it does not score the missing section. The split needs a `.bss` range before the flip. Adding or trimming the flipping unit's own ranges is part of the flip and needs no approval, as long as no other unit's range moves and the sha1 check passes. Changing another unit's range still needs approval. Before 2026-12-10, a `.bss` range at or above `0x802E9F80` made dtk's link order cyclic. `common_start` in config.yml has fixed that, and synth, hw_aramdma and hw_dolphin now own their `.bss` (docs/splits.md, "the common `.bss` region"). A claim that ends exactly at `0x803297E0` still turns the big auto chunk common and breaks its layout.
@@ -94,8 +94,8 @@ seen: main/Musyx/synth, main/Musyx/hw_aramdma, main/Musyx/hw_dspctrl
 
 ### `sha1 fails with every common or .bss address after one object off by 4 → a u64 or f64 member over-aligns that object`
 objdiff scored 100%, but the DOL had `DSS_Head1` and all later common objects 4 bytes too high. Its struct had u64 members, so the compiler aligned the array to 8, and the target address (`0x803C7A24`) is only 4-aligned. A struct in an object at such an address has no u64 or f64 member. The target's low-word-first store pairs, which had suggested `u64 x = 0`, also come from `x[0] = x[1] = 0` on a `u32 x[2]`. Check the address of every object of the type before typing a field as 8 bytes.
-seen: main/Unknown/File_0x800b0a14
+seen: main/main/system/scene_task_list
 
 ### `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
-objdiff pairs functions by name, so it does not see their order. File_0x80021ac8 stayed unlinked with all 20 functions at 100% because `fn_80022B14` was defined above `fn_80022A24`. Compare the relocations: `objdump -r -j extabindex` on the target and our object lists the functions in order. Put the definitions in address order and declare the later one above its caller.
-seen: main/Unknown/File_0x80021ac8
+objdiff pairs functions by name, so it does not see their order. file/character_files stayed unlinked with all 20 functions at 100% because `fn_80022B14` was defined above `fn_80022A24`. Compare the relocations: `objdump -r -j extabindex` on the target and our object lists the functions in order. Put the definitions in address order and declare the later one above its caller.
+seen: main/main/file/character_files

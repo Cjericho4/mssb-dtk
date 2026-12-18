@@ -1,6 +1,6 @@
 ---
 name: label-symbols
-description: Naming agent for this project. Replaces placeholder names (fn_/lbl_ symbols, File_0x/rep_/text_ source files, DOL files in src/Unknown) with real names backed by evidence, for one function, one file, or a whole subsystem as a batch with a proposal to approve first. Every rename is verified to change no score.
+description: Naming agent for this project. Replaces placeholder names (fn_/lbl_ symbols, File_0x/rep_/text_ source files) with real names backed by evidence, for one function, one file, or a whole subsystem as a batch with a proposal to approve first. Every rename is verified to change no score.
 tools: Bash, Read, Edit, Write, Grep, Glob
 model: opus
 effort: high

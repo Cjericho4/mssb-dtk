@@ -3,17 +3,17 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_camera
 #include "header_rep_data.h"
 #include "stl/mem.h"
-#include "Unknown/File_0x800b0724.h"
+#include "main/graphics/look_at.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "C3/control/frustum.h"
 
-extern u8 *lbl_2_bss_1A824C;
+extern u8 *menuWork;
 extern f32 menuCameraSpringParams[][6];
 extern f32 lbl_2_bss_1A81D4[];
-extern f32 fn_2_4A18C(f32 arg0);
+extern f32 wrapAngleRad(f32 arg0);
 void fn_2_68DE8(s32 idx, void *dst);
-extern void fn_80011640(void *arg0, void *arg1);
+extern void applyYScale14Over15(void *arg0, void *arg1);
 
 typedef struct PadInput {
     /* 0x00 */ E(u16, INPUT_BUTTON) hold;
@@ -42,7 +42,7 @@ extern CamPreset menuCameraPresets[];
 extern PadInput g_PadInput[4];
 #define PAD_INPUTS g_PadInput
 
-#define CAM (lbl_2_bss_1A824C + 0x190000)
+#define CAM (menuWork + 0x190000)
 #define CAM_F(off) (*(f32 *)&CAM[off])
 #define CAM_V(off) (*(Vec *)&CAM[off])
 /* x/y/z components of the Vec fields in menu_camera.h */
@@ -261,7 +261,7 @@ void menuCamera_update(Mtx arg0) {
         menuCamera_updateDebugFreeLook(arg0);
         break;
     }
-    fn_80011640(arg0, arg0);
+    applyYScale14Over15(arg0, arg0);
 }
 
 // .text:0x000932DC size:0x91C mapped:0x806D2370
@@ -455,8 +455,8 @@ void menuCamera_springTarget2D(void *arg0, Vec *arg1) {
     Vec prev;
 
     if (CAM[MENU_CAM_SPRING_ENABLED] != 0) {
-        arg1->x = fn_2_4A18C(arg1->x);
-        arg1->y = fn_2_4A18C(arg1->y);
+        arg1->x = wrapAngleRad(arg1->x);
+        arg1->y = wrapAngleRad(arg1->y);
         target.x = CAM_F(MENU_CAM_TARGET_SPRING_X);
         target.y = CAM_F(MENU_CAM_TARGET_SPRING_Y);
         target.z = CAM_F(MENU_CAM_TARGET_SPRING_Z);

@@ -1,6 +1,0 @@
-# main/Unknown/File_0x8006c100  (.text 100.00%, 4/4 functions matched)
-Status: complete
-
-## Open questions
-- The record is probably a character or team stat block. Field names are unknown, so raw offsets stay.
-- lbl_803CB8E8 is 8 bytes (s16 15, then zeros), but only [0] is read. It is modelled as s16[4] to fill the sdata slot.

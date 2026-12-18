@@ -11,11 +11,11 @@
 #include "stl/stdlib.h"
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
-#include "Unknown/File_0x800204cc.h"
-#include "Unknown/File_0x80014f40.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x80062a94.h"
-#include "text/text.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/model/File_0x80014f40.h"
+#include "main/system/scene_task_list.h"
+#include "main/sound/File_0x80062a94.h"
+#include "main/text/text.h"
 #include "HugeAnimStruct.h"
 
 extern u8 lbl_800EFBA4[];
@@ -40,11 +40,11 @@ extern u8 charSelectStruct[];
 extern void minigameCharLoadQueueUpdate(void);
 extern void addOrRemoveCharacterToTeam(int team, int charID, BOOL add);
 extern void playPlayerSelectedSound(int charID);
-extern int fn_8004FD64(int team);
-extern void fn_80062A74(void);
-extern void fn_3_5B408(void);
-extern void fn_3_5B368(void);
-extern int fn_3_5B220(int arg0);
+extern int getCursorCharacter(int team);
+extern void stopMenuMusic(void);
+extern void exitMenu_resetFrame(void);
+extern void endGame_resetSaveStage(void);
+extern int endGame_memoryCardSaveStep(int arg0);
 extern int exitMenu_main(int buttons);
 extern void fn_8004CC18(void);
 
@@ -189,7 +189,7 @@ void practice_mainMenu_stateHandling(void) {
         case 1:
             if (g_Practice.progressNeedsSave != 0) {
                 fn_8004CC18();
-                fn_3_5B368();
+                endGame_resetSaveStage();
             } else {
                 changeScene(4, 6);
             }
@@ -206,12 +206,12 @@ void practice_mainMenu_stateHandling(void) {
             break;
         }
         if (g_Practice.progressNeedsSave != 0) {
-            if (fn_3_5B220(3) != 0) {
+            if (endGame_memoryCardSaveStep(3) != 0) {
                 changeScene(4, 6);
                 g_Practice.progressNeedsSave = FALSE;
             }
         } else if (lbl_8037169C[0x13] != 0) {
-            fn_80062A74();
+            stopMenuMusic();
             fn_8004CC18();
             switchSecondaryGameMode(0x11);
             hugeAnimStruct._307A = FALSE;
@@ -237,7 +237,7 @@ void notReferenced(void) {
             updatePracticeTransitionState(PRACTICE_STATE_5);
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->newButtonInput & INPUT_BUTTON_B) {
-            fn_3_5B408();
+            exitMenu_resetFrame();
             updatePracticeTransitionState(PRACTICE_STATE_7);
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->_08 & INPUT_BUTTON_LEFT) {
@@ -332,7 +332,7 @@ void practice_subMenu_stateHandling(void) {
             break;
         }
         if (g_Practice.practiceType_2 != PRACTICE_TYPE_FREEPLAY) {
-            fn_80062A74();
+            stopMenuMusic();
         }
         setTutorialState(TUTORIAL_STATE_0);
         break;
@@ -451,7 +451,7 @@ void practiceRelatedMenu(void) {
         break;
     }
     case PRACTICE_STATE_2:
-        fn_3_B49D4();
+        practiceMenu_updateCharacterSelect();
         practice_loadCharacter(0, 0, g_Minigame.selectSlots[g_Practice.homeAway].charID, g_Minigame.battingHandedness[g_Practice.homeAway]);
         sound_crowd_EffectsStruct._2C = 0;
         break;
@@ -476,7 +476,7 @@ void practiceRelatedMenu(void) {
         } else {
             switchSecondaryGameMode(0x10);
         }
-        fn_80062A74();
+        stopMenuMusic();
         setTutorialState(TUTORIAL_STATE_0);
         break;
     case PRACTICE_STATE_5:
@@ -496,7 +496,7 @@ void practiceRelatedMenu(void) {
 }
 
 // .text:0x000B49D4 size:0x26C
-void fn_3_B49D4(void) {
+void practiceMenu_updateCharacterSelect(void) {
     int i;
 
     for (i = 0; i < 4; i++) {
@@ -540,7 +540,7 @@ void fn_3_B49D4(void) {
                 }
                 g_Minigame.selectSlots[i].onBottomControlInd = FALSE;
             } else {
-                g_Minigame.selectSlots[i].charID = fn_8004FD64(i);
+                g_Minigame.selectSlots[i].charID = getCursorCharacter(i);
                 g_Minigame.selectSlots[i].onBottomControlInd = TRUE;
                 g_Minigame.selectSlots[i].charReadyInd = FALSE;
             }

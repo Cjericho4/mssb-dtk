@@ -4,14 +4,14 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/sound/m_sound.h"
 #include "static/UnknownHomes_Static.h"
-#include "text/text.h"
+#include "main/text/text.h"
 #include "musyx/musyx.h"
 #include "game/camera/camera.h"
-#include "Unknown/File_0x80034cec.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x8003649c.h"
-#include "Unknown/File_0x800363d8.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "main/ui/File_0x80034cec.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/ui/File_0x8003649c.h"
+#include "main/ui/File_0x800363d8.h"
+#include "main/system/scene_task_list.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_hudScoreboard
 #include "header_rep_data.h"
 #include "game/match_setup/pause_menu.h"
@@ -39,7 +39,7 @@ typedef struct HudEventTiming {
     /*0x6*/ s16 yOffset;
 } HudEventTiming; // size 0x8
 
-extern void fn_3_ED0F4(void);
+extern void toyFieldHud_runsScoredBannerInit(void);
 extern void toyFieldDrawRelated_miniMap(void);
 
 UIRecordDescriptor lbl_3_data_8D88[] = {
@@ -52,34 +52,34 @@ UIRecordDescriptor lbl_3_data_8D88[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_8E68[] = {
+UIRecordDescriptor toyFieldBallResultBannerRecords[] = {
     { 0x0, 0x30, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0xE, { 0 }, 0x1, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-s16 lbl_3_data_8EA8[] = {
+s16 toyFieldBallResultBannerElements[] = {
     -1, -1, -1, 50, 48, 49, -1, -1,
     -1, -1, -1, -1, -1, 0,
 };
 
-UIRecordDescriptor lbl_3_data_8EC4[] = {
+UIRecordDescriptor toyFieldMiniMapRecords[] = {
     { 0x0, 0x49, { 0 }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x3, { 0 }, 0x1, 0 },
     { 0x0, 0x48, { 0 }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x3, { 0 }, 0x1, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_8F24[] = {
+UIRecordDescriptor toyFieldCoinsX2Records[] = {
     { 0x0, 0x7, { 0 }, 0xFFFFFFFF, 0x0, 0x7, UI_NO_PARENT, 0xE, { 0 }, 0x1, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_8F64[] = {
+UIRecordDescriptor toyFieldRunsScoredBannerRecords[] = {
     { 0x0, 0x27, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0xE, { 0 }, 0x1, 0 },
     { 0x0, 0x23, { 0 }, 0xFFFFFFFF, 0x1, 0x5, 0, 0xE, { 0 }, 0x1, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-u16 lbl_3_data_8FC4[] = {
+u16 toyFieldRunsScoredBannerElements[] = {
     0x23, 0x24, 0x25, 0x26,
 };
 
@@ -88,7 +88,7 @@ UIRecordDescriptor lbl_3_data_8FCC[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_900C[] = {
+UIRecordDescriptor toyFieldOffScreenCharacterRecords[] = {
     { 0x0, 0x16B, { 0x42, 0xC8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 0xFFFFFFFF, 0x2, 0x8, UI_NO_PARENT, 0x3, { 0 }, 0x1, 0 },
     { 0x0, 0x16B, { 0x43, 0x48, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 0xFFFFFFFF, 0x2, 0x8, UI_NO_PARENT, 0x3, { 0 }, 0x1, 0 },
     { 0x0, 0x16B, { 0x43, 0x96, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 0xFFFFFFFF, 0x2, 0x8, UI_NO_PARENT, 0x3, { 0 }, 0x1, 0 },
@@ -872,7 +872,7 @@ UIRecordDescriptor practiceGuidedMessage_uiRecords[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-HudEventTiming lbl_3_data_BE50[25] = {
+HudEventTiming hudEventTimings[25] = {
     { -1, 0, 0, 0 },
     { 187, 45, 10, -70 },
     { 223, 11, 39, 0 },
@@ -909,14 +909,14 @@ UIRecordDescriptor lbl_3_data_BF2C[2] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_BF6C[] = {
+UIRecordDescriptor ballLandingMarkerRecords[] = {
     { 0x0, 0x3, { 0 }, 0xFFFFFFFF, 0x3, 0x4, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x1, { 0 }, 0xFFFFFFFF, 0x3, 0x4, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x0, { 0 }, 0xFFFFFFFF, 0x3, 0x4, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_BFEC[] = {
+UIRecordDescriptor diamondMiniMapRecords[] = {
     { 0x0, 0xA1, { 0 }, 0xFFFFFFFF, 0x1, 0x8, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0xA7, { 0 }, 0xFFFFFF00, 0x2, 0x7, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0xA7, { 0 }, 0xFFFFFF00, 0x2, 0x7, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
@@ -938,12 +938,12 @@ f32 lbl_3_data_C1CC[] = {
     556.0f, 102.0f, 2.29999995f, 2.29999995f, 1.27101526e-37f, 1.60161778e-37f, 1.27100517e-37f, 9.36725424e-38f,
 };
 
-UIRecordDescriptor lbl_3_data_C1EC[] = {
+UIRecordDescriptor offscreenFielderIndicatorRecords[] = {
     { 0x0, 0x10B, { 0 }, 0xFFFFFFFF, 0x3, 0x9, UI_NO_PARENT, 0x2, { 0 }, 0x0, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_C22C[] = {
+UIRecordDescriptor ballStrikeOutHudRecords[] = {
     { 0x0, 0x105, { 0 }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x106, { 0 }, 0xFFFFFF00, 0x0, 0x6, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x106, { 0 }, 0xFFFFFF00, 0x0, 0x6, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
@@ -955,7 +955,7 @@ UIRecordDescriptor lbl_3_data_C22C[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_C34C[] = {
+UIRecordDescriptor scoreInningHudRecords[] = {
     { 0x0, 0x114, { 0 }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x118, { 0 }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x11A, { 0 }, 0xFFFFFFFF, 0x1, 0x6, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
@@ -975,7 +975,7 @@ UIRecordDescriptor lbl_3_data_C34C[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_C56C[2][51] = {
+UIRecordDescriptor starGaugeHudRecords[2][51] = {
     {
         { 0x0, 0x2C, { 0 }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
         { 0x0, 0x1C, { 0 }, 0xFFFFFFFF, 0x1, 0x7, 0, 0x2, { 0 }, 0x1, 0 },
@@ -1097,7 +1097,7 @@ u8 lbl_3_data_D250[] = {
     0x11, 0x15, 0x1B, 0x23, 0x2D, 0x0, 0x0, 0x0,
 };
 
-UIRecordDescriptor lbl_3_data_D258[] = {
+UIRecordDescriptor minigameGaugeHudRecords[] = {
     { 0x0, 0x4B, { 0 }, 0xFFFFFFFF, 0x0, 0x8, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x47, { 0 }, 0xFFFFFFFF, 0x1, 0x8, 0, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x48, { 0 }, 0xFFFFFFFF, 0x0, 0x8, 0, 0x2, { 0 }, 0x1, 0 },
@@ -1109,7 +1109,7 @@ UIRecordDescriptor lbl_3_data_D258[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_D378[] = {
+UIRecordDescriptor chargeGaugeHudRecords[] = {
     { 0x0, 0x4B, { 0 }, 0xFFFFFFFF, 0x0, 0x8, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x47, { 0 }, 0xFFFFFFFF, 0x1, 0x8, 0, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x49, { 0 }, 0xFFFFFFFF, 0x1, 0x8, 0, 0x2, { 0 }, 0x1, 0 },
@@ -1124,7 +1124,7 @@ UIRecordDescriptor lbl_3_data_D378[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_D4F8[] = {
+UIRecordDescriptor onBaseChemLinksRecords[] = {
     { 0x0, 0x10, { 0 }, 0xFFFFFFFF, 0x0, 0x6, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x11, { 0 }, 0xFFFFFFFF, 0x1, 0x6, 0, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x11, { 0 }, 0xFFFFFFFF, 0x1, 0x6, 0, 0x2, { 0 }, 0x1, 1 },
@@ -1133,7 +1133,7 @@ UIRecordDescriptor lbl_3_data_D4F8[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_D5B8[] = {
+UIRecordDescriptor outsIndicatorRecords[] = {
     { 0x0, 0xD5, { 0 }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x2, { 0 }, 0x0, 0 },
     { 0x0, 0xD4, { 0 }, 0xFFFFFFFF, 0x0, 0x6, UI_NO_PARENT, 0x2, { 0 }, 0x0, 0 },
     { 0x0, 0xD4, { 0 }, 0xFFFFFFFF, 0x0, 0x6, UI_NO_PARENT, 0x2, { 0 }, 0x0, 0 },
@@ -1144,7 +1144,7 @@ s16 lbl_3_data_D638[8] = {
     0, 56, 640, 584, 16, 64, 432, 384,
 };
 
-UIRecordDescriptor lbl_3_data_D648[] = {
+UIRecordDescriptor pauseOptionListRecords[] = {
     { 0x0, 0xD1, { 0 }, 0xFFFFFFFF, 0x1, 0x2, UI_NO_PARENT, 0x1, { 0 }, 0x1, 0 },
     { 0x0, 0xDA, { 0 }, 0xFFFFFFFF, 0x1, 0x2, UI_NO_PARENT, 0x1, { 0 }, 0x1, 0 },
     { 0x0, 0xBE, { 0 }, 0xFFFFFFFF, 0x0, 0x2, 1, 0x1, { 0 }, 0x1, 0 },
@@ -1158,7 +1158,7 @@ UIRecordDescriptor lbl_3_data_D648[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_D7A8[] = {
+UIRecordDescriptor pauseSubPanelRecords[] = {
     { 0x0, 0xD1, { 0 }, 0xFFFFFFFF, 0x1, 0x8, UI_NO_PARENT, 0x1, { 0 }, 0x1, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
@@ -1203,7 +1203,7 @@ u8 pauseOptionExitFrames[][7] = {
     { 6, 8, 10, 12, 14, 17, 23 },
 };
 
-UIRecordDescriptor lbl_3_data_D9E4[] = {
+UIRecordDescriptor pausePageIndicatorRecords[] = {
     { 0x0, 0xC, { 0 }, 0xFFFFFFFF, 0x0, 0x5, UI_NO_PARENT, 0x13, { 0 }, 0x1, 0 },
     { 0x0, 0xB, { 0 }, 0xFFFFFFFF, 0x0, 0x5, 0, 0x13, { 0 }, 0x1, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
@@ -1218,7 +1218,7 @@ u16 lbl_3_data_DA44[][3] = {
     },
 };
 
-UIRecordDescriptor lbl_3_data_DA50[] = {
+UIRecordDescriptor pauseControlsMenuRecords[] = {
     { 0x0, 0x1, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x1, { 0 }, 0x1, 0 },
     { 0x0, 0x16, { 0 }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x1, { 0 }, 0x1, 0 },
     { 0x0, 0x11D, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x1, { 0 }, 0x1, 0 },
@@ -1277,12 +1277,12 @@ u16 lbl_3_data_E0D0[8] = {
     0x1, 0x0, 0x1, 0xE, 0x1, 0xE, 0x3, 0x2,
 };
 
-UIRecordDescriptor lbl_3_data_E0E0[] = {
+UIRecordDescriptor starChanceHudRecords[] = {
     { 0x0, 0x35, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_E120[] = {
+UIRecordDescriptor starChanceVsHudRecords[] = {
     { 0x0, 0x9F, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
@@ -1363,7 +1363,7 @@ u8 scoutMissionProgressRowBases[] = {
     0x6, 0xC, 0x12, 0x18,
 };
 
-UIRecordDescriptor lbl_3_data_E75C[] = {
+UIRecordDescriptor teamLogosHudRecords[] = {
     { 0x0, 0xB7, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0xB3, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0xB4, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
@@ -1374,7 +1374,7 @@ UIRecordDescriptor lbl_3_data_E75C[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_E85C[] = {
+UIRecordDescriptor endOfGameRecords[] = {
     { 0x0, 0xE1, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0xEC, { 0 }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x2, { 0 }, 0x1, 3 },
     { 0x0, 0xED, { 0 }, 0xFFFFFFFF, 0x1, 0x5, 0, 0x2, { 0 }, 0x1, 2 },
@@ -1396,7 +1396,7 @@ UIRecordDescriptor lbl_3_data_E85C[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_EABC[] = {
+UIRecordDescriptor rbiScoreUpdateRecords[] = {
     { 0x0, 0xF5, { 0 }, 0xFFFFFFFF, 0x0, 0x5, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0xF3, { 0 }, 0xFFFFFFFF, 0x0, 0x5, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x1, { 0 }, 0xFFFFFFFF, 0x0, 0x5, 1, 0xF, { 0 }, 0x1, 1 },
@@ -1410,7 +1410,7 @@ UIRecordDescriptor lbl_3_data_EABC[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_EC1C[18] = {
+UIRecordDescriptor homeRunScoreTickerRecords[18] = {
     { 0x0, 0xE, { 0 }, 0xFFFFFFFF, 0x1, 0x5, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x1, { 0 }, 0xFFFFFFFF, 0x0, 0x5, 0, 0xF, { 0 }, 0x1, 1 },
     { 0x0, 0x1, { 0 }, 0xFFFFFFFF, 0x0, 0x5, 0, 0x10, { 0 }, 0x1, 0 },
@@ -1431,7 +1431,7 @@ UIRecordDescriptor lbl_3_data_EC1C[18] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_EE5C[29] = {
+UIRecordDescriptor scoreboardRecords[29] = {
     { 0x0, 0xC6, { 0 }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0xC1, { 0 }, 0xFFFFFFFF, 0x1, 0x7, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0xD2, { 0 }, 0xFFFFFFFF, 0x1, 0x6, 1, 0x2, { 0 }, 0x1, 15 },
@@ -1475,7 +1475,7 @@ u8 lbl_3_data_F20C[24] = {
     0x7, 0x6, 0x5, 0x4, 0x3, 0x2, 0x1, 0x0,
 };
 
-UIRecordDescriptor lbl_3_data_F224[] = {
+UIRecordDescriptor upcomingBattersHudRecords[] = {
     { 0x0, 0x3E, { 0 }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0xB, { 0 }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { 0x0, 0x40, { 0 }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
@@ -1502,7 +1502,7 @@ UIRecordDescriptor lbl_3_data_F390[] = {
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_F3F0[] = {
+UIRecordDescriptor championshipHudRecords[] = {
     { 0x0, 0x6D, { 0 }, 0xFFFFFFFF, 0x1, 0x4, UI_NO_PARENT, 0x2, { 0 }, 0x1, 0 },
     { UI_DESC_END, 0x0, { 0 }, 0x0, 0x0, 0x0, 0, 0x0, { 0 }, 0x0, 0 },
 };
@@ -1598,7 +1598,7 @@ void handleInGameEventsAndSoundEffects(void) {
         return;
     }
     scene->unk1C = g_UnkSound_32718._07;
-    elementIndex = lbl_3_data_BE50[scene->unk1C].elementIndex;
+    elementIndex = hudEventTimings[scene->unk1C].elementIndex;
     if (g_d_GameSettings.minigamesEnabled == 0 && (elementIndex == 0xBB || elementIndex == 0xFD)) {
         if (++animRelated[0xA9] == 2) {
             scene->unk1C = 0x17;
@@ -1606,7 +1606,7 @@ void handleInGameEventsAndSoundEffects(void) {
         if (animRelated[0xA9] == 3) {
             scene->unk1C = 0x18;
         }
-        elementIndex = lbl_3_data_BE50[scene->unk1C].elementIndex;
+        elementIndex = hudEventTimings[scene->unk1C].elementIndex;
     }
     switch (g_UnkSound_32718._07) {
     case 1:
@@ -1717,7 +1717,7 @@ void handleInGameEventsAndSoundEffects(void) {
     }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_BF2C);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        REC(scene, 0)->pos.y = lbl_3_data_BE50[scene->unk1C].yOffset;
+        REC(scene, 0)->pos.y = hudEventTimings[scene->unk1C].yOffset;
     }
     scene->unk18 = 0;
     scene->unk1A = 0;
@@ -1740,7 +1740,7 @@ void inGameEventBanner_update(void) {
     if (scene->unk1C == 0xF) {
         if (REC(scene, 0)->unk69[0] == 2) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                insertSceneTask(fn_3_ED0F4, 2);
+                insertSceneTask(toyFieldHud_runsScoredBannerInit, 2);
             }
             goto remove;
         }
@@ -1769,7 +1769,7 @@ void inGameEventBanner_update(void) {
         }
     }
     if (scene->unk1E == 0) {
-        if ((REC(scene, 0)->frame >> 16) >= (u32)lbl_3_data_BE50[scene->unk1C].frameThreshold) {
+        if ((REC(scene, 0)->frame >> 16) >= (u32)hudEventTimings[scene->unk1C].frameThreshold) {
             scene->unk1E = 1;
             REC(scene, 0)->playMode = UI_PLAY_STOP;
         }
@@ -1783,7 +1783,7 @@ void inGameEventBanner_update(void) {
             } else {
                 scene->unk1A = 0xFFFF;
             }
-            if (scene->unk1A >= lbl_3_data_BE50[scene->unk1C].holdFrames) {
+            if (scene->unk1A >= hudEventTimings[scene->unk1C].holdFrames) {
                 REC(scene, 0)->playMode = UI_PLAY_FORWARD;
                 scene->unk1E = 2;
             }
@@ -1832,7 +1832,7 @@ void drawDiamondMiniMap_init(void) {
             REC(scene, 5)->flags |= UI_FLAG_VISIBLE;
         }
     } else {
-        addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_BFEC);
+        addGraphicsElementToScene((DrawingSceneStruct*)scene, diamondMiniMapRecords);
         for (i = 9; i < 12; i++) {
             REC(scene, i)->frame = (i - 9) << 16;
         }
@@ -2047,7 +2047,7 @@ remove:
 
 // .text:0x00095970 size:0x4C mapped:0x806D4A04
 void offscreenFielderIndicator_init(void) {
-    addGraphicsElementToScene(currentDrawingItem, lbl_3_data_C1EC);
+    addGraphicsElementToScene(currentDrawingItem, offscreenFielderIndicatorRecords);
     currentDrawingItem->func = offscreenFielderIndicator_update;
 }
 
@@ -2099,7 +2099,7 @@ void offscreenFielderIndicator_update(void) {
         fielder = &g_Fielders[selected];
         REC(scene, 0)->flags |= UI_FLAG_VISIBLE;
         screenY = -2.0f - fielder->actionYOffset;
-        fn_3_1650C(&x, &y, FALSE, fielder->pos.x, screenY, fielder->pos.z);
+        projectWorldToScreen(&x, &y, FALSE, fielder->pos.x, screenY, fielder->pos.z);
         screenX = x;
         screenY = y;
         REC(scene, 0)->pos.x = screenX;
@@ -2110,7 +2110,7 @@ void offscreenFielderIndicator_update(void) {
 
 // .text:0x000955CC size:0x54 mapped:0x806D4660
 void HUD_initStarChance(void) {
-    addGraphicsElementToScene(currentDrawingItem, lbl_3_data_E0E0);
+    addGraphicsElementToScene(currentDrawingItem, starChanceHudRecords);
     playSoundEffect(0x1A9);
     currentDrawingItem->func = HUD_ongoingStarChance;
 }
@@ -2126,13 +2126,13 @@ void HUD_ongoingStarChance(void) {
 }
 
 // .text:0x0009551C size:0x4C mapped:0x806D45B0
-void fn_3_9551C(void) {
-    addGraphicsElementToScene(currentDrawingItem, lbl_3_data_E120);
-    currentDrawingItem->func = fn_3_954C4;
+void starChanceVsHud_init(void) {
+    addGraphicsElementToScene(currentDrawingItem, starChanceVsHudRecords);
+    currentDrawingItem->func = starChanceVsHud_update;
 }
 
 // .text:0x000954C4 size:0x58 mapped:0x806D4558
-void fn_3_954C4(void) {
+void starChanceVsHud_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
     if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_STAR_CHANCE_VS) {
@@ -2358,13 +2358,13 @@ remove:
 }
 
 // .text:0x00094930 size:0x4C mapped:0x806D39C4
-void fn_3_94930(void) {
-    addGraphicsElementToScene(currentDrawingItem, lbl_3_data_F3F0);
-    currentDrawingItem->func = fn_3_948B8;
+void championshipHud_init(void) {
+    addGraphicsElementToScene(currentDrawingItem, championshipHudRecords);
+    currentDrawingItem->func = championshipHud_update;
 }
 
 // .text:0x000948B8 size:0x78 mapped:0x806D394C
-void fn_3_948B8(void) {
+void championshipHud_update(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
     if (animRelated[0x96] != 0 || g_GameLogic.gameStatus != GAME_STATUS_CHAMPIONSHIP || REC(scene, 0)->unk69[0] == 2) {
@@ -2378,21 +2378,21 @@ static inline int teamIconFrame(int team) {
 }
 
 // .text:0x00094760 size:0x158 mapped:0x806D37F4
-void fn_3_94760(void) {
+void teamLogosHud_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_E75C);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, teamLogosHudRecords);
     REC(scene, 3)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][0];
     REC(scene, 4)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][0];
     REC(scene, 3)->frame = g_GameLogic.logo[0].variationID << 16;
     REC(scene, 4)->frame = g_GameLogic.logo[1].variationID << 16;
     load_Icon(scene, 5, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd));
     load_Icon(scene, 6, 1, 0x25, teamIconFrame(g_GameLogic.homeTeamInd ^ 1));
-    currentDrawingItem->func = fn_3_94708;
+    currentDrawingItem->func = teamLogosHud_update;
 }
 
 // .text:0x00094708 size:0x58 mapped:0x806D379C
-void fn_3_94708(void) {
+void teamLogosHud_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
     if (animRelated[0x96] != 0 || g_GameLogic._125 > 9) {
@@ -2407,7 +2407,7 @@ void relatedToAnimatingEndOfGame(void) {
     int i;
     int score;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_E85C);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, endOfGameRecords);
     if (g_Scores.scores[0].total == g_Scores.scores[1].total) {
         REC(scene, 9)->elementIndex = 0xE6;
     }
@@ -2489,7 +2489,7 @@ void fn_3_9413C(void) {
 void graphics_ShowScoreUpdateOnRBI_initial(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_EABC);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, rbiScoreUpdateRecords);
     REC(scene, 2)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][1];
     REC(scene, 3)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][1];
     REC(scene, 2)->frame = g_GameLogic.logo[0].variationID << 16;
@@ -2577,7 +2577,7 @@ void updateRBIScoreDigits(HudScene* scene) {
 void homeRunScoreTicker_init(void) {
     HudDigitScene* scene = (HudDigitScene*)currentDrawingItem;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_EC1C);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, homeRunScoreTickerRecords);
     REC(scene, 1)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][1];
     REC(scene, 2)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][1];
     REC(scene, 1)->frame = g_GameLogic.logo[0].variationID << 16;
@@ -2773,26 +2773,26 @@ void manageScoreboardGraphic(void) {
     int runs;
 
     if (animRelated[0xCF] == 12) {
-        lbl_3_data_EE5C[0].elementIndex = 0xC9;
+        scoreboardRecords[0].elementIndex = 0xC9;
         wideBoard = TRUE;
-        lbl_3_data_EE5C[1].elementIndex = 0xC1;
+        scoreboardRecords[1].elementIndex = 0xC1;
     } else if (animRelated[0xCF] == 11) {
-        lbl_3_data_EE5C[0].elementIndex = 0xC8;
+        scoreboardRecords[0].elementIndex = 0xC8;
         wideBoard = TRUE;
-        lbl_3_data_EE5C[1].elementIndex = 0xC1;
+        scoreboardRecords[1].elementIndex = 0xC1;
     } else if (animRelated[0xCF] == 10) {
-        lbl_3_data_EE5C[0].elementIndex = 0xC7;
+        scoreboardRecords[0].elementIndex = 0xC7;
         wideBoard = TRUE;
-        lbl_3_data_EE5C[1].elementIndex = 0xC1;
+        scoreboardRecords[1].elementIndex = 0xC1;
     } else if (animRelated[0xCF] > 5 || g_Scores.inningLimit > 5) {
-        lbl_3_data_EE5C[0].elementIndex = 0xC6;
+        scoreboardRecords[0].elementIndex = 0xC6;
         wideBoard = TRUE;
-        lbl_3_data_EE5C[1].elementIndex = 0xC1;
+        scoreboardRecords[1].elementIndex = 0xC1;
     } else {
-        lbl_3_data_EE5C[0].elementIndex = 0xCA;
-        lbl_3_data_EE5C[1].elementIndex = 0xC5;
+        scoreboardRecords[0].elementIndex = 0xCA;
+        scoreboardRecords[1].elementIndex = 0xC5;
     }
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_EE5C);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, scoreboardRecords);
     if (wideBoard) {
         REC(scene, 2)->anchorSub = lbl_3_data_F20C[0];
         REC(scene, 3)->anchorSub = lbl_3_data_F20C[12];
@@ -2923,11 +2923,11 @@ void fn_3_91E4C(void) {
 }
 
 // .text:0x00091D1C size:0x130 mapped:0x806D0DB0
-void fn_3_91D1C(void) {
+void upcomingBattersHud_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
     int i;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_F224);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, upcomingBattersHudRecords);
     REC(scene, 3)->elementIndex = lbl_3_data_F344[g_d_GameSettings.StadiumID];
     for (i = 0; i < 3; i++) {
         int slot = g_GameLogic.currentBatterPerTeam[g_GameLogic.awayTeamBattingInd_battingTeam] + i;
@@ -2942,11 +2942,11 @@ void fn_3_91D1C(void) {
             << 16;
     }
     load_Icon(scene, 1, 4, 7, g_d_GameSettings.StadiumID);
-    currentDrawingItem->func = fn_3_91CCC;
+    currentDrawingItem->func = upcomingBattersHud_update;
 }
 
 // .text:0x00091CCC size:0x50 mapped:0x806D0D60
-void fn_3_91CCC(void) {
+void upcomingBattersHud_update(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
     if (animRelated[0x96] != 0 || animRelated[0xCD] != 0) {
@@ -3004,7 +3004,7 @@ void fn_3_91AC8(void) {
 void ballLandingMarker_init(void) {
     HudScene* scene = (HudScene*)currentDrawingItem;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_BF6C);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, ballLandingMarkerRecords);
     scene->unk18 = 0;
     scene->unk1C = 0;
     scene->unk1E = 0;
@@ -3033,7 +3033,7 @@ void ballLandingMarker_update(void) {
                 g_UnkSound_32718.hudPopupCode = 0;
                 return;
             }
-            fn_3_1650C(&x, &y, FALSE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y,
+            projectWorldToScreen(&x, &y, FALSE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y,
                        g_Ball.AtBat_Contact_BallPos.z);
             switch (g_UnkSound_32718.hudPopupCode) {
             case 1:

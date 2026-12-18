@@ -17,18 +17,18 @@
 #include "Dolphin/stl.h"
 #include "game/math/game_math.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/File_0x800204cc.h"
+#include "main/ui/File_0x800204cc.h"
 #include "game/minigame/toy_field.h"
 #include "game/match_setup/match_loading.h"
 #include "game/match_setup/match_main.h"
-#include "Unknown/File_0x8004c094.h"
+#include "main/effects/dust.h"
 #include "game/minigame/minigame_effects.h"
-#include "Unknown/sub.h"
+#include "main/system/sub.h"
 
 extern u8 lbl_800EFBA4[0x10];
 extern s16 minigameTuningConstants[10];
 extern u8 lbl_8037169C[0x1C];
-extern void fn_3_FBD70(void);
+extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 extern BOOL checkForButtonPressToSkip(int a, int b);
 extern u8 highLevelSimulationFlag[3];
@@ -98,31 +98,31 @@ void barrelBatterSwitcher(void) {
         fn_3_13207C();
         break;
     case GAME_STATUS_TRANSITION_TO_MINIGAME_START:
-        fn_3_131FFC();
+        bB_nextRound();
         break;
     case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
-        fn_3_131EC4();
+        bB_startTurn();
         break;
     case GAME_STATUS_DEFAULT:
-        fn_3_131C88();
+        bB_prepareNextPitch();
         break;
     case GAME_STATUS_AT_BAT:
         bB_AtBat();
         break;
     case GAME_STATUS_LIVE_BALL:
-        fn_3_1307D0();
+        bB_liveBallUpdate();
         break;
     case GAME_STATUS_TRANSITION:
         barrelBatterTransitionToMainFunction();
         break;
     case GAME_STATUS_MINIGAME_NEW_ROUND:
-        fn_3_13128C();
+        bB_nextRoundOrPostgame();
         break;
     case GAME_STATUS_INNING_TRANSITION:
         fn_3_13119C();
         break;
     case GAME_STATUS_TRANSITION_MINIGAME_POSTGAME:
-        fn_3_1312D4();
+        bB_endGame();
         break;
     case GAME_STATUS_GAME_START_MOVIE:
     case GAME_STATUS_END_OF_GAME:
@@ -145,12 +145,12 @@ void barrelBatterSwitcher(void) {
 }
 
 // .text:0x001323CC size:0x11C mapped:0x80771460
-void fn_3_1323CC(void) {
+void bB_dropFallingBarrels(void) {
     u32 i;
 
     for (i = 0; i < 15; i++) {
         if (g_Minigame.barrels[i].barrelState == BB_BARREL_STATE_DROPPING) {
-            fn_3_12F9D4(i);
+            bB_dropBarrel(i);
         }
     }
 }
@@ -203,7 +203,7 @@ void bB_LoadGame(void) {
             g_Scores.inningLimit = cost_15_bB_pitchesPerRound_solo[5];
         }
 
-        fn_3_12FE84();
+        bB_resetBarrels();
 
         g_Minigame.turnNumberWithinRound = 0;
         g_Minigame.barrelBatter_scoreCalculatedInd = 0;
@@ -221,7 +221,7 @@ void fn_3_13207C(void) {
 }
 
 // .text:0x00131FFC size:0x80 mapped:0x80771090
-void fn_3_131FFC(void) {
+void bB_nextRound(void) {
     g_Scores.Inning++;
     g_Minigame.turnNumberWithinRound = 0;
 
@@ -238,7 +238,7 @@ void fn_3_131FFC(void) {
 }
 
 // .text:0x00131EC4 size:0x138 mapped:0x80770F58
-void fn_3_131EC4(void) {
+void bB_startTurn(void) {
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
         g_Minigame.rosterID = ((s8 *)g_Minigame.minigameControlStruct[0].aIStrength)[g_Minigame.turnNumberWithinRound + 4];
@@ -272,9 +272,9 @@ void fn_3_131EC4(void) {
 }
 
 // .text:0x00131C88 size:0x23C mapped:0x80770D1C
-void fn_3_131C88(void) {
-    fn_3_131114();
-    fn_3_12FD6C();
+void bB_prepareNextPitch(void) {
+    bB_resetPlayStructs();
+    bB_startDropAll();
 
     g_Minigame.bOD_fireworkBurstCount = 0;
     g_Minigame.turnOverStatus = 0;
@@ -304,7 +304,7 @@ void fn_3_131C88(void) {
 void barrelBatterTransitionToMainFunction(void) {
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
-        fn_3_12FD6C();
+        bB_startDropAll();
         g_Minigame.turnNumberWithinRound++;
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic._125++;
@@ -335,8 +335,8 @@ void barrelBatterTransitionToMainFunction(void) {
             } else {
                 minigameCalculateRankings();
                 SetGameStatus(GAME_STATUS_MVP_END_GAME);
-                fn_3_12FE84();
-                fn_3_12FD6C();
+                bB_resetBarrels();
+                bB_startDropAll();
             }
             barrelBatter_stopBarrelExplosions();
             animRelated[0xB7] = 1;
@@ -344,19 +344,19 @@ void barrelBatterTransitionToMainFunction(void) {
         break;
     }
 
-    fn_3_12FAC4();
+    bB_updateBarrels();
 }
 
 // .text:0x001312D4 size:0x26C mapped:0x80770368
-void fn_3_1312D4(void) {
+void bB_endGame(void) {
     minigameCalculateRankings();
     SetGameStatus(GAME_STATUS_MVP_END_GAME);
-    fn_3_12FE84();
-    fn_3_12FD6C();
+    bB_resetBarrels();
+    bB_startDropAll();
 }
 
 // .text:0x0013128C size:0x48 mapped:0x80770320
-void fn_3_13128C(void) {
+void bB_nextRoundOrPostgame(void) {
     if (g_Scores.Inning >= g_Scores.inningLimit) {
         SetGameStatus(GAME_STATUS_TRANSITION_MINIGAME_POSTGAME);
     } else {
@@ -381,7 +381,7 @@ void fn_3_13119C(void) {
         break;
     case TRANSITION_CALCULATION_TYPE_2:
         if (lbl_8037169C[0x13] != 0) {
-            fn_3_FBD70();
+            camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_3;
         }
@@ -393,7 +393,7 @@ void fn_3_13119C(void) {
 }
 
 // .text:0x00131114 size:0x88 mapped:0x807701A8
-void fn_3_131114(void) {
+void bB_resetPlayStructs(void) {
     setInMemBatterConstants(g_Minigame.rosterID);
     setDefaultInMemBall();
     setDefaultInMemPitcher();
@@ -421,7 +421,7 @@ void bB_AtBat(void) {
         atBat_batter();
         bB_clearAIControlled();
         running_main();
-        fn_3_12FAC4();
+        bB_updateBarrels();
     }
     barrelBatterUpdateTurnOver();
 }
@@ -445,7 +445,7 @@ void barrelBatterUpdateTurnOver(void) {
         g_GameLogic.CountdownUntilFade--;
         if (g_Minigame.pointsTargetReachedInd != 0) {
             if (g_GameLogic.CountdownUntilFade <= 0) {
-                fn_3_130A80();
+                bB_endTurnTransition();
             }
         } else if (g_GameLogic.CountdownUntilFade <= 0) {
             SetGameStatus(GAME_STATUS_DEFAULT);
@@ -462,7 +462,7 @@ void barrelBatterUpdateTurnOver(void) {
 }
 
 // .text:0x00130A80 size:0x4C mapped:0x8076FB14
-void fn_3_130A80(void) {
+void bB_endTurnTransition(void) {
     g_Minigame.bB_bombBarrelID_bOD_hrPitch = -1;
     g_GameLogic.pre_PostMiniGameInd = TRUE;
     g_GameLogic.minigameLastTurnSuccessInd = TRUE;
@@ -471,9 +471,9 @@ void fn_3_130A80(void) {
 }
 
 // .text:0x001307D0 size:0x2B0 mapped:0x8076F864
-void fn_3_1307D0(void) {
+void bB_liveBallUpdate(void) {
     ballPhysics();
-    fn_3_12FAC4();
+    bB_updateBarrels();
     barrelBatterLiveBallSubFun();
 }
 
@@ -510,8 +510,8 @@ void barrelBatterLiveBallSubFun(void) {
 
     g_GameLogic.CountdownUntilFade--;
     if (g_GameLogic.CountdownUntilFade <= 0) {
-        if (fn_3_12ED80()) {
-            fn_3_12FFD4();
+        if (bB_noBarrelsBeingReplaced()) {
+            bB_refillBarrelsAfterTurn();
         }
     }
 
@@ -526,7 +526,7 @@ void barrelBatterLiveBallSubFun(void) {
 }
 
 // .text:0x0012FFD4 size:0x2B4 mapped:0x8076F068
-void fn_3_12FFD4(void) {
+void bB_refillBarrelsAfterTurn(void) {
     g_Minigame.bB_bombBarrelID_bOD_hrPitch = -1;
     bB_collapseBlownUpBarrels();
 
@@ -539,7 +539,7 @@ void fn_3_12FFD4(void) {
 }
 
 // .text:0x0012FE84 size:0x150 mapped:0x8076EF18
-void fn_3_12FE84(void) {
+void bB_resetBarrels(void) {
     int i;
     for (i = 0; i < 15; i++) {
         g_Minigame.barrels[i].barrelState = BB_BARREL_STATE_DROPPING;
@@ -558,7 +558,7 @@ void fn_3_12FE84(void) {
 }
 
 // .text:0x0012FD6C size:0x118 mapped:0x8076EE00
-void fn_3_12FD6C(void) {
+void bB_startDropAll(void) {
     int i;
     for (i = 0; i < 15; i++) {
         if (g_Minigame.barrels[i].barrelState != BB_BARREL_STATE_EMPTY) {
@@ -572,7 +572,7 @@ void fn_3_12FD6C(void) {
 }
 
 // .text:0x0012FAC4 size:0x2A8 mapped:0x8076EB58
-void fn_3_12FAC4(void) {
+void bB_updateBarrels(void) {
     BB_barrelStruct *barrel;
     int i;
 
@@ -587,10 +587,10 @@ void fn_3_12FAC4(void) {
         }
 
         if (barrel->barrelState == BB_BARREL_STATE_DROPPING) {
-            fn_3_12F9D4(i);
+            bB_dropBarrel(i);
         }
         if (barrel->barrelState == BB_BARREL_STATE_READY_TO_BLOW_UP) {
-            fn_3_12F28C(i);
+            bB_blowUpBarrelWhenReady(i);
         }
         if (barrel->replacingBarrelInd != 0) {
             bB_likelyReplaceBlownUpBarrels(i);
@@ -599,7 +599,7 @@ void fn_3_12FAC4(void) {
 }
 
 // .text:0x0012F9D4 size:0xF0 mapped:0x8076EA68
-void fn_3_12F9D4(int barrelIndex) {
+void bB_dropBarrel(int barrelIndex) {
     BB_barrelStruct *barrel = &g_Minigame.barrels[barrelIndex];
 
     barrel->currentPos.y += bB_barrelConsts[1];
@@ -755,13 +755,13 @@ void bB_connectingBarrels(int barrelNum, int blowUpDelay, BOOL bombBarrelHitInd)
 }
 
 // .text:0x0012F28C size:0x198 mapped:0x8076E320
-void fn_3_12F28C(int barrelIndex) {
+void bB_blowUpBarrelWhenReady(int barrelIndex) {
     BB_barrelStruct *barrel = &g_Minigame.barrels[barrelIndex];
 
     if (barrel->animationCounter >= barrel->delayUntilBlownUp) {
         barrel->barrelState = BB_BARREL_STATE_BLOWN_UP;
         barrel->animationCounter = 0;
-        fn_3_12EE68(barrelIndex);
+        bB_propagateBlowUpInRow(barrelIndex);
         setCharacterAnimations(g_Minigame.minigameControlStruct[0].characterIndex[g_Minigame.rosterID], 0);
     }
 }
@@ -775,7 +775,7 @@ void bB_likelyReplaceBlownUpBarrels(int barrelIndex) {
         BB_barrelStruct *next = &g_Minigame.barrels[barrelIndex + 1];
 
         if (next->barrelState != BB_BARREL_STATE_BLOWN_UP && next->replacingBarrelInd == FALSE) {
-            fn_3_12EE68(barrelIndex);
+            bB_propagateBlowUpInRow(barrelIndex);
         }
         if (next->currentPos.y - barrel->currentPos.y < bB_barrelConsts[3]) {
             barrel->velo_bounceUpOnBlowUp -= bB_barrelConsts[5];
@@ -811,7 +811,7 @@ void bB_likelyReplaceBlownUpBarrels(int barrelIndex) {
 }
 
 // .text:0x0012EE68 size:0x13C mapped:0x8076DEFC
-void fn_3_12EE68(int barrelIndex) {
+void bB_propagateBlowUpInRow(int barrelIndex) {
     int posInRow = barrelIndex % 3;
     BB_barrelStruct *barrel = &g_Minigame.barrels[barrelIndex];
     BB_barrelStruct *nextBarrel;
@@ -845,7 +845,7 @@ void fn_3_12EE68(int barrelIndex) {
 }
 
 // .text:0x0012ED80 size:0xE8 mapped:0x8076DE14
-E(u8, BOOL) fn_3_12ED80(void) {
+E(u8, BOOL) bB_noBarrelsBeingReplaced(void) {
     int i;
     for (i = 1; i < 15; i += 3) {
         if (g_Minigame.barrels[i].replacingBarrelInd) {
@@ -945,7 +945,7 @@ void unused_BarrelBatterRelated(void) {
 }
 
 // .text:0x0012E808 size:0x34 mapped:0x8076D89C
-void fn_3_12E808(void) {
+void bB_clearAIInputs(void) {
     memset(&g_Minigame.aiInputs, 0, 0x78);
 }
 

@@ -5,7 +5,7 @@
 
 void practiceRelatedReset(void);
 void practiceSetupRunnerStatus(void);
-void fn_3_B3C64(void);
+void practice_exitToMenu(void);
 void setTutorialState(int state);
 void updatePracticeTransitionState(int state);
 void switchSecondaryGameMode(int mode);
@@ -15,7 +15,7 @@ void practice_loadCharacter(int team, int slot, int character, int flags);
 void practice_loadCharacterData(void);
 void loadPracticeScreen(void);
 void practiceSimulation(void);
-void fn_3_B49D4(void);
+void practiceMenu_updateCharacterSelect(void);
 void practiceRelatedMenu(void);
 void unref(void);
 void practice_subMenu_stateHandling(void);

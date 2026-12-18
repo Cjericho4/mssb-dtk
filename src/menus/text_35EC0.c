@@ -1,18 +1,18 @@
 #include "menus/text_35EC0.h"
-#include "text/text.h"
+#include "main/text/text.h"
 #include "game/challenge/challenge_state.h"
-#include "Unknown/File_0x80034e20.h"
+#include "main/ui/File_0x80034e20.h"
 
 s16 fn_2_53BC8(void *arg0);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 
-extern u8 *lbl_2_bss_1A824C;
-extern ChallengeState *lbl_2_bss_1A8248;
+extern u8 *menuWork;
+extern ChallengeState *challengeState;
 extern s16 lbl_2_data_C8F8[];
 extern s16 lbl_2_data_C904[];
 
-#define WORK_BASE() (lbl_2_bss_1A824C + 0x190000)
+#define WORK_BASE() (menuWork + 0x190000)
 
 static inline s16 workS16(s32 off) {
     return *(s16 *)(WORK_BASE() + off);
@@ -297,7 +297,7 @@ void fn_2_36750(TextScene *scene, TextHandleRec *rec) {
                 load_Icon(scene, rec->handle, 1, 0x54, workS16(0x72AA));
             }
         } else {
-            load_Icon(scene, rec->handle, 1, 0x54, lbl_2_bss_1A8248->captain);
+            load_Icon(scene, rec->handle, 1, 0x54, challengeState->captain);
         }
         nodeShow(nodeOf(scene, rec));
         nodeSetPlayMode(nodeOf(scene, rec), UI_PLAY_FORWARD);

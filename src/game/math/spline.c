@@ -3,7 +3,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_spline
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
-#include "Unknown/sub.h"
+#include "main/system/sub.h"
 
 // .text:0x0000310C size:0x4C8 mapped:0x806421A0
 void spline3D_resample(Vec* out, Vec* points, int count, int outCount) {
@@ -34,7 +34,7 @@ void spline3D_resample(Vec* out, Vec* points, int count, int outCount) {
 }
 
 // .text:0x00002D6C size:0x3A0 mapped:0x80641E00
-void fn_3_2D6C(Vec* out, VecRing* list, int outCount) {
+void spline2D_resampleRing(Vec* out, VecRing* list, int outCount) {
     int i;
     int n;
     f32 timings[2][17];
@@ -52,7 +52,7 @@ void fn_3_2D6C(Vec* out, VecRing* list, int outCount) {
     n = list->count;
 
     i = 0;
-    fn_80023DFC(list, &p);
+    vecRingPeekHead(list, &p);
     do {
         xs[i] = p.x;
         ys[i] = p.y;

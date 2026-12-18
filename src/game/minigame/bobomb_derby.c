@@ -9,7 +9,7 @@
 #include "stl/math.h"
 #include "game/minigame/toy_field.h"
 #include "game/minigame/minigame_effects.h"
-#include "Unknown/particle_effects.h"
+#include "main/effects/particle_effects.h"
 #include "Dolphin/rand.h"
 #include "musyx/musyx.h"
 #include "game/sound/m_sound.h"
@@ -22,11 +22,11 @@
 #include "game/fielding/fielder.h"
 #include "game/pitching/pitcher.h"
 #include "game/animation/scene_effects.h"
-#include "Unknown/File_0x8004abd8.h"
-#include "Unknown/File_0x8003a538.h"
-#include "Unknown/File_0x800204cc.h"
+#include "main/effects/hand_foot_effects.h"
+#include "main/graphics/File_0x8003a538.h"
+#include "main/ui/File_0x800204cc.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/File_0x80052734.h"
+#include "main/graphics/File_0x80052734.h"
 #include "Dolphin/mtx.h"
 
 extern void SetGameStatus(GAME_STATUS status);
@@ -37,7 +37,7 @@ extern u8 animRelated[0x124];
 extern u8 lbl_3_common_bss_32220[0x10];
 extern s16 minigameTuningConstants[10];
 extern u8 lbl_8037169C[0x1C];
-extern void fn_3_FBD70(void);
+extern void camScript_stop(void);
 extern void fn_3_FBD58(void);
 extern BOOL checkForButtonPressToSkip(int a, int b);
 extern u8 highLevelSimulationFlag[3];
@@ -95,7 +95,7 @@ typedef struct {
 extern UnkSimulationStruct_31AC0 g_UnkSimulation_31AC0;
 
 #define BOD_LAUNCH_FIREWORKS(pos, count) \
-    maybeFireworks((int)(pos), (int)&fn_80052768_getCamera(0)->eye, (count), 1)
+    maybeFireworks((int)(pos), (int)&getCameraByMode(0)->eye, (count), 1)
 
 static inline BOOL bOD_isCurrentRoster(s8 i) {
     return i == g_Minigame.rosterID;
@@ -447,7 +447,7 @@ void bOD_RoundIntro(void) {
         break;
     case TRANSITION_CALCULATION_TYPE_2:
         if (lbl_8037169C[0x13] != 0) {
-            fn_3_FBD70();
+            camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_3;
         }

@@ -11,35 +11,35 @@
 #include "game/math/game_math.h"
 #include "game/ball/collision_primitives.h"
 #include "Dolphin/mtxext.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/File_0x80052734.h"
+#include "main/graphics/camera_projection.h"
+#include "main/graphics/File_0x80052734.h"
 #include "Dolphin/stl.h"
 #include "C3/control.h"
 #include "Dolphin/os.h"
 #include "game/fielding/fielder.h"
 #include "C3/actor/actorAnim.h"
-#include "text/text.h"
-#include "Unknown/File_0x80024d2c.h"
-#include "Unknown/particle_effects.h"
-#include "Unknown/File_0x8004c094.h"
-#include "Unknown/File_0x80034cec.h"
+#include "main/text/text.h"
+#include "main/model/actor_util.h"
+#include "main/effects/particle_effects.h"
+#include "main/effects/dust.h"
+#include "main/ui/File_0x80034cec.h"
 #include "game/stadium/stadium_star.h"
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
 #include "game/ball/ball_physics.h"
 #include "game/sound/m_sound.h"
-#include "Unknown/File_0x800acf14.h"
-#include "Unknown/File_0x800bd8c4.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/sub.h"
-#include "Unknown/File_0x80039aa8.h"
-#include "Unknown/File_0x80064430.h"
-#include "Unknown/File_0x800527c4.h"
-#include "Unknown/File_0x8001b728.h"
+#include "main/system/memory_stack.h"
+#include "main/model/actor_object.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/system/scene_task_list.h"
+#include "main/system/sub.h"
+#include "main/graphics/screen_capture.h"
+#include "main/effects/File_0x80064430.h"
+#include "main/graphics/File_0x800527c4.h"
+#include "main/model/File_0x8001b728.h"
 #include "C3/actor/act.h"
 #include "C3/light/light.h"
-#include "Unknown/File_0x800bd478.h"
+#include "main/model/File_0x800bd478.h"
 #include "HugeAnimStruct.h"
 
 /* MSL declares fabs as an inline function. The macro in stl/math.h expands to the intrinsic. */
@@ -279,7 +279,7 @@ void loadDKJungle(void** files) {
     klaptrapAnimBanks[0] = (u32)files[ids[16]];
     klaptrapAnimBanks[1] = (u32)files[ids[17]];
     for (i = 0; i < (u8)(propCount + 4); i++) {
-        fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
+        storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
@@ -684,7 +684,7 @@ void fn_3_F65C8(s32* idx) {
 }
 
 // .text:0x000F6504 size:0xC4 mapped:0x80735598
-TriangleGroup* fn_3_F6504(int offset, Mtx m) {
+TriangleGroup* dkJungle_getHazardTriangles(int offset, Mtx m) {
     StadiumObject* obj = &stadiumObjectCollision.objects[offset];
 
     if (obj->_9D[0] == 2) {
@@ -762,14 +762,14 @@ void processJungleObjectCollisions(Mtx view, struct _StadiumDrawOrder* order) {
         } while (i-- != 0);
 
         sorted = allocateAlignedMemoryBlock(32, (stadiumObjectCollision.objectCount - remaining) * sizeof(StadiumDrawOrder));
-        fn_800C07BC(order + remaining, sorted, stadiumObjectCollision.objectCount - remaining, sizeof(StadiumDrawOrder),
-                    (s32(*)(const f32*, const f32*))fn_3_F5F28);
-        unkLoadingCleanupRelated(sorted);
+        mergeSort(order + remaining, sorted, stadiumObjectCollision.objectCount - remaining, sizeof(StadiumDrawOrder),
+                    (s32(*)(const f32*, const f32*))dkJungle_compareF32);
+        freeAlignedMemoryBlock(sorted);
 
         for (i = 0; i < nBarrelLaunchers; i++) {
             DKJungleCannon* cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[gFirstCannonPoolIndex + i];
-            u32 a = fn_3_F5E78(cannon->_C5);
-            u32 b = fn_3_F5E78(cannon->barrel->_C5);
+            u32 a = dkJungle_findObjectIndexById(cannon->_C5);
+            u32 b = dkJungle_findObjectIndexById(cannon->barrel->_C5);
 
             if (a > b) {
                 swap = order[a];
@@ -821,7 +821,7 @@ void fn_3_F5F4C(Mtx view) {
 }
 
 // .text:0x000F5F28 size:0x24 mapped:0x80734FBC
-int fn_3_F5F28(const f32* a, const f32* b) {
+int dkJungle_compareF32(const f32* a, const f32* b) {
     f32 x = *a;
     f32 y = *b;
     if (x < y) {
@@ -831,7 +831,7 @@ int fn_3_F5F28(const f32* a, const f32* b) {
 }
 
 // .text:0x000F5EFC size:0x2C mapped:0x80734F90
-int fn_3_F5EFC(const u32* a, const u32* b) {
+int dkJungle_compareU32(const u32* a, const u32* b) {
     if (*a < *b) {
         return -1;
     }
@@ -839,7 +839,7 @@ int fn_3_F5EFC(const u32* a, const u32* b) {
 }
 
 // .text:0x000F5E78 size:0x84 mapped:0x80734F0C
-int fn_3_F5E78(u8 id) {
+int dkJungle_findObjectIndexById(u8 id) {
     StadiumDrawOrder* p = stadiumObjectCollision.objectScratch + stadiumObjectCollision.objectCount;
     u32 i;
 
@@ -2344,7 +2344,7 @@ void fn_3_EECF4(void) {
     }
     for (y = 0; y < 0x10; y++) {
         for (x = 0; x < 0x10; x++) {
-            offset = fn_800247E4(x, y, 0x10, 2);
+            offset = getTiledTexelOffset(x, y, 0x10, 2);
             jungleIndTexData[offset] = (u8)(rand() % 200) + 27;
             jungleIndTexData[offset + 1] = (u8)(rand() % 200) + 27;
         }
@@ -2363,7 +2363,7 @@ void fn_3_EEB94(void) {
 
     for (y = 0; y < 16; y++) {
         for (x = 0; x < 16; x++) {
-            idx = fn_800247E4(x, y, 16, 2);
+            idx = getTiledTexelOffset(x, y, 16, 2);
             dir = (s8*)lbl_3_bss_AF18;
             a = jungleIndTexData[idx];
             b = jungleIndTexData[idx + 1];
@@ -2402,7 +2402,7 @@ void fn_3_EE96C(Vec* pos) {
     s32 scaleT;
     f32 tilt;
 
-    camera = fn_80052768_getCamera(returnsCurrentMode());
+    camera = getCameraByMode(returnsCurrentMode());
     PSVECSubtract(&camera->eye, &camera->target, &dir);
     if (PSVECMag(&dir)) {
         PSVECNormalize(&dir, &dir);

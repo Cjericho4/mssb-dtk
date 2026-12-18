@@ -13,11 +13,11 @@
 #include "game/stadium/stadium_framework.h"
 #include "game/stadium/sta_c2.h"
 #include "game/minigame/minigame_hud.h"
-#include "Unknown/particle_effects.h"
-#include "Unknown/File_0x8001b728.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/File_0x80052734.h"
-#include "Unknown/sprt.h"
+#include "main/effects/particle_effects.h"
+#include "main/model/File_0x8001b728.h"
+#include "main/graphics/camera_projection.h"
+#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/sprt.h"
 #include "C3/control.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/GX/GXFifo.h"
@@ -48,7 +48,7 @@ extern MGMinigame g_Minigame;
 extern u8 animRelated[0x124];
 extern f32 bB_barrelConsts[6];
 extern u8 lbl_80366158[0x30];
-extern u8 lbl_3_common_bss_35154[];
+extern u8 g_SceneEffects[];
 
 extern void fn_8002F5F4(Vec* start, Vec* dir, void* header);
 extern void fn_80030D88(Vec* start, Vec* dir, MGFxSlot* slot, int arg);
@@ -56,7 +56,7 @@ extern void fn_80030470(Vec* start, Vec* dir, Vec* end, MGFxSlot* slot, int arg)
 
 
 extern MGParticle* fn_80031F34(MGParticle* particles, int count);
-extern void fn_800B24D4(int arg);
+extern void selectSpriteRenderState(int arg);
 extern void fn_800B27DC(Mtx44 proj, int arg);
 extern void fn_800B1468(Vec* quad, int arg, void* texture);
 
@@ -258,7 +258,7 @@ f32 chainChomp_trailScale(s32 frame) {
 
 // .text:0x1578F8 size:0x24
 void chainChomp_stopTrailEffect(void) {
-    pitchingMachinePitching(0x16);
+    freeParticleGroupsOfType(0x16);
 }
 
 // .text:0x15767C size:0x27C
@@ -285,7 +285,7 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
                 if (PSVECMag(&dir)) {
                     spitTrailSlots[0].texture = spitTrailSlots[1].texture =
                         spitTrailSlots[2].texture = *(u32*)&animRelated[0x6C];
-                    spitTrailHeader.texture = *(u32*)&lbl_3_common_bss_35154[4];
+                    spitTrailHeader.texture = *(u32*)&g_SceneEffects[4];
                     if (obj->_1C <= 3 && obj->_1C >= 0) {
                         ids = minigameFxEffectIds[obj->_1C];
                         spitTrailSlots[0].effectId = ids[0];
@@ -400,9 +400,9 @@ void piranhaPanic_drawSpitTrail(u32 index, f32 x, f32 y, f32 z) {
     s32 i;
 
     color = &minigameFxColors[((PPState*)&g_Minigame)->object[index]._1C];
-    zoom = fn_80052768_getCamera(0)->zoom;
+    zoom = getCameraByMode(0)->zoom;
     inv = 1.0f / zoom;
-    fn_800B24D4(0xD);
+    selectSpriteRenderState(0xD);
     point = minigameTrail_getPoint(index);
     if (point != NULL) {
         C_MTXFrustum(proj, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
@@ -541,8 +541,8 @@ void starDash_drawFireBarTrail(u32 index, f32 x, f32 y, f32 z) {
     f32 h;
     s32 i;
 
-    inv = 1.0f / fn_80052768_getCamera(0)->zoom;
-    fn_800B24D4(0xD);
+    inv = 1.0f / getCameraByMode(0)->zoom;
+    selectSpriteRenderState(0xD);
     point = minigameTrail_getPoint(index);
     if (point != NULL) {
         C_MTXFrustum(proj, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
@@ -722,12 +722,12 @@ int bobOmbFuseSpark_updateAtPitch(MGEffect* effect) {
 
 // .text:0x155288 size:0x24
 void bobOmbDerbyPitching(void) {
-    pitchingMachinePitching(0x1B);
+    freeParticleGroupsOfType(0x1B);
 }
 
 // .text:0x155264 size:0x24
 void bobOmbDerbyPitching2(void) {
-    pitchingMachinePitching(0x1B);
+    freeParticleGroupsOfType(0x1B);
 }
 
 // .text:0x15521C size:0x48
@@ -740,7 +740,7 @@ void bobOmbFuseSpark_spawnFollow(s16 id, Vec* pos, Vec* rot) {
 
 // .text:0x154C7C size:0x5A0
 void bobOmbFuseSpark_spawnFollowEffect(s16 id, Vec* pos, Vec* rot) {
-    MGEffect* existing = fn_800339F0(0, 0x27);
+    MGEffect* existing = findParticleGroup(0, 0x27);
     MGEffect* fresh;
     u8 scratch[0x60];
 
@@ -846,7 +846,7 @@ int bobOmbFuseSpark_updateFollow(MGEffect* effect) {
 
 // .text:0x154238 size:0xBC
 void bobOmbFuseSpark_removeFollow(s16 id) {
-    MGEffect* effect = fn_800339F0(0, 0x27);
+    MGEffect* effect = findParticleGroup(0, 0x27);
     MGParticle* p;
     MGParticle** link;
     MGParticle* removedHead;
@@ -874,14 +874,14 @@ void bobOmbFuseSpark_removeFollow(s16 id) {
             p = *link;
         } while (p != NULL);
         if (removedHead != NULL) {
-            fn_80033794(removedHead);
+            freeParticleList(removedHead);
         }
     }
 }
 
 // .text:0x154214 size:0x24
 void bobOmbFuseSpark_stopFollow(void) {
-    pitchingMachinePitching(0x27);
+    freeParticleGroupsOfType(0x27);
 }
 
 // .text:0x1541C4 size:0x50
@@ -895,7 +895,7 @@ void chainChomp_spawnItemSparkle(u8 kind, u8 mode, Vec* pos) {
 // .text:0x1540E4 size:0xE0
 #pragma dont_inline on
 void chainChomp_spawnItemSparkleEffect(u8 kind, u8 mode, Vec* pos) {
-    MGEffect* effect = fn_800339F0(0, 0x1C);
+    MGEffect* effect = findParticleGroup(0, 0x1C);
     MGParticle* p;
     if (effect != NULL) {
         chainChomp_initItemSparkleParticles(effect, kind, mode, pos);
@@ -1110,7 +1110,7 @@ void chainChomp_flyItemSparklesToScore(u8 id, u8 flag) {
     f32 k;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.GameMode_MiniGame == MINI_GAME_ID_CHAINCHOMP_SPRINT) {
-        effect = fn_800339F0(0, 0x1C);
+        effect = findParticleGroup(0, 0x1C);
         if (effect != NULL) {
             p = effect->particles;
             do {
@@ -1412,21 +1412,21 @@ void chainChomp_drawItemSparkleOnHud(MGParticle* p, MGEffect* effect) {
         GXColor1u32(*(u32*)&p->colorR);
         GXTexCoord2f32(uv[p->_4E + i][0], uv[p->_4E + i][1]);
     }
-    GXLoadPosMtxImm(fn_80052768_getCamera(0)->view, GX_PNMTX0);
+    GXLoadPosMtxImm(getCameraByMode(0)->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(fn_80052768_getCamera(0)->proj, GX_PERSPECTIVE);
+    GXSetProjection(getCameraByMode(0)->proj, GX_PERSPECTIVE);
 }
 
 // .text:0x151798 size:0x38
 void chainChomp_stopItemSparkles(void) {
     memset(lbl_3_bss_B894, 0, 0xF);
-    pitchingMachinePitching(0x1C);
+    freeParticleGroupsOfType(0x1C);
 }
 
 // .text:0x151760 size:0x38
 void chainChomp_stopItemSparkles2(void) {
     memset(lbl_3_bss_B894, 0, 0xF);
-    pitchingMachinePitching(0x1C);
+    freeParticleGroupsOfType(0x1C);
 }
 
 // .text:0x151710 size:0x50
@@ -1614,7 +1614,7 @@ void wallBall_updateBounceParticle(MGWeatherEffect* effect, MGParticle* p) {
 
 // .text:0x1500C8 size:0x58
 void wallBall_updateSomePointers(void) {
-    MGEffect* effect = fn_800339F0(0, 0x1D);
+    MGEffect* effect = findParticleGroup(0, 0x1D);
     MGParticle* p;
 
     if (effect != NULL) {
@@ -1626,12 +1626,12 @@ void wallBall_updateSomePointers(void) {
             p = p->next;
         } while (p != NULL);
     }
-    pitchingMachinePitching(0x1D);
+    freeParticleGroupsOfType(0x1D);
 }
 
 // .text:0x150070 size:0x58
 void wallBall_updateSomePointers2(void) {
-    MGEffect* effect = fn_800339F0(0, 0x1D);
+    MGEffect* effect = findParticleGroup(0, 0x1D);
     MGParticle* p;
 
     if (effect != NULL) {
@@ -1643,7 +1643,7 @@ void wallBall_updateSomePointers2(void) {
             p = p->next;
         } while (p != NULL);
     }
-    pitchingMachinePitching(0x1D);
+    freeParticleGroupsOfType(0x1D);
 }
 
 // .text:0x150010 size:0x60
@@ -1662,7 +1662,7 @@ void starDash_startSparks(s8 index) {
 
 // .text:0x14F930 size:0x6E0
 void starDash_spawnSparksEffect(s8 index) {
-    MGEffect* effect = fn_800339F0(0, 0x1E);
+    MGEffect* effect = findParticleGroup(0, 0x1E);
     if (effect != NULL) {
         starDash_setupSparks(effect, index);
     } else {
@@ -1842,7 +1842,7 @@ void starDash_offsetSparkToBone(MGParticle* p) {
 
 // .text:0x14E988 size:0x68
 void starDash_stopSparks(int index) {
-    MGEffect* effect = fn_800339F0(0, 0x1E);
+    MGEffect* effect = findParticleGroup(0, 0x1E);
     MGParticle* p;
 
     if (effect != NULL) {
@@ -1858,7 +1858,7 @@ void starDash_stopSparks(int index) {
 
 // .text:0x14E920 size:0x68
 void starDash_stopSparks2(s8 index) {
-    MGEffect* effect = fn_800339F0(0, 0x1E);
+    MGEffect* effect = findParticleGroup(0, 0x1E);
     MGParticle* p;
 
     if (effect != NULL) {
@@ -1880,7 +1880,7 @@ void starDash_stopAllSparks(void) {
         s8 index = i;
         starDash_stopSparks(index);
     }
-    pitchingMachinePitching(0x1E);
+    freeParticleGroupsOfType(0x1E);
 }
 
 // .text:0x14E810 size:0x84
@@ -1890,7 +1890,7 @@ void starDash_stopAllSparks2(void) {
     for (i = 0; i < MG_PLAYER_COUNT; i++) {
         starDash_stopSparks2(i);
     }
-    pitchingMachinePitching(0x1E);
+    freeParticleGroupsOfType(0x1E);
 }
 
 // .text:0x14E7C0 size:0x50
@@ -1903,7 +1903,7 @@ void starDash_spawnDust(Vec* pos) {
 
 // .text:0x14E234 size:0x58C
 void starDash_spawnDustEffect(Vec* pos) {
-    MGEffect* existing = fn_800339F0(0, 0x1F);
+    MGEffect* existing = findParticleGroup(0, 0x1F);
     MGEffect* fresh;
     u8 scratch[0x60];
 
@@ -2016,7 +2016,7 @@ int starDash_updateDust(MGEffect* effect) {
 
 // .text:0x14DCE0 size:0x24
 void starDash_stopDust(void) {
-    pitchingMachinePitching(0x1F);
+    freeParticleGroupsOfType(0x1F);
 }
 
 static inline void barrelBatter_setExplosionParticle(MGParticle* p, u8 barrel, s32 i) {
@@ -2054,7 +2054,7 @@ void barrelBatter_spawnBarrelExplosion(s8 index) {
 
 // .text:0x14D710 size:0x570
 void barrelBatter_spawnBarrelExplosionEffect(s8 index) {
-    MGEffect* effect = fn_800339F0(0, 0x20);
+    MGEffect* effect = findParticleGroup(0, 0x20);
 
     if (effect != NULL) {
         barrelBatter_setupBarrelExplosion(effect, index);
@@ -2239,7 +2239,7 @@ void barrelBatter_releaseBarrelExplosion(s8 index) {
 
 // .text:0x14CAB4 size:0x74
 void barrelBatter_clearBarrelExplosion(s8 index) {
-    MGEffect* effect = fn_800339F0(0, 0x20);
+    MGEffect* effect = findParticleGroup(0, 0x20);
     MGParticle* p;
 
     if (effect != NULL) {
@@ -2271,7 +2271,7 @@ void barrelBatter_stopBarrelExplosions(void) {
     for (i = 0; i < BB_BARREL_COUNT; i++) {
         barrelBatter_clearBarrelExplosion(i);
     }
-    pitchingMachinePitching(0x20);
+    freeParticleGroupsOfType(0x20);
 }
 
 // .text:0x14C904 size:0xFC
@@ -2366,7 +2366,7 @@ void chainChomp_placeLaunchFlash(MGParticle* p) {
 
 // .text:0x14C398 size:0x24
 void chainChomp_stopLaunchFlash(void) {
-    pitchingMachinePitching(0x21);
+    freeParticleGroupsOfType(0x21);
 }
 
 // .text:0x14C348 size:0x50
@@ -2425,7 +2425,7 @@ static inline void wallBall_initFreshPuff(MGEffect* fresh, Vec* pos, u8 flag) {
 
 // .text:0x14BECC size:0x47C
 void wallBall_spawnWallHitPuffEffect(Vec* pos, u8 flag) {
-    MGEffect* existing = fn_800339F0(0, 0x22);
+    MGEffect* existing = findParticleGroup(0, 0x22);
     MGEffect* fresh;
     u8 scratch[0x60];
 
@@ -2558,14 +2558,14 @@ int wallBall_updateWallHitPuff(MGEffect* effect) {
             p->delay = 0;
             p = p->next;
         } while (p != NULL);
-        fn_80033794(removedHead);
+        freeParticleList(removedHead);
     }
     return alive == 0;
 }
 
 // .text:0x14B9F0 size:0x50
 void wallBall_stopWallHitPuff(void) {
-    MGEffect* effect = fn_800339F0(0, 0x22);
+    MGEffect* effect = findParticleGroup(0, 0x22);
     MGParticle* p;
 
     if (effect != NULL) {
@@ -2575,7 +2575,7 @@ void wallBall_stopWallHitPuff(void) {
             p = p->next;
         } while (p != NULL);
     }
-    pitchingMachinePitching(0x22);
+    freeParticleGroupsOfType(0x22);
 }
 
 // .text:0x14B9A0 size:0x50
@@ -2737,7 +2737,7 @@ int barrelBatter_updateMachineSparks(MGPathEffect* effect) {
 
 // .text:0x14AC1C size:0x24
 void barrelBatter_stopMachineSparks(void) {
-    pitchingMachinePitching(0x23);
+    freeParticleGroupsOfType(0x23);
 }
 
 // .text:0x14A90C size:0x310
@@ -2847,7 +2847,7 @@ int barrelBatter_updateReleaseRing(MGEffect* effect) {
 
 // .text:0x14A164 size:0x24
 void barrelBatter_stopReleaseRing(void) {
-    pitchingMachinePitching(0x24);
+    freeParticleGroupsOfType(0x24);
 }
 
 // .text:0x14A070 size:0xF4
@@ -3024,7 +3024,7 @@ void minigameWinnerStars_setupMtx(MGStarEffect* effect, MGParticle* p) {
     v[2].y = halfH;
     v[3].x = -halfW;
     v[3].y = halfH;
-    PSMTXInverse(fn_80052768_getCamera(0)->view, mtx);
+    PSMTXInverse(getCameraByMode(0)->view, mtx);
     mtx[0][1] = mtx[1][0] = mtx[1][2] = mtx[2][1] = 0.0f;
     mtx[1][1] = 1.0f;
     pos.x = p->origin.x;
@@ -3035,7 +3035,7 @@ void minigameWinnerStars_setupMtx(MGStarEffect* effect, MGParticle* p) {
     CTRLSetRotation(&ctrl, p->_1C, p->_20, p->alpha);
     CTRLSetTranslation(&ctrl, actor[0x34 / 4] + pos.x, -actor[0x38 / 4] + pos.y, actor[0x3C / 4] + pos.z);
     CTRLBuildMatrix(&ctrl, mtx);
-    PSMTXConcat(fn_80052768_getCamera(0)->view, mtx, mtx);
+    PSMTXConcat(getCameraByMode(0)->view, mtx, mtx);
     GXLoadPosMtxImm(mtx, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 }
@@ -3099,13 +3099,13 @@ void minigameWinnerStars_endDraw(void) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    GXLoadPosMtxImm(fn_80052768_getCamera(0)->view, GX_PNMTX0);
+    GXLoadPosMtxImm(getCameraByMode(0)->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 }
 
 // .text:0x147DFC size:0x24
 void minigameWinnerStars_stop(void) {
-    pitchingMachinePitching(0x25);
+    freeParticleGroupsOfType(0x25);
 }
 
 // .text:0x147CFC size:0x100
@@ -3117,7 +3117,7 @@ void piranhaPanic_spawnBombExplosion(Vec* pos) {
 
 // .text:0x147C00 size:0xFC
 void piranhaPanic_spawnBombExplosionEffect(Vec* pos) {
-    MGEffect* existing = fn_800339F0(0, 0x26);
+    MGEffect* existing = findParticleGroup(0, 0x26);
     MGEffect* fresh;
     u8 scratch[0x60];
 
@@ -3292,5 +3292,5 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
 
 // .text:0x147358 size:0x24
 void piranhaPanic_stopBombExplosion(void) {
-    pitchingMachinePitching(0x26);
+    freeParticleGroupsOfType(0x26);
 }

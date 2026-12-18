@@ -6,12 +6,12 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/GX/GXFifo.h"
-#include "Unknown/sub.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/File_0x80052734.h"
-#include "Unknown/File_0x80052694.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x80034e20.h"
+#include "main/system/sub.h"
+#include "main/graphics/camera_projection.h"
+#include "main/graphics/File_0x80052734.h"
+#include "main/graphics/File_0x80052694.h"
+#include "main/system/scene_task_list.h"
+#include "main/ui/File_0x80034e20.h"
 #include "static/UnknownHomes_Static.h"
 #include <stdarg.h>
 #include <string.h>
@@ -59,7 +59,7 @@ typedef struct {
     s32 beamHeight;
 } SpotlightSettings;
 
-extern u8 lbl_3_common_bss_35154[];
+extern u8 g_SceneEffects[];
 
 typedef struct {
     u8 _000[4];
@@ -75,14 +75,14 @@ typedef struct {
     u8 _47A[6];
 } SpotlightState;
 
-#define sState (*(SpotlightState*)lbl_3_common_bss_35154)
+#define sState (*(SpotlightState*)g_SceneEffects)
 extern u8 drawBufferIndex;
 extern void addDrawCallback(s32, void*);
 
 // This unit's .data (0x27EC0-0x281F0). MWCC pools file-static data and
 // addresses each object as base+offset from a single register, so these must
 // stay statics defined in this order.
-// The unit's .data starts 32-byte aligned (20 bytes of padding follow ball_contact_burst.c).
+// The unit's .data starts 32-byte aligned (20 bytes of padding follow ball_collision_burst.c).
 static s32 sBeamSizes[3][2] ATTRIBUTE_ALIGN(32) = {
     {15000, 90000},
     {20000, 129999},

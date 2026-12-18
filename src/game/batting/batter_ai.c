@@ -310,7 +310,7 @@ void batterAIMoveBatter(void) {
     if (g_Pitcher.windupCountdownUntilBallReleased <= lbl_3_data_1A3C[g_AiLogic.aIBatterDifficulty]) {
         batterTrackBallInBox();
     } else {
-        fn_3_1F1CC();
+        batterAIChooseBoxPosition();
     }
     if (g_AiLogic.batterAIDesiredXPosInBox < g_AiLogic.boxHorizontalPoint) {
         g_AiLogic.batterAIBoxPosXVelo -= veloLimits[1];
@@ -473,7 +473,7 @@ void batterAIGuessPitchLocation(void) {
 }
 
 // .text:0x0001F1CC size:0x184 mapped:0x8065E260
-void fn_3_1F1CC(void) {
+void batterAIChooseBoxPosition(void) {
     f32 amount;
     if (g_AiLogic.batterAIInd10_relatedToBoxPosPrePitch == 3) {
         g_AiLogic.batterAIDesiredXPosInBox = g_AiLogic.boxHorizontalPoint;
@@ -718,7 +718,7 @@ BOOL batterAIBuntDecision(void) {
 }
 
 // .text:0x0001E4B8 size:0x26C mapped:0x8065D54C
-void fn_3_1E4B8(void) {
+void batterAIRollSteal(void) {
     int roll;
     u32 difficulty;
     int pitches;

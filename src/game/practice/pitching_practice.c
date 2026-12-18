@@ -19,7 +19,7 @@
 #include "game/fielding/fielder.h"
 #include "game/match_setup/roster_init.h"
 #include "game/practice/player_control_transition.h"
-#include "Unknown/File_0x800204cc.h"
+#include "main/ui/File_0x800204cc.h"
 #include "HugeAnimStruct.h"
 
 extern u8 animRelated[0x124];
@@ -67,18 +67,18 @@ void fn_3_B6E98(void) {
 }
 
 // .text:0x000B6D80 size:0x118
-void fn_3_B6D80(void) {
+void practiceRunning_runFrame(void) {
     if (g_Practice.instructionNumber < 0) {
         if (practice_checkForPause() != 0) {
             return;
         }
     }
     running_main();
-    fn_3_B6C9C();
+    practiceRunning_checkPlayEnd();
 }
 
 // .text:0x000B6C9C size:0xE4
-void fn_3_B6C9C(void) {
+void practiceRunning_checkPlayEnd(void) {
     if (g_Practice.instructionNumber >= 0) {
         if (g_Practice.allowPlayToEndIndicator == FALSE) {
             g_FieldingLogic.playOverCounter = 0;
@@ -96,14 +96,14 @@ void fn_3_B6C9C(void) {
         g_FieldingLogic.playOverCounter = 0x7fff;
     }
     if (g_FieldingLogic.playOverCounter >= 0x3c) {
-        fn_3_B6C50();
+        practice_endPlay();
     } else if (g_FieldingLogic.playOverCounter == 0x36) {
         changeScene(3, 6);
     }
 }
 
 // .text:0x000B6C50 size:0x4C
-void fn_3_B6C50(void) {
+void practice_endPlay(void) {
     g_Practice.allowPlayToEndIndicator = FALSE;
     g_GameLogic.pre_PostMiniGameInd = TRUE;
     g_GameLogic.minigameLastTurnSuccessInd = TRUE;
@@ -137,7 +137,7 @@ void pitchingPracticeControl(void) {
 }
 
 // .text:0x000B6B70 size:0x34
-void fn_3_B6B70(void) {
+void pitchingPractice_disableBatter(void) {
     g_Practice.pitchingPracticeBatterEnabled = FALSE;
     setTutorialState(TUTORIAL_STATE_0);
 }
@@ -235,7 +235,7 @@ void pitchingPractice_BaseballControl(void) {
         fn_3_B60F0();
         break;
     case GAME_STATUS_AT_BAT:
-        fn_3_B5F7C();
+        pitchingPractice_runFrame();
         break;
     case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
         fn_3_B61C0();
@@ -328,7 +328,7 @@ void fn_3_B60F0(void) {
 }
 
 // .text:0x000B5F7C size:0x174
-void fn_3_B5F7C(void) {
+void pitchingPractice_runFrame(void) {
     if (g_Practice.instructionNumber < 0) {
         if (practice_checkForPause() != 0) {
             return;

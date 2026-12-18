@@ -1,26 +1,26 @@
 #define SQRT2_LINKAGE static
 #include "static/UnknownHomes_Static.h"
-#include "challenge/unlocks.h"
+#include "main/challenge/unlocks.h"
 #include "game/UnknownHomes_Game.h"
 #include "menus/text_744C8.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x800363d8.h"
-#include "Unknown/File_0x800625a4.h"
-#include "Unknown/File_0x80062674.h"
-#include "Unknown/orderchange.h"
-#include "Unknown/File_0x800204cc.h"
-#include "text/text.h"
-#include "menus/text_00110.h"
+#include "main/system/scene_task_list.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/ui/File_0x800363d8.h"
+#include "main/frontend/process_code_update.h"
+#include "main/frontend/cursor_lock.h"
+#include "main/team_management/orderchange.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/text/text.h"
+#include "menus/menu_boot.h"
 #include "game/character_stats.h"
 #include "game/match_setup/match_loading.h"
-#include "Unknown/mb_subfunc.h"
+#include "main/frontend/mb_subfunc.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
-#include "Unknown/File_0x80034cec.h"
+#include "main/ui/File_0x80034cec.h"
 #include "menus/css_work.h"
 #include "menus/challenge_captain_icons.h"
-#include "menus/text_71EC4.h"
-#include "Unknown/game_set_up_step.h"
+#include "menus/character_select/character_select_overlay.h"
+#include "main/frontend/game_set_up_step.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern int menuCursors[0x16];
@@ -30,7 +30,7 @@ extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 extern s32 lbl_2_bss_A844[0x37C / sizeof(s32)];
-s32 fn_80036214(MenuScene *scene, s32 arg1, s32 arg2, s32 size);
+s32 getUIPartColor(MenuScene *scene, s32 arg1, s32 arg2, s32 size);
 s32 fn_2_8794(s32 arg0, s32 arg1);
 
 static char lbl_2_data_2B0F0[2][0x20] = { "BAT FIRST", "BAT LAST" };
@@ -80,7 +80,7 @@ UIRecordDescriptor lbl_2_data_2B4DC[6] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-UIRecordDescriptor lbl_2_data_2B59C[237] = {
+UIRecordDescriptor cssTeamPanelLayout[237] = {
     { 0, 71, { 0 }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 71, { 0 }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 71, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 1, { 0 }, 1, 0 },
@@ -320,7 +320,7 @@ UIRecordDescriptor lbl_2_data_2B59C[237] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-UIRecordDescriptor lbl_2_data_2D33C[35] = {
+UIRecordDescriptor mainMenuButtonLayout[35] = {
     { 0, 52, { 0 }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 6, { 0 }, 1, 0 },
     { 0, 58, { 0 }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 6, { 0 }, 1, 0 },
     { 0, 56, { 0 }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 6, { 0 }, 1, 0 },
@@ -651,7 +651,7 @@ void fn_2_74E14(MenuScene *scene, s32 channel, s32 rating, u8 bar) {
     CHANNEL_RECORD(scene, channel, 0x97)->frame = 0;
     CHANNEL_RECORD(scene, channel, 0x97)->playMode = UI_PLAY_FORWARD;
     STAT_RECORD(scene, 0x9B, bar, channel)->frame = (rating - 1) << 16;
-    rgba = fn_80036214(scene, 0xAB, 0, (rating + 1) / 2 - 1);
+    rgba = getUIPartColor(scene, 0xAB, 0, (rating + 1) / 2 - 1);
     STAT_RECORD(scene, 0xA3, bar, channel)->frame = (rating - 1) << 16;
     STAT_RECORD(scene, 0xA3, bar, channel)->rgba = rgba;
 }
@@ -701,26 +701,26 @@ s32 fn_2_74DB8(E(s32, CHAR_ID) character) {
 }
 
 // .text:0x00074D8C size:0x2C mapped:0x806B3E20
-void fn_2_74D8C(void) {
-    insertSceneTask(fn_2_74CD8, 0x1000);
+void mainMenu_startButtonScene(void) {
+    insertSceneTask(mainMenu_initButtonScene, 0x1000);
 }
 
 // .text:0x00074CD8 size:0xB4 mapped:0x806B3D6C
-void fn_2_74CD8(void) {
+void mainMenu_initButtonScene(void) {
     DrawingSceneStruct *node;
     int i;
 
-    addGraphicsElementToScene(node = currentDrawingItem, lbl_2_data_2D33C);
+    addGraphicsElementToScene(node = currentDrawingItem, mainMenuButtonLayout);
     for (i = 0; i < 7; i++) {
         load_Icon(node, i + 0x18, 1, 0x36, i);
     }
     load_Icon(node, 0x20, 1, 0x32, 0);
     mainMenuCursorShown = menuCursors[0];
-    currentDrawingItem->func = fn_2_747FC;
+    currentDrawingItem->func = mainMenu_updateButtonScene;
 }
 
 // .text:0x000747FC size:0x4DC mapped:0x806B3890
-void fn_2_747FC(void) {
+void mainMenu_updateButtonScene(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
     s32 cursor = menuCursors[0];
     s32 handle;
@@ -747,8 +747,8 @@ void fn_2_747FC(void) {
         }
         break;
     case 0x56:
-        fn_2_73EFC(scene);
-        fn_2_73CBC(scene);
+        mainMenu_startCursorMoveAnim(scene);
+        mainMenu_endCursorMoveAnim(scene);
         break;
     case 0x57:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
@@ -864,7 +864,7 @@ void fn_2_744C8(void) {
 }
 
 // .text:0x00073EFC size:0x5CC
-void fn_2_73EFC(MenuScene *scene) {
+void mainMenu_startCursorMoveAnim(MenuScene *scene) {
     s32 i;
     int current;
     int previous;
@@ -938,7 +938,7 @@ void fn_2_73EFC(MenuScene *scene) {
 }
 
 // .text:0x00073CBC size:0x240
-void fn_2_73CBC(MenuScene *scene) {
+void mainMenu_endCursorMoveAnim(MenuScene *scene) {
     s32 i;
     s32 ready;
     s32 expected;

@@ -9,7 +9,7 @@ void SetGameStatus(int status);
 void exitToMenuControl(void);
 void gameInitRelated(void);
 void simulate1FrameOfTheGame(void);
-void fn_3_5AE0C(void);
+void initMatchAndStartSimulation(void);
 void transferSomeValuesOnMatchLoad(void);
 void gameSimulationFunction(void);
 

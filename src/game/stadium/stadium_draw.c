@@ -5,11 +5,11 @@
 #include "game/stadium/stadium_framework.h"
 #include "game/ball/collision_primitives.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/File_0x80052694.h"
-#include "Unknown/File_0x80052734.h"
-#include "Unknown/dvdsys.h"
-#include "Unknown/File_0x80035ca4.h"
-#include "Unknown/File_0x800acf14.h"
+#include "main/graphics/File_0x80052694.h"
+#include "main/graphics/File_0x80052734.h"
+#include "main/file/dvdsys.h"
+#include "main/ui/File_0x80035ca4.h"
+#include "main/system/memory_stack.h"
 #include "C3/geoPalette/DisplayObject.h"
 #include "Dolphin/GX/GXFrameBuffer.h"
 #include "Dolphin/gx.h"
@@ -22,11 +22,11 @@
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
 #include "C3/geoPalette/geoPalette.h"
-#include "Unknown/File_0x800bde8c.h"
+#include "main/graphics/shadow_map.h"
 #include "C3/skinning/SKNAsm.h"
-#include "Unknown/File_0x800c0770.h"
-#include "Unknown/File_0x8003a688.h"
-#include "text/text.h"
+#include "main/graphics/texture_header.h"
+#include "main/graphics/File_0x8003a688.h"
+#include "main/text/text.h"
 #include "HugeAnimStruct.h"
 
 struct {
@@ -34,14 +34,14 @@ struct {
     u8 _04[20];
 } lbl_3_bss_18;
 extern u8 drawBufferIndex;
-extern void* fn_80009028(void);
-extern void fn_800BCDBC(void* block);
+extern void* getSceneMode(void);
+extern void GEOFreePaletteTextures(void* block);
 static const GXColor fogBlack = {0, 0, 0, 0};
-extern void fn_80023F0C(void* source, void* destination, s32 sourceX, s32 sourceY,
+extern void copyTextureRect(void* source, void* destination, s32 sourceX, s32 sourceY,
                        s32 width, s32 height, s32 destinationX, s32 destinationY);
 extern int checkObjectVisibility(int mode, void* box, MtxPtr matrix);
-extern u8 lbl_3_common_bss_35154[];
-extern void fn_8003A2C0(void);
+extern u8 g_SceneEffects[];
+extern void startScreenCaptureTask(void);
 extern void fn_8003AE5C(u8 mode);
 extern u32 GXGetTexObjHeight(GXTexObj* texture);
 typedef struct {
@@ -355,7 +355,7 @@ void updateStadiumFileHeaders(void* file) {
 
     texture = bytes + *(u32*)(bytes + 0x28);
     convertTextureHeader(texture);
-    *(void**)(lbl_3_common_bss_35154 + 0x3B4) = texture + 4;
+    *(void**)(g_SceneEffects + 0x3B4) = texture + 4;
     setSunLocation(g_d_GameSettings.StadiumID, g_d_GameSettings.miniGameStadiumIndicator);
 
     if (*(u32*)(bytes + 0x2C) != 0) {
@@ -377,9 +377,9 @@ void updateStadiumFileHeaders(void* file) {
 void fn_3_5E60(void) {
     u8* block = (u8*)hugeAnimStruct.stadiumFileHeader;
     unregisterObjectByID(5);
-    fn_800BCDBC(block + *(u32*)(block + 0x10));
-    fn_800BCDBC(block + *(u32*)(block + 0xC));
-    fn_800ACFB0(hugeAnimStruct.stadiumFileHeader);
+    GEOFreePaletteTextures(block + *(u32*)(block + 0x10));
+    GEOFreePaletteTextures(block + *(u32*)(block + 0xC));
+    freeMemoryBlock(hugeAnimStruct.stadiumFileHeader);
 }
 
 static inline StadiumTileAnimation* getCrowdFan(StadiumCrowdAnim* animation, s32 index) {
@@ -422,7 +422,7 @@ void updateStadiumCrowdTextures(void* context) {
                     srcX = ((const u8(*)[4][2])animation->sequence)[getCrowdFan(animation, index)->id][frame][0] * 32;
                     srcY = ((const u8(*)[4][2])animation->sequence)[getCrowdFan(animation, index)->id][frame][1] * 64;
                 }
-                fn_80023F0C(animation->frames, animation->altFrames, srcX, srcY, 32, 64, dstX, dstY);
+                copyTextureRect(animation->frames, animation->altFrames, srcX, srcY, 32, 64, dstX, dstY);
                 getCrowdFan(animation, index)->timer = animation->phaseRange;
                 changed++;
             }
@@ -481,11 +481,11 @@ void drawStadiumObjects(void) {
     if (hugeAnimStruct._307E == 0) {
         return;
     }
-    lbl_3_common_bss_35154[0x3E0] = g_GameLogic.sceneID != SCENE_ID_AT_BAT;
-    if (lbl_3_common_bss_35154[0x3E0]) {
-        sunRelated(fn_80052768_getCamera(0)->view);
+    g_SceneEffects[0x3E0] = g_GameLogic.sceneID != SCENE_ID_AT_BAT;
+    if (g_SceneEffects[0x3E0]) {
+        sunRelated(getCameraByMode(0)->view);
     }
-    fn_3_B8C08(fn_80052768_getCamera(0)->view);
+    fn_3_B8C08(getCameraByMode(0)->view);
     STADIUM_DRAW_STATE->rotation += STADIUM_DRAW_STATE->rotationSpeed;
     if (STADIUM_DRAW_STATE->rotation >= 6.2831855f) {
         STADIUM_DRAW_STATE->rotation -= 6.2831855f;
@@ -550,12 +550,12 @@ void drawStadiumObjects(void) {
         break;
     }
     addDrawCallback(0, &lbl_3_data_93C[drawBufferIndex]);
-    if (lbl_3_common_bss_35154[0x3E0] != 0) {
+    if (g_SceneEffects[0x3E0] != 0) {
         drawSun();
     }
     lbl_803C5090[0x1D] = light->_0C;
     *(f32*)(lbl_803C5090 + 0) = light->_00;
-    *(f32*)(lbl_803C5090 + 4) = 1.0f / fn_80052768_getCamera(0)->zoom;
+    *(f32*)(lbl_803C5090 + 4) = 1.0f / getCameraByMode(0)->zoom;
     lbl_803C5090[0x17] = light->_0D;
     *(f32*)(lbl_803C5090 + 8) = light->_04;
     *(f32*)(lbl_803C5090 + 0xC) = light->_08;
@@ -564,7 +564,7 @@ void drawStadiumObjects(void) {
     lbl_803C5090[0x1A] = 0xFF;
     lbl_803C5090[0x1B] = 0xFF;
     lbl_803C5090[0x1C] = 0xFF;
-    fn_8003A2C0();
+    startScreenCaptureTask();
 }
 
 // .text:0x00005518 size:0x164 mapped:0x806445AC
@@ -585,7 +585,7 @@ void updateStadiumScoreboardTexture(void) {
 }
 
 // .text:0x000053E0 size:0x138 mapped:0x80644474
-void fn_3_53E0(const u16* encoded, s16* column, s16* row, s16* width, s16* height, s16* page) {
+void decodeStadiumAtlasGlyph(const u16* encoded, s16* column, s16* row, s16* width, s16* height, s16* page) {
     int value = *encoded;
     if (value & STADIUM_ATLAS_SKIP_FLAG) {
         return;
@@ -671,7 +671,7 @@ void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digit
     }
     for (i = 0; i < count; i++) {
         digit = remaining % 10;
-        fn_3_53E0(glyphs[digit], &column, &row, &cellWidth, &cellHeight, &page);
+        decodeStadiumAtlasGlyph(glyphs[digit], &column, &row, &cellWidth, &cellHeight, &page);
         fn_3_42CC(texture, x, y, x + width, y + 18, column, row, cellWidth, cellHeight, foreground, background, 0);
         x -= width;
         remaining /= 10;
@@ -1097,7 +1097,7 @@ void CTRLBuildMatrixRelated(void* object) {
 }
 
 void fn_3_35F0(void) {
-    if (fn_80009028() == 0) {
+    if (getSceneMode() == 0) {
         GXColor clearColor = *(GXColor*)((u8*)&g_UNK_StadiumDetails + 0x76C);
         GXSetCopyClear(clearColor, 0xFFFFFF);
     }

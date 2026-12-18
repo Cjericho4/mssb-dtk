@@ -12,13 +12,13 @@
 #include "game/match_setup/match_scene.h"
 #include "game/sound/m_sound.h"
 #include "musyx/musyx.h"
-#include "text/text.h"
-#include "Unknown/File_0x80021410.h"
-#include "Unknown/File_0x80034cec.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x800363d8.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x8004cc18.h"
+#include "main/text/text.h"
+#include "main/sound/File_0x80021410.h"
+#include "main/ui/File_0x80034cec.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/ui/File_0x800363d8.h"
+#include "main/system/scene_task_list.h"
+#include "main/frontend/File_0x8004cc18.h"
 #include "game/match_setup/pause_menu.h"
 
 extern u16 lbl_3_data_81FC[];
@@ -38,20 +38,20 @@ extern struct {
 extern s16 lbl_3_data_189C4[3][7];
 extern s16 lbl_3_data_D638[8];
 extern u16 lbl_3_data_91AC[8];
-extern UIRecordDescriptor lbl_3_data_8E68[];
-extern s16 lbl_3_data_8EA8[];
-extern UIRecordDescriptor lbl_3_data_8EC4[];
-extern u16 lbl_3_data_8FC4[];
-extern UIRecordDescriptor lbl_3_data_8F24[];
-extern UIRecordDescriptor lbl_3_data_8F64[];
+extern UIRecordDescriptor toyFieldBallResultBannerRecords[];
+extern s16 toyFieldBallResultBannerElements[];
+extern UIRecordDescriptor toyFieldMiniMapRecords[];
+extern u16 toyFieldRunsScoredBannerElements[];
+extern UIRecordDescriptor toyFieldCoinsX2Records[];
+extern UIRecordDescriptor toyFieldRunsScoredBannerRecords[];
 extern UIRecordDescriptor lbl_3_data_8FCC[];
-extern UIRecordDescriptor lbl_3_data_900C[];
+extern UIRecordDescriptor toyFieldOffScreenCharacterRecords[];
 
 extern void minigame_rankPlayers(u8 (*order)[2], int mode);
 extern u32 minigame_pointsAllTied(void);
 extern int minigame_displayedPointsAllTied(void);
 extern int minigame_getLeadingPlayer(void);
-extern void fn_80053FE8(void);
+extern void initMenuHeaderScene(void);
 extern void fn_80051D00(void);
 extern void fn_80050F78(int arg0);
 extern void fn_8004D0F0(void);
@@ -172,7 +172,7 @@ static UIRecordDescriptor lbl_3_data_19B98[46] = {
 
 static u16 lbl_3_data_1A158[8] = { 0x6C, 0x6B, 0x6E, 0x6D, 0x70, 0x6F, 0x72, 0x71 };
 
-static UIRecordDescriptor lbl_3_data_1A168[46] = {
+static UIRecordDescriptor toyFieldScoreHudRecords[46] = {
     UI_DESC(0x67, 1, 7, UI_NO_PARENT, 3, 0),
     UI_DESC(0x63, 0, 7, 0, 3, 3),
     UI_DESC(0x63, 0, 7, 0, 3, 2),
@@ -309,7 +309,7 @@ static u16 lbl_3_data_1AFA0[4] = { 0x4, 0x3, 0x5, 0x0 };
 
 static u16 lbl_3_data_1AFA8[4] = { 0x17E, 0x17F, 0x180, 0x181 };
 
-static UIRecordDescriptor lbl_3_data_1AFB0[65] = {
+static UIRecordDescriptor pointsTallyRecords[65] = {
     UI_DESC(0x16F, 1, 7, UI_NO_PARENT, 3, 0),
     UI_DESC(0x16E, 1, 7, UI_NO_PARENT, 3, 0),
     UI_DESC(0x183, 0, 7, UI_NO_PARENT, 3, 0),
@@ -412,7 +412,7 @@ void toyfield_drawHud(void) {
     toyField_hud_scores_BallsStrikesOuts();
     hud_ScoreUpdate_ToyFieldOffScreenPlayers();
     if (g_Minigame.framesSincePanelHit == 1) {
-        insertSceneTask(fn_3_ED784, 2);
+        insertSceneTask(toyFieldHud_ballResultBannerInit, 2);
     }
     if (g_Minigame.panelHitInd != 0 && animRelated[0xD6] == 0 && g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL) {
         ((MinigameHudScene*)insertSceneTask(fn_3_EA8FC, 2))->_18 = 1;
@@ -458,7 +458,7 @@ void fn_3_EDA3C(void) {
     if (g_GameLogic.gameStatus >= GAME_STATUS_MINIGAME_SELECT && g_GameLogic.gameStatus <= GAME_STATUS_0x20 &&
         animRelated[0xD9] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
         insertSceneTask(minigameHudBannerInit, 2);
-        insertSceneTask(fn_80053FE8, 2);
+        insertSceneTask(initMenuHeaderScene, 2);
         SET_MENU(0x2E);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
@@ -549,19 +549,19 @@ void toyField_hud_scores_BallsStrikesOuts(void) {
 }
 
 // .text:0x000ED784 size:0x94
-void fn_3_ED784(void) {
+void toyFieldHud_ballResultBannerInit(void) {
     DrawingSceneStruct* scene = currentDrawingItem;
     int element;
 
     if (g_Minigame.toyFieldBallStateResult2 == 0xB) {
         scene->func = fn_3_EC014;
     } else {
-        element = lbl_3_data_8EA8[g_Minigame.toyFieldBallStateResult2];
+        element = toyFieldBallResultBannerElements[g_Minigame.toyFieldBallStateResult2];
         if (element < 0) {
             removeCurrentDrawingItem();
         } else {
-            lbl_3_data_8E68[0].elementIndex = element;
-            addGraphicsElementToScene(scene, lbl_3_data_8E68);
+            toyFieldBallResultBannerRecords[0].elementIndex = element;
+            addGraphicsElementToScene(scene, toyFieldBallResultBannerRecords);
             currentDrawingItem->func = fn_3_ED6E0;
         }
     }
@@ -574,7 +574,7 @@ void fn_3_ED6E0(void) {
     if (animRelated[0x96] != 0 || OFFSCREEN_RECORD(scene, 0)->unk69[0] == 2 ||
         g_GameLogic.gameStatus == GAME_STATUS_TRANSITION) {
         if (g_Minigame.toyField_runsScored != 0) {
-            insertSceneTask(fn_3_ED0F4, 2);
+            insertSceneTask(toyFieldHud_runsScoredBannerInit, 2);
         }
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
@@ -586,7 +586,7 @@ void toyFieldDrawRelated_miniMap(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     int turn;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_8EC4);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldMiniMapRecords);
     load_Icon(scene, 1, 6, 0x4A, g_Minigame.toyField_selectedTurns % 10);
     load_Icon(scene, 1, 5, 0x4A, g_Minigame.toyField_selectedTurns / 10);
     turn = g_Minigame.toyField_turnNumber;
@@ -618,7 +618,7 @@ void fn_3_ED4FC(void) {
 void toyField_draw_theCoinsBesideThe_CoinsX2_Graphic(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_8F24);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldCoinsX2Records);
     g_Minigame.toyfield_waitFor_CoinsX2_AnimationToEnd = 1;
     scene->state = 0;
     currentDrawingItem->func = fn_3_ED2F4;
@@ -666,19 +666,19 @@ void fn_3_ED244(void) {
 }
 
 // .text:0x000ED0F4 size:0x150
-void fn_3_ED0F4(void) {
+void toyFieldHud_runsScoredBannerInit(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_8F64);
-    OFFSCREEN_RECORD(scene, 1)->elementIndex = lbl_3_data_8FC4[g_Minigame.toyField_runsScored - 1];
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldRunsScoredBannerRecords);
+    OFFSCREEN_RECORD(scene, 1)->elementIndex = toyFieldRunsScoredBannerElements[g_Minigame.toyField_runsScored - 1];
     toyFieldPlayHazardSound(0x1C, 0x38);
     scene->_18 = 0;
     g_Minigame._19CD = 1;
-    currentDrawingItem->func = fn_3_ED058;
+    currentDrawingItem->func = toyFieldHud_runsScoredBannerUpdate;
 }
 
 // .text:0x000ED058 size:0x9C
-void fn_3_ED058(void) {
+void toyFieldHud_runsScoredBannerUpdate(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
 
     scene->_18++;
@@ -1194,7 +1194,7 @@ void fn_3_EB6E0(void) {
 }
 
 // .text:0x000EB684 size:0x5C
-u32 fn_3_EB684(void) {
+u32 toyFieldHud_shouldHideScore(void) {
     if (animRelated[0x96] != 0 || animRelated[0xB7] != 0) {
         return TRUE;
     }
@@ -1219,7 +1219,7 @@ void toyField_updateScoreHud(void) {
     s32 character;
     u32 i;
 
-    if (fn_3_EB684()) {
+    if (toyFieldHud_shouldHideScore()) {
         animRelated[0xD6] = 0;
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
@@ -1233,7 +1233,7 @@ void toyField_updateScoreHud(void) {
             } while (++i < 4);
             animRelated[0xD6] = 1;
             animRelated[0xB7] = 0;
-            addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_1A168);
+            addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldScoreHudRecords);
             i = 0;
             do {
                 character = g_Minigame.minigameControlStruct[0].characterIndex[i];
@@ -1370,7 +1370,7 @@ void fn_3_EA8FC(void) {
     u32 i;
 
     if (scene->_18 != 0) {
-        if (fn_3_EB684()) {
+        if (toyFieldHud_shouldHideScore()) {
             animRelated[0xD6] = 0;
             removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
             removeCurrentDrawingItem();
@@ -1536,7 +1536,7 @@ void toyfield_offScreenCharacterImage_loadFn(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     int i;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_900C);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, toyFieldOffScreenCharacterRecords);
     for (i = 0; i < 3; i++) {
         s8 slot = g_Minigame.playerSlots.participantSlot[i];
 
@@ -1583,7 +1583,7 @@ void toyfield_offScreenCharacterImage(void) {
             alphaX = 0xFF;
             alphaY = 0xFF;
             getAnimRelatedCoordinates(g_Minigame.playerSlots.characterIndex[slot], 4, &pos);
-            if (!fn_3_1650C(&sx, &sy, FALSE, pos.x, pos.y, pos.z)) {
+            if (!projectWorldToScreen(&sx, &sy, FALSE, pos.x, pos.y, pos.z)) {
                 for (k = 0; k < 3; k++) {
                     dx = g_pCamera->_284C.x - pos.x;
                     dz = g_pCamera->_284C.z - pos.z;
@@ -1591,7 +1591,7 @@ void toyfield_offScreenCharacterImage(void) {
                     dz *= 0.2f;
                     pos.x += dx;
                     pos.z += dz;
-                    if (fn_3_1650C(&sx, &sy, FALSE, pos.x, pos.y, pos.z)) {
+                    if (projectWorldToScreen(&sx, &sy, FALSE, pos.x, pos.y, pos.z)) {
                         break;
                     }
                 }
@@ -1690,7 +1690,7 @@ void minigame_pointsTally(void) {
     }
     switch (scene->state) {
         case 0:
-            addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_1AFB0);
+            addGraphicsElementToScene((DrawingSceneStruct*)scene, pointsTallyRecords);
             if (scene->_18 != 0) {
                 if (g_Minigame.grandPrixRound >= 6) {
                     OFFSCREEN_RECORD(scene, 0)->elementIndex = 0x170;

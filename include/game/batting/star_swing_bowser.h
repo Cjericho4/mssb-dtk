@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void fn_3_15F574(void);
+void bowserStarSwing_spawnTrail(void);
 
 #endif // !__GAME_BATTING_STAR_SWING_BOWSER_H_
