@@ -28,9 +28,9 @@ void fn_2_71F20(CssSlot *slot);
 void fn_2_71F60(void);
 void fn_2_72038(int index, s16 value);
 void fn_2_72054(int index, u8 state);
-void fn_2_7207C(void);
-void fn_2_72594(void);
-void fn_2_72630(void);
+void css_updateOverlay(void);
+void css_initOverlay(void);
+void css_startOverlayTask(void);
 void cssCheckSomethingAboutCharacters(void);
 
 #endif // !__MENUS_CHARACTER_SELECT_CHARACTER_SELECT_OVERLAY_H_

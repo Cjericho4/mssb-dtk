@@ -514,7 +514,7 @@ typedef enum _CHAR_SELECT_PROCESS {
     /* 0x14 */ CHAR_SELECT_PROCESS_CSS_ROSTER_COMPLETE = 0x14,     // all 9 filled, cursor jumps to DONE
     /* 0x15 */ CHAR_SELECT_PROCESS_CSS_CURSOR_BACK_FROM_DONE = 0x15, // B on DONE/random: back into the lineup
     /* 0x16 */ CHAR_SELECT_PROCESS_CSS_RANDOM_FILL = 0x16,         // randomTeamMemberSelection
-    /* 0x17 */ CHAR_SELECT_PROCESS_CSS_CURSOR_TO_DONE = 0x17,      // fn_2_6098
+    /* 0x17 */ CHAR_SELECT_PROCESS_CSS_CURSOR_TO_DONE = 0x17,      // css_setLineupCursorDone
     /* 0x18 */ CHAR_SELECT_PROCESS_CSS_CURSOR_DONE_RANDOM_SWITCH = 0x18, // cursor between DONE (9) and random (10)
     /* 0x19 */ CHAR_SELECT_PROCESS_CSS_CLEAR_ROSTER = 0x19,        // then cssRandomFillRoster
     /* 0x1A */ CHAR_SELECT_PROCESS_CSS_LINEUP_EDIT_ENTER = 0x1A,   // R: fielding-position editor

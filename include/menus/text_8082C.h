@@ -11,6 +11,6 @@ void fn_2_80C2C(MenuScene *scene, s32 channel);
 void fn_2_80E0C(MenuScene *scene, s32 channel);
 void maybeBackgroundImagesForCaptain(MenuScene *scene, s32 channel);
 void cssActions(void);
-void relatedToTeamSelection3(void);
+void css_initTeamPanelsTask(void);
 
 #endif // !__MENUS_TEXT_8082C_H_

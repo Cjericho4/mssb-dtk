@@ -26,7 +26,7 @@ extern CssWork cssWork;
 extern u8 lbl_803CBBC4[];
 
 void fn_80053FE8(void);
-void relatedToTeamSelection3(void);
+void css_initTeamPanelsTask(void);
 void sndFXStartEx(s32 sfxId, u8 volume, u32 pan, s32 unk);
 BOOL maybeCheckAndResetGrapicsElement(void *scene, int handle, int frame);
 
@@ -262,15 +262,15 @@ void fn_2_8515C(void) {
 }
 
 // .text:0x00085108 size:0x54 mapped:0x806C419C
-void loadStadiumScreen_maybe(void) {
+void stadiumSelect_startScene(void) {
     menuNumber[0] = 5;
     menuNumber[9] = menuNumber[8];
     menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x58);
-    insertSceneTask(stadiumScreenAnimations_maybe, 0x3000);
+    insertSceneTask(stadiumSelect_initSceneTask, 0x3000);
 }
 
 // .text:0x00084FA8 size:0x160 mapped:0x806C403C
-void stadiumScreenAnimations_maybe(void) {
+void stadiumSelect_initSceneTask(void) {
     s32 i;
     s8 icon;
     DrawingSceneStruct *node;
@@ -608,7 +608,7 @@ void fn_2_83744(TextScene *scene) {
 }
 
 // .text:0x000836A4 size:0xA0 mapped:0x806C2738
-void fn_2_836A4(void) {
+void stadiumSelect_startUiTasks(void) {
     if (cardCheck[0x47] != 0) {
         insertSceneTask(fn_80053FE8, 0);
     }
@@ -768,12 +768,12 @@ void fn_2_82EC0(void) {
 }
 
 // .text:0x00082E58 size:0x68 mapped:0x806C1EEC
-void relatedToTeamSelection4(void) {
+void css_startScreenTasks(void) {
     if (menuControlVariables->previousScreen != 0xB &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         insertSceneTask(fn_2_82DE8, 0x3000);
     }
-    insertSceneTask(relatedToTeamSelection3, 0x3000);
+    insertSceneTask(css_initTeamPanelsTask, 0x3000);
 }
 
 // .text:0x00082DE8 size:0x70 mapped:0x806C1E7C

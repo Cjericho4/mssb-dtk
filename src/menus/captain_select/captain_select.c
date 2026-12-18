@@ -335,7 +335,7 @@ commonTail:
         return;
     }
     if (capSelectState.debugUnlockMenu != 0) {
-        fn_2_14220(&input);
+        debugUnlocks_update(&input);
         return;
     }
 

@@ -108,7 +108,7 @@ u8 lbl_2_data_2AAB4[0x28] = {
     4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
 };
 
-UIRecordDescriptor lbl_2_data_2AADC[12] = {
+UIRecordDescriptor cssOverlayLayout[12] = {
     { 0, 47, { 0 }, 0xFFFFFFFF, 0, 2, UI_NO_PARENT, 9, { 0 }, 1, 0 },
     { 0, 52, { 0 }, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 9, { 0 }, 1, 0 },
     { 0, 51, { 0 }, 0xFFFFFFFF, 0, 2, 0, 9, { 0 }, 1, 0 },
@@ -171,21 +171,21 @@ void cssCheckSomethingAboutCharacters(void) {
 }
 
 // .text:0x00072630 size:0x2C
-void fn_2_72630(void) {
-    insertSceneTask(fn_2_72594, 0x3000);
+void css_startOverlayTask(void) {
+    insertSceneTask(css_initOverlay, 0x3000);
 }
 
 // .text:0x00072594 size:0x9C
-void fn_2_72594(void) {
+void css_initOverlay(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
     s32 i;
 
-    addGraphicsElementToScene((DrawingSceneStruct *)scene, lbl_2_data_2AADC);
+    addGraphicsElementToScene((DrawingSceneStruct *)scene, cssOverlayLayout);
     for (i = 0; i < 4; i++) {
         load_Icon(scene, i + 7, 1, 0x32, 3 - i);
     }
     load_Icon(scene, 2, 1, 0x35, 0);
-    currentDrawingItem->func = fn_2_7207C;
+    currentDrawingItem->func = css_updateOverlay;
 }
 
 static inline BOOL difficultyStepIsClear(void) {
@@ -193,7 +193,7 @@ static inline BOOL difficultyStepIsClear(void) {
 }
 
 // .text:0x0007207C size:0x518
-void fn_2_7207C(void) {
+void css_updateOverlay(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
     s32 i;
 

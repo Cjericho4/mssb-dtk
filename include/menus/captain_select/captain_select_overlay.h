@@ -16,8 +16,8 @@ void fn_2_72DDC(MenuScene *scene);
 void fn_2_72E54(MenuScene *scene);
 void fn_2_73028(void);
 s32 fn_2_7302C(void);
-void fn_2_7308C(void);
-void fn_2_73758(void);
-void fn_2_738C8(void);
+void captainSelect_updateOverlay(void);
+void captainSelect_initOverlay(void);
+void captainSelect_exitOverlay(void);
 
 #endif // !__MENUS_CAPTAIN_SELECT_CAPTAIN_SELECT_OVERLAY_H_

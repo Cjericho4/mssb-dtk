@@ -22,7 +22,7 @@ extern CapSelectState capSelectState;
 extern CssWork cssWork;
 extern int menuCursors[];
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
-extern UIRecordDescriptor lbl_2_data_2B59C[];
+extern UIRecordDescriptor cssTeamPanelLayout[];
 void fn_2_CCE0(u8 channel);
 void updateCharacterSelectProcessCode(int port, u8 process);
 
@@ -62,7 +62,7 @@ static inline u16 firstHandle(MenuScene *scene) {
     return scene->firstHandle;
 }
 
-void relatedToTeamSelection3(void) {
+void css_initTeamPanelsTask(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
     s8 cpuPort;
     s32 controllerIcon;
@@ -73,7 +73,7 @@ void relatedToTeamSelection3(void) {
     int j;
 
     STATS_SCENE = scene;
-    addGraphicsElementToScene((DrawingSceneStruct *)scene, lbl_2_data_2B59C);
+    addGraphicsElementToScene((DrawingSceneStruct *)scene, cssTeamPanelLayout);
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && i != 0) {
             if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {

@@ -57,7 +57,7 @@ static u8 lbl_2_data_2AF24[40] = {
     4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
 };
 
-UIRecordDescriptor lbl_2_data_2AF4C[13] = {
+UIRecordDescriptor captainSelectOverlayLayout[13] = {
     { 0, 44, { 0 }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 9, { 0 }, 1, 0 },
     { 0, 43, { 0 }, 0xFFFFFFFF, 0, 8, 0, 9, { 0 }, 1, 0 },
     { 0, 0, { 0 }, 0xFFFFFFFF, 0, 6, 0, 15, { 0 }, 1, 10 },
@@ -84,7 +84,7 @@ static inline BOOL selectionFlagIs(int index, u8 value) {
 }
 
 // .text:0x000738C8 size:0xCC
-void fn_2_738C8(void) {
+void captainSelect_exitOverlay(void) {
     if (*(u16 *)((u8 *)menuControlVariables + 6) == 5) {
         insertSceneTask(fn_80053FE8, 0);
     }
@@ -102,21 +102,21 @@ void fn_2_738C8(void) {
 }
 
 // .text:0x00073758 size:0x170
-void fn_2_73758(void) {
+void captainSelect_initOverlay(void) {
     DrawingSceneStruct *node = currentDrawingItem;
     MenuScene *scene = (MenuScene *)node;
     int i;
 
-    addGraphicsElementToScene(node, lbl_2_data_2AF4C);
+    addGraphicsElementToScene(node, captainSelectOverlayLayout);
     for (i = 0; i < 8; i++) {
         SCENE_RECORD(scene, 4 + i)->frame = cursorPositions.roster.rosterCharID[0][1 + i] << 16;
     }
     lbl_803CBCD8[5] = 0;
-    currentDrawingItem->func = fn_2_7308C;
+    currentDrawingItem->func = captainSelect_updateOverlay;
 }
 
 // .text:0x0007308C size:0x6CC
-void fn_2_7308C(void) {
+void captainSelect_updateOverlay(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
 
     switch (lbl_803CBBC4[0]) {

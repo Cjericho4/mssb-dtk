@@ -23,28 +23,28 @@ enum {
 extern CapSelectState capSelectState;
 
 // .text:0x00014220 size:0x354 mapped:0x806532B4
-void fn_2_14220(controllerInputStruct *input) {
+void debugUnlocks_update(controllerInputStruct *input) {
     switch (capSelectState.debugUnlockPage) {
     case DEBUG_UNLOCK_ROOT:
-        fn_2_14164(input);
+        debugUnlocks_updateRootPage(input);
         break;
     case DEBUG_UNLOCK_CHARACTERS:
-        fn_2_1406C(input);
+        debugUnlocks_updateCharacterPage(input);
         break;
     case DEBUG_UNLOCK_STARS:
-        fn_2_13D70(input);
+        debugUnlocks_updateStarPage(input);
         break;
     case DEBUG_UNLOCK_STADIUMS:
-        fn_2_13CA0(input);
+        debugUnlocks_updateStadiumPage(input);
         break;
     case DEBUG_UNLOCK_DIFFICULTIES:
-        fn_2_13BA4(input);
+        debugUnlocks_updateDifficultyPage(input);
         break;
     }
 }
 
 // .text:0x00014164 size:0xBC mapped:0x806531F8
-void fn_2_14164(controllerInputStruct *input) {
+void debugUnlocks_updateRootPage(controllerInputStruct *input) {
     if (input->processedInput & PAD_BUTTON_UP) {
         capSelectState.debugUnlockCursor--;
         if (capSelectState.debugUnlockCursor == DEBUG_UNLOCK_ROOT) {
@@ -66,7 +66,7 @@ void fn_2_14164(controllerInputStruct *input) {
 }
 
 // .text:0x0001406C size:0xF8 mapped:0x80653100
-void fn_2_1406C(controllerInputStruct *input) {
+void debugUnlocks_updateCharacterPage(controllerInputStruct *input) {
     if (input->processedInput & PAD_BUTTON_UP) {
         capSelectState.debugUnlockCharacter--;
         if (capSelectState.debugUnlockCharacter < 0) {
@@ -87,7 +87,7 @@ void fn_2_1406C(controllerInputStruct *input) {
 }
 
 // .text:0x00013D70 size:0x2FC mapped:0x80652E04
-void fn_2_13D70(controllerInputStruct *input) {
+void debugUnlocks_updateStarPage(controllerInputStruct *input) {
     s32 i;
 
     if (input->processedInput & PAD_BUTTON_UP) {
@@ -118,7 +118,7 @@ void fn_2_13D70(controllerInputStruct *input) {
 }
 
 // .text:0x00013CA0 size:0xD0 mapped:0x80652D34
-void fn_2_13CA0(controllerInputStruct *input) {
+void debugUnlocks_updateStadiumPage(controllerInputStruct *input) {
     /* All six stadium rows toggle the one Bowser's Castle flag. */
     if (input->processedInput & PAD_BUTTON_UP) {
         capSelectState.debugStadium--;
@@ -140,7 +140,7 @@ void fn_2_13CA0(controllerInputStruct *input) {
 }
 
 // .text:0x00013BA4 size:0xFC mapped:0x80652C38
-void fn_2_13BA4(controllerInputStruct *input) {
+void debugUnlocks_updateDifficultyPage(controllerInputStruct *input) {
     if (input->processedInput & PAD_BUTTON_UP) {
         capSelectState.debugDifficulty--;
         if (capSelectState.debugDifficulty < 0) {

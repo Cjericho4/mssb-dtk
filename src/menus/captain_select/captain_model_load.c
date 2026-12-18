@@ -276,7 +276,7 @@ void fn_8004B7B4(void *slot, void *entry);
 void fn_80014204(s32 count);
 void *fn_80023AA4(void);
 
-void fn_2_1937C(ActorObjectTable *table, Mtx cam);
+void captainSelectLoad_drawPreviews(ActorObjectTable *table, Mtx cam);
 void fn_2_19224(ActorObjectTable *table);
 void fn_2_190DC(ActorObjectTable *table);
 void fn_2_17C88(void);
@@ -287,11 +287,11 @@ void fn_2_16D38(void);
 void fn_2_190B8(ActorObjectEntry *entry);
 void fn_2_18398(void);
 void fn_2_18748(void);
-void fn_2_188EC(void);
-BOOL fn_2_18650(s32 port);
-void fn_2_18148(CapLoadTask *task);
+void captainSelectLoad_drawTask(void);
+BOOL captainSelectLoad_queuePort(s32 port);
+void captainSelectLoad_transferModel(CapLoadTask *task);
 void fn_2_17ED8(void);
-void fn_2_16F78(u8 idx);
+void captainSelectLoad_setupModel(u8 idx);
 void fn_2_16DA8(void);
 void fn_2_16CE0(void);
 void fn_2_16A98(s32 idx, s32 anim, u8 loop, s8 val, s16 frameScale, s32 unused, u8 speedDiv);
@@ -303,7 +303,7 @@ void fn_2_16870(void);
 #define TASK ((CapLoadTask *)currentDrawingItem)
 
 // .text:0x0001937C size:0x140 mapped:0x80658410
-void fn_2_1937C(ActorObjectTable *table, Mtx cam) {
+void captainSelectLoad_drawPreviews(ActorObjectTable *table, Mtx cam) {
     Mtx44 proj;
     u16 i;
 
@@ -407,7 +407,7 @@ void fn_2_190B8(ActorObjectEntry *entry) {
 
 // .text:0x00018FBC size:0xFC mapped:0x80658050
 void captainSelectLoadScreen(void) {
-    DrawingSceneStruct *task = insertSceneTask(fn_2_188EC, 0x6000);
+    DrawingSceneStruct *task = insertSceneTask(captainSelectLoad_drawTask, 0x6000);
     int i;
 
     capSelectState.initialModelsLoaded = 0;
@@ -440,7 +440,7 @@ void captainSelectLoadScreen(void) {
 }
 
 // .text:0x000188EC size:0x6D0 mapped:0x80657980
-void fn_2_188EC(void) {
+void captainSelectLoad_drawTask(void) {
     CapLoadTask *task = TASK;
     CapLoadTask *t;
     s32 i;
@@ -504,7 +504,7 @@ void fn_2_18748(void) {
         task->loadStep = 0;
         task->step++;
     case 1:
-        fn_2_18148(task);
+        captainSelectLoad_transferModel(task);
         if (capSelectState.modelLoadDone != 0) {
             capSelectState.modelLoadDone = FALSE;
             capSelectState._32 = 0;
@@ -529,7 +529,7 @@ void fn_2_18748(void) {
 }
 
 // .text:0x00018650 size:0xF8 mapped:0x806576E4
-BOOL fn_2_18650(s32 port) {
+BOOL captainSelectLoad_queuePort(s32 port) {
     int head = ((s8)capSelectState.loadQueueHead + 1) % 10;
 
     if (head != (s8)capSelectState.loadQueueTail) {
@@ -602,7 +602,7 @@ void fn_2_18398(void) {
         }
     }
     case 1:
-        fn_2_18148(task);
+        captainSelectLoad_transferModel(task);
         if (lbl_2_bss_100B4 != 0 && CAP_SELECT_MODEL_LOADING == 0) {
             capSelectState.modelLoadDone = FALSE;
             capSelectState.modelLoaderIdle = TRUE;
@@ -621,7 +621,7 @@ void fn_2_18398(void) {
 }
 
 // .text:0x00018148 size:0x250 mapped:0x806571DC
-void fn_2_18148(CapLoadTask *task) {
+void captainSelectLoad_transferModel(CapLoadTask *task) {
     switch (task->loadStep) {
     case 0:
         task->slot = &hugeAnimStruct.poolObjects[task->index];
@@ -640,7 +640,7 @@ void fn_2_18148(CapLoadTask *task) {
         if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             u8 cpuCode;
 
-            fn_2_16F78(task->index);
+            captainSelectLoad_setupModel(task->index);
             cpuCode = g_d_GameSettings.p2_CPU_match_code;
             if (cpuCode == P2_CPU_CODE_1_PLAYER_GAME && gameSetUpStep.portCaptainSlot[0] == 0 && task->index == 1) {
                 hugeAnimStruct.poolObjects[task->index].visible = 0;
@@ -761,7 +761,7 @@ static inline ActorObjectEntry *captainActor(u8 index) {
 }
 
 // .text:0x00016F78 size:0x6D0 mapped:0x8065600C
-void fn_2_16F78(u8 idx) {
+void captainSelectLoad_setupModel(u8 idx) {
     CapSlot *slot = &hugeAnimStruct.poolObjects[idx];
     void *tex;
     void *layout;
@@ -1079,7 +1079,7 @@ void fn_2_16870(void) {
     s32 i;
 
     for (i = 0; i < capSelectState.modelSlotCount; i++) {
-        if (capSelectState.modelLoadRequested[i] != 0 && fn_2_18650(i)) {
+        if (capSelectState.modelLoadRequested[i] != 0 && captainSelectLoad_queuePort(i)) {
             capSelectState.modelLoadRequested[i] = FALSE;
         }
     }

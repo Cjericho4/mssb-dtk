@@ -42,7 +42,7 @@ void moveCursorVertical(s32 *cursor, u8 port, s32 count);
 void fn_800216F8(s32 arg0, void (*func)(void));
 void fn_8006285C(void);
 
-void relatedToTeamSelection4(void);
+void css_startScreenTasks(void);
 void startMenuMusic(void);
 
 extern struct {
@@ -91,7 +91,7 @@ s32 fn_80050F78(s32 arg0);
 void fn_80021AC0(s32 arg0, s32 arg1);
 void settingValuesTo0(void);
 void fn_80062A74(void);
-void fn_2_72630(void);
+void css_startOverlayTask(void);
 void maybeLoadsGameSoundFiles(void);
 void unregisterObjectByID(s32 id);
 
@@ -229,7 +229,7 @@ void teamSelectScreenMain(void) {
         }
         break;
     case 1:
-        fn_2_86EC();
+        css_reload();
         break;
     case 2:
         if ((g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? lbl_8037169C.done : 1) != 0) {
@@ -239,7 +239,7 @@ void teamSelectScreenMain(void) {
     case 3:
         if (*(s8 *)&cssWork.exitDelayTimer < 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0 &&
             gameSetUpStep.currentCharacterSelectProcess[1] == 0) {
-            fn_2_72630();
+            css_startOverlayTask();
             cssWork.cpuDifficultyStep = 0;
             menuControlVariables->currentState = 4;
         } else {
@@ -1665,7 +1665,7 @@ void fn_2_B508(void) {
 }
 
 // .text:0x0000B324 size:0x1E4 mapped:0x8064A3B8
-void fn_2_B324(void) {
+void css_resetLineupOrder(void) {
     s32 i;
     int a = Static_Stats_Tables.captainSelectedID[0];
     int b = Static_Stats_Tables.captainSelectedID[1];
@@ -1808,20 +1808,20 @@ void fn_2_A6E0(void) {
         return;
     }
     if (capSelectState.teamConfirmed[0] != 0 && g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
-        lbl_2_bss_3E0[1] = fn_2_A50C() == 0;
-        lbl_2_bss_3E0[2] = fn_2_A50C() == 0;
+        lbl_2_bss_3E0[1] = css_teamsShareCharacter() == 0;
+        lbl_2_bss_3E0[2] = css_teamsShareCharacter() == 0;
         if (lbl_2_bss_3E0[1] == 0 && lbl_2_bss_3E0[2] == 0) {
             lbl_2_bss_3E0[0] = -1;
         }
         return;
     }
     for (k = 1; k < 3; k++) {
-        if (fn_2_A62C() == 0) {
+        if (css_teamsShareCharacterNotEmpty() == 0) {
             lbl_2_bss_3E0[k - 1] = 1;
         } else {
             lbl_2_bss_3E0[k - 1] = 0;
         }
-        if (fn_2_A62C() == 0) {
+        if (css_teamsShareCharacterNotEmpty() == 0) {
             lbl_2_bss_3E0[k + 1] = 1;
         } else {
             lbl_2_bss_3E0[k + 1] = 0;
@@ -1838,7 +1838,7 @@ void fn_2_A6E0(void) {
 }
 
 // .text:0x0000A62C size:0xB4 mapped:0x806496C0
-s32 fn_2_A62C(void) {
+s32 css_teamsShareCharacterNotEmpty(void) {
     s32 i;
     s32 j;
     s32 id;
@@ -1855,7 +1855,7 @@ s32 fn_2_A62C(void) {
 }
 
 // .text:0x0000A50C size:0x120 mapped:0x806495A0
-s32 fn_2_A50C(void) {
+s32 css_teamsShareCharacter(void) {
     s32 i;
     s32 j;
     int id;
@@ -2002,7 +2002,7 @@ retry:
 }
 
 // .text:0x00009ACC size:0x4A4 mapped:0x80648B60
-void fn_2_9ACC(u16 team) {
+void css_restoreRosterStats(u16 team) {
     s32 i;
     s32 t;
     CharacterStats *dst;
@@ -2149,7 +2149,7 @@ void fn_2_95D8(void) {
 }
 
 // .text:0x00008CF8 size:0x8E0 mapped:0x80647D8C
-void fn_2_8CF8(u16 team) {
+void css_backupRosterStats(u16 team) {
     CharacterStats *dst;
     CharacterStats *src;
     s32 t;
@@ -2181,7 +2181,7 @@ void fn_2_8CF8(u16 team) {
                 cssRosterCharIDs[team][i] = inMemRoster[team][i].stats.CharID;
             }
         }
-        fn_2_9ACC(team);
+        css_restoreRosterStats(team);
     } else if (g_d_GameSettings.p2_CPU_match_code != P2_CPU_CODE_2_PLAYER_GAME) {
         for (t = 0; t < 2; t++) {
             for (i = 0; i < 9; i++) {
@@ -2247,7 +2247,7 @@ void fn_2_893C(void) {
 }
 
 // .text:0x000087A8 size:0x194 mapped:0x8064783C
-void fn_2_87A8(void) {
+void css_moveDifficultyCursor(void) {
     s32 v = *(s32 *)&((u8 *)&menuCursors)[0x4C];
     s32 port;
 
@@ -2308,7 +2308,7 @@ s32 fn_2_8780(s32 arg0) {
 }
 
 // .text:0x000086EC size:0x94 mapped:0x80647780
-void fn_2_86EC(void) {
+void css_reload(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_8037169C.done == 0) {
         challenge_setTransitionScreenCharacterPortrait(10, (s8)lbl_2_data_3CE0[g_Challenge.opponentCaptain]);
     }
@@ -2407,7 +2407,7 @@ void cssLoadingScreenRelated(void) {
         }
         cssWork.rosterComplete[0] = TRUE;
     } else {
-        fn_2_348C();
+        css_markLockedCharacters();
         for (g = 0; g < 2; g++) {
             for (j = 0; j < 9; j++) {
                 if (cursorPositions.roster.rosterCharID[g][j] != CHAR_ID_NONE) {
@@ -2474,7 +2474,7 @@ void cssLoadingScreenRelated(void) {
 }
 
 // .text:0x00007D44 size:0x98 mapped:0x80646DD8
-void fn_2_7D44(void) {
+void css_hideCaptainModels(void) {
     if (menuControlVariables->previousScreen == 9) {
         memset(&capSelectState, 0, sizeof(capSelectState));
     }
@@ -2631,20 +2631,20 @@ void cssUnloadScreen(void) {
         if (g_Challenge.captainCharID == CHAR_ID_BOWSER && g_Challenge._44EF != 0) {
             fn_2_6784();
         } else {
-            fn_2_6AF4();
+            css_loadChallengeOpponentRoster();
         }
-        fn_2_6884();
+        css_loadChallengeSavedLineup();
         g_TeamManagement.challengeLoadingNormalMatchInd = FALSE;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         setPortOfEachPlayer();
     }
-    relatedToTeamSelection4();
+    css_startScreenTasks();
     menuControlVariables->currentState = 1;
 }
 
 // .text:0x00006AF4 size:0x248 mapped:0x80645B88
-void fn_2_6AF4(void) {
+void css_loadChallengeOpponentRoster(void) {
     s32 i;
     u8 grp;
     E(u8, CHAR_ID) id;
@@ -2673,7 +2673,7 @@ void fn_2_6AF4(void) {
 }
 
 // .text:0x00006884 size:0x270 mapped:0x80645918
-void fn_2_6884(void) {
+void css_loadChallengeSavedLineup(void) {
     s32 i;
     s32 k;
     s8 result;
@@ -2799,7 +2799,7 @@ void cssSelectCPUDifficulty(void) {
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0 && gameSetUpStep.currentCharacterSelectProcess[1] != 0) {
             return;
         }
-        fn_2_87A8();
+        css_moveDifficultyCursor();
         break;
     case 2:
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0 && gameSetUpStep.currentCharacterSelectProcess[1] != 0) {
@@ -2907,7 +2907,7 @@ void cssChangeScreens(void) {
 }
 
 // .text:0x00006138 size:0x68 mapped:0x806451CC
-void fn_2_6138(void) {
+void css_leaveScreen(void) {
     updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
     updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
     cssWork._4F = 0;
@@ -2928,13 +2928,13 @@ s32 fn_2_60D4(u8 port) {
 }
 
 // .text:0x00006098 size:0x3C mapped:0x8064512C
-void fn_2_6098(u8 port) {
+void css_setLineupCursorDone(u8 port) {
     cssWork.lineupCursor[port] = CSS_LINEUP_CURSOR_DONE;
     updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_TO_DONE);
 }
 
 // .text:0x00005F80 size:0x118 mapped:0x80645014
-void fn_2_5F80(void) {
+void css_rosterFromLineup(void) {
     s32 team;
     s32 player;
     s32 g;
@@ -3775,7 +3775,7 @@ E(u8, BOOL) closeZMenu(u8 port) {
 }
 
 // .text:0x0000348C size:0x144 mapped:0x80642520
-void fn_2_348C(void) {
+void css_markLockedCharacters(void) {
     s32 i;
     s32 j;
     BOOL locked;
@@ -3791,7 +3791,7 @@ void fn_2_348C(void) {
 }
 
 // .text:0x000033BC size:0xD0 mapped:0x80642450
-s32 fn_2_33BC(void) {
+s32 css_challengeLineupPositionsValid(void) {
     s32 ret = TRUE;
     s32 i;
 

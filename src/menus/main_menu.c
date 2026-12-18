@@ -41,9 +41,9 @@ void startMemoryCardCheck(void);
 void startMenuMusic(void);
 void *insertSceneTask(void (*func)(void), u32 priority);
 
-void fn_2_74D8C(void);
+void mainMenu_startButtonScene(void);
 void fn_80021AC8(void);
-void relatedToTeamSelection4(void);
+void css_startScreenTasks(void);
 void fn_80062A74(void);
 void fn_80035B50(int arg0);
 void maybeLoadsGameSoundFiles(void);
@@ -396,7 +396,7 @@ void mainMenuRelated(void) {
         gameSetUpStep.screen = 0;
         memset(p1, 0, 6);
         Static_Stats_Tables.sceneAlive = 0xFF;
-        fn_2_74D8C();
+        mainMenu_startButtonScene();
         updateCharacterSelectProcessCode(0, 0x54);
         *(u16 *)(menuControlVariables + 4) = *(u16 *)(menuControlVariables + 4) + 1;
         break;
@@ -493,7 +493,7 @@ void mainMenuRelated(void) {
         switch (Static_Stats_Tables.mainMenuOptionSelectedIndex) {
         case 0:
             fn_80021AC8();
-            relatedToTeamSelection4();
+            css_startScreenTasks();
             changeScene(3, 6);
             *(u16 *)(menuControlVariables + 4) = 3;
             break;

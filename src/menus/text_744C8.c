@@ -80,7 +80,7 @@ UIRecordDescriptor lbl_2_data_2B4DC[6] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-UIRecordDescriptor lbl_2_data_2B59C[237] = {
+UIRecordDescriptor cssTeamPanelLayout[237] = {
     { 0, 71, { 0 }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 71, { 0 }, 0xFFFFFFFF, 0, 20, UI_NO_PARENT, 1, { 0 }, 1, 0 },
     { 0, 71, { 0 }, 0xFFFFFFFF, 0, 7, UI_NO_PARENT, 1, { 0 }, 1, 0 },
@@ -320,7 +320,7 @@ UIRecordDescriptor lbl_2_data_2B59C[237] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-UIRecordDescriptor lbl_2_data_2D33C[35] = {
+UIRecordDescriptor mainMenuButtonLayout[35] = {
     { 0, 52, { 0 }, 0xFFFFFFFF, 1, 20, UI_NO_PARENT, 6, { 0 }, 1, 0 },
     { 0, 58, { 0 }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 6, { 0 }, 1, 0 },
     { 0, 56, { 0 }, 0xFFFFFFFF, 1, 8, UI_NO_PARENT, 6, { 0 }, 1, 0 },
@@ -701,26 +701,26 @@ s32 fn_2_74DB8(E(s32, CHAR_ID) character) {
 }
 
 // .text:0x00074D8C size:0x2C mapped:0x806B3E20
-void fn_2_74D8C(void) {
-    insertSceneTask(fn_2_74CD8, 0x1000);
+void mainMenu_startButtonScene(void) {
+    insertSceneTask(mainMenu_initButtonScene, 0x1000);
 }
 
 // .text:0x00074CD8 size:0xB4 mapped:0x806B3D6C
-void fn_2_74CD8(void) {
+void mainMenu_initButtonScene(void) {
     DrawingSceneStruct *node;
     int i;
 
-    addGraphicsElementToScene(node = currentDrawingItem, lbl_2_data_2D33C);
+    addGraphicsElementToScene(node = currentDrawingItem, mainMenuButtonLayout);
     for (i = 0; i < 7; i++) {
         load_Icon(node, i + 0x18, 1, 0x36, i);
     }
     load_Icon(node, 0x20, 1, 0x32, 0);
     mainMenuCursorShown = menuCursors[0];
-    currentDrawingItem->func = fn_2_747FC;
+    currentDrawingItem->func = mainMenu_updateButtonScene;
 }
 
 // .text:0x000747FC size:0x4DC mapped:0x806B3890
-void fn_2_747FC(void) {
+void mainMenu_updateButtonScene(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
     s32 cursor = menuCursors[0];
     s32 handle;
@@ -747,8 +747,8 @@ void fn_2_747FC(void) {
         }
         break;
     case 0x56:
-        fn_2_73EFC(scene);
-        fn_2_73CBC(scene);
+        mainMenu_startCursorMoveAnim(scene);
+        mainMenu_endCursorMoveAnim(scene);
         break;
     case 0x57:
         if (cursorLockStateIs(SET_UP_STEP_START)) {
@@ -864,7 +864,7 @@ void fn_2_744C8(void) {
 }
 
 // .text:0x00073EFC size:0x5CC
-void fn_2_73EFC(MenuScene *scene) {
+void mainMenu_startCursorMoveAnim(MenuScene *scene) {
     s32 i;
     int current;
     int previous;
@@ -938,7 +938,7 @@ void fn_2_73EFC(MenuScene *scene) {
 }
 
 // .text:0x00073CBC size:0x240
-void fn_2_73CBC(MenuScene *scene) {
+void mainMenu_endCursorMoveAnim(MenuScene *scene) {
     s32 i;
     s32 ready;
     s32 expected;

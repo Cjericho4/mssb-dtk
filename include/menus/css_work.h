@@ -28,9 +28,9 @@
 #define CSS_WORK_CHALLENGE_MUSIC_RESTARTED    0x2C /* u8: cssUnloadScreen, challenge: menu music restart finished */
 #define CSS_WORK_CHALLENGE_MUSIC_STEP         0x2D /* u8: cssUnloadScreen, challenge: 0 start the restart, 1 wait for it */
 #define CSS_WORK_RETURN_TO_CAPTAIN_SELECT     0x2E /* u8: cssChangeScreens: nonzero goes back to captain select (screen 9) */
-#define CSS_WORK_CPU_DIFFICULTY_STEP          0x33 /* u8: cssSelectCPUDifficulty: 0 open the menu, 1 input (fn_2_87A8), 2 finish */
+#define CSS_WORK_CPU_DIFFICULTY_STEP          0x33 /* u8: cssSelectCPUDifficulty: 0 open the menu, 1 input (css_moveDifficultyCursor), 2 finish */
 #define CSS_WORK_CPU_DIFFICULTY_MENU_OPENED   0x34 /* u8: gates the one-time CPU_DIFFICULTY_OPEN process */
-#define CSS_WORK_CPU_DIFFICULTY_CANCELLED     0x35 /* u8: fn_2_87A8: B sets it, A clears it */
+#define CSS_WORK_CPU_DIFFICULTY_CANCELLED     0x35 /* u8: css_moveDifficultyCursor: B sets it, A clears it */
 #define CSS_WORK_EXIT_DELAY_TIMER             0x36 /* s8: frames to wait before leaving (teamSelectScreenMain states 3/7, cssChangeScreens) */
 #define CSS_WORK_ROSTER_COMPLETE              0x37 /* u8[2]: all 9 slots filled; allows moving onto DONE */
 #define CSS_WORK_RESERVED_OTHER_GRID_CHAR     0x3B /* u8[2]: cssRandomFillRoster: the other team's grid character was marked taken */
@@ -73,7 +73,7 @@
 #define CAP_STATE_CAPTAIN_LOCKED        0x10 /* u8[2]: captain chosen (captainSelect_APress), cleared by B */
 #define CAP_STATE_PLAY_CAPTAIN_VOICE    0x12 /* u8[2]: play the chosen captain's voice once */
 #define CAP_STATE_MODEL_LOAD_REQUESTED  0x14 /* u8[4]: queue a model load for this slot */
-#define CAP_STATE_MODEL_LOAD_DONE       0x18 /* u8: a model load finished (fn_2_18148) */
+#define CAP_STATE_MODEL_LOAD_DONE       0x18 /* u8: a model load finished (captainSelectLoad_transferModel) */
 #define CAP_STATE_INITIAL_MODELS_LOADED 0x19 /* u8: all slot models loaded once; input is ignored until then */
 #define CAP_STATE_MODEL_LOAD_BUSY       0x1A /* u8: a queued load is running; input is ignored */
 #define CAP_STATE_MODEL_LOADER_IDLE     0x1B /* u8: inverse of MODEL_LOAD_BUSY */
@@ -179,7 +179,7 @@ typedef struct CapSelectState {
 
 /* lbl_2_bss_100B4 (2 bytes, declared u8): byte 0 is set before every
  * captain/character-select exit (the model-load tasks remove themselves once
- * it is set); byte 1 is set while a captain model loads (fn_2_18148). */
+ * it is set); byte 1 is set while a captain model loads (captainSelectLoad_transferModel). */
 #define CAP_SELECT_MODEL_LOADING (((u8 *)&lbl_2_bss_100B4)[1])
 
 #endif // !__MENUS_CSS_WORK_H_

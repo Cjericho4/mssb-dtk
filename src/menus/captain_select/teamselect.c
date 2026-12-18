@@ -40,8 +40,8 @@ extern GameSetUpStep gameSetUpStep;
 void fn_8004D990(s32 port, s32 team, s32 challengeCaptain);
 void fn_8004D460(s32 team, s32 selection);
 extern u8 lbl_803CBBC4[8];
-void relatedToTeamSelection4(void);
-void fn_2_73758(void);
+void css_startScreenTasks(void);
+void captainSelect_initOverlay(void);
 void fn_8004EEF4(s32 port0, s32 port1, s32 port2, s32 port3, s32 active);
 void add_or_RemoveCharToATeam(s32 port, s32 characterID, s32 add);
 extern u8 menuNumber[0x28];
@@ -88,7 +88,7 @@ MatchFileDescriptor lbl_2_data_18B4[16] = {
     { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 },
 };
 
-void fn_2_738C8(void);
+void captainSelect_exitOverlay(void);
 void fn_2_11EA8(void);
 BOOL challengeTransitionRelated(s32 direction);
 BOOL relatedToTransitions(s32 direction);
@@ -132,7 +132,7 @@ void captainSelectScreen_manager(void) {
     case 1:
         menuControlVariables->currentState = 2;
         fn_2_12CD8();
-        fn_2_738C8();
+        captainSelect_exitOverlay();
         if (menuControlVariables->previousScreen == 5 ||
             (menuControlVariables->previousScreen == 12 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
             onlySetPort1ToActiveOnInitialCapSSLoad();
@@ -494,8 +494,8 @@ void captainSelectDefaultProcess(void) {
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_LOAD);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CAP_LOAD);
         } else {
-            relatedToTeamSelection4();
-            insertSceneTask(fn_2_73758, 0x3000);
+            css_startScreenTasks();
+            insertSceneTask(captainSelect_initOverlay, 0x3000);
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CAP_LOAD);
             lbl_803CBBC4[0] = 1;
         }

@@ -33,8 +33,8 @@ extern u8 cardCheck[0x5C];
 extern u8 lbl_800FEF70[0x5D0];
 extern u8 lbl_2_bss_758[0x388];
 
-void fn_2_836A4(void);
-void loadStadiumScreen_maybe(void);
+void stadiumSelect_startUiTasks(void);
+void stadiumSelect_startScene(void);
 s32 exitMenu(u16 arg0);
 void set803c5f77(void);
 void unregisterObjectByID(s32 id);
@@ -221,7 +221,7 @@ void selectStadiumScreen(void) {
             *(u16*)(menuControlVariables + 4) = 1;
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             changeScene(1, 6);
-            fn_2_836A4();
+            stadiumSelect_startUiTasks();
             cssWork.challengeStadiumMaxCursor = 0;
 
             for (i = 0; i < 4; i++) {
@@ -238,7 +238,7 @@ void selectStadiumScreen(void) {
             }
             *(u16*)(menuControlVariables + 4) = 5;
         } else {
-            loadStadiumScreen_maybe();
+            stadiumSelect_startScene();
 
             if (gameSetUpStep.preventCursorMovement[0] == 0 && gameSetUpStep.preventCursorMovement[1] == 0) {
                 menuNumber[0] = 5;
