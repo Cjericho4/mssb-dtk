@@ -1643,12 +1643,10 @@ void mm_DrawThwompShadow(int idx) {
     int i;
 
     scale = -fx->pos.y;
-    scale = 2.5f * (1.0f - (scale * 0.5f) / lbl_3_data_21A64[0]);
+    scale = 2.5f * (1.0f - (scale / 2.0f) / lbl_3_data_21A64[0]);
     pmSetupQuadState();
-    halfW = 2.8f * scale;
-    halfH = 2.5f * scale;
-    halfW = 0.5f * halfW;
-    halfH = 0.5f * halfH;
+    halfW = 2.8f * scale / 2.0f;
+    halfH = 2.5f * scale / 2.0f;
     v[0].x = v[3].x = -halfW + fx->pos.x;
     v[0].z = v[1].z = halfH + fx->pos.z;
     v[1].x = v[2].x = halfW + fx->pos.x;
@@ -1657,8 +1655,8 @@ void mm_DrawThwompShadow(int idx) {
     color.r = color.g = color.b = 0;
     color.a = 0x9B;
     pmSetupQuadCamera(0x13);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    for (i = 0; i < 4; i++) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, ARRAY_SIZE(v));
+    for (i = 0; i < (int)ARRAY_SIZE(v); i++) {
         GXPosition3f32(v[i].x, v[i].y, v[i].z);
         GXColor1u32(*(u32*)&color);
         GXTexCoord2f32(uv[i * 2], uv[i * 2 + 1]);
