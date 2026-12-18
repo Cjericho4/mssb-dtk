@@ -45,26 +45,26 @@ void menuRel_startScreenDispatch(void) {
 
     insertSceneTask(currentScreenFunctionChooser, 0x2000);
     switch (screen) {
-    case 0:
+    case MENU_ENTRY_PROGRESSIVE_SCAN:
         changeScreenVariables(MENU_SCREEN_PROGRESSIVE_SCAN);
         break;
-    case 1:
+    case MENU_ENTRY_AFTER_MATCH:
         changeScreenVariables(MENU_SCREEN_CHALLENGE_FILE_SELECT);
         break;
-    case 2:
+    case MENU_ENTRY_UNUSED_2:
         break;
-    case 7:
+    case MENU_ENTRY_AFTER_DEMO:
         changeScreenVariables(MENU_SCREEN_TITLE);
         break;
-    case 8:
+    case MENU_ENTRY_UNUSED_8:
         break;
-    case 9:
+    case MENU_ENTRY_BOOT:
         changeScreenVariables(MENU_SCREEN_TITLE);
         break;
     default:
         break;
     }
-    lbl_80366158[0x1D] = 1;
+    lbl_80366158[0x1D] = MENU_ENTRY_AFTER_MATCH;
 }
 
 // .text:0x00000940 size:0x38 mapped:0x8063F9D4

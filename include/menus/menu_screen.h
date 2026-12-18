@@ -26,4 +26,17 @@ typedef enum _MENU_SCREEN {
     /* 17 */ MENU_SCREEN_PROGRESSIVE_SCAN,      // memoryCardCheckScreen: asks whether to use progressive scan
 } MENU_SCREEN;
 
+// How the menu REL was entered, kept in byte 0x1D of lbl_80366158 (the loader's
+// scratch block). The loader sets it before it loads menus.rel, and
+// menuRel_startScreenDispatch opens the matching first screen, then resets it
+// to AFTER_MATCH.
+typedef enum _MENU_ENTRY {
+    /* 0 */ MENU_ENTRY_PROGRESSIVE_SCAN, // cold boot with a progressive-scan display or B held: MENU_SCREEN_PROGRESSIVE_SCAN
+    /* 1 */ MENU_ENTRY_AFTER_MATCH,      // back from game.rel: MENU_SCREEN_CHALLENGE_FILE_SELECT, which goes on to the main menu or challenge mode
+    /* 2 */ MENU_ENTRY_UNUSED_2,         // never written; the dispatch sets no screen (3-6 are not cases)
+    /* 7 */ MENU_ENTRY_AFTER_DEMO = 7,   // back from the attract-mode demo match: MENU_SCREEN_TITLE
+    /* 8 */ MENU_ENTRY_UNUSED_8,         // never written; sets no screen
+    /* 9 */ MENU_ENTRY_BOOT,             // cold boot: MENU_SCREEN_TITLE
+} MENU_ENTRY;
+
 #endif // !__MENUS_MENU_SCREEN_H_
