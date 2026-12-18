@@ -48,7 +48,7 @@ extern struct {
 } lbl_80366158;
 
 // Four sets of three emitter slots.
-static FireEmitterSlot lbl_3_data_17DC0[4][3] = {
+static FireEmitterSlot fireEmitterSlots[4][3] = {
     {
         {
             0x0, 0x15,
@@ -155,7 +155,7 @@ static FireEmitterSlot lbl_3_data_17DC0[4][3] = {
     },
 };
 // One emitter header per slot set; passed to fn_8002F5F4.
-static FireEmitterHeader lbl_3_data_18180[3] = {
+static FireEmitterHeader fireEmitterHeaders[3] = {
     {
         0x0,
         {
@@ -223,7 +223,7 @@ void fn_3_CB6EC(f32 x, f32 y, f32 z) {
 }
 
 // .text:0x000CB6B4 size:0x38
-void fn_3_CB6B4(void* arg) {
+void pitcherFire_initTexture(void* arg) {
     u32 texture;
 
     *(u32*)arg += (u32)arg;
@@ -233,7 +233,7 @@ void fn_3_CB6B4(void* arg) {
 }
 
 // .text:0x000CB538 size:0x17C mapped:0x8070A5CC
-void fn_3_CB538(int mode) {
+void fireStarSwing_spawnTrail(int mode) {
     Vec dir;
     Vec back;
     s32 state;
@@ -246,23 +246,23 @@ void fn_3_CB538(int mode) {
     }
     PSVECSubtract(&g_SceneEffects.trailEnd, &g_SceneEffects.trailStart, &dir);
     if (PSVECMag(&dir)) {
-        lbl_3_data_17DC0[state][0].texture = lbl_3_data_17DC0[state][1].texture = lbl_3_data_17DC0[state][2].texture =
-            lbl_3_data_18180[state].texture = g_SceneEffects.burstTexture;
+        fireEmitterSlots[state][0].texture = fireEmitterSlots[state][1].texture = fireEmitterSlots[state][2].texture =
+            fireEmitterHeaders[state].texture = g_SceneEffects.burstTexture;
         if (mode == 2) {
-            lbl_3_data_17DC0[state][0].effectId = 0x1B;
-            lbl_3_data_17DC0[state][1].effectId = 0x1C;
+            fireEmitterSlots[state][0].effectId = 0x1B;
+            fireEmitterSlots[state][1].effectId = 0x1C;
         } else {
-            lbl_3_data_17DC0[state][0].effectId = 0x15;
-            lbl_3_data_17DC0[state][1].effectId = 7;
+            fireEmitterSlots[state][0].effectId = 0x15;
+            fireEmitterSlots[state][1].effectId = 7;
         }
-        fn_8002F5F4(&g_SceneEffects.trailStart, &dir, &lbl_3_data_18180[state]);
+        fn_8002F5F4(&g_SceneEffects.trailStart, &dir, &fireEmitterHeaders[state]);
         if (lbl_80366158._28 == 0) {
             for (i = 1; i < 3; i++) {
-                fn_80030D88(&g_SceneEffects.trailStart, &dir, &lbl_3_data_17DC0[state][i], 5);
+                fn_80030D88(&g_SceneEffects.trailStart, &dir, &fireEmitterSlots[state][i], 5);
             }
             PSVECNormalize(&dir, &dir);
             PSVECSubtract(&g_SceneEffects.trailStart, &g_SceneEffects.trailEnd, &back);
-            fn_80030470(&g_SceneEffects.trailStart, &dir, &back, &lbl_3_data_17DC0[state][0], 5);
+            fn_80030470(&g_SceneEffects.trailStart, &dir, &back, &fireEmitterSlots[state][0], 5);
         }
     }
 }
@@ -275,10 +275,10 @@ void animatePitchersHandOnFire(void) {
     u16 anim;
 
     if (PSVECMag(&lbl_3_data_1824C) && actor != NULL) {
-        lbl_3_data_17DC0[3][0].texture = lbl_3_data_17DC0[3][1].texture = lbl_3_data_17DC0[3][2].texture =
+        fireEmitterSlots[3][0].texture = fireEmitterSlots[3][1].texture = fireEmitterSlots[3][2].texture =
             g_SceneEffects.burstTexture;
-        lbl_3_data_17DC0[3][0].effectId = 0x15;
-        lbl_3_data_17DC0[3][1].effectId = 7;
+        fireEmitterSlots[3][0].effectId = 0x15;
+        fireEmitterSlots[3][1].effectId = 7;
         anim = 0x1A;
         if (actor->mirrored) {
             i = 0;
@@ -296,9 +296,9 @@ void animatePitchersHandOnFire(void) {
         getAnimRelatedCoordinates(0, anim, (VecXYZ*)&pos);
         PSVECAdd(&pos, &lbl_3_data_18258, &pos);
         if (lbl_80366158._28 == 0) {
-            fn_80030D88(&pos, &lbl_3_data_1824C, &lbl_3_data_17DC0[3][1], 5);
-            fn_80030D88(&pos, &lbl_3_data_1824C, &lbl_3_data_17DC0[3][2], 5);
-            fn_80030470(&pos, &lbl_3_data_1824C, &lbl_3_data_1824C, &lbl_3_data_17DC0[3][0], 5);
+            fn_80030D88(&pos, &lbl_3_data_1824C, &fireEmitterSlots[3][1], 5);
+            fn_80030D88(&pos, &lbl_3_data_1824C, &fireEmitterSlots[3][2], 5);
+            fn_80030470(&pos, &lbl_3_data_1824C, &lbl_3_data_1824C, &fireEmitterSlots[3][0], 5);
         }
     }
 }

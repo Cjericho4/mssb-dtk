@@ -94,9 +94,9 @@ extern void animationRelated(f32 x, f32 y, f32 z, BOOL afterHit);
 extern void captainStarEffect_start(BOOL flag, f32 x, f32 y, f32 z);
 extern void setContactWordSprite(int type, f32 x, f32 y, f32 z);
 extern void pauseAnimations(void);
-extern void fn_3_CABB4(void);
+extern void perfectPitchTrail_stopAll(void);
 extern void fn_80011578(void);
-extern void fn_3_CB344(int actorIndex, int starType);
+extern void pitcherCharge_start(int actorIndex, int starType);
 extern void chargeAnimRelated(void);
 extern void batterSwingTrail_stop(void);
 extern void batterSwingTrail_start(void);
@@ -108,8 +108,8 @@ void animateChargeSprites(void) {
     int type;
 
     lbl_3_common_bss_3223C.angle = game_atan2(target->z - eye->z, target->x - eye->x);
-    fn_3_6AA98();
-    fn_3_6A9B0();
+    updateBatterSwingTrailEffect();
+    updateBatterChargeEffect();
     fn_3_6A83C();
     animateStarHits_Pitches();
     fn_3_6A300();
@@ -136,12 +136,12 @@ void animateChargeSprites(void) {
 // .text:0x0006AB30 size:0x28 mapped:0x806A9BC4
 void fn_3_6AB30(void) {
     pauseAnimations();
-    fn_3_CABB4();
+    perfectPitchTrail_stopAll();
     fn_80011578();
 }
 
 // .text:0x0006AA98 size:0x98 mapped:0x806A9B2C
-void fn_3_6AA98(void) {
+void updateBatterSwingTrailEffect(void) {
     u8 type;
 
     if (g_Batter.charID == CHAR_ID_DK || g_Batter.charID == CHAR_ID_DIDDY || g_Batter.charID == CHAR_ID_YOSHI) {
@@ -160,7 +160,7 @@ void fn_3_6AA98(void) {
 }
 
 // .text:0x0006A9B0 size:0xE8 mapped:0x806A9A44
-void fn_3_6A9B0(void) {
+void updateBatterChargeEffect(void) {
     int actor;
 
     if (g_d_GameSettings.minigamesEnabled != FALSE) {
@@ -178,7 +178,7 @@ void fn_3_6A9B0(void) {
             applyChargeAnimationEffect(actor, charge, release, charge >= 100.0f);
         }
     } else if (animRelated.chargeActive != FALSE) {
-        fn_3_C11CC(actor, TRUE);
+        chargeEffect_end(actor, TRUE);
         animRelated.chargeActive = FALSE;
     }
 }
@@ -208,12 +208,12 @@ void fn_3_6A83C(void) {
     }
     if (g_Pitcher.TypeOfPitch != 0 || g_Pitcher.ChargePitchType != 0) {
         if (phase == 0) {
-            fn_3_CB344(actor, g_Pitcher.starPitchType);
+            pitcherCharge_start(actor, g_Pitcher.starPitchType);
             animRelated.pitchPhase = 1;
         }
         if (animRelated.pitchPhase == 1) {
             if (g_Ball.pitchHangtimeCounter == 1 || g_GameLogic.gameStatus != GAME_STATUS_AT_BAT) {
-                fn_3_CB234(actor, TRUE);
+                pitcherCharge_end(actor, TRUE);
                 animRelated.pitchPhase = 2;
             } else {
                 anim = 0x1A;
@@ -320,7 +320,7 @@ void animateStarHits_Pitches(void) {
 }
 
 // .text:0x0006A400 size:0x14 mapped:0x806A9494
-void fn_3_6A400(void) {
+void starHitMarkers_disable(void) {
     animRelated.markersActive = FALSE;
 }
 

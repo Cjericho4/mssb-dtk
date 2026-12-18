@@ -908,7 +908,7 @@ void minigameHudMenuGraphics(void) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                     if (g_Minigame.challengeModeInd != 0) {
                         SET_MENU(0x20);
-                    } else if (fn_3_9E834()) {
+                    } else if (isAnySuperstarAvailable()) {
                         SET_MENU(0x2F);
                     } else {
                         SET_MENU(0x2E);
@@ -916,7 +916,7 @@ void minigameHudMenuGraphics(void) {
                 } else {
                     if (g_Minigame.challengeModeInd != 0) {
                         SET_MENU(0x23);
-                    } else if (fn_3_9E834()) {
+                    } else if (isAnySuperstarAvailable()) {
                         SET_MENU(0x35);
                     } else {
                         SET_MENU(0x34);
@@ -1294,7 +1294,7 @@ void minigameHudCharSelectInit(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         if (g_Minigame.challengeModeInd != 0) {
             SET_MENU(0x20);
-        } else if (fn_3_9E834()) {
+        } else if (isAnySuperstarAvailable()) {
             SET_MENU(0x2F);
         } else {
             SET_MENU(0x2E);
@@ -1302,7 +1302,7 @@ void minigameHudCharSelectInit(void) {
     } else {
         if (g_Minigame.challengeModeInd != 0) {
             SET_MENU(0x23);
-        } else if (fn_3_9E834()) {
+        } else if (isAnySuperstarAvailable()) {
             SET_MENU(0x35);
         } else {
             SET_MENU(0x34);

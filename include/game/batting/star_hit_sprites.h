@@ -5,11 +5,11 @@
 
 void fn_3_6A2A4(s8 index);
 void fn_3_6A300(void);
-void fn_3_6A400(void);
+void starHitMarkers_disable(void);
 void animateStarHits_Pitches(void);
 void fn_3_6A83C(void);
-void fn_3_6A9B0(void);
-void fn_3_6AA98(void);
+void updateBatterChargeEffect(void);
+void updateBatterSwingTrailEffect(void);
 void fn_3_6AB30(void);
 void animateChargeSprites(void);
 

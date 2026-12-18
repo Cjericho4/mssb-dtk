@@ -74,10 +74,10 @@ extern void fn_8002C2D0(VecXYZ*, VecXYZ*, void*);
 struct {
     Rep3D50Node* volatile node;
     u8 _04[0x24];
-} lbl_3_bss_B9B8;
+} garlicStarSwingState;
 static const f32 lbl_3_rodata_3DA0 = 0.0f;
 
-void fn_3_160814(int side) {
+void garlicStarSwing_start(int side) {
     Rep3D50Node* node;
     Rep3D50Node* activeNode;
     u16 priority;
@@ -85,20 +85,20 @@ void fn_3_160814(int side) {
     u8 tableSide;
     if (g_SceneEffects.active == 0) {
         priority = currentDrawingItem->priority + 1;
-        node = (Rep3D50Node*)insertSceneTask(fn_3_160578, priority);
-        lbl_3_bss_B9B8.node = node;
+        node = (Rep3D50Node*)insertSceneTask(garlicStarSwing_update, priority);
+        garlicStarSwingState.node = node;
         node->side = side == 4;
-        activeNode = lbl_3_bss_B9B8.node;
+        activeNode = garlicStarSwingState.node;
         nodeSide = activeNode->side;
         activeNode->state = 0;
-        lbl_3_bss_B9B8.node->delay = *(u32*)((u8*)lbl_3_data_283F0 + nodeSide * 0x10);
-        lbl_3_bss_B9B8.node->remaining = 0;
-        tableSide = lbl_3_bss_B9B8.node->side;
+        garlicStarSwingState.node->delay = *(u32*)((u8*)lbl_3_data_283F0 + nodeSide * 0x10);
+        garlicStarSwingState.node->remaining = 0;
+        tableSide = garlicStarSwingState.node->side;
         g_SceneEffects.duration[tableSide != 0] = *(u32*)((u8*)lbl_3_data_28410 + (tableSide << 2));
     }
 }
 
-void fn_3_160578(void) {
+void garlicStarSwing_update(void) {
     Rep3D50Node* node = (Rep3D50Node*)currentDrawingItem;
     VecXYZ ballPosition;
     VecXYZ delta;
@@ -109,7 +109,7 @@ void fn_3_160578(void) {
         return;
     }
     if (*(u8*)((u8*)&g_SceneEffects + 0x466) == 0) {
-        lbl_3_bss_B9B8.node = 0;
+        garlicStarSwingState.node = 0;
         removeCurrentDrawingItem();
         return;
     }

@@ -51,12 +51,12 @@ extern f32 lbl_3_data_1A88[4][2];
 extern f32 lbl_3_data_1AA8;
 extern f32 lbl_3_data_5EB8[3];
 
-void fn_3_1E4B8(void);
+void batterAIRollSteal(void);
 BOOL batterAIBuntDecision(void);
 BOOL batterAIBallLocRelated(void);
 void batterAIFrameToSwingAndStickInput(void);
 BOOL batterAISwingInd(void);
-void fn_3_1F1CC(void);
+void batterAIChooseBoxPosition(void);
 void batterAIGuessPitchLocation(void);
 void batterTrackBallInBox(void);
 void batterAIMoveBatter(void);

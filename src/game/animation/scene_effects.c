@@ -309,7 +309,7 @@ typedef struct _SceneAnimModel {
 
 typedef void (*SceneStarFn)(void* arg);
 
-extern void fn_3_CB6B4(void* arg);
+extern void pitcherFire_initTexture(void* arg);
 
 static u8 lbl_3_data_111A8[8] = {
     0, 0, 1, 0, 0, 0, 0, 0,
@@ -345,7 +345,7 @@ static u8 lbl_3_data_11378[6] = {
 static MatchFileDescriptor teamStarModelFileDescriptorGame = { 0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 };
 
 static SceneStarFn lbl_3_data_11390[55] = {
-    fn_3_CB6B4, NULL, NULL, NULL, NULL, NULL,
+    pitcherFire_initTexture, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, NULL, NULL, NULL, NULL,
@@ -1213,10 +1213,10 @@ extern void fn_800BD548(void* model, int mode, ...);
 extern void fn_800BD8C4(void* model, int arg);
 extern void fn_8006C43C(void* fn);
 extern void fn_8006C3F0(void* fn);
-extern void fn_3_CABB4(void);
-extern void fn_3_CB538(int mode);
-extern void fn_3_15F574(void);
-extern void fn_3_160814(void);
+extern void perfectPitchTrail_stopAll(void);
+extern void fireStarSwing_spawnTrail(int mode);
+extern void bowserStarSwing_spawnTrail(void);
+extern void garlicStarSwing_start(void);
 extern void removeGraphicsElementFromScene(void* item);
 extern void* ARAMTransfer(void* file, s32 a, s32 b, s32 c);
 extern void bowserCastleSomething(void);
@@ -1813,7 +1813,7 @@ void pauseAnimations(void) {
 
     minigamesSetSomePointers();
     fn_3_C0854();
-    fn_3_CABB4();
+    perfectPitchTrail_stopAll();
     i = 12;
     do {
         ANIM_POOL(i)->_5C = 0;
@@ -2330,15 +2330,15 @@ void animationRelated(f32 x, f32 y, f32 z, BOOL isBatter) {
             switch (type) {
             case CAPTAIN_STAR_TYPE_MARIO:
             case CAPTAIN_STAR_TYPE_LUIGI:
-                fn_3_CB538(type);
+                fireStarSwing_spawnTrail(type);
                 break;
             case CAPTAIN_STAR_TYPE_BOWSER:
             case CAPTAIN_STAR_TYPE_BOWSERJR:
-                fn_3_15F574();
+                bowserStarSwing_spawnTrail();
                 break;
             case CAPTAIN_STAR_TYPE_WARIO:
             case CAPTAIN_STAR_TYPE_WALUIGI:
-                fn_3_160814();
+                garlicStarSwing_start();
                 break;
             case CAPTAIN_STAR_TYPE_PEACH:
             case CAPTAIN_STAR_TYPE_DAISY:
@@ -2349,11 +2349,11 @@ void animationRelated(f32 x, f32 y, f32 z, BOOL isBatter) {
             switch (type) {
             case CAPTAIN_STAR_TYPE_MARIO:
             case CAPTAIN_STAR_TYPE_LUIGI:
-                fn_3_CB538(type);
+                fireStarSwing_spawnTrail(type);
                 break;
             case CAPTAIN_STAR_TYPE_BOWSER:
             case CAPTAIN_STAR_TYPE_BOWSERJR:
-                fn_3_15F574();
+                bowserStarSwing_spawnTrail();
                 break;
             case CAPTAIN_STAR_TYPE_PEACH:
             case CAPTAIN_STAR_TYPE_DAISY:

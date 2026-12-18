@@ -44,7 +44,7 @@ typedef struct _PerfectPitchEntryTable {
     /*0xA0*/ u32 _A0[2];
 } PerfectPitchEntryTable;
 
-// DrawingSceneStruct view: +0x14.. is scratch owned by fn_3_CAE00.
+// DrawingSceneStruct view: +0x14.. is scratch owned by perfectPitchTrail_update.
 typedef struct _PerfectPitchNode {
     /*0x00*/ u8 _00[0x14];
     /*0x14*/ VecXYZ pos;
@@ -97,13 +97,13 @@ extern struct {
 } lbl_80366158;
 
 static int lbl_3_data_17D08[2] = { 0x59D8, 8 };
-static PerfectPitchNode* lbl_3_data_17D10[2] = { NULL, NULL };
-static PerfectPitchEntryTable lbl_3_data_17D18 = {
+static PerfectPitchNode* perfectPitchTrailNodes[2] = { NULL, NULL };
+static PerfectPitchEntryTable perfectPitchTrailEntries = {
     {
-        { { 0, fn_3_CABF0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f }, 0 },
-          { 0, fn_3_CABF0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f }, 0 } },
-        { { 0, fn_3_CABF0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f }, 0 },
-          { 0, fn_3_CABF0, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f }, 0 } },
+        { { 0, perfectPitchTrail_draw, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f }, 0 },
+          { 0, perfectPitchTrail_draw, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f }, 0 } },
+        { { 0, perfectPitchTrail_draw, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f }, 0 },
+          { 0, perfectPitchTrail_draw, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f }, 0 } },
     },
     { 3, 0 },
 };
@@ -112,7 +112,7 @@ extern void addDrawCallback(s32 arg0, void* arg1);
 extern void fn_800BDA24(void* arg);
 
 // .text:0x000CB344 size:0x68
-void fn_3_CB344(int actorIndex, int starType) {
+void pitcherCharge_start(int actorIndex, int starType) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES
         || (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY
             && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
@@ -140,11 +140,11 @@ void fn_3_CB284(int actorIndex, int frame, f32 charge) {
 }
 
 // .text:0x000CB234 size:0x50 mapped:0x8070A2C8
-void fn_3_CB234(int actorIndex, BOOL immediate) {
+void pitcherCharge_end(int actorIndex, BOOL immediate) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES
         || (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY
             && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
-        fn_3_C11CC(actorIndex, immediate);
+        chargeEffect_end(actorIndex, immediate);
     }
 }
 
@@ -175,7 +175,7 @@ void perfectPitchGraphicsRelated(void) {
     int count;
     int i;
 
-    node = (PerfectPitchNode*)insertSceneTask(fn_3_CAE00, 1);
+    node = (PerfectPitchNode*)insertSceneTask(perfectPitchTrail_update, 1);
     node->frame = 0;
     node->actorIndex = g_Pitcher.rosterID;
     memcpy(&pos, &g_Pitcher.ballCurrentPosition, sizeof(VecXYZ));
@@ -204,9 +204,9 @@ void perfectPitchGraphicsRelated(void) {
     }
     node->rot.w = cos(node->rot.w);
     node->stop = i = 0;
-    for (; i < ARRAY_SIZE(lbl_3_data_17D10); i++) {
-        if (lbl_3_data_17D10[i] == NULL) {
-            lbl_3_data_17D10[i] = node;
+    for (; i < ARRAY_SIZE(perfectPitchTrailNodes); i++) {
+        if (perfectPitchTrailNodes[i] == NULL) {
+            perfectPitchTrailNodes[i] = node;
             node->slot = i;
             break;
         }
@@ -214,32 +214,32 @@ void perfectPitchGraphicsRelated(void) {
 }
 
 // .text:0x000CAE00 size:0x19C mapped:0x80709E94
-void fn_3_CAE00(void) {
+void perfectPitchTrail_update(void) {
     PerfectPitchNode* node = (PerfectPitchNode*)currentDrawingItem;
     PerfectPitchActor* actor = ANIM_OBJ(node->actorIndex);
 
     if (node->stop == FALSE && actor != NULL) {
-        addDrawCallback(0, &lbl_3_data_17D18.entries[node->slot][drawBufferIndex]);
-        lbl_3_data_17D18.entries[node->slot][drawBufferIndex].frame = node->frame;
-        lbl_3_data_17D18.entries[node->slot][drawBufferIndex].pos.x = node->pos.x;
-        lbl_3_data_17D18.entries[node->slot][drawBufferIndex].pos.y = node->pos.y;
-        lbl_3_data_17D18.entries[node->slot][drawBufferIndex].pos.z = node->pos.z;
-        lbl_3_data_17D18.entries[node->slot][drawBufferIndex].rot = node->rot;
+        addDrawCallback(0, &perfectPitchTrailEntries.entries[node->slot][drawBufferIndex]);
+        perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].frame = node->frame;
+        perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].pos.x = node->pos.x;
+        perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].pos.y = node->pos.y;
+        perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].pos.z = node->pos.z;
+        perfectPitchTrailEntries.entries[node->slot][drawBufferIndex].rot = node->rot;
         if (lbl_80366158._28 == 0) {
             node->frame++;
         }
     } else {
-        lbl_3_data_17D10[node->slot] = NULL;
+        perfectPitchTrailNodes[node->slot] = NULL;
         removeCurrentDrawingItem();
     }
     if (node->frame >= g_SceneEffects.states[0].trailFrames) {
-        lbl_3_data_17D10[node->slot] = NULL;
+        perfectPitchTrailNodes[node->slot] = NULL;
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x000CABF0 size:0x210 mapped:0x80709C84
-void fn_3_CABF0(PerfectPitchTrail* trail) {
+void perfectPitchTrail_draw(PerfectPitchTrail* trail) {
     Mtx mtx;
     void* handles[3];
     PerfectPitchState* states[3];
@@ -284,11 +284,11 @@ void fn_3_CABF0(PerfectPitchTrail* trail) {
 }
 
 // .text:0x000CABB4 size:0x3C
-void fn_3_CABB4(void) {
-    if (lbl_3_data_17D10[0] != NULL) {
-        lbl_3_data_17D10[0]->stop = TRUE;
+void perfectPitchTrail_stopAll(void) {
+    if (perfectPitchTrailNodes[0] != NULL) {
+        perfectPitchTrailNodes[0]->stop = TRUE;
     }
-    if (lbl_3_data_17D10[1] != NULL) {
-        lbl_3_data_17D10[1]->stop = TRUE;
+    if (perfectPitchTrailNodes[1] != NULL) {
+        perfectPitchTrailNodes[1]->stop = TRUE;
     }
 }
