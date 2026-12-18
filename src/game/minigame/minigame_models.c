@@ -132,10 +132,10 @@ typedef struct {
 #define PM_MODEL_AT(i) (&((PMModelObj*)(PM_MODEL_TABLE + 0x34))[i])
 
 static inline Actor* pmGetActor(int idx) {
-    ActorObjectEntry* e = ((ActorObjectTable*)PM_MODEL_TABLE)->entries;
+    ActorObjectTable* table = (ActorObjectTable*)PM_MODEL_TABLE;
 
-    e += idx;
-    return e->actor;
+    table = (ActorObjectTable*)table->entries;
+    return ((ActorObjectEntry*)((u8*)(idx * sizeof(ActorObjectEntry)) + (u32)table))->actor;
 }
 
 typedef union _PMMinigame {
@@ -928,8 +928,11 @@ void mm_UpdateBarrels(void) {
 // .text:0x00119EE0 size:0x8C mapped:0x80758F74
 void mm_SetBarrelColour(int idx) {
     const u8* colour = &g_Minigame.barrels[idx].barrelColour;
-    PMMeshC* c = ((PMModel*)pmGetActor(idx))->parts[0]->b->c;
+    ActorObjectEntry* e = ((ActorObjectTable*)PM_MODEL_TABLE)->entries;
+    PMMeshC* c;
 
+    e += idx;
+    c = ((PMModel*)e->actor)->parts[0]->b->c;
     c->d[1].frame = lbl_3_data_22638[*colour] * 3;
     c->d[2].frame = lbl_3_data_22638[*colour] * 3 + 1;
     c->d[3].frame = lbl_3_data_22638[*colour] * 3 + 2;
