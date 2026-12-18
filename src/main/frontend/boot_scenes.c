@@ -51,7 +51,7 @@ MatchFileDescriptor BootSequenceFiles[1] = {
 };
 
 /* The logo texture file (loaded by fn_8006BE00). */
-MatchFileDescriptor lbl_801092D8 = { ASSET_TEX_BOOT_SCREENS_HEALTH_WARNING_NINTENDO_LOGO };
+MatchFileDescriptor bootScreensFileDescriptor = { ASSET_TEX_BOOT_SCREENS_HEALTH_WARNING_NINTENDO_LOGO };
 
 MatchFileDescriptor titleScreenTexturesFileDescriptor = { ASSET_TEX_TITLE_SCREEN_LOGO_AND_ARTWORK };
 
@@ -778,8 +778,8 @@ void fn_8006BE00(void) {
             p = *(u8**)(it + 0x28);
             *(u32*)(p + 4) = *(u32*)(p + 4) + (u32)p;
             fn_80035750(*(void**)(*(u8**)(it + 0x28) + 4), *(void**)*(u8**)(it + 0x28), 0x16);
-            *(void**)(it + 0x14) = allocateAlignedMemoryBlock(0x20, lbl_801092D8._4 & 0x0FFFFFFF);
-            ARAMTransfer(&lbl_801092D8, *(s32*)(it + 0x14), 0, 0);
+            *(void**)(it + 0x14) = allocateAlignedMemoryBlock(0x20, bootScreensFileDescriptor._4 & 0x0FFFFFFF);
+            ARAMTransfer(&bootScreensFileDescriptor, *(s32*)(it + 0x14), 0, 0);
             *(s16*)(it + 0x34) = *(s16*)(it + 0x34) + 1;
         }
         break;

@@ -310,7 +310,7 @@ static CallbackRec lbl_1_data_8B4[2] = {{0, fn_1_7848}, {0, fn_1_7848}};
 static GXCullMode gStadiumCullMode = GX_CULL_BACK;
 static u8 lbl_1_data_8C8 = 1;
 static s32 gStadiumCount = 7;
-static MatchFileDescriptor lbl_1_data_8D0[21] = {
+static MatchFileDescriptor StadiumFiles_stadiumViewer[21] = {
     {ASSET_STADIUM_MARIO_STADIUM},
     {ASSET_STADIUM_MARIO_STADIUM_MINIGAME},
     {ASSET_STADIUM_MARIO_STADIUM_PRACTICE},
@@ -968,7 +968,7 @@ void stadiumView_selectStadium(void) {
 
         case 2:
             item->index = gStadiumView.stadium * 3 + gStadiumView.variant;
-            item->model = ARAMTransfer(&lbl_1_data_8D0[item->index], 0, 0, 0);
+            item->model = ARAMTransfer(&StadiumFiles_stadiumViewer[item->index], 0, 0, 0);
             item->state = 3;
             gStadiumFog = (FogParams1_4E0 *)((u8 *)gStadiumFogParams + gStadiumView.stadium * 0x60 +
                                                gStadiumView.variant * 0xc);
@@ -979,7 +979,7 @@ void stadiumView_selectStadium(void) {
                 break;
             }
             stadiumView_relocateStadium(item->model);
-            DCFlushRangeNoSync(item->model, ((u32 *)&lbl_1_data_8D0[item->index])[1] & 0x0FFFFFFF);
+            DCFlushRangeNoSync(item->model, ((u32 *)&StadiumFiles_stadiumViewer[item->index])[1] & 0x0FFFFFFF);
             currentDrawingItem->func = stadiumView_update;
             break;
     }

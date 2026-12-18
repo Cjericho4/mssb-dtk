@@ -69,7 +69,7 @@ extern int loadTitleScreenTextures(void);
 
 MatchFileDescriptor sequencedSongsFileDescriptor[1] = { { ASSET_AUDIO_SEQUENCED_SONGS } };
 
-MatchFileDescriptor lbl_3_data_3D70 = { ASSET_AUDIO_SEQUENCED_SONGS_PRACTICE };
+MatchFileDescriptor sequencedSongsPracticeFileDescriptor = { ASSET_AUDIO_SEQUENCED_SONGS_PRACTICE };
 
 MatchFileDescriptor CommonUIFiles_inGame[0x3E] = {
     { ASSET_TEX_IN_GAME_HUD_TEXT_COUNTS_TEAM_NAMES_RESULTS },
@@ -136,7 +136,7 @@ MatchFileDescriptor CommonUIFiles_inGame[0x3E] = {
     { ASSET_TEX_LOADING_TIP_AIM_FOR_THE_STAR_PANEL },
 };
 
-static MatchFileDescriptor lbl_3_data_4160[5] = {
+static MatchFileDescriptor MinigameCommonFiles_matchLoading[5] = {
     { ASSET_PROP_COIN },
     { ASSET_PROP_BALL_SHADOW },
     { ASSET_TEXT_TEXT_STRINGS_23 },
@@ -332,7 +332,7 @@ void fn_3_59F40(void) {
         }
         break;
     case 12:
-        screenTextArray.textBanks[6] = (TextBank*)ARAMTransfer(&lbl_3_data_4160[2], 0, 1, 0);
+        screenTextArray.textBanks[6] = (TextBank*)ARAMTransfer(&MinigameCommonFiles_matchLoading[2], 0, 1, 0);
         g_UnkSimulation_31AC0.step++;
         break;
     case 13:
@@ -423,7 +423,7 @@ void fn_3_59C2C(void) {
         }
         break;
     case 9:
-        sound_crowd_EffectsStruct._00 = (u32)ARAMTransfer(&lbl_3_data_3D70, 0, 0, 0);
+        sound_crowd_EffectsStruct._00 = (u32)ARAMTransfer(&sequencedSongsPracticeFileDescriptor, 0, 0, 0);
         g_UnkSimulation_31AC0.step++;
         break;
     case 10:
