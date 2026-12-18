@@ -114,8 +114,8 @@ void setupShadowProjection(ShadowCamera* shadow, ShadowCamera* camera) {
         shadow->target.x = v.x;
         shadow->target.y = 0.0f;
         shadow->target.z = v.z;
-        size = 12.0f;
         back *= -1.0f;
+        size = 12.0f;
         C_MTXOrtho(shadow->projection, -size, size, size, -size, shadow->nearPlane, shadow->farPlane);
         GXSetProjection(shadow->projection, GX_ORTHOGRAPHIC);
         C_MTXLightOrtho(shadow->mtxB0, size, -size, size, -size, 0.5f, 0.5f, 0.5f, 0.5f);
@@ -127,102 +127,19 @@ void setupShadowProjection(ShadowCamera* shadow, ShadowCamera* camera) {
     PSMTXConcat(shadow->mtxB0, shadow->viewMtx, shadow->mtxB0);
 }
 
-extern u8 g_Graphic[0x398];
-
-void fn_800BEC30(u8 count) {
-    f32 corners[4][3] = {
-        { 1.3f, 1.0f, 1.3f },
-        { 1.3f, 1.0f, -1.3f },
-        { -1.3f, 1.0f, 1.3f },
-        { -1.3f, 1.0f, -1.3f },
-    };
-    MemoryStack* stack = &memoryUsedOrStorage;
-    u8* lo = stack->lo;
-    u8* hi = stack->hi;
-    u8* ptrTable;
-    u8* tlutTable;
-    u8* camBase;
-    u8* tlutEnd;
-    u32 texSize;
-    u32 aligned;
-    u32 v;
-    s32 i;
-    u32 offTex;
-
-    ptrTable = (u8*)(((u32)lo + 0x1F) & ~0x1F);
-    *(u8**)((u8*)&drawShadows + 4) = ptrTable;
-    aligned = ((u32)ptrTable + count * 4 + 0x1F) & ~0x1F;
-    texSize = GXGetTexBufferSize(640, 480, GX_TF_I4, FALSE, FALSE);
-    *(u32*)ptrTable = ((aligned + 0x1F) & ~0x1F);
-    drawShadows.unk08 = (void*)((((texSize + *(u32*)ptrTable + 0x1F) & ~0x1F) + 0x1F) & ~0x1F);
-
-    aligned = ((u32)drawShadows.unk08 + count * 0x20 + 0x1F) & ~0x1F;
-    aligned = ((aligned + 0x1F) & ~0x1F);
-    drawShadows.tlut = (GXTlutObj*)aligned;
-    aligned = ((aligned + 0x2B) & ~0x1F);
-    tlutTable = (u8*)((aligned + 0x1F) & ~0x1F);
-    *(u8**)((u8*)&drawShadows + 0x10) = tlutTable;
-    aligned = (((u32)tlutTable + 0x3F) & ~0x1F);
-
-    for (v = 0x11110; v != 0;) {
-        v -= 0x1111;
-        *(u16*)(tlutTable + ((v & 0xF) << 1)) = (u16)v;
-    }
-
-    camBase = (u8*)((aligned + 0x1F) & ~0x1F);
-    drawShadows.camera = (ShadowCamera*)camBase;
-    tlutEnd = (u8*)(((u32)camBase + count * 0xE0 + 0x1F) & ~0x1F);
-
-    setMemoryStackRange((int)tlutEnd, (int)hi);
-    *(u32*)(g_Graphic + 0x50) = (u32)tlutEnd;
-    *(u32*)(g_Graphic + 0x54) = (u32)hi;
-    *(u32*)(g_Graphic + 0x58) = (((u32)hi - (u32)tlutEnd) + 0x1F) & ~0x1F;
-    OSSetArenaLo(hi);
-
-    offTex = 0;
-    for (i = 0; i < count; i++) {
-        GXInitTexObjCI((GXTexObj*)((u8*)drawShadows.unk08 + offTex), ((void**)ptrTable)[i], 640, 480, GX_TF_C4, 0, 0, 0, GX_TLUT15);
-        GXInitTlutObj(drawShadows.tlut, tlutTable, 0, 16);
-        GXInitTexObjLOD((GXTexObj*)((u8*)drawShadows.unk08 + offTex), GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, FALSE, FALSE, 0);
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[10] = 0.175f;
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[9] = 0.25f;
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[11] = 1.0f;
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[12] = 512.0f;
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[0] = 100.0f;
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[1] = 100.0f;
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[2] = 100.0f;
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[3] = 0.0f;
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[4] = 1.0f;
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[5] = 0.0f;
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[6] = 0.0f;
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[7] = 0.0f;
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[8] = 50.0f;
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[13] = corners[i][0];
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[14] = corners[i][1];
-        ((f32*)((u8*)drawShadows.camera + i * 0xE0))[15] = corners[i][2];
-        offTex += 0x20;
-    }
-
-    drawShadows.enabled = 0;
-    *((u8*)&drawShadows + 1) = count;
-    drawShadows.callback18 = NULL;
-    drawShadows.modelCallback = NULL;
-    drawShadows.unk4D = 1;
-}
-
-
 void fn_800BE498(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e) {
     Mtx inv;
-    Vec pts[8];
+    Vec dirs[4];
+    Vec pts[4];
     Vec target;
     Vec origin;
     f32 s[4];
-    f32 viewDot;
-    f32 t;
-    f32 acK;
-    f32 adK;
-    f32 bcK;
-    f32 bdK;
+    f32 negDot;
+    f32 farZ;
+    f32 nearX;
+    f32 farX;
+    f32 nearY;
+    f32 farY;
     s32 i;
 
     if (drawShadows._4C & 0x40) {
@@ -243,82 +160,119 @@ void fn_800BE498(Mtx m, f32 a, f32 b, f32 c, f32 d, f32 e) {
         return;
     }
     PSVECNormalize(&target, &target);
-    viewDot = PSVECDotProduct(&target, &origin);
+    negDot = -PSVECDotProduct(&target, &origin);
 
-    acK = ((a * c) / e) * 0.5f;
-    adK = ((a * d) / e) * 0.5f;
-    bcK = ((b * c) / e) * 0.5f;
-    bdK = ((b * d) / e) * 0.5f;
+    pts[0].y = 0.0f;
+    nearX = ((a * c) / e) / 2.0f;
+    nearY = ((b * c) / e) / 2.0f;
+    farX = ((a * d) / e) / 2.0f;
+    farY = ((b * d) / e) / 2.0f;
+    c = -c;
+    farZ = -d;
 
-    pts[0].x = acK;      pts[0].y = 0.0f;   pts[0].z = -c;
-    pts[1].x = adK;      pts[1].y = 0.0f;   pts[1].z = -d;
-    pts[2].x = adK;      pts[2].y = bdK;    pts[2].z = -d;
-    pts[3].x = adK;      pts[3].y = -bdK;   pts[3].z = -d;
-    pts[4].x = 0.0f;     pts[4].y = bcK;    pts[4].z = 0.0f;
-    pts[5].x = 0.0f;     pts[5].y = bdK;    pts[5].z = 0.0f;
-    pts[6].x = acK - adK; pts[6].y = bcK - bdK; pts[6].z = d - c;
-    pts[7].x = acK - adK; pts[7].y = bdK - bcK; pts[7].z = d - c;
+    pts[0].x = nearX;
+    pts[0].z = c;
+    dirs[0].x = 0.0f;
+    dirs[0].y = nearY;
+    dirs[0].z = 0.0f;
+    pts[1].x = farX;
+    pts[1].y = 0.0f;
+    pts[1].z = farZ;
+    dirs[1].x = 0.0f;
+    dirs[1].y = farY;
+    dirs[1].z = 0.0f;
+    pts[2].x = farX;
+    pts[2].y = farY;
+    pts[2].z = farZ;
+    dirs[2].x = nearX - farX;
+    dirs[2].y = nearY - farY;
+    dirs[2].z = c - pts[1].z;
+    pts[3].x = pts[2].x;
+    pts[3].y = -pts[2].y;
+    pts[3].z = pts[2].z;
+    dirs[3].x = dirs[2].x;
+    dirs[3].y = -dirs[2].y;
+    dirs[3].z = dirs[2].z;
 
     for (i = 0; i < 4; i++) {
-        s[i] = PSVECDotProduct(&target, &pts[4 + i]);
+        s[i] = PSVECDotProduct(&target, &dirs[i]);
         if (s[i] == 0.0f) {
-            pts[4 + i].z = 0.0f;
+            dirs[i].z = 0.0f;
         } else {
-            t = (viewDot - PSVECDotProduct(&target, &pts[i])) / s[i];
-            s[i] = t;
-            PSVECScale(&pts[4 + i], t, &pts[4 + i]);
-            PSVECAdd(&pts[i], &pts[4 + i], &pts[4 + i]);
+            s[i] = -(negDot + PSVECDotProduct(&target, &pts[i])) / s[i];
+            PSVECScale(&dirs[i], s[i], &dirs[i]);
+            PSVECAdd(&pts[i], &dirs[i], &dirs[i]);
         }
         if (s[i] < 0.0f) {
             s[i] = -s[i];
         }
     }
 
-    if (pts[6].z > -c && pts[6].z < -d && pts[7].z > -c && pts[7].z < -d) {
-        memcpy(&pts[4], &pts[6], sizeof(Vec));
-        memcpy(&pts[5], &pts[7], sizeof(Vec));
-    } else if (!(s[0] > 1.0f && s[1] <= 1.0f)) {
-        if (pts[6].z > -c && pts[6].z < -d) {
-            memcpy(&pts[7], &pts[6], sizeof(Vec));
-        }
-        if (s[0] >= 1.0f) {
-            memcpy(&pts[4], &pts[7], sizeof(Vec));
+    if (dirs[2].z <= c && dirs[2].z >= farZ && dirs[3].z <= c && dirs[3].z >= farZ) {
+        memcpy(&dirs[0], &dirs[2], sizeof(Vec));
+        memcpy(&dirs[1], &dirs[3], sizeof(Vec));
+    } else if (!(s[0] <= 1.0f && s[1] <= 1.0f)) {
+        if (s[0] <= 1.0f || s[1] <= 1.0f) {
+            if (dirs[2].z <= c && dirs[2].z >= farZ) {
+                memcpy(&dirs[3], &dirs[2], sizeof(Vec));
+            }
+            if (s[0] < 1.0f) {
+                memcpy(&dirs[1], &dirs[3], sizeof(Vec));
+            } else {
+                memcpy(&dirs[0], &dirs[3], sizeof(Vec));
+            }
         } else {
-            memcpy(&pts[5], &pts[7], sizeof(Vec));
+            return;
         }
     }
 
     PSMTXInverse(m, inv);
-    PSMTXMultVec(inv, &pts[5], &pts[3]);
-    pts[6].x = -pts[5].x;
-    pts[6].y = pts[5].y;
-    pts[6].z = pts[5].z;
-    PSMTXMultVec(inv, &pts[6], &pts[0]);
-    PSMTXMultVec(inv, &pts[4], &pts[2]);
-    pts[6].x = -pts[4].x;
-    pts[6].y = pts[4].y;
-    pts[6].z = pts[4].z;
-    PSMTXMultVec(inv, &pts[6], &pts[1]);
+    PSMTXMultVec(inv, &dirs[1], &pts[3]);
+    dirs[2].x = -dirs[1].x;
+    dirs[2].y = dirs[1].y;
+    dirs[2].z = dirs[1].z;
+    PSMTXMultVec(inv, &dirs[2], &pts[0]);
+    PSMTXMultVec(inv, &dirs[0], &pts[2]);
+    dirs[2].x = -dirs[0].x;
+    dirs[2].y = dirs[0].y;
+    dirs[2].z = dirs[0].z;
+    PSMTXMultVec(inv, &dirs[2], &pts[1]);
 
-    pts[4].x = 10000.0f;
-    pts[4].z = 10000.0f;
-    pts[5].x = -10000.0f;
-    pts[5].z = -10000.0f;
+    dirs[0].x = 10000.0f;
+    dirs[0].z = 10000.0f;
+    dirs[1].x = -10000.0f;
+    dirs[1].z = -10000.0f;
     for (i = 0; i < 4; i++) {
-        if (pts[i].x < pts[4].x) pts[4].x = pts[i].x;
-        if (pts[i].x > pts[5].x) pts[5].x = pts[i].x;
-        if (pts[i].z < pts[4].z) pts[4].z = pts[i].z;
-        if (pts[i].z > pts[5].z) pts[5].z = pts[i].z;
+        if (pts[i].x < dirs[0].x) {
+            dirs[0].x = pts[i].x;
+        }
+        if (pts[i].x > dirs[1].x) {
+            dirs[1].x = pts[i].x;
+        }
+        if (pts[i].z < dirs[0].z) {
+            dirs[0].z = pts[i].z;
+        }
+        if (pts[i].z > dirs[1].z) {
+            dirs[1].z = pts[i].z;
+        }
     }
 
-    drawShadows.bounds[0][0] = pts[4].x;
-    drawShadows.bounds[0][1] = pts[5].x;
-    drawShadows.bounds[2][0] = pts[4].z;
-    drawShadows.bounds[2][1] = pts[5].z;
-    if (drawShadows.bounds[0][0] < -68.0f) drawShadows.bounds[0][0] = -68.0f;
-    if (drawShadows.bounds[0][1] > 68.0f) drawShadows.bounds[0][1] = 68.0f;
-    if (drawShadows.bounds[2][0] < -36.0f) drawShadows.bounds[2][0] = -36.0f;
-    if (drawShadows.bounds[2][1] > 100.0f) drawShadows.bounds[2][1] = 100.0f;
+    drawShadows.bounds[0][0] = dirs[0].x;
+    drawShadows.bounds[0][1] = dirs[1].x;
+    drawShadows.bounds[2][0] = dirs[0].z;
+    drawShadows.bounds[2][1] = dirs[1].z;
+    if (drawShadows.bounds[0][0] < -68.0f) {
+        drawShadows.bounds[0][0] = -68.0f;
+    }
+    if (drawShadows.bounds[0][1] > 68.0f) {
+        drawShadows.bounds[0][1] = 68.0f;
+    }
+    if (drawShadows.bounds[2][0] < -36.0f) {
+        drawShadows.bounds[2][0] = -36.0f;
+    }
+    if (drawShadows.bounds[2][1] > 100.0f) {
+        drawShadows.bounds[2][1] = 100.0f;
+    }
 }
 
 void setVectors(Vec v) {
@@ -365,6 +319,82 @@ void fn_800BEC00(BOOL flag) {
     } else {
         drawShadows.unk4D = 1;
     }
+}
+
+extern u8 g_Graphic[0x398];
+
+void fn_800BEC30(u8 count) {
+    Vec corners[4] = {
+        { 1.3f, 1.0f, 1.3f },
+        { 1.3f, 1.0f, -1.3f },
+        { -1.3f, 1.0f, 1.3f },
+        { -1.3f, 1.0f, -1.3f },
+    };
+    u32 texSize;
+    u32 aligned;
+    MemoryStack* stack = &memoryUsedOrStorage;
+    u8* lo = stack->lo;
+    u8* hi = stack->hi;
+    u8* tlutTable;
+    u8* camBase;
+    u8* stackLo;
+    s32 i;
+
+    *(u8**)((u8*)&drawShadows + 4) = (u8*)(((u32)lo + 0x1F) & ~0x1F);
+    aligned = ((u32)*(u8**)((u8*)&drawShadows + 4) + count * sizeof(void*) + 0x1F) & ~0x1F;
+    texSize = GXGetTexBufferSize(640, 480, GX_TF_I4, FALSE, FALSE);
+    **(u32**)((u8*)&drawShadows + 4) = ((aligned + 0x1F) & ~0x1F);
+    drawShadows.unk08 = (void*)((((texSize + **(u32**)((u8*)&drawShadows + 4) + 0x1F) & ~0x1F) + 0x1F) & ~0x1F);
+
+    aligned = ((u32)drawShadows.unk08 + count * sizeof(GXTexObj) + 0x1F) & ~0x1F;
+    aligned = ((aligned + 0x1F) & ~0x1F);
+    drawShadows.tlut = (GXTlutObj*)aligned;
+    aligned = ((aligned + 0x2B) & ~0x1F);
+    tlutTable = (u8*)((aligned + 0x1F) & ~0x1F);
+    *(u8**)((u8*)&drawShadows + 0x10) = tlutTable;
+    aligned = (((u32)tlutTable + 0x3F) & ~0x1F);
+
+    i = 0x11110;
+    do {
+        i -= 0x1111;
+        *(u16*)(*(u8**)((u8*)&drawShadows + 0x10) + ((i & 0xF) << 1)) = (u16)i;
+    } while (i != 0);
+
+    camBase = (u8*)((aligned + 0x1F) & ~0x1F);
+    drawShadows.camera = (ShadowCamera*)camBase;
+    stackLo = (u8*)(((u32)camBase + count * sizeof(ShadowCamera) + 0x1F) & ~0x1F);
+
+    setMemoryStackRange((int)stackLo, (int)hi);
+    *(u32*)(g_Graphic + 0x50) = (u32)stackLo;
+    *(u32*)(g_Graphic + 0x54) = (u32)hi;
+    *(u32*)(g_Graphic + 0x58) = (((u32)hi - (u32)stackLo) + 0x1F) & ~0x1F;
+    OSSetArenaLo(hi);
+
+    for (i = 0; i < count; i++) {
+        GXInitTexObjCI(&((GXTexObj*)drawShadows.unk08)[i], (*(void***)((u8*)&drawShadows + 4))[i], 640, 480, GX_TF_C4, 0, 0, 0, GX_TLUT15);
+        GXInitTlutObj(drawShadows.tlut, *(void**)((u8*)&drawShadows + 0x10), 0, 16);
+        GXInitTexObjLOD(&((GXTexObj*)drawShadows.unk08)[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, FALSE, FALSE, 0);
+        *(f32*)&drawShadows.camera[i]._24[4] = 0.175f;
+        *(f32*)&drawShadows.camera[i]._24[0] = 0.25f;
+        drawShadows.camera[i].nearPlane = 1.0f;
+        drawShadows.camera[i].farPlane = 512.0f;
+        drawShadows.camera[i].eye.x = 100.0f;
+        drawShadows.camera[i].eye.y = 100.0f;
+        drawShadows.camera[i].eye.z = 100.0f;
+        drawShadows.camera[i].up.x = 0.0f;
+        drawShadows.camera[i].up.y = 1.0f;
+        drawShadows.camera[i].up.z = 0.0f;
+        drawShadows.camera[i].target.x = 0.0f;
+        drawShadows.camera[i].target.y = 0.0f;
+        drawShadows.camera[i].target.z = 50.0f;
+        drawShadows.camera[i].lightDir = corners[i];
+    }
+
+    *((u8*)&drawShadows + 1) = count;
+    drawShadows.enabled = 0;
+    drawShadows.callback18 = NULL;
+    drawShadows.modelCallback = NULL;
+    drawShadows.unk4D = 1;
 }
 
 void loadTlutRelated(void) {
