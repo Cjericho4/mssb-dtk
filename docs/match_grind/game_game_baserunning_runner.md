@@ -19,7 +19,14 @@ dead ends:
 - An `int`/`u8` base local for the index: no change.
 - Sweep, plain and `--perm` (all 120 orders of the leading locals): no gain.
 - Diagnosis: the swap does not move when the code after the block is removed (the force-out tail, the if/else after RandomInt_Game, the camera call), so it is decided inside the block. Removing the base-covered test or the held alternative does change the colouring, so the earlier `g_FieldingLogic` uses feed into it.
-next: The live-in values are base in r7 and g_FieldingLogic in r5 from the base-covered test. Try source shapes that change how the base-covered test and the held/thrown alternatives read `runner->baseRunningTowards` and `g_FieldingLogic` (for example a base local read once before the condition for the tests and the index; the target still reloads it for the bodyCheckBase store), measured together with the stores-first order.
+- Base local read once (int/u8/s32) with the base-covered and held/thrown test in a nested `if`: no change; s8: 98.95. Without the index reuse: 99.67.
+- Index local typed u32/long/s32/cast: no change; u8/s8/u16: 99.37 (extra clrlwi). Index stored in an existing local (frameDiff, framesToBase, bodyCheckChance), initialised index, `(void)fielderIdx`, self-assignment, do/while(0) or `{}` around the stores: no change.
+- Operand-order spellings: `(g_Fielders + i)`, `(i + g_Fielders)`, `i[g_Fielders]`, flat `[0][w * 5 + f]`, `f[row]`: no change.
+- `s16*` pointer into fielderAssignedLocationIndex: no change; `&...[base]` then `*p`: 96.20. A `g_FieldingLogic_s*` local for all, forward-block or body references: 93.54 to 99.85.
+- Inline helpers: index getter (int param 99.67, s16/u8 param 99.85), probability getter by weights, by runner+fielder pointer or by runner+index: no change.
+- Probability read after the stores with a weight local: 98.31; in the `if`: 92.96 (fielder weight load moves after the byte store).
+- Diagnosis (temporary pragmas, not committed): `#pragma opt_dead_assignments off` or `opt_propagation off` around this function fixes the g_FieldingLogic/g_Fielders swap and leaves only the probability-table/`* 0x268` pair (bodyCheckProbabiliities lis r6 vs r7, mulli r9 vs r6; 99.94). `optimization_level 3` gives the same 99.94. A `InMemFielder*` local under the same pragma does not fix it. So the target keeps `fielderIdx = g_FieldingLogic.fielderAssignedLocationIndex[...]` as its own assignment, created before the table row and the g_Fielders address, where our build copy-propagates it into `g_Fielders[...]` and the g_Fielders address is numbered first. No source shape tried so far stops that propagation without changing code.
+next: Find a natural shape that keeps the index assignment alive (not copy-propagated): a use the optimizer cannot substitute, such as the index being live into another block, or a store between the assignment and a use that may alias g_FieldingLogic or runner. Measure each against the remaining probability-table/`* 0x268` pair seen under the pragma probe.
 
 ## Open questions
 - Identify baseRoundingState values 1 and 2. The overrun stage uses a separate enum.
