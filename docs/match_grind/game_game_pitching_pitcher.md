@@ -26,6 +26,14 @@ pragmas (modding-priority exception; none raises the score, none committed):
 - Worse: opt_common_subs off 80.50, opt_loop_invariants off 98.44, scheduling off 44.86, optimization_level 1/2 21.50/82.08, optimize_for_size on 97.53, fp_contract off 99.24.
 - With none/propagation/dead_assignments/lifetimes/common_subs: X/Y velocities through dx/dy temporaries 99.69 (98.20 with lifetimes off); veloZ computed first and stored 87.90; ballZ read before dz 85.65; X/Y products using veloZ 99.69.
 - Loop helper frame as s32 99.69, u16 85.72, s16 84.15; velocity X/Y as a static inline helper (like eggPitch_setNextBounce) 99.69. All with none/propagation/lifetimes off.
+compiler versions (same cflags, whole unit): 2.5, 2.7 = 2.6 (99.69, 41/41 others); 2.0 85.14 (others 41/41); 2.0p1 99.69 but startLiveBallIfRunnerLeavesEarly 93.5; 3.0a3 to 3.0a5.2 45.08 (5/41 others). Version is not the lever.
+helpers (none gain):
+- velocity X/Y as `setVelocityXY(dx, dy, dz)` 76.65; `velocityToward(d, dz)` or `(d, vz, dz)` returning `-(d * vz / dz)` 99.69; velocity.z getter 99.69; `a - b` subtract helper for dx/dy/dz 97.87; air-resistance setter 75.12 (with the X/Y helper 76.18); dx/dy/dz through `getPitchDelta(&dx, &dy, &dz)` 99.69.
+- 0x24/0x28/0x2C (pitchStartingPosition_AIMaxCurve, eggBallBounceYHeight, frontOfPlateZ) read as a VecXYZ through a cast pointer or pointer locals: 99.69; a VecXYZ delta local filled by a helper: 97.87. The three fields look like one VecXYZ target; the header still has them as floats.
+- loop helper: local copies of both parameters (either order) 99.69; returning the frame 92.08; defined after the caller (prototype first) 75.20 (not inlined); frame u32 76.01, s16 84.15, long 99.69; f64 parameter for ballZ 99.52, for veloZ 98.63; caller ballZ/veloZ as f64 99.69; dz as f64 80.47, dx/dy as f64 82.08; caller locals in an inner block 97.87; passing the fields directly 98.18.
+- moundZ: a `moundZ = 18.44f` local at the top, before pc or at the store, with or without pitchZ reading it; `setMoundZ(18.44f)`; `getMoundZ()`; the double literal 18.44: all 99.69.
+- Diagnosis: with everything after the loop helper removed, the same five FPRs still swap, so the colouring is decided in the velocity block and the helper.
+- pitch-constants row through `getPitchConstants(T type)`, T s32/int/u8: 99.46.
 next: the permutation is in colouring, not order. Untested: velocity block as its own static inline (fn_3_70838 has the same dx/dy/dz shape), and the loop helper declared with s32/u16 frame or returning the frame instead of storing it.
 
 ## Open questions
