@@ -188,7 +188,7 @@ seen: game/game/batting/batter, menus/menus/rep_08E8, animation_dispatch, pitche
 
 ### Table or array read signed by the target → type the table s8, or read it through an s8 row
 A table typed `s8` and read through an `s8 *` row matched fn_80062E6C at 100%, while a plain index gave 99.62%. An s8 array for lbl_803C6CF8 re-extends at the store, and fn_80009028 reached 100%.
-seen: game/game/minigame/barrel_batter, main/Unknown/File_0x80008E00, main/effects/terrain_effects, menus/menus/text_5E84C
+seen: game/game/minigame/barrel_batter, main/system/main, main/effects/terrain_effects, menus/menus/text_5E84C
 
 ### Sentinel compare on an unsigned value (-1, 0xFF, 0xFFFF) → compare the target's immediate form, and return BOOL
 `val != -1` on an unsigned byte is a different compare from `val != 0xFF`. An int helper returning 0xFFFF on a miss matched cmplwi 0xffff (99.87%, against 98.96% for a u16 helper).

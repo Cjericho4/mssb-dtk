@@ -157,7 +157,7 @@ seen: game/game/minigame/bobomb_derby, menus/menus/challenge/challenge_map_hud, 
 
 ### Call sits in the wrong place relative to locals or loads → move the call up to where the target has it
 The target runs a call before a read or a local that comes after it in source. Moving `getOverlay()` ahead of the locals took one routine from 90.3 to 97.0. Writing a random roll as its own statement before the jitter fields took a function from 93.62 to 97.15, because the target does not keep the jitter in a register once rand runs. Check the call order in the asm before changing locals.
-seen: rep_3CE0, main/graphics/screen_capture, main/Unknown/File_0x80008E00
+seen: rep_3CE0, main/graphics/screen_capture, main/system/main
 
 ### Two loops in one function differ in counter use → share one counter, or keep two, whichever the target shows
 A second loop with its own counter can cost a saved register. A shared counter cut a frame from 540 to 528 bytes, while the target at 552 needed two saved registers, so check which one the target uses. Reusing `i` for the second loop dropped one function from 100 to 98.72. `u32 i` for both loops made the second init an `mr` instead of a `li` (99.60 to 100), while a separate `j = i` copy was 2 points worse. Test a found flag as the index after the loop (`pos == 6`) in place of a separate flag.
