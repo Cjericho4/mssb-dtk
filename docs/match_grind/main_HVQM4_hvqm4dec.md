@@ -173,7 +173,7 @@ dead ends:
   fn_800E2B8C initMCHandler, fn_800E2C18 _MotionComp, fn_800E32E8 MotionComp, fn_800E3860 PrediAotBlock,
   fn_800E3E3C MCBlockDecMCNest, fn_800E4AC8 HVQM4InitDecoder, fn_800E4AE8 HVQM4InitSeqObj,
   fn_800E4B1C HVQM4BuffSize, fn_800E4B90 HVQM4SetBuffer.
-  The three picture entry points are 100% but declared in libs/include/HVQM4/hvqm4dec.h and called from movie.c.
+  The three picture entry points are 100% but declared in libs/HVQM4/include/HVQM4/hvqm4dec.h and called from movie.c.
   The inline helpers here correspond to library functions that this build inlined: decode_PB_dc, readTree, getBit,
   getByte, decodeSOvfSym (readEscaped). fn_800DFDD4 is the IMA ADPCM audio decoder.
 - movie.h declares fn_800DFDD4 as (void*, void*, u8, u32, u32, void*); ours is (u8*, s16*, u8, u32, u32,

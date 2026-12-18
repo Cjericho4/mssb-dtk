@@ -4,7 +4,7 @@
             "name": "Linux",
             "includePath": [
                 "${workspaceFolder}/include/**",
-                "${workspaceFolder}/libs/include/**",
+                "${workspaceFolder}/libs/*/include/**",
                 "${workspaceFolder}/build/*/include"
             ],
             "cStandard": "c99",
@@ -15,7 +15,7 @@
             "browse": {
                 "path": [
                     "${workspaceFolder}/include",
-                    "${workspaceFolder}/libs/include"
+                    "${workspaceFolder}/libs"
                 ],
                 "limitSymbolsToIncludedHeaders": true
             }

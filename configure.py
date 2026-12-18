@@ -192,6 +192,18 @@ config.reconfig_deps = []
 # Can be overridden in libraries or objects
 config.scratch_preset_id = None
 
+# The libraries Nintendo and Metrowerks supplied live in libs/, one folder per
+# library, each with its own src/ and include/. The game's own code is in src/
+# and include/. The C library headers (stl) come last, as before.
+LIB_INCLUDE_FLAGS = [
+    "-i libs/Dolphin/include",
+    "-i libs/PowerPC_EABI_Support/include",
+    "-i libs/Musyx/include",
+    "-i libs/C3/include",
+    "-i libs/HVQM4/include",
+    "-i libs/PowerPC_EABI_Support/include/stl",
+]
+
 # Base flags, common to most GC/Wii games.
 # Generally leave untouched, with overrides added below.
 cflags_base = [
@@ -212,8 +224,7 @@ cflags_base = [
     "-sdata2 8",
     "-DVERNUM={version_num}",
     "-i include",
-    "-i libs/include",
-    "-i libs/include/stl"
+    *LIB_INCLUDE_FLAGS,
 ]
 
 # Debug flags
@@ -812,8 +823,7 @@ config.libs = [
             "-str reuse",
             "-nosyspath",
             "-i include",
-            "-i libs/include",
-            "-i libs/include/stl",
+            *LIB_INCLUDE_FLAGS,
             f"-i build/{config.version}/include",
             f"-DVERSION={version_num}",
             "-DNONMATCHING=0",],
@@ -1053,16 +1063,25 @@ def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
 # the rels don't strip their unused functions/data
 config.rel_strip_partial = False
 
-# The libraries Nintendo and Metrowerks supplied (Dolphin SDK with the C library
-# and debugger stub, MusyX, the character pipeline) live in libs/src; the game's
-# own code is in src/. Object names stay relative to their source folder, so
-# unit names don't depend on which folder a file is in.
-LIBS_SRC_DIR = "libs/src"
-LIB_SOURCE_ROOTS = ("Dolphin/", "Musyx/", "C3/", "HVQM4/")
+# Library sources: an object whose name starts with one of these prefixes is
+# built from that library's src/ folder. Object names don't change, so unit
+# names don't depend on which folder a file is in. The longest prefix wins.
+LIB_SOURCE_DIRS = {
+    "Dolphin/MSL_C/": "libs/PowerPC_EABI_Support/src/MSL_C",
+    "Dolphin/Runtime/": "libs/PowerPC_EABI_Support/src/Runtime",
+    "Dolphin/TRK_MINNOW_DOLPHIN/": "libs/TRK_MINNOW_DOLPHIN/src",
+    "Dolphin/": "libs/Dolphin/src",
+    "Musyx/": "libs/Musyx/src",
+    "C3/": "libs/C3/src",
+    "HVQM4/": "libs/HVQM4/src",
+}
 for lib in config.libs:
     for obj in lib["objects"]:
-        if obj.name.startswith(LIB_SOURCE_ROOTS):
-            obj.options["src_dir"] = LIBS_SRC_DIR
+        for prefix in sorted(LIB_SOURCE_DIRS, key=len, reverse=True):
+            if obj.name.startswith(prefix):
+                obj.options["src_dir"] = LIB_SOURCE_DIRS[prefix]
+                obj.options["source"] = obj.name[len(prefix):]
+                break
 
 # Optional extra categories for progress tracking
 # Adjust as desired for your project
