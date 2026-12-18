@@ -27,6 +27,11 @@ worked:
 - A-press: `cursor = &menuCursors[0x11]; if (*cursor < 6)`, the lock test reads `cursorToStadIDMapping[*cursor]`, the success path reads `cursorToStadIDMapping[menuCursors[0x11]]` directly. Reproduces the target's reload in the success path (98.11). Case 6 of selectStadiumScreen in this file uses the same `cursor` pointer and `*cursor < 6`.
 measured, not kept:
 - `v = 0;` before the input reads and `if (menuCursors[0x11] + 1 != 6) v = menuCursors[0x11] + 1;` in the right branch: 99.07 on top of the A-press pointer, reproduces the target's hoisted `li r6, 0`; unnatural. The target computes `v = cur + 1; if (v == 6) v = Z;` with Z a separate non-constant-propagated register holding 0, so the original has some variable that is 0 at the dispatch entry and has more than one reaching definition (MWCC propagates a single constant definition).
+pragmas (modding-priority exception; none raises the score, none committed):
+- No change (98.11): opt_propagation, opt_dead_assignments, opt_lifetimes, opt_strength_reduction, global_optimizer, peephole, register_coloring, opt_unroll_loops, opt_dead_code off; optimization_level 3; propagation+dead_assignments; propagation+lifetimes.
+- Worse: opt_common_subs off 85.17, opt_loop_invariants off 97.85, scheduling off 76.36, optimization_level 1/2 71.02/88.07, optimize_for_size on 91.49.
+- The same switches on the hoisted `v = 0` variant: 99.07 at best (no switch improves it); on `v = rerolling` in the right-wrap: 98.29 at best.
+- A 0-valued local (`cur = 0` at the top, before or after the input reads) copied in the right-wrap, under opt_propagation off, propagation+dead_assignments, optimization_level 3 or global_optimizer off: 98.11. The constant is still propagated.
 next: find the variable that is 0 at the input dispatch with two reaching definitions; then the remaining register swaps in the port loop (target gives the port pointer and the raw byte the lower registers).
 
 ## Open questions
