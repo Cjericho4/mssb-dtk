@@ -95,9 +95,9 @@ extern u32 jukeboxGetState(void);
 extern void fn_800A8B78(void *stream);
 extern void stadiumView_init(void);
 extern void viewer2D_menu(void);
-extern void fn_1_17D90(void);
+extern void charView_init(void);
 extern void fn_1_28200(void);
-extern void fn_1_1D514(void);
+extern void skinTest_init(void);
 extern void fn_1_26AF8(void);
 extern void sndTestStart(void);
 extern void fn_1_24778(void);
@@ -193,7 +193,7 @@ void debugMenu_update(void) {
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 2:
-            insertSceneTask(fn_1_17D90, 10);
+            insertSceneTask(charView_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 3:
@@ -201,7 +201,7 @@ void debugMenu_update(void) {
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 4:
-            insertSceneTask(fn_1_1D514, 10);
+            insertSceneTask(skinTest_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 5:

@@ -75,7 +75,7 @@ extern void ropeInit(u8 arg0, void *arg1, void *arg2, f32 arg3, f32 arg4);
 extern void convertTextureHeader(void *arg0);
 extern void fn_800BDA24(void *arg0);
 extern void drawActorObjectTable(void *arg0, void *arg1);
-extern void fn_1_121D4(void *arg0);
+extern void charView_freeCamera(void *arg0);
 extern void *_OSAllocFromHeap(s32 arg0, s32 arg1);
 extern void copyTextureRect(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
 extern void debugSetupVtxFormat(GXTevMode mode, s32 texFrac, BOOL hasNormals);
@@ -1455,7 +1455,7 @@ void fn_1_23B54(void) {
         }
     }
 
-    fn_1_121D4(lbl_1_bss_43EE0);
+    charView_freeCamera(lbl_1_bss_43EE0);
 
     if (item->paused == FALSE) {
         item->visibleCols = fn_1_23098(lbl_1_bss_47010, *(Mtx *)lbl_1_bss_43EE0,
@@ -2207,7 +2207,7 @@ void fn_1_21408(void) {
         item->func = fn_1_24778;
     }
 
-    fn_1_121D4(lbl_1_bss_43EE0);
+    charView_freeCamera(lbl_1_bss_43EE0);
 
     if (*((u8 *)item + 0x23) != 0) {
         f32 windMul;

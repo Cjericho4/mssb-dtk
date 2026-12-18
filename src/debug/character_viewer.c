@@ -108,7 +108,7 @@ static u8 gap_69EC[4];
 static u8 lbl_1_bss_6988[1][0x64];
 static DbgSel lbl_1_bss_6940[1];
 static DbgBuf68FC lbl_1_bss_68FC;
-static DbgBuf67E0 lbl_1_bss_67E0;
+static DbgBuf67E0 gCharViewCamera;
 static void *lbl_1_bss_67CC[5];
 static void *lbl_1_bss_67B8[5];
 static u8 lbl_1_bss_60EC[0x6CC];
@@ -131,8 +131,8 @@ static u8 lbl_1_bss_5F78;
 static f32 lbl_1_bss_5F74;
 static u8 lbl_1_bss_5F73;
 static u8 lbl_1_bss_5F72;
-static u8 lbl_1_bss_5F71;
-static s8 lbl_1_bss_5F70;
+static u8 gCharViewPage;
+static s8 gCharViewLightIndex;
 static u32 lbl_1_bss_5F6C;
 static u8 gap_5F6B;
 static u8 gap_5F6A;
@@ -181,7 +181,7 @@ static u8 gap_3083;
 static u8 gap_3082;
 static u8 lbl_1_bss_3081;
 static u8 lbl_1_bss_3080;
-static s32 lbl_1_bss_307C;
+static s32 gCharViewCursor;
 static u8 gap_307B;
 static u8 gap_307A;
 static u8 gap_3079;
@@ -238,13 +238,13 @@ static const char *lbl_1_data_1F1C[54] = {
     "KARON W   ", "KARON G   ", "KARON R   ", "KARON B   ",
     "F BROS.   ", "B BROS.   ",
 };
-static char lbl_1_data_1FF4[14][0x40] = {
+static char gFieldPositionNames[14][0x40] = {
     "PITCHER", "CATCHER", "1B     ", "2B     ",
     "3B     ", "SS     ", "LEFT   ", "CENTER ",
     "RIGHT  ", "BATTER ", "RUNNER1", "RUNNER2",
     "RUNNER3", "",
 };
-static const char *lbl_1_data_2374[7] = {
+static const char *gMotionCategoryNames[7] = {
     "Batter", "Runner", "Fielder", "Pitcher",
     "Catcher", "Dir", "Other",
 };
@@ -253,7 +253,7 @@ static u8 lbl_1_data_2390[8] = {
     0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00,
 };
 
-static DbgFileEnt lbl_1_data_2398[2052] = {
+static DbgFileEnt CharacterMotionFiles_debug[2052] = {
     {"char/nin00/model0.dat", 0x4001E0CC, 0x0, 0x12DE4}, {"char/nin00/model1.dat", 0x4000D740, 0x0, 0x9230},
     {"char/nin00/motb.dat", 0x400EA74C, 0x0, 0x8FEF4}, {"char/nin00/motr.dat", 0x400696D4, 0x0, 0x40DAC},
     {"char/nin00/motf.dat", 0x400ECCFC, 0x0, 0x892A8}, {"char/nin00/motp.dat", 0x4009DD04, 0x0, 0x656A0},
@@ -1347,7 +1347,7 @@ static void * lbl_1_data_A950[10] = {
     (void *)0x3030000, (void *)0x0, (void *)0x0, (void *)0x0, "HAND", "GLOVE",
 };
 
-static s16 lbl_1_data_A978[NUM_CHOOSABLE_CHARACTERS] = {
+static s16 gCharViewCharacterIds[NUM_CHOOSABLE_CHARACTERS] = {
     0, 1, 2, 3, 4, 5, 6, 7,
     8, 9, 10, 11, 12, 13, 14, 15,
     16, 17, 18, 19, 20, 21, 22, 23,
@@ -1383,8 +1383,8 @@ static void * lbl_1_data_ABA8[3] = {
     (void *)0x1000000, "MARIO CRAY", "MARIO GRASS",
 };
 
-static void (*lbl_1_data_ABB4[18])(void) = {
-    fn_1_15170, fn_1_14FB8, fn_1_165E0, fn_1_15CE0, fn_1_15760, fn_1_1540C, fn_1_151F8, fn_1_E098, fn_1_EA20,
+static void (*gCharViewPages[18])(void) = {
+    charView_topPage, charView_mainPage, charView_editLights, fn_1_15CE0, fn_1_15760, fn_1_1540C, fn_1_151F8, fn_1_E098, fn_1_EA20,
     fn_1_106C4, fn_1_10458, fn_1_10044, fn_1_FB98, fn_1_F6E4, fn_1_F37C, fn_1_F2F8, fn_1_F0D0, fn_1_F040,
 };
 
@@ -1393,8 +1393,8 @@ static char lbl_1_data_ABFC[0x40] = "CAMERA";
 static char lbl_1_data_AC3C[0x40] = "MODEL";
 
 static DbgCallRow lbl_1_data_AC7C[2] = {
-    {2, fn_1_17954},
-    {2, fn_1_17954},
+    {2, charView_setNearProjection},
+    {2, charView_setNearProjection},
 };
 
 static f32 lbl_1_data_AC8C = -2.0f;
@@ -1404,8 +1404,8 @@ static void * lbl_1_data_AC90[3] = {
 };
 
 static DbgDrawRow lbl_1_data_AC9C[2] = {
-    {2, (void *)fn_1_12F18},
-    {2, (void *)fn_1_12F18},
+    {2, (void *)charView_drawModel},
+    {2, (void *)charView_drawModel},
 };
 
 static f32 lbl_1_data_AD0C[3] = {
@@ -2090,27 +2090,27 @@ static s32 lbl_1_data_F228[20] = {
 
 static s32 *lbl_1_data_F278[3] = {lbl_1_data_F188, lbl_1_data_F1D8, lbl_1_data_F228};
 
-static DbgRowTbl lbl_1_data_F4D4;
+static DbgRowTbl gMotionSetList;
 
 // .text:0x00017D90 size:0x16C
-void fn_1_17D90(void) {
+void charView_init(void) {
     setMemoryStackLo(lbl_80366158.hi);
     currentDrawingItem->state = 0;
-    currentDrawingItem->func = fn_1_17B5C;
-    fn_1_D7A4(0);
-    while ((s8)lbl_1_data_F4D4.tbl[lbl_1_data_F4D4.cur].name[0] != 0) {
-        lbl_1_data_F4D4.cur++;
+    currentDrawingItem->func = charView_initSlots;
+    charView_applyMotionSet(0);
+    while ((s8)gMotionSetList.tbl[gMotionSetList.cur].name[0] != 0) {
+        gMotionSetList.cur++;
     }
 }
 
 // .text:0x00017B5C size:0x234
-void fn_1_17B5C(void) {
+void charView_initSlots(void) {
     s32 i;
     s32 first;
     lbl_1_bss_5F62 = -1;
     lbl_1_bss_5F60 = 4;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        lbl_1_bss_60A4[i] = lbl_1_data_A978[i] != -1;
+        lbl_1_bss_60A4[i] = gCharViewCharacterIds[i] != -1;
     }
     for (i = 0; i < 1; i++) {
         for (first = 0; first < 7; first++) {
@@ -2124,7 +2124,7 @@ void fn_1_17B5C(void) {
         lbl_1_bss_6940[i].f46 = 0;
     }
     lbl_1_bss_5F5C = 0;
-    currentDrawingItem->func = fn_1_176EC;
+    currentDrawingItem->func = charView_selectCharacterTask;
     fn_80052D70();
 }
 
@@ -2170,30 +2170,30 @@ static inline void dbgMoveActor(void) {
 }
 
 // .text:0x000179CC size:0x190
-void fn_1_179CC(void) {
+void charView_updateCamera(void) {
     switch (lbl_1_bss_5F72) {
     case 0:
-        fn_1_121D4(&lbl_1_bss_67E0);
+        charView_freeCamera(&gCharViewCamera);
         break;
     case 1:
-        fn_1_126CC();
+        charView_followCamera();
         break;
     }
 }
 
 // .text:0x00017954 size:0x78
-void fn_1_17954(void) {
+void charView_setNearProjection(void) {
     Mtx44 m;
     C_MTXFrustum(m, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
     GXSetProjection(m, GX_PERSPECTIVE);
 }
 
 // .text:0x0001770C size:0x248
-void fn_1_1770C(void) {
+void charView_update(void) {
     BOOL f;
-    lbl_1_data_ABB4[lbl_1_bss_5F71]();
+    gCharViewPages[gCharViewPage]();
     f = FALSE;
-    if (lbl_1_bss_5F71 != 0) {
+    if (gCharViewPage != 0) {
         if (lbl_1_bss_5F68 == 0 || lbl_1_bss_5F64 != 0.0f) {
             f = TRUE;
         }
@@ -2203,9 +2203,9 @@ void fn_1_1770C(void) {
         insertSceneTask(fn_1_107B8, 0xFF);
         lbl_1_bss_5F5C = 2;
     }
-    fn_1_179CC();
-    PSMTXCopy(lbl_1_bss_67E0.mtx0, lbl_1_bss_68FC.mtx10);
-    fn_1_129D0();
+    charView_updateCamera();
+    PSMTXCopy(gCharViewCamera.mtx0, lbl_1_bss_68FC.mtx10);
+    charView_updateModels();
     PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AAC4[drawBufferIndex].mtx);
     addDrawCallback(7, &lbl_1_data_AAC4[drawBufferIndex]);
     if (lbl_1_bss_3078 != 0) {
@@ -2229,18 +2229,18 @@ void fn_1_1770C(void) {
 }
 
 // .text:0x000176EC size:0x20
-void fn_1_176EC(void) {
-    fn_1_1496C();
+void charView_selectCharacterTask(void) {
+    charView_selectCharacter();
 }
 
 // .text:0x00016978 size:0xD74
-void fn_1_16978(void) {
+void charView_loadCharacter(void) {
     s32 i;
     switch (currentDrawingItem->state) {
     case 0: {
         DbgScene *d;
         lbl_1_bss_3098 = 0;
-        d = (DbgScene *)insertSceneTask(fn_1_10560, 11);
+        d = (DbgScene *)insertSceneTask(charView_loadStarModel, 11);
         d->state = 0;
         currentDrawingItem->state++;
         break;
@@ -2266,7 +2266,7 @@ void fn_1_16978(void) {
     case 4:
         i = lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13;
         hugeAnimStruct.poolObjects[lbl_1_bss_5F73].p8 =
-            ARAMTransfer(&lbl_1_data_2398[lbl_1_bss_3074 + i + lbl_1_bss_6940[lbl_1_bss_5F73].f46], 0, 0, 0);
+            ARAMTransfer(&CharacterMotionFiles_debug[lbl_1_bss_3074 + i + lbl_1_bss_6940[lbl_1_bss_5F73].f46], 0, 0, 0);
         currentDrawingItem->state++;
         break;
     case 5:
@@ -2277,7 +2277,7 @@ void fn_1_16978(void) {
     case 6:
         if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 0] != 0) {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[0] = ARAMTransfer(
-                &lbl_1_data_2398[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 2], 0, 0, 0);
+                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 2], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[0] = NULL;
@@ -2293,7 +2293,7 @@ void fn_1_16978(void) {
     case 8:
         if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 1] != 0) {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[1] = ARAMTransfer(
-                &lbl_1_data_2398[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 3], 0, 0, 0);
+                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 3], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[1] = NULL;
@@ -2309,7 +2309,7 @@ void fn_1_16978(void) {
     case 10:
         if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 2] != 0) {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[2] = ARAMTransfer(
-                &lbl_1_data_2398[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 4], 0, 0, 0);
+                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 4], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[2] = NULL;
@@ -2325,7 +2325,7 @@ void fn_1_16978(void) {
     case 12:
         if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 3] != 0) {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[3] = ARAMTransfer(
-                &lbl_1_data_2398[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 5], 0, 0, 0);
+                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 5], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[3] = NULL;
@@ -2341,7 +2341,7 @@ void fn_1_16978(void) {
     case 14:
         if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 4] != 0) {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[4] = ARAMTransfer(
-                &lbl_1_data_2398[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 6], 0, 0, 0);
+                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 6], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[4] = NULL;
@@ -2357,7 +2357,7 @@ void fn_1_16978(void) {
     case 16:
         if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 5] != 0) {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[5] = ARAMTransfer(
-                &lbl_1_data_2398[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 7], 0, 0, 0);
+                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 7], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[5] = NULL;
@@ -2373,7 +2373,7 @@ void fn_1_16978(void) {
     case 18:
         if (lbl_1_data_2390[lbl_1_bss_5F73 * 7 + 6] != 0) {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[6] = ARAMTransfer(
-                &lbl_1_data_2398[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 8], 0, 0, 0);
+                &CharacterMotionFiles_debug[lbl_1_bss_3074 + lbl_1_bss_68FC.f40[lbl_1_bss_5F73] * 0x13 + 8], 0, 0, 0);
             currentDrawingItem->state++;
         } else {
             hugeAnimStruct.poolObjects[lbl_1_bss_5F73].tbl[6] = NULL;
@@ -2411,7 +2411,7 @@ void fn_1_16978(void) {
         }
         break;
     case 22: {
-        s16 v = lbl_1_data_A978[lbl_1_bss_68FC.f40[lbl_1_bss_5F73]];
+        s16 v = gCharViewCharacterIds[lbl_1_bss_68FC.f40[lbl_1_bss_5F73]];
         if (v >= 0) {
             lbl_1_bss_60A0[lbl_1_bss_5F73] = (u32)ARAMTransfer(&DebugCharacterHandFiles[v * 4], 0, 0, 0);
             currentDrawingItem->state++;
@@ -2436,7 +2436,7 @@ void fn_1_16978(void) {
         break;
     case 26: {
         u32 base = (u32)hugeAnimStruct.actLayout;
-        fn_1_D7A4(0);
+        charView_applyMotionSet(0);
         for (i = 0; i < 0x50; i++) {
             ((u32 *)hugeAnimStruct.actLayout)[i] = base + ((u32 *)base)[i];
         }
@@ -2493,33 +2493,33 @@ void fn_1_16978(void) {
     case 29:
         lbl_1_bss_5F73 = 0;
         currentDrawingItem->state = 0;
-        currentDrawingItem->func = fn_1_168C8;
+        currentDrawingItem->func = charView_finishLoad;
         break;
     }
 }
 
 // .text:0x000168C8 size:0xB0
-void fn_1_168C8(void) {
+void charView_finishLoad(void) {
     DbgScene *s = (DbgScene *)currentDrawingItem;
     if (!lbl_1_bss_3084) {
         lbl_1_bss_3084 = TRUE;
         s->tick = OSGetTick();
-        fn_1_135C0();
+        charView_setupModel();
         s->tick = OSGetTick() - s->tick;
     } else {
         lbl_1_bss_3084 = FALSE;
         s->state = 0;
         if (hugeAnimStruct.poolObjects[0].p8->f10 != 0) {
-            currentDrawingItem->func = fn_1_1770C;
+            currentDrawingItem->func = charView_update;
         } else {
-            currentDrawingItem->func = fn_1_1770C;
+            currentDrawingItem->func = charView_update;
         }
     }
 }
 
 // .text:0x000165E0 size:0x2E8
-void fn_1_165E0(void) {
-    DbgLight *light = ((DbgLight*)hugeAnimStruct.lights[lbl_1_bss_5F70]);
+void charView_editLights(void) {
+    DbgLight *light = ((DbgLight*)hugeAnimStruct.lights[gCharViewLightIndex]);
     s16 step = 0;
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_LEFT) {
@@ -2527,28 +2527,28 @@ void fn_1_165E0(void) {
     } else if (b & INPUT_BUTTON_RIGHT) {
         step = 1;
     } else if (b & INPUT_BUTTON_UP) {
-        if (--lbl_1_bss_307C < 0) {
-            lbl_1_bss_307C = 9;
+        if (--gCharViewCursor < 0) {
+            gCharViewCursor = 9;
         }
     } else if (b & INPUT_BUTTON_DOWN) {
-        if (++lbl_1_bss_307C >= 10) {
-            lbl_1_bss_307C = 0;
+        if (++gCharViewCursor >= 10) {
+            gCharViewCursor = 0;
         }
     } else if (BTN_PRESSED & INPUT_BUTTON_B) {
-        lbl_1_bss_5F70 = 0;
-        lbl_1_bss_307C = 0;
-        lbl_1_bss_5F71 = 1;
+        gCharViewLightIndex = 0;
+        gCharViewCursor = 0;
+        gCharViewPage = 1;
     }
     if (BTN_HELD & INPUT_BUTTON_X) {
         step *= 10;
     }
-    switch (lbl_1_bss_307C) {
+    switch (gCharViewCursor) {
     case 0:
-        lbl_1_bss_5F70 += step;
-        if (lbl_1_bss_5F70 < 0) {
-            lbl_1_bss_5F70 = 2;
-        } else if (lbl_1_bss_5F70 >= 3) {
-            lbl_1_bss_5F70 = 0;
+        gCharViewLightIndex += step;
+        if (gCharViewLightIndex < 0) {
+            gCharViewLightIndex = 2;
+        } else if (gCharViewLightIndex >= 3) {
+            gCharViewLightIndex = 0;
         }
         break;
     case 1:
@@ -2688,15 +2688,15 @@ s32 fn_1_160D8(s8 a, s8 b) {
 void fn_1_15CE0(void) {
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_UP) {
-        if (--lbl_1_bss_307C < 0) {
-            lbl_1_bss_307C = 5;
+        if (--gCharViewCursor < 0) {
+            gCharViewCursor = 5;
         }
     } else if (b & INPUT_BUTTON_DOWN) {
-        if (++lbl_1_bss_307C >= 6) {
-            lbl_1_bss_307C = 0;
+        if (++gCharViewCursor >= 6) {
+            gCharViewCursor = 0;
         }
     } else if (b & INPUT_BUTTON_LEFT) {
-        switch (lbl_1_bss_307C) {
+        switch (gCharViewCursor) {
         case 0:
             lbl_1_bss_5F72--;
             if (lbl_1_bss_5F72 >= 2) {
@@ -2704,7 +2704,7 @@ void fn_1_15CE0(void) {
             }
             break;
         case 2:
-            lbl_1_bss_67E0.f118 ^= 1;
+            gCharViewCamera.f118 ^= 1;
             break;
         case 3:
             *(u8 *)&lbl_1_data_1F1A ^= 1;
@@ -2721,7 +2721,7 @@ void fn_1_15CE0(void) {
             break;
         }
     } else if (b & INPUT_BUTTON_RIGHT) {
-        switch (lbl_1_bss_307C) {
+        switch (gCharViewCursor) {
         case 0:
             lbl_1_bss_5F72++;
             if (lbl_1_bss_5F72 >= 2) {
@@ -2729,7 +2729,7 @@ void fn_1_15CE0(void) {
             }
             break;
         case 2:
-            lbl_1_bss_67E0.f118 ^= 1;
+            gCharViewCamera.f118 ^= 1;
             break;
         case 3:
             *(u8 *)&lbl_1_data_1F1A ^= 1;
@@ -2746,14 +2746,14 @@ void fn_1_15CE0(void) {
             break;
         }
     } else if (b & INPUT_BUTTON_A) {
-        switch (lbl_1_bss_307C) {
+        switch (gCharViewCursor) {
         case 1:
             fn_1_1620C();
             break;
         }
     } else if (b & INPUT_BUTTON_B) {
-        lbl_1_bss_307C = 0;
-        lbl_1_bss_5F71 = 1;
+        gCharViewCursor = 0;
+        gCharViewPage = 1;
     }
 }
 
@@ -2764,15 +2764,15 @@ void fn_1_15760(void) {
     if (lbl_1_bss_5F5C == 0) {
         u16 b = BTN_REPEAT;
         if (b & INPUT_BUTTON_UP) {
-            if (--lbl_1_bss_307C < 0) {
-                lbl_1_bss_307C = 7;
+            if (--gCharViewCursor < 0) {
+                gCharViewCursor = 7;
             }
         } else if (b & INPUT_BUTTON_DOWN) {
-            if (++lbl_1_bss_307C >= 8) {
-                lbl_1_bss_307C = 0;
+            if (++gCharViewCursor >= 8) {
+                gCharViewCursor = 0;
             }
         } else if (b & INPUT_BUTTON_LEFT) {
-            switch (lbl_1_bss_307C) {
+            switch (gCharViewCursor) {
             case 0: {
                 s32 old = lbl_1_bss_6940[0].f44;
                 u8 k = lbl_1_bss_6940[0].f44;
@@ -2829,7 +2829,7 @@ void fn_1_15760(void) {
                 break;
             }
         } else if (b & INPUT_BUTTON_RIGHT) {
-            switch (lbl_1_bss_307C) {
+            switch (gCharViewCursor) {
             case 0: {
                 u8 k;
                 s32 old;
@@ -2891,7 +2891,7 @@ void fn_1_15760(void) {
         } else if (b & INPUT_BUTTON_START) {
             fn_1_CC24();
         } else if (b & INPUT_BUTTON_X) {
-            switch (lbl_1_bss_307C) {
+            switch (gCharViewCursor) {
             case 6:
                 if ((b & INPUT_BUTTON_X) && lbl_1_bss_5F68 != 0) {
                     lbl_1_bss_5F64 = lbl_1_data_ABA4;
@@ -2899,7 +2899,7 @@ void fn_1_15760(void) {
                 break;
             }
         } else if (b & INPUT_BUTTON_Y) {
-            switch (lbl_1_bss_307C) {
+            switch (gCharViewCursor) {
             case 6:
                 if ((b & INPUT_BUTTON_Y) && lbl_1_bss_5F68 != 0) {
                     lbl_1_bss_5F64 = -lbl_1_data_ABA4;
@@ -2907,7 +2907,7 @@ void fn_1_15760(void) {
                 break;
             }
         } else if (b & INPUT_BUTTON_A) {
-            switch (lbl_1_bss_307C) {
+            switch (gCharViewCursor) {
             case 6:
                 if ((b & INPUT_BUTTON_A) && lbl_1_bss_5F68 != 0) {
                     lbl_1_bss_5F64 = 1.0f;
@@ -2920,8 +2920,8 @@ void fn_1_15760(void) {
                 break;
             }
         } else if (b & INPUT_BUTTON_B) {
-            lbl_1_bss_307C = 0;
-            lbl_1_bss_5F71 = 1;
+            gCharViewCursor = 0;
+            gCharViewPage = 1;
         }
     }
     // fn_1_D71C(lbl_1_bss_5F73) written out with this function's i (result unused); the call form colours differently
@@ -2950,18 +2950,18 @@ void fn_1_1540C(void) {
         lbl_1_bss_3088 = base - 0x13;
     }
     top = lbl_1_bss_3088;
-    fn_1_C2DC((DbgTreeNode *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model->parts[0], buf, 0, 0x13, 4, &base, &top, &span);
+    charView_formatBoneTree((DbgTreeNode *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model->parts[0], buf, 0, 0x13, 4, &base, &top, &span);
     b = BTN_REPEAT;
     if (b & INPUT_BUTTON_UP) {
-        if (--lbl_1_bss_307C < 0) {
-            lbl_1_bss_307C = 5;
+        if (--gCharViewCursor < 0) {
+            gCharViewCursor = 5;
         }
     } else if (b & INPUT_BUTTON_DOWN) {
-        if (++lbl_1_bss_307C >= 6) {
-            lbl_1_bss_307C = 0;
+        if (++gCharViewCursor >= 6) {
+            gCharViewCursor = 0;
         }
     } else if (b & INPUT_BUTTON_LEFT) {
-        switch (lbl_1_bss_307C) {
+        switch (gCharViewCursor) {
         case 0:
             lbl_1_bss_3080 ^= 1;
             break;
@@ -2985,7 +2985,7 @@ void fn_1_1540C(void) {
             break;
         }
     } else if (b & INPUT_BUTTON_RIGHT) {
-        switch (lbl_1_bss_307C) {
+        switch (gCharViewCursor) {
         case 0:
             lbl_1_bss_3080 ^= 1;
             break;
@@ -3009,8 +3009,8 @@ void fn_1_1540C(void) {
             break;
         }
     } else if (b & INPUT_BUTTON_B) {
-        lbl_1_bss_307C = 0;
-        lbl_1_bss_5F71 = 1;
+        gCharViewCursor = 0;
+        gCharViewPage = 1;
     }
     {
         u16 id = hugeAnimStruct.poolObjects[0].partIdx[36];
@@ -3034,15 +3034,15 @@ void fn_1_1540C(void) {
 void fn_1_151F8(void) {
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_UP) {
-        if (--lbl_1_bss_307C < 0) {
-            lbl_1_bss_307C = 1;
+        if (--gCharViewCursor < 0) {
+            gCharViewCursor = 1;
         }
     } else if (b & INPUT_BUTTON_DOWN) {
-        if (++lbl_1_bss_307C >= 2) {
-            lbl_1_bss_307C = 0;
+        if (++gCharViewCursor >= 2) {
+            gCharViewCursor = 0;
         }
     } else if (b & INPUT_BUTTON_LEFT) {
-        switch (lbl_1_bss_307C) {
+        switch (gCharViewCursor) {
         case 0:
             fn_1_161D0();
             break;
@@ -3051,7 +3051,7 @@ void fn_1_151F8(void) {
             break;
         }
     } else if (b & INPUT_BUTTON_RIGHT) {
-        switch (lbl_1_bss_307C) {
+        switch (gCharViewCursor) {
         case 0:
             fn_1_161D0();
             break;
@@ -3060,26 +3060,26 @@ void fn_1_151F8(void) {
             break;
         }
     } else if (b & INPUT_BUTTON_B) {
-        lbl_1_bss_307C = 0;
-        lbl_1_bss_5F71 = 1;
+        gCharViewCursor = 0;
+        gCharViewPage = 1;
     }
 }
 
 // .text:0x00015170 size:0x88
-void fn_1_15170(void) {
+void charView_topPage(void) {
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_B) {
         setMemoryStackLo(lbl_80366158.hi);
         currentDrawingItem->state = 0;
-        currentDrawingItem->func = fn_1_176EC;
+        currentDrawingItem->func = charView_selectCharacterTask;
         lbl_1_bss_30B8 = TRUE;
     } else if (b & INPUT_BUTTON_A) {
-        lbl_1_bss_5F71 = 1;
+        gCharViewPage = 1;
     }
 }
 
 // .text:0x00014FB8 size:0x1B8
-void fn_1_14FB8(void) {
+void charView_mainPage(void) {
     DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_UP) {
@@ -3097,58 +3097,58 @@ void fn_1_14FB8(void) {
         switch (s->b20) {
         case 0:
             if (b & INPUT_BUTTON_A) {
-                lbl_1_bss_5F71 = 3;
+                gCharViewPage = 3;
             }
             break;
         case 1:
             if (b & INPUT_BUTTON_A) {
-                lbl_1_bss_5F71 = 4;
+                gCharViewPage = 4;
             }
             break;
         case 2:
             if (b & INPUT_BUTTON_A) {
-                lbl_1_bss_5F71 = 5;
+                gCharViewPage = 5;
             }
             break;
         case 3:
             if (b & INPUT_BUTTON_A) {
-                lbl_1_bss_5F71 = 6;
+                gCharViewPage = 6;
             }
             break;
         case 4:
             if (BTN_PRESSED & INPUT_BUTTON_A) {
-                lbl_1_bss_5F71 = 2;
+                gCharViewPage = 2;
             }
             break;
         case 5:
             if (BTN_PRESSED & INPUT_BUTTON_A) {
-                lbl_1_bss_5F71 = 8;
+                gCharViewPage = 8;
             }
             break;
         case 6:
             if (BTN_PRESSED & INPUT_BUTTON_A) {
-                lbl_1_bss_5F71 = 7;
+                gCharViewPage = 7;
             }
             break;
         case 7:
             if (b & INPUT_BUTTON_A) {
-                lbl_1_bss_5F71 = 9;
+                gCharViewPage = 9;
             }
             break;
         case 8:
             if (b & INPUT_BUTTON_A) {
-                lbl_1_bss_5F71 = 10;
+                gCharViewPage = 10;
             }
             break;
         }
     } else if (BTN_PRESSED & INPUT_BUTTON_B) {
-        lbl_1_bss_5F71 = 0;
+        gCharViewPage = 0;
         minigamesSetSomePointers();
     }
 }
 
 // .text:0x0001496C size:0x64C
-void fn_1_1496C(void) {
+void charView_selectCharacter(void) {
     DbgSceneB *s = (DbgSceneB *)currentDrawingItem;
     u16 b;
     // volatile read: the target keeps this dead load (only volatile accesses survive regalloc's dead-def deletion)
@@ -3201,10 +3201,10 @@ void fn_1_1496C(void) {
         hugeAnimStruct.objectPtrs[0]->f255 = 0;
         hugeAnimStruct.objectPtrs[0]->f254 = 0;
         fn_1_1347C();
-        fn_1_131E4();
+        charView_initLights();
         s->b20 = 0;
         currentDrawingItem->state = 0;
-        currentDrawingItem->func = fn_1_16978;
+        currentDrawingItem->func = charView_loadCharacter;
         currentDrawingItem->state = 0;
         lbl_1_bss_5F68 = 0;
         lbl_1_bss_5F64 = 0.0f;
@@ -3226,14 +3226,14 @@ void fn_1_14928(void) {
 void fn_1_148CC(void) {
     setMemoryStackLo(lbl_80366158.hi);
     currentDrawingItem->state = 0;
-    currentDrawingItem->func = fn_1_176EC;
+    currentDrawingItem->func = charView_selectCharacterTask;
     lbl_1_bss_30B8 = TRUE;
 }
 
 // .text:0x00014888 size:0x44
 void fn_1_14888(DbgLightHolder *h) {
-    if (lbl_1_bss_67E0.f118 != 0) {
-        setLITLightPtr(lbl_1_bss_67E0.light30);
+    if (gCharViewCamera.f118 != 0) {
+        setLITLightPtr(gCharViewCamera.light30);
     } else {
         setLITLightPtr(h->light70);
     }
@@ -3299,7 +3299,7 @@ void fn_1_14710(DbgPairObj *o) {
 }
 
 // .text:0x000135C0 size:0x1150
-void fn_1_135C0(void) {
+void charView_setupModel(void) {
     s32 j;
     HugeAnimStruct *h;
     s32 i;
@@ -3330,7 +3330,7 @@ void fn_1_135C0(void) {
                 }
             }
         }
-        if (lbl_1_data_A978[lbl_1_bss_68FC.f40[0]] >= 0) {
+        if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
             for (i = 0; i < 16; i++) {
                 ((u32 *)lbl_1_bss_60A0[j])[i] += lbl_1_bss_60A0[j];
             }
@@ -3347,7 +3347,7 @@ void fn_1_135C0(void) {
             haveActLayoutPointToGeoHeader(layout, geo);
             UpdateTexturePalettePointers(geo, tex);
         }
-        if (lbl_1_data_A978[lbl_1_bss_68FC.f40[0]] >= 0) {
+        if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
             for (i = 0; i <= 7; i += 2) {
                 void *l2 = ((void **)lbl_1_bss_60A0[j])[i];
                 void *g2 = ((void **)lbl_1_bss_60A0[j])[i + 1];
@@ -3385,7 +3385,7 @@ void fn_1_135C0(void) {
     if (lbl_1_bss_67CC[0] != NULL && lbl_1_bss_6940[lbl_1_bss_5F73].f46 == 0) {
         adjustInternalPointers(lbl_1_bss_67CC[0]);
         ACTActorRelated(lbl_1_bss_67CC[0], (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0]);
-        if (lbl_1_data_A978[lbl_1_bss_68FC.f40[0]] >= 0) {
+        if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
             for (i = 0; i < 4; i++) {
                 lbl_1_bss_67CC[i + 1] = ((void **)lbl_1_bss_60A0[0])[8 + i];
                 adjustInternalPointers(lbl_1_bss_67CC[i + 1]);
@@ -3522,23 +3522,23 @@ void fn_1_135C0(void) {
 // .text:0x0001347C size:0x144
 void fn_1_1347C(void) {
     Mtx44 m;
-    lbl_1_bss_67E0.f108 = 0.0f;
-    lbl_1_bss_67E0.f10C = -0.8f;
-    lbl_1_bss_67E0.f110 = 0.0f;
-    lbl_1_bss_67E0.fFC = 0.0f;
-    lbl_1_bss_67E0.f100 = 0.0f;
-    lbl_1_bss_67E0.f104 = 10.0f;
+    gCharViewCamera.f108 = 0.0f;
+    gCharViewCamera.f10C = -0.8f;
+    gCharViewCamera.f110 = 0.0f;
+    gCharViewCamera.fFC = 0.0f;
+    gCharViewCamera.f100 = 0.0f;
+    gCharViewCamera.f104 = 10.0f;
     C_MTXFrustum(m, -0.000175f, 0.000175f, 0.00025f, -0.00025f, 0.001f, 512.0f);
     GXSetProjection(m, GX_PERSPECTIVE);
     fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -0.001f, 1280.0f);
-    lbl_1_bss_67E0.f114 = 0;
-    lbl_1_bss_67E0.fF8 = 0.0f;
-    lbl_1_bss_67E0.fF0 = 0;
-    lbl_1_bss_67E0.fF2 = 0;
+    gCharViewCamera.f114 = 0;
+    gCharViewCamera.fF8 = 0.0f;
+    gCharViewCamera.fF0 = 0;
+    gCharViewCamera.fF2 = 0;
 }
 
 // .text:0x000131E4 size:0x298
-void fn_1_131E4(void) {
+void charView_initLights(void) {
     GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
     GXColor blue = {0x00, 0x00, 0xFF, 0xFF};
     GXColor red = {0xFF, 0x00, 0x00, 0xFF};
@@ -3566,7 +3566,7 @@ void fn_1_131E4(void) {
 }
 
 // .text:0x00012F8C size:0x258
-void fn_1_12F8C(DbgActorTbl *objs, Mtx cam) {
+void charView_applyAnimation(DbgActorTbl *objs, Mtx cam) {
     u16 i;
     for (i = 0; i < objs->count; i++) {
         DbgActorEnt *o = &objs->e[i];
@@ -3591,9 +3591,9 @@ void fn_1_12F8C(DbgActorTbl *objs, Mtx cam) {
                 fn_800BDA24(o);
                 if (lbl_1_bss_3081 != 0) {
                     Vec v;
-                    v.x = lbl_1_bss_67E0.f108 - hugeAnimStruct.poolObjects[i].pos.x;
-                    v.y = lbl_1_bss_67E0.f10C - hugeAnimStruct.poolObjects[i].pos.y;
-                    v.z = lbl_1_bss_67E0.f110 - hugeAnimStruct.poolObjects[i].pos.z;
+                    v.x = gCharViewCamera.f108 - hugeAnimStruct.poolObjects[i].pos.x;
+                    v.y = gCharViewCamera.f10C - hugeAnimStruct.poolObjects[i].pos.y;
+                    v.z = gCharViewCamera.f110 - hugeAnimStruct.poolObjects[i].pos.z;
                     aimBoneAtTarget(0, &v);
                     fn_80026130(0, lbl_1_data_ADC4, lbl_1_data_ADC0);
                 }
@@ -3619,9 +3619,9 @@ void fn_1_12F8C(DbgActorTbl *objs, Mtx cam) {
 }
 
 // .text:0x00012F18 size:0x74
-void fn_1_12F18(DbgBlob *s) {
+void charView_drawModel(DbgBlob *s) {
     fn_1_12820((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]), s->mtx8);
-    if (lbl_1_data_A978[lbl_1_bss_68FC.f40[0]] >= 0) {
+    if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
         drawActorObjectTable(lbl_1_bss_5F7C, s->mtx8);
     }
 }
@@ -3651,7 +3651,7 @@ static inline void dbgFeet(HugeAnimStruct *h) {
     h->objectPtrs[0]->flags |= 1;
 }
 
-// FLAGGED: duplicates fn_1_11C98's loop on a caller-supplied base; 11C98 cannot share it without changing its own code.
+// FLAGGED: duplicates charView_transformLights's loop on a caller-supplied base; 11C98 cannot share it without changing its own code.
 static inline void dbgLights(HugeAnimStruct *h) {
     s32 i;
     for (i = 0; i < 3; i++) {
@@ -3686,7 +3686,7 @@ static inline void dbgRecordFrame(BOOL on, s32 a, s32 b, f32 v) {
 }
 
 // .text:0x000129D0 size:0x548
-void fn_1_129D0(void) {
+void charView_updateModels(void) {
     DbgActorEnt *obj0;
     DbgActor *s;
     f32 speed;
@@ -3746,16 +3746,16 @@ void fn_1_129D0(void) {
     }
     PSMTXCopy(lbl_1_bss_68FC.mtx10, lbl_1_data_AC9C[drawBufferIndex].mtx);
     addDrawCallback(7, &lbl_1_data_AC9C[drawBufferIndex]);
-    if (lbl_1_data_A978[lbl_1_bss_68FC.f40[0]] >= 0) {
+    if (gCharViewCharacterIds[lbl_1_bss_68FC.f40[0]] >= 0) {
         fn_800BD8C4(lbl_1_bss_5F7C, lbl_1_bss_68FC.mtx10);
     }
     (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].applyControl = TRUE;
-    fn_1_12F8C((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]), lbl_1_bss_68FC.mtx10);
+    charView_applyAnimation((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]), lbl_1_bss_68FC.mtx10);
     (*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].applyControl = (lbl_1_bss_3080 == 0) & (lbl_1_bss_5F73 == 0);
     if (hugeAnimStruct._3083 != 0) {
         fn_80038EC4(&hugeAnimStruct.poolObjects[hugeAnimStruct._3084], (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[hugeAnimStruct._3084], 0);
     }
-    fn_8003414C(lbl_1_bss_67E0.mtx0);
+    fn_8003414C(gCharViewCamera.mtx0);
 }
 
 // .text:0x00012820 size:0x1B0
@@ -3802,12 +3802,12 @@ void fn_1_12820(DbgActorTbl *objs, Mtx cam) {
 }
 
 // .text:0x000126CC size:0x154
-void fn_1_126CC(void) {
+void charView_followCamera(void) {
     dbgMoveActor();
 }
 
 // .text:0x000121D4 size:0x4F8
-void fn_1_121D4(DbgBuf67E0 *p) {
+void charView_freeCamera(DbgBuf67E0 *p) {
     switch (p->f114) {
     case 0:
         fn_1_11F08(p);
@@ -3892,7 +3892,7 @@ void fn_1_11D00(DbgBuf67E0 *p) {
 }
 
 // .text:0x00011C98 size:0x68
-void fn_1_11C98(void) {
+void charView_transformLights(void) {
     s32 i;
     for (i = 0; i < 3; i++) {
         LITXForm(((DbgLight*)hugeAnimStruct.lights[i]), lbl_1_bss_68FC.mtx10);
@@ -4217,9 +4217,9 @@ void fn_1_107B8(void) {
 // .text:0x0001073C size:0x7C
 void fn_1_1073C(DbgActor *a) {
     Vec v;
-    v.x = lbl_1_bss_67E0.f108 - a->pos.x;
-    v.y = lbl_1_bss_67E0.f10C - a->pos.y;
-    v.z = lbl_1_bss_67E0.f110 - a->pos.z;
+    v.x = gCharViewCamera.f108 - a->pos.x;
+    v.y = gCharViewCamera.f10C - a->pos.y;
+    v.z = gCharViewCamera.f110 - a->pos.z;
     aimBoneAtTarget(0, &v);
     fn_80026130(0, lbl_1_data_ADC4, lbl_1_data_ADC0);
 }
@@ -4247,8 +4247,8 @@ void fn_1_106C4(void) {
     if (!(b & INPUT_BUTTON_B)) {
         return;
     }
-    lbl_1_bss_307C = 0;
-    lbl_1_bss_5F71 = 1;
+    gCharViewCursor = 0;
+    gCharViewPage = 1;
 }
 
 // .text:0x000106B4 size:0x10
@@ -4263,12 +4263,12 @@ u32 fn_1_106A4(void) {
 
 // .text:0x00010670 size:0x34
 void fn_1_10670(void) {
-    DbgScene *d = (DbgScene *)insertSceneTask(fn_1_10560, 11);
+    DbgScene *d = (DbgScene *)insertSceneTask(charView_loadStarModel, 11);
     d->state = 0;
 }
 
 // .text:0x00010560 size:0x110
-void fn_1_10560(void) {
+void charView_loadStarModel(void) {
     switch (currentDrawingItem->state) {
     case 0:
         lbl_1_bss_3094 = (u32)ARAMTransfer(teamStarModelFileDescriptorDebug, 0, 0, 0);
@@ -4295,29 +4295,29 @@ void fn_1_10560(void) {
 void fn_1_10458(void) {
     if (lbl_1_bss_3098 == 0) {
         if (lbl_1_bss_3094 == 0) {
-            DbgScene *d = (DbgScene *)insertSceneTask(fn_1_10560, 11);
+            DbgScene *d = (DbgScene *)insertSceneTask(charView_loadStarModel, 11);
             d->state = 0;
         }
     } else {
         u16 b = BTN_REPEAT;
         if (b & INPUT_BUTTON_UP) {
-            if (lbl_1_bss_307C != 0) {
-                lbl_1_bss_307C--;
+            if (gCharViewCursor != 0) {
+                gCharViewCursor--;
             } else {
-                lbl_1_bss_307C = 6;
+                gCharViewCursor = 6;
             }
         } else if (b & INPUT_BUTTON_DOWN) {
-            lbl_1_bss_307C++;
-            if (lbl_1_bss_307C == 7) {
-                lbl_1_bss_307C = 0;
+            gCharViewCursor++;
+            if (gCharViewCursor == 7) {
+                gCharViewCursor = 0;
             }
         } else if (!(b & INPUT_BUTTON_LEFT) && !(b & INPUT_BUTTON_RIGHT)) {
             if (b & INPUT_BUTTON_A) {
-                lbl_1_bss_5F71 += lbl_1_bss_307C + 1;
-                lbl_1_bss_307C = 0;
+                gCharViewPage += gCharViewCursor + 1;
+                gCharViewCursor = 0;
             } else if (b & INPUT_BUTTON_B) {
-                lbl_1_bss_307C = 0;
-                lbl_1_bss_5F71 = 1;
+                gCharViewCursor = 0;
+                gCharViewPage = 1;
             }
         }
     }
@@ -4328,15 +4328,15 @@ void fn_1_10044(void) {
     u16 rep = BTN_REPEAT;
     s32 step;
     if (rep & INPUT_BUTTON_UP) {
-        if (lbl_1_bss_307C != 0) {
-            lbl_1_bss_307C--;
+        if (gCharViewCursor != 0) {
+            gCharViewCursor--;
         } else {
-            lbl_1_bss_307C = 4;
+            gCharViewCursor = 4;
         }
     } else if (rep & INPUT_BUTTON_DOWN) {
-        lbl_1_bss_307C++;
-        if (lbl_1_bss_307C == 5) {
-            lbl_1_bss_307C = 0;
+        gCharViewCursor++;
+        if (gCharViewCursor == 5) {
+            gCharViewCursor = 0;
         }
     } else if (rep & INPUT_BUTTON_LEFT) {
         u16 held = BTN_HELD;
@@ -4347,7 +4347,7 @@ void fn_1_10044(void) {
         } else {
             step = 1;
         }
-        switch (lbl_1_bss_307C) {
+        switch (gCharViewCursor) {
         case 0:
             lbl_1_data_ADF4 -= step;
             if (lbl_1_data_ADF4 < 0) {
@@ -4379,7 +4379,7 @@ void fn_1_10044(void) {
         } else {
             step = 1;
         }
-        switch (lbl_1_bss_307C) {
+        switch (gCharViewCursor) {
         case 0:
             lbl_1_data_ADF4 += step;
             if (lbl_1_data_ADF4 >= 0x1400) {
@@ -4417,8 +4417,8 @@ void fn_1_10044(void) {
                         lbl_1_data_ADF8, lbl_1_data_ADFC, lbl_1_data_AE00, 0);
         }
     } else if (rep & INPUT_BUTTON_B) {
-        lbl_1_bss_307C = 0;
-        lbl_1_bss_5F71 = 10;
+        gCharViewCursor = 0;
+        gCharViewPage = 10;
     }
 }
 
@@ -4427,15 +4427,15 @@ void fn_1_FB98(void) {
     u16 rep = BTN_REPEAT;
     s32 step;
     if (rep & INPUT_BUTTON_UP) {
-        if (lbl_1_bss_307C != 0) {
-            lbl_1_bss_307C--;
+        if (gCharViewCursor != 0) {
+            gCharViewCursor--;
         } else {
-            lbl_1_bss_307C = 7;
+            gCharViewCursor = 7;
         }
     } else if (rep & INPUT_BUTTON_DOWN) {
-        lbl_1_bss_307C++;
-        if (lbl_1_bss_307C == 8) {
-            lbl_1_bss_307C = 0;
+        gCharViewCursor++;
+        if (gCharViewCursor == 8) {
+            gCharViewCursor = 0;
         }
     } else if (rep & INPUT_BUTTON_LEFT) {
         u16 held = BTN_HELD;
@@ -4446,7 +4446,7 @@ void fn_1_FB98(void) {
         } else {
             step = 1;
         }
-        switch (lbl_1_bss_307C) {
+        switch (gCharViewCursor) {
         case 0:
             if (--lbl_1_bss_309C < 0) {
                 lbl_1_bss_309C = 13;
@@ -4489,7 +4489,7 @@ void fn_1_FB98(void) {
         } else {
             step = 1;
         }
-        switch (lbl_1_bss_307C) {
+        switch (gCharViewCursor) {
         case 0:
             if (++lbl_1_bss_309C >= 14) {
                 lbl_1_bss_309C = 0;
@@ -4525,13 +4525,13 @@ void fn_1_FB98(void) {
             lbl_1_bss_30A0 = (lbl_1_bss_30A0 + 1) % 16;
         }
     } else if (BTN_REPEAT & INPUT_BUTTON_B) {
-        lbl_1_bss_307C = 0;
-        lbl_1_bss_5F71 = 10;
+        gCharViewCursor = 0;
+        gCharViewPage = 10;
     }
 }
 
 // .text:0x0000F798 size:0x400
-void fn_1_F798(s32 *vals, u8 *map, s32 n) {
+void charView_editEffectParam(s32 *vals, u8 *map, s32 n) {
     s32 s, m, l;
     u16 held = BTN_HELD;
     u16 rep;
@@ -4551,22 +4551,22 @@ void fn_1_F798(s32 *vals, u8 *map, s32 n) {
     }
     rep = BTN_REPEAT;
     if (rep & INPUT_BUTTON_UP) {
-        if (lbl_1_bss_307C != 0) {
-            lbl_1_bss_307C--;
+        if (gCharViewCursor != 0) {
+            gCharViewCursor--;
         } else {
-            lbl_1_bss_307C = n - 1;
+            gCharViewCursor = n - 1;
         }
         return;
     }
     if (rep & INPUT_BUTTON_DOWN) {
-        lbl_1_bss_307C++;
-        if (lbl_1_bss_307C == n) {
-            lbl_1_bss_307C = 0;
+        gCharViewCursor++;
+        if (gCharViewCursor == n) {
+            gCharViewCursor = 0;
         }
         return;
     }
     if (rep & INPUT_BUTTON_LEFT) {
-        v = map[lbl_1_bss_307C];
+        v = map[gCharViewCursor];
         switch (v) {
         case 1:
             vals[v] = (vals[v] + 0x29) % 0x2A;
@@ -4601,8 +4601,8 @@ void fn_1_F798(s32 *vals, u8 *map, s32 n) {
         case 21:
         case 22:
             vals[v] -= s;
-            if (vals[map[lbl_1_bss_307C]] < 0) {
-                vals[map[lbl_1_bss_307C]] = 0;
+            if (vals[map[gCharViewCursor]] < 0) {
+                vals[map[gCharViewCursor]] = 0;
             }
             break;
         case 10:
@@ -4611,8 +4611,8 @@ void fn_1_F798(s32 *vals, u8 *map, s32 n) {
         case 12:
         case 13:
             vals[v] -= l;
-            if (vals[map[lbl_1_bss_307C]] < 0) {
-                vals[map[lbl_1_bss_307C]] = 0;
+            if (vals[map[gCharViewCursor]] < 0) {
+                vals[map[gCharViewCursor]] = 0;
             }
             break;
         case 23:
@@ -4634,7 +4634,7 @@ void fn_1_F798(s32 *vals, u8 *map, s32 n) {
         }
         }
     } else if (rep & INPUT_BUTTON_RIGHT) {
-        v = map[lbl_1_bss_307C];
+        v = map[gCharViewCursor];
         switch (v) {
         case 1:
             vals[v] = (vals[v] + 1) % 0x2A;
@@ -4662,8 +4662,8 @@ void fn_1_F798(s32 *vals, u8 *map, s32 n) {
         case 11:
         case 21:
             vals[v] += s;
-            if (vals[map[lbl_1_bss_307C]] > 0xFF) {
-                vals[map[lbl_1_bss_307C]] = 0xFF;
+            if (vals[map[gCharViewCursor]] > 0xFF) {
+                vals[map[gCharViewCursor]] = 0xFF;
             }
             break;
         case 22:
@@ -4701,13 +4701,13 @@ void fn_1_F798(s32 *vals, u8 *map, s32 n) {
 void fn_1_F6E4(void) {
     s32 *p = lbl_1_data_F0BC;
     Vec v = {0.0f, 0.0f, 10.0f};
-    fn_1_F798(p, lbl_1_data_F0A8, 12);
+    charView_editEffectParam(p, lbl_1_data_F0A8, 12);
     if (BTN_REPEAT & INPUT_BUTTON_A) {
         p[0] = lbl_1_bss_3098;
         fn_80031CA4(&v, p);
     } else if (BTN_REPEAT & INPUT_BUTTON_B) {
-        lbl_1_bss_307C = 0;
-        lbl_1_bss_5F71 = 10;
+        gCharViewCursor = 0;
+        gCharViewPage = 10;
     }
 }
 
@@ -4725,7 +4725,7 @@ static s32 lbl_1_data_F2A0[21] = {
     0x0, 0x0, 0x0, 0x0, 0x0,
 };
 
-static s32 lbl_1_data_F2F4[120] = {
+static s32 gMotionSetRows[120] = {
     0x54455354, 0x0, 0x0, 0x0, 0x1370000, 0x1BFFFE, 0x11E0000, 0xFFFE,
     0x11E0000, 0xFFFE, 0x11E0000, 0xFFFE, 0x11E0000, 0xFFFE, 0x0, 0x0,
     0x0, 0x0, 0x0, 0x0, 0x54455354, 0x0, 0x0, 0x0,
@@ -4743,7 +4743,7 @@ static s32 lbl_1_data_F2F4[120] = {
     0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
 };
 
-static DbgRowTbl lbl_1_data_F4D4 = {0, 0, (DbgRow *)lbl_1_data_F2F4};
+static DbgRowTbl gMotionSetList = {0, 0, (DbgRow *)gMotionSetRows};
 
 // .text:0x0000F50C size:0x1D8
 void fn_1_F50C(void) {
@@ -4790,7 +4790,7 @@ void fn_1_F50C(void) {
 
 // .text:0x0000F37C size:0x190
 void fn_1_F37C(void) {
-    fn_1_F798(lbl_1_data_F10C, lbl_1_data_F0A8, 18);
+    charView_editEffectParam(lbl_1_data_F10C, lbl_1_data_F0A8, 18);
     if (BTN_REPEAT & (INPUT_BUTTON_A | INPUT_BUTTON_START)) {
         DbgSceneP *d;
         u32 v = lbl_1_bss_3098;
@@ -4813,8 +4813,8 @@ void fn_1_F37C(void) {
         lbl_1_bss_30A4 += 2;
         d->b3F = (BTN_REPEAT & INPUT_BUTTON_START) != 0;
     } else if (BTN_REPEAT & INPUT_BUTTON_B) {
-        lbl_1_bss_307C = 0;
-        lbl_1_bss_5F71 = 10;
+        gCharViewCursor = 0;
+        gCharViewPage = 10;
     }
 }
 
@@ -4826,8 +4826,8 @@ void fn_1_F2F8(void) {
         fn_800324EC(lbl_1_data_F17C[0], 0, -1, lbl_80108B90);
     } else if (b & INPUT_BUTTON_B) {
         lbl_80108B90[0] = 0;
-        lbl_1_bss_307C = 0;
-        lbl_1_bss_5F71 = 10;
+        gCharViewCursor = 0;
+        gCharViewPage = 10;
     }
 }
 
@@ -4857,7 +4857,7 @@ void fn_1_F1D8(void) {
 
 // .text:0x0000F0D0 size:0x108
 void fn_1_F0D0(void) {
-    fn_1_F798(lbl_1_data_F278[lbl_1_bss_30A8], lbl_1_data_F284.map, 16);
+    charView_editEffectParam(lbl_1_data_F278[lbl_1_bss_30A8], lbl_1_data_F284.map, 16);
     if (BTN_REPEAT & INPUT_BUTTON_START) {
         lbl_1_bss_30A8 = (lbl_1_bss_30A8 + 1) % 3;
     } else if (BTN_HELD & INPUT_BUTTON_A) {
@@ -4872,8 +4872,8 @@ void fn_1_F0D0(void) {
             d->w24 = 4;
         }
     } else if (BTN_REPEAT & INPUT_BUTTON_B) {
-        lbl_1_bss_307C = 0;
-        lbl_1_bss_5F71 = 10;
+        gCharViewCursor = 0;
+        gCharViewPage = 10;
     }
 }
 
@@ -4885,8 +4885,8 @@ void fn_1_F040(void) {
         lbl_1_data_F2A0[0] = lbl_1_bss_3098;
         fn_8002955C(&v, 0, lbl_1_data_F2A0);
     } else if (b & INPUT_BUTTON_B) {
-        lbl_1_bss_307C = 0;
-        lbl_1_bss_5F71 = 10;
+        gCharViewCursor = 0;
+        gCharViewPage = 10;
     }
 }
 
@@ -4984,7 +4984,7 @@ void fn_1_EA20(void) {
     case 1:
         if (BTN_PRESSED & INPUT_BUTTON_B) {
             lbl_1_bss_30B0 = 0;
-            lbl_1_bss_5F71 = 1;
+            gCharViewPage = 1;
         } else if (BTN_REPEAT & INPUT_BUTTON_LEFT) {
             lbl_1_bss_30B4--;
             if (lbl_1_bss_30B4 < 0) {
@@ -5035,9 +5035,9 @@ void fn_1_E9F8(DbgModel *m, s32 start, s32 count) {
 
 // .text:0x0000E8D4 size:0x124
 void fn_1_E8D4(void) {
-    fn_1_D7A4(0);
-    while ((s8)lbl_1_data_F4D4.tbl[lbl_1_data_F4D4.cur].name[0] != 0) {
-        lbl_1_data_F4D4.cur++;
+    charView_applyMotionSet(0);
+    while ((s8)gMotionSetList.tbl[gMotionSetList.cur].name[0] != 0) {
+        gMotionSetList.cur++;
     }
 }
 
@@ -5048,21 +5048,21 @@ void fn_1_E098(void) {
         switch (i) {
         case 8:
             if (i == lbl_1_bss_30B6) {
-                s16 prev = lbl_1_data_F4D4.sel;
+                s16 prev = gMotionSetList.sel;
                 u16 rep = BTN_REPEAT;
                 if (rep & INPUT_BUTTON_LEFT) {
                     if (prev == 0) {
-                        lbl_1_data_F4D4.sel = lbl_1_data_F4D4.cur;
+                        gMotionSetList.sel = gMotionSetList.cur;
                     }
-                    lbl_1_data_F4D4.sel--;
+                    gMotionSetList.sel--;
                 } else if (rep & INPUT_BUTTON_RIGHT) {
-                    lbl_1_data_F4D4.sel = prev + 1;
-                    if (lbl_1_data_F4D4.sel == lbl_1_data_F4D4.cur) {
-                        lbl_1_data_F4D4.sel = 0;
+                    gMotionSetList.sel = prev + 1;
+                    if (gMotionSetList.sel == gMotionSetList.cur) {
+                        gMotionSetList.sel = 0;
                     }
                 }
-                if (prev != lbl_1_data_F4D4.sel) {
-                    fn_1_D7A4(lbl_1_data_F4D4.sel);
+                if (prev != gMotionSetList.sel) {
+                    charView_applyMotionSet(gMotionSetList.sel);
                 }
             }
             break;
@@ -5201,7 +5201,7 @@ void fn_1_E098(void) {
                 lbl_1_bss_30B7 = 0;
             }
         } else if (rep & INPUT_BUTTON_B) {
-            lbl_1_bss_5F71 = 1;
+            gCharViewPage = 1;
         }
     }
 }
@@ -5318,28 +5318,28 @@ void fn_1_D9B8(void) {
         fn_1_D300(&hugeAnimStruct.poolObjects[lbl_1_bss_5F73]);
     }
     if (BTN_REPEAT & INPUT_BUTTON_B) {
-        currentDrawingItem->func = fn_1_1770C;
+        currentDrawingItem->func = charView_update;
     }
     fn_1_D8A0();
 }
 
 // .text:0x0000D8A0 size:0x118
 void fn_1_D8A0(void) {
-    fn_1_17954();
-    fn_1_179CC();
-    PSMTXCopy(lbl_1_bss_67E0.mtx0, lbl_1_bss_68FC.mtx10);
+    charView_setNearProjection();
+    charView_updateCamera();
+    PSMTXCopy(gCharViewCamera.mtx0, lbl_1_bss_68FC.mtx10);
     addDrawCallback(7, &lbl_1_data_AA54[drawBufferIndex]);
     if (lbl_1_bss_3078 != 0) {
         addDrawCallback(7, &lbl_1_data_AB34[drawBufferIndex]);
     }
     addDrawCallback(7, &lbl_1_data_AAC4[drawBufferIndex]);
-    fn_1_129D0();
+    charView_updateModels();
 }
 
 // .text:0x0000D7A4 size:0xFC
-void fn_1_D7A4(s32 row) {
+void charView_applyMotionSet(s32 row) {
     u8 idx = lbl_1_bss_5F73;
-    DbgRow *r = &lbl_1_data_F4D4.tbl[row];
+    DbgRow *r = &gMotionSetList.tbl[row];
     DbgAnimEntry *tb;
     s32 i;
     i = 8;
@@ -5759,7 +5759,7 @@ void fn_1_C5A8(void) {
 }
 
 // .text:0x0000C2DC size:0x2CC
-s32 fn_1_C2DC(DbgTreeNode *n, char *buf, s32 pos, s32 w, s32 ret, s32 *rows, s32 *skip, s32 *left) {
+s32 charView_formatBoneTree(DbgTreeNode *n, char *buf, s32 pos, s32 w, s32 ret, s32 *rows, s32 *skip, s32 *left) {
     if (*skip == 0) {
         buf[pos] = '+';
         buf[pos + 1] = '\0';
@@ -5777,13 +5777,13 @@ s32 fn_1_C2DC(DbgTreeNode *n, char *buf, s32 pos, s32 w, s32 ret, s32 *rows, s32
         } else {
             buf[pos] = ' ';
         }
-        ret = fn_1_C2DC(n->child, buf, pos + 1, w, ret, rows, skip, left);
+        ret = charView_formatBoneTree(n->child, buf, pos + 1, w, ret, rows, skip, left);
         if (*left == 0) {
             return ret;
         }
     }
     if (n->sibling != NULL) {
-        ret = fn_1_C2DC(n->sibling, buf, pos, w, ret, rows, skip, left);
+        ret = charView_formatBoneTree(n->sibling, buf, pos, w, ret, rows, skip, left);
         if (*left == 0) {
             return ret;
         }

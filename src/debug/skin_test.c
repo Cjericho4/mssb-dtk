@@ -71,9 +71,9 @@ extern void LITXForm(void *light, Mtx m);
 #define PARTICLE_SLOT_COUNT 24
 
 
-static char gModeNames[7][0x20] = {"CAMERA", "MODEL", "OFF", "ON", "MIX", "BONE_ONLY", "MODEL_ONLY"};
+static char gSkinTestModeNames[7][0x20] = {"CAMERA", "MODEL", "OFF", "ON", "MIX", "BONE_ONLY", "MODEL_ONLY"};
 
-static u32 gModelFiles[24][4] = {
+static u32 SkinTestModelFiles[24][4] = {
     {0x40B, 0x40021A48, 0xE67B800, 0x18844},
     {0x40B, 0x4001C1FC, 0xE694800, 0x16E90},
     {0x40B, 0x4001E21C, 0xE6AB800, 0x146D0},
@@ -100,17 +100,17 @@ static u32 gModelFiles[24][4] = {
     {0x40B, 0x40006588, 0xE977800, 0x2F60},
 };
 
-static DbgDrawEntry gBackdropDraw[2] = {{0, fn_1_1ADA4}, {0, NULL}};
-static DbgDrawEntry gBoundsDraw[2] = {{0, fn_1_1A774}, {0, NULL}};
-static GXColor gFogColor = {0xFF, 0xFF, 0xFF, 0xFF};
+static DbgDrawEntry gSkinTestGridDraw[2] = {{0, skinTest_drawFloorGrid}, {0, NULL}};
+static DbgDrawEntry gSkinTestBoneDraw[2] = {{0, skinTest_drawBones}, {0, NULL}};
+static GXColor gSkinTestFogColor = {0xFF, 0xFF, 0xFF, 0xFF};
 static Vec gUpVec = {0.0f, 1.0f, 0.0f};
 static Vec gRotAccum = {0.0f, 0.0f, 0.0f};
 static s32 gParticleCfg[6] = {0x32, 0x7D0, 0x124F80, 0x186A0, 0x186A0, 0x3C};
 
-static DbgCamera gCamera;
-static DbgTexHeader *gTexTable[52];
-static E(u8, BOOL) gIsModel[PARTICLE_SLOT_COUNT];
-static DbgView gView;
+static DbgCamera gSkinTestCamera;
+static DbgTexHeader *gSkinTestTextures[52];
+static E(u8, BOOL) gSkinTestIsModel[PARTICLE_SLOT_COUNT];
+static DbgView gSkinTestView;
 static u8 gColor3;
 static u8 gColor2;
 static u8 gColor1;
@@ -118,14 +118,14 @@ static u8 gColor0;
 static u8 gFlag5;
 static u8 gFlag4;
 static u8 gFlag3;
-static u8 gSlot;
-static u16 gIndex;
+static u8 gSkinTestSlot;
+static u16 gSkinTestBone;
 
 // .text:0x0001D514 size:0x7C
-void fn_1_1D514(void) {
+void skinTest_init(void) {
     setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
     currentDrawingItem->state = 0;
-    currentDrawingItem->func = fn_1_1D470;
+    currentDrawingItem->func = skinTest_initSlots;
     gColor0 = 0xFF;
     gColor1 = 0xFF;
     gColor2 = 0xFF;
@@ -135,12 +135,12 @@ void fn_1_1D514(void) {
 }
 
 // .text:0x0001D470 size:0xA4
-void fn_1_1D470(void) {
+void skinTest_initSlots(void) {
     DbgScene *scene = DBG_SCENE();
     s32 i;
 
     for (i = 0; i < PARTICLE_SLOT_COUNT; i++) {
-        gView.visible[i] = 0;
+        gSkinTestView.visible[i] = 0;
     }
     scene->cursor = 0;
     currentDrawingItem->func = fn_1_1D450;
@@ -148,7 +148,7 @@ void fn_1_1D470(void) {
 
 // .text:0x0001D450 size:0x20
 void fn_1_1D450(void) {
-    fn_1_1CBE4();
+    skinTest_loadModels();
 }
 
 // .text:0x0001D110 size:0x340
@@ -159,7 +159,7 @@ void fn_1_1D110(void) {
     int i;
     f32 radToDeg;
 
-    fn_1_1B038();
+    skinTest_updateLights();
     radToDeg = 57.295776f;
     for (i = 0; i < PARTICLE_SLOT_COUNT; i++) {
         slot = &hugeAnimStruct.poolObjects[i];
@@ -171,15 +171,15 @@ void fn_1_1D110(void) {
         entry->speedPending = TRUE;
     }
     if (gFlag5 == 0) {
-        drawActorObjectTable(hugeAnimStruct.actorTables[0], gView.mtx);
+        drawActorObjectTable(hugeAnimStruct.actorTables[0], gSkinTestView.mtx);
     } else {
-        fn_1_1A290(hugeAnimStruct.actorTables[0], gView.mtx);
+        skinTest_drawActorTable(hugeAnimStruct.actorTables[0], gSkinTestView.mtx);
     }
     for (i = 0; i < (s32)PARTICLE_SLOT_COUNT; i++) { // long bound: the guard tests i itself (cmpwi r5)
         entry = &hugeAnimStruct.actorTables[0]->entries[i];
         entry->applyControl = TRUE;
     }
-    fn_800BD8C4(hugeAnimStruct.actorTables[0], gView.mtx);
+    fn_800BD8C4(hugeAnimStruct.actorTables[0], gSkinTestView.mtx);
 }
 
 // .text:0x0001D10C size:0x4
@@ -187,12 +187,12 @@ void fn_1_1D10C(void) {
 }
 
 // .text:0x0001D0E8 size:0x24
-void fn_1_1D0E8(ActorObjectEntry *entry) {
+void skinTest_setActorLights(ActorObjectEntry *entry) {
     setLITLightPtr((void *)entry->drawArgs[0]);
 }
 
 // .text:0x0001CBE4 size:0x504
-void fn_1_1CBE4(void) {
+void skinTest_loadModels(void) {
     DbgScene *scene = DBG_SCENE();
     int i;
     u32 *file;
@@ -200,14 +200,14 @@ void fn_1_1CBE4(void) {
     switch (currentDrawingItem->state) {
     case 0:
         for (i = 0; i < PARTICLE_SLOT_COUNT; i++) {
-            gIsModel[i] = FALSE;
+            gSkinTestIsModel[i] = FALSE;
         }
         scene->slot = 0;
         scene->mode16 = 0;
         scene->mode17 = 0;
         scene->mode18 = 1;
-        fn_1_1B6BC();
-        fn_1_1B0FC();
+        skinTest_resetCamera();
+        skinTest_initLights();
         currentDrawingItem->state = 2;
         break;
     case 1:
@@ -219,14 +219,14 @@ void fn_1_1CBE4(void) {
         }
         break;
     case 2:
-        file = gModelFiles[scene->slot];
+        file = SkinTestModelFiles[scene->slot];
         if ((char *)file[0] == "test/obj/skin/mario/model11.dat" || (char *)file[0] == "test/obj/skin/test01/model11.dat"
             || (char *)file[0] == "test/obj/skin/test02/model11.dat" || (char *)file[0] == "test/obj/skin/test03/model11.dat"
             || (char *)file[0] == "test/obj/skin/test04/model11.dat" || (char *)file[0] == "test/obj/skin/test05/model11.dat"
             || (char *)file[0] == "test/obj/skin/test06/model11.dat" || (char *)file[0] == "test/obj/skin/test07/model11.dat") {
-            gIsModel[scene->slot] = TRUE;
+            gSkinTestIsModel[scene->slot] = TRUE;
         }
-        hugeAnimStruct.poolObjects[scene->slot].file = ARAMTransfer(gModelFiles[scene->slot], 0, 0, 0);
+        hugeAnimStruct.poolObjects[scene->slot].file = ARAMTransfer(SkinTestModelFiles[scene->slot], 0, 0, 0);
         currentDrawingItem->state++;
         break;
     case 3:
@@ -237,13 +237,13 @@ void fn_1_1CBE4(void) {
     case 8:
         scene->slot = 0;
         currentDrawingItem->state = 0;
-        currentDrawingItem->func = fn_1_1C8C0;
+        currentDrawingItem->func = skinTest_setupModels;
         break;
     }
 }
 
 // .text:0x0001C8C0 size:0x324
-void fn_1_1C8C0(void) {
+void skinTest_setupModels(void) {
     u32 *file;
     void *geo;
     void *tex;
@@ -259,7 +259,7 @@ void fn_1_1C8C0(void) {
     for (i = 0; i < PARTICLE_SLOT_COUNT; i++) {
         if (i < PARTICLE_SLOT_COUNT) {
             file = hugeAnimStruct.poolObjects[i].file;
-            if (gIsModel[i]) {
+            if (gSkinTestIsModel[i]) {
                 for (k = 0; k < 5; k++) {
                     if (k == 4) {
                         hugeAnimStruct.poolObjects[i].anim = (u8 *)file + file[k];
@@ -276,23 +276,23 @@ void fn_1_1C8C0(void) {
             tex = (void *)hugeAnimStruct.poolObjects[i].file[0];
             geo = (void *)hugeAnimStruct.poolObjects[i].file[1];
             layout = (void *)hugeAnimStruct.poolObjects[i].file[2];
-            if (gIsModel[i]) {
+            if (gSkinTestIsModel[i]) {
                 skn = (void *)hugeAnimStruct.poolObjects[i].file[3];
             } else {
                 skn = NULL;
             }
             convertTextureHeader(tex);
             LoadActorLayout(layout);
-            if (gIsModel[i]) {
+            if (gSkinTestIsModel[i]) {
                 convertGeometryAndSknHeader(geo, skn);
             } else {
                 AdjustGEOPalettePointers(geo);
             }
-            gTexTable[i] = tex;
+            gSkinTestTextures[i] = tex;
             haveActLayoutPointToGeoHeader(layout, geo);
             UpdateTexturePalettePointers(geo, tex);
         }
-        if (gIsModel[i]) {
+        if (gSkinTestIsModel[i]) {
             anim = (int)hugeAnimStruct.poolObjects[i].anim;
         } else {
             anim = 0;
@@ -318,38 +318,38 @@ void fn_1_1C8C0(void) {
         slot->pos.z = 10.0f;
         slot->speed = 0.5f;
         slot->isFirst = (i == 0);
-        hugeAnimStruct.actorTables[0]->entries[i].callback = fn_1_1D0E8;
+        hugeAnimStruct.actorTables[0]->entries[i].callback = skinTest_setActorLights;
     }
-    currentDrawingItem->func = fn_1_1C3CC;
+    currentDrawingItem->func = skinTest_update;
 }
 
 // .text:0x0001C3CC size:0x4F4
-void fn_1_1C3CC(void) {
+void skinTest_update(void) {
     DbgScene *scene = DBG_SCENE();
     Mtx44 proj;
 
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    fn_1_1B7DC();
+    skinTest_handleInput();
     if (scene->mode17 != 0) {
-        fn_1_1B2C8();
+        skinTest_moveModel();
     } else {
-        fn_1_1B424();
+        skinTest_updateCamera();
     }
-    PSMTXCopy(gCamera.view, gView.mtx);
-    gSlot = scene->slot;
-    addDrawCallback(0, &gBackdropDraw[drawBufferIndex]);
+    PSMTXCopy(gSkinTestCamera.view, gSkinTestView.mtx);
+    gSkinTestSlot = scene->slot;
+    addDrawCallback(0, &gSkinTestGridDraw[drawBufferIndex]);
     if (scene->mode16 != 2) {
-        addDrawCallback(0, &gBoundsDraw[drawBufferIndex]);
+        addDrawCallback(0, &gSkinTestBoneDraw[drawBufferIndex]);
     }
     fn_1_1D110();
     if (scene->mode18 != 0) {
-        fn_1_1A3B4();
+        skinTest_drawTextures();
     }
 }
 
 // .text:0x0001B7DC size:0xBF0
-void fn_1_1B7DC(void) {
+void skinTest_handleInput(void) {
     DbgScene *scene = DBG_SCENE();
     GXColor fogOff = {0, 0, 0, 0};
     u16 proc;
@@ -411,7 +411,7 @@ void fn_1_1B7DC(void) {
         case 4:
             gFlag4 = !gFlag4;
             if (gFlag4) {
-                SetFog(GX_FOG_EXPONENT, 0.0f, 500.0f, 1.0f, 512.0f, gFogColor);
+                SetFog(GX_FOG_EXPONENT, 0.0f, 500.0f, 1.0f, 512.0f, gSkinTestFogColor);
             } else {
                 SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogOff);
             }
@@ -442,7 +442,7 @@ void fn_1_1B7DC(void) {
         case 5:
             gFlag3 = !gFlag3;
             if (gFlag3) {
-                fn_1_1957C();
+                skinTest_spawnParticles();
             } else {
                 minigamesSetSomePointers();
             }
@@ -477,7 +477,7 @@ void fn_1_1B7DC(void) {
         case 4:
             gFlag4 = !gFlag4;
             if (gFlag4) {
-                SetFog(GX_FOG_EXPONENT, 0.0f, 500.0f, 1.0f, 512.0f, gFogColor);
+                SetFog(GX_FOG_EXPONENT, 0.0f, 500.0f, 1.0f, 512.0f, gSkinTestFogColor);
             } else {
                 SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogOff);
             }
@@ -518,22 +518,22 @@ void fn_1_1B7DC(void) {
 }
 
 // .text:0x0001B6BC size:0x120
-void fn_1_1B6BC(void) {
+void skinTest_resetCamera(void) {
     Mtx44 proj;
 
-    gCamera.eye.x = 0.0f;
-    gCamera.eye.y = -0.8f;
-    gCamera.eye.z = 0.0f;
-    gCamera.target.x = 0.0f;
-    gCamera.target.y = 0.0f;
-    gCamera.target.z = 10.0f;
+    gSkinTestCamera.eye.x = 0.0f;
+    gSkinTestCamera.eye.y = -0.8f;
+    gSkinTestCamera.eye.z = 0.0f;
+    gSkinTestCamera.target.x = 0.0f;
+    gSkinTestCamera.target.y = 0.0f;
+    gSkinTestCamera.target.z = 10.0f;
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
     fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
 }
 
 // .text:0x0001B424 size:0x298
-void fn_1_1B424(void) {
+void skinTest_updateCamera(void) {
     Vec scaled;
     Vec dir = {0.0f, 0.0f, 100.0f};
     Mtx rotX;
@@ -543,15 +543,15 @@ void fn_1_1B424(void) {
     f32 s;
 
     if (!(PAD_CUR & INPUT_TRIGGER_Z)) {
-        gCamera.yaw -= PAD_S8(0x13);
-        gCamera.pitch += PAD_S8(0x12);
-        gCamera.strafe = (f32)PAD_S8(0x10) / -256.0f;
-        gCamera.forward = (f32)PAD_S8(0x11) / 256.0f;
-        gCamera.eye.y += (f32)PAD_U8(0x15) / 1024.0f;
-        gCamera.eye.y -= (f32)PAD_U8(0x14) / 1024.0f;
+        gSkinTestCamera.yaw -= PAD_S8(0x13);
+        gSkinTestCamera.pitch += PAD_S8(0x12);
+        gSkinTestCamera.strafe = (f32)PAD_S8(0x10) / -256.0f;
+        gSkinTestCamera.forward = (f32)PAD_S8(0x11) / 256.0f;
+        gSkinTestCamera.eye.y += (f32)PAD_U8(0x15) / 1024.0f;
+        gSkinTestCamera.eye.y -= (f32)PAD_U8(0x14) / 1024.0f;
     }
-    scaled.x = gCamera.yaw;
-    scaled.y = gCamera.pitch;
+    scaled.x = gSkinTestCamera.yaw;
+    scaled.y = gSkinTestCamera.pitch;
     scaled.z = 0.0f;
     PSVECScale(&scaled, 0.0000958738f, &scaled);
     PSMTXRotRad(rotX, 'X', scaled.x);
@@ -559,17 +559,17 @@ void fn_1_1B424(void) {
     s = rotY[0][2];
     c = rotY[0][0];
     PSMTXConcat(rotY, rotX, rot);
-    PSMTXMultVec(rot, &dir, &gCamera.target);
-    gCamera.eye.x += gCamera.forward * s - gCamera.strafe * c;
-    gCamera.eye.z += gCamera.forward * c + gCamera.strafe * s;
-    gCamera.target.x += gCamera.eye.x;
-    gCamera.target.y += gCamera.eye.y;
-    gCamera.target.z += gCamera.eye.z;
-    makeLookAtMatrix(gCamera.view, &gCamera.eye, &gUpVec, &gCamera.target);
+    PSMTXMultVec(rot, &dir, &gSkinTestCamera.target);
+    gSkinTestCamera.eye.x += gSkinTestCamera.forward * s - gSkinTestCamera.strafe * c;
+    gSkinTestCamera.eye.z += gSkinTestCamera.forward * c + gSkinTestCamera.strafe * s;
+    gSkinTestCamera.target.x += gSkinTestCamera.eye.x;
+    gSkinTestCamera.target.y += gSkinTestCamera.eye.y;
+    gSkinTestCamera.target.z += gSkinTestCamera.eye.z;
+    makeLookAtMatrix(gSkinTestCamera.view, &gSkinTestCamera.eye, &gUpVec, &gSkinTestCamera.target);
 }
 
 // .text:0x0001B2C8 size:0x15C
-void fn_1_1B2C8(void) {
+void skinTest_moveModel(void) {
     DbgSlot *slot = &hugeAnimStruct.poolObjects[DBG_SCENE()->slot];
     Vec pos;
 
@@ -591,7 +591,7 @@ void fn_1_1B2C8(void) {
 }
 
 // .text:0x0001B0FC size:0x1CC
-void fn_1_1B0FC(void) {
+void skinTest_initLights(void) {
     GXColor color0 = {0xFF, 0xFF, 0xFF, 0xFF};
     GXColor color1 = {0x00, 0x00, 0xFF, 0xFF};
 
@@ -611,7 +611,7 @@ void fn_1_1B0FC(void) {
 }
 
 // .text:0x0001B038 size:0xC4
-void fn_1_1B038(void) {
+void skinTest_updateLights(void) {
     GXColor color = {0xFF, 0xFF, 0xFF, 0xFF};
     StadiumLightInput *light = lbl_80367318;
     int i;
@@ -620,19 +620,19 @@ void fn_1_1B038(void) {
         LITInitAttn(hugeAnimStruct.lights[i], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
         LITInitPos(hugeAnimStruct.lights[i], light[i].pos.x, light[i].pos.y, light[i].pos.z);
         LITInitColor(hugeAnimStruct.lights[i], color);
-        LITXForm(hugeAnimStruct.lights[i], gView.mtx);
+        LITXForm(hugeAnimStruct.lights[i], gSkinTestView.mtx);
     }
 }
 
 // .text:0x0001ADA4 size:0x294
-void fn_1_1ADA4(void) {
+void skinTest_drawFloorGrid(void) {
     Mtx44 proj;
     int i;
     f32 f;
 
     C_MTXFrustum(proj, -0.175f, 0.175f, 0.25f, -0.25f, 1.0f, 512.0f);
     GXSetProjection(proj, GX_PERSPECTIVE);
-    GXLoadPosMtxImm(gCamera.view, 0);
+    GXLoadPosMtxImm(gSkinTestCamera.view, 0);
     GXSetCurrentMtx(0);
     GXSetColorUpdate(GX_TRUE);
     GXClearVtxDesc();
@@ -663,7 +663,7 @@ void fn_1_1ADA4(void) {
 }
 
 // .text:0x0001A850 size:0x554
-void fn_1_1A850(Mtx obj, Mtx cam, u8 r, u8 g, u8 b, u8 a) {
+void skinTest_drawBoneMarker(Mtx obj, Mtx cam, u8 r, u8 g, u8 b, u8 a) {
     GXCullMode cull;
     Mtx m;
 
@@ -738,7 +738,7 @@ void fn_1_1A850(Mtx obj, Mtx cam, u8 r, u8 g, u8 b, u8 a) {
 }
 
 // .text:0x0001A774 size:0xDC
-void fn_1_1A774(void) {
+void skinTest_drawBones(void) {
     int i;
     Mtx m;
     u8 r;
@@ -746,9 +746,9 @@ void fn_1_1A774(void) {
     u8 b;
     u8 a;
 
-    if (gIndex < hugeAnimStruct.actorTables[0]->entries[gSlot].actor->totalBones) {
-        for (i = 0; i < hugeAnimStruct.actorTables[0]->entries[gSlot].actor->totalBones; i++) {
-            if (i == gIndex) {
+    if (gSkinTestBone < hugeAnimStruct.actorTables[0]->entries[gSkinTestSlot].actor->totalBones) {
+        for (i = 0; i < hugeAnimStruct.actorTables[0]->entries[gSkinTestSlot].actor->totalBones; i++) {
+            if (i == gSkinTestBone) {
                 r = 0;
                 g = 255;
                 b = 255;
@@ -759,16 +759,16 @@ void fn_1_1A774(void) {
                 b = 128;
                 a = 64;
             }
-            ACTGetBoneMtx(hugeAnimStruct.actorTables[0]->entries[gSlot].actor, i, m);
-            fn_1_1A850(m, gCamera.view, r, g, b, a);
+            ACTGetBoneMtx(hugeAnimStruct.actorTables[0]->entries[gSkinTestSlot].actor, i, m);
+            skinTest_drawBoneMarker(m, gSkinTestCamera.view, r, g, b, a);
         }
     }
 }
 
 // .text:0x0001A3B4 size:0x3C0
-void fn_1_1A3B4(void) {
+void skinTest_drawTextures(void) {
     GXColor color = {0xFF, 0xFF, 0xFF, 0xFF};
-    DbgTexHeader *header = gTexTable[DBG_SCENE()->slot];
+    DbgTexHeader *header = gSkinTestTextures[DBG_SCENE()->slot];
     DbgTexEntry *entries = (DbgTexEntry *)((u8 *)header + header->index * 0x20 + 4);
     DbgTexEntry *entry = entries;
     u32 count = header->count;
@@ -810,7 +810,7 @@ void fn_1_1A3B4(void) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_OR);
     GXSetCullMode(GX_CULL_NONE);
-    GXLoadPosMtxImm(gCamera.view, 0);
+    GXLoadPosMtxImm(gSkinTestCamera.view, 0);
     GXSetCurrentMtx(0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(-3.0f, 0.0f, 20.0f);
@@ -824,7 +824,7 @@ void fn_1_1A3B4(void) {
 }
 
 // .text:0x0001A290 size:0x124
-void fn_1_1A290(ActorObjectTable *table, Mtx cam) {
+void skinTest_drawActorTable(ActorObjectTable *table, Mtx cam) {
     u16 i;
     ActorObjectEntry *entry;
 
@@ -834,13 +834,13 @@ void fn_1_1A290(ActorObjectTable *table, Mtx cam) {
     for (i = 0; i < table->count; i++) {
         entry = &table->entries[i];
         if (entry->actor != NULL && table->entries[i].applyControl != 0) {
-            fn_1_1A1EC(entry, cam);
+            skinTest_drawActor(entry, cam);
         }
     }
 }
 
 // .text:0x0001A1EC size:0xA4
-void fn_1_1A1EC(ActorObjectEntry *entry, Mtx cam) {
+void skinTest_drawActor(ActorObjectEntry *entry, Mtx cam) {
     StadiumModelNode *node = (StadiumModelNode *)entry->actor;
 
     if (entry->callback != NULL) {
@@ -849,19 +849,19 @@ void fn_1_1A1EC(ActorObjectEntry *entry, Mtx cam) {
     if (node->dispObj != NULL) {
         fn_800B2D5C(node);
         GXInvalidateVtxCache();
-        fn_1_19D60((DbgDispObj *)node->dispObj, cam);
+        skinTest_drawDisplayObject((DbgDispObj *)node->dispObj, cam);
     } else {
         for (node = node->firstChild; node != NULL; node = node->nextSibling) {
             if (node->dispObj != NULL) {
                 DOSetWorldMatrix(node->dispObj, node->worldMtx);
             }
-            fn_1_19D60((DbgDispObj *)node->dispObj, cam);
+            skinTest_drawDisplayObject((DbgDispObj *)node->dispObj, cam);
         }
     }
 }
 
 // .text:0x00019D60 size:0x48C
-void fn_1_19D60(DbgDispObj *obj, Mtx cam) {
+void skinTest_drawDisplayObject(DbgDispObj *obj, Mtx cam) {
     GXAttr texAttr;
     GXColor color;
     Mtx m;
@@ -888,11 +888,11 @@ void fn_1_19D60(DbgDispObj *obj, Mtx cam) {
     PSMTXConcat(cam, obj->mtx, m);
     GXLoadPosMtxImm(m, 0);
     GXSetCurrentMtx(0);
-    GXSetArray(GX_VA_POS, obj->vertices->data, obj->vertices->stride * fn_1_19D1C(obj->vertices->format));
+    GXSetArray(GX_VA_POS, obj->vertices->data, obj->vertices->stride * getGXCompTypeSize(obj->vertices->format));
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, obj->vertices->format >> 4, obj->vertices->format & 0xF);
     if (obj->texData != NULL) {
         for (i = 0; i < obj->numTex; i++) {
-            u8 size = obj->texData[i].stride * fn_1_19D1C(obj->texData[i].format);
+            u8 size = obj->texData[i].stride * getGXCompTypeSize(obj->texData[i].format);
 
             texAttr = GX_VA_TEX0 + i;
             GXSetArray(texAttr, obj->texData[i].data, size);
@@ -945,7 +945,7 @@ void fn_1_19D60(DbgDispObj *obj, Mtx cam) {
 }
 
 // .text:0x00019D1C size:0x44
-int fn_1_19D1C(u8 fmt) {
+int getGXCompTypeSize(u8 fmt) {
     switch ((u8)(fmt >> 4)) {
     case 0:
     case 1:
@@ -962,24 +962,24 @@ int fn_1_19D1C(u8 fmt) {
 
 // .text:0x0001994C size:0x3D0
 void fn_1_1994C(void) {
-    ParticleEffect *effect = allocParticleEffect(fn_1_1857C, 0, 0, gParticleCfg[0], 1, 0x80);
+    ParticleEffect *effect = allocParticleEffect(skinTest_updateParticles, 0, 0, gParticleCfg[0], 1, 0x80);
 
     if (effect != NULL) {
-        fn_1_191DC(effect);
+        skinTest_initParticles(effect);
     }
 }
 
 // .text:0x0001957C size:0x3D0
-void fn_1_1957C(void) {
-    ParticleEffect *effect = allocParticleEffect(fn_1_1857C, 0, 0, gParticleCfg[0], 1, 0x80);
+void skinTest_spawnParticles(void) {
+    ParticleEffect *effect = allocParticleEffect(skinTest_updateParticles, 0, 0, gParticleCfg[0], 1, 0x80);
 
     if (effect != NULL) {
-        fn_1_191DC(effect);
+        skinTest_initParticles(effect);
     }
 }
 
 // .text:0x000191DC size:0x3A0
-void fn_1_191DC(ParticleEffect *effect) {
+void skinTest_initParticles(ParticleEffect *effect) {
     Particle *p = effect->head;
     u32 i = 0;
     s32 lifeSpan;
@@ -988,7 +988,7 @@ void fn_1_191DC(ParticleEffect *effect) {
         p->index = i;
         p->sizeX = (f32)gParticleCfg[3] / 100000.0f;
         p->sizeY = (f32)gParticleCfg[4] / 100000.0f;
-        fn_1_18EE4(p);
+        skinTest_respawnParticle(p);
         lifeSpan = gParticleCfg[0] / 5;
         p->life = ((i % 5) * lifeSpan + rand() % lifeSpan) * 2;
         p = p->next;
@@ -997,7 +997,7 @@ void fn_1_191DC(ParticleEffect *effect) {
 }
 
 // .text:0x00018EE4 size:0x2F8
-void fn_1_18EE4(Particle *p) {
+void skinTest_respawnParticle(Particle *p) {
     u8 base = gParticleCfg[5];
     u8 range = 0xFF - gParticleCfg[5];
     f32 spin;
@@ -1005,7 +1005,7 @@ void fn_1_18EE4(Particle *p) {
     p->pos.x = (f32)(p->index * 2) / (f32)gParticleCfg[0] - 1.0f;
     p->pos.y = -1.0f;
     p->pos.z = 50.0f * ((f32)rand() / 32767.0f) + 50.0f;
-    fn_1_18E04(p, 0.0f);
+    skinTest_setParticleVelocity(p, 0.0f);
     p->rot.x = p->rot.y = p->rot.z = 0.0f;
     spin = (f32)gParticleCfg[2] / 100000.0f;
     p->rotVel.x = spin * ((f32)rand() / 32767.0f);
@@ -1021,7 +1021,7 @@ void fn_1_18EE4(Particle *p) {
 }
 
 // .text:0x00018E04 size:0xE0
-void fn_1_18E04(Particle *p, f32 angle) {
+void skinTest_setParticleVelocity(Particle *p, f32 angle) {
     f32 s;
     f32 c;
     f32 rad;
@@ -1035,19 +1035,19 @@ void fn_1_18E04(Particle *p, f32 angle) {
 }
 
 // .text:0x0001857C size:0x888
-int fn_1_1857C(ParticleEffect *effect) {
+int skinTest_updateParticles(ParticleEffect *effect) {
     Vec up = {0.0f, 1.0f, 0.0f};
     Vec dir;
     Particle *p;
     f32 angle;
     f32 delta;
 
-    fn_1_18174();
+    skinTest_setupParticleDraw();
     p = sortParticlesByDepth(effect->head, effect->flags & 0xFFF);
     effect->head = p;
     do {
         if (p->life <= 0) {
-            fn_1_182C0(p);
+            skinTest_drawParticle(p);
             PSVECAdd(&p->vel, &p->pos, &p->pos);
             PSVECAdd(&p->rotVel, &p->rot, &p->rot);
             if (fabs(p->pos.x) > 1.0) {
@@ -1066,10 +1066,10 @@ int fn_1_1857C(ParticleEffect *effect) {
                 } else {
                     angle = angle + delta;
                 }
-                fn_1_18E04(p, angle);
+                skinTest_setParticleVelocity(p, angle);
             }
             if (p->pos.y > 1.0f) {
-                fn_1_18EE4(p);
+                skinTest_respawnParticle(p);
             }
         } else {
             p->life--;
@@ -1081,7 +1081,7 @@ int fn_1_1857C(ParticleEffect *effect) {
 }
 
 // .text:0x000182C0 size:0x2BC
-void fn_1_182C0(Particle *p) {
+void skinTest_drawParticle(Particle *p) {
     Control ctrl;
     Vec quad[4];
     Mtx mtx;
@@ -1125,7 +1125,7 @@ void fn_1_182C0(Particle *p) {
 }
 
 // .text:0x00018174 size:0x14C
-void fn_1_18174(void) {
+void skinTest_setupParticleDraw(void) {
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXClearVtxDesc();
