@@ -10,6 +10,7 @@
 #include "main/team_management/orderchange.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
+#include "menus/menu_screen.h"
 
 typedef struct MenuLabel {
     /* 0x0 */ u8 _0[8];
@@ -77,7 +78,7 @@ void startGameRelated(void) {
                 unregisterObjectByID(0x6);
                 ((u8 *)&g_MatchInfo)[0xF] = 0;
                 OSReport("Goto Game ..... option end \n");
-                changeMenuScreen(4);
+                changeMenuScreen(MENU_SCREEN_EXIT);
             } else {
                 transferStatsToInMemRoster(0);
                 capApplicationFunction();
@@ -91,7 +92,7 @@ void startGameRelated(void) {
                 ((u8 *)&g_MatchInfo)[0x11] = 0;
                 Static_Stats_Tables._48AF[0] = 1;
                 menuNumber[0x26] = 1;
-                changeMenuScreen(4);
+                changeMenuScreen(MENU_SCREEN_EXIT);
             }
         } else {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -101,11 +102,11 @@ void startGameRelated(void) {
                 menuNumber[0x00] = 5;
                 menuNumber[0x09] = menuNumber[0x08];
                 menuNumber[0x08] = lbl_800FEF70[5].label;
-                changeMenuScreen(0xC);
+                changeMenuScreen(MENU_SCREEN_STADIUM_SELECT);
             } else {
                 gameSettings.unk32 = 0;
                 lbl_803C5EE0[0x15] = 1;
-                changeMenuScreen(0xB);
+                changeMenuScreen(MENU_SCREEN_TEAM_MANAGEMENT);
             }
         }
 

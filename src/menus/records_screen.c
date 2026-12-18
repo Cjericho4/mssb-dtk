@@ -20,6 +20,7 @@
 #include "Dolphin/vec.h"
 #include "Dolphin/mtx.h"
 #include <string.h>
+#include "menus/menu_screen.h"
 
 typedef struct TextFadeRecord {
     TextHandleRec base;
@@ -3042,7 +3043,7 @@ void recordsScreen(void) {
         }
         lbl_2_bss_1A823C[0x34] = 0;
         menuControlVariables->currentState = 0;
-        changeScreenVariables(5);
+        changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         WCH(0x32) = 0;
         break;
     }

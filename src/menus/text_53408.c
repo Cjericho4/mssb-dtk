@@ -13,6 +13,7 @@
 #include "main/file/dvdsys.h"
 #include "menus/menu_work.h"
 #include "HugeAnimStruct.h"
+#include "menus/menu_screen.h"
 
 // Local prototypes and externs for symbols owned by other units.
 extern u8 *menuControlVariables;
@@ -505,7 +506,7 @@ void challengeMap(void) {
                 fn_80035B50(8);
                 g_MenuControl.sceneMode = 9;
                 g_MenuControl.sceneState = 0;
-                changeMenuScreen(5);
+                changeMenuScreen(MENU_SCREEN_MAIN_MENU);
                 *(u16 *)lbl_2_bss_33FBCC = 0;
                 menuCursors[0x14] = 0;
                 *(s16 *)lbl_2_bss_9E08 = 0;

@@ -16,6 +16,7 @@
 #include "Dolphin/GX/GXPixel.h"
 #include "menus/text_33E70.h"
 #include "menus/text_35EC0.h"
+#include "menus/menu_screen.h"
 
 typedef struct ChallengeMenuRecord {
     u8 _00[4];
@@ -9510,7 +9511,7 @@ void challenge_boardMain(void) {
             } else {
                 fn_2_4D194();
                 currentDrawingItem->func = currentScreenFunctionChooser;
-                changeScreenVariables(0xA);
+                changeScreenVariables(MENU_SCREEN_CHARACTER_SELECT);
                 g_MenuControl.sceneMode = 3;
                 g_MenuControl.sceneState = 0;
             }
@@ -9561,7 +9562,7 @@ void challenge_boardMain(void) {
             } else {
                 fn_2_4CEE0();
                 currentDrawingItem->func = currentScreenFunctionChooser;
-                changeScreenVariables(4);
+                changeScreenVariables(MENU_SCREEN_EXIT);
                 g_MenuControl.sceneMode = 4;
                 g_MenuControl.sceneState = 0;
             }
@@ -9640,7 +9641,7 @@ void challenge_boardMain(void) {
             } else {
                 fn_2_4C9C4();
                 currentDrawingItem->func = currentScreenFunctionChooser;
-                changeScreenVariables(4);
+                changeScreenVariables(MENU_SCREEN_EXIT);
                 g_MenuControl.sceneMode = 5;
                 g_MenuControl.sceneState = 0;
             }
@@ -9694,7 +9695,7 @@ void challenge_boardMain(void) {
             } else {
                 fn_2_4C81C();
                 currentDrawingItem->func = currentScreenFunctionChooser;
-                changeScreenVariables(4);
+                changeScreenVariables(MENU_SCREEN_EXIT);
                 g_MenuControl.sceneMode = 6;
                 g_MenuControl.sceneState = 0;
             }
@@ -9839,7 +9840,7 @@ void challenge_boardMain(void) {
         break;
     case 63:
         if (item->state == 1) {
-            changeScreenVariables(0xF);
+            changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
             g_MenuControl.sceneMode = 0xA;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
@@ -10249,7 +10250,7 @@ void challenge_boardMain(void) {
         break;
     case 123:
         if (item->state == 1) {
-            changeScreenVariables(0xF);
+            changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
             g_MenuControl.sceneMode = 8;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
@@ -10264,7 +10265,7 @@ void challenge_boardMain(void) {
         break;
     case 125:
         if (item->state == 1) {
-            changeScreenVariables(0xF);
+            changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
             g_MenuControl.sceneMode = 9;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
@@ -10279,7 +10280,7 @@ void challenge_boardMain(void) {
         break;
     case 127:
         if (item->state == 1) {
-            changeScreenVariables(5);
+            changeScreenVariables(MENU_SCREEN_MAIN_MENU);
             g_MenuControl.sceneMode = 9;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;

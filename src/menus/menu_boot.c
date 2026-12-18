@@ -8,6 +8,7 @@
 #include "menus/yd_step.h"
 #include "main/system/scene_task_list.h"
 #include "main/frontend/game_set_up_step.h"
+#include "menus/menu_screen.h"
 
 extern Text00110Ctl *menuControlVariables;
 extern GameSetUpStep gameSetUpStep;
@@ -35,7 +36,7 @@ void menuRel_startInputTasks(void) {
     insertSceneTask(menuInput_latchTriggers, 0x1000);
     insertSceneTask(menuInput_clearLatchedTriggers, 0xF000);
     menuControlVariables->currentState = 0;
-    menuControlVariables->currentScreen = 0;
+    menuControlVariables->currentScreen = MENU_SCREEN_NONE;
 }
 
 // .text:0x00000978 size:0x9C mapped:0x8063FA0C
@@ -45,20 +46,20 @@ void menuRel_startScreenDispatch(void) {
     insertSceneTask(currentScreenFunctionChooser, 0x2000);
     switch (screen) {
     case 0:
-        changeScreenVariables(0x11);
+        changeScreenVariables(MENU_SCREEN_MEMORY_CARD_CHECK);
         break;
     case 1:
-        changeScreenVariables(0xE);
+        changeScreenVariables(MENU_SCREEN_CHALLENGE_FILE_SELECT);
         break;
     case 2:
         break;
     case 7:
-        changeScreenVariables(1);
+        changeScreenVariables(MENU_SCREEN_TITLE);
         break;
     case 8:
         break;
     case 9:
-        changeScreenVariables(1);
+        changeScreenVariables(MENU_SCREEN_TITLE);
         break;
     default:
         break;

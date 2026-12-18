@@ -1,5 +1,6 @@
 #include "menus/stadium_select/stadium_select.h"
 #include "main/challenge/unlocks.h"
+#include "menus/menu_screen.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_stadium_select
@@ -216,7 +217,7 @@ void selectStadiumScreen(void) {
 
     switch (*(u16*)(menuControlVariables + 4)) {
     case 0:
-        if (*(u16*)(menuControlVariables + 6) == 0xD) {
+        if (*(u16*)(menuControlVariables + 6) == MENU_SCREEN_GAME_SETTINGS) {
             updateCharacterSelectProcessCode(0, 0x26);
             *(u16*)(menuControlVariables + 4) = 1;
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -410,17 +411,17 @@ void selectStadiumScreen(void) {
             }
             ss[1] = 0;
             ss[0] = 0;
-            changeScreenVariables(0xB);
+            changeScreenVariables(MENU_SCREEN_TEAM_MANAGEMENT);
         } else {
             cb = lbl_803CBBC4;
             cb[4] = 1;
 
             if (cardCheck[0x47] == 0) {
-                changeScreenVariables(0xF);
+                changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
             } else {
                 menuNumber[0x26] = 1;
                 Static_Stats_Tables._48AF[0] = 1;
-                changeScreenVariables(5);
+                changeScreenVariables(MENU_SCREEN_MAIN_MENU);
             }
         }
         *(u16*)(menuControlVariables + 8) = 0;
@@ -432,19 +433,19 @@ void selectStadiumScreen(void) {
                 stopMenuMusic();
                 lbl_2_bss_758[0] = 0;
                 changeScene(0xF, 6);
-                changeScreenVariables(4);
+                changeScreenVariables(MENU_SCREEN_EXIT);
             }
         } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             ss = lbl_803CBCD8;
             ss[4] = 0;
             cssWork.stadiumChosen = 0;
-            changeScreenVariables(0xD);
+            changeScreenVariables(MENU_SCREEN_GAME_SETTINGS);
         } else {
             cb = lbl_803CBBC4;
 
             if (cb[3] != 1) {
                 cb[4] = 1;
-                changeScreenVariables(9);
+                changeScreenVariables(MENU_SCREEN_CAPTAIN_SELECT);
             }
         }
         break;
@@ -553,7 +554,7 @@ void stadiumSelectControls(u8 idx) {
         if (rerolling == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
             stadiumLoadQueue_pushUnload();
             cursorSndFx(INPUT_BUTTON_B);
-            *(u16*)(menuControlVariables + 6) = 0xC;
+            *(u16*)(menuControlVariables + 6) = MENU_SCREEN_STADIUM_SELECT;
             updateCharacterSelectProcessCode(0, 0x24);
             *(u16*)(menuControlVariables + 4) = 3;
         }

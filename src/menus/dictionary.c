@@ -27,6 +27,7 @@
 #include "main/sound/File_0x80021410.h"
 #include "main/system/memory_stack.h"
 #include "main/model/File_0x8001f228.h"
+#include "menus/menu_screen.h"
 
 extern u8 lbl_803C6CF8[];
 void relocateTextBank(void *bank);
@@ -1262,7 +1263,7 @@ void dictionaryScreen(void) {
             screenTextArray.textBanks[2] = NULL;
         }
         lbl_2_bss_1A823C[0x34] = 0;
-        changeScreenVariables(5);
+        changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         break;
 
     case 19:

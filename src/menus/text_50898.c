@@ -17,6 +17,7 @@
 #include "main/team_management/orderchange.h"
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
+#include "menus/menu_screen.h"
 
 DebugMenuText lbl_2_data_1F4D8 = {
     { "BAT FIRST", "BAT LAST" },
@@ -383,7 +384,7 @@ void fn_2_52690(void) {
             fn_80035B50(8);
             switch ((s32)B33(6)) {
             case 0:
-                changeMenuScreen(0xC);
+                changeMenuScreen(MENU_SCREEN_STADIUM_SELECT);
                 break;
             case 1:
                 stopMenuMusic();
@@ -394,7 +395,7 @@ void fn_2_52690(void) {
                 setMemoryStackRange((u32)Static_Stats_Tables._46E8[2], (u32)Static_Stats_Tables._46E8[3]);
                 maybeLoadsGameSoundFiles();
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);
-                changeMenuScreen(0x10);
+                changeMenuScreen(MENU_SCREEN_CHALLENGE);
                 break;
             case 2:
                 break;
@@ -405,9 +406,9 @@ void fn_2_52690(void) {
             fn_80035B50(6);
             fn_80035B50(8);
             if (g_MenuControl.sceneMode == 8) {
-                changeMenuScreen(0x10);
+                changeMenuScreen(MENU_SCREEN_CHALLENGE);
             } else {
-                changeMenuScreen(5);
+                changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             }
             menuNumber[0x26] = 1;
         }
@@ -423,17 +424,17 @@ void fn_2_52690(void) {
         Static_Stats_Tables._48AF[0] = 1;
         if (FILE_MODE == 0) {
             fn_80035B50(8);
-            changeMenuScreen(5);
+            changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             fn_2_52690_setScene(1);
         } else {
             fn_80035B50(6);
             fn_80035B50(8);
             if (g_MenuControl.sceneMode != 10) {
                 fn_2_52690_setScene(8);
-                changeMenuScreen(0x10);
+                changeMenuScreen(MENU_SCREEN_CHALLENGE);
             } else {
                 fn_2_52690_setScene(9);
-                changeMenuScreen(5);
+                changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             }
         }
         fn_2_52690_finish();
@@ -575,7 +576,7 @@ void fn_2_52260(void) {
 void fn_2_52198(void) {
     s32 screen;
 
-    if (menuControlVariables->previousScene == 5 || menuControlVariables->previousScene == 0x10) {
+    if (menuControlVariables->previousScene == MENU_SCREEN_MAIN_MENU || menuControlVariables->previousScene == MENU_SCREEN_CHALLENGE) {
         insertSceneTask(initMenuHeaderScene, 0);
         insertSceneTask(fn_2_82DE8, 0x3000);
     }

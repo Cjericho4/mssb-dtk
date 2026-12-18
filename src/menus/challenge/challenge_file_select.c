@@ -1,4 +1,5 @@
 #include "menus/challenge/challenge_file_select.h"
+#include "menus/menu_screen.h"
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_file_select
 #include "header_rep_data.h"
@@ -143,9 +144,9 @@ void challengeFileSelect(void) {
     case FILE_SELECT_STEP_DONE:
         changeScene(3, 6);
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            changeScreenVariables(5);
+            changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         } else {
-            changeScreenVariables(0x10);
+            changeScreenVariables(MENU_SCREEN_CHALLENGE);
         }
         break;
     }

@@ -13,6 +13,7 @@
 #include "main/sound/File_0x80062a50.h"
 #include "main/frontend/process_code.h"
 #include "main/frontend/File_0x8004cc18.h"
+#include "menus/menu_screen.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_teamselect
 #include "header_rep_data.h"
 #include "menus/debug_menu_text.h"
@@ -123,7 +124,7 @@ void captainSelectScreen_manager(void) {
 
     switch (menuControlVariables->currentState) {
     case 0:
-        if (menuControlVariables->previousScreen == 12 &&
+        if (menuControlVariables->previousScreen == MENU_SCREEN_STADIUM_SELECT &&
             g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && gameSetUpStep.preventCursorMovement[0] != 0) {
             break;
         }
@@ -133,8 +134,8 @@ void captainSelectScreen_manager(void) {
         menuControlVariables->currentState = 2;
         fn_2_12CD8();
         captainSelect_exitOverlay();
-        if (menuControlVariables->previousScreen == 5 ||
-            (menuControlVariables->previousScreen == 12 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
+        if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU ||
+            (menuControlVariables->previousScreen == MENU_SCREEN_STADIUM_SELECT && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
             onlySetPort1ToActiveOnInitialCapSSLoad();
         }
         changeScene(1, 6);
@@ -210,7 +211,7 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber[0x26] = 1;
             g_TeamManagement.loadMatchRelInd = 0;
-            changeScreenVariables(4);
+            changeScreenVariables(MENU_SCREEN_EXIT);
         } else {
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = 0;
@@ -232,7 +233,7 @@ void captainSelectScreen_manager(void) {
                 fn_80021AC0(0, 0);
                 fn_80021AC0(1, 0);
                 setPortOfEachPlayer();
-                changeScreenVariables(10);
+                changeScreenVariables(MENU_SCREEN_CHARACTER_SELECT);
             } else {
                 Static_Stats_Tables._48AF[0] = 1;
                 setPortOfEachPlayer();
@@ -256,7 +257,7 @@ void captainSelectScreen_manager(void) {
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);
                 g_MenuControl.sceneMode = 0;
                 g_MenuControl.sceneState = 0;
-                changeScreenVariables(16);
+                changeScreenVariables(MENU_SCREEN_CHALLENGE);
             }
         }
         break;
@@ -286,7 +287,7 @@ void captainSelectScreen_manager(void) {
             lbl_803CBCD8[5] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             setMemoryStackLo(Static_Stats_Tables._46E8[0]);
-            changeScreenVariables(12);
+            changeScreenVariables(MENU_SCREEN_STADIUM_SELECT);
         } else {
             menuNumber[0x26] = 1;
             fn_80021AC4();
@@ -302,7 +303,7 @@ void captainSelectScreen_manager(void) {
             menuNumber[0x26] = 1;
             setMemoryStackLo(Static_Stats_Tables._46E8[0]);
             g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
-            changeScreenVariables(5);
+            changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         }
         break;
     case 10:
@@ -343,7 +344,7 @@ void captainSelectScreen_manager(void) {
 }
 
 void fn_2_12CD8(void) {
-    if (menuControlVariables->previousScreen == 5) {
+    if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU) {
         menuCursors[4] = 0;
         menuCursors[5] = 1;
     }
@@ -468,8 +469,8 @@ void captainSelectDefaultProcess(void) {
         g_MatchInfo.unk37 = g_MatchInfo.unk38;
         g_MatchInfo.unk38 = 5;
     }
-    if (menuControlVariables->previousScreen == 5 ||
-        (menuControlVariables->previousScreen == 12 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
+    if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU ||
+        (menuControlVariables->previousScreen == MENU_SCREEN_STADIUM_SELECT && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
         fn_2_129D0();
         Static_Stats_Tables.sceneAlive = 0xFF;
         Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_NONE;

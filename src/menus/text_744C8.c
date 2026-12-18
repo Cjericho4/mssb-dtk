@@ -21,6 +21,7 @@
 #include "menus/challenge_captain_icons.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "main/frontend/game_set_up_step.h"
+#include "menus/menu_screen.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern int menuCursors[0x16];
@@ -574,7 +575,7 @@ void gfx_cssCharStatBars_and_sthgElse(MenuScene *scene, s32 channel) {
     s8 variant;
     s32 i;
 
-    if (menuControlVariables->currentScreen == 9 || gameSetUpStep.currentCharacterSelectProcess[channel] == CHAR_SELECT_PROCESS_CSS_EXIT) {
+    if (menuControlVariables->currentScreen == MENU_SCREEN_CAPTAIN_SELECT || gameSetUpStep.currentCharacterSelectProcess[channel] == CHAR_SELECT_PROCESS_CSS_EXIT) {
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             character = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
         } else {
