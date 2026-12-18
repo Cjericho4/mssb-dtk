@@ -101,7 +101,8 @@ Later on 2026-10-08:
   screens). `rep_A78` paired with `0x249E8-0x251E4` as
   `animation/animation_init.c`.
 - New code-only units (no rodata of their own): `match_setup/match_transitions.c`
-  (`0x6B4C8-0x6BEA4`) and `match_setup/character_loading.c` (`0x90754-0x912B4`).
+  (`0x6B4C8-0x6BEA4`) and `match_setup/character_loading.c` (`0x90754-0x912B4`, now
+  `sound/sound_bank_loading.c`).
 - Gap `0xFBD58-0xFC448` (camera scene switching) joined `math/rep_3090.c`,
   which also takes `.data 0x1C0A8-0x21268`. That data is only used by the
   camera functions and rep_3090, and sits between its neighbours' data, so
@@ -182,7 +183,7 @@ function.
 - `data_8D88.c` -> `hud_scoreboard.c` (`.data 0x8D88-0xF4A4`; `data_8D88.c`
   removed). `handleInGameEventsAndSoundEffects` reaches `+0x30C8`-`+0x31A4`
   and `manageScoreboardGraphic` `+0x60D4`-`+0x66A8` off one `lbl_3_data_8D88`
-  base. The units between (`character_loading`, `outs_indicator`,
+  base. The units between (`sound_bank_loading`, `outs_indicator`,
   `toyfield_score_update`) have no `.data`. The minigame, practice and HUD
   tables in the range stay global: `minigame_hud.c`, `practice_scene.c`,
   `toy_field_hud.c`, `match_scene.c`, `hud_gauges.c`, `outs_indicator.c` and
@@ -209,7 +210,7 @@ between link-order neighbours can move; each moved function was already
 | `batterAIRollBuntIntent` (`0x1E3EC`) | `at_bat_setup` -> `batter_ai` | sets the flag `batterAIBuntDecision` reads; shares `lbl_3_data_1C10` with `batterAIRNGValueSetting` |
 | `resetInputTrackers` (`0x6D4A0`) | `stat_lookups` -> `controller_input` | clears `g_Controls` |
 | `determineIfReplayShouldPlay`, `fn_3_7C190`, `checkReplaySkipButton` (`0x7BC20`) + `.data 0x8110` jump table | `stat_tracking` -> `replay_inputs` | replay trigger; the jump table is its switch |
-| `fn_3_910F4`, `fn_3_911A8` (`0x910F4`) | `character_loading` -> `outs_indicator` | outs-lamp update, installed as the per-frame func by `fn_3_912B4` |
+| `fn_3_910F4`, `fn_3_911A8` (`0x910F4`) | `sound_bank_loading` (then `character_loading`) -> `outs_indicator` | outs-lamp update, installed as the per-frame func by `fn_3_912B4` |
 | `matchHudDrawingControl` (`0x9C578`) | `run_scoring` -> `hud_gauges` | only registers `hud_gauges`' own draw functions |
 | `parkPlantsTevSetup`, `drawParkPlants` (`0xE1C60`) | `minigame_fielder_anim` -> `sta_c3` | only data is `sta_c3`'s `parkPlantData` |
 | `loadSomeDataFile`, `someAllocFunction` (`0x106DFC`) | `minigame_framework` -> `camera_script` | camera-script heap and its data file (`cameraDataFileDescriptor`) |
@@ -227,7 +228,7 @@ Units renamed or re-foldered (link order unchanged):
 | `math/rep_3090.c` | `camera/camera_script.c` |
 | `hud/rep_1610.c` | `hud/outs_indicator.c` |
 | `baserunning/runner_base_rounding.c` | `math/spline.c` |
-| `data_only/rep_3C80.c` | `ball/ball_contact_burst.c` |
+| `data_only/rep_3C80.c` | `ball/ball_collision_burst.c` |
 | `data_only/rep_3C28.c` | `batting/star_swing_bowser.c` |
 | `data_only/rep_3D50.c` | `batting/star_swing_wario_waluigi.c` |
 | `hud/rep_4138.c` | `stadium/stadium_scoreboard_digits.c` |
@@ -259,7 +260,7 @@ original TU, and the theme-based splits proposed for them were not made: the pau
 (`0x23890-0x24598`), scout flags out of `star_missions.c` (from `0x163948`).
 Eleven code units have no table and no `.rodata` at all, and use no float
 constants, so the test cannot place them: `at_bat_results`, `at_bat_setup`,
-`character_loading`, `match_transitions`,
+`sound_bank_loading`, `match_transitions`,
 `scene_skip`, `pitcher_stamina`, `replay_state`, `result_stats`,
 `run_scoring`, `stat_lookups`, `stat_tracking`. Each is either a TU that never
 included the shared header or the tail of its link-order predecessor; all

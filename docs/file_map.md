@@ -44,7 +44,7 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
-| `ball_contact_burst.c` | `rep_3C80` | 1 (0) | 556 | Particle burst and emitter at bat-ball contact; sole caller `ball_physics.c`. | med |
+| `ball_collision_burst.c` | `rep_3C80` | 1 (0) | 556 | Particle burst and emitter when the ball hits the stadium (water roll, burst by collision type); sole caller `ballCollisionLogic`. Was `ball_contact_burst.c` until 2026-12-17. | med |
 | `ball_fielder_collision.c` | `rep_4090` | 5 (2) | 4,808 | Ball↔fielder collision detection. | med |
 | `ball_physics.c` | `rep_540` | 44 (34) | 40,344 | Core ball state machine: bounce/roll, air→landed, fair/foul, dead ball, ground-rule double, hit classification, throw-time estimation. | high |
 | `ball_trajectory.c` | `rep_17E0` | 1 (1) | 672 | `categorizeBallTrajectory` only. | high |
@@ -116,7 +116,7 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 |---|---|---|---|---|---|
 | `hud_gauges.c` | `rep_1770` | 15 (9) | 13,292 | Star gauge, score/inning HUD, ball-strike-out counter, on-base chemistry links, and `matchHudDrawingControl`, which registers those draws. `.data 0xF4A8-0xF4E0` starts at the first table. The linker supplies the four alignment bytes at `0xF4A4`. | high |
 | `hud_scoreboard.c` | `rep_16B8` | 43 (23) | 23,588 | Scoreboard, RBI score updates, star-chance HUD, diamond minimap, end-of-game animation. Owns `.data 0x8D88-0xF4A4`, the HUD, minigame and practice UI descriptor tables formerly in `data_only/data_8D88.c`. | high |
-| `outs_indicator.c` | `rep_1610` + 2 fns from `character_loading.c` | 3 (0) | 840 | Outs indicator: creates the two out lamps and updates them each frame from `g_BallsStrikesOuts.outs` (Toy Field: outs remaining) via `setIndicatorSlotState`. | med |
+| `outs_indicator.c` | `rep_1610` + 2 fns from `character_loading.c` (now `sound/sound_bank_loading.c`) | 3 (0) | 840 | Outs indicator: creates the two out lamps and updates them each frame from `g_BallsStrikesOuts.outs` (Toy Field: outs remaining) via `setIndicatorSlotState`. | med |
 | `runner_items.c` | `rep_9B0` | 4 (0) | 708 | Small helpers used by the versus screens and replay (a `VsFadeItem` callback, an `AnimScreenState` setter, fielder roster-slot setup). No HUD drawing; the name is provisional. | inferred |
 | `toyfield_score_update.c` | `rep_1668` + `auto_00_0009143C` | 1 (1) | 228 | `hud_ScoreUpdate_ToyFieldOffScreenPlayers`: queues the off-screen-player and RBI score-update drawing functions. Matching. | high |
 
@@ -127,13 +127,14 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | `game_math.c` | `rep_1838` | 26 (24) | 5,524 | Angle and vector library: short-angle↔radian conversion, `atan2`, normalisation, line intersection, clamping, game RNG. | high |
 | `spline.c` | `rep_140` | 8 (7) | 8,496 | Generic 2D/3D spline build, resample and evaluate; `spline2D_evaluatePoints` is the baserunning wrapper. Also used by the camera, scene effects and Star Dash. | high |
 
-## sound/ — 1 file, 39 fns (19 named)
+## sound/ — 2 files, 56 fns (20 named)
 
 | file | was | fns (named) | bytes | purpose | conf |
 |---|---|---|---|---|---|
 | `m_sound.c` | *(unchanged)* | 39 (19) | 22,208 | Stadium emitters, ball-bounce SFX, height-based adjustment, at-bat cues, replay transition. | high |
+| `sound_bank_loading.c` | gap `0x90754` | 17 (1) | 2,464 | Match-load steps that load, push and free sound banks: per-character voice banks, per-stadium banks and minigame banks (`audioFileDescriptors`, `fn_800216F8`/`fn_80021518`/`fn_800214D0`), called from `match_loading.c`. Was `match_setup/character_loading.c` until 2026-12-17. | med |
 
-## match_setup/ — 19 files, 139 fns (92 named)
+## match_setup/ — 18 files, 122 fns (91 named)
 
 The glue that stands a match up and tears it down — loading and transition state,
 controller input, the versus/championship/home-run screens and pause entry — plus the
@@ -148,7 +149,6 @@ moved out to `replay/`, `stats/` and `challenge/` on 2026-10-08.
 | `ai_tables.c` | `data_only/data_1880.c` | 0 (0) | — | Data-only TU: the AI probability tables and constants (`.data 0x1880-0x1D28`): pitcher AI (`invertAILevels`, `chargePitchProb`, `perfectPitchProb`, `changeUpProb`, `pickOffProb`, ...), then batter AI, `aiDashProbabilities`, fielder-AI, runner and batter-steal tables. Users (`batter_ai`, `pitcher_ai`, `fielder`, `fielder_ai`, `runner`, `ai_defaults`) all reach it by symbol; the pitcher tables come before the batter tables although `batter_ai.c` links first, so it is not any code unit's own `.data`. The versus-screen tables from `0x1D28` belong to `versus_screens.c`. | med |
 | `at_bat_setup.c` | `auto_00_0001E154` | 3 (3) | 664 | Between-at-bat setup: `betweenABSetPitcherBatter`, lineup/batting-order snapshot (`someRosterMemoryManagement`), `initializeAIConstants`. | med |
 | `character_constants.c` | `data_only/data_69C0.c` | 0 (0) | — | Data-only TU of per-character / per-actor constants (`.data 0x69C0-0x8088`), mostly 54-row tables indexed by character: `BatterHitbox`, `ChargePowerConstants`, `hitByPitchHitboxes`, `runnerCharConsts`, `FielderHitboxConsts`, `throwWindupReleaseFrames`, `bodyCheckFrameRelatedConstants`, `barrelCollisionHitboxes`; also a few per-fielder-position flag bytes and a minigame `UIRecordDescriptor` table. Users across batting, pitching, baserunning, fielding, animation, `roster_init` and the minigames all reach it by symbol. | med |
-| `character_loading.c` | gap `0x90754` | 17 (1) | 2,464 | Match-load step functions for character models and animation files, called from `match_loading.c`. | med |
 | `controller_input.c` | `rep_10E8` | 3 (3) | 2,012 | Controller input reading and magnitude interpretation; `resetInputTrackers`. | high |
 | `game_rel_entry.c` | `rep_0` | 0 (0) | — | REL `_prolog`/`_epilog`; a leftover debug mode/stadium picker (`fn_3_258`, whose data still lists Japanese NPB stadium names) and the roster ARAM load (`maybeProcessTeamData`). | med |
 | `loading_state.c` | `rep_60` | 1 (1) | 632 | `manageLoadingState`. | high |
@@ -296,7 +296,7 @@ Every such unit has now been paired and moved out of this folder; the last four
 
 The code units that used to sit here have all been named and moved out:
 `rep_3C28`, `rep_3C80` and `rep_3D50` on 2026-10-08
-(`batting/star_swing_bowser.c`, `ball/ball_contact_burst.c`,
+(`batting/star_swing_bowser.c`, `ball/ball_collision_burst.c`,
 `batting/star_swing_wario_waluigi.c`), and on 2026-10-18 `rep_3B70` ->
 `batting/star_effect_glow.c`, `rep_3CE0` -> `minigame/minigame_winner_spotlight.c`
 and `rep_3E00` -> `practice/practice_model_load.c` (with `hud/rep_21F8` ->
@@ -548,7 +548,7 @@ supports a name: whichever unit holds `captainSelectUnloadCSSLoadRelated` at
 
 ### Units renamed in the 2026-12-17 naming round
 
-Renames and moves only: no unit boundary changed. The evidence is in each unit's own symbols. Merges the
+Renames and moves only: no unit boundary changed. The evidence is in each unit's own symbols. Paths are under `src/menus` unless they start with `game/`. Merges the
 `.data` layout suggests (for example `text_33E70`/`text_35EC0` into `challenge/challenge_board.c`, or the
 `text_744C8`..`text_8082C` run) are still to be link-tested in their own change.
 
@@ -580,6 +580,8 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `challenge/challenge_map_hud.c` | `text_8782C.c` | inferred | `ChallengeMapSceneFiles` and the map-screen task `fn_2_89F70` |
 | `challenge/challenge_map_models.c` | `rep_0F60.c` | med | `ChallengeMapCharacterFiles`, `challengeMapModelsFileDescriptor`, `cupModels` |
 | `challenge/challenge_map_objects.c` | `rep_1028.c` | inferred | the 29 map objects at `g_Challenge+0x21E0` and their state tables |
+| `game/sound/sound_bank_loading.c` | `game/match_setup/character_loading.c` | med | match-load steps that load and free sound banks; no model or animation loading |
+| `game/ball/ball_collision_burst.c` | `game/ball/ball_contact_burst.c` | med | burst on ball-vs-stadium collision, not bat-ball contact |
 
 ---
 

@@ -1,4 +1,4 @@
-# game/game/match_setup/character_loading  (.text 100.00%, 17/17 functions matched)
+# game/game/sound/sound_bank_loading  (.text 100.00%, 17/17 functions matched)
 Status: complete
 
 ## Open questions

@@ -244,7 +244,7 @@ common_bss_355D4.s:
 common_bss_37400.s:
 	.bss        start:0x00037400 end:0x0003744E align:4 common
 
-game/match_setup/character_loading.c:
+game/sound/sound_bank_loading.c:
 	.text       start:0x00090754 end:0x000910F4
 
 game/hud/outs_indicator.c:
@@ -517,7 +517,7 @@ game/batting/star_swing_bowser.c:
 	.rodata     start:0x00003C28 end:0x00003C80
 	.data       start:0x00027C98 end:0x00027D58
 
-game/ball/ball_contact_burst.c:
+game/ball/ball_collision_burst.c:
 	.text       start:0x0015F648 end:0x0015F874
 	.rodata     start:0x00003C80 end:0x00003CE0
 	.data       start:0x00027D58 end:0x00027EAC

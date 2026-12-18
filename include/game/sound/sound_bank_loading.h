@@ -1,5 +1,5 @@
-#ifndef __GAME_MATCH_SETUP_CHARACTER_LOADING_H_
-#define __GAME_MATCH_SETUP_CHARACTER_LOADING_H_
+#ifndef __GAME_SOUND_SOUND_BANK_LOADING_H_
+#define __GAME_SOUND_SOUND_BANK_LOADING_H_
 
 #include "mssbTypes.h"
 #include "Unknown/File_0x800b0a14.h"
@@ -22,4 +22,4 @@ int fn_3_90F48(void);
 int fn_3_91064(void);
 int fn_3_910AC(void);
 
-#endif // !__GAME_MATCH_SETUP_CHARACTER_LOADING_H_
+#endif // !__GAME_SOUND_SOUND_BANK_LOADING_H_
