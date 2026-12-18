@@ -28,7 +28,7 @@ next: a non-constant divisor read from memory (struct field or non-const static)
 ## fn_80031F34
 The stand-alone copy of the depth sort; fn_8002B014 inlines it twice and fn_80031034 and maybeTexOrSpriteRelated share its body through `sortNodesByDepth(head, count, Mtx)`.
 dead ends:
-- Allocation size as n * 16, count << 4, count * 8 * 2, (u32)count * 16: same.
+- Allocation size as n * 16, count << 4, count * 8 * 2, (u32)count * 16, 16 * count, 2 * (count * 8): same. As a sum of two products: 92.05.
 - `n = count` inside the if: fn_8002B014 98.19 to 99.42, this function 96.92 to 96.00. Rejected trade (checked in check-ins 40 and 44).
 - Early return guard: 97.38 here, fn_8002B014 94.48.
 next: none. A spelling that gives the stand-alone the early copy and the inlined copies the late one was not found.
