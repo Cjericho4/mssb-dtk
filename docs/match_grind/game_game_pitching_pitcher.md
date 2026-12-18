@@ -21,6 +21,11 @@ dead ends (current code):
 - inside the helper: compound `*=`/`+=`, newVelo at function scope, split air-resistance product, `!pitchInAirInd`: no change
 - ballZ/veloZ in an inner block 97.87; veloZ passed as the readback expression 98.19; ballZ passed as the expression: same 99.69
 - match_sweep on the new code: no change
+pragmas (modding-priority exception; none raises the score, none committed):
+- No change (99.69): opt_propagation, opt_dead_assignments, opt_lifetimes, opt_strength_reduction, global_optimizer, peephole, register_coloring, opt_unroll_loops, opt_dead_code off; scheduling 750; optimization_level 3; propagation+dead_assignments; lifetimes+propagation.
+- Worse: opt_common_subs off 80.50, opt_loop_invariants off 98.44, scheduling off 44.86, optimization_level 1/2 21.50/82.08, optimize_for_size on 97.53, fp_contract off 99.24.
+- With none/propagation/dead_assignments/lifetimes/common_subs: X/Y velocities through dx/dy temporaries 99.69 (98.20 with lifetimes off); veloZ computed first and stored 87.90; ballZ read before dz 85.65; X/Y products using veloZ 99.69.
+- Loop helper frame as s32 99.69, u16 85.72, s16 84.15; velocity X/Y as a static inline helper (like eggPitch_setNextBounce) 99.69. All with none/propagation/lifetimes off.
 next: the permutation is in colouring, not order. Untested: velocity block as its own static inline (fn_3_70838 has the same dx/dy/dz shape), and the loop helper declared with s32/u16 frame or returning the frame instead of storing it.
 
 ## Open questions
