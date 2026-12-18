@@ -3800,6 +3800,8 @@ void running_updateRunner_roundBaseOrDugout(int runnerIdx) {
     }
 }
 
+#pragma push
+#pragma opt_dead_assignments off
 // .text:0x0007F494 size:0x530 mapped:0x806BE528
 int running_triggerSlideOrBodyCheck(int runnerIdx) {
     InMemRunnerType* runner = &g_Runners[runnerIdx];
@@ -3918,6 +3920,7 @@ int running_triggerSlideOrBodyCheck(int runnerIdx) {
     }
     return 1;
 }
+#pragma pop
 
 // .text:0x0007F2D8 size:0x1BC mapped:0x806BE36C
 BOOL running_overrun1BIndicator(void) {

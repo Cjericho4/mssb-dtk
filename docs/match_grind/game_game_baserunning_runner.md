@@ -1,8 +1,8 @@
-# game/game/baserunning/runner  (.text 99.996%, 77/78 functions matched)
+# game/game/baserunning/runner  (.text 99.998%, 77/78 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| running_triggerSlideOrBodyCheck | pending | 99.85 | fielder table and body check probability loads use different registers |
+| running_triggerSlideOrBodyCheck | pending | 99.94 | under the committed pragma: bodyCheckProbabiliities lis (r7 vs r6) and `* 0x268` mulli (r6 vs r9) |
 
 ## running_triggerSlideOrBodyCheck
 worked:
@@ -26,6 +26,11 @@ dead ends:
 - Inline helpers: index getter (int param 99.67, s16/u8 param 99.85), probability getter by weights, by runner+fielder pointer or by runner+index: no change.
 - Probability read after the stores with a weight local: 98.31; in the `if`: 92.96 (fielder weight load moves after the byte store).
 - Diagnosis (temporary pragmas, not committed): `#pragma opt_dead_assignments off` or `opt_propagation off` around this function fixes the g_FieldingLogic/g_Fielders swap and leaves only the probability-table/`* 0x268` pair (bodyCheckProbabiliities lis r6 vs r7, mulli r9 vs r6; 99.94). `optimization_level 3` gives the same 99.94. A `InMemFielder*` local under the same pragma does not fix it. So the target keeps `fielderIdx = g_FieldingLogic.fielderAssignedLocationIndex[...]` as its own assignment, created before the table row and the g_Fielders address, where our build copy-propagates it into `g_Fielders[...]` and the g_Fielders address is numbered first. No source shape tried so far stops that propagation without changing code.
+pragmas (modding-priority exception; committed: `#pragma opt_dead_assignments off`, push/pop around the function, 99.85 -> 99.94):
+- Alone: opt_dead_assignments off 99.94, optimization_level 3 99.94, opt_propagation off 99.91; no change: opt_lifetimes, opt_strength_reduction, opt_loop_invariants, global_optimizer, peephole off, opt_dead_code off, optimization_level 4; worse: opt_common_subs off 91.52, scheduling off 69.98, optimization_level 0/1/2 62.13/70.81/92.53.
+- With opt_dead_assignments off: opt_lifetimes, register_coloring off, opt_dead_code, opt_loop_invariants, peephole, global_optimizer, optimization_level 3, opt_strength_reduction(_strict), opt_unroll_loops, scheduling 750/7400 all stay 99.94; optimize_for_size on 97.75; scheduling 601/603/604 82 to 88; optimization_level 4 99.85; + opt_propagation off 99.91.
+- Source shapes under dead/prop/O3: no weight local, int probability, s16 index, row pointer, separate declarations, weight declared first: 99.94. Fielder pointer local 99.64 to 99.70, fielder-weight local 99.61 (99.94 under O3), probability after the stores 98.31, probability before the index 99.79, no index local 95.03, base local 99.13.
+- match_sweep plain and --perm with the pragma in place: no gain.
 next: Find a natural shape that keeps the index assignment alive (not copy-propagated): a use the optimizer cannot substitute, such as the index being live into another block, or a store between the assignment and a use that may alias g_FieldingLogic or runner. Measure each against the remaining probability-table/`* 0x268` pair seen under the pragma probe.
 
 ## Open questions
