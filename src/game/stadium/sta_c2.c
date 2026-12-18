@@ -3133,9 +3133,8 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
     u32 chompIdx;
     u32 j;
 
-    place = sandPlacementConfig;
-    for (sandCount = 0; sandCount < 10; sandCount++, place++) {
-        if (place->kind == 0xD) {
+    for (sandCount = 0; sandCount < 10; sandCount++) {
+        if (sandPlacementConfig[sandCount].kind == 0xD) {
             break;
         }
     }
@@ -3253,19 +3252,19 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
     }
 
     place = sandPlacementConfig;
-    for (j = 0; j < 10; place++, j++, o++, count++) {
+    for (i = 0; i < 10; place++, i++, o++, count++) {
         if (place->kind == 0xD) {
             done = TRUE;
         }
         if (done) {
-            for (i = j; i < 11; i++) {
-                sandPlacementConfig[i].kind = 0xD;
+            for (j = i; j < 11; j++) {
+                sandPlacementConfig[j].kind = 0xD;
             }
             break;
         }
         o->_9D[0] = place->kind;
-        ((PalaceSandObj*)o)->phase = j * 30;
-        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstProp + j];
+        ((PalaceSandObj*)o)->phase = i * 30;
+        o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[firstProp + i];
         o->triangles = NULL;
         o->callback = fn_3_CFA8C;
         o->func = NULL;
