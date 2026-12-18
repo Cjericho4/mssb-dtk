@@ -169,11 +169,11 @@ static char lbl_2_data_C94[4][0x20] = {
 static MatchFileDescriptor MenuCommonTexFiles_text0323C[1] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
-static MatchFileDescriptor lbl_2_data_D24[2] = {
+static MatchFileDescriptor HelpAndOptionsTextFiles_characterSelect[2] = {
     { ASSET_TEX_HELP_TEXT_PAGES },
     { ASSET_TEX_OPTIONS_SCREEN_TEXT },
 };
-static MatchFileDescriptor lbl_2_data_D44[13] = {
+static MatchFileDescriptor TeamLogoFiles_characterSelect[13] = {
     { ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS },
     { ASSET_TEX_TEAM_NAME_LOGOS_MARIO },
     { ASSET_TEX_TEAM_NAME_LOGOS_LUIGI },
@@ -2610,11 +2610,11 @@ void cssUnloadScreen(void) {
             return;
         }
         cssWork.challengeFileLoadDone[1] = TRUE;
-        if (cssWork.challengeFileLoadDone[2] == FALSE && diskReadRelated(lbl_2_data_D24, 9) == 0) {
+        if (cssWork.challengeFileLoadDone[2] == FALSE && diskReadRelated(HelpAndOptionsTextFiles_characterSelect, 9) == 0) {
             return;
         }
         cssWork.challengeFileLoadDone[2] = TRUE;
-        if (cssWork.challengeFileLoadDone[3] == FALSE && diskReadRelated(lbl_2_data_D44, 0xF) == 0) {
+        if (cssWork.challengeFileLoadDone[3] == FALSE && diskReadRelated(TeamLogoFiles_characterSelect, 0xF) == 0) {
             return;
         }
         cssWork.challengeFileLoadDone[3] = TRUE;

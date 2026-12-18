@@ -201,7 +201,8 @@ u32 lbl_2_data_2110[0xC3] = {
     0x3ECCCCCD, 0x3ECCCCCD, 0x3ECCCCCD,
 };
 
-ModelFileEntry lbl_2_data_241C[54] = {
+/* One Captain Select model per character, indexed by CHAR_ID. */
+ModelFileEntry CharacterCaptainSelectModelFiles[NUM_CHOOSABLE_CHARACTERS] = {
     { ASSET_PROP_CAPTAIN_SELECT_MARIO },
     { ASSET_PROP_CAPTAIN_SELECT_LUIGI },
     { ASSET_PROP_CAPTAIN_SELECT_DONKEY_KONG },
@@ -635,7 +636,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
         task->loadStep++;
         break;
     case 1:
-        ARAMTransfer(&lbl_2_data_241C[(s8)task->charIDs[task->index]], (s32)task->slot->files, 0, 0);
+        ARAMTransfer(&CharacterCaptainSelectModelFiles[(s8)task->charIDs[task->index]], (s32)task->slot->files, 0, 0);
         task->loadStep++;
         break;
     case 2:
@@ -684,7 +685,7 @@ void fn_2_17C88(void) {
             if (i * 9 + j == CHAR_ID_MAX) {
                 goto done;
             }
-            size = lbl_2_data_241C[Static_Stats_Tables.characterStats[i][j].stats.CharID].sizeFlags & 0x0FFFFFFF;
+            size = CharacterCaptainSelectModelFiles[Static_Stats_Tables.characterStats[i][j].stats.CharID].sizeFlags & 0x0FFFFFFF;
             if (maxSize < size) {
                 maxSize = size;
             }

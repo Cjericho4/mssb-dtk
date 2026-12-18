@@ -43,16 +43,16 @@ DebugMenuText lbl_2_data_2FFF8 = {
     { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 },
 };
 
-static MatchFileDescriptor lbl_2_data_302BC[1] = {
+static MatchFileDescriptor MenuCommonTexFiles_titleScreen[1] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
-static MatchFileDescriptor lbl_2_data_302CC[1] = {
+static MatchFileDescriptor helpTextFileDescriptorTitleScreen[1] = {
     { ASSET_TEX_HELP_TEXT_PAGES },
 };
-static MatchFileDescriptor lbl_2_data_302DC[1] = {
+static MatchFileDescriptor optionsTextFileDescriptorTitleScreen[1] = {
     { ASSET_TEX_OPTIONS_SCREEN_TEXT },
 };
-static MatchFileDescriptor lbl_2_data_302EC[13] = {
+static MatchFileDescriptor TeamLogoFiles_titleScreen[13] = {
     { ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS },
     { ASSET_TEX_TEAM_NAME_LOGOS_MARIO },
     { ASSET_TEX_TEAM_NAME_LOGOS_LUIGI },

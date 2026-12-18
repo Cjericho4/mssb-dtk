@@ -70,8 +70,8 @@ u8 lbl_2_data_188C[0x28] = {
     4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
 };
 
-/* Unreferenced stadium file descriptors; an identical copy is in stadium_select.c. */
-MatchFileDescriptor lbl_2_data_18B4[16] = {
+/* Unreferenced copy of the 16 common menu texture files (MenuCommonTexFiles_* in docs/file_descriptor_tables.md). */
+MatchFileDescriptor MenuCommonTexFiles_teamSelect[16] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
     { ASSET_TEX_HELP_TEXT_PAGES },
     { ASSET_TEX_OPTIONS_SCREEN_TEXT },

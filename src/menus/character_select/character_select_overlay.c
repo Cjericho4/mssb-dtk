@@ -84,7 +84,7 @@ char lbl_2_data_2A934[4][0x20] = {
 };
 
 /* Unreferenced; an identical copy is in teamselect.c. */
-MatchFileDescriptor lbl_2_data_2A9B4[16] = {
+MatchFileDescriptor MenuCommonTexFiles_characterSelectOverlay[16] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
     { ASSET_TEX_HELP_TEXT_PAGES },
     { ASSET_TEX_OPTIONS_SCREEN_TEXT },

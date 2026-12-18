@@ -76,8 +76,8 @@ u8 lbl_2_data_12EC[0x20] = { 0, 3 };
 /* Stadium-select cursor slot -> STADIUM_ID. */
 u8 cursorToStadIDMapping[6] = { 0, 4, 2, 3, 5, 1 };
 
-/* Unreferenced stadium file descriptors; an identical copy is in teamselect.c. */
-MatchFileDescriptor lbl_2_data_1314[16] = {
+/* Unreferenced copy of the 16 common menu texture files (MenuCommonTexFiles_* in docs/file_descriptor_tables.md). */
+MatchFileDescriptor MenuCommonTexFiles_stadiumSelect[16] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
     { ASSET_TEX_HELP_TEXT_PAGES },
     { ASSET_TEX_OPTIONS_SCREEN_TEXT },

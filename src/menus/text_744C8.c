@@ -54,7 +54,7 @@ static u8 lbl_2_data_2B3B4[40] = {
     4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
 };
 
-static MatchFileDescriptor lbl_2_data_2B3DC[16] = {
+static MatchFileDescriptor MenuCommonTexFiles_text744C8[16] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
     { ASSET_TEX_HELP_TEXT_PAGES },
     { ASSET_TEX_OPTIONS_SCREEN_TEXT },

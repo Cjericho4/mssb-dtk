@@ -107,7 +107,7 @@ static UIRecordDescriptor lbl_2_data_2E02C[] = {
     { UI_DESC_END },
 };
 
-static u32 lbl_2_data_2E1EC[][4] = {
+static u32 MenuCommonTexFiles_stadiumSelectUI[][4] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
     { ASSET_TEX_HELP_TEXT_PAGES },
     { ASSET_TEX_OPTIONS_SCREEN_TEXT },

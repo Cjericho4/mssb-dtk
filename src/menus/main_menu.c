@@ -81,13 +81,13 @@ DebugMenuText lbl_2_data_180 = {
 MatchFileDescriptor MenuCommonTexFiles_mainMenu[1] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
-static MatchFileDescriptor lbl_2_data_454[1] = {
+static MatchFileDescriptor helpTextFileDescriptorMainMenu[1] = {
     { ASSET_TEX_HELP_TEXT_PAGES },
 };
-static MatchFileDescriptor lbl_2_data_464[1] = {
+static MatchFileDescriptor optionsTextFileDescriptorMainMenu[1] = {
     { ASSET_TEX_OPTIONS_SCREEN_TEXT },
 };
-static MatchFileDescriptor lbl_2_data_474[13] = {
+static MatchFileDescriptor TeamLogoFiles_mainMenu[13] = {
     { ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS },
     { ASSET_TEX_TEAM_NAME_LOGOS_MARIO },
     { ASSET_TEX_TEAM_NAME_LOGOS_LUIGI },
@@ -307,19 +307,19 @@ void mainMenuScreen(void) {
         break;
 
     case 6:
-        if (diskReadRelated(lbl_2_data_454, 9) != 0) {
+        if (diskReadRelated(helpTextFileDescriptorMainMenu, 9) != 0) {
             lbl_2_bss_20[0]++;
         }
         break;
 
     case 7:
-        if (diskReadRelated(lbl_2_data_464, 0x12) != 0) {
+        if (diskReadRelated(optionsTextFileDescriptorMainMenu, 0x12) != 0) {
             lbl_2_bss_20[0]++;
         }
         break;
 
     case 8:
-        if (diskReadRelated(lbl_2_data_474, 0xF) != 0) {
+        if (diskReadRelated(TeamLogoFiles_mainMenu, 0xF) != 0) {
             if (*(u16 *)(menuControlVariables + 6) == MENU_SCREEN_TITLE) {
                 lbl_2_bss_20[0] = 0xB;
             } else {

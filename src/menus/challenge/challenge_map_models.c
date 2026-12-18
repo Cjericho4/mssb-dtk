@@ -146,7 +146,8 @@ Rep0F60ChallengeFile ChallengeMapCharacterFiles[13] = {
     { ASSET_PROP_CHALLENGE_MAP_TOADSWORTH },
 };
 
-MatchFileDescriptor lbl_2_data_2FA60[54] = {
+/* One challenge-map model per character, indexed by CHAR_ID. The records screen uses it too. */
+MatchFileDescriptor CharacterChallengeMapModelFiles[NUM_CHOOSABLE_CHARACTERS] = {
     { ASSET_PROP_CHALLENGE_MAP_MARIO },
     { ASSET_PROP_CHALLENGE_MAP_LUIGI },
     { ASSET_PROP_CHALLENGE_MAP_DONKEY_KONG },
@@ -203,11 +204,20 @@ MatchFileDescriptor lbl_2_data_2FA60[54] = {
     { ASSET_PROP_CHALLENGE_MAP_BOOMERANG_BRO },
 };
 
-u32 lbl_2_data_2FDC0[32] = {
-    0, 1, 2, 3, 4, 5, 6, 7,
-    8, 9, 0xA, 0xB, 0xC, 0xD, 0xE, 0xF,
-    0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x18, 0x1B,
-    0x1C, 0x21, 0x25, 0x26, 0x27, 0x28, 0x29, 0x30,
+/*
+ * Records screen character (menuWork->selectedCharacter, 0..31: one per
+ * character, colour variants left out) -> CHAR_ID. Same values as the DOL's
+ * lbl_800E869C. fn_2_8E6A4 indexes CharacterChallengeMapModelFiles through it.
+ */
+E(u32, CHAR_ID) recordsCharacterToCharID_menus[32] = {
+    CHAR_ID_MARIO, CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
+    CHAR_ID_PEACH, CHAR_ID_DAISY, CHAR_ID_YOSHI, CHAR_ID_BABYMARIO,
+    CHAR_ID_BABYLUIGI, CHAR_ID_BOWSER, CHAR_ID_WARIO, CHAR_ID_WALUIGI,
+    CHAR_ID_KOOPA_GREEN, CHAR_ID_TOAD_RED, CHAR_ID_BOO, CHAR_ID_TOADETTE,
+    CHAR_ID_SHYGUY_RED, CHAR_ID_BIRDO, CHAR_ID_MONTY, CHAR_ID_BOWSERJR,
+    CHAR_ID_PARATROOPA_RED, CHAR_ID_PIANTA_BLUE, CHAR_ID_NOKI_BLUE, CHAR_ID_BRO_HAMMER,
+    CHAR_ID_TOADSWORTH, CHAR_ID_MAGIKOOPA_BLUE, CHAR_ID_KINGBOO, CHAR_ID_PETEY,
+    CHAR_ID_DIXIE, CHAR_ID_GOOMBA, CHAR_ID_PARAGOOMBA, CHAR_ID_DRYBONES_GRAY,
 };
 
 /* Unreferenced; captain_model_load.c has the same pair of pointers. */
@@ -433,7 +443,8 @@ void fn_2_8E6A4(void) {
         item[0x28] = 1;
         break;
     case 1:
-        lbl_2_bss_340140->records[*(s16 *)(item + 0x14)].archive = ARAMTransfer(&lbl_2_data_2FA60[lbl_2_data_2FDC0[*(s16 *)(item + 0x16)]], 0, 0, 0);
+        /* item + 0x16: the records screen character (records_screen.c sets it). */
+        lbl_2_bss_340140->records[*(s16 *)(item + 0x14)].archive = ARAMTransfer(&CharacterChallengeMapModelFiles[recordsCharacterToCharID_menus[*(s16 *)(item + 0x16)]], 0, 0, 0);
         *(s16 *)(item + 0x14) += 1;
         item[0x28] = 2;
         break;

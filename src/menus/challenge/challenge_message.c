@@ -4023,7 +4023,7 @@ void freeMemoryBlock(void *block);
 
 extern u8 *challengeState;
 extern u8 lbl_2_data_12EA8[];
-extern u8 lbl_2_data_1323C[];
+extern u8 challengeMapTexturesFileDescriptorChallengeScript[];
 extern u8 challengeCaptainCharIDs[];
 extern u8 menuFontFileDescriptor[];
 extern u8 ChallengeTexFiles[];
@@ -4878,7 +4878,7 @@ s16 menuMessage_step(void) {
 
 // .text:0x0004EB64 size:0x38 mapped:0x8068DBF8
 BOOL fn_2_4EB64(void) {
-    return diskReadRelated(lbl_2_data_1323C, 0x8) != 0;
+    return diskReadRelated(challengeMapTexturesFileDescriptorChallengeScript, 0x8) != 0;
 }
 
 // .text:0x0004EB2C size:0x38 mapped:0x8068DBC0
