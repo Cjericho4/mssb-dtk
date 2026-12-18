@@ -22,6 +22,8 @@ Target asm differs from ours in ways that no tried source form has fixed.
 - Store or instruction placement in the schedule differs → no source lever; reordering did not move it
 - Data object order in .bss, .sbss or .rodata differs → cause not known
 - Branch shape at a shared tail, or a bne plus b pair → no lever yet
+- Zero loaded twice where the target copies it (`li; mr`), cases the reused-local lever does not fix → no lever yet
+- Indexed load with the offset first and an unfolded base (`addi r0, rT, 0x34; lwzx rD, rOff, r0`) → no natural form
 
 ### Global or table base kept live in one place, rebuilt in another → no lever yet
 The direction changes by function. The target rebuilds a global address in later blocks in `processScoreChanges` and `setFielderValues`. In `roster_init` it keeps the base live instead. `&g_Minigame` stays in one callee-saved register across inlined helpers in the target and is rebuilt in ours. `castleFireballMaybe` recomputes `addi r4,r30,0x9c` each iteration, where MWCC hoists `&obj->anchorPos`.
@@ -98,8 +100,17 @@ The target keeps 1 to 2 byte counters (`dataSmpSDirNum`, `dataCurveNum`) and sta
 
 ### Branch shape at a shared tail, or a bne plus b pair → no lever yet
 In `updateFielderMovementIfNoBall` (98.82%) the target has `blt` to the store block and `b` to the epilogue. Ours has `bge` to the epilogue and falls into the store block. A plain if/else, and gotos on one or both arms, compiled byte-identically. Duplicating the shared tail gave 95.59. In the qsort comparators the target keeps `subf` hoisted under a `bnelr`, and a peephole pragma did not change it.
+In `minigameCharSelectUpdate` the target has `bne body; b next` with the body right after the `b`. A second redundant test gives `bne; beq` (99.96, not kept). An empty static inline call, a self-assignment, or a one-case switch with `continue` on the skipped path all merge into `beq next`.
 seen: game/game/fielding/fielder, minigame_framework
 
 ### Target divides by a constant with `divwu` against `li rN, k`, ours uses a magic multiply → no C spelling found
 In particle_effects fn_80027968 the target computes a hop count with `li r0,7; divwu`. `(u32)q / 7`, u32 locals, a `period = 7` local, and a `divCount(a, b)` helper called with 7 (static or static inline) all became `mulhw`/`mulhwu` under `-O4,p`, because the constant propagates. A divisor read from memory (a struct field or a non-const static) is untested.
 seen: main/main/effects/particle_effects
+
+### Zero loaded twice where the target copies it (`li; mr`), cases the reused-local lever does not fix → no lever yet
+registers.md ("Zero initialisation emits a li the target lacks") has the lever that worked twice: give the second zero to a local that already had a real use. It does not reach these. `fn_3_FDB30` case 73: the same macro on the same locals gives `li; mr` in cases 88 and 89, and five other pairs of locals scored lower; the consumer there is a store after two zero byte stores. `loadDKJungle`: the target stores the loop counter's zero to a global and copies it to two more registers; chained and reused forms all scored lower. `starDash_stopAllSparks`: the copied zero is a constant hoisted out of an inlined callee, and no caller-side variable holds it.
+seen: game/game/camera/camera_script, game/game/stadium/sta_c5, game/game/minigame/minigame_effects
+
+### Indexed load with the offset first and an unfolded base (`addi r0, rT, 0x34; lwzx rD, rOff, r0`) → no natural form
+Five `void f(int idx)` actor callbacks in minigame_models read the actor as `offset[table + 0x34]`; every other site in the unit reads `table[offset + 0x34]`. Any single expression folds the 0x34 into the displacement (48 to 74). A stepped entry pointer (`e = table->entries; e += idx;`) keeps the separate `addi` but puts the base first in the `lwzx` (99.58, 99.77). Only a pointer-typed offset added to an integer-typed, reassigned table local gives the target's operand order; it matches two callbacks and leaves the other three at 97 to 99.6 on register choice (the table should reuse the hugeAnimStruct address register and the entries address take r0).
+seen: game/game/minigame/minigame_models

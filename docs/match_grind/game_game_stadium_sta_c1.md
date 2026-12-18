@@ -12,7 +12,8 @@ worked:
 - Keep the signed zero-fill loop and the table of prop offsets.
 - Use the typed actor table. Advance the animation slot in the fire loop and derive the second pad slot from it.
 - Clear the end flag before setting the second object. The effect address now reaches actRelated in r4.
-next: Trace the first and second pad slots through the fire placement loop before changing the frame.
+- The fire spawner pointer assigned once before the first scan, used for the scan and walked later with no second assignment (the form loadWarioPalace uses): 94.25, and the frame stays 0x60. In the target the scan's table address is a volatile temporary.
+next: The target's 0x70 frame is one spill: the g_d_GameSettings address formed for the first game-mode test is stored at 8(r1) and reloaded for the second test after the object loops, because all eighteen saved registers are in use between them. Ours has one register free there and keeps the address in r14. Find the value the target keeps live across that span. (Older note:) Trace the first and second pad slots through the fire placement loop before changing the frame.
 
 ## Open questions
 - CastleFireObj.pos starts at 0x9C. StadiumObject.pos starts at 0xA0. Check which other hazards use the earlier offset.

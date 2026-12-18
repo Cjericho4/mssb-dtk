@@ -1908,34 +1908,17 @@ void minigames_loadCharStats(int slot, int charID) {
     }
 }
 
-static inline void minigamesAssignOpponents(int* pool, int* used) {
-    int cursor;
-    s32 i;
-    int j;
+static inline int minigameFindDuplicate(int* pool, int j, int* used) {
     int k;
+    int candidate;
 
-    cursor = 0;
-    for (i = 0; i < 4; i++) {
-        if (g_Minigame.selectSlotState[i] != 0 && g_Minigame.selectSlots[i].confirmedInd == 0) {
-            for (j = cursor; j < 6; j++) {
-                for (k = 0; k < 4; k++) {
-                    if (pool[j] == used[k] && pool[j] >= 0) {
-                        break;
-                    }
-                }
-                if (k >= 4) {
-                    break;
-                }
-                cursor++;
-            }
-            g_Minigame.selectSlots[i].charID = pool[j];
-            g_Minigame.charChangeFrames[i] = 20;
-            g_Minigame.battingHandedness[i] =
-                ((CharacterStats*)&Static_Stats_Tables)[pool[j]].stats.FieldingArm * 2 +
-                ((CharacterStats*)&Static_Stats_Tables)[pool[j]].stats.BattingStance;
-            cursor++;
+    for (k = 0; k < 4; k++) {
+        candidate = pool[j];
+        if (candidate == used[k] && candidate >= 0) {
+            break;
         }
     }
+    return k;
 }
 
 void minigames_pickOpponentsAndLoadStats(void) {
@@ -2019,7 +2002,30 @@ void minigames_pickOpponentsAndLoadStats(void) {
         shuffleIntArray(pool, count, FALSE);
     }
 
-    minigamesAssignOpponents(pool, used);
+    {
+        int j;
+        int k;
+
+        i = 0;
+        idx = 0;
+        for (; i < 4; i++) {
+            if (g_Minigame.selectSlotState[i] != 0 && g_Minigame.selectSlots[i].confirmedInd == 0) {
+                for (j = idx; j < 6; j++) {
+                    k = minigameFindDuplicate(pool, j, used);
+                    if (k >= 4) {
+                        break;
+                    }
+                    idx++;
+                }
+                g_Minigame.selectSlots[i].charID = pool[j];
+                g_Minigame.charChangeFrames[i] = 20;
+                g_Minigame.battingHandedness[i] =
+                    ((CharacterStats*)&Static_Stats_Tables)[pool[j]].stats.FieldingArm * 2 +
+                    ((CharacterStats*)&Static_Stats_Tables)[pool[j]].stats.BattingStance;
+                idx++;
+            }
+        }
+    }
 }
 
 void minigameReadySwitcher(void) {

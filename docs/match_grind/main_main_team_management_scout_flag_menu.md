@@ -1,14 +1,5 @@
-# main/main/team_management/scout_flag_menu  (.text 99.41%, 1/2 functions matched)
-
-| function | status | pct | what is left |
-|---|---|---|---|
-| fn_80057CAC | pending | 98.88 | Register allocation in the SHOW_FLAGS loop |
-
-## fn_80057CAC
-The local TeamManagementState_s view ends after the achieved counts. This keeps one base register for both arrays.
-The callback now has the right size. In the SHOW_FLAGS loop, the target uses r11 for the team base and r6 for the flag. The build uses r8 and r9.
-Changing the loop variable widths, moving the zero initialization inside the guard or caching the achieved count did not help.
-Try the same loop boundaries as teamManagementShowScoutFlags. Keep the zero-count guard.
+# main/main/team_management/scout_flag_menu  (.text 100.00%, 2/2 functions matched)
+Status: complete
 
 ## Open questions
 - `teamName[1]` (0x470E in Static_Stats_Tables) is used as `(x % 4) << 16` for the frame of the opponent-captain record. The codegen matches; the field name is a guess from the header and was not renamed.

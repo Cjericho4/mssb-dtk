@@ -2379,18 +2379,28 @@ BOOL sD_IsAheadAroundCenter(int a, int b) {
     f32 aAngle;
     s16 bAngle;
 
-    bX = g_Fielders[g_Minigame.playerSlots.fielderIndex[b]].pos.x - lbl_3_data_21A48.x;
-    bZ = g_Fielders[g_Minigame.playerSlots.fielderIndex[b]].pos.z - lbl_3_data_21A48.z;
-    aAngle = atan2(g_Fielders[g_Minigame.playerSlots.fielderIndex[a]].pos.z - lbl_3_data_21A48.z,
-                   g_Fielders[g_Minigame.playerSlots.fielderIndex[a]].pos.x - lbl_3_data_21A48.x);
+    bX = SD_FIELDER((s32)b).pos.x - lbl_3_data_21A48.x;
+    bZ = SD_FIELDER((s32)b).pos.z - lbl_3_data_21A48.z;
+    aAngle = atan2(SD_FIELDER((s32)a).pos.z - lbl_3_data_21A48.z,
+                   SD_FIELDER((s32)a).pos.x - lbl_3_data_21A48.x);
     bAngle = radToShortAngle(atan2(bZ, bX));
     return angleDifferenceNormalized(radToShortAngle(aAngle), bAngle) >= 0;
 }
 
 // .text:0x0013334C size:0x1170 mapped:0x807723E0
 static inline s16 sdTangentAngle(s32 p, int offset) {
-    return normalizeAngle(radToShortAngle(atan2(-(SD_FIELDER(p).pos.x - lbl_3_data_21A48.x),
-                                                 SD_FIELDER(p).pos.z - lbl_3_data_21A48.z)) + offset);
+    s16 angle = radToShortAngle(atan2(-(SD_FIELDER(p).pos.x - lbl_3_data_21A48.x),
+                                     SD_FIELDER(p).pos.z - lbl_3_data_21A48.z));
+
+    return normalizeAngle(angle + offset);
+}
+
+static inline f32 sD_Sinf(f32 x) {
+    return sin(x);
+}
+
+static inline f32 sD_Cosf(f32 x) {
+    return cos(x);
 }
 
 void sD_UpdateAI(void) {
@@ -2425,8 +2435,8 @@ void sD_UpdateAI(void) {
     do {
         g_Minigame.aiDrivenInputInd[i] = 0;
     } while (++i < SD_PLAYER_COUNT);
-    state->rotSin = sin(-shortAngleF32ToRad(SD.fireBarAngle[0]));
-    state->rotCos = cos(-shortAngleF32ToRad(SD.fireBarAngle[0]));
+    state->rotSin = sD_Sinf(-shortAngleF32ToRad(SD.fireBarAngle[0]));
+    state->rotCos = sD_Cosf(-shortAngleF32ToRad(SD.fireBarAngle[0]));
     if (SD.starActive != 0) {
         sD_ToFireBarSpace(SD.starPos.x, SD.starPos.z, &x, &z);
         starQuadrant = sD_GetQuadrant(x, z);
@@ -2446,14 +2456,13 @@ void sD_UpdateAI(void) {
         boxQuadrant = 4;
     }
     count = 0;
-    coin = coins;
     i = 0;
     do {
         if (g_Minigame.coinState[i] == 1) {
+            coin = &coins[count];
             coin->coin = i;
             sD_ToFireBarSpace(g_Minigame.coinPos[i].x, g_Minigame.coinPos[i].z, &coin->x, &coin->z);
             coin->quadrant = sD_GetQuadrant(coin->x, coin->z);
-            coin++;
             count++;
         }
     } while (++i < SD_COIN_COUNT);

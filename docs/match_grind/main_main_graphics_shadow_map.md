@@ -1,27 +1,9 @@
-# main/main/graphics/shadow_map  (.text 91.14%, 18/21 functions matched)
-readability pass pending: fn_800BDEA0, fn_800BDF70, setVectors, fn_800BEB3C, returnMtxPtr, returnDrawShadows, GetDrawShadows, DrawShadows, updateVectorInArray, fn_800BEC00, loadTlutRelated, maybeUpdateFunctionPointer, fn_800BF048, fn_800BF058, ShouldDrawShadows
-
-| function | status | pct | what is left (one line) |
-|---|---|---|---|
-| fn_800BDFE0 | pending | 95.00 | The loop counter and the list base use r29 and r28 in reverse order |
-| fn_800BE498 | pending | 84.98 | Check the eight frustum points against the target |
-| fn_800BEC30 | pending | 80.88 | Check the texture and TLUT setup against the target |
-
-## fn_800BDFE0
-worked:
-- Index the actor table directly. Use the flag at entry +0x6C and the byte at actor +0x98. Pass the entry address to the stadium callback.
-dead ends:
-- Moving the loop or the callback into an inline helper did not fix the register pair. A separate pointer to the first entry changed the field displacements.
-next: Check the element count expression. The loop uses a signed counter and loads the halfword at the table base each time.
-
-## fn_800BE498
-dead ends:
-- Unlogged first draft: 6.81 (772 bytes vs 1388). Replaced by a rewrite from the asm.
-
-## fn_800BEC30
-dead ends:
-- Texture, TLUT and camera-array setup, with the static corner table copied to the stack: 43.67 (size 652 vs 984).
+# main/main/graphics/shadow_map  (.text 100.00%, 21/21 functions matched)
+Status: complete
 
 ## Open questions
+- fn_800BE498 matches with `pts[0].y = 0.0f;` written before the four half extents and the rest of point 0 after them. The early zero store is what puts the zero constant in f31 ahead of the parameters; the half extents must be computed near x, near y, far x, far y. The original statement order around that store is not known.
+- fn_800BEC30 reads the word at drawShadows +0x04 as the texture buffer pointer table and the word at +0x10 as the TLUT data; ShadowState has no fields for them (`_01` and `_10` cover the bytes), and the floats at ShadowCamera +0x24 and +0x28 are separate values inside `_24`. Naming them is a shared-header change.
 - The shadow callback at +0x18 gets the address of a local actor table pointer in r3. At the call, r4 holds the shadow state. The registered callback fn_8001AAF0 ignores both. Check for other consumers before relying on the second parameter.
-- .sdata2 is 90.00%. The difference is literal-pool order, which is a code issue.
+- fn_800BDFE0 matches only with a typed local copy of the table made through a `(void*)` cast and declared before the counter. A plain parameter puts the table below the counter (r28 and r29, target r29 and r28). The original parameter was probably `void*` or another pointer type; changing it means changing the prototype in include/main/graphics/shadow_map.h, after which the cast can go.
+- Readability pass not done for: fn_800BDEA0, fn_800BDF70, setVectors, fn_800BEB3C, returnMtxPtr, returnDrawShadows, GetDrawShadows, DrawShadows, updateVectorInArray, fn_800BEC00, loadTlutRelated, maybeUpdateFunctionPointer, fn_800BF048, fn_800BF058, ShouldDrawShadows.

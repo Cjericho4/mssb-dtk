@@ -2,6 +2,5 @@
 Status: complete
 
 ## Open questions
-- Switching this unit to Matching fails the main.dol SHA-1 check. The first four floats at 0x803CC870 are 0, 0.25, -1, 1. The compiler emits -1, 0, 1 and puts 0.25 eighth. Entries from 0x803CC890 onward match.
-- Two named constants at the front duplicate literals. Declaring the two floats together reproduces the bytes but changes the camera code.
+- The unit links with a never-called static function ahead of isWorldPosOnScreen that uses 0.0f and then 0.25f. The original pool starts with those two values, which no function before isWorldPosOnScreen uses, so the original had code there that the final image dropped. Its real body is unknown; replace the stand-in if the function is ever identified.
 - fn_80052634 starts the fade task in model/actor_fade. Check its unit boundary and return type. The caller in character_viewer stores the result but model.c and challenge/challenge_map_models.c declare a void return.

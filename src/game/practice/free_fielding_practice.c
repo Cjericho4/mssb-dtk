@@ -65,8 +65,8 @@ void freeFieldingPracticeSwitcher(void) {
         int team = g_GameLogic.homeTeamBattingInd_fieldingTeam;
         int batter = g_GameLogic.currentBatterPerTeam[team];
 
-        if (loadSomethingFromDiskAtBeginningOfAB1(
-                inMemRoster[g_GameLogic.teamBatting][g_GameLogic.battingOrderAndPositionMapping[team][batter][0]].stats.CharID)) {
+        batter = g_GameLogic.battingOrderAndPositionMapping[team][batter][0];
+        if (loadSomethingFromDiskAtBeginningOfAB1(inMemRoster[g_GameLogic.teamBatting][batter].stats.CharID)) {
             updatePracticeTransitionState(PRACTICE_STATE_4);
         }
         break;

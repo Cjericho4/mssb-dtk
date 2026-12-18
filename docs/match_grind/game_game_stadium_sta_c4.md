@@ -8,6 +8,8 @@
 dead ends:
 - Splitting the placement table from the object IDs restores the shared .data base. It leaves two placement reads outside the 50-entry array.
 - A combined 52-slot union over the file IDs and cameras adds an address calculation in fn_3_FBCD0.
+- `data` assigned after `fountainIdx = 0` instead of in its declaration: same code; after the update function store or the `_34` allocation: 98.18, 97.98. `emitterPaused = TRUE` as the first statement: 97.86. The target loads the .bss base address before the .data one and keeps it in r27, below the files pointer, the settings base and hugeAnimStruct; ours has it in r30 above them.
+- A typed local copy of `files` through a `(void*)` or `(u32)` cast (the fn_800BDFE0 lever in registers.md) at each of the 13 declaration positions: 98.74 at best, against 98.67 for the current form by the same objdiff measure; the .bss base still sits above the copy.
 worked:
 - Use ActorObjectEntry for the animation slots. Clear animPending on the nine debris models.
 - At 0xFABF0 the shadow branch enters the common draw setup at 0xFAD50. Update the entry pointer there.
