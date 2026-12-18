@@ -41,15 +41,16 @@ void fn_800BDF70(StadiumModel* model) {
 }
 
 void fn_800BDFE0(ActorObjectTable* table) {
+    ActorObjectTable* actorTable = (ActorObjectTable*)(void*)table;
     s32 i;
 
     if (drawShadows.enabled && drawShadows.modelCallback) {
-        for (i = 0; i < table->count; i++) {
-            if (table->entries[i].applyControl) {
-                u8 flags = table->entries[i].actor->unk98;
+        for (i = 0; i < actorTable->count; i++) {
+            if (actorTable->entries[i].applyControl) {
+                u8 flags = actorTable->entries[i].actor->unk98;
 
                 if ((flags & 0x24) && (flags & 0x12)) {
-                    drawShadows.modelCallback((StadiumModel*)&table->entries[i], drawShadows.camera->viewMtx);
+                    drawShadows.modelCallback((StadiumModel*)&actorTable->entries[i], drawShadows.camera->viewMtx);
                 }
             }
         }

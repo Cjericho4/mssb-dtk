@@ -743,7 +743,7 @@ config.libs = [
             Object(Matching, "main/movie/movie_stream.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/sound/sound.c", extra_cflags=["-cpp_exceptions on", "-inline deferred"]),
             Object(NonMatching, "main/graphics/sprt.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "main/graphics/shadow_map.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "main/graphics/shadow_map.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/graphics/texture_header.c"),
             Object(Matching, "main/system/merge_sort.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/graphics/look_at.c", extra_cflags=["-cpp_exceptions on"]),
