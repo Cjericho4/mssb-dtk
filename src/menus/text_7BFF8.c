@@ -1,8 +1,8 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_7BFF8.h"
 #include "game/UnknownHomes_Game.h"
-#include "Unknown/File_0x80062674.h"
-#include "Unknown/orderchange.h"
+#include "frontend/cursor_lock.h"
+#include "team_management/orderchange.h"
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
 #include "menus/yd_step.h"

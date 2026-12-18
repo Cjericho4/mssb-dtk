@@ -31,11 +31,11 @@ seen: main/Unknown/File_0x800dfdd4, debug/debug/rep_0138, debug/debug/rep_7730, 
 
 ### .bss or .sbss statics out of order or at wrong offsets → declare the file statics from the highest address down
 MWCC lays out file-scope .bss and .sbss statics in reverse declaration order, so the last one declared gets the lowest offset. Declaring the set from the highest address down matched the target in fielder_ai (+0xd8 became +0x2c), rep_0610, sta_c0 and sta_c3. .data is the opposite: it follows declaration order, in address order. Two logs (sta_c1, sta_c2) declared split objects in address order and matched, so check the offsets after each change. When a sha1 check fails with every function at 100%, compare section symbol offsets from `dtk elf info` with symbols.txt.
-seen: debug/debug/rep_0138, debug/debug/rep_0250, debug/debug/rep_02A8, main/Unknown/File_0x8004617c, and 18 more
+seen: debug/debug/rep_0138, debug/debug/rep_0250, debug/debug/rep_02A8, main/team_management/team_management, and 18 more
 
 ### dtk split one object, or merged two, so the symbols differ from the target's objects → split or merge the symbol in symbols.txt, whichever the target's addresses show
 Split won in File_0x80069b68 (a 0x10 descriptor and a 0xC request had been merged), in m_sound (`lbl_3_bss_1774` as s32[3] became three s32 statics, 91.5 to 98.6), in main_menu (`lbl_803CBCD0` as three 8-byte objects), and in fielder_ai (`lbl_3_bss_17F8` split into named arrays, 94.9%). Merge won where two symbols were one object: the 0x96000-byte UITexture buffer, which C cannot split because MWCC 4-aligns the second array (File_0x80039aa8), and byte tables where separate arrays grew .data by 4 bytes per pair (data_428C, data_8D88).
-seen: main/Unknown/File_0x80069b68, menus/menus/main_menu, m_sound, fielder_ai, and 12 more
+seen: main/frontend/boot_scenes, menus/menus/main_menu, m_sound, fielder_ai, and 12 more
 
 ### symbols.txt size larger than the target object (padding, gap, or extra bytes) → shrink the size to the bytes the code uses
 dtk sizes a symbol up to the next known symbol, so padding and gaps inflate it. Shrinking to the real bytes fixed .sdata or .sbss in graphic (0x8 to 0x4), frustum (0x8 to 0x4), File_0x800a6304 (0x210 to 0x20C, .bss 0 to 100%), synthIdleWaitActive (0x8 to 0x1), voiceListRoot (0x7 to 0x1) and rep_0DE0. A trailing .sdata2 pad shrinks the same way (lbl_803CCF10, 0x8 to 0x4). Declare the array from the byte dump when the code reads fewer bytes than the symbol holds (bobomb_derby). A `mulli` stride gives the element size, not the symbol size (SKAccBuffers, 0xC element in a 0x28 symbol).
@@ -81,7 +81,7 @@ seen: pitcher_fire_effect, stadium_select/stadium_select_ui, sta_c5, rep_7920, a
 
 ### Object is 4 or 8 bytes in the target but the declared size differs → fix the declaration or the symbol size, whichever the boundaries show
 Two opposite fixes both worked. In hardware.c, dspSRCType and dspCoefSel went from [3] to [4] (a trailing zero), so each is 8 bytes like the target's .sdata objects. In frustum.c, the symbols.txt size of lbl_803CCFD0 went from 0x8 to 0x4, and .sdata2 went from 90.91 to 100. lbl_803CB8E8 is 8 bytes in the target with only [0] read, so it is modelled as s16[4]. The next object's address decides which fix applies.
-seen: main/Musyx/hardware, main/C3/control/frustum, main/graphics/gx_perf_overlay, main/Unknown/File_0x8006c100
+seen: main/Musyx/hardware, main/C3/control/frustum, main/graphics/gx_perf_overlay, main/frontend/stat_rating
 
 ### Zero-initialised object lands in .bss but the target has it in .data → write it as an initialised object
 A zero scalar in .bss shifts every later .data object. Six zero s32 globals left .data 24 bytes short in rep_7BF0. The target kept them in .data, so declare them as initialised data. In rep_7A28, `void *x[1] = {0};` kept a zero scalar in .data. A pragma reproduces the layout but shows nothing about the source shape. A `gap_* = 0` filler in a data-only file is a .bss object to MWCC, so delete it.

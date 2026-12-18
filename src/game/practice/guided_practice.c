@@ -6,7 +6,7 @@
 #include "game/sound/m_sound.h"
 #include "musyx/musyx.h"
 #include "ui/File_0x800204cc.h"
-#include "Unknown/File_0x8004cc18.h"
+#include "frontend/File_0x8004cc18.h"
 #include "ui/File_0x80035838.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_guidedPractice
 #include "header_rep_data.h"

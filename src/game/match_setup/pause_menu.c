@@ -13,7 +13,7 @@
 #include "game/camera/camera.h"
 #include "model/File_0x8001c588.h"
 #include "ui/File_0x800203e0.h"
-#include "Unknown/File_0x8004cc18.h"
+#include "frontend/File_0x8004cc18.h"
 #include "ui/File_0x80035838.h"
 #include "game/batting/batter.h"
 #include "musyx/musyx.h"

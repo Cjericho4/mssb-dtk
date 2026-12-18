@@ -2,7 +2,7 @@
 #include "static/menu_control.h"
 #include "model/File_0x8001e460.h"
 #include "model/File_0x8001f228.h"
-#include "Unknown/File_0x80062674.h"
+#include "frontend/cursor_lock.h"
 #include "system/scene_task_list.h"
 #include "graphics/graphic.h"
 

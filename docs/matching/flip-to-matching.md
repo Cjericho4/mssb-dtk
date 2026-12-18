@@ -73,7 +73,7 @@ seen: hw_dolphin
 
 ### `extab below 100% and extabindex at 0% → define the functions in address order`
 With the functions defined out of address order, extab was 78.57% and extabindex 0%. Reordering into address order gave 100%. REL units use reverse order instead (see the reverse-order entry).
-seen: main/Unknown/File_0x80069b68
+seen: main/frontend/boot_scenes
 
 ### `extab score moves with each function's saved GPR and FPR set → fix the register set, not the extab`
 extab encodes each function's saved GPR and FPR set. A draft with the wrong saved set scored 91.67%, and it fell to 87.50% after the redraft. The extab clears when each function matches register for register.

@@ -54,7 +54,7 @@ seen: menus/menus/menu_camera, menus/menus/records_screen, menus/menus/text_3C03
 
 ### Pointer local for an array element vs plain indexing → measure both
 These levers conflict and each won somewhere. Constant indices into one global array: plain access gave 100 and a pointer local per element gave 92.43, because the pointer reloads lis/addi. One element used many times at a variable index: `Runner *r = &g_Runners[i];` was right. `scoutState.entries[i]` indexing took a function from 88.3 to 99.8. A `CharacterStats *` local into inMemRoster did not match, and direct `inMemRoster[team][player]` did.
-seen: game/game/baserunning/runner, main/Unknown/team_management_screens, main/Unknown/File_0x8001f4c0, chunk 2 units (scoutMissionProgress_init)
+seen: game/game/baserunning/runner, main/team_management/team_management_screens, main/Unknown/File_0x8001f4c0, chunk 2 units (scoutMissionProgress_init)
 
 ### A float survives a call on the stack → check the fields of the next output object
 The target saves the angle at `0x14(r1)` across a cross product. The rotation call writes a quaternion at `0x08(r1)`.
@@ -96,7 +96,7 @@ seen: game/game/stadium/sta_c1, main/model/body_physics, main/file/dvdsys
 
 ### Cached local scores worse than re-reading the field → re-read the field at each use
 A `hdr` local in actRelated scored worse. Re-reading `act->header` at each use matched. Caching charID and starIdx gave a 0x30 frame and fell from 93.50 to 79.93. Exception: READ_TREE copies the reader into a local at its start, as the target does, and took fn_800E4FF4 from 50 to 97.8.
-seen: main/model/actor_util, main/Unknown/team_management_screens, main/Unknown/File_0x80056f70, main/Unknown/File_0x80048eb8
+seen: main/model/actor_util, main/team_management/team_management_screens, main/team_management/challenge_star_menu1, main/frontend/start_game
 
 ### Struct passed or assigned by value gives a different copy or register → pass or assign by value
 A by-value Vec parameter is a private copy, so the compiler knows the source cannot alias the destination. `fn_3_C48D0(handle, Vec pos)` went from 98.80 to 100. A GXColor argument must be by value, as in `GXSetTevColor`. A local prototype with the wrong argument type gives the wrong ABI, since a struct argument passes its address.
@@ -104,11 +104,11 @@ seen: game/game/stadium/sta_c1, stadium_draw, menus/challenge/challenge_screen, 
 
 ### Huge global object load moves past stores, or a just-stored field is forwarded where the target reloads it → file-local view under 0xFFFF bytes
 MWCC 2.6 schedules a load past stores into a .bss object only when its declared size is 0xFFFF bytes or more. With the full-size struct every shape hoisted the load (68%). Any size from 0xFFFE down gave 100%. In starMenuCursor, `prev = cur; cur -= n;` forwarded `cur` from a register, and the smaller view gave 87.1 to 99.95. The view also changes CSE: with the full g_TeamManagement, `zMenuPageLoaded[port]` came out as `lbzu` and the cursor read re-added the port; with the view both shared one `base + port` register (91.4 to 93.4, 95.6 to 97.6). The reverse symptom has the same cause: where the target stores a g_TeamManagement field and reloads it (`sth; lha` on one address) and ours forwards the register (`extsh`), the view gave the reload (drawStarProgressionMenu 83.56 to 96.02).
-seen: game/game/match_setup/createTeamManagementScreen_inGame, Unknown/orderchange.c, main/Unknown/File_0x80058394, main/Unknown/File_0x80056ae4
+seen: game/game/match_setup/createTeamManagementScreen_inGame, team_management/orderchange.c, main/team_management/z_menu, main/team_management/star_progression_menu
 
 ### Stores come out in the wrong order → write the stores in the target's order
 Reordering record field stores to the target's order took one function from 77.18 to 85.43. A fade record built with raw offsets scored 84, and the same stores in order through a struct view reached 100. A chained `a = b = v` stores the right-hand member first, so `p->_38 = p->_3C = 10.0f` matched.
-seen: main/Unknown/File_0x80034f50, main/Unknown/File_0x80069b68, game/game/stadium/sta_c5, game/game/stadium/sta_c1
+seen: main/Unknown/File_0x80034f50, main/frontend/boot_scenes, game/game/stadium/sta_c5, game/game/stadium/sta_c1
 
 ### Constant offset folds into the base the wrong way → keep the offset in the load
 `entry += 0xA0` with `+0x24` kept in the load matched. Folding the offset into the pointer advance added an extra addi. An int-parameter helper also blocks the fold the target does, so it stays only where it scores better.

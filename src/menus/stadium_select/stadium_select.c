@@ -15,7 +15,7 @@
 #include "game/challenge/challenge_state.h"
 #include "ui/File_0x800204cc.h"
 #include "ui/File_0x80034e20.h"
-#include "Unknown/File_0x800625a4.h"
+#include "frontend/process_code_update.h"
 #include "menus/css_work.h"
 
 extern GameSetUpStep gameSetUpStep;

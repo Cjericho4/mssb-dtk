@@ -3,11 +3,11 @@
 #include "ui/File_0x80034e20.h"
 #include "ui/File_0x80034cec.h"
 #include "ui/File_0x800363d8.h"
-#include "Unknown/File_0x80062674.h"
+#include "frontend/cursor_lock.h"
 #include "ui/File_0x800204cc.h"
-#include "Unknown/orderchange.h"
+#include "team_management/orderchange.h"
 #include "text/text.h"
-#include "Unknown/game_set_up_step.h"
+#include "frontend/game_set_up_step.h"
 #include "menus/debug_menu_text.h"
 
 extern u8 *menuWork;

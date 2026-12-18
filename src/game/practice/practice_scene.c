@@ -22,10 +22,10 @@
 #include "effects/particle_effects.h"
 #include "ui/File_0x80034cec.h"
 #include "ui/File_0x80034e20.h"
-#include "Unknown/File_0x8004cc18.h"
+#include "frontend/File_0x8004cc18.h"
 #include "ui/File_0x800363d8.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x8004e5b4.h"
+#include "frontend/File_0x8004e5b4.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
 

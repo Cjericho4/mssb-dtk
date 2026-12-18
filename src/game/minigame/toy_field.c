@@ -33,7 +33,7 @@
 #include "stl/stdlib.h"
 #include "ui/File_0x800204cc.h"
 #include "effects/hand_foot_effects.h"
-#include "Unknown/File_0x8004cc18.h"
+#include "frontend/File_0x8004cc18.h"
 #include "sound/File_0x80021410.h"
 #include "ui/File_0x800203e0.h"
 #include "graphics/File_0x80052f98.h"

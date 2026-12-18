@@ -10,8 +10,8 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "ui/File_0x800204cc.h"
 #include "ui/File_0x80035838.h"
-#include "Unknown/File_0x800625a4.h"
-#include "Unknown/mb_subfunc.h"
+#include "frontend/process_code_update.h"
+#include "frontend/mb_subfunc.h"
 #include "system/memory_stack.h"
 
 extern u32 lbl_803CB750[4];

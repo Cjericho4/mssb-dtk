@@ -12,7 +12,7 @@
 #include "C3/actor/act.h"
 #include "graphics/texture_header.h"
 #include "text/text.h"
-#include "Unknown/orderchange.h"
+#include "team_management/orderchange.h"
 #include "ui/File_0x800204cc.h"
 #include "ui/File_0x80034cec.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"

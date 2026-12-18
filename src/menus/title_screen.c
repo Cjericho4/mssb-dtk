@@ -2,7 +2,7 @@
 #include "menus/main_menu.h"
 #include "menus/yd_step.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/File_0x8004a2bc.h"
+#include "frontend/game_settings_screen.h"
 #include "Dolphin/os.h"
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"

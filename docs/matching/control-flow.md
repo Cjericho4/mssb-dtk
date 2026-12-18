@@ -47,7 +47,7 @@ The target dispatches on the value through a jump table or a binary-search compa
 When the target has a range, write the range as stacked case labels, such as `case 1:` to `case 9:`. A switch whose case 1 falls into case 2 scored 84.61%, so use fall-through only where the target shows it.
 A two-value u8 step read as `cmpwi 1; beq case1; bge exit; cmpwi 0; bge case0; b exit` is `switch (step) { case 0: ... case 1: ... }`; an `if (step != 1) { if (step >= 2) return; ... }` ladder lost the extra `bge`/`b` pair and scored 73.55, the switch 97.4.
 Check for a documented status that requires no action. In `MovDecodeThread`, `fn_800AF1A8` can return 1 to retry. An explicit `case 1: break;` makes the first comparison test 2. Omitting the case makes it test 3.
-seen: main/movie/movie, game/game/stadium/sta_c2, main/mcard/mcard_scene, game/game/fielding/fielder, main/ui/spani_default, main/Unknown/File_0x80048eb8, and 8 more
+seen: main/movie/movie, game/game/stadium/sta_c2, main/mcard/mcard_scene, game/game/fielding/fielder, main/ui/spani_default, main/frontend/start_game, and 8 more
 
 ### Dense case set expected as a jump table → plain switch with the same dense values
 A plain switch over dense enumerators emits the `cmplwi` bound check, `lwzx`, `mtctr` and `bctr` the target shows, with the table in `.data`. atBat_Pitcher went from 0% to 100% `.data` and to 100% overall this way. The same held in stadium_framework.
@@ -86,7 +86,7 @@ MWCC does not tail-merge duplicate blocks. A shared bool for two arms stayed at 
 The same holds for a call: a shared `configureDisplayCopy()` after an if/else scored 48.73, and writing the call in each branch scored 77.34. Hand-unrolling a 6-iteration loop regressed one function from 36.1% to 24.7%, so apply this to branch arms only. Collapsing identical arms lost points in one function and gained in another, so measure.
 A loop that copies the same fields to `table[a]` in one arm and `table[i]` in the other (target: a ctr loop, the `[i]` arm via a strength-reduced pointer, the `[a]` arm rematerialising the base) needs both copies written out; selecting a destination pointer with a ternary or a `port` local first scored 73.55 and 85.16 against 100.
 Switch labels work the same way: `case 2: case 0x11: helper(); break;` gives one body, while the target's jump table sends the two labels to two copies. Writing `helper(); break;` under each label took fn_2_648CC from 63.09 to 93.34.
-seen: game/game/fielding/fielder, menus/menus/main_menu, main/graphics/graphic, main/Unknown/File_0x80058050, main/Unknown/File_0x80048eb8, and 6 more
+seen: game/game/fielding/fielder, menus/menus/main_menu, main/graphics/graphic, main/team_management/scout_flag_menu, main/frontend/start_game, and 6 more
 
 ### Identical return blocks merge into one → switch with a case and a default
 `if (x == 1) return 20; return 20;` compiles to one shared block, but the target keeps two. `switch (x) { case 1: return 20; default: return 20; }` kept them apart and lifted a function from 83% to 99%.
@@ -99,7 +99,7 @@ seen: game/game/baserunning/runner, game/game/ball/foul_detection, game/game/pit
 
 ### Two-sided range test emitted as two compares → one unsigned subtract
 When the target has `subi rX, lo; cmplwi r0, n`, the source `x >= lo && x <= hi` gives two compares and two branches. Write `(u32)(x - lo) <= n`, or `(u8)(x - lo) <= n` when the target has `clrlwi` after the `subi`. A stadium floor clamp scored 98.25% as a switch and 99.43% as an if/`||` chain with the subtract form.
-seen: game/game/ball/ball_physics, main/Unknown/File_0x8004c9fc, and 1 more
+seen: game/game/ball/ball_physics, main/frontend/character_select, and 1 more
 
 ### Ternary gives wrong constant placement or branch form → if/else, or default then override; measure both
 Constant stores that sit in different arms need an if/else. `cond ? 5 : 3` cost about 14 points, because the target stores each constant in its own arm. `if (x <= 0) v = 1; else v = 2;` reached 99.87%, above the best ternary at 98.09%. A per-case delta written as a nested ternary scored 71.5%, and a default with `if` overrides scored 95.2%, because the target loads the default into one register and overwrites it.
@@ -135,7 +135,7 @@ seen: game/game/fielding/fielder, game/game/fielding/fielder_ai, and 1 more
 
 ### Bool from separate `li 1`/`li 0; b join` leaves tested once with `clrlwi.` → u8 static inline with an if/return per leaf
 Each return of a u8 static inline becomes its own `li; b join`, and the caller's `if` tests the joined byte with `clrlwi.`. `return x != 0;` gives `neg; or; srwi` instead, and `&&`/`||` value forms or ternaries share leaves. A condition the target tests twice in a row (the second copy dead) was written twice; nothing else produced the second compare (92.34 single if/else, 99.72 with both tests).
-seen: main/Unknown/File_0x80061b9c
+seen: main/team_management/team_management_load
 
 ### Loop exit or loop test differs → move the test, use `while (1)`, or `goto found` after the loop
 A break test inside its if was one branch off. Moving the test outside the if matched the target's jump to the count check (98.39% to 100%). An outer scan as `while (1) { if (type == 3) break; ... }` scored 91.51%, a `for` with the same test 81.8%, and a goto loop 62.9%.
@@ -162,7 +162,7 @@ seen: game/game/fielding/fielder
 ### Each arm of an if/else branches into a block of the other arm → goto between the two arms
 gameSettingsLeftRightPressed: the left arm jumps to the right arm's increment block when value is 2 or 4, and the right arm jumps back to the left arm's decrement block. Each block exists once. A labelled block in each arm with `goto` into the other reached 100. A direction-flip flag in front of one shared if/else scored 68.03, and a copy of each block in both arms 66.59.
 Allowed by the goto rule in `docs/agents/match.md` (accepted by the maintainer, 2026-12-10): it is the target's own block layout, and behaviour is identical. Measure and log the structured forms first.
-seen: main/Unknown/File_0x80049d8c
+seen: main/frontend/game_settings_values
 
 ### One arm of an if/else enters the middle of the other arm → `(a && (x = e, TRUE)) || (b && f(&x))`
 In _GetInputValue two sources set the same local and share one block, and a third path skips to the else. MWCC threads a constant at the end of an `&&` chain straight to the block, so one `||` condition gives the goto layout: `if ((a && (x = e, TRUE)) || (b && load(&x))) shared; else other;`, where `load` is a static inline that ends in `return TRUE`.
@@ -193,7 +193,7 @@ seen: menus/menus/rep_0840
 
 ### Else path re-tests reused flags and the outer condition → `else if (x != K && outer != K)`
 Inside `if (a != K) { ... }`, the target's `x == K` test branches with `bne L`, and L starts with `beq end` on the same cr0, then re-tests `a` before the else body. The source is `if (x == K) A; else if (x != K && a != K) B;`, a redundant but harmless re-test. A plain else scored 98.33, the re-test 99.48. A `cmpwi` on the `lbz` byte needed `(int)` on both compares of x (99.71); casting only one broke the flag reuse (99.09 to 99.32).
-seen: main/Unknown/File_0x80049878
+seen: main/frontend/File_0x80049878
 
 ### Function already right sits just under 100 on a jump-table relocation → an earlier function in the unit is missing its switch (objdiff pairs tables by order)
 objdiff pairs a unit's jump tables in order, so one function written as an if-chain where the target has a switch shifts every later pairing. In text_60F7C, fn_2_63570 sat at 99.81 on its table relocation and reached 100 once fn_2_623AC above it got its switch.

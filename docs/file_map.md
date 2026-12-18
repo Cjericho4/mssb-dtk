@@ -653,6 +653,41 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/model/actor_object.c` | `Unknown/File_0x800bd8c4.c` | inferred | sknRelated, animateBallRelated, ActorObjectInitTable |
 | `src/graphics/shadow_map.c` | `Unknown/File_0x800bde8c.c` | med | setVectors, DrawShadows, GetDrawShadows, shadow projection and buffers |
 | `src/graphics/texture_header.c` | `Unknown/File_0x800c0770.c` | inferred | convertTextureHeader only |
+| `src/challenge/cap_application.c` | `Unknown/File_0x8004207c.c` | inferred | capApplicationFunction only (Challenge stat buffs) |
+| `src/team_management/orderchange.c` | `Unknown/orderchange.c` | high | own "orderchange.c" literal; move only |
+| `src/team_management/team_management.c` | `Unknown/File_0x8004617c.c` | med | teamManagement_takeInputs, initTeamManagementScreen, pauseMenuSelection |
+| `src/team_management/create_team_management_ingame.c` | `Unknown/File_0x800486e0.c` | inferred | createTeamManagementScreen_inGame only |
+| `src/team_management/create_team_management_pregame.c` | `Unknown/File_0x80048764.c` | inferred | createTeamManagementScreen_preGame plus the debug-menu input/draw pair (odd neighbours; see needs a person) |
+| `src/frontend/start_game.c` | `Unknown/File_0x80048eb8.c` | inferred | startGameRelated ("Goto Game ..... option end") |
+| `src/frontend/control_options_screen.c` | `Unknown/File_0x80049220.c` | inferred | controlOptionsScreen only |
+| `src/frontend/game_settings_input.c` | `Unknown/File_0x800494cc.c` | inferred | gameSettingsControllerInputs only |
+| `src/frontend/File_0x80049878.c` | `Unknown/File_0x80049878.c` | keep | `possiblyTransferDataBetweenDifferentRels` only; purpose unclear, so the placeholder name stays |
+| `src/frontend/stadium_select_dol.c` | `Unknown/File_0x80049c80.c` | inferred | stadiumSelect only |
+| `src/frontend/game_settings_values.c` | `Unknown/File_0x80049d8c.c` | inferred | gameSettingsLeftRightPressed plus two gameSettings helpers |
+| `src/frontend/game_settings_related.c` | `Unknown/File_0x8004a1bc.c` | inferred | gameSettingsRelated only (weak function name; see needs a person) |
+| `src/frontend/game_settings_screen.c` | `Unknown/File_0x8004a2bc.c` | inferred | gameSettingsScreen only |
+| `src/frontend/character_select.c` | `Unknown/File_0x8004c9fc.c` | med | the character-select (CSS) unit by its .data (file comment); captainSelect, charSelectStruct |
+| `src/frontend/menu_header.c` | `Unknown/File_0x800531d0.c` | med | menu header scene (file comment) and two siblings |
+| `src/frontend/game_setup_screen.c` | `Unknown/File_0x800542c4.c` | inferred | newMenuRelated and gameSetUpStep/gameSettings screen functions |
+| `src/frontend/menu_numbers.c` | `Unknown/File_0x800569c8.c` | inferred | updateMenuNumbers only |
+| `src/team_management/star_progression_menu.c` | `Unknown/File_0x80056ae4.c` | inferred | drawStarProgressionMenu only |
+| `src/team_management/challenge_star_menu1.c` | `Unknown/File_0x80056f70.c` | inferred | someChallengeStarFunction only (weak; see needs a person) |
+| `src/team_management/challenge_star_menu2.c` | `Unknown/File_0x800572c0.c` | inferred | someChallengeStarFunction2 only (weak) |
+| `src/team_management/check_stars_menu.c` | `Unknown/File_0x800576f0.c` | inferred | challengeCheckStarsMenuLoading only |
+| `src/team_management/star_menu.c` | `Unknown/File_0x80057c08.c` | inferred | starMenu only |
+| `src/team_management/scout_flag_menu.c` | `Unknown/File_0x80058050.c` | inferred | scoutFlagMenu plus its task |
+| `src/team_management/z_menu.c` | `Unknown/File_0x80058394.c` | inferred | zMenuLoadGraphics and three batting-order draw helpers |
+| `src/team_management/team_management_screens.c` | `Unknown/team_management_screens.c` | high | already named; move only |
+| `src/team_management/team_management_load.c` | `Unknown/File_0x80061b9c.c` | inferred | teamManagementGraphics_initialLoad only |
+| `src/frontend/set_menu_number.c` | `Unknown/File_0x8006236c.c` | inferred | SetMenuNumber only |
+| `src/frontend/process_code.c` | `Unknown/File_0x80062578.c` | inferred | noActiveProcessInd only |
+| `src/frontend/process_code_update.c` | `Unknown/File_0x800625a4.c` | inferred | updateCharacterSelectProcessCode ("(%d) Step No %d") |
+| `src/frontend/cursor_lock.c` | `Unknown/File_0x80062674.c` | med | makeCursorMovable, makeCursorUnmovable, resetCursorFramesTillMovable |
+| `src/frontend/mb_subfunc.c` | `Unknown/mb_subfunc.c` | high | own "mb_subfunc.c" literal; move only |
+| `src/frontend/end_demo.c` | `Unknown/File_0x80069a98.c` | inferred | endDemo plus two scene tasks |
+| `src/frontend/boot_scenes.c` | `Unknown/File_0x80069b68.c` | med | title / boot-sequence scenes (file comment), BootSequenceFiles |
+| `src/frontend/stat_rating.c` | `Unknown/File_0x8006c100.c` | inferred | derived-rating helpers for minigame result records (file comment) |
+| `src/frontend/menu_graphics_load.c` | `Unknown/File_0x8006cebc.c` | inferred | menu-graphics load/unload pair (file comment) |
 
 ---
 
@@ -687,9 +722,9 @@ for the exception tables and common symbol layout.
 
 ### DOL roster and emitter buffers
 
-`Unknown/orderchange.c` owns `.bss 0x802E4B00-0x802E4B28`. The Star Player
+`team_management/orderchange.c` owns `.bss 0x802E4B00-0x802E4B28`. The Star Player
 buffer starts at `0x802E4B00` and the chemistry buffer at `0x802E4B14`.
-`Unknown/File_0x8004617c.c` uses both during swaps. It retains its own
+`team_management/team_management.c` uses both during swaps. It retains its own
 `.sbss 0x803CBCC8-0x803CBCD8`.
 
 `Musyx/snd3d.c` owns `.bss 0x8031E3D0-0x8031F620`. The temporary emitter
@@ -817,7 +852,7 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 | `src/sound/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
 | `src/model/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initShortsHandleCompressedDiskReads`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `NonMatching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
 | `src/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `maybeProcessUIUpdates`, `diskReadRelated`, `unregisterObjectByID`, `load_Icon`, `setIndicatorSlotState`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
-| `src/Unknown` | 98 | DOL translation units named by address because their role is not yet identified (98 files as of 2026-11-21: the 2026-11-20 literal-pool merges, then the 2026-11-21 data-order pass in docs/splits.md, which folded 32 small units into larger ones and added gap-only units). Among them: `system/main.c` (`main`'s TU with `PostRetraceCallback`), `File_0x8004617c.c` (team management / pause menu), `File_0x8004c9fc.c` (character select, `0x8004C9FC-0x80052188`), `file/character_files.c` (character / stadium file loading), `sound/sound_setup.c` (sound setup), `sound/jukebox.c` (the DVD-stream jukebox), `File_0x800a1a70.c` (a sprite/GX helper linked between the OdemuExi2 and exi SDK libraries) and `File_0x800dfdd4.c` (the HVQM4 movie decoder, the last code in the DOL). Two were written by hand (`file/File_0x800a6304.c`, a small ring-buffer/accumulator with 3/5 functions matched, and `file/disk_read.c`); the rest were promoted from `auto_*` — see below. The text engine's 8 units moved to `src/text` (see above). |
+| `src/Unknown` | 98 | DOL translation units named by address because their role is not yet identified (98 files as of 2026-11-21: the 2026-11-20 literal-pool merges, then the 2026-11-21 data-order pass in docs/splits.md, which folded 32 small units into larger ones and added gap-only units). Among them: `system/main.c` (`main`'s TU with `PostRetraceCallback`), `team_management/team_management.c` (team management / pause menu), `frontend/character_select.c` (character select, `0x8004C9FC-0x80052188`), `file/character_files.c` (character / stadium file loading), `sound/sound_setup.c` (sound setup), `sound/jukebox.c` (the DVD-stream jukebox), `File_0x800a1a70.c` (a sprite/GX helper linked between the OdemuExi2 and exi SDK libraries) and `File_0x800dfdd4.c` (the HVQM4 movie decoder, the last code in the DOL). Two were written by hand (`file/File_0x800a6304.c`, a small ring-buffer/accumulator with 3/5 functions matched, and `file/disk_read.c`); the rest were promoted from `auto_*` — see below. The text engine's 8 units moved to `src/text` (see above). |
 | `src/executor.c` | 1 | REL glue: `_prolog`, `_epilog`, `_unresolved`. |
 
 ---

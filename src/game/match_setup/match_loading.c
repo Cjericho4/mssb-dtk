@@ -11,7 +11,7 @@
 #include "ui/File_0x80035838.h"
 #include "file/dvdsys.h"
 #include "game/stadium/stadium_draw.h"
-#include "Unknown/mb_subfunc.h"
+#include "frontend/mb_subfunc.h"
 #include "HugeAnimStruct.h"
 
 typedef struct {

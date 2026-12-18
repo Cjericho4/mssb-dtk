@@ -3,7 +3,7 @@
 #include "menus/text_744C8.h"
 #include "game/UnknownHomes_Game.h"
 #include "ui/File_0x80034e20.h"
-#include "Unknown/File_0x80062674.h"
+#include "frontend/cursor_lock.h"
 #include "text/text.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/challenge/challenge_state.h"

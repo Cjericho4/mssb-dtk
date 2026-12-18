@@ -7,7 +7,7 @@
 #include "file/dvd_cancel.h"
 #include "menus/yd_step.h"
 #include "system/scene_task_list.h"
-#include "Unknown/game_set_up_step.h"
+#include "frontend/game_set_up_step.h"
 
 extern Text00110Ctl *menuControlVariables;
 extern GameSetUpStep gameSetUpStep;

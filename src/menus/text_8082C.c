@@ -10,10 +10,10 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/challenge/challenge_state.h"
 #include "text/text.h"
-#include "Unknown/File_0x80062674.h"
+#include "frontend/cursor_lock.h"
 #include "ui/File_0x800363d8.h"
 #include "ui/File_0x80034cec.h"
-#include "Unknown/orderchange.h"
+#include "team_management/orderchange.h"
 #include "menus/css_work.h"
 #include "menus/challenge_captain_icons.h"
 

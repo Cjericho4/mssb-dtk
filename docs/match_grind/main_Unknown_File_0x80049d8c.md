@@ -1,8 +1,0 @@
-# main/Unknown/File_0x80049d8c  (.text 100.00%, 3/3 functions matched)
-Status: complete
-
-## Open questions
-- The gameSettings struct (include/Unknown/File_0x8004a2bc.h) has no named fields for 0x36 (mode flag), 0x37+port (last direction), 0x3B/0x40 (slot counters and their copies), 0x45/0x55 (4x4 per-port tables and their copies), 0x65/0x69 (per-port value and its copy). The unit reads them through the local `GS(off)` byte macro.
-- Process code 0x30 (updateCharacterSelectProcessCode) is not in CHAR_SELECT_PROCESS; sndFXRelated(0x2) is a sound id. Both stay literals.
-- Unit boundaries are by default rule (docs/splits.md). fn_80049D3C's only caller is in File_0x8004a1bc (the next unit); fn_8004A0FC's callers are in menus/title_screen. All three functions work on gameSettings, which File_0x8004a2bc defines. Nothing here proves which unit either function belongs to.
-- fn_80049D3C ends in a loop with no body (bound 4 in Toy Field, else 2); the body was presumably compiled out in the retail build.

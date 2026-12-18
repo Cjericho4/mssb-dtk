@@ -1,0 +1,8 @@
+#ifndef __TEAM_MANAGEMENT_CREATE_TEAM_MANAGEMENT_PREGAME_H_
+#define __TEAM_MANAGEMENT_CREATE_TEAM_MANAGEMENT_PREGAME_H_
+
+#include "mssbTypes.h"
+
+void createTeamManagementScreen_preGame(void);
+
+#endif // !__TEAM_MANAGEMENT_CREATE_TEAM_MANAGEMENT_PREGAME_H_

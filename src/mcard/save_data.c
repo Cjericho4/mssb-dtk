@@ -2,9 +2,9 @@
 // word that only fn_8004157C/fn_800415A0 use (docs/splits.md, round 4).
 #include "sound/File_0x80021410.h"
 #include "challenge/unlocks.h"
-#include "Unknown/File_0x80047ce0.h"
+#include "team_management/File_0x80047ce0.h"
 #include "mcard/mcard_message_box.h"
-#include "Unknown/mb_subfunc.h"
+#include "frontend/mb_subfunc.h"
 #include "game/UnknownHomes_Game.h"
 #include "mcard/save.h"
 #include "static/UnknownHomes_Static.h"

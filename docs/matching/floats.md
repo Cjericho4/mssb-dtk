@@ -96,7 +96,7 @@ seen: game/game/minigame/bobomb_derby, game/game/minigame/barrel_batter
 
 ### Int cast reused in several multiplies → write each product with its own cast
 `f32 d = (f32)x;` shared across two multiplies lost. The target converts `x` again per use. Three separate `S * (f32)x` moved fn_1_22874 84.3% to 99.55%. For a repeated constant global, caching helped (86.0% to 87.3%). For alpha converted at each use, an f32 local passed to GXColor4u8 matched.
-seen: debug/debug/rep_7730, main/Unknown/File_0x80069b68
+seen: debug/debug/rep_7730, main/frontend/boot_scenes
 
 ### Float literal operand commuted or loaded through addi → put the constant in an f32 local
 `dir * 0.1f` came out as `fmuls fD, f0.1, fdir`. `f32 horizontalScale = 0.1f;` gave the target's order (startFielderJump). A literal that came through an inline parameter gave `addi rX, lit@l`; the target uses `lfs lit@l(rX)`.

@@ -8,8 +8,8 @@
 #include "system/scene_task_list.h"
 #include "ui/File_0x80034e20.h"
 #include "ui/File_0x80034cec.h"
-#include "Unknown/File_0x800625a4.h"
-#include "Unknown/File_0x80062674.h"
+#include "frontend/process_code_update.h"
+#include "frontend/cursor_lock.h"
 #include "ui/File_0x800363d8.h"
 #include "menus/css_work.h"
 

@@ -1,0 +1,64 @@
+#include "frontend/set_menu_number.h"
+#include "challenge/unlocks.h"
+#include "static/UnknownHomes_Static.h"
+#include "team_management/star_menu.h"
+#include "team_management/scout_flag_menu.h"
+#include "team_management/team_management_load.h"
+#include "system/scene_task_list.h"
+
+typedef struct MenuLabel {
+    /* 0x0 */ u8 _0[8];
+    /* 0x8 */ u16 label;
+    /* 0xA */ u8 _A[6];
+} MenuLabel;
+
+extern u8 menuNumber[0x28];
+extern MenuLabel lbl_800FEF70[];
+extern void fn_8006CF6C(void);
+
+#define SET_MENU(id)                                              \
+    menuNumber[0] = (id);                                         \
+    menuNumber[9] = menuNumber[8];                                \
+    menuNumber[8] = lbl_800FEF70[(id)].label
+
+void SetMenuNumber(void) {
+    int i;
+    s16 menu;
+    u8 found = FALSE;
+    u8 code;
+
+    if (g_d_GameSettings._06 != 2) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+            menu = 0x16;
+        } else {
+            for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+                if (superstarUnlocked[i] != 0) {
+                    found = TRUE;
+                    break;
+                }
+            }
+            if (found) {
+                menu = 4;
+            } else {
+                menu = 3;
+            }
+        }
+        SET_MENU(menu);
+    }
+
+    code = g_TeamManagement.teamMenuType[g_TeamManagement.playerWhoPaused];
+    if (code != TEAM_MENU_TYPE_SCOUT_FLAGS && code != TEAM_MENU_TYPE_STAR_MISSIONS) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE &&
+            g_TeamManagement.unkCF70 != 0 &&
+            superstarUnlocked[0xE4] == 0) {
+            insertSceneTask(fn_8006CF6C, 0x3000);
+        }
+        insertSceneTask(teamManagementGraphics_initialLoad, 0x3000);
+    } else {
+        if (code == TEAM_MENU_TYPE_SCOUT_FLAGS) {
+            insertSceneTask(scoutFlagMenu, 0x3000);
+        } else {
+            insertSceneTask(starMenu, 0x3000);
+        }
+    }
+}

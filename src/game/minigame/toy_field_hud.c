@@ -18,7 +18,7 @@
 #include "ui/File_0x80034e20.h"
 #include "ui/File_0x800363d8.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x8004cc18.h"
+#include "frontend/File_0x8004cc18.h"
 #include "game/match_setup/pause_menu.h"
 
 extern u16 lbl_3_data_81FC[];

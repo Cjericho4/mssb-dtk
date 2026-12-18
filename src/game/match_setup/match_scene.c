@@ -19,7 +19,7 @@
 #include "ui/File_0x80034e20.h"
 #include "ui/File_0x8003649c.h"
 #include "ui/File_0x800363d8.h"
-#include "Unknown/File_0x80069a98.h"
+#include "frontend/end_demo.h"
 #include "system/scene_task_list.h"
 
 // Drawing-script node of a pause-menu screen.

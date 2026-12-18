@@ -4,12 +4,12 @@
 #include "menus/character_select/character_select.h"
 #include "menus/menu_boot.h"
 #include "game/UnknownHomes_Game.h"
-#include "Unknown/File_0x800625a4.h"
+#include "frontend/process_code_update.h"
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
 #include "ui/File_0x80034e20.h"
-#include "Unknown/File_0x80062674.h"
-#include "Unknown/orderchange.h"
+#include "frontend/cursor_lock.h"
+#include "team_management/orderchange.h"
 #include "menus/css_work.h"
 
 extern GameSetUpStep gameSetUpStep;

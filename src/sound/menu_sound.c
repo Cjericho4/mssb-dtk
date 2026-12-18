@@ -1,5 +1,5 @@
 #include "sound/File_0x800628d4.h"
-#include "Unknown/mb_subfunc.h"
+#include "frontend/mb_subfunc.h"
 #include "static/UnknownHomes_Static.h"
 #include "sound/File_0x80021410.h"
 #include "sound/File_0x80062a94.h"

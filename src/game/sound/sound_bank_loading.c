@@ -8,7 +8,7 @@
 #include "ui/File_0x8003649c.h"
 #include "ui/File_0x80034cec.h"
 #include "system/memory_stack.h"
-#include "Unknown/mb_subfunc.h"
+#include "frontend/mb_subfunc.h"
 
 extern u8 unkCharacterArray[32];
 extern u8 stadiumSoundGroupIds[8];

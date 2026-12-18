@@ -93,7 +93,7 @@ seen: minigame_framework, game/game/fielding/fielder, menus/menus/challenge/chal
 
 ### Disabling a pass drops many functions → the original needs that pass; diagnosis only
 `-nocse`, `-noschedule` or `-nopeephole` each dropped 8 or more siblings below 100 in at_bat_results. Turning the optimizer down made every function in team_management_screens worse. With `-use_lmw_stmw off`, fn_2_E84 fell from 88.75% to 72.23%, because the target batches its register saves. Look for a source shape that matches the pass, not a flag.
-seen: game/game/batting/at_bat_results, main/text/text, menus/menus/menu_music, main/Unknown/team_management_screens and 1 more
+seen: game/game/batting/at_bat_results, main/text/text, menus/menus/menu_music, main/team_management/team_management_screens and 1 more
 
 ### Diff rows are all register-number mismatches → colour-only; stop tuning
 If insert and delete counts are zero and every row is a register-number mismatch, the gap is colour. In fielder, 23 of 59 functions in the 85 to 100 band were colour-only, and none moved under the source changes tried. A free-list offset (first free FPR at f0 in the target, f4 in ours) has the same signature.
@@ -101,7 +101,7 @@ seen: game/game/fielding/fielder
 
 ### Header prototype differs from the target's call or return → fix the prototype
 The target sets r3 = scene before four helper calls, but the shared header declares them `void(void)`, which shows as ARG_MISMATCH. Another function was declared void but returns a value, so callers score lower until the header matches. Check the prototype before reading the register diff.
-seen: main/Unknown/File_0x800576f0, main/Unknown/File_0x80061b9c, main/Unknown/File_0x80058394, main/Unknown/File_0x8000d838 and 1 more
+seen: main/team_management/check_stars_menu, main/team_management/team_management_load, main/team_management/z_menu, main/Unknown/File_0x8000d838 and 1 more
 
 ### Header or shared callee changed → check every dependent unit
 Changing `u8 baseCurrentlyOn` to `s8` in a widely included header touched one unit in a clean worktree build at the old HEAD, checked across 1340 units with report generate. Changing `playSoundEffect` touched four units, which were re-diffed with objdiff-cli diff. A shared callee's return type change moved a 100% caller to 99.60, so it was reverted.
@@ -133,7 +133,7 @@ seen: debug/debug/rep_00B0, debug/debug/rep_0610, debug/debug/rep_7730 and 1 mor
 
 ### Section percent moves for unrelated reasons → judge the section total
 Section scores compare position by position. Changing one unwind descriptor from 0x6808 to 0x4008 moved extab from 82.01 to 78.20. A `.data-0` symbol read 81.48 per symbol while the .data section reported 100, so the section total is the number to trust. Count fixed-position descriptor records to find the real change.
-seen: main/model/model, main/Unknown/team_management_screens, main/Dolphin/os/OSExec
+seen: main/model/model, main/team_management/team_management_screens, main/Dolphin/os/OSExec
 
 ### Edit moves untouched functions or a section total → normalise @N names
 Adding dolsqrtf2 renumbered the rodata pool. Eight finished functions in ball_physics dropped 0.1 to 0.4, but their instructions were identical once @N names and branch addresses were normalised. Compare normalised bytes and unit totals, and bisect per function when a batch drops something.
@@ -145,7 +145,7 @@ seen: game/game/fielding/fielder, main/model/model, debug/debug/rep_7730
 
 ### extab or extabindex stay 0% while .text is pending → check the unwind entry
 The target entry lists Large Frame, saved GPR r31 and no frame pointer. Once the frame and saved registers match, check the unwind entry against that description.
-seen: main/ui/match_transition, main/Unknown/File_0x80048eb8, main/Unknown/File_0x80056f70
+seen: main/ui/match_transition, main/frontend/start_game, main/team_management/challenge_star_menu1
 
 ### Register colouring unexplained → micro TU, then the colouring simulator
 Cut the unit to the one function in a micro TU, and check that it reproduces our output (0 words different) before trusting it. The micro TU needs the `header_rep_data.h` weak local static. Break at `colorgraph` in GC/2.6 mwcceppc.exe (0x5089A9) to dump the GPR and FPR priority lists, then ask which node must survive to a later simplify pass.
@@ -153,7 +153,7 @@ seen: debug/debug/rep_74A0, debug/debug/rep_0138, debug/debug/rep_7730, tooling 
 
 ### Diff reads a stale or failed object → run ninja first, gate on exit 0
 Skipping the build made a diff read an old object and show false differences. A diff taken after a failed build printed the old baseline. Run ninja on the object before every diff, and discard any reading taken after a failed build.
-seen: game/game/batting/batter, main/Unknown/team_management_screens
+seen: game/game/batting/batter, main/team_management/team_management_screens
 
 ### Worker or agent runs checkout, restore or stash → lost work
 A worker's `git checkout -- <file>` wiped uncommitted work and a completed 100% function. Forbid checkout, restore, stash and reset in worker prompts. Keep numbered .bak copies of each best state outside git, and restore by copying.

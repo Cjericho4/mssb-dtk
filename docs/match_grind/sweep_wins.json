@@ -263,7 +263,7 @@
  {
   "rule": "invert",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x8004c9fc",
+  "unit": "main/frontend/character_select",
   "function": "captainSelect_processCursorMovement_getCharID",
   "from": 83.137,
   "to": 83.629,
@@ -272,7 +272,7 @@
  {
   "rule": "type",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x8004c9fc",
+  "unit": "main/frontend/character_select",
   "function": "captainSelect_processCursorMovement_getCharID",
   "from": 83.629,
   "to": 84.11,
@@ -281,7 +281,7 @@
  {
   "rule": "perm",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x8004c9fc",
+  "unit": "main/frontend/character_select",
   "function": "fn_8004E2EC",
   "from": 90.299,
   "to": 90.784,
@@ -290,7 +290,7 @@
  {
   "rule": "decl",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x8004c9fc",
+  "unit": "main/frontend/character_select",
   "function": "fn_8004F964",
   "from": 93.879,
   "to": 94.465,
@@ -299,7 +299,7 @@
  {
   "rule": "type",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x8004c9fc",
+  "unit": "main/frontend/character_select",
   "function": "charGrid_moveCursor",
   "from": 85.16,
   "to": 86.293,
@@ -308,7 +308,7 @@
  {
   "rule": "type",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x8004c9fc",
+  "unit": "main/frontend/character_select",
   "function": "fn_8004DB90",
   "from": 87.463,
   "to": 87.771,
@@ -317,7 +317,7 @@
  {
   "rule": "invert",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x8004c9fc",
+  "unit": "main/frontend/character_select",
   "function": "fn_8004F10C",
   "from": 87.419,
   "to": 87.433,
@@ -326,7 +326,7 @@
  {
   "rule": "type",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x8004c9fc",
+  "unit": "main/frontend/character_select",
   "function": "fn_8005138C",
   "from": 88.35,
   "to": 88.367,
@@ -335,7 +335,7 @@
  {
   "rule": "perm",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x8004c9fc",
+  "unit": "main/frontend/character_select",
   "function": "fn_8004F964",
   "from": 94.465,
   "to": 94.484,
@@ -380,7 +380,7 @@
  {
   "rule": "type",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x800542c4",
+  "unit": "main/frontend/game_setup_screen",
   "function": "fn_80054910",
   "from": 77.839,
   "to": 81.548,
@@ -389,7 +389,7 @@
  {
   "rule": "invert",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x800542c4",
+  "unit": "main/frontend/game_setup_screen",
   "function": "fn_80054910",
   "from": 81.548,
   "to": 81.919,
@@ -398,7 +398,7 @@
  {
   "rule": "perm",
   "bucket": "REORDER/OPCODE",
-  "unit": "main/Unknown/File_0x8004c9fc",
+  "unit": "main/frontend/character_select",
   "function": "fn_8004E2EC",
   "from": 96.418,
   "to": 97.425,
@@ -407,7 +407,7 @@
  {
   "rule": "type",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x8004c9fc",
+  "unit": "main/frontend/character_select",
   "function": "captainSelect_processCursorMovement_getCharID",
   "from": 87.054,
   "to": 87.878,
@@ -839,7 +839,7 @@
  {
   "rule": "decl",
   "bucket": "REG:gs",
-  "unit": "main/Unknown/team_management_screens",
+  "unit": "main/team_management/team_management_screens",
   "function": "teamManagementGraphics_battingOrderScreen",
   "from": 99.036,
   "to": 99.428,
@@ -848,7 +848,7 @@
  {
   "rule": "loop",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/team_management_screens",
+  "unit": "main/team_management/team_management_screens",
   "function": "fn_8005CCE4",
   "from": 91.997,
   "to": 92.233,
@@ -875,7 +875,7 @@
  {
   "rule": "loop",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x80058050",
+  "unit": "main/team_management/scout_flag_menu",
   "function": "fn_80057CAC",
   "from": 92.309,
   "to": 93.682,
@@ -929,7 +929,7 @@
  {
   "rule": "decl",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x800494cc",
+  "unit": "main/frontend/game_settings_input",
   "function": "gameSettingsControllerInputs",
   "from": 98.723,
   "to": 98.809,
@@ -938,7 +938,7 @@
  {
   "rule": "decl",
   "bucket": "REG:gv",
-  "unit": "main/Unknown/File_0x800494cc",
+  "unit": "main/frontend/game_settings_input",
   "function": "gameSettingsControllerInputs",
   "from": 99.362,
   "to": 99.447,
@@ -947,7 +947,7 @@
  {
   "rule": "perm",
   "bucket": "REG:gv",
-  "unit": "main/Unknown/File_0x800494cc",
+  "unit": "main/frontend/game_settings_input",
   "function": "gameSettingsControllerInputs",
   "from": 99.362,
   "to": 99.447,
@@ -956,7 +956,7 @@
  {
   "rule": "decl",
   "bucket": "REG:gv",
-  "unit": "main/Unknown/File_0x800494cc",
+  "unit": "main/frontend/game_settings_input",
   "function": "gameSettingsControllerInputs",
   "from": 99.681,
   "to": 99.723,
