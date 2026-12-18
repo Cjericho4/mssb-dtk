@@ -8,8 +8,9 @@
 typedef enum _MENU_SCREEN {
     /*  0 */ MENU_SCREEN_NONE,                  // emptyStep
     /*  1 */ MENU_SCREEN_TITLE,                 // titleScreen
-    // 2 and 3 are removedStep, which panics: "Removed step was called."
-    /*  4 */ MENU_SCREEN_EXIT = 4,              // endStep: ends the menu task
+    /*  2 */ MENU_SCREEN_REMOVED_2,             // removedStep: panics "Removed step was called."
+    /*  3 */ MENU_SCREEN_REMOVED_3,             // removedStep
+    /*  4 */ MENU_SCREEN_EXIT,                  // endStep: ends the menu task
     /*  5 */ MENU_SCREEN_MAIN_MENU,             // mainMenuScreen
     /*  6 */ MENU_SCREEN_OPTIONS,               // optionsScreen
     /*  7 */ MENU_SCREEN_DICTIONARY,            // dictionaryScreen
