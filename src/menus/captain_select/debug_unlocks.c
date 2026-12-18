@@ -1,5 +1,5 @@
 #include "menus/captain_select/debug_unlocks.h"
-#include "challenge/unlocks.h"
+#include "main/challenge/unlocks.h"
 #include "menus/css_work.h"
 #include "Dolphin/pad.h"
 

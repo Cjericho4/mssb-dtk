@@ -2,7 +2,7 @@
 #define __MENUS_OPTIONS_OPTIONS_SCREEN_H_
 
 #include "mssbTypes.h"
-#include "model/File_0x800bdd74.h"
+#include "main/model/File_0x800bdd74.h"
 
 void fn_2_194BC(ActorObjectEntry *entry);
 void fn_2_194E8(void);

@@ -11,11 +11,11 @@
 #include "stl/stdlib.h"
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
-#include "ui/File_0x800204cc.h"
-#include "model/File_0x80014f40.h"
-#include "system/scene_task_list.h"
-#include "sound/File_0x80062a94.h"
-#include "text/text.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/model/File_0x80014f40.h"
+#include "main/system/scene_task_list.h"
+#include "main/sound/File_0x80062a94.h"
+#include "main/text/text.h"
 #include "HugeAnimStruct.h"
 
 extern u8 lbl_800EFBA4[];

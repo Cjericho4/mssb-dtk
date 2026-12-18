@@ -1053,7 +1053,7 @@ extab entries, 100%). `text_width.c` and `text_draw.c` declared `lbl_800E8F60` w
 `calculateTextBlockWidth` reads `lbl_800E8F60.altWidths[(u16)glyph][style]`, which
 generates the same code. `somethingSetTexturePointer` no longer includes
 `C3/skinning/SKNAsm.h`, which redeclared `LCStoreBlocks` against `OSCache.h` in the merged
-translation unit and was not needed. The seven headers became `include/text/text.h`
+translation unit and was not needed. The seven headers became `include/main/text/text.h`
 (37 files include it).
 
 ## Main DOL: units merged on shared literal pools (2026-11-20)
@@ -2016,7 +2016,7 @@ no gap function is such a leaf with a later caller next to it. Per range:
   `mcard/mcard_scene`" and "a TU of its own". `fn_8004153C` writes the three
   `.sbss` words at `0x803CBC48`, whose slot is far earlier (after the sound
   unit's), so they are globals of another TU. The functions now have C in
-  `src/mcard/save_data.c` (checkpoint
+  `src/main/mcard/save_data.c` (checkpoint
   `docs/match_grind/main_mcard_save_data.md`).
 - `fn_80063718`, `fn_800637BC`, `fn_800637D4`, `fn_800637DC`, `fn_800638B4`,
   `fn_800638CC`: `.sdata lbl_803CB890`, read only by `fn_80063718`, sits after

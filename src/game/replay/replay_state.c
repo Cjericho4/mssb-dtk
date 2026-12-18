@@ -6,8 +6,8 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/camera/camera.h"
 #include "game/stadium/stadium_framework.h"
-#include "model/File_0x8001b2d0.h"
-#include "ui/File_0x800204cc.h"
+#include "main/model/File_0x8001b2d0.h"
+#include "main/ui/File_0x800204cc.h"
 #include "Dolphin/stl.h"
 #include "HugeAnimStruct.h"
 

@@ -1,9 +1,9 @@
 #include "menus/text_579B4.h"
-#include "text/text.h"
-#include "ui/File_0x80034e20.h"
+#include "main/text/text.h"
+#include "main/ui/File_0x80034e20.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
-#include "system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "menus/records_work.h"
 #include "menus/records_screen.h"

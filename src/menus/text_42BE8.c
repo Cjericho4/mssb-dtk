@@ -1,11 +1,11 @@
 #include "menus/text_42BE8.h"
 #include "menus/rep_08E8.h"
 #include "game/match_setup/match_loading.h"
-#include "graphics/graphic.h"
-#include "effects/dust.h"
+#include "main/graphics/graphic.h"
+#include "main/effects/dust.h"
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
-#include "challenge/challenge_progress.h"
+#include "main/challenge/challenge_progress.h"
 #include "static/UnknownHomes_Static.h"
 
 extern ChallengeState *challengeState;

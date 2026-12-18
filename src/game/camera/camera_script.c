@@ -1,8 +1,8 @@
 #define SQRT2_LINKAGE static
 #include "game/camera/camera_script.h"
-#include "file/dvd_cancel.h"
-#include "file/dvdsys.h"
-#include "system/memory_stack.h"
+#include "main/file/dvd_cancel.h"
+#include "main/file/dvdsys.h"
+#include "main/system/memory_stack.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/camera/camera.h"
 #include "static/UnknownHomes_Static.h"
@@ -14,8 +14,8 @@
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
 #include "C3/actor/act.h"
-#include "ui/File_0x800204cc.h"
-#include "system/scene_task_list.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/system/scene_task_list.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_cameraScript
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"

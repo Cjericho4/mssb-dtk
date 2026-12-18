@@ -32,7 +32,7 @@ Problems that show up when a unit reaches 100% and is flipped to Object(Matching
 
 ### `extab or extabindex at 0% with .text at 100% → add -cpp_exceptions on to the unit's Object`
 The original build used `-cpp_exceptions on` for DOL units with extab. Without it the object emits no exception tables, so extab or extabindex score 0% and the unit cannot flip. Adding the flag to the 51 Unknown units with extab or extabindex in splits.txt changed no .text.
-seen: main/Unknown (51 units), text/text_channel, system/scene_task_run, main/file/dvd_init, and 1 more
+seen: main/Unknown (51 units), text/text_channel, system/scene_task_run, main/main/file/dvd_init, and 1 more
 
 ### `sha1 fails with .rodata 0x50 bytes short in a second flipped unit → define REP_HEADER_DATA_FN per unit`
 `repHeaderData` in include/header_rep_data.h is a weak local static, named after the enclosing function. mwld folds identically named weak symbols, so one copy vanishes. Moving the include does not help. Add `#define REP_HEADER_DATA_FN getRepHeaderData_<unit>` before the include in each newly flipped unit of a module that already has a Matching unit using the header.
@@ -65,7 +65,7 @@ seen: menus/yd_step (applies to all REL units), menus/menus/rep_0840
 
 ### `DOL link fails with undefined symbol from another unit's object → merge the symbols first`
 After the unit was set to Matching, the link failed with `undefined: 'lbl_802706FE'`, referenced from mcard/mcard_scene.o. The flip succeeded after the symbols were merged.
-seen: main/graphics/screen_capture
+seen: main/main/graphics/screen_capture
 
 ### `sha1 fails with a file-static outside the unit's split → check that all unit data falls inside its split`
 hw_dolphin's `dram_image` is file-static and lies outside the unit's split, so the flip failed.
@@ -73,11 +73,11 @@ seen: hw_dolphin
 
 ### `extab below 100% and extabindex at 0% → define the functions in address order`
 With the functions defined out of address order, extab was 78.57% and extabindex 0%. Reordering into address order gave 100%. REL units use reverse order instead (see the reverse-order entry).
-seen: main/frontend/boot_scenes
+seen: main/main/frontend/boot_scenes
 
 ### `extab score moves with each function's saved GPR and FPR set → fix the register set, not the extab`
 extab encodes each function's saved GPR and FPR set. A draft with the wrong saved set scored 91.67%, and it fell to 87.50% after the redraft. The extab clears when each function matches register for register.
-seen: main/graphics/shadow_map
+seen: main/main/graphics/shadow_map
 
 ### `old-style mflr and stwu prologues in SDK code → the unit uses mw_version GC/1.2.5n`
 Dolphin SDK code shows `mflr; stw r0,4(r1); stwu` prologues in the target. These appear only with `mw_version GC/1.2.5n`. This is a build fact.
@@ -94,8 +94,8 @@ seen: main/Musyx/synth, main/Musyx/hw_aramdma, main/Musyx/hw_dspctrl
 
 ### `sha1 fails with every common or .bss address after one object off by 4 → a u64 or f64 member over-aligns that object`
 objdiff scored 100%, but the DOL had `DSS_Head1` and all later common objects 4 bytes too high. Its struct had u64 members, so the compiler aligned the array to 8, and the target address (`0x803C7A24`) is only 4-aligned. A struct in an object at such an address has no u64 or f64 member. The target's low-word-first store pairs, which had suggested `u64 x = 0`, also come from `x[0] = x[1] = 0` on a `u32 x[2]`. Check the address of every object of the type before typing a field as 8 bytes.
-seen: main/system/scene_task_list
+seen: main/main/system/scene_task_list
 
 ### `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
 objdiff pairs functions by name, so it does not see their order. file/character_files stayed unlinked with all 20 functions at 100% because `fn_80022B14` was defined above `fn_80022A24`. Compare the relocations: `objdump -r -j extabindex` on the target and our object lists the functions in order. Put the definitions in address order and declare the later one above its caller.
-seen: main/file/character_files
+seen: main/main/file/character_files

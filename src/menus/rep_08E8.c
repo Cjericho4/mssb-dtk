@@ -1,12 +1,12 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_08E8
 #include "menus/rep_08E8.h"
-#include "text/text.h"
+#include "main/text/text.h"
 #include "Dolphin/pad.h"
 #include "Dolphin/OS/OSUtil.h"
 #include "game/math/game_math.h"
 #include "header_rep_data.h"
-#include "model/actor_array.h"
+#include "main/model/actor_array.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "Dolphin/GX/GXEnum.h"
@@ -17,7 +17,7 @@
 #include "Dolphin/GX/GXTev.h"
 #include "C3/light/light.h"
 #include "static/UnknownHomes_Static.h"
-#include "file/disk_read.h"
+#include "main/file/disk_read.h"
 
 typedef struct {
     u8 _000[8];

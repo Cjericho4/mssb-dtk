@@ -1,5 +1,5 @@
 #include "menus/stadium_select/stadium_select.h"
-#include "challenge/unlocks.h"
+#include "main/challenge/unlocks.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_stadium_select
@@ -13,9 +13,9 @@
 #include "menus/main_menu.h"
 #include "menus/yd_step.h"
 #include "game/challenge/challenge_state.h"
-#include "ui/File_0x800204cc.h"
-#include "ui/File_0x80034e20.h"
-#include "frontend/process_code_update.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/frontend/process_code_update.h"
 #include "menus/css_work.h"
 
 extern GameSetUpStep gameSetUpStep;

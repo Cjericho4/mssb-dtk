@@ -3,7 +3,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_camera
 #include "header_rep_data.h"
 #include "stl/mem.h"
-#include "graphics/look_at.h"
+#include "main/graphics/look_at.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "C3/control/frustum.h"

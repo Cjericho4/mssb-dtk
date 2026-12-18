@@ -3,7 +3,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_spline
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
-#include "system/sub.h"
+#include "main/system/sub.h"
 
 // .text:0x0000310C size:0x4C8 mapped:0x806421A0
 void spline3D_resample(Vec* out, Vec* points, int count, int outCount) {

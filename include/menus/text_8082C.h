@@ -2,7 +2,7 @@
 #define __MENUS_TEXT_8082C_H_
 
 #include "mssbTypes.h"
-#include "ui/File_0x80034e20.h"
+#include "main/ui/File_0x80034e20.h"
 
 void fn_2_8082C(MenuScene *scene, s32 channel);
 void fn_2_808D8(MenuScene *scene, s32 channel);

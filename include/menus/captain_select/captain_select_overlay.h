@@ -2,7 +2,7 @@
 #define __MENUS_CAPTAIN_SELECT_CAPTAIN_SELECT_OVERLAY_H_
 
 #include "mssbTypes.h"
-#include "ui/File_0x80034e20.h"
+#include "main/ui/File_0x80034e20.h"
 
 void fn_2_72814(MenuScene *scene);
 void fn_2_728C0(MenuScene *scene);

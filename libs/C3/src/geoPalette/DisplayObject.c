@@ -1,13 +1,13 @@
 #include "C3/geoPalette/DisplayObject.h"
-#include "system/memory_stack.h"
+#include "main/system/memory_stack.h"
 #include "Dolphin/os.h"
 #include "Dolphin/stl.h"
 #include "C3/charPipeline.h"
 #include "stl/math.h"
-#include "system/sub.h"
+#include "main/system/sub.h"
 #include "C3/light/light.h"
 #include "stl/stdarg.h"
-#include "graphics/shadow_map.h"
+#include "main/graphics/shadow_map.h"
 #include "C3/geoPalette/geoPalette.h"
 
 u32 lbl_803CBB58 = 1;

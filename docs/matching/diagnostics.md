@@ -49,7 +49,7 @@ seen: debug/debug/skin_test, game/game/batting/batter, game/game/batting/at_bat_
 
 ### Declaration-order sweep flat or small → sweep only the locals the diff names
 With 8 or fewer locals, sweep every order (8! is 40320, cheap with a scratch compile). Hill climbs stalled below the best order. With more locals, sweep the 2 or 3 the diff names. One pitcher function gave a best of 96.16 over 300 orders. Cap a sweep at 720 permutations, since 5040 runs past the 10-minute command limit.
-seen: game/game/pitching/pitcher_fire_effect, main/ui/spani_default, game/game/match_setup/result_stats, debug/debug/stadium_viewer/collision_draw and 4 more
+seen: game/game/pitching/pitcher_fire_effect, main/main/ui/spani_default, game/game/match_setup/result_stats, debug/debug/stadium_viewer/collision_draw and 4 more
 
 ### Report and per-unit diff disagree → label each figure with its method
 report.json and report generate score higher than per-unit objdiff diff, because the diff CLI penalises reloc-name-only differences. Iterate with per-unit diff, which needs no full build. Count 100% from report.json at close-out, and never compare figures across methods. Plain objdiff matches the report with `-c function_reloc_diffs=none -c ppc_calculate_pool_relocations=false`. Check objdiff match_percent before flipping a unit: report.json showed 100.00 where objdiff gave 99.67.
@@ -61,15 +61,15 @@ seen: game/game/batting/batter, menus/menus/text_744C8, menus/menus/stadium_sele
 
 ### Relocation name differences count against the score → check diff_kind
 fn_1_6050 and fn_1_5AC0 had identical instructions and differed only in names (@NNN vs lbl_*_rodata_*, ...bss.0 vs lbl_1_bss_C0). The diff CLI penalises these, and report fuzzy does not. If every remaining line is a name, code changes cannot raise the score. Try extern const labels on their own. The report scores a literal relocation as matched when the literal's value is right, whatever its pool offset, so `match_families` windows and `match_survey relocs` rows that differ only in `lbl_3_rodata_*` against `@N` do not explain a function below 100 in the report. Look past them for the real difference.
-seen: debug/debug/stadium_viewer/stadium_viewer, main/model/model, game/game/stadium/stadium_framework, menus/menus/challenge/challenge_board and 1 more
+seen: debug/debug/stadium_viewer/stadium_viewer, main/main/model/model, game/game/stadium/stadium_framework, menus/menus/challenge/challenge_board and 1 more
 
 ### Flag sweep helps one function and regresses siblings → score every flag on the whole unit
 Most flag sets tied exactly or regressed other functions. `-opt nodeadstore` lowered two targets and regressed eight. `-schedule off` broke all four targets by 25 to 43 points. Score each flag against every function in the unit, and revert after each run. Flags are diagnosis only.
-seen: game/game/batting/batter, game/game/fielding/fielder, main/text/text, main/Unknown/File_0x80034e20
+seen: game/game/batting/batter, game/game/fielding/fielder, main/main/text/text, main/Unknown/File_0x80034e20
 
 ### Checkpoint or old score disagrees with a fresh diff → re-measure before trusting it
 One checkpoint listed three functions at 100% that read 88.83, 74.03 and 58.30 in the diff. A summary gave 76% for a tree at its 0.47% baseline. A closed frame-size residual was not closed. Re-diff before choosing a target, and treat "closed" as a hypothesis with an owner and a date.
-seen: debug/debug/test_scenes, debug/debug/stadium_viewer/stadium_viewer, game/game/fielding/fielder, main/text/text and 2 more
+seen: debug/debug/test_scenes, debug/debug/stadium_viewer/stadium_viewer, game/game/fielding/fielder, main/main/text/text and 2 more
 
 ### Loop visits the wrong number of entries → count the entries the target scans
 A draft scanned 45 of 54 allocation descriptors, and another scanned 28 of 54 flags. The target audits show 54 each time. A do-while ran one element too many where the target uses `while (k-- != 0)`. ARRAY_COUNT divides by element value, not byte size, so a loop bounded by it scored 83.61 against 96.21 for a literal 15. Use a literal count until the macro is fixed.
@@ -81,7 +81,7 @@ seen: game/game/fielding/fielder, game/game/batting/batter, menus/menus/captain_
 
 ### GX or PAD enum or immediate differs → check the enum's SDK value
 In GXEnum.h, GX_TG_MTX2X4 and GX_TG_MTX3X4 are swapped relative to the SDK (SDK: 3x4 = 0, 2x4 = 1). The GXTevColorArg values C0..A2 were also wrong (SDK: C0=2, A0=3, C1=4, A1=5, C2=6, A2=7). Use the name whose SDK value matches, and leave the header alone if other units depend on it. Renaming to GX_* or PAD_* enums was codegen-neutral; a brace-init GXColor changed code.
-seen: game/game/batting/charge_effects, game/game/minigame/kinoko, Unknown/DisplayObject.c, main/text/text and 1 more
+seen: game/game/batting/charge_effects, game/game/minigame/kinoko, Unknown/DisplayObject.c, main/main/text/text and 1 more
 
 ### Ghidra or source disagrees with the target's relocations → trust the relocations
 Ghidra named a call killParticleEmitter, but the bl relocation gave pitchingMachinePitching. Ghidra's signed char pointer math gave values such as -0x7f76994d and wrong array dimensions. Jump-table targets are not in the source either, so read them from the relocations and check the first call after each case.
@@ -93,7 +93,7 @@ seen: minigame_framework, game/game/fielding/fielder, menus/menus/challenge/chal
 
 ### Disabling a pass drops many functions → the original needs that pass; diagnosis only
 `-nocse`, `-noschedule` or `-nopeephole` each dropped 8 or more siblings below 100 in at_bat_results. Turning the optimizer down made every function in team_management_screens worse. With `-use_lmw_stmw off`, fn_2_E84 fell from 88.75% to 72.23%, because the target batches its register saves. Look for a source shape that matches the pass, not a flag.
-seen: game/game/batting/at_bat_results, main/text/text, menus/menus/menu_music, main/team_management/team_management_screens and 1 more
+seen: game/game/batting/at_bat_results, main/main/text/text, menus/menus/menu_music, main/main/team_management/team_management_screens and 1 more
 
 ### Diff rows are all register-number mismatches → colour-only; stop tuning
 If insert and delete counts are zero and every row is a register-number mismatch, the gap is colour. In fielder, 23 of 59 functions in the 85 to 100 band were colour-only, and none moved under the source changes tried. A free-list offset (first free FPR at f0 in the target, f4 in ours) has the same signature.
@@ -101,7 +101,7 @@ seen: game/game/fielding/fielder
 
 ### Header prototype differs from the target's call or return → fix the prototype
 The target sets r3 = scene before four helper calls, but the shared header declares them `void(void)`, which shows as ARG_MISMATCH. Another function was declared void but returns a value, so callers score lower until the header matches. Check the prototype before reading the register diff.
-seen: main/team_management/check_stars_menu, main/team_management/team_management_load, main/team_management/z_menu, main/Unknown/File_0x8000d838 and 1 more
+seen: main/main/team_management/check_stars_menu, main/main/team_management/team_management_load, main/main/team_management/z_menu, main/Unknown/File_0x8000d838 and 1 more
 
 ### Header or shared callee changed → check every dependent unit
 Changing `u8 baseCurrentlyOn` to `s8` in a widely included header touched one unit in a clean worktree build at the old HEAD, checked across 1340 units with report generate. Changing `playSoundEffect` touched four units, which were re-diffed with objdiff-cli diff. A shared callee's return type change moved a 100% caller to 99.60, so it was reverted.
@@ -113,7 +113,7 @@ seen: game/game/batting/batter, runner
 
 ### Pragma or option looks accepted → check legality with a standalone compile
 Grep the compiler output for `illegal`; grepping for `pragma` matches every echoed source line. mwcceppc rejected `-sched off`, while `-schedule off` is accepted. Settings with only a CLI flag, such as `inline_depth` and `cse off`, are rejected as pragmas, so test those with the whole-file flag.
-seen: game/game/batting/batter, main/text/text
+seen: game/game/batting/batter, main/main/text/text
 
 ### Callee inlined on one side only → count bl per function, then probe
 Count `bl` per function first. A `dont_inline on` / `reset` bracket stops inlining but never changes the callee's own codegen. On a 556 B callee it moved the caller from 68.57% to 93.87%, which showed the original kept the call. Run a misspelled pragma as a control, since `inline_max_*` changed nothing. Then find the source shape that keeps the call.
@@ -133,7 +133,7 @@ seen: debug/debug/stadium_viewer/collision_draw, debug/debug/character_viewer, d
 
 ### Section percent moves for unrelated reasons → judge the section total
 Section scores compare position by position. Changing one unwind descriptor from 0x6808 to 0x4008 moved extab from 82.01 to 78.20. A `.data-0` symbol read 81.48 per symbol while the .data section reported 100, so the section total is the number to trust. Count fixed-position descriptor records to find the real change.
-seen: main/model/model, main/team_management/team_management_screens, main/Dolphin/os/OSExec
+seen: main/main/model/model, main/main/team_management/team_management_screens, main/Dolphin/os/OSExec
 
 ### Edit moves untouched functions or a section total → normalise @N names
 Adding dolsqrtf2 renumbered the rodata pool. Eight finished functions in ball_physics dropped 0.1 to 0.4, but their instructions were identical once @N names and branch addresses were normalised. Compare normalised bytes and unit totals, and bisect per function when a batch drops something.
@@ -141,11 +141,11 @@ seen: game/game/ball/ball_physics, menus/menus/captain_select/captain_select, ga
 
 ### Score and size disagree → compare our object size with every score
 The report generate size column is the target's size, not ours. A 720 B target read as parity while ours was 748 B. A second pointer raised setFielderVelocity to 89.85 but shrank it to 2128 B against a 2160 B target, because MWCC folded a recompute the target keeps. Measure our size with objdiff-cli diff.
-seen: game/game/fielding/fielder, main/model/model, debug/debug/test_scenes
+seen: game/game/fielding/fielder, main/main/model/model, debug/debug/test_scenes
 
 ### extab or extabindex stay 0% while .text is pending → check the unwind entry
 The target entry lists Large Frame, saved GPR r31 and no frame pointer. Once the frame and saved registers match, check the unwind entry against that description.
-seen: main/ui/match_transition, main/frontend/start_game, main/team_management/challenge_star_menu1
+seen: main/main/ui/match_transition, main/main/frontend/start_game, main/main/team_management/challenge_star_menu1
 
 ### Register colouring unexplained → micro TU, then the colouring simulator
 Cut the unit to the one function in a micro TU, and check that it reproduces our output (0 words different) before trusting it. The micro TU needs the `header_rep_data.h` weak local static. Break at `colorgraph` in GC/2.6 mwcceppc.exe (0x5089A9) to dump the GPR and FPR priority lists, then ask which node must survive to a later simplify pass.
@@ -153,7 +153,7 @@ seen: debug/debug/skin_test, debug/debug/stadium_viewer/stadium_viewer, debug/de
 
 ### Diff reads a stale or failed object → run ninja first, gate on exit 0
 Skipping the build made a diff read an old object and show false differences. A diff taken after a failed build printed the old baseline. Run ninja on the object before every diff, and discard any reading taken after a failed build.
-seen: game/game/batting/batter, main/team_management/team_management_screens
+seen: game/game/batting/batter, main/main/team_management/team_management_screens
 
 ### Worker or agent runs checkout, restore or stash → lost work
 A worker's `git checkout -- <file>` wiped uncommitted work and a completed 100% function. Forbid checkout, restore, stash and reset in worker prompts. Keep numbered .bak copies of each best state outside git, and restore by copying.
@@ -197,4 +197,4 @@ seen: menus (origin merge audit), menus/text_7E380
 
 ### Large function differs only in saved registers → read scopes off the target, then search scopes and order together
 In DrawText the long-lived locals take saved registers in declaration order (first declared gets the highest), so the target's registers list the order directly. A short-lived local declared at function scope and used in several blocks is coloured with them. The same name local to one block then takes the lowest free saved register. Read which locals are which from that, then vary scope and order in one search. Rank variants by non-register differences first, then register differences.
-seen: main/text/text
+seen: main/main/text/text

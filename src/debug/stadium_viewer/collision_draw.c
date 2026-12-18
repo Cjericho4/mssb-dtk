@@ -6,7 +6,7 @@
 #include "Dolphin/os.h"
 #include "Dolphin/OS/OSCache.h"
 #include "stl/math.h"
-#include "graphics/look_at.h"
+#include "main/graphics/look_at.h"
 #include <string.h>
 
 

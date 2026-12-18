@@ -2,7 +2,7 @@
 #define __MENUS_STADIUM_SELECT_STADIUM_SELECT_H_
 
 #include "mssbTypes.h"
-#include "text/text.h"
+#include "main/text/text.h"
 
 extern u8 cursorToStadIDMapping[6];
 

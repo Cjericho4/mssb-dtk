@@ -1,6 +1,6 @@
 #include "C3/actor/actorAnim.h"
 #include "C3/anim/animBank.h"
-#include "system/memory_stack.h"
+#include "main/system/memory_stack.h"
 #include "C3/anim.h"
 #include "C3/skinning.h"
 

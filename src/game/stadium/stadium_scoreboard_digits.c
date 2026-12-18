@@ -2,9 +2,9 @@
 #include "game/stadium/stadium_scoreboard_digits.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
-#include "graphics/camera_projection.h"
-#include "graphics/File_0x80052734.h"
-#include "system/scene_task_list.h"
+#include "main/graphics/camera_projection.h"
+#include "main/graphics/File_0x80052734.h"
+#include "main/system/scene_task_list.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/stl.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_stadiumScoreboardDigits

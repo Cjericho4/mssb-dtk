@@ -16,15 +16,15 @@
 #include "game/sound/m_sound.h"
 #include "game/minigame/minigame_effects.h"
 #include "game/minigame/bobomb_derby.h"
-#include "ui/File_0x800204cc.h"
+#include "main/ui/File_0x800204cc.h"
 #include "game/batting/batter_ai.h"
 #include "game/pitching/perfect_pitch_gfx.h"
 #include "game/pitching/pitcher_ai.h"
 #include "game/match_setup/roster_init.h"
 #include "game/stats/stat_tracking.h"
 #include "musyx/musyx.h"
-#include "model/File_0x8001c920.h"
-#include "system/sub.h"
+#include "main/model/File_0x8001c920.h"
+#include "main/system/sub.h"
 #include "HugeAnimStruct.h"
 
 /* minigamePlayerSelectedOrder is -1 when no player is selected. This file

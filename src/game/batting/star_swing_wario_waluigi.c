@@ -4,7 +4,7 @@
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
-#include "system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/stl.h"
 

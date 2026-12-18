@@ -1,7 +1,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_captain_select
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "menus/captain_select/captain_select.h"
-#include "challenge/unlocks.h"
+#include "main/challenge/unlocks.h"
 #include "menus/captain_select/captain_model_load.h"
 #include "menus/captain_select/debug_unlocks.h"
 #include "menus/yd_step.h"
@@ -11,12 +11,12 @@
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "C3/light/light.h"
-#include "graphics/File_0x80052968.h"
-#include "model/File_0x8001b918.h"
+#include "main/graphics/File_0x80052968.h"
+#include "main/model/File_0x8001b918.h"
 #include "dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "musyx/musyx.h"
-#include "frontend/process_code_update.h"
+#include "main/frontend/process_code_update.h"
 #include "menus/character_select/character_select.h"
 #include "menus/css_work.h"
 #include "HugeAnimStruct.h"

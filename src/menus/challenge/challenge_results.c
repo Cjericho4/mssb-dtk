@@ -1,9 +1,9 @@
 #include "menus/challenge/challenge_results.h"
-#include "challenge/unlocks.h"
+#include "main/challenge/unlocks.h"
 #include "menus/challenge/challenge_map_actors.h"
 
 #include "game/challenge/challenge_state.h"
-#include "challenge/challenge_progress.h"
+#include "main/challenge/challenge_progress.h"
 #include "static/UnknownHomes_Static.h"
 
 extern u8 *menuWork;

@@ -19,7 +19,7 @@
 #include "game/fielding/fielder.h"
 #include "game/match_setup/roster_init.h"
 #include "game/practice/player_control_transition.h"
-#include "ui/File_0x800204cc.h"
+#include "main/ui/File_0x800204cc.h"
 #include "HugeAnimStruct.h"
 
 extern u8 animRelated[0x124];

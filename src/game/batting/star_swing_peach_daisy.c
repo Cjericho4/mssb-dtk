@@ -4,7 +4,7 @@
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/rand.h"
-#include "effects/particle_effects.h"
+#include "main/effects/particle_effects.h"
 #include "Dolphin/stl.h"
 #include "static/UnknownHomes_Static.h"
 

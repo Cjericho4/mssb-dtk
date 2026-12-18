@@ -6,7 +6,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/stadium/stadium_framework.h"
-#include "graphics/look_at.h"
+#include "main/graphics/look_at.h"
 
 Vec upVec = {0.f, 1.f, 0.f};
 Vec Zneg = {0.f, 0.f, 0.f};

@@ -2,7 +2,7 @@
 #define __MENUS_YD_STEP_H_
 
 #include "mssbTypes.h"
-#include "system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 
 typedef struct menuControlStruct {
     /* 0x00 */ u16 unk_00;

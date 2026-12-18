@@ -5,13 +5,13 @@
 #include "menus/text_579B4.h"
 #include "menus/text_53408.h"
 #include "menus/challenge/challenge_map_models.h"
-#include "file/dvdsys.h"
-#include "ui/File_0x80035838.h"
-#include "challenge/unlocks.h"
+#include "main/file/dvdsys.h"
+#include "main/ui/File_0x80035838.h"
+#include "main/challenge/unlocks.h"
 #include "header_rep_data.h"
-#include "system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
-#include "text/text.h"
+#include "main/text/text.h"
 #include "menus/yd_step.h"
 #include "menus/challenge/challenge_map_actors.h"
 #include "menus/options/options_ui.h"
@@ -23,10 +23,10 @@
 #include <string.h>
 #include "HugeAnimStruct.h"
 #include "menus/text_35EC0.h"
-#include "ui/File_0x80034e20.h"
-#include "sound/File_0x80021410.h"
-#include "system/memory_stack.h"
-#include "model/File_0x8001f228.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/sound/File_0x80021410.h"
+#include "main/system/memory_stack.h"
+#include "main/model/File_0x8001f228.h"
 
 extern u8 lbl_803C6CF8[];
 void relocateTextBank(void *bank);

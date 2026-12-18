@@ -1,5 +1,5 @@
 #include "menus/main_menu.h"
-#include "challenge/unlocks.h"
+#include "main/challenge/unlocks.h"
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "game/challenge/star_mission_data.h"
@@ -8,11 +8,11 @@
 #include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
-#include "ui/File_0x800204cc.h"
-#include "ui/File_0x80035838.h"
-#include "frontend/process_code_update.h"
-#include "frontend/mb_subfunc.h"
-#include "system/memory_stack.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/ui/File_0x80035838.h"
+#include "main/frontend/process_code_update.h"
+#include "main/frontend/mb_subfunc.h"
+#include "main/system/memory_stack.h"
 
 extern u32 lbl_803CB750[4];
 extern GameSetUpStep gameSetUpStep;

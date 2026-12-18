@@ -2,12 +2,12 @@
 
 #include "Dolphin/pad.h"
 #include "static/UnknownHomes_Static.h"
-#include "file/dvdsys.h"
-#include "file/disk_read.h"
-#include "file/dvd_cancel.h"
+#include "main/file/dvdsys.h"
+#include "main/file/disk_read.h"
+#include "main/file/dvd_cancel.h"
 #include "menus/yd_step.h"
-#include "system/scene_task_list.h"
-#include "frontend/game_set_up_step.h"
+#include "main/system/scene_task_list.h"
+#include "main/frontend/game_set_up_step.h"
 
 extern Text00110Ctl *menuControlVariables;
 extern GameSetUpStep gameSetUpStep;

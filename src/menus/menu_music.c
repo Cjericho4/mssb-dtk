@@ -2,7 +2,7 @@
 #include "menus/menu_music.h"
 #include "header_rep_data.h"
 #include "menus/yd_step.h"
-#include "system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 #include "musyx/musyx.h"
 #include "musyx/seq.h"
 

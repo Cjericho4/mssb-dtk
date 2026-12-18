@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_3E38C.h"
-#include "system/scene_task_list.h"
-#include "frontend/mb_subfunc.h"
+#include "main/system/scene_task_list.h"
+#include "main/frontend/mb_subfunc.h"
 #include "game/challenge/challenge_state.h"
 #include "game/UnknownHomes_Game.h"
 #include "menus/challenge/challenge_screen.h"

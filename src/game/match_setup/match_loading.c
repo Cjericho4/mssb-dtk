@@ -6,12 +6,12 @@
 #include "game/match_setup/match_main.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
-#include "text/text.h"
-#include "system/scene_task_list.h"
-#include "ui/File_0x80035838.h"
-#include "file/dvdsys.h"
+#include "main/text/text.h"
+#include "main/system/scene_task_list.h"
+#include "main/ui/File_0x80035838.h"
+#include "main/file/dvdsys.h"
 #include "game/stadium/stadium_draw.h"
-#include "frontend/mb_subfunc.h"
+#include "main/frontend/mb_subfunc.h"
 #include "HugeAnimStruct.h"
 
 typedef struct {

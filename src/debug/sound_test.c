@@ -4,11 +4,11 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
-#include "sound/File_0x80021410.h"
-#include "system/memory_stack.h"
-#include "file/dvdsys.h"
-#include "file/dvd_cancel.h"
-#include "system/scene_task_list.h"
+#include "main/sound/File_0x80021410.h"
+#include "main/system/memory_stack.h"
+#include "main/file/dvdsys.h"
+#include "main/file/dvd_cancel.h"
+#include "main/system/scene_task_list.h"
 #include "Dolphin/os.h"
 
 extern u8 fn_800211F0(void);

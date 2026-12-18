@@ -6,7 +6,7 @@
 #include "Dolphin/mtx.h"
 #include "game/character_stats.h"   // CharacterStats
 #include "game/challenge/challenge_items.h"
-#include "frontend/game_set_up_step.h" // GameSetUpStep
+#include "main/frontend/game_set_up_step.h" // GameSetUpStep
 
 typedef enum _P2_CPU_CODE {
     /* 0 */ P2_CPU_CODE_1_PLAYER_GAME,   // team 1 (P2 side) is the CPU

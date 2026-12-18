@@ -26,9 +26,9 @@
 #include "game/fielding/fielder.h"
 #include "game/stadium/sta_c4.h"
 #include "musyx/musyx.h"
-#include "effects/particle_effects.h"
-#include "ui/File_0x800204cc.h"
-#include "effects/hand_foot_effects.h"
+#include "main/effects/particle_effects.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/effects/hand_foot_effects.h"
 
 extern f32 wallBall_wallBounceConsts[];
 extern f32 wallBall_coinPhysicsConsts[];

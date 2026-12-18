@@ -3,11 +3,11 @@
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
-#include "system/scene_task_list.h"
-#include "ui/File_0x80035ca4.h"
-#include "ui/File_0x80034cec.h"
-#include "ui/File_0x80034e20.h"
-#include "text/text.h"
+#include "main/system/scene_task_list.h"
+#include "main/ui/File_0x80035ca4.h"
+#include "main/ui/File_0x80034cec.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/text/text.h"
 #include "static/UnknownHomes_Static.h"
 
 typedef struct UIPos16 {

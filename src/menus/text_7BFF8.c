@@ -1,13 +1,13 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_7BFF8.h"
 #include "game/UnknownHomes_Game.h"
-#include "frontend/cursor_lock.h"
-#include "team_management/orderchange.h"
+#include "main/frontend/cursor_lock.h"
+#include "main/team_management/orderchange.h"
 #include "static/UnknownHomes_Static.h"
-#include "text/text.h"
+#include "main/text/text.h"
 #include "menus/yd_step.h"
 #include "game/challenge/challenge_state.h"
-#include "ui/File_0x800363d8.h"
+#include "main/ui/File_0x800363d8.h"
 #include "menus/css_work.h"
 #include "menus/text_744C8.h"
 

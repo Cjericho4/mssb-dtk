@@ -6,7 +6,7 @@
 #include "game/camera/camera.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
-#include "system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 #include "HugeAnimStruct.h"
 
 /* The drawing-script node in currentDrawingItem, with the fields this file uses. */

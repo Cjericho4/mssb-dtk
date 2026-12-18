@@ -1,6 +1,6 @@
 #include "menus/challenge/challenge_movie.h"
 #include "game/challenge/challenge_state.h"
-#include "system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 #include "Dolphin/GX/GXFrameBuffer.h"
 #include "game/match_setup/match_loading.h"
 #include "Dolphin/pad.h"

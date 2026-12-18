@@ -2,7 +2,7 @@
 #define __GAME_HUD_HUD_GAUGES_H_
 
 #include "mssbTypes.h"
-#include "system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 
 void chargeGaugeHud_update(void);
 void chargeGaugeHud_init(void);

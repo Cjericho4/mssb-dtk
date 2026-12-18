@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
-#include "system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 #include "Dolphin/GX/GXTexture.h"
 
 void fn_1_1D590(void *src, u8 *tex, u8 *map, s32 w, s32 h);

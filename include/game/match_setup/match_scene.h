@@ -2,7 +2,7 @@
 #define __GAME_MATCH_SETUP_MATCH_SCENE_H_
 
 #include "mssbTypes.h"
-#include "system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 
 void manageEventStates(void);
 void setHudRecordSlotState(DrawingSceneStruct* node, int slot, int handle, int state);

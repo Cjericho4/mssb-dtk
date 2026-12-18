@@ -582,112 +582,112 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `challenge/challenge_map_objects.c` | `rep_1028.c` | inferred | the 29 map objects at `g_Challenge+0x21E0` and their state tables |
 | `game/sound/sound_bank_loading.c` | `game/match_setup/character_loading.c` | med | match-load steps that load and free sound banks; no model or animation loading |
 | `game/ball/ball_collision_burst.c` | `game/ball/ball_contact_burst.c` | med | burst on ball-vs-stadium collision, not bat-ball contact |
-| `src/system/main.c` | `Unknown/File_0x80008e00.c` | high | main, PostRetraceCallback, checkResetRequested; main's TU by its .sbss |
-| `src/system/loader_files.c` | `Unknown/File_0x800096dc.c` | inferred | PrepFilesToBeLoaded only; strings aaaa.dat/ZZZZ.dat, s32ProgId |
-| `src/system/rel_loader.c` | `Unknown/File_0x800097a0.c` | high | handleLoadingProcess: OSLink/OSUnlink, "Load dll. (%d) at %x", relFileTable (rel_loader.md) |
-| `src/sound/sound_setup.c` | `Unknown/File_0x800211f0.c` | high | f_initSound, sndSetHooks allocator, audio groups, audioFileLoaderTask |
-| `src/file/character_files.c` | `Unknown/File_0x80021ac8.c` | med | CharacterFiles/StadiumFiles/HandPoseEventSetFiles tables and the ARAM file-load queue |
-| `src/system/progressive_mode.c` | `Unknown/File_0x80023cf4.c` | high | OSSetProgressiveMode setter/getters and the .sbss flag |
-| `src/system/sub.c` | `Unknown/sub.c` | high | own "sub.c" literal; mixed helpers (gOz_GXSetTexture, VecRing, LERP); move only |
-| `src/mcard/mcard_scene.c` | `Unknown/File_0x8003ae64.c` | med | sceneDrawingLogic, startMemoryCardCheck, mcard* scene tasks; sCardIcon/sCardBanner |
-| `src/mcard/save_data.c` | `Unknown/File_0x80040fe0.c` | med | save image CRC stamp/check, apply loaded data, validation (comments) |
-| `src/mcard/mcard_message_box.c` | `Unknown/File_0x8004a328.c` | med | memory-card message box with its .data table (file comment) |
-| `src/sound/menu_sound.c` | `Unknown/File_0x80062764.c` | med | menu sound helpers: group pushes, playMenuSound, playPlayerSelectedSound (file comment) |
-| `src/sound/menu_music.c` | `Unknown/File_0x8006295c.c` | med | the fx-484 menu music routine ("sound end"), startMenuMusic (menu_music.md) |
-| `src/file/File_0x800a6304.c` | `Unknown/File_0x800a6304.c` | keep | small ring/accumulator on `lbl_803C6780`; purpose unclear, so the placeholder name stays |
-| `src/file/disk_read.c` | `Unknown/File_0x800a64e0.c` | high | SetReadParameters, StartThreadForReadingFromDisk, ReadDataFromDisk, DecompressDiskData, ReadBits |
-| `src/file/dvdsys.c` | `Unknown/dvdsys.c` | high | own "dvdsys.c" literal; move only |
-| `src/file/convert_path.c` | `Unknown/File_0x800a7544.c` | inferred | ConvertPathToEntryNum only (merge candidate, dvdsys.c) |
-| `src/file/dvd_cancel.c` | `Unknown/File_0x800a7568.c` | inferred | handleDVDCancelAndARQRemoval only (merge candidate) |
-| `src/file/dvd_cancel_callback1.c` | `Unknown/File_0x800a75ec.c` | inferred | cancelReadCallback1 only (merge candidate) |
-| `src/file/dvd_cancel_callback2.c` | `Unknown/File_0x800a7670.c` | inferred | cancelReadCallback2 only (merge candidate) |
-| `src/file/dvd_init.c` | `Unknown/File_0x800a76bc.c` | med | initializeDVDSystem; splits.md says it is probably one TU with dvdsys.c |
-| `src/sound/jukebox.c` | `Unknown/File_0x800a8518.c` | high | jukeboxCmd, jukeboxStop, LoadFile, DVD streaming (custom_music.md) |
-| `src/system/controller.c` | `Unknown/File_0x800a9520.c` | high | readControllers, rumble, stick dead zone |
-| `src/system/controller_init.c` | `Unknown/File_0x800a983c.c` | inferred | initInputDevices only (merge candidate with controller.c) |
-| `src/mcard/mcard.c` | `Unknown/mcard.c` | high | own "mcard.c" literal; move only |
-| `src/system/memory_stack.c` | `Unknown/File_0x800acf14.c` | high | the two-ended stack allocator (allocate/free/resize, lo/hi setters) |
-| `src/movie/movie.c` | `Unknown/movie.c` | high | own "movie.c" literal; move only |
-| `src/movie/movie_stream.c` | `Unknown/movie_stream.c` | inferred | move only |
-| `src/sound/sound.c` | `Unknown/sound.c` | high | own "4sound.c" literal; move only |
-| `src/system/scene_task_list.c` | `Unknown/File_0x800b0a14.c` | high | insertSceneTask, removeCurrentDrawingItem, resetAllDrawingStructs |
-| `src/system/scene_task_run.c` | `Unknown/File_0x800b0cb8.c` | high | runSceneTasks only (merge candidate with scene_task_list.c) |
-| `src/system/merge_sort.c` | `Unknown/File_0x800c07bc.c` | high | the stable merge sort (comment), used by particle zsort and collision sorts |
-| `src/ui/bezier.c` | `Unknown/File_0x80009e94.c` | med | interpolatePointsUnknown, BezierInterpolate; used by the UI keyframe code |
-| `src/ui/ui_keyframe.c` | `Unknown/File_0x8000a0ac.c` | med | keyframe path and blend helpers, relocateUILayout (comments) |
-| `src/ui/ui_draw.c` | `Unknown/File_0x8000ba3c.c` | med | updateMenuOrBackgroundUI, updateHUDRelatedUI, triggerDefaultHUDAction, handleUIAction, SetSpriteRect |
-| `src/model/model.c` | `Unknown/model.c` | high | own "model.c" literal; move only |
-| `src/ui/transition_portrait_draw.c` | `Unknown/File_0x8001fe00.c` | inferred | one sprite/text draw (DrawSprite_TexObj, lbl_8037169C transition state); called only by the transition code |
-| `src/ui/match_transition.c` | `Unknown/File_0x80020048.c` | inferred | calledWhenStartingMatch + two lbl_8037169C helpers |
-| `src/ui/scene_transition.c` | `Unknown/File_0x80020278.c` | med | changeScene, challenge_setTransitionScreenCharacterPortrait, transition texture and overlay tasks |
-| `src/model/objinit.c` | `Unknown/objinit.c` | high | own "objinit.c" literal; move only |
-| `src/model/actor_array.c` | `Unknown/File_0x80023b04.c` | inferred | initActorArray only |
-| `src/model/character_lighting.c` | `Unknown/File_0x80023b90.c` | inferred | characterLightingRelated only (rotates light dirs) |
-| `src/model/actor_util.c` | `Unknown/File_0x80024d2c.c` | inferred | getHandTrackFlags, ACTActorRelated, adjustInternalPointers, actorRelated, actRelated |
-| `src/model/bone_look_at.c` | `Unknown/File_0x80026134.c` | med | aimBoneAtTarget (head look-at, comment) |
-| `src/effects/particle_effects.c` | `Unknown/particle_effects.c` | med | move only |
-| `src/ui/spani_default.c` | `Unknown/spani_default.c` | high | own "spani_default.c" literal; move only |
-| `src/model/body_physics.c` | `Unknown/File_0x80037054.c` | med | rigid rod, rope and tracked-body simulations (file comment) |
-| `src/graphics/screen_capture.c` | `Unknown/File_0x80039aa8.c` | med | GetUITexture, captureBlurFrame, frame-copy overlay (file comment) |
-| `src/graphics/shadow_blob.c` | `Unknown/File_0x8003a37c.c` | med | shadow-texture capture and blob queue (file comment) |
-| `src/graphics/gx_perf_overlay.c` | `Unknown/File_0x80048c14.c` | med | GXPerf counter overlay (file comment) |
-| `src/effects/hand_foot_effects.c` | `Unknown/File_0x8004abd8.c` | inferred | effect-spawn parameters, hand/foot effect state, Set_803cb848, marioHandOnFire_endFireAnimation |
-| `src/effects/foot_effect.c` | `Unknown/File_0x8004b284.c` | inferred | stadium-coloured foot/impact effect spawner (file comment) |
-| `src/model/hand_items.c` | `Unknown/File_0x8004b7f4.c` | inferred | processCharacterStateBasedOnGameMode, updateSpecialBatAttach, initSpecialHandBones |
-| `src/effects/dust_window_effect.c` | `Unknown/File_0x8004beb0.c` | inferred | dust/impact effect in a per-character frame window (file comment) |
-| `src/effects/dust.c` | `Unknown/File_0x8004c094.c` | inferred | spawnDust and three siblings (file comment) |
-| `src/effects/slide_effect.c` | `Unknown/File_0x8004c5f8.c` | inferred | landing/slide effect spawner (file comment) |
-| `src/model/actor_fade.c` | `Unknown/File_0x800521b0.c` | med | actor fade task and updateActorFade (file comment) |
-| `src/graphics/camera_projection.c` | `Unknown/File_0x8005268c.c` | med | getCamera, setScissorAndProjection, isWorldPosOnScreen, worldToScreen, camera shake callback |
-| `src/effects/terrain_effects.c` | `Unknown/File_0x80062be4.c` | inferred | small particle front ends skipped when paused, bone callback (file comment) |
-| `src/model/bone_matrix.c` | `Unknown/File_0x80063028.c` | med | two bone matrix builders (file comment) |
-| `src/model/bone_callbacks.c` | `Unknown/File_0x80063718.c` | inferred | two bone callbacks, installers, fielder terrain reset (file comment) |
-| `src/effects/fielder_terrain.c` | `Unknown/File_0x80063958.c` | inferred | maybeUpdateFielderTerrainStatus only |
-| `src/effects/ball_water.c` | `Unknown/File_0x800639bc.c` | inferred | handleBallRollInWater, spawnDustPuff and fn_800639BC (fielder collision effects) |
-| `src/effects/frame_effect_hooks.c` | `Unknown/File_0x8006c3f0.c` | inferred | two per-frame effect hooks (file comment) |
-| `src/graphics/debug_font.c` | `Unknown/File_0x800a7ad8.c` | inferred | debug font texture setup and wakeDrawThread |
-| `src/graphics/graphic.c` | `Unknown/graphic.c` | high | own "graphic.c" literal; move only |
-| `src/graphics/look_at.c` | `Unknown/File_0x800b0724.c` | inferred | makeLookAtMatrix only |
-| `src/graphics/sprt.c` | `Unknown/sprt.c` | high | own "sprt.c" literal; move only |
-| `src/model/actor_draw_table.c` | `Unknown/File_0x800bd548.c` | med | stores/replays the draw args of ActorObjectEntry and draws the table (file comment) |
-| `src/model/actor_object.c` | `Unknown/File_0x800bd8c4.c` | inferred | sknRelated, animateBallRelated, ActorObjectInitTable |
-| `src/graphics/shadow_map.c` | `Unknown/File_0x800bde8c.c` | med | setVectors, DrawShadows, GetDrawShadows, shadow projection and buffers |
-| `src/graphics/texture_header.c` | `Unknown/File_0x800c0770.c` | inferred | convertTextureHeader only |
-| `src/challenge/cap_application.c` | `Unknown/File_0x8004207c.c` | inferred | capApplicationFunction only (Challenge stat buffs) |
-| `src/team_management/orderchange.c` | `Unknown/orderchange.c` | high | own "orderchange.c" literal; move only |
-| `src/team_management/team_management.c` | `Unknown/File_0x8004617c.c` | med | teamManagement_takeInputs, initTeamManagementScreen, pauseMenuSelection |
-| `src/team_management/create_team_management_ingame.c` | `Unknown/File_0x800486e0.c` | inferred | createTeamManagementScreen_inGame only |
-| `src/team_management/create_team_management_pregame.c` | `Unknown/File_0x80048764.c` | inferred | createTeamManagementScreen_preGame plus the debug-menu input/draw pair (odd neighbours; see needs a person) |
-| `src/frontend/start_game.c` | `Unknown/File_0x80048eb8.c` | inferred | startGameRelated ("Goto Game ..... option end") |
-| `src/frontend/control_options_screen.c` | `Unknown/File_0x80049220.c` | inferred | controlOptionsScreen only |
-| `src/frontend/game_settings_input.c` | `Unknown/File_0x800494cc.c` | inferred | gameSettingsControllerInputs only |
-| `src/frontend/File_0x80049878.c` | `Unknown/File_0x80049878.c` | keep | `possiblyTransferDataBetweenDifferentRels` only; purpose unclear, so the placeholder name stays |
-| `src/frontend/stadium_select_dol.c` | `Unknown/File_0x80049c80.c` | inferred | stadiumSelect only |
-| `src/frontend/game_settings_values.c` | `Unknown/File_0x80049d8c.c` | inferred | gameSettingsLeftRightPressed plus two gameSettings helpers |
-| `src/frontend/game_settings_related.c` | `Unknown/File_0x8004a1bc.c` | inferred | gameSettingsRelated only (weak function name; see needs a person) |
-| `src/frontend/game_settings_screen.c` | `Unknown/File_0x8004a2bc.c` | inferred | gameSettingsScreen only |
-| `src/frontend/character_select.c` | `Unknown/File_0x8004c9fc.c` | med | the character-select (CSS) unit by its .data (file comment); captainSelect, charSelectStruct |
-| `src/frontend/menu_header.c` | `Unknown/File_0x800531d0.c` | med | menu header scene (file comment) and two siblings |
-| `src/frontend/game_setup_screen.c` | `Unknown/File_0x800542c4.c` | inferred | newMenuRelated and gameSetUpStep/gameSettings screen functions |
-| `src/frontend/menu_numbers.c` | `Unknown/File_0x800569c8.c` | inferred | updateMenuNumbers only |
-| `src/team_management/star_progression_menu.c` | `Unknown/File_0x80056ae4.c` | inferred | drawStarProgressionMenu only |
-| `src/team_management/challenge_star_menu1.c` | `Unknown/File_0x80056f70.c` | inferred | someChallengeStarFunction only (weak; see needs a person) |
-| `src/team_management/challenge_star_menu2.c` | `Unknown/File_0x800572c0.c` | inferred | someChallengeStarFunction2 only (weak) |
-| `src/team_management/check_stars_menu.c` | `Unknown/File_0x800576f0.c` | inferred | challengeCheckStarsMenuLoading only |
-| `src/team_management/star_menu.c` | `Unknown/File_0x80057c08.c` | inferred | starMenu only |
-| `src/team_management/scout_flag_menu.c` | `Unknown/File_0x80058050.c` | inferred | scoutFlagMenu plus its task |
-| `src/team_management/z_menu.c` | `Unknown/File_0x80058394.c` | inferred | zMenuLoadGraphics and three batting-order draw helpers |
-| `src/team_management/team_management_screens.c` | `Unknown/team_management_screens.c` | high | already named; move only |
-| `src/team_management/team_management_load.c` | `Unknown/File_0x80061b9c.c` | inferred | teamManagementGraphics_initialLoad only |
-| `src/frontend/set_menu_number.c` | `Unknown/File_0x8006236c.c` | inferred | SetMenuNumber only |
-| `src/frontend/process_code.c` | `Unknown/File_0x80062578.c` | inferred | noActiveProcessInd only |
-| `src/frontend/process_code_update.c` | `Unknown/File_0x800625a4.c` | inferred | updateCharacterSelectProcessCode ("(%d) Step No %d") |
-| `src/frontend/cursor_lock.c` | `Unknown/File_0x80062674.c` | med | makeCursorMovable, makeCursorUnmovable, resetCursorFramesTillMovable |
-| `src/frontend/mb_subfunc.c` | `Unknown/mb_subfunc.c` | high | own "mb_subfunc.c" literal; move only |
-| `src/frontend/end_demo.c` | `Unknown/File_0x80069a98.c` | inferred | endDemo plus two scene tasks |
-| `src/frontend/boot_scenes.c` | `Unknown/File_0x80069b68.c` | med | title / boot-sequence scenes (file comment), BootSequenceFiles |
-| `src/frontend/stat_rating.c` | `Unknown/File_0x8006c100.c` | inferred | derived-rating helpers for minigame result records (file comment) |
-| `src/frontend/menu_graphics_load.c` | `Unknown/File_0x8006cebc.c` | inferred | menu-graphics load/unload pair (file comment) |
+| `src/main/system/main.c` | `Unknown/File_0x80008e00.c` | high | main, PostRetraceCallback, checkResetRequested; main's TU by its .sbss |
+| `src/main/system/loader_files.c` | `Unknown/File_0x800096dc.c` | inferred | PrepFilesToBeLoaded only; strings aaaa.dat/ZZZZ.dat, s32ProgId |
+| `src/main/system/rel_loader.c` | `Unknown/File_0x800097a0.c` | high | handleLoadingProcess: OSLink/OSUnlink, "Load dll. (%d) at %x", relFileTable (rel_loader.md) |
+| `src/main/sound/sound_setup.c` | `Unknown/File_0x800211f0.c` | high | f_initSound, sndSetHooks allocator, audio groups, audioFileLoaderTask |
+| `src/main/file/character_files.c` | `Unknown/File_0x80021ac8.c` | med | CharacterFiles/StadiumFiles/HandPoseEventSetFiles tables and the ARAM file-load queue |
+| `src/main/system/progressive_mode.c` | `Unknown/File_0x80023cf4.c` | high | OSSetProgressiveMode setter/getters and the .sbss flag |
+| `src/main/system/sub.c` | `Unknown/sub.c` | high | own "sub.c" literal; mixed helpers (gOz_GXSetTexture, VecRing, LERP); move only |
+| `src/main/mcard/mcard_scene.c` | `Unknown/File_0x8003ae64.c` | med | sceneDrawingLogic, startMemoryCardCheck, mcard* scene tasks; sCardIcon/sCardBanner |
+| `src/main/mcard/save_data.c` | `Unknown/File_0x80040fe0.c` | med | save image CRC stamp/check, apply loaded data, validation (comments) |
+| `src/main/mcard/mcard_message_box.c` | `Unknown/File_0x8004a328.c` | med | memory-card message box with its .data table (file comment) |
+| `src/main/sound/menu_sound.c` | `Unknown/File_0x80062764.c` | med | menu sound helpers: group pushes, playMenuSound, playPlayerSelectedSound (file comment) |
+| `src/main/sound/menu_music.c` | `Unknown/File_0x8006295c.c` | med | the fx-484 menu music routine ("sound end"), startMenuMusic (menu_music.md) |
+| `src/main/file/File_0x800a6304.c` | `Unknown/File_0x800a6304.c` | keep | small ring/accumulator on `lbl_803C6780`; purpose unclear, so the placeholder name stays |
+| `src/main/file/disk_read.c` | `Unknown/File_0x800a64e0.c` | high | SetReadParameters, StartThreadForReadingFromDisk, ReadDataFromDisk, DecompressDiskData, ReadBits |
+| `src/main/file/dvdsys.c` | `Unknown/dvdsys.c` | high | own "dvdsys.c" literal; move only |
+| `src/main/file/convert_path.c` | `Unknown/File_0x800a7544.c` | inferred | ConvertPathToEntryNum only (merge candidate, dvdsys.c) |
+| `src/main/file/dvd_cancel.c` | `Unknown/File_0x800a7568.c` | inferred | handleDVDCancelAndARQRemoval only (merge candidate) |
+| `src/main/file/dvd_cancel_callback1.c` | `Unknown/File_0x800a75ec.c` | inferred | cancelReadCallback1 only (merge candidate) |
+| `src/main/file/dvd_cancel_callback2.c` | `Unknown/File_0x800a7670.c` | inferred | cancelReadCallback2 only (merge candidate) |
+| `src/main/file/dvd_init.c` | `Unknown/File_0x800a76bc.c` | med | initializeDVDSystem; splits.md says it is probably one TU with dvdsys.c |
+| `src/main/sound/jukebox.c` | `Unknown/File_0x800a8518.c` | high | jukeboxCmd, jukeboxStop, LoadFile, DVD streaming (custom_music.md) |
+| `src/main/system/controller.c` | `Unknown/File_0x800a9520.c` | high | readControllers, rumble, stick dead zone |
+| `src/main/system/controller_init.c` | `Unknown/File_0x800a983c.c` | inferred | initInputDevices only (merge candidate with controller.c) |
+| `src/main/mcard/mcard.c` | `Unknown/mcard.c` | high | own "mcard.c" literal; move only |
+| `src/main/system/memory_stack.c` | `Unknown/File_0x800acf14.c` | high | the two-ended stack allocator (allocate/free/resize, lo/hi setters) |
+| `src/main/movie/movie.c` | `Unknown/movie.c` | high | own "movie.c" literal; move only |
+| `src/main/movie/movie_stream.c` | `Unknown/movie_stream.c` | inferred | move only |
+| `src/main/sound/sound.c` | `Unknown/sound.c` | high | own "4sound.c" literal; move only |
+| `src/main/system/scene_task_list.c` | `Unknown/File_0x800b0a14.c` | high | insertSceneTask, removeCurrentDrawingItem, resetAllDrawingStructs |
+| `src/main/system/scene_task_run.c` | `Unknown/File_0x800b0cb8.c` | high | runSceneTasks only (merge candidate with scene_task_list.c) |
+| `src/main/system/merge_sort.c` | `Unknown/File_0x800c07bc.c` | high | the stable merge sort (comment), used by particle zsort and collision sorts |
+| `src/main/ui/bezier.c` | `Unknown/File_0x80009e94.c` | med | interpolatePointsUnknown, BezierInterpolate; used by the UI keyframe code |
+| `src/main/ui/ui_keyframe.c` | `Unknown/File_0x8000a0ac.c` | med | keyframe path and blend helpers, relocateUILayout (comments) |
+| `src/main/ui/ui_draw.c` | `Unknown/File_0x8000ba3c.c` | med | updateMenuOrBackgroundUI, updateHUDRelatedUI, triggerDefaultHUDAction, handleUIAction, SetSpriteRect |
+| `src/main/model/model.c` | `Unknown/model.c` | high | own "model.c" literal; move only |
+| `src/main/ui/transition_portrait_draw.c` | `Unknown/File_0x8001fe00.c` | inferred | one sprite/text draw (DrawSprite_TexObj, lbl_8037169C transition state); called only by the transition code |
+| `src/main/ui/match_transition.c` | `Unknown/File_0x80020048.c` | inferred | calledWhenStartingMatch + two lbl_8037169C helpers |
+| `src/main/ui/scene_transition.c` | `Unknown/File_0x80020278.c` | med | changeScene, challenge_setTransitionScreenCharacterPortrait, transition texture and overlay tasks |
+| `src/main/model/objinit.c` | `Unknown/objinit.c` | high | own "objinit.c" literal; move only |
+| `src/main/model/actor_array.c` | `Unknown/File_0x80023b04.c` | inferred | initActorArray only |
+| `src/main/model/character_lighting.c` | `Unknown/File_0x80023b90.c` | inferred | characterLightingRelated only (rotates light dirs) |
+| `src/main/model/actor_util.c` | `Unknown/File_0x80024d2c.c` | inferred | getHandTrackFlags, ACTActorRelated, adjustInternalPointers, actorRelated, actRelated |
+| `src/main/model/bone_look_at.c` | `Unknown/File_0x80026134.c` | med | aimBoneAtTarget (head look-at, comment) |
+| `src/main/effects/particle_effects.c` | `Unknown/particle_effects.c` | med | move only |
+| `src/main/ui/spani_default.c` | `Unknown/spani_default.c` | high | own "spani_default.c" literal; move only |
+| `src/main/model/body_physics.c` | `Unknown/File_0x80037054.c` | med | rigid rod, rope and tracked-body simulations (file comment) |
+| `src/main/graphics/screen_capture.c` | `Unknown/File_0x80039aa8.c` | med | GetUITexture, captureBlurFrame, frame-copy overlay (file comment) |
+| `src/main/graphics/shadow_blob.c` | `Unknown/File_0x8003a37c.c` | med | shadow-texture capture and blob queue (file comment) |
+| `src/main/graphics/gx_perf_overlay.c` | `Unknown/File_0x80048c14.c` | med | GXPerf counter overlay (file comment) |
+| `src/main/effects/hand_foot_effects.c` | `Unknown/File_0x8004abd8.c` | inferred | effect-spawn parameters, hand/foot effect state, Set_803cb848, marioHandOnFire_endFireAnimation |
+| `src/main/effects/foot_effect.c` | `Unknown/File_0x8004b284.c` | inferred | stadium-coloured foot/impact effect spawner (file comment) |
+| `src/main/model/hand_items.c` | `Unknown/File_0x8004b7f4.c` | inferred | processCharacterStateBasedOnGameMode, updateSpecialBatAttach, initSpecialHandBones |
+| `src/main/effects/dust_window_effect.c` | `Unknown/File_0x8004beb0.c` | inferred | dust/impact effect in a per-character frame window (file comment) |
+| `src/main/effects/dust.c` | `Unknown/File_0x8004c094.c` | inferred | spawnDust and three siblings (file comment) |
+| `src/main/effects/slide_effect.c` | `Unknown/File_0x8004c5f8.c` | inferred | landing/slide effect spawner (file comment) |
+| `src/main/model/actor_fade.c` | `Unknown/File_0x800521b0.c` | med | actor fade task and updateActorFade (file comment) |
+| `src/main/graphics/camera_projection.c` | `Unknown/File_0x8005268c.c` | med | getCamera, setScissorAndProjection, isWorldPosOnScreen, worldToScreen, camera shake callback |
+| `src/main/effects/terrain_effects.c` | `Unknown/File_0x80062be4.c` | inferred | small particle front ends skipped when paused, bone callback (file comment) |
+| `src/main/model/bone_matrix.c` | `Unknown/File_0x80063028.c` | med | two bone matrix builders (file comment) |
+| `src/main/model/bone_callbacks.c` | `Unknown/File_0x80063718.c` | inferred | two bone callbacks, installers, fielder terrain reset (file comment) |
+| `src/main/effects/fielder_terrain.c` | `Unknown/File_0x80063958.c` | inferred | maybeUpdateFielderTerrainStatus only |
+| `src/main/effects/ball_water.c` | `Unknown/File_0x800639bc.c` | inferred | handleBallRollInWater, spawnDustPuff and fn_800639BC (fielder collision effects) |
+| `src/main/effects/frame_effect_hooks.c` | `Unknown/File_0x8006c3f0.c` | inferred | two per-frame effect hooks (file comment) |
+| `src/main/graphics/debug_font.c` | `Unknown/File_0x800a7ad8.c` | inferred | debug font texture setup and wakeDrawThread |
+| `src/main/graphics/graphic.c` | `Unknown/graphic.c` | high | own "graphic.c" literal; move only |
+| `src/main/graphics/look_at.c` | `Unknown/File_0x800b0724.c` | inferred | makeLookAtMatrix only |
+| `src/main/graphics/sprt.c` | `Unknown/sprt.c` | high | own "sprt.c" literal; move only |
+| `src/main/model/actor_draw_table.c` | `Unknown/File_0x800bd548.c` | med | stores/replays the draw args of ActorObjectEntry and draws the table (file comment) |
+| `src/main/model/actor_object.c` | `Unknown/File_0x800bd8c4.c` | inferred | sknRelated, animateBallRelated, ActorObjectInitTable |
+| `src/main/graphics/shadow_map.c` | `Unknown/File_0x800bde8c.c` | med | setVectors, DrawShadows, GetDrawShadows, shadow projection and buffers |
+| `src/main/graphics/texture_header.c` | `Unknown/File_0x800c0770.c` | inferred | convertTextureHeader only |
+| `src/main/challenge/cap_application.c` | `Unknown/File_0x8004207c.c` | inferred | capApplicationFunction only (Challenge stat buffs) |
+| `src/main/team_management/orderchange.c` | `Unknown/orderchange.c` | high | own "orderchange.c" literal; move only |
+| `src/main/team_management/team_management.c` | `Unknown/File_0x8004617c.c` | med | teamManagement_takeInputs, initTeamManagementScreen, pauseMenuSelection |
+| `src/main/team_management/create_team_management_ingame.c` | `Unknown/File_0x800486e0.c` | inferred | createTeamManagementScreen_inGame only |
+| `src/main/team_management/create_team_management_pregame.c` | `Unknown/File_0x80048764.c` | inferred | createTeamManagementScreen_preGame plus the debug-menu input/draw pair (odd neighbours; see needs a person) |
+| `src/main/frontend/start_game.c` | `Unknown/File_0x80048eb8.c` | inferred | startGameRelated ("Goto Game ..... option end") |
+| `src/main/frontend/control_options_screen.c` | `Unknown/File_0x80049220.c` | inferred | controlOptionsScreen only |
+| `src/main/frontend/game_settings_input.c` | `Unknown/File_0x800494cc.c` | inferred | gameSettingsControllerInputs only |
+| `src/main/frontend/File_0x80049878.c` | `Unknown/File_0x80049878.c` | keep | `possiblyTransferDataBetweenDifferentRels` only; purpose unclear, so the placeholder name stays |
+| `src/main/frontend/stadium_select_dol.c` | `Unknown/File_0x80049c80.c` | inferred | stadiumSelect only |
+| `src/main/frontend/game_settings_values.c` | `Unknown/File_0x80049d8c.c` | inferred | gameSettingsLeftRightPressed plus two gameSettings helpers |
+| `src/main/frontend/game_settings_related.c` | `Unknown/File_0x8004a1bc.c` | inferred | gameSettingsRelated only (weak function name; see needs a person) |
+| `src/main/frontend/game_settings_screen.c` | `Unknown/File_0x8004a2bc.c` | inferred | gameSettingsScreen only |
+| `src/main/frontend/character_select.c` | `Unknown/File_0x8004c9fc.c` | med | the character-select (CSS) unit by its .data (file comment); captainSelect, charSelectStruct |
+| `src/main/frontend/menu_header.c` | `Unknown/File_0x800531d0.c` | med | menu header scene (file comment) and two siblings |
+| `src/main/frontend/game_setup_screen.c` | `Unknown/File_0x800542c4.c` | inferred | newMenuRelated and gameSetUpStep/gameSettings screen functions |
+| `src/main/frontend/menu_numbers.c` | `Unknown/File_0x800569c8.c` | inferred | updateMenuNumbers only |
+| `src/main/team_management/star_progression_menu.c` | `Unknown/File_0x80056ae4.c` | inferred | drawStarProgressionMenu only |
+| `src/main/team_management/challenge_star_menu1.c` | `Unknown/File_0x80056f70.c` | inferred | someChallengeStarFunction only (weak; see needs a person) |
+| `src/main/team_management/challenge_star_menu2.c` | `Unknown/File_0x800572c0.c` | inferred | someChallengeStarFunction2 only (weak) |
+| `src/main/team_management/check_stars_menu.c` | `Unknown/File_0x800576f0.c` | inferred | challengeCheckStarsMenuLoading only |
+| `src/main/team_management/star_menu.c` | `Unknown/File_0x80057c08.c` | inferred | starMenu only |
+| `src/main/team_management/scout_flag_menu.c` | `Unknown/File_0x80058050.c` | inferred | scoutFlagMenu plus its task |
+| `src/main/team_management/z_menu.c` | `Unknown/File_0x80058394.c` | inferred | zMenuLoadGraphics and three batting-order draw helpers |
+| `src/main/team_management/team_management_screens.c` | `Unknown/team_management_screens.c` | high | already named; move only |
+| `src/main/team_management/team_management_load.c` | `Unknown/File_0x80061b9c.c` | inferred | teamManagementGraphics_initialLoad only |
+| `src/main/frontend/set_menu_number.c` | `Unknown/File_0x8006236c.c` | inferred | SetMenuNumber only |
+| `src/main/frontend/process_code.c` | `Unknown/File_0x80062578.c` | inferred | noActiveProcessInd only |
+| `src/main/frontend/process_code_update.c` | `Unknown/File_0x800625a4.c` | inferred | updateCharacterSelectProcessCode ("(%d) Step No %d") |
+| `src/main/frontend/cursor_lock.c` | `Unknown/File_0x80062674.c` | med | makeCursorMovable, makeCursorUnmovable, resetCursorFramesTillMovable |
+| `src/main/frontend/mb_subfunc.c` | `Unknown/mb_subfunc.c` | high | own "mb_subfunc.c" literal; move only |
+| `src/main/frontend/end_demo.c` | `Unknown/File_0x80069a98.c` | inferred | endDemo plus two scene tasks |
+| `src/main/frontend/boot_scenes.c` | `Unknown/File_0x80069b68.c` | med | title / boot-sequence scenes (file comment), BootSequenceFiles |
+| `src/main/frontend/stat_rating.c` | `Unknown/File_0x8006c100.c` | inferred | derived-rating helpers for minigame result records (file comment) |
+| `src/main/frontend/menu_graphics_load.c` | `Unknown/File_0x8006cebc.c` | inferred | menu-graphics load/unload pair (file comment) |
 | `libs/Dolphin/src/gd/GDTexture.c` | `Unknown/File_0x800a1a70.c` | high | the SDK GD library (GDBase, GDPixel and GDTexture code in one unit; splitting it along the SDK files needs a splits change) |
 | `libs/HVQM4/src/hvqm4dec.c` | `Unknown/File_0x800dfdd4.c` | med | the HVQM4 1.3 decoder (strings in movie.c, SDK function names); the SDK file name is unknown |
 | `src/debug/debug_menu.c` | `debug/rep_0010.c` | high | the debug.rel root menu: `debugMenu_init`/`debugMenu_update` launch the 10 tools; shared GX helpers `debugSetupVtxFormat`, `debugDrawGrid` |
@@ -861,11 +861,11 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 | `libs/C3/src/skinning`, `libs/C3/src/light` | 4 | `GQRSetup.c` (`__MTGQR5-7`, `GQRSetup7/6/5`, `0x800BD1F0-0x800BD2B0`) and `light.c` (the ambient override plus `LITXForm`, `LITInit*`, `LITAlloc`, `0x800BD2B0-0x800BD478`); both `Matching`, and `SKNControl.c` (`SKNLoadFile`, `SKNInit`, the flush/zero helpers and the two skinning drivers, `0x800BF074-0x800BFE90`) and `SKNAsm.c` (the six vertex kernels, `0x800BFE90-0x800C0770`, stubs; name is a proposal). |
 | `libs/C3/src/control` | 2 | `control.c` — the CTRL actor/transform layer stadium and minigame code calls into (`CTRLSetScale`, `CTRLSetRotation`, `CTRLSetQuat`; main.dol `.text` `0x800B845C-0x800B993C`) and `frustum.c`, the view-frustum setup and culling stubs (`fn_800B806C`, `checkObjectVisibility`; `0x800B7D3C-0x800B845C`, name is a proposal). |
 | `src/challenge` | 1 | `challenge_progress.c` — the Challenge-mode star mission and scout flag tables (`.data 0x80109420-0x8010B610`), star drawing on the mission menu, recruitment, intermediate stat buffs and star rank (main.dol `.text` `0x8006C48C-0x8006CEBC`); replaces `Unknown/File_0x8006c48c/7c4/9d8/be4/ca4.c`. The REL half of Challenge mode is `src/game/challenge`. |
-| `src/graphics/sprt.c` | 1 | the sprite renderer (`AllocateSprite`, `DrawSprite` and its wrappers `DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj`, `setTextRenderingMode`, plus 11 functions without C; main.dol `.text` `0x800B0D28-0x800B2AC8`, `NonMatching`); named by its own `OSPanic` file string. |
-| `src/graphics/shadow_map.c` | 1 | the shadow-map pass (`setVectors`, `DrawShadows`/`GetDrawShadows`/`ShouldDrawShadows`, `loadTlutRelated` and eight functions without C; main.dol `.text` `0x800BDE8C-0x800BF074`, `NonMatching`); address-named because the binary gives no file name. |
-| `src/sound/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
-| `src/model/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initShortsHandleCompressedDiskReads`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `NonMatching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
-| `src/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `maybeProcessUIUpdates`, `diskReadRelated`, `unregisterObjectByID`, `load_Icon`, `setIndicatorSlotState`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
+| `src/main/graphics/sprt.c` | 1 | the sprite renderer (`AllocateSprite`, `DrawSprite` and its wrappers `DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj`, `setTextRenderingMode`, plus 11 functions without C; main.dol `.text` `0x800B0D28-0x800B2AC8`, `NonMatching`); named by its own `OSPanic` file string. |
+| `src/main/graphics/shadow_map.c` | 1 | the shadow-map pass (`setVectors`, `DrawShadows`/`GetDrawShadows`/`ShouldDrawShadows`, `loadTlutRelated` and eight functions without C; main.dol `.text` `0x800BDE8C-0x800BF074`, `NonMatching`); address-named because the binary gives no file name. |
+| `src/main/sound/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
+| `src/main/model/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initShortsHandleCompressedDiskReads`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `NonMatching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
+| `src/main/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `maybeProcessUIUpdates`, `diskReadRelated`, `unregisterObjectByID`, `load_Icon`, `setIndicatorSlotState`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
 | `src/system`, `src/file`, `src/graphics`, `src/model`, `src/effects`, `src/ui`, `src/sound`, `src/movie`, `src/mcard`, `src/frontend`, `src/team_management` | 105 | the game's own DOL code, sorted by subsystem in the 2026-12-17 naming round (the table of renamed units above lists each file with its old `Unknown/` name): `system` (boot, main loop, REL loader, scene task list, memory stack, controllers), `file` (DVD/ARAM loading and file tables), `graphics` (render setup, sprites, shadows, screen capture, camera projection), `model` (models, actors, bones, lighting), `effects` (particles and effect spawners), `ui` (the 2D UI record pool, keyframes, scene transitions), `sound` (MusyX wrapper, sound setup, jukebox, menu sound and music), `movie` (movie playback), `mcard` (memory card and save data), `frontend` (DOL-side menu and set-up screens shared by the RELs; menus.rel itself is `src/menus`) and `team_management` (pause and team management screens with the Challenge star and scout menus). `challenge/cap_application.c` joined `src/challenge`. Two keep their address names because their purpose is unclear: `frontend/File_0x80049878.c` and `file/File_0x800a6304.c`. The SDK GD library and the HVQM4 decoder moved to `libs/Dolphin/src/gd/GDTexture.c` and `libs/HVQM4/src/hvqm4dec.c`. |
 | `src/executor.c` | 1 | REL glue: `_prolog`, `_epilog`, `_unresolved`. |
 

@@ -3,8 +3,8 @@
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
-#include "system/scene_task_list.h"
-#include "file/dvd_cancel.h"
+#include "main/system/scene_task_list.h"
+#include "main/file/dvd_cancel.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/GX/GXFifo.h"
 #include "Dolphin/GX/GXGeometry.h"

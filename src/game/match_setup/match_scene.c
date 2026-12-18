@@ -12,15 +12,15 @@
 #include "game/hud/toyfield_score_update.h"
 #include "game/stats/run_scoring.h"
 #include "game/stats/stat_book.h"
-#include "text/text.h"
+#include "main/text/text.h"
 #include "musyx/musyx.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
-#include "ui/File_0x80034cec.h"
-#include "ui/File_0x80034e20.h"
-#include "ui/File_0x8003649c.h"
-#include "ui/File_0x800363d8.h"
-#include "frontend/end_demo.h"
-#include "system/scene_task_list.h"
+#include "main/ui/File_0x80034cec.h"
+#include "main/ui/File_0x80034e20.h"
+#include "main/ui/File_0x8003649c.h"
+#include "main/ui/File_0x800363d8.h"
+#include "main/frontend/end_demo.h"
+#include "main/system/scene_task_list.h"
 
 // Drawing-script node of a pause-menu screen.
 typedef struct PauseMenuScene {

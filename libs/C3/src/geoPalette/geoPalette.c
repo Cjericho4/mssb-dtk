@@ -1,6 +1,6 @@
 #include "C3/geoPalette/geoPalette.h"
 #include "C3/skinning/SKNControl.h"
-#include "system/memory_stack.h"
+#include "main/system/memory_stack.h"
 #include "Dolphin/mtx.h"
 #include "C3/geoPalette.h"
 #include "stl/mem.h"

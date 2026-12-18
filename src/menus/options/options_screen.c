@@ -7,10 +7,10 @@
 #include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
-#include "ui/File_0x800204cc.h"
-#include "system/scene_task_list.h"
-#include "sound/File_0x80021410.h"
-#include "frontend/process_code_update.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/system/scene_task_list.h"
+#include "main/sound/File_0x80021410.h"
+#include "main/frontend/process_code_update.h"
 #include "C3/geoPalette/DisplayObject.h"
 
 /* Working copy of the options being edited (sound mode, music, rumble). */

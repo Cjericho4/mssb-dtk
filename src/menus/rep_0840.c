@@ -2,7 +2,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0840
 #include "header_rep_data.h"
 #include "game/challenge/challenge_state.h"
-#include "system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 #include "Dolphin/mtx.h"
 
 extern ChallengeState *challengeState;

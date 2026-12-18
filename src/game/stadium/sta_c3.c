@@ -4,8 +4,8 @@
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/UnknownHomes_Game.h"
-#include "graphics/shadow_map.h"
-#include "graphics/File_0x8003a538.h"
+#include "main/graphics/shadow_map.h"
+#include "main/graphics/File_0x8003a538.h"
 
 extern void fn_800BDF70(StadiumModel *model);
 #include "Dolphin/mtx.h"
@@ -24,11 +24,11 @@ extern void fn_800BDF70(StadiumModel *model);
 #include "static/UnknownHomes_Static.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
-#include "model/File_0x800bdc88.h"
-#include "model/File_0x800bdd74.h"
-#include "system/memory_stack.h"
+#include "main/model/File_0x800bdc88.h"
+#include "main/model/File_0x800bdd74.h"
+#include "main/system/memory_stack.h"
 #include "C3/light/light.h"
-#include "model/File_0x800bd478.h"
+#include "main/model/File_0x800bd478.h"
 #include "HugeAnimStruct.h"
 
 // One entry per piranha-plant slot (11 slots, 10 usable; `usedFlag == 2` ends the list).

@@ -2,9 +2,9 @@
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "debug/test_scenes.h"
-#include "file/dvd_cancel.h"
+#include "main/file/dvd_cancel.h"
 #include "header_rep_data.h"
-#include "system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/GX/GXGeometry.h"
 #include "Dolphin/GX/GXLight.h"
@@ -18,13 +18,13 @@
 #include "Dolphin/os.h"
 #include "C3/control.h"
 #include "stl/math.h"
-#include "system/sub.h"
+#include "main/system/sub.h"
 #include "Dolphin/GX/GXPixel.h"
 #include "stl/mem.h"
 #include "Dolphin/rand.h"
-#include "text/text.h"
-#include "ui/File_0x800363d8.h"
-#include "ui/File_0x80034e20.h"
+#include "main/text/text.h"
+#include "main/ui/File_0x800363d8.h"
+#include "main/ui/File_0x80034e20.h"
 
 #define GFX_OBJ(item) \
     ((u8 *)graphicsRelatedArray[*(u16 *)(*(u8 **)((u8 *)(item) + 0x14) + 0x14)].object)

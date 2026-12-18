@@ -44,7 +44,7 @@ seen: game/game/fielding/fielder_ai, game/game/stadium/sta_c2, game/game/stadium
 
 ### Target has fmuls then fadds, ours fuses to fmadds → name each product in its own f32 statement
 `dx*dx + dz*dz` fused. `f32 dxSq = dx*dx; f32 dzSq = dz*dz;` matched (98.75% to 100), but the same change lost on two other functions (83.98% to 78.77%). Check each site. Separate `dx *= t; dz *= t;` then separate adds moved one case 64.09 to 98.41. A macro that repeats its argument, like SQ(), also stops fusion. Where the target builds one fmadd chain, keep one expression: explicit weight temps dropped BezierInterpolate 55.35 to 38.59. Measure both.
-seen: game/game/fielding/fielder, game/game/baserunning/runner, camera (gameplay_Camera), main/ui/bezier
+seen: game/game/fielding/fielder, game/game/baserunning/runner, camera (gameplay_Camera), main/main/ui/bezier
 
 ### Sqrt of a sum of squares emits fmadds → write squares as separate statements, then sweep forms
 `dolsqrtf2(dx*dx + dz*dz)` emitted an fmadds the target lacks. `dx = dx*dx; dz = dz*dz; dolsqrtf2(dx + dz);` went 95.87% to 98.64%. The best form varies by function: `sqx = dx*dx; sqz = dz*dz;` took one from 90.81 to 99.83 but lost in most others. Sweep 4 to 6 forms per function. The spelling `a*a + b*b` against `b*b + a*a` also changes the operands.
@@ -80,7 +80,7 @@ seen: debug/debug/stadium_viewer/stadium_viewer, game/game/fielding/fielder, gam
 
 ### Int-to-float gives fsub plus frsp, or fsubs → plain cast or explicit double, measured per site
 The target's single `fsubs` after `lis 0x4330`, `xoris`, `lfd` matched a plain cast. An explicit `(f64)` bias added an fsub and frsp (86.09% explicit, 98.89% plain). The opposite held on fn_3_31678 (66.38% to 62.31% when plain). Threshold locals declared f64 matched a double chain (66.64% to 67.42%). One conversion on File_0x8000d164 is still unmatched.
-seen: game/game/fielding/fielder, menus/menus/challenge/challenge_map_objects, main/text/text, and 1 more
+seen: game/game/fielding/fielder, menus/menus/challenge/challenge_map_objects, main/main/text/text, and 1 more
 
 ### Extra extsb before int-to-float → cast the byte through (s32)
 `(f32)(s8)` added an extsb the target lacks. Casting through `(s32)` kept the signed path (85.57% to 88.83%). `(f32)(u8)` took the unsigned path (64.7%).
@@ -96,7 +96,7 @@ seen: game/game/minigame/bobomb_derby, game/game/minigame/barrel_batter
 
 ### Int cast reused in several multiplies → write each product with its own cast
 `f32 d = (f32)x;` shared across two multiplies lost. The target converts `x` again per use. Three separate `S * (f32)x` moved fn_1_22874 84.3% to 99.55%. For a repeated constant global, caching helped (86.0% to 87.3%). For alpha converted at each use, an f32 local passed to GXColor4u8 matched.
-seen: debug/debug/test_scenes, main/frontend/boot_scenes
+seen: debug/debug/test_scenes, main/main/frontend/boot_scenes
 
 ### Float literal operand commuted or loaded through addi → put the constant in an f32 local
 `dir * 0.1f` came out as `fmuls fD, f0.1, fdir`. `f32 horizontalScale = 0.1f;` gave the target's order (startFielderJump). A literal that came through an inline parameter gave `addi rX, lit@l`; the target uses `lfs lit@l(rX)`.
@@ -144,15 +144,15 @@ seen: game/game/minigame/chain_chomp_sprint, minigame_effects, camera_script, st
 
 ### Repeated int→float→int blocks differ only in registers, slots or s/c convert order → reuse one int and one float local
 MWCC folds a local's last one or two definitions into their use before it assigns registers and conversion slots, so separate locals per block, or inline expressions, all compile alike. One `int` reused for the input and the result of every block, plus one `f32` reused for the quotient and the product (`n = (c >> 8) & 0xFF; f = n / 255.0f; f = s * f; n = f; out |= n << 8;`), limits the fold to the last block. In byteWiseMultiply the reused int fixed the GPR rotation and OR registers, and writing the last block as one expression (`n = s * (n / 255.0f);`) fixed its fmuls register and slot order. Both changes were needed together (98.72 to 100).
-seen: main/system/sub
+seen: main/main/system/sub
 
 ### `m[0][3] = m[0][0] * x` multiplies before m[0][0] is stored, target after → set all elements, then the products
 The target stores m[0][0] before the multiply and delays the m[0][3] store past the next loads. With each row written as a pair, ours multiplied first. `m[0][0] = ..; m[1][1] = ..; m[0][3] = m[0][0] * -x; m[1][3] = m[1][1] * -y;` matched. Locals for the two scales made it worse in every order.
-seen: main/ui/ui_keyframe
+seen: main/main/ui/ui_keyframe
 
 ### Fused multiply-add takes `K, x` where the target has `x, K`, however the product is spelled → hold K in an f32 local
 `e += y * 20.0f` and `e += 20.0f * y` both compile to `fmadds f1, f20, fy, f1`: MWCC puts a literal first. 70 spellings of the pair did not move it. `f32 gravity = 20.0f;` and `e += y * gravity` keep the written order (`gravity * y` does not). The local also fits the other use of 20 in the function.
-seen: main/model/body_physics
+seen: main/main/model/body_physics
 
 ### Target has `fmuls f1, f1, f0; fctiwz f0, f1`, ours `fmuls f0` / `fctiwz f0, f0` → convert into an f32 local, then `*=` it
 `lo + (s32)((f32)diff * mult)` put the product in a fresh FPR. `f32 x = hi - lo; x *= mult; value = lo + (s32)x;` keeps the product in the conversion's register. The same change also fixed a swap of two hoisted loop-invariant GPRs (r4/r5) that ~40 loop and declaration respellings had not moved: initFielders and resetInMemFielders 94.21/94.42 to 100. `x = diff; x *= mult` also matched; `x = diff;` followed by `(s32)(x * mult)` did not.

@@ -17,13 +17,13 @@
 #include "Dolphin/stl.h"
 #include "game/math/game_math.h"
 #include "static/UnknownHomes_Static.h"
-#include "ui/File_0x800204cc.h"
+#include "main/ui/File_0x800204cc.h"
 #include "game/minigame/toy_field.h"
 #include "game/match_setup/match_loading.h"
 #include "game/match_setup/match_main.h"
-#include "effects/dust.h"
+#include "main/effects/dust.h"
 #include "game/minigame/minigame_effects.h"
-#include "system/sub.h"
+#include "main/system/sub.h"
 
 extern u8 lbl_800EFBA4[0x10];
 extern s16 minigameTuningConstants[10];

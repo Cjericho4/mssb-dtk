@@ -22,10 +22,10 @@
 #include "game/minigame/toy_field.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/stadium/sta_c1.h"
-#include "effects/dust.h"
-#include "ui/File_0x800204cc.h"
-#include "effects/particle_effects.h"
-#include "system/sub.h"
+#include "main/effects/dust.h"
+#include "main/ui/File_0x800204cc.h"
+#include "main/effects/particle_effects.h"
+#include "main/system/sub.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
@@ -34,7 +34,7 @@
 #include "Dolphin/stl.h"
 #include "stl/stdlib.h"
 #include "stl/math.h"
-#include "system/memory_stack.h"
+#include "main/system/memory_stack.h"
 #include "musyx/musyx.h"
 #undef g_Minigame
 

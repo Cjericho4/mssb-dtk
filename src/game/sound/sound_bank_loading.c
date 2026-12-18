@@ -3,12 +3,12 @@
 #include "game/challenge/star_mission_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
-#include "sound/File_0x80021410.h"
-#include "system/scene_task_list.h"
-#include "ui/File_0x8003649c.h"
-#include "ui/File_0x80034cec.h"
-#include "system/memory_stack.h"
-#include "frontend/mb_subfunc.h"
+#include "main/sound/File_0x80021410.h"
+#include "main/system/scene_task_list.h"
+#include "main/ui/File_0x8003649c.h"
+#include "main/ui/File_0x80034cec.h"
+#include "main/system/memory_stack.h"
+#include "main/frontend/mb_subfunc.h"
 
 extern u8 unkCharacterArray[32];
 extern u8 stadiumSoundGroupIds[8];

@@ -9,7 +9,7 @@
 #include "game/baserunning/runner.h"
 #include "game/ball/ball_physics.h"
 #include "game/fielding/fielder.h"
-#include "model/File_0x80014d4c.h"
+#include "main/model/File_0x80014d4c.h"
 #include "HugeAnimStruct.h"
 
 extern u8 animRelated[0x124];

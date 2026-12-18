@@ -15,7 +15,7 @@
 #include "game/pitching/pitcher.h"
 #include "game/pitching/pitcher_stamina.h"
 #include "game/practice/guided_practice.h"
-#include "ui/File_0x800204cc.h"
+#include "main/ui/File_0x800204cc.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_battingFieldingPractice
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"

@@ -1,10 +1,10 @@
 #include "menus/menu_boot.h"
 #include "static/menu_control.h"
-#include "model/File_0x8001e460.h"
-#include "model/File_0x8001f228.h"
-#include "frontend/cursor_lock.h"
-#include "system/scene_task_list.h"
-#include "graphics/graphic.h"
+#include "main/model/File_0x8001e460.h"
+#include "main/model/File_0x8001f228.h"
+#include "main/frontend/cursor_lock.h"
+#include "main/system/scene_task_list.h"
+#include "main/graphics/graphic.h"
 
 extern MenuControl *menuControlVariables;
 

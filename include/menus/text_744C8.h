@@ -2,7 +2,7 @@
 #define __MENUS_TEXT_744C8_H_
 
 #include "mssbTypes.h"
-#include "ui/File_0x80034e20.h"
+#include "main/ui/File_0x80034e20.h"
 
 void fn_2_73994(MenuScene *scene, s32 channel);
 s32 fn_2_73B54(s32 cursor);

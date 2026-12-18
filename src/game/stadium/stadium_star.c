@@ -6,7 +6,7 @@
 #include "game/animation/scene_effects.h"
 #include "game/sound/m_sound.h"
 #include "static/UnknownHomes_Static.h"
-#include "system/scene_task_list.h"
+#include "main/system/scene_task_list.h"
 
 // The part of the shared effects block (g_SceneEffects, used by ~30 units) that the
 // stadium star effect owns.

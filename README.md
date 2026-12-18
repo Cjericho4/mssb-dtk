@@ -57,12 +57,12 @@ Repository layout
 
 | Path | Contents |
 |---|---|
+| `src/main` | Game code in `main.dol`, one folder per subsystem: `system`, `file`, `graphics`, `model`, `effects`, `ui`, `sound`, `movie`, `mcard`, `frontend` (the DOL side of the menus), `team_management`, `text` and `challenge`. |
 | `src/game` | `game.rel`: the baseball match, minigames, practice and challenge play. See [docs/file_map.md](docs/file_map.md). |
 | `src/menus` | `menus.rel`: the menus and their scenes. |
 | `src/debug` | `debug.rel`: the game's unused developer debug menu. |
 | `libs` | The libraries Nintendo and Metrowerks supplied, linked into `main.dol`, one folder per library with its own `src/` and `include/`: the Dolphin SDK (`Dolphin`), the C library and runtime (`PowerPC_EABI_Support`), the debugger stub (`TRK_MINNOW_DOLPHIN`), the MusyX sound engine (`Musyx`), the character pipeline (`C3`) and the HVQM4 movie decoder (`HVQM4`). |
-| `src/system`, `src/file`, `src/graphics`, `src/model`, `src/effects`, `src/ui`, `src/sound`, `src/movie`, `src/mcard`, `src/frontend`, `src/team_management`, `src/text`, `src/challenge` | Game code in `main.dol`, one folder per subsystem. `src/frontend` holds the DOL side of the menus. |
-| `include` | The game's headers, mirroring `src`. |
+| `include` | The game's headers, mirroring `src`: `include/main`, `include/game` and so on. |
 | `config/<VERSION>` | `config.yml`, `splits.txt` and `symbols.txt` for each version. |
 | `docs` | Project notes: splits and symbols, matching notes, file maps and per-file match checkpoints (`docs/match_grind`). |
 | `tools` | Build, matching and Ghidra helper scripts. |
