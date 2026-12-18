@@ -46,7 +46,7 @@ void menuRel_startScreenDispatch(void) {
     insertSceneTask(currentScreenFunctionChooser, 0x2000);
     switch (screen) {
     case 0:
-        changeScreenVariables(MENU_SCREEN_MEMORY_CARD_CHECK);
+        changeScreenVariables(MENU_SCREEN_PROGRESSIVE_SCAN);
         break;
     case 1:
         changeScreenVariables(MENU_SCREEN_CHALLENGE_FILE_SELECT);

@@ -23,7 +23,7 @@ typedef enum _MENU_SCREEN {
     /* 14 */ MENU_SCREEN_CHALLENGE_FILE_SELECT, // challengeFileSelect
     /* 15 */ MENU_SCREEN_CHALLENGE_MAP,         // challengeMap
     /* 16 */ MENU_SCREEN_CHALLENGE,             // challengeModeScreen
-    /* 17 */ MENU_SCREEN_MEMORY_CARD_CHECK,     // memoryCardCheckScreen
+    /* 17 */ MENU_SCREEN_PROGRESSIVE_SCAN,      // memoryCardCheckScreen: asks whether to use progressive scan
 } MENU_SCREEN;
 
 #endif // !__MENUS_MENU_SCREEN_H_
