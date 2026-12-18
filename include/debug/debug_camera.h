@@ -36,9 +36,9 @@ typedef struct DbgCam {
     DbgCamCallback callback;
 } DbgCam;
 
-void fn_1_26D28(DbgCam *cam, u32 buttons, u32 flags, s32 unused, DbgCamInput *input);
-void fn_1_272DC(DbgCam *cam, u32 mtxId);
-void fn_1_27330(DbgCam *cam);
-void fn_1_273D8(DbgCam *cam);
+void dbgCam_control(DbgCam *cam, u32 buttons, u32 flags, s32 unused, DbgCamInput *input);
+void dbgCam_load(DbgCam *cam, u32 mtxId);
+void dbgCam_updateMatrices(DbgCam *cam);
+void dbgCam_init(DbgCam *cam);
 
 #endif // !__DEBUG_DEBUG_CAMERA_H_

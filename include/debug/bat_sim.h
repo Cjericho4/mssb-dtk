@@ -6,18 +6,18 @@
 struct MenuDescendState;
 struct DebugCamState;
 
-void fn_1_2858C(struct DebugCamState *arg0, u32 arg1, u32 arg2, s32 arg3, u8 *arg4);
-void fn_1_289C0(void *arg0);
-s32 fn_1_289E0(struct MenuDescendState *arg0, u16 arg1);
-s32 fn_1_28AE0(struct MenuDescendState *arg0);
-void fn_1_28C34(struct MenuDescendState *arg0, s32 arg1, const char *arg2);
-void fn_1_28CE8(void *arg0);
-void fn_1_2905C(void);
-void fn_1_2935C(void *cam);
-void fn_1_29414(void *arg0);
-void fn_1_2948C(void *arg0);
-void fn_1_295E8(void);
-void fn_1_29A48(void);
-void fn_1_29A9C(void);
+void batSim_controlCamera(struct DebugCamState *arg0, u32 arg1, u32 arg2, s32 arg3, u8 *arg4);
+void batSim_resetCamera(void *arg0);
+s32 batSim_toggleSimMode(struct MenuDescendState *arg0, u16 arg1);
+s32 batSim_menuSelect(struct MenuDescendState *arg0);
+void batSim_openMenu(struct MenuDescendState *arg0, s32 arg1, const char *arg2);
+void batSim_drawBat(void *arg0);
+void batSim_step(void);
+void batSim_initBat(void *cam);
+void batSim_draw(void *arg0);
+void batSim_handleInput(void *arg0);
+void batSim_update(void);
+void batSim_exit(void);
+void batSim_init(void);
 
 #endif // !__DEBUG_BAT_SIM_H_

@@ -64,16 +64,16 @@ typedef struct DbgScene {
     /* 0x37 */ s8 field;
 } DbgScene;
 
-void fn_1_27560(void *tex);
-void fn_1_27594(void);
-void fn_1_276CC(void);
+void particleEdit_setTexture(void *tex);
+void particleEdit_emitPreview(void);
+void particleEdit_editPresets(void);
 void fn_1_27AD0(void);
-void fn_1_27AD4(void);
-void fn_1_27BB8(void);
-void fn_1_27D6C(void);
-void fn_1_27E50(void);
-void fn_1_27E98(void);
-void fn_1_28118(void);
-void fn_1_28200(void);
+void particleEdit_topMenu(void);
+void particleEdit_draw(void);
+void particleEdit_handleInput(void);
+void particleEdit_exit(void);
+void particleEdit_update(void);
+void particleEdit_loadTexture(void);
+void particleEdit_init(void);
 
 #endif // !__DEBUG_PARTICLE_EDITOR_H_

@@ -45,21 +45,21 @@ extern s32 fn_800AD780(void *ctx);
 extern void fn_800AD9F4(void *ctx);
 extern void fn_800ADBFC(void);
 
-RepLoadState lbl_1_bss_47058;
+RepLoadState gMoviePlayer;
 
 
 // .text:0x0002852C size:0x60
-void fn_1_2852C(void) {
+void moviePlayer_init(void) {
     RepScene *scene = (RepScene *)currentDrawingItem;
 
     setMemoryStackLo(lbl_80366158.hi);
     scene->step = 0;
     scene->index = 0;
-    currentDrawingItem->func = fn_1_284A8;
+    currentDrawingItem->func = moviePlayer_select;
 }
 
 // .text:0x000284A8 size:0x84
-void fn_1_284A8(void) {
+void moviePlayer_select(void) {
     E(u16, INPUT_BUTTON) input = *(u16 *)((u8 *)&g_PadInput + 4);
     RepScene *scene = (RepScene *)currentDrawingItem;
 
@@ -67,7 +67,7 @@ void fn_1_284A8(void) {
         scene->index ^= 1;
     } else if (input & INPUT_BUTTON_A) {
         scene->step = 0;
-        currentDrawingItem->func = fn_1_282F4;
+        currentDrawingItem->func = moviePlayer_play;
     } else if (input & INPUT_BUTTON_B) {
         scene->parent->state = 1;
         removeCurrentDrawingItem();
@@ -75,8 +75,8 @@ void fn_1_284A8(void) {
 }
 
 // .text:0x000282F4 size:0x1B4
-void fn_1_282F4(void) {
-    RepLoadState *st = &lbl_1_bss_47058;
+void moviePlayer_play(void) {
+    RepLoadState *st = &gMoviePlayer;
     RepScene *scene = (RepScene *)currentDrawingItem;
     s32 size;
 
@@ -112,7 +112,7 @@ void fn_1_282F4(void) {
             fn_800ADBFC();
             setMemoryStackLo(lbl_80366158.hi);
             scene->step = 0;
-            currentDrawingItem->func = fn_1_284A8;
+            currentDrawingItem->func = moviePlayer_select;
         } else {
             fn_800AD070();
         }

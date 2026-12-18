@@ -31,7 +31,7 @@
 
 extern void *ARAMTransfer(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void rodApplyForce(void *arg0, void *arg1, f32 arg2);
-extern void fn_1_272DC(void *arg0, s32 arg1);
+extern void dbgCam_load(void *arg0, s32 arg1);
 extern void debugDrawGrid(s32 arg0, s32 arg1, f32 arg2);
 extern void setGXPerfOverlayEnabled(s32 arg0);
 extern void fn_80048E00(s32 arg0, s32 arg1);
@@ -42,7 +42,7 @@ extern void addDrawCallback(s32 arg0, void *arg1);
 extern s32 diskReadRelated(void *arg0, s32 arg1);
 extern s32 fn_80035DD4(s32 arg0);
 extern void rodInitY(void *buf, f32 a, f32 b, f32 c, f32 d);
-extern void fn_1_273D8(void *arg0);
+extern void dbgCam_init(void *arg0);
 
 extern u8 lbl_80366158[0x30];
 extern u8 drawBufferIndex;
@@ -66,8 +66,8 @@ extern void fn_800B2C08(void *arg0, s32 arg1);
 extern void storeActorDrawArgs(void *arg0, s32 arg1, ...);
 extern void haveActLayoutPointToGeoHeader(void *arg0, void *arg1);
 
-extern void fn_1_26D28(void *arg0, u16 arg1, u16 arg2, u16 arg3, void *arg4);
-extern void fn_1_27330(void *arg0);
+extern void dbgCam_control(void *arg0, u16 arg1, u16 arg2, u16 arg3, void *arg4);
+extern void dbgCam_updateMatrices(void *arg0);
 extern void rodStepBounce(void *arg0);
 extern s32 getGXPerfCounter(s32 arg0);
 extern void ropeStep(void *arg0, void *arg1, s32 arg2, void *arg3);
@@ -230,7 +230,7 @@ static Vec lbl_1_data_10480 = {0.0f, -1.0f, 0.0f};
 static Vec lbl_1_data_1048C = {0.0f, 0.0f, -5.0f};
 static Vec lbl_1_data_10498 = {0.0f, 0.0f, 0.0f};
 static f32 lbl_1_data_104A4 = 50.0f;
-static void (*lbl_1_data_104A8[4])(void) = {fn_1_1F2D8, fn_1_24410, fn_1_22644, fn_1_2040C};
+static void (*gTestMenuEntries[4])(void) = {testMenu_initBodySim, fn_1_24410, chainTest_init, fn_1_2040C};
 static f32 lbl_1_data_104B8 = 0.3f;
 static f32 lbl_1_data_104BC = 0.031496063f;
 static f32 lbl_1_data_104C0 = 1.0f;
@@ -354,7 +354,7 @@ static s32 lbl_1_bss_6BDC;
 static s32 lbl_1_bss_6BD8;
 
 // .text:0x00026AF8 size:0x84
-void fn_1_26AF8(void) {
+void spriteView_init(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
     *((u8 *)item + 0x1e) = 0;
@@ -366,7 +366,7 @@ void fn_1_26AF8(void) {
         *((u8 *)item + 0x1f) += 1;
     }
     fn_80035A00();
-    currentDrawingItem->func = fn_1_26928;
+    currentDrawingItem->func = spriteView_selectFile;
 }
 
 // .text:0x00026A34 size:0xC4
@@ -386,7 +386,7 @@ void fn_1_26A34(void) {
 }
 
 // .text:0x00026928 size:0x10C
-void fn_1_26928(void) {
+void spriteView_selectFile(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     u16 val = *(u16 *)((u8 *)&g_PadInput + 4);
 
@@ -402,7 +402,7 @@ void fn_1_26928(void) {
         *((u8 *)item + 0x20) -= 1;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
         *((u8 *)item + 0x1e) = 0;
-        currentDrawingItem->func = fn_1_267F4;
+        currentDrawingItem->func = spriteView_loadFile;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
         currentDrawingItem->currentDrawingItem->state = 1;
@@ -416,7 +416,7 @@ void fn_1_26928(void) {
 }
 
 // .text:0x000267F4 size:0x134
-void fn_1_267F4(void) {
+void spriteView_loadFile(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
     switch (*((u8 *)item + 0x1e)) {
@@ -449,7 +449,7 @@ void fn_1_267F4(void) {
         *((u8 *)item + 0x24) = 0;
         *(u16 *)((u8 *)item + 0x1a) = 0;
         *(u16 *)((u8 *)item + 0x1c) = 0;
-        currentDrawingItem->func = fn_1_25F98;
+        currentDrawingItem->func = spriteView_update;
         break;
     }
     }
@@ -463,7 +463,7 @@ void fn_1_267BC(void) {
 }
 
 // .text:0x00025F98 size:0x824
-void fn_1_25F98(void) {
+void spriteView_update(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     s32 row;
     LayoutFrameInfo info;
@@ -607,7 +607,7 @@ void fn_1_25F98(void) {
     if (g_PadInput[0].trg & INPUT_BUTTON_START) {
         removeGraphicsElementFromScene(*(void **)((u8 *)item + 0x14));
         *(u16 *)(*(u8 **)((u8 *)item + 0x14) + 0x10) = 1;
-        currentDrawingItem->func = fn_1_26928;
+        currentDrawingItem->func = spriteView_selectFile;
         fn_80035A00();
     }
 
@@ -1199,13 +1199,13 @@ void fn_1_247A0(void) {
 }
 
 // .text:0x00024778 size:0x28
-void fn_1_24778(void) {
+void testMenu_init(void) {
     *((u8 *)currentDrawingItem + 0x14) = 0;
-    currentDrawingItem->func = fn_1_246AC;
+    currentDrawingItem->func = testMenu_select;
 }
 
 // .text:0x000246AC size:0xCC
-void fn_1_246AC(void) {
+void testMenu_select(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     u16 val = *(u16 *)((u8 *)&g_PadInput + 4);
 
@@ -1220,7 +1220,7 @@ void fn_1_246AC(void) {
             *((u8 *)item + 0x14) = 0;
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
-        item->func = lbl_1_data_104A8[*((u8 *)item + 0x14)];
+        item->func = gTestMenuEntries[*((u8 *)item + 0x14)];
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         item->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
@@ -1443,7 +1443,7 @@ void fn_1_23B54(void) {
             item->cursor = 0;
         }
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        currentDrawingItem->func = fn_1_24778;
+        currentDrawingItem->func = testMenu_init;
     } else if (flags & INPUT_BUTTON_A) {
         s32 idx;
         s32 i;
@@ -2017,7 +2017,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
 }
 
 // .text:0x00022644 size:0x230
-void fn_1_22644(void) {
+void chainTest_init(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
     setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
@@ -2204,7 +2204,7 @@ void fn_1_21408(void) {
         fn_1_21180(item);
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
         lbl_1_bss_6BE0 = NULL;
-        item->func = fn_1_24778;
+        item->func = testMenu_init;
     }
 
     charView_freeCamera(lbl_1_bss_43EE0);
@@ -2396,7 +2396,7 @@ void fn_1_21040(void) {
 }
 
 // .text:0x00020F8C size:0xB4
-void fn_1_20F8C(void) {
+void chainTest_loadModel(void) {
     DrawingSceneStruct *item = currentDrawingItem->currentDrawingItem;
 
     switch (currentDrawingItem->state) {
@@ -2470,7 +2470,7 @@ void fn_1_20BD8(void) {
 
     switch (state) {
     case 0: {
-        DrawingSceneStruct *newItem = insertSceneTask(fn_1_20F8C, 1);
+        DrawingSceneStruct *newItem = insertSceneTask(chainTest_loadModel, 1);
 
         newItem->state = 0;
         *((u8 *)item + 0x25) += 1;
@@ -3112,11 +3112,11 @@ void fn_1_1F418(void *arg0) {
 }
 
 // .text:0x0001F2D8 size:0x140
-void fn_1_1F2D8(void) {
+void testMenu_initBodySim(void) {
 
-    fn_1_273D8((lbl_1_bss_6D48));
+    dbgCam_init((lbl_1_bss_6D48));
 
-    currentDrawingItem->func = fn_1_1F05C;
+    currentDrawingItem->func = testMenu_updateBodySim;
     *(u32 *)((u8 *)currentDrawingItem + 0x2c) = 0;
     *(u32 *)((u8 *)currentDrawingItem + 0x28) = 0;
     currentDrawingItem->unk_14 = 2.0f;
@@ -3158,7 +3158,7 @@ void fn_1_1F23C(u8 *arg0) {
 }
 
 // .text:0x0001F05C size:0x1E0
-void fn_1_1F05C(void) {
+void testMenu_updateBodySim(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
     if (*(u32 *)((u8 *)item + 0x2c) & 1) {
@@ -3167,7 +3167,7 @@ void fn_1_1F05C(void) {
 
         currentDrawingItem->state = newState;
     } else {
-        fn_1_26D28((lbl_1_bss_6D48), g_PadInput[0].hold, g_PadInput[0].trg,
+        dbgCam_control((lbl_1_bss_6D48), g_PadInput[0].hold, g_PadInput[0].trg,
                     *(u16 *)((u8 *)&g_PadInput + 4), (u8 *)&g_PadInput + 0x10);
     }
 
@@ -3175,7 +3175,7 @@ void fn_1_1F05C(void) {
         item = currentDrawingItem;
 
         if (*(u32 *)((u8 *)item + 0x2c) & 1) {
-            item->func = fn_1_24778;
+            item->func = testMenu_init;
         } else {
             *(u32 *)((u8 *)item + 0x2c) ^= 1;
         }
@@ -3184,7 +3184,7 @@ void fn_1_1F05C(void) {
         *(u32 *)((u8 *)item + 0x2c) ^= 1;
     }
 
-    fn_1_27330((lbl_1_bss_6D48));
+    dbgCam_updateMatrices((lbl_1_bss_6D48));
     item = currentDrawingItem;
 
     switch (*(s32 *)((u8 *)item + 0x28)) {
@@ -3214,7 +3214,7 @@ void fn_1_1F05C(void) {
         fn((s16)(item->state - 8));
     }
 
-    fn_1_272DC((lbl_1_bss_6D48), 0);
+    dbgCam_load((lbl_1_bss_6D48), 0);
     debugDrawGrid(0x14, 0x14, 1.0f);
     item = currentDrawingItem;
 
@@ -3225,7 +3225,7 @@ void fn_1_1F05C(void) {
 
 // .text:0x0001EFF4 size:0x68
 void fn_1_1EFF4(void) {
-    fn_1_272DC(lbl_1_bss_6D48, 0);
+    dbgCam_load(lbl_1_bss_6D48, 0);
     debugDrawGrid(0x14, 0x14, 1.0f);
 
     if (*(u32 *)((u8 *)currentDrawingItem + 0x2c) & 0x2) {

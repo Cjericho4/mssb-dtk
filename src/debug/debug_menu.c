@@ -96,13 +96,13 @@ extern void fn_800A8B78(void *stream);
 extern void stadiumView_init(void);
 extern void viewer2D_menu(void);
 extern void charView_init(void);
-extern void fn_1_28200(void);
+extern void particleEdit_init(void);
 extern void skinTest_init(void);
-extern void fn_1_26AF8(void);
+extern void spriteView_init(void);
 extern void sndTestStart(void);
-extern void fn_1_24778(void);
-extern void fn_1_2852C(void);
-extern void fn_1_29A9C(void);
+extern void testMenu_init(void);
+extern void moviePlayer_init(void);
+extern void batSim_init(void);
 
 MatchFileDescriptor StadiumPropFiles_debug[7] = {
     {0x0000040B, 0x40022EF0, 0x07684800, 0x00016B18},
@@ -197,7 +197,7 @@ void debugMenu_update(void) {
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 3:
-            insertSceneTask(fn_1_28200, 10);
+            insertSceneTask(particleEdit_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 4:
@@ -205,7 +205,7 @@ void debugMenu_update(void) {
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 5:
-            insertSceneTask(fn_1_26AF8, 10);
+            insertSceneTask(spriteView_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 6:
@@ -213,15 +213,15 @@ void debugMenu_update(void) {
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 7:
-            insertSceneTask(fn_1_24778, 10);
+            insertSceneTask(testMenu_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 8:
-            insertSceneTask(fn_1_2852C, 10);
+            insertSceneTask(moviePlayer_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 9:
-            insertSceneTask(fn_1_29A9C, 10);
+            insertSceneTask(batSim_init, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 10:

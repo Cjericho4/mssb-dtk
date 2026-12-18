@@ -3,8 +3,8 @@
 
 #include "mssbTypes.h"
 
-void fn_1_282F4(void);
-void fn_1_284A8(void);
-void fn_1_2852C(void);
+void moviePlayer_play(void);
+void moviePlayer_select(void);
+void moviePlayer_init(void);
 
 #endif // !__DEBUG_MOVIE_PLAYER_H_

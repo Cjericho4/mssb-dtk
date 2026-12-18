@@ -20,14 +20,14 @@ extern void setStickDeadZone(s32 arg0, s32 arg1);
 extern void rodInit(void *cam, s32 mode, f32 length, f32 center, f32 radius, f32 mass, s32 simNum);
 extern void rodStepGroundSpring(void *arg0, void *arg1);
 extern void fn_800383BC(void *arg0);
-extern void fn_1_273D8(void *arg0);
+extern void dbgCam_init(void *arg0);
 extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern void debugMenuDraw(void *arg0, s32 arg1, s32 arg2);
-extern void fn_1_272DC(void *arg0, s32 arg1);
+extern void dbgCam_load(void *arg0, s32 arg1);
 extern void debugDrawGrid(s32 arg0, s32 arg1, f32 arg2);
 extern void debugMenuHandleInput(void *arg0, u16 arg1, u16 arg2, u16 arg3, u8 arg4);
-extern void fn_1_26D28(void *arg0, u16 arg1, u16 arg2, u16 arg3, void *arg4);
-extern void fn_1_27330(void *arg0);
+extern void dbgCam_control(void *arg0, u16 arg1, u16 arg2, u16 arg3, void *arg4);
+extern void dbgCam_updateMatrices(void *arg0);
 
 extern u8 lbl_80366158[0x30];
 
@@ -104,83 +104,83 @@ typedef struct DebugEnvData {
 
 
 
-static u8 gBssC[0xD8];
-static MenuDescendState gMenuState;
-static u8 gCamObj[0x154];
+static u8 gBatSimCamera[0xD8];
+static MenuDescendState gBatSimMenu;
+static u8 gBatSim[0x154];
 
-static DebugMenuData gDebugMenu = {
+static DebugMenuData gBatSimParams = {
     150000, 50000, 6250, 12500, 5000, 500000, 2000000, 0, 0, 0, 0, 0, 0, 19,
     0, 0, {0, 0},
 };
 
-static DebugEnvData gDebugEnv = {
+static DebugEnvData gBatSimEnvParams = {
     100000000, 100, 100, 980665, 100, 100, 1000, 314000, 0,
 };
 
-static f32 gCubePos[24] = { -0.5f, -0.5f, -0.5f, 0.5f, -0.5f, -0.5f, 0.5f, 0.5f, -0.5f, -0.5f, 0.5f, -0.5f, -0.5f, -0.5f, 0.5f, 0.5f, -0.5f, 0.5f, 0.5f, 0.5f, 0.5f, -0.5f, 0.5f, 0.5f };
+static f32 gBatCubePositions[24] = { -0.5f, -0.5f, -0.5f, 0.5f, -0.5f, -0.5f, 0.5f, 0.5f, -0.5f, -0.5f, 0.5f, -0.5f, -0.5f, -0.5f, 0.5f, 0.5f, -0.5f, 0.5f, 0.5f, 0.5f, 0.5f, -0.5f, 0.5f, 0.5f };
 
-static u32 gCubeColor[8] = { 0xFF0000FF, 0x00FF00FF, 0x0000FFFF, 0xFFFF00FF, 0xFF00FFFF, 0x00FFFFFF, 0, 0 };
+static u32 gBatCubeColors[8] = { 0xFF0000FF, 0x00FF00FF, 0x0000FFFF, 0xFFFF00FF, 0xFF00FFFF, 0x00FFFFFF, 0, 0 };
 
-static u8 gCubeList[0x40] = { 0x80, 0x00, 0x18, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x04, 0x01, 0x07, 0x01, 0x06, 0x01, 0x05, 0x01, 0x00, 0x02, 0x04, 0x02, 0x05, 0x02, 0x01, 0x02, 0x01, 0x03, 0x05, 0x03, 0x06, 0x03, 0x02, 0x03, 0x02, 0x04, 0x06, 0x04, 0x07, 0x04, 0x03, 0x04, 0x03, 0x05, 0x07, 0x05, 0x04, 0x05, 0x00, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+static u8 gBatCubeDisplayList[0x40] = { 0x80, 0x00, 0x18, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x04, 0x01, 0x07, 0x01, 0x06, 0x01, 0x05, 0x01, 0x00, 0x02, 0x04, 0x02, 0x05, 0x02, 0x01, 0x02, 0x01, 0x03, 0x05, 0x03, 0x06, 0x03, 0x02, 0x03, 0x02, 0x04, 0x06, 0x04, 0x07, 0x04, 0x03, 0x04, 0x03, 0x05, 0x07, 0x05, 0x04, 0x05, 0x00, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
-static const char *gRootName = "MAIN MENU";
+static const char *gBatSimRootTitle = "MAIN MENU";
 
-static const char *gModeNames[3] = { "A:Sim Start X:Sim Step", "A:Sim Start X:SimStep B:Reset", "A:Sim Stop  B:Reset" };
+static const char *gBatSimModeLabels[3] = { "A:Sim Start X:Sim Step", "A:Sim Start X:SimStep B:Reset", "A:Sim Stop  B:Reset" };
 
-static MenuItem gRootItems[3] = {
-        { 8, "BACK TO PREV MENU", 0, 0, 0, 0, 0, NULL, 256, -1, fn_1_28AE0 },
-        { 8, "BAT MENU", 0, 0, 0, 0, 0, NULL, 256, 1, fn_1_28AE0 },
+static MenuItem gBatSimRootItems[3] = {
+        { 8, "BACK TO PREV MENU", 0, 0, 0, 0, 0, NULL, 256, -1, batSim_menuSelect },
+        { 8, "BAT MENU", 0, 0, 0, 0, 0, NULL, 256, 1, batSim_menuSelect },
         { 0, NULL, 0, 0, 0, 0, 0, NULL, 0, 0, NULL },
 };
 
-static MenuItem gItems[26] = {
-        { 8, "MAIN MENU", 0, 0, 0, 0, 0, NULL, 256, 0, fn_1_28AE0 },
-        { 8, NULL, 0, 0, 0, 0, 0, NULL, 1792, 0, fn_1_289E0 },
-        { 0, "SIM NUM  ", 1, 100, 1, 10, 20, &gDebugMenu.val34, 0, 0, NULL },
-        { 1, "LENGTH   ", 0, 1000000, 1000, 100, 10000, &gDebugMenu.val00, 0, 0, NULL },
-        { 1, "CENTER   ", 0, 1000000, 1000, 100, 10000, &gDebugMenu.val04, 0, 0, NULL },
-        { 1, "RADIUS   ", 0, 1000000, 1000, 100, 10000, &gDebugMenu.val08, 0, 0, NULL },
-        { 1, "MASS     ", 0, 1000000, 1000, 100, 10000, &gDebugMenu.val0C, 0, 0, NULL },
-        { 1, "FIRST POS", -10000000, 10000000, 1000, 100, 10000, &gDebugMenu.val14, 0, 0, NULL },
-        { 1, "FIRST ROT", -18000000, 18000000, 100000, 10000, 1000000, &gDebugMenu.val18, 0, 0, NULL },
-        { 1, "VEL   X  ", -10000000, 10000000, 100, 1000, 10000, &gDebugMenu.val1C, 0, 0, NULL },
-        { 1, "VEL   Y  ", -10000000, 10000000, 100, 1000, 10000, &gDebugMenu.val20, 0, 0, NULL },
-        { 1, "VEL   Z  ", -10000000, 10000000, 100, 1000, 10000, &gDebugMenu.val24, 0, 0, NULL },
-        { 1, "OMEGA X  ", -10000000, 10000000, 100, 1000, 10000, &gDebugMenu.val28, 0, 0, NULL },
-        { 1, "OMEGA Y  ", -10000000, 10000000, 100, 1000, 10000, &gDebugMenu.val2C, 0, 0, NULL },
-        { 1, "OMEGA Z  ", -10000000, 10000000, 100, 1000, 10000, &gDebugMenu.val30, 0, 0, NULL },
-        { 1, "AIR REG  ", -10000000, 10000000, 10, 100, 1000, &gDebugMenu.val10, 0, 0, NULL },
-        { 1, "ENV K    ", -100000000, 100000000, 10000, 100000, 1000000, &gDebugEnv.val3C, 0, 0, NULL },
-        { 1, "ENV D    ", -100000000, 100000000, 100, 1000, 10000, &gDebugEnv.val40, 0, 0, NULL },
-        { 1, "ENV E    ", -100000000, 100000000, 10, 100, 1000, &gDebugEnv.val44, 0, 0, NULL },
-        { 1, "ENV MK   ", 0, 100000000, 1000, 10000, 100000, &gDebugEnv.val5C, 0, 0, NULL },
-        { 1, "ENV R CAP", 0, 100000000, 1000, 10000, 100000, &gDebugEnv.val48, 0, 0, NULL },
-        { 1, "ENV R CUT", 0, 100000000, 10, 100, 1000, &gDebugEnv.val4C, 0, 0, NULL },
-        { 1, "ENV M CUT", 0, 100000000, 1000, 10000, 100000, &gDebugEnv.val50, 0, 0, NULL },
-        { 1, "ENV S CAP", 0, 100000000, 100, 1000, 10000, &gDebugEnv.val54, 0, 0, NULL },
-        { 1, "ENV O CAP", 0, 100000000, 1000, 10000, 100000, &gDebugEnv.val58, 0, 0, NULL },
+static MenuItem gBatSimItems[26] = {
+        { 8, "MAIN MENU", 0, 0, 0, 0, 0, NULL, 256, 0, batSim_menuSelect },
+        { 8, NULL, 0, 0, 0, 0, 0, NULL, 1792, 0, batSim_toggleSimMode },
+        { 0, "SIM NUM  ", 1, 100, 1, 10, 20, &gBatSimParams.val34, 0, 0, NULL },
+        { 1, "LENGTH   ", 0, 1000000, 1000, 100, 10000, &gBatSimParams.val00, 0, 0, NULL },
+        { 1, "CENTER   ", 0, 1000000, 1000, 100, 10000, &gBatSimParams.val04, 0, 0, NULL },
+        { 1, "RADIUS   ", 0, 1000000, 1000, 100, 10000, &gBatSimParams.val08, 0, 0, NULL },
+        { 1, "MASS     ", 0, 1000000, 1000, 100, 10000, &gBatSimParams.val0C, 0, 0, NULL },
+        { 1, "FIRST POS", -10000000, 10000000, 1000, 100, 10000, &gBatSimParams.val14, 0, 0, NULL },
+        { 1, "FIRST ROT", -18000000, 18000000, 100000, 10000, 1000000, &gBatSimParams.val18, 0, 0, NULL },
+        { 1, "VEL   X  ", -10000000, 10000000, 100, 1000, 10000, &gBatSimParams.val1C, 0, 0, NULL },
+        { 1, "VEL   Y  ", -10000000, 10000000, 100, 1000, 10000, &gBatSimParams.val20, 0, 0, NULL },
+        { 1, "VEL   Z  ", -10000000, 10000000, 100, 1000, 10000, &gBatSimParams.val24, 0, 0, NULL },
+        { 1, "OMEGA X  ", -10000000, 10000000, 100, 1000, 10000, &gBatSimParams.val28, 0, 0, NULL },
+        { 1, "OMEGA Y  ", -10000000, 10000000, 100, 1000, 10000, &gBatSimParams.val2C, 0, 0, NULL },
+        { 1, "OMEGA Z  ", -10000000, 10000000, 100, 1000, 10000, &gBatSimParams.val30, 0, 0, NULL },
+        { 1, "AIR REG  ", -10000000, 10000000, 10, 100, 1000, &gBatSimParams.val10, 0, 0, NULL },
+        { 1, "ENV K    ", -100000000, 100000000, 10000, 100000, 1000000, &gBatSimEnvParams.val3C, 0, 0, NULL },
+        { 1, "ENV D    ", -100000000, 100000000, 100, 1000, 10000, &gBatSimEnvParams.val40, 0, 0, NULL },
+        { 1, "ENV E    ", -100000000, 100000000, 10, 100, 1000, &gBatSimEnvParams.val44, 0, 0, NULL },
+        { 1, "ENV MK   ", 0, 100000000, 1000, 10000, 100000, &gBatSimEnvParams.val5C, 0, 0, NULL },
+        { 1, "ENV R CAP", 0, 100000000, 1000, 10000, 100000, &gBatSimEnvParams.val48, 0, 0, NULL },
+        { 1, "ENV R CUT", 0, 100000000, 10, 100, 1000, &gBatSimEnvParams.val4C, 0, 0, NULL },
+        { 1, "ENV M CUT", 0, 100000000, 1000, 10000, 100000, &gBatSimEnvParams.val50, 0, 0, NULL },
+        { 1, "ENV S CAP", 0, 100000000, 100, 1000, 10000, &gBatSimEnvParams.val54, 0, 0, NULL },
+        { 1, "ENV O CAP", 0, 100000000, 1000, 10000, 100000, &gBatSimEnvParams.val58, 0, 0, NULL },
         { 0, NULL, 0, 0, 0, 0, 0, NULL, 0, 0, NULL },
 };
 
-static MenuItem *gLevels[2] = { &gRootItems[0], &gItems[0] };
+static MenuItem *gBatSimMenuLevels[2] = { &gBatSimRootItems[0], &gBatSimItems[0] };
 
 static const Vec sZeroVec = { 0.0f, 0.0f, 0.0f };
 
 // .text:0x00029A9C size:0x1C0
-void fn_1_29A9C(void) {
-    fn_1_2935C(gCamObj);
-    fn_1_273D8(gBssC);
+void batSim_init(void) {
+    batSim_initBat(gBatSim);
+    dbgCam_init(gBatSimCamera);
 
-    gDebugMenu.mode = 0;
-    fn_1_28C34(&gMenuState, 0, NULL);
+    gBatSimParams.mode = 0;
+    batSim_openMenu(&gBatSimMenu, 0, NULL);
 
     fn_800B806C(0, -240.0f, 240.0f, -320.0f, 320.0f, -512.0f, -1.0f, 1280.0f);
 
-    currentDrawingItem->func = fn_1_295E8;
+    currentDrawingItem->func = batSim_update;
 }
 
 // .text:0x00029A48 size:0x54
-void fn_1_29A48(void) {
+void batSim_exit(void) {
     setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
     setStickDeadZone(0x10, 0x1e);
     currentDrawingItem->currentDrawingItem->state = 1;
@@ -188,12 +188,12 @@ void fn_1_29A48(void) {
 }
 
 // .text:0x000295E8 size:0x460
-void fn_1_295E8(void) {
+void batSim_update(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
-    fn_1_2948C(item);
-    fn_1_2905C();
-    fn_1_29414(item);
+    batSim_handleInput(item);
+    batSim_step();
+    batSim_draw(item);
 }
 
 static inline void menuInput(MenuDescendState *state, u16 hold, u16 trg, u16 rep) {
@@ -208,7 +208,7 @@ static inline void menuInput(MenuDescendState *state, u16 hold, u16 trg, u16 rep
 }
 
 // .text:0x0002948C size:0x15C
-void fn_1_2948C(void *arg0) {
+void batSim_handleInput(void *arg0) {
     u16 hold;
     u16 trg;
     u16 rep;
@@ -226,86 +226,86 @@ void fn_1_2948C(void *arg0) {
             setStickDeadZone(0x10, 0x1e);
         }
     } else if (*((u8 *)arg0 + 0x14) != 0) {
-        menuInput(&gMenuState, g_PadInput[0].hold, g_PadInput[0].trg, rep);
+        menuInput(&gBatSimMenu, g_PadInput[0].hold, g_PadInput[0].trg, rep);
         hold &= ~(INPUT_BUTTON_X | INPUT_BUTTON_Y);
         trg &= ~(INPUT_BUTTON_X | INPUT_BUTTON_Y);
         rep &= ~(INPUT_BUTTON_X | INPUT_BUTTON_Y);
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        fn_1_29A48();
+        batSim_exit();
     }
 
-    fn_1_26D28(gBssC, hold, trg, rep, (u8 *)&g_PadInput + 0x10);
-    fn_1_27330(gBssC);
+    dbgCam_control(gBatSimCamera, hold, trg, rep, (u8 *)&g_PadInput + 0x10);
+    dbgCam_updateMatrices(gBatSimCamera);
 }
 
 // .text:0x00029414 size:0x78
-void fn_1_29414(void *arg0) {
+void batSim_draw(void *arg0) {
     if (*((u8 *)arg0 + 0x14) != 0) {
-        debugMenuDraw(&gMenuState, 0, 0);
+        debugMenuDraw(&gBatSimMenu, 0, 0);
     }
-    fn_1_272DC(gBssC, 0);
+    dbgCam_load(gBatSimCamera, 0);
     debugDrawGrid(10, 10, 1.0f);
-    fn_1_28CE8(arg0);
+    batSim_drawBat(arg0);
 }
 
 // .text:0x0002935C size:0xB8
-void fn_1_2935C(void *cam) {
-    rodInit(cam, 2, (f32)gDebugMenu.val00 / 100000.0f, (f32)gDebugMenu.val04 / 100000.0f,
-                (f32)gDebugMenu.val08 / 100000.0f, (f32)gDebugMenu.val0C / 100000.0f, gDebugMenu.val34);
+void batSim_initBat(void *cam) {
+    rodInit(cam, 2, (f32)gBatSimParams.val00 / 100000.0f, (f32)gBatSimParams.val04 / 100000.0f,
+                (f32)gBatSimParams.val08 / 100000.0f, (f32)gBatSimParams.val0C / 100000.0f, gBatSimParams.val34);
 }
 
 // .text:0x0002905C size:0x300
-void fn_1_2905C(void) {
-    switch (gDebugMenu.mode) {
+void batSim_step(void) {
+    switch (gBatSimParams.mode) {
     case 0: {
-        f32 v0 = (f32)gDebugMenu.val00 / 100000.0f;
-        f32 v4 = (f32)gDebugMenu.val04 / 100000.0f;
-        f32 v8 = (f32)gDebugMenu.val08 / 100000.0f;
-        f32 vC = (f32)gDebugMenu.val0C / 100000.0f;
+        f32 v0 = (f32)gBatSimParams.val00 / 100000.0f;
+        f32 v4 = (f32)gBatSimParams.val04 / 100000.0f;
+        f32 v8 = (f32)gBatSimParams.val08 / 100000.0f;
+        f32 vC = (f32)gBatSimParams.val0C / 100000.0f;
 
-        rodInit(gCamObj, 2, v0, v4, v8, vC, gDebugMenu.val34);
+        rodInit(gBatSim, 2, v0, v4, v8, vC, gBatSimParams.val34);
 
-        ((Vec *)(gCamObj + 0xE8))->x = 0.0f;
-        ((Vec *)(gCamObj + 0xE8))->y = (f32)gDebugMenu.val14 / 100000.0f;
-        ((Vec *)(gCamObj + 0xE8))->z = 0.0f;
-        ((Vec *)(gCamObj + 0x11C))->x = (f32)gDebugMenu.val1C / 100000.0f;
-        ((Vec *)(gCamObj + 0x11C))->y = (f32)gDebugMenu.val20 / 100000.0f;
-        ((Vec *)(gCamObj + 0x11C))->z = (f32)gDebugMenu.val24 / 100000.0f;
-        PSMTXMultVec((f32(*)[4])(gCamObj + 0xB8), (Vec *)(gCamObj + 0x11C), (Vec *)(gCamObj + 0x128));
+        ((Vec *)(gBatSim + 0xE8))->x = 0.0f;
+        ((Vec *)(gBatSim + 0xE8))->y = (f32)gBatSimParams.val14 / 100000.0f;
+        ((Vec *)(gBatSim + 0xE8))->z = 0.0f;
+        ((Vec *)(gBatSim + 0x11C))->x = (f32)gBatSimParams.val1C / 100000.0f;
+        ((Vec *)(gBatSim + 0x11C))->y = (f32)gBatSimParams.val20 / 100000.0f;
+        ((Vec *)(gBatSim + 0x11C))->z = (f32)gBatSimParams.val24 / 100000.0f;
+        PSMTXMultVec((f32(*)[4])(gBatSim + 0xB8), (Vec *)(gBatSim + 0x11C), (Vec *)(gBatSim + 0x128));
 
         {
             Mtx m;
 
-            ((Vec *)(gCamObj + 0x140))->x = (f32)gDebugMenu.val28 / 100000.0f;
-            ((Vec *)(gCamObj + 0x140))->y = (f32)gDebugMenu.val2C / 100000.0f;
-            ((Vec *)(gCamObj + 0x140))->z = (f32)gDebugMenu.val30 / 100000.0f;
-            PSMTXRotRad(m, 'X', ((f32)gDebugMenu.val18 / 100000.0f) * 0.017453292f);
-            C_QUATMtx((Quaternion *)(gCamObj + 0xF4), m);
-            fn_800383BC(gCamObj);
+            ((Vec *)(gBatSim + 0x140))->x = (f32)gBatSimParams.val28 / 100000.0f;
+            ((Vec *)(gBatSim + 0x140))->y = (f32)gBatSimParams.val2C / 100000.0f;
+            ((Vec *)(gBatSim + 0x140))->z = (f32)gBatSimParams.val30 / 100000.0f;
+            PSMTXRotRad(m, 'X', ((f32)gBatSimParams.val18 / 100000.0f) * 0.017453292f);
+            C_QUATMtx((Quaternion *)(gBatSim + 0xF4), m);
+            fn_800383BC(gBatSim);
         }
         break;
     }
     case 1:
-        if (gDebugMenu.modeChanged == 0) {
+        if (gBatSimParams.modeChanged == 0) {
             break;
         }
-        gDebugMenu.modeChanged = 0;
+        gBatSimParams.modeChanged = 0;
     case 2:
-        *(f32 *)(gCamObj + 0x50) = (f32)gDebugMenu.val10 / 100000.0f;
-        rodStepGroundSpring(gCamObj, &gDebugEnv.val3C);
+        *(f32 *)(gBatSim + 0x50) = (f32)gBatSimParams.val10 / 100000.0f;
+        rodStepGroundSpring(gBatSim, &gBatSimEnvParams.val3C);
         break;
     }
 }
 
 // .text:0x00028CE8 size:0x374
-void fn_1_28CE8(void *arg0) {
+void batSim_drawBat(void *arg0) {
     Mtx m;
-    f32 scaleXY = (f32)gDebugMenu.val08 / 100000.0f;
-    f32 scaleZ = (f32)gDebugMenu.val00 / 100000.0f;
+    f32 scaleXY = (f32)gBatSimParams.val08 / 100000.0f;
+    f32 scaleZ = (f32)gBatSimParams.val00 / 100000.0f;
 
     PSMTXScale(m, scaleXY, scaleXY, scaleZ);
-    PSMTXConcat((f32(*)[4])(gCamObj + 0x58), m, m);
-    PSMTXConcat((f32(*)[4])gBssC, m, m);
+    PSMTXConcat((f32(*)[4])(gBatSim + 0x58), m, m);
+    PSMTXConcat((f32(*)[4])gBatSimCamera, m, m);
     GXLoadPosMtxImm(m, 0);
     GXSetCurrentMtx(0);
 
@@ -331,8 +331,8 @@ void fn_1_28CE8(void *arg0) {
     GXSetVtxDesc(GX_VA_CLR0, GX_INDEX8);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    GXSetArray(GX_VA_POS, gCubePos, 0xC);
-    GXSetArray(GX_VA_CLR0, gCubeColor, 0x4);
+    GXSetArray(GX_VA_POS, gBatCubePositions, 0xC);
+    GXSetArray(GX_VA_CLR0, gBatCubeColors, 0x4);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, 0, GX_DF_NONE, GX_AF_NONE);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2X4, GX_TG_TEX0, 0x3C, GX_FALSE, 0x7D);
@@ -342,32 +342,32 @@ void fn_1_28CE8(void *arg0) {
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetCullMode(GX_CULL_BACK);
-    GXCallDisplayList(gCubeList, 0x40);
+    GXCallDisplayList(gBatCubeDisplayList, 0x40);
 
     {
         Vec v;
 
-        PSMTXMultVec((f32(*)[4])(gCamObj + 0x58), (Vec *)gCamObj, &v);
-        PSMTXMultVec((f32(*)[4])(gCamObj + 0x58), (Vec *)(gCamObj + 0xC), &v);
-        PSVECCrossProduct((Vec *)gCamObj, (Vec *)(gCamObj + 0x140), &v);
-        PSMTXMultVec((f32(*)[4])(gCamObj + 0x88), &v, &v);
-        PSVECCrossProduct((Vec *)(gCamObj + 0xC), (Vec *)(gCamObj + 0x140), &v);
-        PSMTXMultVec((f32(*)[4])(gCamObj + 0x88), &v, &v);
-        PSVECScale((Vec *)(gCamObj + 0x104), *(f32 *)(gCamObj + 0x28), &v);
+        PSMTXMultVec((f32(*)[4])(gBatSim + 0x58), (Vec *)gBatSim, &v);
+        PSMTXMultVec((f32(*)[4])(gBatSim + 0x58), (Vec *)(gBatSim + 0xC), &v);
+        PSVECCrossProduct((Vec *)gBatSim, (Vec *)(gBatSim + 0x140), &v);
+        PSMTXMultVec((f32(*)[4])(gBatSim + 0x88), &v, &v);
+        PSVECCrossProduct((Vec *)(gBatSim + 0xC), (Vec *)(gBatSim + 0x140), &v);
+        PSMTXMultVec((f32(*)[4])(gBatSim + 0x88), &v, &v);
+        PSVECScale((Vec *)(gBatSim + 0x104), *(f32 *)(gBatSim + 0x28), &v);
     }
 }
 
 // .text:0x00028C34 size:0xB4
-void fn_1_28C34(MenuDescendState *state, s32 level, const char *value) {
-    state->title = value ? value : gRootName;
+void batSim_openMenu(MenuDescendState *state, s32 level, const char *value) {
+    state->title = value ? value : gBatSimRootTitle;
     state->unk08 = 0x10;
     state->unk0C = 0;
     state->index = 0;
     state->unk14 = 1;
-    state->items = gLevels[level];
+    state->items = gBatSimMenuLevels[level];
     if (level == 1) {
-        if (gItems[1].name == 0) {
-            gItems[1].name = gModeNames[gDebugMenu.mode];
+        if (gBatSimItems[1].name == 0) {
+            gBatSimItems[1].name = gBatSimModeLabels[gBatSimParams.mode];
         }
     }
     state->count = 0;
@@ -377,65 +377,65 @@ void fn_1_28C34(MenuDescendState *state, s32 level, const char *value) {
 }
 
 // .text:0x00028AE0 size:0x154
-s32 fn_1_28AE0(MenuDescendState *state) {
+s32 batSim_menuSelect(MenuDescendState *state) {
     s8 *scene = (s8 *)currentDrawingItem;
 
     scene[0x15] = state->items[state->index].leafFlag;
     if (scene[0x15] < 0) {
-        fn_1_29A48();
+        batSim_exit();
     } else {
-        fn_1_28C34(state, scene[0x15], state->items[state->index].name);
+        batSim_openMenu(state, scene[0x15], state->items[state->index].name);
     }
     return 0;
 }
 
 // .text:0x000289E0 size:0x100
-s32 fn_1_289E0(MenuDescendState *state, u16 input) {
-    switch (gDebugMenu.mode) {
+s32 batSim_toggleSimMode(MenuDescendState *state, u16 input) {
+    switch (gBatSimParams.mode) {
     case 0:
         if (input & INPUT_BUTTON_A) {
-            gDebugMenu.mode = 2;
+            gBatSimParams.mode = 2;
         } else if (input & INPUT_BUTTON_X) {
-            gDebugMenu.modeChanged = 1;
-            gDebugMenu.mode = 1;
+            gBatSimParams.modeChanged = 1;
+            gBatSimParams.mode = 1;
         }
         break;
     case 1:
         if (input & INPUT_BUTTON_A) {
-            gDebugMenu.mode = 2;
+            gBatSimParams.mode = 2;
         } else if (input & INPUT_BUTTON_B) {
-            gDebugMenu.mode = 0;
+            gBatSimParams.mode = 0;
         } else if (input & INPUT_BUTTON_X) {
-            gDebugMenu.modeChanged = 1;
+            gBatSimParams.modeChanged = 1;
         }
         break;
     case 2:
         if (input & INPUT_BUTTON_A) {
-            gDebugMenu.mode = 1;
+            gBatSimParams.mode = 1;
         } else if (input & INPUT_BUTTON_B) {
-            gDebugMenu.mode = 0;
+            gBatSimParams.mode = 0;
         }
         break;
     }
 
-    state->items[state->index].name = gModeNames[gDebugMenu.mode];
+    state->items[state->index].name = gBatSimModeLabels[gBatSimParams.mode];
     return 0;
 }
 
 // .text:0x000289C0 size:0x20
-void fn_1_289C0(void *arg0) {
-    fn_1_273D8(arg0);
+void batSim_resetCamera(void *arg0) {
+    dbgCam_init(arg0);
 }
 
 // .text:0x0002858C size:0x434
-void fn_1_2858C(DebugCamState *state, u32 buttons, u32 flags, s32 arg3, u8 *stick) {
+void batSim_controlCamera(DebugCamState *state, u32 buttons, u32 flags, s32 arg3, u8 *stick) {
     Quaternion q;
     Vec tmp;
     Mtx m;
     f32 v0, v1;
 
     if (flags & INPUT_TRIGGER_Z) {
-        fn_1_273D8(state);
+        dbgCam_init(state);
         return;
     }
 

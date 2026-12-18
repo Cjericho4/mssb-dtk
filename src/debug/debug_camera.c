@@ -23,7 +23,7 @@ static inline void camUpdateProj(DbgCam *cam) {
 }
 
 // .text:0x000273D8 size:0x188
-void fn_1_273D8(DbgCam *cam) {
+void dbgCam_init(DbgCam *cam) {
     cam->dist = 5.f;
     cam->angleScale = 120.f;
     cam->callback = NULL;
@@ -52,27 +52,27 @@ void fn_1_273D8(DbgCam *cam) {
 }
 
 // .text:0x00027330 size:0xA8
-void fn_1_27330(DbgCam *cam) {
+void dbgCam_updateMatrices(DbgCam *cam) {
     camUpdateView(cam);
     camUpdateProj(cam);
 }
 
 // .text:0x000272DC size:0x54
-void fn_1_272DC(DbgCam *cam, u32 mtxId) {
+void dbgCam_load(DbgCam *cam, u32 mtxId) {
     GXSetProjection(cam->proj, GX_PERSPECTIVE);
     GXLoadPosMtxImm(cam->view, mtxId);
     GXSetCurrentMtx(mtxId);
 }
 
 // .text:0x00026D28 size:0x5B4
-void fn_1_26D28(DbgCam *cam, u32 buttons, u32 flags, s32 unused, DbgCamInput *input) {
+void dbgCam_control(DbgCam *cam, u32 buttons, u32 flags, s32 unused, DbgCamInput *input) {
     Quaternion quat;
     Vec move;
     Mtx rot;
 
-    if (cam->callback == NULL || cam->callback == fn_1_26D28) {
+    if (cam->callback == NULL || cam->callback == dbgCam_control) {
       if (flags & 0x10) {
-        fn_1_273D8(cam);
+        dbgCam_init(cam);
       } else {
         cam->yaw -= (3.1415927f * cam->angleScale / 180.f * input->turnX) / 128.f / 60.f;
         cam->pitch -= (3.1415927f * cam->angleScale / 180.f * input->turnY) / 128.f / 60.f;
