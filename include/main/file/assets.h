@@ -49,25 +49,25 @@
 #define ASSET_TEX_TITLE_SCREEN_MARIO_AND_DK_ARTWORK                 0x0000040B, 0x4005B178, 0x06CC3000, 0x0003555C /* tex/title_screen_mario_and_dk_artwork.dat */
 #define ASSET_DATA_CHARACTER_STATS_AND_PRESET_LINE_UPS_54_CHARACTER 0x00000000, 0x000046E0, 0x06CF8800, 0x000046E0 /* data/character_stats_and_preset_line_ups_54_character.dat */
 #define ASSET_STADIUM_MARIO_STADIUM                                 0x0000040B, 0x40168A6C, 0x06CFD000, 0x000C69A8 /* stadium/mario_stadium.dat, dev: stadium0.gpc */
-#define ASSET_STADIUM_MARIO_STADIUM_2                               0x0000040B, 0x401331E0, 0x06DC4000, 0x000B67C4 /* stadium/mario_stadium_2.dat, dev: stadium0.gpc */
-#define ASSET_STADIUM_STADIUM0                                      0x0000040B, 0x4011924C, 0x06E7A800, 0x000A5764 /* stadium/stadium0.dat, dev: stadium0.gpc */
-#define ASSET_STADIUM_STADIUM0_2                                    0x0000040B, 0x400FBAE0, 0x06F20000, 0x000BE038 /* stadium/stadium0_2.dat, dev: stadium0.gpc */
-#define ASSET_STADIUM_STADIUM0_3                                    0x0000040B, 0x400E5AC0, 0x06FDE800, 0x000B4FB8 /* stadium/stadium0_3.dat, dev: stadium0.gpc */
-#define ASSET_STADIUM_STADIUM0_4                                    0x0000040B, 0x40131200, 0x07093800, 0x000A317C /* stadium/stadium0_4.dat, dev: stadium0.gpc */
-#define ASSET_STADIUM_STADIUM0_5                                    0x0000040B, 0x4011B660, 0x07137000, 0x000D0294 /* stadium/stadium0_5.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_MARIO_STADIUM_MINIGAME                        0x0000040B, 0x401331E0, 0x06DC4000, 0x000B67C4 /* stadium/mario_stadium_minigame.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_MARIO_STADIUM_PRACTICE                        0x0000040B, 0x4011924C, 0x06E7A800, 0x000A5764 /* stadium/mario_stadium_practice.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_BOWSERS_CASTLE                                0x0000040B, 0x400FBAE0, 0x06F20000, 0x000BE038 /* stadium/bowsers_castle.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_BOWSERS_CASTLE_MINIGAME                       0x0000040B, 0x400E5AC0, 0x06FDE800, 0x000B4FB8 /* stadium/bowsers_castle_minigame.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_BOWSERS_CASTLE_PRACTICE                       0x0000040B, 0x40131200, 0x07093800, 0x000A317C /* stadium/bowsers_castle_practice.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_WARIO_PALACE                                  0x0000040B, 0x4011B660, 0x07137000, 0x000D0294 /* stadium/wario_palace.dat, dev: stadium0.gpc */
 #define ASSET_STADIUM_YOSHI_PARK                                    0x0000040B, 0x40141C60, 0x07207800, 0x000CE904 /* stadium/yoshi_park.dat, dev: stadium0.gpc */
-#define ASSET_STADIUM_STADIUM0_6                                    0x0000040B, 0x4013CA40, 0x072D6800, 0x000CA560 /* stadium/stadium0_6.dat, dev: stadium0.gpc */
-#define ASSET_STADIUM_STADIUM0_7                                    0x0000040B, 0x4016C138, 0x073A1000, 0x000ED41C /* stadium/stadium0_7.dat, dev: stadium0.gpc */
-#define ASSET_STADIUM_STADIUM0_8                                    0x0000040B, 0x401157B8, 0x0748E800, 0x000CA83C /* stadium/stadium0_8.dat, dev: stadium0.gpc */
-#define ASSET_STADIUM_STADIUM0_9                                    0x0000040B, 0x400EB1C0, 0x07559800, 0x000A3510 /* stadium/stadium0_9.dat, dev: stadium0.gpc */
-#define ASSET_STADIUM_STADIUM0_10                                   0x0000040B, 0x400D04E0, 0x075FD000, 0x00087390 /* stadium/stadium0_10.dat, dev: stadium0.gpc */
-#define ASSET_STADIUM_PROPS_SEA00                                   0x0000040B, 0x40022EF0, 0x07684800, 0x00016B18 /* stadium/props/sea00.dat, dev: sea00.gpc */
-#define ASSET_STADIUM_PROPS_PARTS01                                 0x0000040B, 0x40020260, 0x0769B800, 0x00012864 /* stadium/props/parts01.dat, dev: Parts01.gpc */
-#define ASSET_STADIUM_PROPS_WANWAN_00                               0x0000040B, 0x4002FDC0, 0x076AE800, 0x000207F8 /* stadium/props/wanwan_00.dat, dev: wanwan_00.gpc */
-#define ASSET_STADIUM_PROPS_PACKUN                                  0x0000040B, 0x40024E2C, 0x076CF000, 0x000159AC /* stadium/props/packun.dat, dev: packun.gpc */
-#define ASSET_STADIUM_PROPS_PARTS00_00                              0x0000040B, 0x4001CB88, 0x076E5000, 0x0000EE60 /* stadium/props/parts00_00.dat, dev: parts00_00.gpc */
-#define ASSET_STADIUM_PROPS_TARU00                                  0x0000040B, 0x40035BD0, 0x076F4000, 0x000257FC /* stadium/props/taru00.dat, dev: taru00.gpc */
-#define ASSET_STADIUM_PROPS_PARTS0600_00                            0x0000040B, 0x400397CC, 0x07719800, 0x00023FF4 /* stadium/props/parts0600_00.dat, dev: parts0600_00.gpc */
+#define ASSET_STADIUM_YOSHI_PARK_MINIGAME                           0x0000040B, 0x4013CA40, 0x072D6800, 0x000CA560 /* stadium/yoshi_park_minigame.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_PEACH_GARDEN                                  0x0000040B, 0x4016C138, 0x073A1000, 0x000ED41C /* stadium/peach_garden.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_PEACH_GARDEN_MINIGAME                         0x0000040B, 0x401157B8, 0x0748E800, 0x000CA83C /* stadium/peach_garden_minigame.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_DK_JUNGLE                                     0x0000040B, 0x400EB1C0, 0x07559800, 0x000A3510 /* stadium/dk_jungle.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_TOY_FIELD                                     0x0000040B, 0x400D04E0, 0x075FD000, 0x00087390 /* stadium/toy_field.dat, dev: stadium0.gpc */
+#define ASSET_STADIUM_PROPS_MARIO_STADIUM                           0x0000040B, 0x40022EF0, 0x07684800, 0x00016B18 /* stadium/props/mario_stadium.dat, dev: sea00.gpc */
+#define ASSET_STADIUM_PROPS_BOWSERS_CASTLE                          0x0000040B, 0x40020260, 0x0769B800, 0x00012864 /* stadium/props/bowsers_castle.dat, dev: Parts01.gpc */
+#define ASSET_STADIUM_PROPS_WARIO_PALACE                            0x0000040B, 0x4002FDC0, 0x076AE800, 0x000207F8 /* stadium/props/wario_palace.dat, dev: wanwan_00.gpc */
+#define ASSET_STADIUM_PROPS_YOSHI_PARK                              0x0000040B, 0x40024E2C, 0x076CF000, 0x000159AC /* stadium/props/yoshi_park.dat, dev: packun.gpc */
+#define ASSET_STADIUM_PROPS_PEACH_GARDEN                            0x0000040B, 0x4001CB88, 0x076E5000, 0x0000EE60 /* stadium/props/peach_garden.dat, dev: parts00_00.gpc */
+#define ASSET_STADIUM_PROPS_DK_JUNGLE                               0x0000040B, 0x40035BD0, 0x076F4000, 0x000257FC /* stadium/props/dk_jungle.dat, dev: taru00.gpc */
+#define ASSET_STADIUM_PROPS_TOY_FIELD                               0x0000040B, 0x400397CC, 0x07719800, 0x00023FF4 /* stadium/props/toy_field.dat, dev: parts0600_00.gpc */
 #define ASSET_AUDIO_SEQUENCED_SONGS_19                              0x0000040B, 0x400098A0, 0x0773D800, 0x00003C88 /* audio/sequenced_songs_19.dat */
 #define ASSET_AUDIO_SEQUENCED_SONGS_1                               0x0000040B, 0x40000970, 0x07741800, 0x00000368 /* audio/sequenced_songs_1.dat */
 #define ASSET_AUDIO_GROUP_30                                        0x00000000, 0x0002B060, 0x07742000, 0x0002B060 /* audio/group_30.dat */
