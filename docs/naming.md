@@ -19,7 +19,7 @@ These rules describe what the repo already does. Where existing names break them
 - **File-local statics: `s` prefix** where the module already does it (`sCardIcon`).
 - **Constant tables: say what the table maps.** `batterRunDelayFrames`, `stadiumHazardSoundIDs`, `menuCameraPresets`. Float and double constants that compilers pool keep their `@1234` names. Name a pooled constant only if the source declares it by name.
 - **File descriptor tables** follow [file_descriptor_tables.md](file_descriptor_tables.md): `PascalCaseFiles` for a table, `...FileDescriptor` for one descriptor.
-- **Split a mixed symbol before naming it.** If one `lbl_` covers a table plus pointers, or two structs, split it in `symbols.txt` first (as `rep_0F60`'s `lbl_2_data_2FDC0` was). A whole-symbol name over mixed data misleads.
+- **Split a mixed symbol before naming it.** If one `lbl_` covers a table plus pointers, or two structs, split it in `symbols.txt` first (as `challenge_map_models.c`'s `recordsCharacterToCharID_menus` was). A whole-symbol name over mixed data misleads.
 
 ## Source files
 
