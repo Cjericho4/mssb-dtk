@@ -16,6 +16,7 @@ dead ends:
 worked:
 - findChargeSlot as `int i = 1; do { ... } while (i-- != 0);`.
 - fn_3_C11CC auto-inlines into this loop through the extern struct view `hugeAnimStruct.actors[i]`.
+- In chargeEffect_end, the effect id as a ternary in the call (five spellings), as an if/else around two calls, or with the call before the slot store: fn_3_C0854 77.80 to 91.05 and chargeEffect_end itself 85.11 to 93.93. The id assigned to slot, actorIndex or immediate before the call: same code. getChargeEffectId as an if/else, with two returns or reusing its parameter: C0854 85.74, C1004 90.53, chargeEffect_end 87.23.
 next: check the actor lookup type. Effect ID locals and changes to the inlined slot release do not fix the register rotation.
 
 ## fn_3_C1004
