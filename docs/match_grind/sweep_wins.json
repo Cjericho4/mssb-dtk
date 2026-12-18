@@ -1123,5 +1123,14 @@
   "from": 99.752,
   "to": 99.97,
   "desc": "L5: `int best[3];` int -> s32"
+ },
+ {
+  "rule": "loop",
+  "bucket": "REG:gs",
+  "unit": "main/main/team_management/team_management_screens",
+  "function": "teamManagementGraphics_battingOrderScreen",
+  "from": 99.739,
+  "to": 99.804,
+  "desc": "L9: for (player = 0; player < 9; ...) -> do/while"
  }
 ]
