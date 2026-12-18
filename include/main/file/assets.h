@@ -358,25 +358,25 @@
 #define ASSET_CHAR_WALUIGI_ANIM_CUTSCENE_RESULTS                    0x0000040B, 0x4002A7F4, 0x0AB7C000, 0x0001BFE4 /* char/waluigi/anim_cutscene_results.dat, dev: char/nin11/motem2.dat */
 #define ASSET_CHAR_WALUIGI_ANIM_CUTSCENE_CHAMPIONSHIP               0x0000040B, 0x4000E6B8, 0x0AB98000, 0x00008B44 /* char/waluigi/anim_cutscene_championship.dat, dev: char/nin11/motec2.dat */
 #define ASSET_CHAR_WALUIGI_ANIM_PITCHING_MINIGAME                   0x0000040B, 0x4002EA98, 0x0ABA1000, 0x0001EEC8 /* char/waluigi/anim_pitching_minigame.dat, dev: char/nin11/motpm2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_MODEL                           0x0000040B, 0x40020FDC, 0x0ABC0000, 0x00017938 /* char/koopa_troopa_red/model.dat, dev: char/nin12/model0.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_MODEL_LOD                       0x0000040B, 0x4000DFC0, 0x0ABD8000, 0x0000A1FC /* char/koopa_troopa_red/model_lod.dat, dev: char/nin12/model1.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_BATTING                    0x0000040B, 0x40049138, 0x0ABE2800, 0x0002F164 /* char/koopa_troopa_red/anim_batting.dat, dev: char/nin12/motb2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_RUNNING                    0x0000040B, 0x40031382, 0x0AC12000, 0x0001F8DC /* char/koopa_troopa_red/anim_running.dat, dev: char/nin12/motr2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_FIELDING                   0x0000040B, 0x4005105A, 0x0AC32000, 0x00030DEC /* char/koopa_troopa_red/anim_fielding.dat, dev: char/nin12/motf2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_PITCHING                   0x0000040B, 0x4002C1C6, 0x0AC63000, 0x0001CC24 /* char/koopa_troopa_red/anim_pitching.dat, dev: char/nin12/motp2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_CATCHING                   0x0000040B, 0x40002E32, 0x0AC80000, 0x00001974 /* char/koopa_troopa_red/anim_catching.dat, dev: char/nin12/motc2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_CUTSCENE                   0x0000040B, 0x4001E428, 0x0AC82000, 0x00010C08 /* char/koopa_troopa_red/anim_cutscene.dat, dev: char/nin12/mote2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_TEST                       0x0000040B, 0x400336E0, 0x0AC93000, 0x0001FB54 /* char/koopa_troopa_red/anim_test.dat, dev: char/nin12/moto.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_BATTING_MINIGAME           0x0000040B, 0x4002E522, 0x0ACB3000, 0x0001CD78 /* char/koopa_troopa_red/anim_batting_minigame.dat, dev: char/nin12/motbs2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_BATTING_PRACTICE           0x0000040B, 0x40034EF2, 0x0ACD0000, 0x00021214 /* char/koopa_troopa_red/anim_batting_practice.dat, dev: char/nin12/motbt2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_RUNNING_PRACTICE           0x0000040B, 0x40028D72, 0x0ACF1800, 0x0001A2BC /* char/koopa_troopa_red/anim_running_practice.dat, dev: char/nin12/motrt2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_RUNNING_MINIGAME           0x0000040B, 0x40010670, 0x0AD0C000, 0x000094DC /* char/koopa_troopa_red/anim_running_minigame.dat, dev: char/nin12/motrm2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_FIELDING_MINIGAME          0x0000040B, 0x4002E65C, 0x0AD15800, 0x0001A2F0 /* char/koopa_troopa_red/anim_fielding_minigame.dat, dev: char/nin12/motfm2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_RUNNING_TOY_FIELD          0x0000040B, 0x40003D7E, 0x0AD30000, 0x00000AE8 /* char/koopa_troopa_red/anim_running_toy_field.dat, dev: char/nin12/motrtoy2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_CUTSCENE_SELECT            0x0000040B, 0x400094FC, 0x0AD31000, 0x00004898 /* char/koopa_troopa_red/anim_cutscene_select.dat, dev: char/nin12/motes2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_CUTSCENE_RESULTS           0x0000040B, 0x4001327A, 0x0AD36000, 0x0000AE18 /* char/koopa_troopa_red/anim_cutscene_results.dat, dev: char/nin12/motem2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_CUTSCENE_CHAMPIONSHIP      0x0000040B, 0x4000C15C, 0x0AD41000, 0x00005F60 /* char/koopa_troopa_red/anim_cutscene_championship.dat, dev: char/nin12/motec2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_PITCHING_MINIGAME          0x0000040B, 0x40026034, 0x0AD47000, 0x00018D34 /* char/koopa_troopa_red/anim_pitching_minigame.dat, dev: char/nin12/motpm2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_MODEL                         0x0000040B, 0x40020FDC, 0x0ABC0000, 0x00017938 /* char/koopa_troopa_green/model.dat, dev: char/nin12/model0.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_MODEL_LOD                     0x0000040B, 0x4000DFC0, 0x0ABD8000, 0x0000A1FC /* char/koopa_troopa_green/model_lod.dat, dev: char/nin12/model1.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_BATTING                  0x0000040B, 0x40049138, 0x0ABE2800, 0x0002F164 /* char/koopa_troopa_green/anim_batting.dat, dev: char/nin12/motb2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_RUNNING                  0x0000040B, 0x40031382, 0x0AC12000, 0x0001F8DC /* char/koopa_troopa_green/anim_running.dat, dev: char/nin12/motr2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_FIELDING                 0x0000040B, 0x4005105A, 0x0AC32000, 0x00030DEC /* char/koopa_troopa_green/anim_fielding.dat, dev: char/nin12/motf2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_PITCHING                 0x0000040B, 0x4002C1C6, 0x0AC63000, 0x0001CC24 /* char/koopa_troopa_green/anim_pitching.dat, dev: char/nin12/motp2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_CATCHING                 0x0000040B, 0x40002E32, 0x0AC80000, 0x00001974 /* char/koopa_troopa_green/anim_catching.dat, dev: char/nin12/motc2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_CUTSCENE                 0x0000040B, 0x4001E428, 0x0AC82000, 0x00010C08 /* char/koopa_troopa_green/anim_cutscene.dat, dev: char/nin12/mote2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_TEST                     0x0000040B, 0x400336E0, 0x0AC93000, 0x0001FB54 /* char/koopa_troopa_green/anim_test.dat, dev: char/nin12/moto.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_BATTING_MINIGAME         0x0000040B, 0x4002E522, 0x0ACB3000, 0x0001CD78 /* char/koopa_troopa_green/anim_batting_minigame.dat, dev: char/nin12/motbs2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_BATTING_PRACTICE         0x0000040B, 0x40034EF2, 0x0ACD0000, 0x00021214 /* char/koopa_troopa_green/anim_batting_practice.dat, dev: char/nin12/motbt2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_RUNNING_PRACTICE         0x0000040B, 0x40028D72, 0x0ACF1800, 0x0001A2BC /* char/koopa_troopa_green/anim_running_practice.dat, dev: char/nin12/motrt2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_RUNNING_MINIGAME         0x0000040B, 0x40010670, 0x0AD0C000, 0x000094DC /* char/koopa_troopa_green/anim_running_minigame.dat, dev: char/nin12/motrm2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_FIELDING_MINIGAME        0x0000040B, 0x4002E65C, 0x0AD15800, 0x0001A2F0 /* char/koopa_troopa_green/anim_fielding_minigame.dat, dev: char/nin12/motfm2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_RUNNING_TOY_FIELD        0x0000040B, 0x40003D7E, 0x0AD30000, 0x00000AE8 /* char/koopa_troopa_green/anim_running_toy_field.dat, dev: char/nin12/motrtoy2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_CUTSCENE_SELECT          0x0000040B, 0x400094FC, 0x0AD31000, 0x00004898 /* char/koopa_troopa_green/anim_cutscene_select.dat, dev: char/nin12/motes2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_CUTSCENE_RESULTS         0x0000040B, 0x4001327A, 0x0AD36000, 0x0000AE18 /* char/koopa_troopa_green/anim_cutscene_results.dat, dev: char/nin12/motem2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_CUTSCENE_CHAMPIONSHIP    0x0000040B, 0x4000C15C, 0x0AD41000, 0x00005F60 /* char/koopa_troopa_green/anim_cutscene_championship.dat, dev: char/nin12/motec2.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_PITCHING_MINIGAME        0x0000040B, 0x40026034, 0x0AD47000, 0x00018D34 /* char/koopa_troopa_green/anim_pitching_minigame.dat, dev: char/nin12/motpm2.dat */
 #define ASSET_CHAR_TOAD_RED_MODEL                                   0x0000040B, 0x400195B0, 0x0AD60000, 0x0000F888 /* char/toad_red/model.dat, dev: char/nin13/model0.dat */
 #define ASSET_CHAR_TOAD_RED_MODEL_LOD                               0x0000040B, 0x4000E380, 0x0AD70000, 0x00009378 /* char/toad_red/model_lod.dat, dev: char/nin13/model1.dat */
 #define ASSET_CHAR_TOAD_RED_ANIM_BATTING                            0x0000040B, 0x40040FD2, 0x0AD79800, 0x000288D0 /* char/toad_red/anim_batting.dat, dev: char/nin13/motb2.dat */
@@ -741,8 +741,8 @@
 #define ASSET_CHAR_PARAGOOMBA_ANIM_CUTSCENE_RESULTS                 0x0000040B, 0x4001EFB4, 0x0CB2F800, 0x00010D88 /* char/paragoomba/anim_cutscene_results.dat, dev: char/nin41/motem2.dat */
 #define ASSET_CHAR_PARAGOOMBA_ANIM_CUTSCENE_CHAMPIONSHIP            0x0000040B, 0x4000D24C, 0x0CB40800, 0x00006478 /* char/paragoomba/anim_cutscene_championship.dat, dev: char/nin41/motec2.dat */
 #define ASSET_CHAR_PARAGOOMBA_ANIM_PITCHING_MINIGAME                0x0000040B, 0x4002656A, 0x0CB47000, 0x00017164 /* char/paragoomba/anim_pitching_minigame.dat, dev: char/nin41/motpm2.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_GREEN_MODEL                         0x0000040B, 0x40020FDC, 0x0CB5E800, 0x00017934 /* char/koopa_troopa_green/model.dat, dev: char/nin42/model0.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_GREEN_MODEL_LOD                     0x0000040B, 0x4000DFC0, 0x0CB76800, 0x0000A1F4 /* char/koopa_troopa_green/model_lod.dat, dev: char/nin42/model1.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_MODEL                           0x0000040B, 0x40020FDC, 0x0CB5E800, 0x00017934 /* char/koopa_troopa_red/model.dat, dev: char/nin42/model0.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_RED_MODEL_LOD                       0x0000040B, 0x4000DFC0, 0x0CB76800, 0x0000A1F4 /* char/koopa_troopa_red/model_lod.dat, dev: char/nin42/model1.dat */
 #define ASSET_CHAR_PARATROOPA_GREEN_MODEL                           0x0000040B, 0x40022D3C, 0x0CB81000, 0x000191A4 /* char/paratroopa_green/model.dat, dev: char/nin43/model0.dat */
 #define ASSET_CHAR_PARATROOPA_GREEN_MODEL_LOD                       0x0000040B, 0x4000FD40, 0x0CB9A800, 0x0000B958 /* char/paratroopa_green/model_lod.dat, dev: char/nin43/model1.dat */
 #define ASSET_CHAR_SHY_GUY_BLUE_MODEL                               0x0000040B, 0x40016320, 0x0CBA6800, 0x0000E1BC /* char/shy_guy_blue/model.dat, dev: char/nin44/model0.dat */
@@ -990,12 +990,12 @@
 #define ASSET_CHAR_WALUIGI_GLOVE_R                                  0x0000040B, 0x40001A88, 0x187B8000, 0x0000145C /* char/waluigi/glove_r.dat */
 #define ASSET_CHAR_WALUIGI_HAND_L_PITCHING                          0x0000040B, 0x40007DA8, 0x187B9800, 0x00004DA0 /* char/waluigi/hand_l_pitching.dat */
 #define ASSET_CHAR_WALUIGI_HAND_R_PITCHING                          0x0000040B, 0x40007D00, 0x187BE800, 0x00004DA8 /* char/waluigi/hand_r_pitching.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_HAND_L_BATTING                  0x0000040B, 0x400066A4, 0x187C3800, 0x00003F9C /* char/koopa_troopa_red/hand_l_batting.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_HAND_R_BATTING                  0x0000040B, 0x40006734, 0x187C7800, 0x00003FE4 /* char/koopa_troopa_red/hand_r_batting.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_GLOVE_L                         0x0000040B, 0x40001BDC, 0x187CB800, 0x000014E8 /* char/koopa_troopa_red/glove_l.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_GLOVE_R                         0x0000040B, 0x40001BDC, 0x187CD000, 0x00001508 /* char/koopa_troopa_red/glove_r.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_HAND_L_PITCHING                 0x0000040B, 0x400066D4, 0x187CE800, 0x00003FD0 /* char/koopa_troopa_red/hand_l_pitching.dat */
-#define ASSET_CHAR_KOOPA_TROOPA_RED_HAND_R_PITCHING                 0x0000040B, 0x40006704, 0x187D2800, 0x00003FB4 /* char/koopa_troopa_red/hand_r_pitching.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_HAND_L_BATTING                0x0000040B, 0x400066A4, 0x187C3800, 0x00003F9C /* char/koopa_troopa_green/hand_l_batting.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_HAND_R_BATTING                0x0000040B, 0x40006734, 0x187C7800, 0x00003FE4 /* char/koopa_troopa_green/hand_r_batting.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_GLOVE_L                       0x0000040B, 0x40001BDC, 0x187CB800, 0x000014E8 /* char/koopa_troopa_green/glove_l.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_GLOVE_R                       0x0000040B, 0x40001BDC, 0x187CD000, 0x00001508 /* char/koopa_troopa_green/glove_r.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_HAND_L_PITCHING               0x0000040B, 0x400066D4, 0x187CE800, 0x00003FD0 /* char/koopa_troopa_green/hand_l_pitching.dat */
+#define ASSET_CHAR_KOOPA_TROOPA_GREEN_HAND_R_PITCHING               0x0000040B, 0x40006704, 0x187D2800, 0x00003FB4 /* char/koopa_troopa_green/hand_r_pitching.dat */
 #define ASSET_CHAR_TOAD_RED_HAND_L_BATTING                          0x0000040B, 0x400081F0, 0x187D6800, 0x000048AC /* char/toad_red/hand_l_batting.dat */
 #define ASSET_CHAR_TOAD_RED_HAND_R_BATTING                          0x0000040B, 0x4000816C, 0x187DB800, 0x00004920 /* char/toad_red/hand_r_batting.dat */
 #define ASSET_CHAR_TOAD_RED_GLOVE_L                                 0x0000040B, 0x40001A88, 0x187E0800, 0x00001384 /* char/toad_red/glove_l.dat */
@@ -1234,7 +1234,7 @@
 #define ARAM_ASSET_CHAR_BOWSER_MODEL                                0x0000040B, 0x40018B54, 0x000BC6A0, 0x00012A70 /* aram/char/bowser/model.dat @ 0x1A21AEA0, dev: char/nin09/model0.dat */
 #define ARAM_ASSET_CHAR_WARIO_MODEL                                 0x0000040B, 0x40020F10, 0x000CF120, 0x000147E0 /* aram/char/wario/model.dat @ 0x1A22D920, dev: char/nin10/model0.dat */
 #define ARAM_ASSET_CHAR_WALUIGI_MODEL                               0x0000040B, 0x4001F64C, 0x000E3900, 0x00017088 /* aram/char/waluigi/model.dat @ 0x1A242100, dev: char/nin11/model0.dat */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_MODEL                      0x0000040B, 0x40020FDC, 0x000FA9A0, 0x00017938 /* aram/char/koopa_troopa_red/model.dat @ 0x1A2591A0, dev: char/nin12/model0.dat */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_MODEL                    0x0000040B, 0x40020FDC, 0x000FA9A0, 0x00017938 /* aram/char/koopa_troopa_green/model.dat @ 0x1A2591A0, dev: char/nin12/model0.dat */
 #define ARAM_ASSET_CHAR_TOAD_RED_MODEL                              0x0000040B, 0x400195B0, 0x001122E0, 0x0000F888 /* aram/char/toad_red/model.dat @ 0x1A270AE0, dev: char/nin13/model0.dat */
 #define ARAM_ASSET_CHAR_BOO_MODEL                                   0x0000040B, 0x40015CE0, 0x00121B80, 0x0000E0D0 /* aram/char/boo/model.dat @ 0x1A280380, dev: char/nin14/model0.dat */
 #define ARAM_ASSET_CHAR_TOADETTE_MODEL                              0x0000040B, 0x40019EF0, 0x0012FC60, 0x00010BDC /* aram/char/toadette/model.dat @ 0x1A28E460, dev: char/nin15/model0.dat */
@@ -1255,7 +1255,7 @@
 #define ARAM_ASSET_CHAR_DRY_BONES_GRAY_MODEL                        0x0000040B, 0x40012910, 0x00232900, 0x0000CF04 /* aram/char/dry_bones_gray/model.dat @ 0x1A391100, dev: char/nin48/model0.dat */
 #define ARAM_ASSET_CHAR_DRY_BONES_RED_MODEL                         0x0000040B, 0x40013AD4, 0x0023F820, 0x0000DDC8 /* aram/char/dry_bones_red/model.dat @ 0x1A39E020, dev: char/nin50/model0.dat */
 #define ARAM_ASSET_CHAR_FIRE_BRO_MODEL                              0x0000040B, 0x4001AE1C, 0x0024D600, 0x0001157C /* aram/char/fire_bro/model.dat @ 0x1A3ABE00, dev: char/nin52/model0.dat */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_TEXTURES                 0x0000040B, 0x40008740, 0x0025EB80, 0x00005084 /* aram/char/koopa_troopa_green/textures.dat @ 0x1A3BD380 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_TEXTURES                   0x0000040B, 0x40008740, 0x0025EB80, 0x00005084 /* aram/char/koopa_troopa_red/textures.dat @ 0x1A3BD380 */
 #define ARAM_ASSET_CHAR_TOAD_BLUE_TEXTURES                          0x0000040B, 0x40007960, 0x00263C20, 0x00003E14 /* aram/char/toad_blue/textures.dat @ 0x1A3C2420 */
 #define ARAM_ASSET_CHAR_TOAD_YELLOW_TEXTURES                        0x0000040B, 0x40007960, 0x00267A40, 0x00003DF4 /* aram/char/toad_yellow/textures.dat @ 0x1A3C6240 */
 #define ARAM_ASSET_CHAR_TOAD_GREEN_TEXTURES                         0x0000040B, 0x40007960, 0x0026B840, 0x00003CEC /* aram/char/toad_green/textures.dat @ 0x1A3CA040 */
@@ -1360,13 +1360,13 @@
 #define ARAM_ASSET_CHAR_WALUIGI_HANDPOSE_BATTING                    0x0000040B, 0x40000240, 0x00340C20, 0x00000184 /* aram/char/waluigi/handpose_batting.dat @ 0x1A49F420 */
 #define ARAM_ASSET_CHAR_WALUIGI_HANDPOSE_PITCHING                   0x0000040B, 0x40000188, 0x00340DC0, 0x000000EC /* aram/char/waluigi/handpose_pitching.dat @ 0x1A49F5C0 */
 #define ARAM_ASSET_CHAR_WALUIGI_HANDPOSE_CATCHING                   0x0000040B, 0x400000C8, 0x00340EC0, 0x00000050 /* aram/char/waluigi/handpose_catching.dat @ 0x1A49F6C0 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HAND_L                     0x0000040B, 0x40006580, 0x00340F20, 0x00003EFC /* aram/char/koopa_troopa_red/hand_l.dat @ 0x1A49F720 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HAND_R                     0x0000040B, 0x400065E0, 0x00344E20, 0x00003F14 /* aram/char/koopa_troopa_red/hand_r.dat @ 0x1A4A3620 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_GLOVE_L                    0x0000040B, 0x40001AE4, 0x00348D40, 0x0000147C /* aram/char/koopa_troopa_red/glove_l.dat @ 0x1A4A7540 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_GLOVE_R                    0x0000040B, 0x40001AE4, 0x0034A1C0, 0x000014A0 /* aram/char/koopa_troopa_red/glove_r.dat @ 0x1A4A89C0 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HANDPOSE_BATTING           0x0000040B, 0x40000124, 0x0034B660, 0x0000009C /* aram/char/koopa_troopa_red/handpose_batting.dat @ 0x1A4A9E60 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HANDPOSE_PITCHING          0x0000040B, 0x40000154, 0x0034B700, 0x000000C8 /* aram/char/koopa_troopa_red/handpose_pitching.dat @ 0x1A4A9F00 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HANDPOSE_CATCHING          0x0000040B, 0x400000DC, 0x0034B7E0, 0x00000064 /* aram/char/koopa_troopa_red/handpose_catching.dat @ 0x1A4A9FE0 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_HAND_L                   0x0000040B, 0x40006580, 0x00340F20, 0x00003EFC /* aram/char/koopa_troopa_green/hand_l.dat @ 0x1A49F720 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_HAND_R                   0x0000040B, 0x400065E0, 0x00344E20, 0x00003F14 /* aram/char/koopa_troopa_green/hand_r.dat @ 0x1A4A3620 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_GLOVE_L                  0x0000040B, 0x40001AE4, 0x00348D40, 0x0000147C /* aram/char/koopa_troopa_green/glove_l.dat @ 0x1A4A7540 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_GLOVE_R                  0x0000040B, 0x40001AE4, 0x0034A1C0, 0x000014A0 /* aram/char/koopa_troopa_green/glove_r.dat @ 0x1A4A89C0 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_HANDPOSE_BATTING         0x0000040B, 0x40000124, 0x0034B660, 0x0000009C /* aram/char/koopa_troopa_green/handpose_batting.dat @ 0x1A4A9E60 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_HANDPOSE_PITCHING        0x0000040B, 0x40000154, 0x0034B700, 0x000000C8 /* aram/char/koopa_troopa_green/handpose_pitching.dat @ 0x1A4A9F00 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_HANDPOSE_CATCHING        0x0000040B, 0x400000DC, 0x0034B7E0, 0x00000064 /* aram/char/koopa_troopa_green/handpose_catching.dat @ 0x1A4A9FE0 */
 #define ARAM_ASSET_CHAR_TOAD_RED_HAND_L                             0x0000040B, 0x40008070, 0x0034B860, 0x000047BC /* aram/char/toad_red/hand_l.dat @ 0x1A4AA060 */
 #define ARAM_ASSET_CHAR_TOAD_RED_HAND_R                             0x0000040B, 0x40008030, 0x00350020, 0x00004870 /* aram/char/toad_red/hand_r.dat @ 0x1A4AE820 */
 #define ARAM_ASSET_CHAR_TOAD_RED_GLOVE_L                            0x0000040B, 0x400019A4, 0x003548A0, 0x00001330 /* aram/char/toad_red/glove_l.dat @ 0x1A4B30A0 */
@@ -1518,7 +1518,7 @@
 #define ARAM_ASSET_CHAR_BOWSER_ANIM_CUTSCENE_SELECT                 0x0000040B, 0x4000AC66, 0x00442DC0, 0x00005A5C /* aram/char/bowser/anim_cutscene_select.dat @ 0x1A5A15C0, dev: char/nin09/motes2.dat */
 #define ARAM_ASSET_CHAR_WARIO_ANIM_CUTSCENE_SELECT                  0x0000040B, 0x40012FA4, 0x00448820, 0x0000B900 /* aram/char/wario/anim_cutscene_select.dat @ 0x1A5A7020, dev: char/nin10/motes2.dat */
 #define ARAM_ASSET_CHAR_WALUIGI_ANIM_CUTSCENE_SELECT                0x0000040B, 0x40014482, 0x00454120, 0x0000CC6C /* aram/char/waluigi/anim_cutscene_select.dat @ 0x1A5B2920, dev: char/nin11/motes2.dat */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_CUTSCENE_SELECT       0x0000040B, 0x400094FC, 0x00460DA0, 0x00004898 /* aram/char/koopa_troopa_red/anim_cutscene_select.dat @ 0x1A5BF5A0, dev: char/nin12/motes2.dat */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_ANIM_CUTSCENE_SELECT     0x0000040B, 0x400094FC, 0x00460DA0, 0x00004898 /* aram/char/koopa_troopa_green/anim_cutscene_select.dat @ 0x1A5BF5A0, dev: char/nin12/motes2.dat */
 #define ARAM_ASSET_CHAR_TOAD_RED_ANIM_CUTSCENE_SELECT               0x0000040B, 0x4000A956, 0x00465640, 0x000058FC /* aram/char/toad_red/anim_cutscene_select.dat @ 0x1A5C3E40, dev: char/nin13/motes2.dat */
 #define ARAM_ASSET_CHAR_BOO_ANIM_CUTSCENE_SELECT                    0x0000040B, 0x40007FCC, 0x0046AF40, 0x00003DD4 /* aram/char/boo/anim_cutscene_select.dat @ 0x1A5C9740, dev: char/nin14/motes2.dat */
 #define ARAM_ASSET_CHAR_TOADETTE_ANIM_CUTSCENE_SELECT               0x0000040B, 0x4000CEF0, 0x0046ED20, 0x00007364 /* aram/char/toadette/anim_cutscene_select.dat @ 0x1A5CD520, dev: char/nin15/motes2.dat */
