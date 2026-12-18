@@ -33,7 +33,7 @@ extern u8 lbl_2_bss_9E10[];
 void fn_2_52690(void);
 void fn_80035B50(int arg0);
 void changeMenuScreen(u16 screen);
-void changeScene(u8 scene, u16 arg1);
+void changeScene(u8 request, u16 duration);
 void menuTables_reset(void);
 void initMenuHeaderScene(void);
 void fn_2_5389C(void);

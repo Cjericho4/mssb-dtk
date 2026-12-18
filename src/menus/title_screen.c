@@ -108,7 +108,7 @@ void requestMenuSoundGroupLoad(void *item);
 TitlePrompt *fn_8006C0D0(void);
 void startMemoryCardCheck(void);
 void setSoundOutputMode(s32 mode);
-void changeScene(u8 scene, u16 priority);
+void changeScene(u8 request, u16 duration);
 
 // .text:0x0008EEC8 size:0x22C mapped:0x806CDF5C
 void titleScreen(void) {

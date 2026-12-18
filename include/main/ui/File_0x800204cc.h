@@ -9,10 +9,10 @@ typedef struct {
     /*0x04*/ void* textureEnd;
     /*0x08*/ u16 duration;        // frames of the running fade
     /*0x0A*/ u8 _0A[2];
-    /*0x0C*/ u16 sceneArg;        // requested fade duration (0 = no fade)
+    /*0x0C*/ u16 requestDuration; // duration passed with the request, in frames (0 = no animation)
     /*0x0E*/ u16 fade;            // overlay alpha, 0..255
-    /*0x10*/ E(u8, SCENE_TRANSITION) currentScene; // transition state, run by fn_800206FC
-    /*0x11*/ E(u8, SCENE_TRANSITION) nextScene;    // pending request, NONE = none
+    /*0x10*/ E(u8, SCENE_TRANSITION) state;   // running transition, advanced by fn_800206FC
+    /*0x11*/ E(u8, SCENE_TRANSITION) request; // pending request, NONE = none
     /*0x12*/ E(u8, BOOL) done;             // set when a fade-out has finished
     /*0x13*/ E(u8, BOOL) covered;          // set while the screen is fully covered
     /*0x14*/ E(s8, CHAR_ID) transitionPortraitCharID;
@@ -25,6 +25,6 @@ typedef struct {
     /*0x1B*/ u8 textureFileLast;  // 0xFF = none
 } SceneChangeState; // the object at lbl_8037169C
 
-void changeScene(E(u8, SCENE_TRANSITION) scene, u16 arg1);
+void changeScene(E(u8, SCENE_TRANSITION) request, u16 duration);
 
 #endif // !__UI_FILE_0X800204CC_H_

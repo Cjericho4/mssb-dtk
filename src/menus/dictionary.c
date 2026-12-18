@@ -58,7 +58,7 @@ extern void fn_2_72054(s32 arg0, s32 arg1);
 extern void initMenuHeaderScene(void);
 extern void menuList_moveCursor(s16 *arg0, s16 *arg1, s16 arg2, int arg3, int arg4);
 extern void stopMenuVoice2(void);
-extern void changeScene(u8 scene, u16 arg1);
+extern void changeScene(u8 request, u16 duration);
 extern void fn_2_47FF8(void);
 extern void fn_2_47CFC(void);
 extern void restoreMenuHeapMarks(void);

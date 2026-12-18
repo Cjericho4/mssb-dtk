@@ -98,7 +98,7 @@ void fn_2_1FF10(int arg0);
 void fn_2_1FF14(int arg0);
 void fn_2_1FF0C(int arg0);
 void addMenuDrawCallback(void);
-void changeScene(u8 scene, u16 arg1);
+void changeScene(u8 request, u16 duration);
 void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
 void menuTables_reset(void);
 void fn_2_904A8(void);

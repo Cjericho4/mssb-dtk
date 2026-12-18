@@ -3,8 +3,8 @@
 
 // Screen transition IDs (scene_transition.c). changeScene and
 // challenge_setTransitionScreenCharacterPortrait take one as a request and
-// store it in SceneChangeState.nextScene; fn_800206FC runs the transition and
-// keeps its state in SceneChangeState.currentScene. Requests and states share
+// store it in SceneChangeState.request; fn_800206FC runs the transition and
+// keeps its state in SceneChangeState.state. Requests and states share
 // these values: a request of N usually enters state N.
 //
 // Each style covers the screen, holds it covered (SceneChangeState.covered is
