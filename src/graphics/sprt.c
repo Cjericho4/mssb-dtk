@@ -1,5 +1,5 @@
 #include "graphics/sprt.h"
-#include "Unknown/File_0x800a1a70.h"
+#include "Dolphin/gd/GDTexture.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/os.h"
 

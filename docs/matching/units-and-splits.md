@@ -28,7 +28,7 @@ seen: main/system/sub, main/Unknown/File_0x80024bb4, main/Unknown/File_0x8002497
 
 ### Base register reaches several data objects → the unit must define that data
 One pooled base reaches data in another unit (`lbl_3_data_19018 + offset`, or base + 0x200 and + 0x240). MWCC does that only inside one TU. Casts through the first table scored lower than defining both. Deep-base data (versus_screens, hud_scoreboard) moves into the reaching unit. Data reached only by symbol from several units can stay in a data-only unit.
-seen: debug/debug/versus_screens, debug/debug/hud_scoreboard, game/game/stadium/sta_c6, main/Unknown/File_0x800dfdd4, and 2 more
+seen: debug/debug/versus_screens, debug/debug/hud_scoreboard, game/game/stadium/sta_c6, main/HVQM4/hvqm4dec, and 2 more
 
 ### Jump or switch table outside any split → add a .data range over it
 The table is outside the unit's split, so its relocs do not compare and `.data` stays at 0% while the code matches. Once the table is owned, a normal switch works (fn_2_52690 went 42.38% to 52.59%). A `.data` score that moves with code layout (100%, then 0%) reads as reloc offsets, not a regression.

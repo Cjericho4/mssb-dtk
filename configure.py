@@ -710,9 +710,9 @@ config.libs = [
             Object(Matching, "frontend/boot_scenes.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "frontend/stat_rating.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "effects/frame_effect_hooks.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(Matching, "Unknown/File_0x800a1a70.c", mw_version="GC/1.2.5n"),
+            Object(Matching, "Dolphin/gd/GDTexture.c", mw_version="GC/1.2.5n"),
             Object(Matching, "model/actor_draw_table.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "Unknown/File_0x800dfdd4.c", mw_version="GC/1.2.5"),
+            Object(NonMatching, "HVQM4/hvqm4dec.c", mw_version="GC/1.2.5"),
             Object(Matching, "challenge/challenge_progress.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "frontend/menu_graphics_load.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "file/dvdsys.c", extra_cflags=["-cpp_exceptions on"]),
@@ -1058,7 +1058,7 @@ config.rel_strip_partial = False
 # own code is in src/. Object names stay relative to their source folder, so
 # unit names don't depend on which folder a file is in.
 LIBS_SRC_DIR = "libs/src"
-LIB_SOURCE_ROOTS = ("Dolphin/", "Musyx/", "C3/")
+LIB_SOURCE_ROOTS = ("Dolphin/", "Musyx/", "C3/", "HVQM4/")
 for lib in config.libs:
     for obj in lib["objects"]:
         if obj.name.startswith(LIB_SOURCE_ROOTS):

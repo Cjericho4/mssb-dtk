@@ -81,7 +81,7 @@ seen: main/graphics/shadow_map
 
 ### `old-style mflr and stwu prologues in SDK code → the unit uses mw_version GC/1.2.5n`
 Dolphin SDK code shows `mflr; stw r0,4(r1); stwu` prologues in the target. These appear only with `mw_version GC/1.2.5n`. This is a build fact.
-seen: main/Unknown/File_0x800a1a70
+seen: main/Dolphin/gd/GDTexture
 
 ### `unit at 100% with the linked build consuming the C object and all four hashes passing → flip to Object(Matching)`
 After three title-screen stubs matched, title_screen went from 1.28% to 100%. The linked build consumed the C object, and all four hashes passed. The unit was flipped only after `dtk shasum -c` passed on all four files.

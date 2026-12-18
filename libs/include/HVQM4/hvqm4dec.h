@@ -1,5 +1,5 @@
-#ifndef __UNKNOWN_FILE_0X800DFDD4_H_
-#define __UNKNOWN_FILE_0X800DFDD4_H_
+#ifndef __HVQM4_HVQM4DEC_H_
+#define __HVQM4_HVQM4DEC_H_
 
 #include "mssbTypes.h"
 

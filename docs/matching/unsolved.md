@@ -67,7 +67,7 @@ seen: game/game/fielding/fielder, game/game/minigame/kinoko, debug/debug/rep_773
 
 ### Frame size differs by a few bytes → cause not found
 `fn_4E98` allocates 0xd0 bytes where the target allocates 0x100. The shift moves every `n(r1)` operand and hides real differences. In `loadWarioPalace` (0x1d0 vs 0x1c0) the target spills about 9 values that ours keeps in registers.
-seen: debug/debug/rep_0138, main/Unknown/File_0x800dfdd4, main/frontend/character_select, game/game/stadium/sta_c2
+seen: debug/debug/rep_0138, main/HVQM4/hvqm4dec, main/frontend/character_select, game/game/stadium/sta_c2
 
 ### Stack temp slots in the wrong order → no lever yet
 In `fn_1_126CC` the int-to-float temps sit at `sideX@0x8, sideZ@0x10, up@0x18, down@0x20, s12@0x28, s13@0x30`, and ours order them differently. The target holds the signed bias address in a GPR, and ours holds the unsigned one. Untried: `s32 v = S8; (f32)v`. For a run of `f = conv / k; y = s * f;` statements, see the compound-assignment entry in registers.md (fixed the slots in `byteWiseMultiply`).

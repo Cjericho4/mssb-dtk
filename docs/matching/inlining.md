@@ -49,7 +49,7 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
 A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk. Under `-inline auto` the limit is a size count taken before optimisation, so a few nodes decide it. In File_0x800dfdd4 the Huffman decode stayed a bl once it ended `value = tree->left[node]; return value;` (no code change), and two accumulate helpers stayed a bl once their 16-step multiply-add loop was written out as 16 statements; a 16-step sum loop did the same but changed the helper's code. A one-line wrapper around a `static inline` body is also kept out of line, but its registers can differ.
-seen: main/Unknown/File_0x800dfdd4, game/game/fielding/fielder, game/game/baserunning/runner, game/game/pitching/pitcher, debug/debug/rep_0610 and 21 more
+seen: main/HVQM4/hvqm4dec, game/game/fielding/fielder, game/game/baserunning/runner, game/game/pitching/pitcher, debug/debug/rep_0610 and 21 more
 
 ### Hand-copied helper body scores low at its call sites → call the real helper
 A hand copy drifts from the real body and can carry a real bug. Calls scored higher in most logged cases. Writing the expression out at each site scored lower than the call. A `static inline` wrapper around other helper calls was not inlined (spline2D), so call those helpers directly. Exceptions are in the call versus copy entry.
@@ -126,7 +126,7 @@ seen: game/game/fielding/fielder, game/game/fielding/fielder_ai, main/Unknown/Fi
 
 ### Static inline helper stays a call, or args swap registers → use a macro
 `READ_BIT` and `READ_BE32` as `static inline` were not inlined in this unit's build, while the macros matched. A `static inline` `bOD_launchFireworks` left the count and pointer in swapped callee-saved registers, and `BOD_LAUNCH_FIREWORKS(pos, n)` matched. A `do { } while (0)` macro with a local scored lower. `addToCircularBuffer` needed a macro.
-seen: main/Unknown/File_0x800dfdd4, game/game/minigame/bobomb_derby, game/game/sound/m_sound
+seen: main/HVQM4/hvqm4dec, game/game/minigame/bobomb_derby, game/game/sound/m_sound
 
 ### Loop counter or pointer register swapped after inlining → loop inside a static inline
 A `static inline` helper that declared its own counter inside it matched the target's register order (97.20 to 99.25). A search loop that topped out at 99.47% over 120 declaration orders reached 100% once it moved into a helper. The reverse also happened: a helper with its own loop and base register unrolled differently (offence_animation). Measure both forms.

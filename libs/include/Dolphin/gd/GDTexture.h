@@ -1,5 +1,5 @@
-#ifndef __UNKNOWN_FILE_0X800A1A70_H_
-#define __UNKNOWN_FILE_0X800A1A70_H_
+#ifndef __DOLPHIN_GD_GDTEXTURE_H_
+#define __DOLPHIN_GD_GDTEXTURE_H_
 
 #define __GDCurrentDL lbl_803CC0F0
 #define overflowcb lbl_803CC0F4
@@ -26,4 +26,4 @@ void GDSetTexTlut(s32 id, u32 tmemAddr, u32 format);
 void GDSetTexCoordScale2(s32 coord, u16 sSize, u8 sBias, u8 sWrap, u16 tSize, u8 tBias, u8 tWrap);
 void GDLoadTlut(u32 tlutPtr, u32 tmemAddr, u32 count);
 
-#endif // !__UNKNOWN_FILE_0X800A1A70_H_
+#endif // !__DOLPHIN_GD_GDTEXTURE_H_

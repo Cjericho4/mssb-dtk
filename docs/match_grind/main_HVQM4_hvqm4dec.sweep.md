@@ -1,4 +1,4 @@
-# Sweep log: main/Unknown/File_0x800dfdd4
+# Sweep log: main/HVQM4/hvqm4dec
 
 Written by tools/match_sweep.py. One line per variant it built; the id in
 brackets is what stops a later run repeating it. Hand-made attempts belong in

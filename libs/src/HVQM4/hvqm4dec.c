@@ -1,4 +1,4 @@
-#include "Unknown/File_0x800dfdd4.h"
+#include "HVQM4/hvqm4dec.h"
 
 // 0x800DFDD4-0x800E6330: the HVQM4 ("HVQM4 1.3") movie decoder, the last code in
 // the link, called only from movie/movie.c (docs/splits.md, 2026-11-21).

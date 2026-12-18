@@ -1424,7 +1424,7 @@ labels (`lbl_80003800`, `lbl_80004400`, `lbl_80004800`, at table offsets
 `0x354`/`0xF54`/`0x1354`) because dtk resolves pointer-shaped words in
 `auto_08_800E8F08_data` to them. Seven functions rise to 100%.
 
-### The HVQM4 movie decoder: `Unknown/File_0x800dfdd4.c`
+### The HVQM4 movie decoder: `HVQM4/hvqm4dec.c`
 
 `.text 0x800DFDD4-0x800E6330` (33 functions, `auto_03_800DFDD4_text`) is the
 last code in the DOL, after `Musyx/chorus_fx.c`. It calls nothing outside
@@ -1492,7 +1492,7 @@ The merged source is the two old files in address order (their headers are
 kept and included; a duplicate `extern` dropped). Three `Matching` units are
 absorbed; every function keeps its score.
 
-### `Unknown/File_0x800a1a70.c` (`0x800A1A70-0x800A2B5C`)
+### `Dolphin/gd/GDTexture.c` (`0x800A1A70-0x800A2B5C`)
 
 Eleven functions between `Dolphin/OdemuExi2/DebuggerDriver.c` and
 `Dolphin/exi/EXIBios.c` (`auto_03_800A1A70_text`). They call nothing outside
@@ -2521,7 +2521,7 @@ known yet, and objdiff does not score common symbols anyway. Leaving it
 below `common_start` keeps it one non-common auto object, which links byte for
 byte as before, whatever split ends right below it.
 
-That unblocks the HVQM4 tables: `Unknown/File_0x800dfdd4.c` gets
+That unblocks the HVQM4 tables: `HVQM4/hvqm4dec.c` gets
 `.bss start:0x80328DA0 end:0x803297E0` (`lbl_80328DA0` 0x200, `lbl_80328FA0`
 0x840). With `common_start` at `0x803297E0` the same claim made the block
 common and inflated `g_TeamManagement` over all 48 symbols. The tail splits

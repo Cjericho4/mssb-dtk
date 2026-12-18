@@ -1278,7 +1278,7 @@ Dolphin/OdemuExi2/DebuggerDriver.c:
 	.sdata      start:0x803CBA90 end:0x803CBA98
 	.sbss       start:0x803CC0D8 end:0x803CC0F0
 
-Unknown/File_0x800a1a70.c:
+Dolphin/gd/GDTexture.c:
 	.text       start:0x800A1A70 end:0x800A2B5C
 	.data       start:0x8010F158 end:0x8010F160
 	.sdata      start:0x803CBA98 end:0x803CBAC0
@@ -1714,7 +1714,7 @@ Musyx/chorus_fx.c:
 	.data       start:0x801177E0 end:0x80117FE0
 	.sdata2     start:0x803CD2E0 end:0x803CD2E8
 
-Unknown/File_0x800dfdd4.c:
+HVQM4/hvqm4dec.c:
 	.text       start:0x800DFDD4 end:0x800E6330
 	.rodata     start:0x800E82D8 end:0x800E82F0
 	.data       start:0x80117FE0 end:0x80118184

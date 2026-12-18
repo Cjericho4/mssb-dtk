@@ -14,7 +14,7 @@
 #include "file/disk_read.h"
 #include "file/dvd_cancel.h"
 #include "graphics/graphic_state.h"
-#include "Unknown/File_0x800dfdd4.h"
+#include "HVQM4/hvqm4dec.h"
 
 typedef struct MovieRing {
     /* 0x00 */ u32 start;
