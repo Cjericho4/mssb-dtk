@@ -40,7 +40,7 @@ typedef struct TeamStarTexture {
 extern u8 lbl_803C6CF8[];
 
 MatchFileDescriptor teamStarModelFileDescriptorMenus[1] = {
-    { ASSET_PROP_TEAMSTAR },
+    { ASSET_PROP_TEAM_STAR },
 };
 TeamStarTexture *lbl_2_data_4BA0 = (TeamStarTexture *)lbl_2_bss_1034C;
 GXColor lbl_2_data_4BA4 = { 0x11, 0x77, 0x55, 0x00 };

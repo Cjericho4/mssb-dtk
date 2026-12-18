@@ -186,7 +186,7 @@ f32 lbl_2_data_2E944[4][6] = {
     { 1.32f, -11.88f, -0.69f, 1.32f, -10.88f, -0.65f },
 };
 
-MatchFileDescriptor lbl_2_data_2E9A4 = { ASSET_PROP_KINOKO_CUP };
+MatchFileDescriptor lbl_2_data_2E9A4 = { ASSET_PROP_MUSHROOM_CUP };
 
 DrawCallbackNode lbl_2_data_2E9B4[2] = {
     { 2, fn_2_86F40 },

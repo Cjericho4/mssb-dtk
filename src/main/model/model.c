@@ -248,8 +248,8 @@ MatchFileDescriptor BallModelFiles[2] = {
 };
 
 MatchFileDescriptor MinigameCommonFiles[3] = {
-    { ASSET_PROP_COIN00 },
-    { ASSET_PROP_BALL_KAGE },
+    { ASSET_PROP_COIN },
+    { ASSET_PROP_BALL_SHADOW },
     { ASSET_TEXT_TEXT_STRINGS_23 },
 };
 

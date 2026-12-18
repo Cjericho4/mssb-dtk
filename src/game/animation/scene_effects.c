@@ -343,7 +343,7 @@ static u8 lbl_3_data_11378[6] = {
     1, 0, 0, 1, 2, 1,
 };
 
-static MatchFileDescriptor teamStarModelFileDescriptorGame = { ASSET_PROP_TEAMSTAR };
+static MatchFileDescriptor teamStarModelFileDescriptorGame = { ASSET_PROP_TEAM_STAR };
 
 static SceneStarFn lbl_3_data_11390[55] = {
     pitcherFire_initTexture, NULL, NULL, NULL, NULL, NULL,
@@ -373,7 +373,7 @@ static UIRecordDescriptor contactWordRecords[12] = {
     { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0x0, 0x0, 0, { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 0x0, 0 },
 };
 
-static MatchFileDescriptor contactWordModelsFileDescriptor = { ASSET_PROP_MAXTAME };
+static MatchFileDescriptor contactWordModelsFileDescriptor = { ASSET_PROP_CONTACT_WORDS };
 
 static s32 lbl_3_data_115FC[9] = {
     0, -30000, 0, 0, -180000, 0,

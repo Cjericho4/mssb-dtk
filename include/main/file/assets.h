@@ -124,11 +124,11 @@
 #define ASSET_TEXT_TEXT_STRINGS_11                                  0x00000000, 0x000000B4, 0x08E98000, 0x000000B4 /* text/text_strings_11.dat */
 #define ASSET_TEXT_TEXT_STRINGS_954                                 0x00000000, 0x000150CE, 0x08E98800, 0x000150D0 /* text/text_strings_954.dat */
 #define ASSET_TEXT_TEXT_STRINGS_599                                 0x00000000, 0x00006526, 0x08EAE000, 0x00006528 /* text/text_strings_599.dat */
-#define ASSET_PROP_COIN00                                           0x0000040B, 0x40001640, 0x08EB4800, 0x00000C38 /* prop/coin00.dat, dev: coin00.gpc */
-#define ASSET_PROP_BALL_KAGE                                        0x0000040B, 0x400B2D00, 0x08EB5800, 0x0006A948 /* prop/ball_kage.dat, dev: ball_kage.gpc */
+#define ASSET_PROP_COIN                                             0x0000040B, 0x40001640, 0x08EB4800, 0x00000C38 /* prop/coin.dat, dev: coin00.gpc */
+#define ASSET_PROP_BALL_SHADOW                                      0x0000040B, 0x400B2D00, 0x08EB5800, 0x0006A948 /* prop/ball_shadow.dat, dev: ball_kage.gpc */
 #define ASSET_TEXT_TEXT_STRINGS_23                                  0x00000000, 0x00000686, 0x08F20800, 0x00000688 /* text/text_strings_23.dat */
 #define ASSET_TEXT_TEXT_STRINGS_168                                 0x00000000, 0x00003C98, 0x08F21000, 0x00003C98 /* text/text_strings_168.dat */
-#define ASSET_PROP_P_MACHINE00                                      0x0000040B, 0x4000EBBC, 0x08F25000, 0x00009570 /* prop/p_machine00.dat, dev: p_machine00.gpc */
+#define ASSET_PROP_PITCHING_MACHINE                                 0x0000040B, 0x4000EBBC, 0x08F25000, 0x00009570 /* prop/pitching_machine.dat, dev: p_machine00.gpc */
 #define ASSET_PROP_CHAIN                                            0x0000040B, 0x40000528, 0x09438800, 0x00000424 /* prop/chain.dat, dev: chain.gpc */
 #define ASSET_CHAR_MARIO_MODEL                                      0x0000040B, 0x4001E0CC, 0x09439000, 0x00012DE4 /* char/mario/model.dat, dev: char/nin00/model0.dat */
 #define ASSET_CHAR_MARIO_MODEL_LOD                                  0x0000040B, 0x4000D740, 0x0944C000, 0x00009230 /* char/mario/model_lod.dat, dev: char/nin00/model1.dat */
@@ -784,8 +784,8 @@
 #define ASSET_CHAR_BOOMERANG_BRO_MODEL_LOD                          0x0000040B, 0x4000F8E0, 0x0CE0C800, 0x00009924 /* char/boomerang_bro/model_lod.dat, dev: char/nin53/model1.dat */
 #define ASSET_PROP_BALL                                             0x0000040B, 0x40093FF8, 0x0E581000, 0x0005F484 /* prop/ball.dat, dev: ball.gpc */
 #define ASSET_PROP_TOY_BALL                                         0x0000040B, 0x40095BB8, 0x0E5E0800, 0x0006053C /* prop/toy_ball.dat, dev: toy_ball.gpc */
-#define ASSET_PROP_TEAMSTAR                                         0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 /* prop/teamstar.dat, dev: teamstar.gpc */
-#define ASSET_PROP_MAXTAME                                          0x0000040B, 0x4000D320, 0x0E666000, 0x00006364 /* prop/maxtame.dat, dev: maxtame.gpc */
+#define ASSET_PROP_TEAM_STAR                                        0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 /* prop/team_star.dat, dev: teamstar.gpc */
+#define ASSET_PROP_CONTACT_WORDS                                    0x0000040B, 0x4000D320, 0x0E666000, 0x00006364 /* prop/contact_words.dat, dev: maxtame.gpc */
 #define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_00                     0x0000040B, 0x400004D8, 0x0E66C800, 0x00000340 /* char/shared/handpose_event_set_00.dat */
 #define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_01                     0x0000040B, 0x40000314, 0x0E66D000, 0x00000204 /* char/shared/handpose_event_set_01.dat */
 #define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_02                     0x0000040B, 0x40000280, 0x0E66D800, 0x000001C4 /* char/shared/handpose_event_set_02.dat */
@@ -816,30 +816,30 @@
 #define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_27                     0x0000040B, 0x4000021C, 0x0E67A000, 0x00000164 /* char/shared/handpose_event_set_27.dat */
 #define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28                     0x0000040B, 0x400000C8, 0x0E67A800, 0x0000004C /* char/shared/handpose_event_set_28.dat */
 #define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_29                     0x0000040B, 0x40000145, 0x0E67B000, 0x000000A4 /* char/shared/handpose_event_set_29.dat */
-#define ASSET_PROP_MARIO00                                          0x0000040B, 0x40021A48, 0x0E67B800, 0x00018844 /* prop/mario00.dat, dev: mario00.gpc */
-#define ASSET_PROP_KOOPA_T00                                        0x0000040B, 0x4001C1FC, 0x0E694800, 0x00016E90 /* prop/koopa_t00.dat, dev: koopa_t00.gpc */
-#define ASSET_PROP_PEACH_TEST00                                     0x0000040B, 0x4001E21C, 0x0E6AB800, 0x000146D0 /* prop/peach_test00.dat, dev: peach_test00.gpc */
-#define ASSET_PROP_STA                                              0x0000040B, 0x4001ED7C, 0x0E6C0000, 0x00011D04 /* prop/sta.dat, dev: sta.gpc */
-#define ASSET_PROP_B_MARIO                                          0x0000040B, 0x40011A3C, 0x0E6D2000, 0x0000A890 /* prop/b_mario.dat, dev: b_mario.gpc */
-#define ASSET_PROP_DAISY_T00                                        0x0000040B, 0x4001F938, 0x0E6DD000, 0x000158FC /* prop/daisy_t00.dat, dev: daisy_t00.gpc */
-#define ASSET_PROP_DYDY_T00                                         0x0000040B, 0x4001A89C, 0x0E6F3000, 0x0001275C /* prop/dydy_t00.dat, dev: dydy_t00.gpc */
-#define ASSET_PROP_KOOPA_T00_2                                      0x0000040B, 0x4001C1FC, 0x0E705800, 0x00016E90 /* prop/koopa_t00_2.dat, dev: koopa_t00.gpc */
-#define ASSET_PROP_WARIO                                            0x0000040B, 0x400347F8, 0x0E71C800, 0x0001432C /* prop/wario.dat, dev: wario.gpc */
-#define ASSET_PROP_HEIHACHI                                         0x0000040B, 0x4002511C, 0x0E731000, 0x0001304C /* prop/heihachi.dat, dev: heihachi.gpc */
-#define ASSET_PROP_YOSHI00                                          0x0000040B, 0x4001A9C4, 0x0E744800, 0x000160C0 /* prop/yoshi00.dat, dev: yoshi00.gpc */
-#define ASSET_PROP_KOOPA_SKINTEST00                                 0x0000040B, 0x400253B4, 0x0E75B000, 0x0001CEB0 /* prop/koopa_skintest00.dat, dev: koopa_skintest00.gpc */
-#define ASSET_PROP_B_MARIO00                                        0x0000040B, 0x40016040, 0x0E778000, 0x0000DCBC /* prop/b_mario00.dat, dev: b_mario00.gpc */
-#define ASSET_PROP_B_LUIGI00                                        0x0000040B, 0x4001B060, 0x0E786000, 0x0001235C /* prop/b_luigi00.dat, dev: b_luigi00.gpc */
-#define ASSET_PROP_LUIGI00                                          0x0000040B, 0x4002573C, 0x0E798800, 0x0001D2B0 /* prop/luigi00.dat, dev: luigi00.gpc */
-#define ASSET_PROP_DYDY_SKIN_T00                                    0x0000040B, 0x40021FCC, 0x0E7B6000, 0x00016FBC /* prop/dydy_skin_t00.dat, dev: dydy_skin_t00.gpc */
-#define ASSET_PROP_YAKYUKUN00                                       0x0000040B, 0x4000FEAC, 0x0E7CD000, 0x0000B05C /* prop/yakyukun00.dat, dev: yakyukun00.gpc */
-#define ASSET_PROP_TEST                                             0x0000040B, 0x400B0ADC, 0x0E7D8800, 0x00052EB0 /* prop/test.dat, dev: test.gpc */
-#define ASSET_PROP_TEST_2                                           0x0000040B, 0x400B0A88, 0x0E82B800, 0x00052E98 /* prop/test_2.dat, dev: test.gpc */
-#define ASSET_PROP_TEST_3                                           0x0000040B, 0x400B0ABC, 0x0E87E800, 0x00052EAC /* prop/test_3.dat, dev: test.gpc */
-#define ASSET_PROP_TEST_4                                           0x0000040B, 0x400B0D7C, 0x0E8D1800, 0x00052F34 /* prop/test_4.dat, dev: test.gpc */
-#define ASSET_PROP_TEST_5                                           0x0000040B, 0x400AA97C, 0x0E924800, 0x00050DF4 /* prop/test_5.dat, dev: test.gpc */
-#define ASSET_PROP_TEST_6                                           0x0000040B, 0x4000289C, 0x0E975800, 0x00001C28 /* prop/test_6.dat, dev: test.gpc */
-#define ASSET_PROP_TEST_7                                           0x0000040B, 0x40006588, 0x0E977800, 0x00002F60 /* prop/test_7.dat, dev: test.gpc */
+#define ASSET_PROP_SKIN_TEST_MARIO00                                0x0000040B, 0x40021A48, 0x0E67B800, 0x00018844 /* prop/skin_test/mario00.dat, dev: mario00.gpc */
+#define ASSET_PROP_SKIN_TEST_BOWSER_T00                             0x0000040B, 0x4001C1FC, 0x0E694800, 0x00016E90 /* prop/skin_test/bowser_t00.dat, dev: koopa_t00.gpc */
+#define ASSET_PROP_SKIN_TEST_PEACH_TEST00                           0x0000040B, 0x4001E21C, 0x0E6AB800, 0x000146D0 /* prop/skin_test/peach_test00.dat, dev: peach_test00.gpc */
+#define ASSET_PROP_SKIN_TEST_STA                                    0x0000040B, 0x4001ED7C, 0x0E6C0000, 0x00011D04 /* prop/skin_test/sta.dat, dev: sta.gpc */
+#define ASSET_PROP_SKIN_TEST_BABY_MARIO                             0x0000040B, 0x40011A3C, 0x0E6D2000, 0x0000A890 /* prop/skin_test/baby_mario.dat, dev: b_mario.gpc */
+#define ASSET_PROP_SKIN_TEST_DAISY_T00                              0x0000040B, 0x4001F938, 0x0E6DD000, 0x000158FC /* prop/skin_test/daisy_t00.dat, dev: daisy_t00.gpc */
+#define ASSET_PROP_SKIN_TEST_DIDDY_T00                              0x0000040B, 0x4001A89C, 0x0E6F3000, 0x0001275C /* prop/skin_test/diddy_t00.dat, dev: dydy_t00.gpc */
+#define ASSET_PROP_SKIN_TEST_BOWSER_T00_COPY                        0x0000040B, 0x4001C1FC, 0x0E705800, 0x00016E90 /* prop/skin_test/bowser_t00_copy.dat, dev: koopa_t00.gpc */
+#define ASSET_PROP_SKIN_TEST_WARIO                                  0x0000040B, 0x400347F8, 0x0E71C800, 0x0001432C /* prop/skin_test/wario.dat, dev: wario.gpc */
+#define ASSET_PROP_SKIN_TEST_HEIHACHI                               0x0000040B, 0x4002511C, 0x0E731000, 0x0001304C /* prop/skin_test/heihachi.dat, dev: heihachi.gpc */
+#define ASSET_PROP_SKIN_TEST_YOSHI00                                0x0000040B, 0x4001A9C4, 0x0E744800, 0x000160C0 /* prop/skin_test/yoshi00.dat, dev: yoshi00.gpc */
+#define ASSET_PROP_SKIN_TEST_BOWSER_SKINTEST00                      0x0000040B, 0x400253B4, 0x0E75B000, 0x0001CEB0 /* prop/skin_test/bowser_skintest00.dat, dev: koopa_skintest00.gpc */
+#define ASSET_PROP_SKIN_TEST_BABY_MARIO00                           0x0000040B, 0x40016040, 0x0E778000, 0x0000DCBC /* prop/skin_test/baby_mario00.dat, dev: b_mario00.gpc */
+#define ASSET_PROP_SKIN_TEST_BABY_LUIGI00                           0x0000040B, 0x4001B060, 0x0E786000, 0x0001235C /* prop/skin_test/baby_luigi00.dat, dev: b_luigi00.gpc */
+#define ASSET_PROP_SKIN_TEST_LUIGI00                                0x0000040B, 0x4002573C, 0x0E798800, 0x0001D2B0 /* prop/skin_test/luigi00.dat, dev: luigi00.gpc */
+#define ASSET_PROP_SKIN_TEST_DIDDY_SKIN_T00                         0x0000040B, 0x40021FCC, 0x0E7B6000, 0x00016FBC /* prop/skin_test/diddy_skin_t00.dat, dev: dydy_skin_t00.gpc */
+#define ASSET_PROP_SKIN_TEST_YAKYUKUN00                             0x0000040B, 0x4000FEAC, 0x0E7CD000, 0x0000B05C /* prop/skin_test/yakyukun00.dat, dev: yakyukun00.gpc */
+#define ASSET_PROP_SKIN_TEST_TEST01                                 0x0000040B, 0x400B0ADC, 0x0E7D8800, 0x00052EB0 /* prop/skin_test/test01.dat, dev: test.gpc */
+#define ASSET_PROP_SKIN_TEST_TEST02                                 0x0000040B, 0x400B0A88, 0x0E82B800, 0x00052E98 /* prop/skin_test/test02.dat, dev: test.gpc */
+#define ASSET_PROP_SKIN_TEST_TEST03                                 0x0000040B, 0x400B0ABC, 0x0E87E800, 0x00052EAC /* prop/skin_test/test03.dat, dev: test.gpc */
+#define ASSET_PROP_SKIN_TEST_TEST04                                 0x0000040B, 0x400B0D7C, 0x0E8D1800, 0x00052F34 /* prop/skin_test/test04.dat, dev: test.gpc */
+#define ASSET_PROP_SKIN_TEST_TEST05                                 0x0000040B, 0x400AA97C, 0x0E924800, 0x00050DF4 /* prop/skin_test/test05.dat, dev: test.gpc */
+#define ASSET_PROP_SKIN_TEST_TEST06                                 0x0000040B, 0x4000289C, 0x0E975800, 0x00001C28 /* prop/skin_test/test06.dat, dev: test.gpc */
+#define ASSET_PROP_SKIN_TEST_TEST07                                 0x0000040B, 0x40006588, 0x0E977800, 0x00002F60 /* prop/skin_test/test07.dat, dev: test.gpc */
 #define ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS                      0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC /* tex/team_name_logos_all_captains.dat */
 #define ASSET_TEX_TEAM_NAME_LOGOS_MARIO                             0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 /* tex/team_name_logos_mario.dat */
 #define ASSET_TEX_TEAM_NAME_LOGOS_LUIGI                             0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 /* tex/team_name_logos_luigi.dat */
@@ -864,60 +864,60 @@
 #define ASSET_TEX_DEBUG_DIGIT                                       0x0000040B, 0x40000478, 0x0EADF800, 0x00000208 /* tex/debug_digit.dat */
 #define ASSET_TEX_DEBUG_CAMP_ICON                                   0x0000040B, 0x40002E6C, 0x0EAE0000, 0x00001510 /* tex/debug_camp_icon.dat */
 #define ASSET_TEX_DEBUG_MENU_ICONS_5                                0x0000040B, 0x4000785C, 0x0EAE1800, 0x000023A8 /* tex/debug_menu_icons_5.dat */
-#define ASSET_PROP_MARIO                                            0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8 /* prop/mario.dat, dev: mario00.gpc */
-#define ASSET_PROP_LUIGI                                            0x0000040B, 0x400431B4, 0x0EB1D800, 0x0002B22C /* prop/luigi.dat, dev: luigi00.gpc */
-#define ASSET_PROP_DK                                               0x0000040B, 0x400396A0, 0x0EB49000, 0x00026ED4 /* prop/dk.dat, dev: donkey00.gpc */
-#define ASSET_PROP_DIDDY                                            0x0000040B, 0x4003ED8C, 0x0EB70000, 0x00028C4C /* prop/diddy.dat, dev: diddy00.gpc */
-#define ASSET_PROP_PEACH                                            0x0000040B, 0x40036944, 0x0EB99000, 0x00022DF4 /* prop/peach.dat, dev: peach00.gpc */
-#define ASSET_PROP_DAISY                                            0x0000040B, 0x40039B44, 0x0EBBC000, 0x00026618 /* prop/daisy.dat, dev: daisy00.gpc */
-#define ASSET_PROP_YOSHI                                            0x0000040B, 0x400320E4, 0x0EBE2800, 0x00021E2C /* prop/yoshi.dat, dev: yoshi00.gpc */
-#define ASSET_PROP_BABY_MARIO                                       0x0000040B, 0x40030878, 0x0EC04800, 0x0001DD80 /* prop/baby_mario.dat, dev: b_mario00.gpc */
-#define ASSET_PROP_BABY_LUIGI                                       0x0000040B, 0x4002D3C4, 0x0EC22800, 0x0001B3EC /* prop/baby_luigi.dat, dev: b_luigi00.gpc */
-#define ASSET_PROP_BOWSER                                           0x0000040B, 0x40035258, 0x0EC3E000, 0x000238DC /* prop/bowser.dat, dev: koopa00.gpc */
-#define ASSET_PROP_WARIO_2                                          0x0000040B, 0x40041ED0, 0x0EC62000, 0x00029B84 /* prop/wario_2.dat, dev: wario00.gpc */
-#define ASSET_PROP_WALUIGI                                          0x0000040B, 0x400414AC, 0x0EC8C000, 0x0002D160 /* prop/waluigi.dat, dev: waluigi00.gpc */
-#define ASSET_PROP_KOOPA_R                                          0x0000040B, 0x4002E988, 0x0ECB9800, 0x0001E0BC /* prop/koopa_r.dat, dev: nokonoko00.gpc */
-#define ASSET_PROP_TOAD_R                                           0x0000040B, 0x4002FED0, 0x0ECD8000, 0x0001C398 /* prop/toad_r.dat, dev: kinopio00.gpc */
-#define ASSET_PROP_BOO                                              0x0000040B, 0x4001FF28, 0x0ECF4800, 0x00015000 /* prop/boo.dat, dev: teresa00.gpc */
-#define ASSET_PROP_TOADETTE                                         0x0000040B, 0x40032CF4, 0x0ED09800, 0x0001F4E4 /* prop/toadette.dat, dev: kinopico00.gpc */
-#define ASSET_PROP_SHY_GUY_R                                        0x0000040B, 0x40021EF4, 0x0ED29000, 0x00015114 /* prop/shy_guy_r.dat, dev: heiho.gpc */
-#define ASSET_PROP_BIRDO                                            0x0000040B, 0x40038998, 0x0ED3E800, 0x00023948 /* prop/birdo.dat, dev: catherine00.gpc */
-#define ASSET_PROP_MONTY                                            0x0000040B, 0x4001CE38, 0x0ED62800, 0x00011B30 /* prop/monty.dat, dev: choropu00.gpc */
-#define ASSET_PROP_BOWSER_JR                                        0x0000040B, 0x40032FDC, 0x0ED74800, 0x00021154 /* prop/bowser_jr.dat, dev: koopa_jr00.gpc */
-#define ASSET_PROP_PARATROOPA                                       0x0000040B, 0x4002ED24, 0x0ED96000, 0x0001E94C /* prop/paratroopa.dat, dev: patapata00.gpc */
-#define ASSET_PROP_PIANTA_B                                         0x0000040B, 0x40031490, 0x0EDB5000, 0x0001F824 /* prop/pianta_b.dat, dev: monte_B00.gpc */
-#define ASSET_PROP_PIANTA_R                                         0x0000040B, 0x40030370, 0x0EDD5000, 0x0001EB70 /* prop/pianta_r.dat, dev: monte_B00.gpc */
-#define ASSET_PROP_PIANTA_Y                                         0x0000040B, 0x40030370, 0x0EDF4000, 0x0001EB70 /* prop/pianta_y.dat, dev: monte_B00.gpc */
-#define ASSET_PROP_NOKI_B                                           0x0000040B, 0x400246C0, 0x0EE13000, 0x00016D78 /* prop/noki_b.dat, dev: mare00.gpc */
-#define ASSET_PROP_NOKI_R                                           0x0000040B, 0x400244FC, 0x0EE2A000, 0x00016C4C /* prop/noki_r.dat, dev: mare00.gpc */
-#define ASSET_PROP_NOKI_G                                           0x0000040B, 0x400244FC, 0x0EE41000, 0x00016C78 /* prop/noki_g.dat, dev: mare00.gpc */
-#define ASSET_PROP_BRO_H                                            0x0000040B, 0x40032428, 0x0EE58000, 0x0001F020 /* prop/bro_h.dat, dev: HB00.gpc */
-#define ASSET_PROP_TOADSWORTH                                       0x0000040B, 0x40036CD8, 0x0EE77800, 0x00023828 /* prop/toadsworth.dat, dev: kinoji00.gpc */
-#define ASSET_PROP_TOAD_B                                           0x0000040B, 0x40029590, 0x0EE9B800, 0x000196B4 /* prop/toad_b.dat, dev: kinopio00.gpc */
-#define ASSET_PROP_TOAD_Y                                           0x0000040B, 0x40029590, 0x0EEB5000, 0x00019400 /* prop/toad_y.dat, dev: kinopio00.gpc */
-#define ASSET_PROP_TOAD_G                                           0x0000040B, 0x40029590, 0x0EECE800, 0x00019304 /* prop/toad_g.dat, dev: kinopio00.gpc */
-#define ASSET_PROP_TOAD_P                                           0x0000040B, 0x40029590, 0x0EEE8000, 0x00019310 /* prop/toad_p.dat, dev: kinopio00.gpc */
-#define ASSET_PROP_MAGIKOOPA_B                                      0x0000040B, 0x4002F524, 0x0EF01800, 0x0001E128 /* prop/magikoopa_b.dat, dev: kamekku00.gpc */
-#define ASSET_PROP_MAGIKOOPA_R                                      0x0000040B, 0x4002F520, 0x0EF20000, 0x0001E100 /* prop/magikoopa_r.dat, dev: kamekku00.gpc */
-#define ASSET_PROP_MAGIKOOPA_G                                      0x0000040B, 0x4002F520, 0x0EF3E800, 0x0001E0E4 /* prop/magikoopa_g.dat, dev: kamekku00.gpc */
-#define ASSET_PROP_MAGIKOOPA_Y                                      0x0000040B, 0x4002F520, 0x0EF5D000, 0x0001E210 /* prop/magikoopa_y.dat, dev: kamekku00.gpc */
-#define ASSET_PROP_KING_BOO                                         0x0000040B, 0x40024A18, 0x0EF7B800, 0x00016A9C /* prop/king_boo.dat, dev: king_teresa00.gpc */
-#define ASSET_PROP_PETEY                                            0x0000040B, 0x40025E78, 0x0EF92800, 0x00019A98 /* prop/petey.dat, dev: boss_packun.gpc */
-#define ASSET_PROP_DIXIE                                            0x0000040B, 0x4003B93C, 0x0EFAC800, 0x00027A9C /* prop/dixie.dat, dev: dixie00.gpc */
-#define ASSET_PROP_GOOMBA                                           0x0000040B, 0x40016318, 0x0EFD4800, 0x0000F7B8 /* prop/goomba.dat, dev: kuribo00.gpc */
-#define ASSET_PROP_PARAGOOMBA                                       0x0000040B, 0x4001BF1C, 0x0EFE4000, 0x00012754 /* prop/paragoomba.dat, dev: patakuri00.gpc */
-#define ASSET_PROP_KOOPA_G                                          0x0000040B, 0x40035468, 0x0EFF6800, 0x00023CE4 /* prop/koopa_g.dat, dev: nokonoko00.gpc */
-#define ASSET_PROP_PARATROOPA_G                                     0x0000040B, 0x400357E0, 0x0F01A800, 0x00024580 /* prop/paratroopa_g.dat, dev: patapata00.gpc */
-#define ASSET_PROP_SHY_GUY_B                                        0x0000040B, 0x40021C78, 0x0F03F000, 0x00015000 /* prop/shy_guy_b.dat, dev: heiho.gpc */
-#define ASSET_PROP_SHY_GUY_Y                                        0x0000040B, 0x4001E814, 0x0F054000, 0x00012450 /* prop/shy_guy_y.dat, dev: heiho.gpc */
-#define ASSET_PROP_SHY_GUY_G                                        0x0000040B, 0x4001E814, 0x0F066800, 0x00012484 /* prop/shy_guy_g.dat, dev: heiho.gpc */
-#define ASSET_PROP_SHY_GUY_BK                                       0x0000040B, 0x4001E814, 0x0F079000, 0x00012468 /* prop/shy_guy_bk.dat, dev: heiho.gpc */
-#define ASSET_PROP_DRY_BONES_GY                                     0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4 /* prop/dry_bones_gy.dat, dev: Karon00.gpc */
-#define ASSET_PROP_DRY_BONES_G                                      0x0000040B, 0x400296E8, 0x0F0A6800, 0x0001AB78 /* prop/dry_bones_g.dat, dev: Karon00.gpc */
-#define ASSET_PROP_DRY_BONES_R                                      0x0000040B, 0x4002A908, 0x0F0C1800, 0x0001BABC /* prop/dry_bones_r.dat, dev: bloodyKaron00.gpc */
-#define ASSET_PROP_DRY_BONES_B                                      0x0000040B, 0x400296E8, 0x0F0DD800, 0x0001AB4C /* prop/dry_bones_b.dat, dev: Karon00.gpc */
-#define ASSET_PROP_BRO_F                                            0x0000040B, 0x4002A7E8, 0x0F0F8800, 0x00019ACC /* prop/bro_f.dat, dev: HB.gpc */
-#define ASSET_PROP_BRO_B                                            0x0000040B, 0x4002A0E8, 0x0F112800, 0x0001981C /* prop/bro_b.dat, dev: HB.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_MARIO                             0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8 /* prop/captain_select/mario.dat, dev: mario00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_LUIGI                             0x0000040B, 0x400431B4, 0x0EB1D800, 0x0002B22C /* prop/captain_select/luigi.dat, dev: luigi00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_DONKEY_KONG                       0x0000040B, 0x400396A0, 0x0EB49000, 0x00026ED4 /* prop/captain_select/donkey_kong.dat, dev: donkey00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_DIDDY_KONG                        0x0000040B, 0x4003ED8C, 0x0EB70000, 0x00028C4C /* prop/captain_select/diddy_kong.dat, dev: diddy00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_PEACH                             0x0000040B, 0x40036944, 0x0EB99000, 0x00022DF4 /* prop/captain_select/peach.dat, dev: peach00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_DAISY                             0x0000040B, 0x40039B44, 0x0EBBC000, 0x00026618 /* prop/captain_select/daisy.dat, dev: daisy00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_YOSHI                             0x0000040B, 0x400320E4, 0x0EBE2800, 0x00021E2C /* prop/captain_select/yoshi.dat, dev: yoshi00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_BABY_MARIO                        0x0000040B, 0x40030878, 0x0EC04800, 0x0001DD80 /* prop/captain_select/baby_mario.dat, dev: b_mario00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_BABY_LUIGI                        0x0000040B, 0x4002D3C4, 0x0EC22800, 0x0001B3EC /* prop/captain_select/baby_luigi.dat, dev: b_luigi00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_BOWSER                            0x0000040B, 0x40035258, 0x0EC3E000, 0x000238DC /* prop/captain_select/bowser.dat, dev: koopa00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_WARIO                             0x0000040B, 0x40041ED0, 0x0EC62000, 0x00029B84 /* prop/captain_select/wario.dat, dev: wario00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_WALUIGI                           0x0000040B, 0x400414AC, 0x0EC8C000, 0x0002D160 /* prop/captain_select/waluigi.dat, dev: waluigi00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_KOOPA_TROOPA_GREEN                0x0000040B, 0x4002E988, 0x0ECB9800, 0x0001E0BC /* prop/captain_select/koopa_troopa_green.dat, dev: nokonoko00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_TOAD_RED                          0x0000040B, 0x4002FED0, 0x0ECD8000, 0x0001C398 /* prop/captain_select/toad_red.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_BOO                               0x0000040B, 0x4001FF28, 0x0ECF4800, 0x00015000 /* prop/captain_select/boo.dat, dev: teresa00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_TOADETTE                          0x0000040B, 0x40032CF4, 0x0ED09800, 0x0001F4E4 /* prop/captain_select/toadette.dat, dev: kinopico00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_RED                       0x0000040B, 0x40021EF4, 0x0ED29000, 0x00015114 /* prop/captain_select/shy_guy_red.dat, dev: heiho.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_BIRDO                             0x0000040B, 0x40038998, 0x0ED3E800, 0x00023948 /* prop/captain_select/birdo.dat, dev: catherine00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_MONTY_MOLE                        0x0000040B, 0x4001CE38, 0x0ED62800, 0x00011B30 /* prop/captain_select/monty_mole.dat, dev: choropu00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_BOWSER_JR                         0x0000040B, 0x40032FDC, 0x0ED74800, 0x00021154 /* prop/captain_select/bowser_jr.dat, dev: koopa_jr00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_PARATROOPA_RED                    0x0000040B, 0x4002ED24, 0x0ED96000, 0x0001E94C /* prop/captain_select/paratroopa_red.dat, dev: patapata00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_PIANTA_BLUE                       0x0000040B, 0x40031490, 0x0EDB5000, 0x0001F824 /* prop/captain_select/pianta_blue.dat, dev: monte_B00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_PIANTA_RED                        0x0000040B, 0x40030370, 0x0EDD5000, 0x0001EB70 /* prop/captain_select/pianta_red.dat, dev: monte_B00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_PIANTA_YELLOW                     0x0000040B, 0x40030370, 0x0EDF4000, 0x0001EB70 /* prop/captain_select/pianta_yellow.dat, dev: monte_B00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_NOKI_BLUE                         0x0000040B, 0x400246C0, 0x0EE13000, 0x00016D78 /* prop/captain_select/noki_blue.dat, dev: mare00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_NOKI_RED                          0x0000040B, 0x400244FC, 0x0EE2A000, 0x00016C4C /* prop/captain_select/noki_red.dat, dev: mare00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_NOKI_GREEN                        0x0000040B, 0x400244FC, 0x0EE41000, 0x00016C78 /* prop/captain_select/noki_green.dat, dev: mare00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_HAMMER_BRO                        0x0000040B, 0x40032428, 0x0EE58000, 0x0001F020 /* prop/captain_select/hammer_bro.dat, dev: HB00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_TOADSWORTH                        0x0000040B, 0x40036CD8, 0x0EE77800, 0x00023828 /* prop/captain_select/toadsworth.dat, dev: kinoji00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_TOAD_BLUE                         0x0000040B, 0x40029590, 0x0EE9B800, 0x000196B4 /* prop/captain_select/toad_blue.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_TOAD_YELLOW                       0x0000040B, 0x40029590, 0x0EEB5000, 0x00019400 /* prop/captain_select/toad_yellow.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_TOAD_GREEN                        0x0000040B, 0x40029590, 0x0EECE800, 0x00019304 /* prop/captain_select/toad_green.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_TOAD_PURPLE                       0x0000040B, 0x40029590, 0x0EEE8000, 0x00019310 /* prop/captain_select/toad_purple.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_MAGIKOOPA_BLUE                    0x0000040B, 0x4002F524, 0x0EF01800, 0x0001E128 /* prop/captain_select/magikoopa_blue.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_MAGIKOOPA_RED                     0x0000040B, 0x4002F520, 0x0EF20000, 0x0001E100 /* prop/captain_select/magikoopa_red.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_MAGIKOOPA_GREEN                   0x0000040B, 0x4002F520, 0x0EF3E800, 0x0001E0E4 /* prop/captain_select/magikoopa_green.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_MAGIKOOPA_YELLOW                  0x0000040B, 0x4002F520, 0x0EF5D000, 0x0001E210 /* prop/captain_select/magikoopa_yellow.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_KING_BOO                          0x0000040B, 0x40024A18, 0x0EF7B800, 0x00016A9C /* prop/captain_select/king_boo.dat, dev: king_teresa00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_PETEY_PIRANHA                     0x0000040B, 0x40025E78, 0x0EF92800, 0x00019A98 /* prop/captain_select/petey_piranha.dat, dev: boss_packun.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_DIXIE_KONG                        0x0000040B, 0x4003B93C, 0x0EFAC800, 0x00027A9C /* prop/captain_select/dixie_kong.dat, dev: dixie00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_GOOMBA                            0x0000040B, 0x40016318, 0x0EFD4800, 0x0000F7B8 /* prop/captain_select/goomba.dat, dev: kuribo00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_PARAGOOMBA                        0x0000040B, 0x4001BF1C, 0x0EFE4000, 0x00012754 /* prop/captain_select/paragoomba.dat, dev: patakuri00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_KOOPA_TROOPA_RED                  0x0000040B, 0x40035468, 0x0EFF6800, 0x00023CE4 /* prop/captain_select/koopa_troopa_red.dat, dev: nokonoko00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_PARATROOPA_GREEN                  0x0000040B, 0x400357E0, 0x0F01A800, 0x00024580 /* prop/captain_select/paratroopa_green.dat, dev: patapata00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_BLUE                      0x0000040B, 0x40021C78, 0x0F03F000, 0x00015000 /* prop/captain_select/shy_guy_blue.dat, dev: heiho.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_YELLOW                    0x0000040B, 0x4001E814, 0x0F054000, 0x00012450 /* prop/captain_select/shy_guy_yellow.dat, dev: heiho.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_GREEN                     0x0000040B, 0x4001E814, 0x0F066800, 0x00012484 /* prop/captain_select/shy_guy_green.dat, dev: heiho.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_BLACK                     0x0000040B, 0x4001E814, 0x0F079000, 0x00012468 /* prop/captain_select/shy_guy_black.dat, dev: heiho.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_DRY_BONES_GRAY                    0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4 /* prop/captain_select/dry_bones_gray.dat, dev: Karon00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_DRY_BONES_GREEN                   0x0000040B, 0x400296E8, 0x0F0A6800, 0x0001AB78 /* prop/captain_select/dry_bones_green.dat, dev: Karon00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_DRY_BONES_RED                     0x0000040B, 0x4002A908, 0x0F0C1800, 0x0001BABC /* prop/captain_select/dry_bones_red.dat, dev: bloodyKaron00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_DRY_BONES_BLUE                    0x0000040B, 0x400296E8, 0x0F0DD800, 0x0001AB4C /* prop/captain_select/dry_bones_blue.dat, dev: Karon00.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_FIRE_BRO                          0x0000040B, 0x4002A7E8, 0x0F0F8800, 0x00019ACC /* prop/captain_select/fire_bro.dat, dev: HB.gpc */
+#define ASSET_PROP_CAPTAIN_SELECT_BOOMERANG_BRO                     0x0000040B, 0x4002A0E8, 0x0F112800, 0x0001981C /* prop/captain_select/boomerang_bro.dat, dev: HB.gpc */
 #define ASSET_CHAR_MARIO_HAND_L_BATTING                             0x0000040B, 0x40008900, 0x186A1800, 0x00005778 /* char/mario/hand_l_batting.dat */
 #define ASSET_CHAR_MARIO_HAND_R_BATTING                             0x0000040B, 0x400088E4, 0x186A7000, 0x000057D0 /* char/mario/hand_r_batting.dat */
 #define ASSET_CHAR_MARIO_GLOVE_L                                    0x0000040B, 0x40001B14, 0x186AC800, 0x0000144C /* char/mario/glove_l.dat */
@@ -1116,40 +1116,40 @@
 #define ASSET_CHAR_BOOMERANG_BRO_GLOVE_R                            0x0000040B, 0x40001928, 0x18938000, 0x000013FC /* char/boomerang_bro/glove_r.dat */
 #define ASSET_CHAR_BOOMERANG_BRO_HAND_L_PITCHING                    0x0000040B, 0x40005CDC, 0x18939800, 0x000039FC /* char/boomerang_bro/hand_l_pitching.dat */
 #define ASSET_CHAR_BOOMERANG_BRO_HAND_R_PITCHING                    0x0000040B, 0x40005CC4, 0x1893D800, 0x00003A34 /* char/boomerang_bro/hand_r_pitching.dat */
-#define ASSET_HAND_L_HAND07                                         0x0000040B, 0x40014D14, 0x18941800, 0x0000D8F8 /* hand/l_hand07.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_2                                       0x0000040B, 0x40015488, 0x1894F800, 0x0000D818 /* hand/l_hand07_2.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_3                                       0x0000040B, 0x40018270, 0x1895D800, 0x0000F8DC /* hand/l_hand07_3.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_4                                       0x0000040B, 0x4001623C, 0x1896D800, 0x0000E490 /* hand/l_hand07_4.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_5                                       0x0000040B, 0x40011E6C, 0x1897C000, 0x0000A778 /* hand/l_hand07_5.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_6                                       0x0000040B, 0x40011FD8, 0x18986800, 0x0000A850 /* hand/l_hand07_6.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_7                                       0x0000040B, 0x4001350C, 0x18991800, 0x0000C468 /* hand/l_hand07_7.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_8                                       0x0000040B, 0x40013EEC, 0x1899E000, 0x0000BEAC /* hand/l_hand07_8.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_9                                       0x0000040B, 0x40013F68, 0x189AA000, 0x0000BE84 /* hand/l_hand07_9.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_10                                      0x0000040B, 0x40017428, 0x189B6000, 0x0000E704 /* hand/l_hand07_10.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_11                                      0x0000040B, 0x40013954, 0x189C4800, 0x0000C884 /* hand/l_hand07_11.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_12                                      0x0000040B, 0x400131A8, 0x189D1800, 0x0000C35C /* hand/l_hand07_12.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_13                                      0x0000040B, 0x400109FC, 0x189DE000, 0x0000AA9C /* hand/l_hand07_13.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_14                                      0x0000040B, 0x40013C48, 0x189E9000, 0x0000BA28 /* hand/l_hand07_14.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND00                                         0x0000040B, 0x4000836C, 0x189F5000, 0x00006454 /* hand/l_hand00.dat, dev: L_hand00.gpc */
-#define ASSET_HAND_L_HAND07_15                                      0x0000040B, 0x40013C0C, 0x189FB800, 0x0000BEE4 /* hand/l_hand07_15.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND00_2                                       0x0000040B, 0x40007038, 0x18A07800, 0x00004CAC /* hand/l_hand00_2.dat, dev: L_hand00.gpc */
-#define ASSET_HAND_L_HAND07_16                                      0x0000040B, 0x400149F0, 0x18A0C800, 0x0000D820 /* hand/l_hand07_16.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND00_3                                       0x0000040B, 0x40008430, 0x18A1A800, 0x00005FE0 /* hand/l_hand00_3.dat, dev: L_hand00.gpc */
-#define ASSET_HAND_L_HAND07_17                                      0x0000040B, 0x40013938, 0x18A20800, 0x0000B038 /* hand/l_hand07_17.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_18                                      0x0000040B, 0x4001098C, 0x18A2C000, 0x0000AA3C /* hand/l_hand07_18.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_19                                      0x0000040B, 0x40010C64, 0x18A37000, 0x0000A444 /* hand/l_hand07_19.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_20                                      0x0000040B, 0x4000EDB8, 0x18A41800, 0x000090C0 /* hand/l_hand07_20.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_21                                      0x0000040B, 0x400143A8, 0x18A4B000, 0x0000C2A4 /* hand/l_hand07_21.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_22                                      0x0000040B, 0x400152A0, 0x18A57800, 0x0000DE78 /* hand/l_hand07_22.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_23                                      0x0000040B, 0x400144D8, 0x18A65800, 0x0000CCBC /* hand/l_hand07_23.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND00_4                                       0x0000040B, 0x4000B7DC, 0x18A72800, 0x00006E3C /* hand/l_hand00_4.dat, dev: L_hand00.gpc */
-#define ASSET_HAND_L_HAND00_5                                       0x0000040B, 0x40001918, 0x18A79800, 0x00000CF4 /* hand/l_hand00_5.dat, dev: L_hand00.gpc */
-#define ASSET_HAND_L_HAND07_24                                      0x0000040B, 0x400148FC, 0x18A7A800, 0x0000D9D8 /* hand/l_hand07_24.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND00_6                                       0x0000040B, 0x400049BC, 0x18A88800, 0x00003804 /* hand/l_hand00_6.dat, dev: L_hand00.gpc */
-#define ASSET_HAND_L_HAND00_7                                       0x0000040B, 0x4000495C, 0x18A8C800, 0x000037C8 /* hand/l_hand00_7.dat, dev: L_hand00.gpc */
-#define ASSET_HAND_L_HAND07_25                                      0x0000040B, 0x40011210, 0x18A90000, 0x0000ADD4 /* hand/l_hand07_25.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_26                                      0x0000040B, 0x40010908, 0x18A9B000, 0x0000A7D4 /* hand/l_hand07_26.dat, dev: L_hand07.gpc */
-#define ASSET_HAND_L_HAND07_27                                      0x0000040B, 0x4000EDA8, 0x18AA5800, 0x00009B8C /* hand/l_hand07_27.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_MARIO                               0x0000040B, 0x40014D14, 0x18941800, 0x0000D8F8 /* hand/debug_viewer/mario.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_LUIGI                               0x0000040B, 0x40015488, 0x1894F800, 0x0000D818 /* hand/debug_viewer/luigi.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_DONKEY_KONG                         0x0000040B, 0x40018270, 0x1895D800, 0x0000F8DC /* hand/debug_viewer/donkey_kong.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_DIDDY_KONG                          0x0000040B, 0x4001623C, 0x1896D800, 0x0000E490 /* hand/debug_viewer/diddy_kong.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_PEACH                               0x0000040B, 0x40011E6C, 0x1897C000, 0x0000A778 /* hand/debug_viewer/peach.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_DAISY                               0x0000040B, 0x40011FD8, 0x18986800, 0x0000A850 /* hand/debug_viewer/daisy.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_YOSHI                               0x0000040B, 0x4001350C, 0x18991800, 0x0000C468 /* hand/debug_viewer/yoshi.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_BABY_MARIO                          0x0000040B, 0x40013EEC, 0x1899E000, 0x0000BEAC /* hand/debug_viewer/baby_mario.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_BABY_LUIGI                          0x0000040B, 0x40013F68, 0x189AA000, 0x0000BE84 /* hand/debug_viewer/baby_luigi.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_BOWSER                              0x0000040B, 0x40017428, 0x189B6000, 0x0000E704 /* hand/debug_viewer/bowser.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_WARIO                               0x0000040B, 0x40013954, 0x189C4800, 0x0000C884 /* hand/debug_viewer/wario.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_WALUIGI                             0x0000040B, 0x400131A8, 0x189D1800, 0x0000C35C /* hand/debug_viewer/waluigi.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_KOOPA_TROOPA_GREEN                  0x0000040B, 0x400109FC, 0x189DE000, 0x0000AA9C /* hand/debug_viewer/koopa_troopa_green.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_TOAD_RED                            0x0000040B, 0x40013C48, 0x189E9000, 0x0000BA28 /* hand/debug_viewer/toad_red.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_BOO                                 0x0000040B, 0x4000836C, 0x189F5000, 0x00006454 /* hand/debug_viewer/boo.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_TOADETTE                            0x0000040B, 0x40013C0C, 0x189FB800, 0x0000BEE4 /* hand/debug_viewer/toadette.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_SHY_GUY_RED                         0x0000040B, 0x40007038, 0x18A07800, 0x00004CAC /* hand/debug_viewer/shy_guy_red.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_BIRDO                               0x0000040B, 0x400149F0, 0x18A0C800, 0x0000D820 /* hand/debug_viewer/birdo.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_MONTY_MOLE                          0x0000040B, 0x40008430, 0x18A1A800, 0x00005FE0 /* hand/debug_viewer/monty_mole.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_BOWSER_JR                           0x0000040B, 0x40013938, 0x18A20800, 0x0000B038 /* hand/debug_viewer/bowser_jr.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_PARATROOPA_RED                      0x0000040B, 0x4001098C, 0x18A2C000, 0x0000AA3C /* hand/debug_viewer/paratroopa_red.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_PIANTA_BLUE                         0x0000040B, 0x40010C64, 0x18A37000, 0x0000A444 /* hand/debug_viewer/pianta_blue.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_NOKI_BLUE                           0x0000040B, 0x4000EDB8, 0x18A41800, 0x000090C0 /* hand/debug_viewer/noki_blue.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_HAMMER_BRO                          0x0000040B, 0x400143A8, 0x18A4B000, 0x0000C2A4 /* hand/debug_viewer/hammer_bro.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_TOADSWORTH                          0x0000040B, 0x400152A0, 0x18A57800, 0x0000DE78 /* hand/debug_viewer/toadsworth.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_MAGIKOOPA_BLUE                      0x0000040B, 0x400144D8, 0x18A65800, 0x0000CCBC /* hand/debug_viewer/magikoopa_blue.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_KING_BOO                            0x0000040B, 0x4000B7DC, 0x18A72800, 0x00006E3C /* hand/debug_viewer/king_boo.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_PETEY_PIRANHA                       0x0000040B, 0x40001918, 0x18A79800, 0x00000CF4 /* hand/debug_viewer/petey_piranha.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_DIXIE_KONG                          0x0000040B, 0x400148FC, 0x18A7A800, 0x0000D9D8 /* hand/debug_viewer/dixie_kong.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_GOOMBA                              0x0000040B, 0x400049BC, 0x18A88800, 0x00003804 /* hand/debug_viewer/goomba.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_PARAGOOMBA                          0x0000040B, 0x4000495C, 0x18A8C800, 0x000037C8 /* hand/debug_viewer/paragoomba.dat, dev: L_hand00.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_DRY_BONES_GRAY                      0x0000040B, 0x40011210, 0x18A90000, 0x0000ADD4 /* hand/debug_viewer/dry_bones_gray.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_FIRE_BRO                            0x0000040B, 0x40010908, 0x18A9B000, 0x0000A7D4 /* hand/debug_viewer/fire_bro.dat, dev: L_hand07.gpc */
+#define ASSET_HAND_DEBUG_VIEWER_BOOMERANG_BRO                       0x0000040B, 0x4000EDA8, 0x18AA5800, 0x00009B8C /* hand/debug_viewer/boomerang_bro.dat, dev: L_hand07.gpc */
 #define ASSET_DATA_CAMERA_DATA_SETS_18_KEYFRAME_RECORDS_FLOAT_TABLE 0x0000040B, 0x40073538, 0x18AC7000, 0x00027344 /* data/camera_data_sets_18_keyframe_records_float_table.dat */
 #define ASSET_TEX_HELP_TEXT_PAGES                                   0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 /* tex/help_text_pages.dat */
 #define ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS              0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 /* tex/sky_and_stadium_background_panoramas.dat */
@@ -1167,61 +1167,61 @@
 #define ASSET_TEX_CAPTAIN_ARTWORK_BOWSER                            0x0000040B, 0x400AF4E8, 0x190E7800, 0x0004D804 /* tex/captain_artwork_bowser.dat */
 #define ASSET_TEX_MENU_FONT_NINTENDO_LOGO_AND_FRAMES                0x0000040B, 0x4023491C, 0x19135800, 0x00082928 /* tex/menu_font_nintendo_logo_and_frames.dat */
 #define ASSET_TEX_OPTIONS_SCREEN_TEXT                               0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 /* tex/options_screen_text.dat */
-#define ASSET_PROP_KINOKO_CUP                                       0x0000040B, 0x400204C0, 0x191C1800, 0x00013FCC /* prop/kinoko_cup.dat, dev: kinoko_cup.gpc */
-#define ASSET_PROP_CH_GROUND                                        0x0000040B, 0x400D198C, 0x191D5800, 0x0005D268 /* prop/ch_ground.dat, dev: ch_ground.gpc */
-#define ASSET_PROP_MARIO00_2                                        0x0000040B, 0x4005A338, 0x19233000, 0x0003A448 /* prop/mario00_2.dat, dev: mario00.gpc */
-#define ASSET_PROP_PEACH00                                          0x0000040B, 0x4004D644, 0x1926D800, 0x00030E60 /* prop/peach00.dat, dev: peach00.gpc */
-#define ASSET_PROP_WARIO00                                          0x0000040B, 0x40061CB0, 0x1929E800, 0x0003E260 /* prop/wario00.dat, dev: wario00.gpc */
-#define ASSET_PROP_YOSHI00_2                                        0x0000040B, 0x40046B64, 0x192DD000, 0x0002E4EC /* prop/yoshi00_2.dat, dev: yoshi00.gpc */
-#define ASSET_PROP_DONKEY00                                         0x0000040B, 0x4004A820, 0x1930B800, 0x000316E0 /* prop/donkey00.dat, dev: donkey00.gpc */
-#define ASSET_PROP_KOOPA00                                          0x0000040B, 0x40047D78, 0x1933D000, 0x0002F2DC /* prop/koopa00.dat, dev: koopa00.gpc */
-#define ASSET_PROP_KOOPA_JR00                                       0x0000040B, 0x40042A7C, 0x1936C800, 0x0002AD8C /* prop/koopa_jr00.dat, dev: koopa_jr00.gpc */
-#define ASSET_PROP_MONTE_B00                                        0x0000040B, 0x40047B30, 0x19397800, 0x0002D5A8 /* prop/monte_b00.dat, dev: monte_B00.gpc */
-#define ASSET_PROP_KINOPIO00                                        0x0000040B, 0x4003F9D0, 0x193C5000, 0x00025C68 /* prop/kinopio00.dat, dev: kinopio00.gpc */
-#define ASSET_PROP_KAMEKKU00                                        0x0000040B, 0x400413A4, 0x193EB000, 0x000292B0 /* prop/kamekku00.dat, dev: kamekku00.gpc */
-#define ASSET_PROP_HEIHO                                            0x0000040B, 0x40030574, 0x19414800, 0x0001D740 /* prop/heiho.dat, dev: heiho.gpc */
-#define ASSET_PROP_NOKONOKO00                                       0x0000040B, 0x40044F28, 0x19432000, 0x0002D5EC /* prop/nokonoko00.dat, dev: nokonoko00.gpc */
-#define ASSET_PROP_KINOJI00                                         0x0000040B, 0x40036CD8, 0x1945F800, 0x00023828 /* prop/kinoji00.dat, dev: kinoji00.gpc */
-#define ASSET_PROP_LUIGI00_2                                        0x0000040B, 0x40062C34, 0x19483800, 0x000405F4 /* prop/luigi00_2.dat, dev: luigi00.gpc */
-#define ASSET_PROP_DIDDY00                                          0x0000040B, 0x4005C0CC, 0x194C4000, 0x0003C38C /* prop/diddy00.dat, dev: diddy00.gpc */
-#define ASSET_PROP_DAISY00                                          0x0000040B, 0x4004E624, 0x19500800, 0x000333F4 /* prop/daisy00.dat, dev: daisy00.gpc */
-#define ASSET_PROP_B_MARIO00_2                                      0x0000040B, 0x40047BF8, 0x19534000, 0x0002D124 /* prop/b_mario00_2.dat, dev: b_mario00.gpc */
-#define ASSET_PROP_B_LUIGI00_2                                      0x0000040B, 0x400474C4, 0x19561800, 0x0002D2C4 /* prop/b_luigi00_2.dat, dev: b_luigi00.gpc */
-#define ASSET_PROP_WALUIGI00                                        0x0000040B, 0x4005C08C, 0x1958F000, 0x0003F088 /* prop/waluigi00.dat, dev: waluigi00.gpc */
-#define ASSET_PROP_TERESA00                                         0x0000040B, 0x4002F3E8, 0x195CE800, 0x0001E374 /* prop/teresa00.dat, dev: teresa00.gpc */
-#define ASSET_PROP_KINOPICO00                                       0x0000040B, 0x40049F94, 0x195ED000, 0x0002D67C /* prop/kinopico00.dat, dev: kinopico00.gpc */
-#define ASSET_PROP_CATHERINE00                                      0x0000040B, 0x4004EB58, 0x1961A800, 0x00031A64 /* prop/catherine00.dat, dev: catherine00.gpc */
-#define ASSET_PROP_CHOROPU00                                        0x0000040B, 0x4002D3B8, 0x1964C800, 0x0001C224 /* prop/choropu00.dat, dev: choropu00.gpc */
-#define ASSET_PROP_PATAPATA00                                       0x0000040B, 0x400425E0, 0x19669000, 0x0002BC8C /* prop/patapata00.dat, dev: patapata00.gpc */
-#define ASSET_PROP_MONTE_B00_2                                      0x0000040B, 0x40040EF0, 0x19695000, 0x00028E20 /* prop/monte_b00_2.dat, dev: monte_B00.gpc */
-#define ASSET_PROP_MARE00                                           0x0000040B, 0x40035DC0, 0x196BE000, 0x00021B80 /* prop/mare00.dat, dev: mare00.gpc */
-#define ASSET_PROP_MARE00_2                                         0x0000040B, 0x40027FF8, 0x196E0000, 0x00018538 /* prop/mare00_2.dat, dev: mare00.gpc */
-#define ASSET_PROP_MARE00_3                                         0x0000040B, 0x40027FF8, 0x196F8800, 0x00018538 /* prop/mare00_3.dat, dev: mare00.gpc */
-#define ASSET_PROP_HB00                                             0x0000040B, 0x4003F0E8, 0x19711000, 0x00026FA4 /* prop/hb00.dat, dev: HB00.gpc */
-#define ASSET_PROP_KINOPIO00_2                                      0x0000040B, 0x4003F9D0, 0x19738000, 0x00025C68 /* prop/kinopio00_2.dat, dev: kinopio00.gpc */
-#define ASSET_PROP_KINOPIO00_3                                      0x0000040B, 0x4003F9D0, 0x1975E000, 0x00025C68 /* prop/kinopio00_3.dat, dev: kinopio00.gpc */
-#define ASSET_PROP_KINOPIO00_4                                      0x0000040B, 0x4003F9D0, 0x19784000, 0x00025C68 /* prop/kinopio00_4.dat, dev: kinopio00.gpc */
-#define ASSET_PROP_KINOPIO00_5                                      0x0000040B, 0x4003F9D0, 0x197AA000, 0x00025C68 /* prop/kinopio00_5.dat, dev: kinopio00.gpc */
-#define ASSET_PROP_KAMEKKU00_2                                      0x0000040B, 0x40034750, 0x197D0000, 0x000200C4 /* prop/kamekku00_2.dat, dev: kamekku00.gpc */
-#define ASSET_PROP_KAMEKKU00_3                                      0x0000040B, 0x40034750, 0x197F0800, 0x000200C4 /* prop/kamekku00_3.dat, dev: kamekku00.gpc */
-#define ASSET_PROP_KAMEKKU00_4                                      0x0000040B, 0x40034750, 0x19811000, 0x000200C4 /* prop/kamekku00_4.dat, dev: kamekku00.gpc */
-#define ASSET_PROP_KING_TERESA00                                    0x0000040B, 0x4002E558, 0x19831800, 0x0001C538 /* prop/king_teresa00.dat, dev: king_teresa00.gpc */
-#define ASSET_PROP_BOSS_PACKUN                                      0x0000040B, 0x4003CA98, 0x1984E000, 0x0002768C /* prop/boss_packun.dat, dev: boss_packun.gpc */
-#define ASSET_PROP_DIXIE00                                          0x0000040B, 0x4005577C, 0x19875800, 0x000386A0 /* prop/dixie00.dat, dev: dixie00.gpc */
-#define ASSET_PROP_KURIBO00                                         0x0000040B, 0x40023EF8, 0x198AE000, 0x00017274 /* prop/kuribo00.dat, dev: kuribo00.gpc */
-#define ASSET_PROP_PATAKURI00                                       0x0000040B, 0x4003307C, 0x198C5800, 0x000203B8 /* prop/patakuri00.dat, dev: patakuri00.gpc */
-#define ASSET_PROP_NOKONOKO00_2                                     0x0000040B, 0x4003EF28, 0x198E6000, 0x000297C4 /* prop/nokonoko00_2.dat, dev: nokonoko00.gpc */
-#define ASSET_PROP_PATAPATA00_2                                     0x0000040B, 0x4003CC00, 0x1990F800, 0x00027F38 /* prop/patapata00_2.dat, dev: patapata00.gpc */
-#define ASSET_PROP_HEIHO_2                                          0x0000040B, 0x40030574, 0x19937800, 0x0001D740 /* prop/heiho_2.dat, dev: heiho.gpc */
-#define ASSET_PROP_HEIHO_3                                          0x0000040B, 0x40030574, 0x19955000, 0x0001D740 /* prop/heiho_3.dat, dev: heiho.gpc */
-#define ASSET_PROP_HEIHO_4                                          0x0000040B, 0x40030574, 0x19972800, 0x0001D740 /* prop/heiho_4.dat, dev: heiho.gpc */
-#define ASSET_PROP_HEIHO_5                                          0x0000040B, 0x40030574, 0x19990000, 0x0001D740 /* prop/heiho_5.dat, dev: heiho.gpc */
-#define ASSET_PROP_KARON00                                          0x0000040B, 0x40038A88, 0x199AD800, 0x00023C60 /* prop/karon00.dat, dev: Karon00.gpc */
-#define ASSET_PROP_KARON00_2                                        0x0000040B, 0x4002A408, 0x199D1800, 0x0001AB60 /* prop/karon00_2.dat, dev: Karon00.gpc */
-#define ASSET_PROP_KARON00_3                                        0x0000040B, 0x40038A88, 0x199EC800, 0x00023C60 /* prop/karon00_3.dat, dev: Karon00.gpc */
-#define ASSET_PROP_KARON00_4                                        0x0000040B, 0x4002A408, 0x19A10800, 0x0001AB60 /* prop/karon00_4.dat, dev: Karon00.gpc */
-#define ASSET_PROP_HB00_2                                           0x0000040B, 0x4003AD18, 0x19A2B800, 0x00021DBC /* prop/hb00_2.dat, dev: HB00.gpc */
-#define ASSET_PROP_HB00_3                                           0x0000040B, 0x4003AD18, 0x19A4D800, 0x00021DBC /* prop/hb00_3.dat, dev: HB00.gpc */
+#define ASSET_PROP_MUSHROOM_CUP                                     0x0000040B, 0x400204C0, 0x191C1800, 0x00013FCC /* prop/mushroom_cup.dat, dev: kinoko_cup.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_GROUND                             0x0000040B, 0x400D198C, 0x191D5800, 0x0005D268 /* prop/challenge_map/ground.dat, dev: ch_ground.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_MARIO                              0x0000040B, 0x4005A338, 0x19233000, 0x0003A448 /* prop/challenge_map/mario.dat, dev: mario00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_PEACH                              0x0000040B, 0x4004D644, 0x1926D800, 0x00030E60 /* prop/challenge_map/peach.dat, dev: peach00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_WARIO                              0x0000040B, 0x40061CB0, 0x1929E800, 0x0003E260 /* prop/challenge_map/wario.dat, dev: wario00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_YOSHI                              0x0000040B, 0x40046B64, 0x192DD000, 0x0002E4EC /* prop/challenge_map/yoshi.dat, dev: yoshi00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_DONKEY_KONG                        0x0000040B, 0x4004A820, 0x1930B800, 0x000316E0 /* prop/challenge_map/donkey_kong.dat, dev: donkey00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_BOWSER                             0x0000040B, 0x40047D78, 0x1933D000, 0x0002F2DC /* prop/challenge_map/bowser.dat, dev: koopa00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_BOWSER_JR                          0x0000040B, 0x40042A7C, 0x1936C800, 0x0002AD8C /* prop/challenge_map/bowser_jr.dat, dev: koopa_jr00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_PIANTA_BLUE                        0x0000040B, 0x40047B30, 0x19397800, 0x0002D5A8 /* prop/challenge_map/pianta_blue.dat, dev: monte_B00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_TOAD_RED                           0x0000040B, 0x4003F9D0, 0x193C5000, 0x00025C68 /* prop/challenge_map/toad_red.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_MAGIKOOPA_BLUE                     0x0000040B, 0x400413A4, 0x193EB000, 0x000292B0 /* prop/challenge_map/magikoopa_blue.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_SHY_GUY_RED                        0x0000040B, 0x40030574, 0x19414800, 0x0001D740 /* prop/challenge_map/shy_guy_red.dat, dev: heiho.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_KOOPA_TROOPA_GREEN                 0x0000040B, 0x40044F28, 0x19432000, 0x0002D5EC /* prop/challenge_map/koopa_troopa_green.dat, dev: nokonoko00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_TOADSWORTH                         0x0000040B, 0x40036CD8, 0x1945F800, 0x00023828 /* prop/challenge_map/toadsworth.dat, dev: kinoji00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_LUIGI                              0x0000040B, 0x40062C34, 0x19483800, 0x000405F4 /* prop/challenge_map/luigi.dat, dev: luigi00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_DIDDY_KONG                         0x0000040B, 0x4005C0CC, 0x194C4000, 0x0003C38C /* prop/challenge_map/diddy_kong.dat, dev: diddy00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_DAISY                              0x0000040B, 0x4004E624, 0x19500800, 0x000333F4 /* prop/challenge_map/daisy.dat, dev: daisy00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_BABY_MARIO                         0x0000040B, 0x40047BF8, 0x19534000, 0x0002D124 /* prop/challenge_map/baby_mario.dat, dev: b_mario00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_BABY_LUIGI                         0x0000040B, 0x400474C4, 0x19561800, 0x0002D2C4 /* prop/challenge_map/baby_luigi.dat, dev: b_luigi00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_WALUIGI                            0x0000040B, 0x4005C08C, 0x1958F000, 0x0003F088 /* prop/challenge_map/waluigi.dat, dev: waluigi00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_BOO                                0x0000040B, 0x4002F3E8, 0x195CE800, 0x0001E374 /* prop/challenge_map/boo.dat, dev: teresa00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_TOADETTE                           0x0000040B, 0x40049F94, 0x195ED000, 0x0002D67C /* prop/challenge_map/toadette.dat, dev: kinopico00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_BIRDO                              0x0000040B, 0x4004EB58, 0x1961A800, 0x00031A64 /* prop/challenge_map/birdo.dat, dev: catherine00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_MONTY_MOLE                         0x0000040B, 0x4002D3B8, 0x1964C800, 0x0001C224 /* prop/challenge_map/monty_mole.dat, dev: choropu00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_PARATROOPA_RED                     0x0000040B, 0x400425E0, 0x19669000, 0x0002BC8C /* prop/challenge_map/paratroopa_red.dat, dev: patapata00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_PIANTA_YELLOW                      0x0000040B, 0x40040EF0, 0x19695000, 0x00028E20 /* prop/challenge_map/pianta_yellow.dat, dev: monte_B00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_NOKI_BLUE                          0x0000040B, 0x40035DC0, 0x196BE000, 0x00021B80 /* prop/challenge_map/noki_blue.dat, dev: mare00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_NOKI_RED                           0x0000040B, 0x40027FF8, 0x196E0000, 0x00018538 /* prop/challenge_map/noki_red.dat, dev: mare00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_NOKI_GREEN                         0x0000040B, 0x40027FF8, 0x196F8800, 0x00018538 /* prop/challenge_map/noki_green.dat, dev: mare00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_HAMMER_BRO                         0x0000040B, 0x4003F0E8, 0x19711000, 0x00026FA4 /* prop/challenge_map/hammer_bro.dat, dev: HB00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_TOAD_BLUE                          0x0000040B, 0x4003F9D0, 0x19738000, 0x00025C68 /* prop/challenge_map/toad_blue.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_TOAD_YELLOW                        0x0000040B, 0x4003F9D0, 0x1975E000, 0x00025C68 /* prop/challenge_map/toad_yellow.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_TOAD_GREEN                         0x0000040B, 0x4003F9D0, 0x19784000, 0x00025C68 /* prop/challenge_map/toad_green.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_TOAD_PURPLE                        0x0000040B, 0x4003F9D0, 0x197AA000, 0x00025C68 /* prop/challenge_map/toad_purple.dat, dev: kinopio00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_MAGIKOOPA_RED                      0x0000040B, 0x40034750, 0x197D0000, 0x000200C4 /* prop/challenge_map/magikoopa_red.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_MAGIKOOPA_GREEN                    0x0000040B, 0x40034750, 0x197F0800, 0x000200C4 /* prop/challenge_map/magikoopa_green.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_MAGIKOOPA_YELLOW                   0x0000040B, 0x40034750, 0x19811000, 0x000200C4 /* prop/challenge_map/magikoopa_yellow.dat, dev: kamekku00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_KING_BOO                           0x0000040B, 0x4002E558, 0x19831800, 0x0001C538 /* prop/challenge_map/king_boo.dat, dev: king_teresa00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_PETEY_PIRANHA                      0x0000040B, 0x4003CA98, 0x1984E000, 0x0002768C /* prop/challenge_map/petey_piranha.dat, dev: boss_packun.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_DIXIE_KONG                         0x0000040B, 0x4005577C, 0x19875800, 0x000386A0 /* prop/challenge_map/dixie_kong.dat, dev: dixie00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_GOOMBA                             0x0000040B, 0x40023EF8, 0x198AE000, 0x00017274 /* prop/challenge_map/goomba.dat, dev: kuribo00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_PARAGOOMBA                         0x0000040B, 0x4003307C, 0x198C5800, 0x000203B8 /* prop/challenge_map/paragoomba.dat, dev: patakuri00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_KOOPA_TROOPA_RED                   0x0000040B, 0x4003EF28, 0x198E6000, 0x000297C4 /* prop/challenge_map/koopa_troopa_red.dat, dev: nokonoko00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_PARATROOPA_GREEN                   0x0000040B, 0x4003CC00, 0x1990F800, 0x00027F38 /* prop/challenge_map/paratroopa_green.dat, dev: patapata00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_SHY_GUY_BLUE                       0x0000040B, 0x40030574, 0x19937800, 0x0001D740 /* prop/challenge_map/shy_guy_blue.dat, dev: heiho.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_SHY_GUY_YELLOW                     0x0000040B, 0x40030574, 0x19955000, 0x0001D740 /* prop/challenge_map/shy_guy_yellow.dat, dev: heiho.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_SHY_GUY_GREEN                      0x0000040B, 0x40030574, 0x19972800, 0x0001D740 /* prop/challenge_map/shy_guy_green.dat, dev: heiho.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_SHY_GUY_BLACK                      0x0000040B, 0x40030574, 0x19990000, 0x0001D740 /* prop/challenge_map/shy_guy_black.dat, dev: heiho.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_DRY_BONES_GRAY                     0x0000040B, 0x40038A88, 0x199AD800, 0x00023C60 /* prop/challenge_map/dry_bones_gray.dat, dev: Karon00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_DRY_BONES_GREEN                    0x0000040B, 0x4002A408, 0x199D1800, 0x0001AB60 /* prop/challenge_map/dry_bones_green.dat, dev: Karon00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_DRY_BONES_RED                      0x0000040B, 0x40038A88, 0x199EC800, 0x00023C60 /* prop/challenge_map/dry_bones_red.dat, dev: Karon00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_DRY_BONES_BLUE                     0x0000040B, 0x4002A408, 0x19A10800, 0x0001AB60 /* prop/challenge_map/dry_bones_blue.dat, dev: Karon00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_FIRE_BRO                           0x0000040B, 0x4003AD18, 0x19A2B800, 0x00021DBC /* prop/challenge_map/fire_bro.dat, dev: HB00.gpc */
+#define ASSET_PROP_CHALLENGE_MAP_BOOMERANG_BRO                      0x0000040B, 0x4003AD18, 0x19A4D800, 0x00021DBC /* prop/challenge_map/boomerang_bro.dat, dev: HB00.gpc */
 #define ARAM_ASSET_CHAR_MARIO_MODEL                                 0x0000040B, 0x4001E0CC, 0x00000000, 0x00012DE4 /* aram/char/mario/model.dat @ 0x1A15E800, dev: char/nin00/model0.dat */
 #define ARAM_ASSET_CHAR_LUIGI_MODEL                                 0x0000040B, 0x40025734, 0x00012E00, 0x0001803C /* aram/char/luigi/model.dat @ 0x1A171600, dev: char/nin01/model0.dat */
 #define ARAM_ASSET_CHAR_DONKEY_KONG_MODEL                           0x0000040B, 0x4001D3B8, 0x0002AE40, 0x00015034 /* aram/char/donkey_kong/model.dat @ 0x1A189640, dev: char/nin02/model0.dat */

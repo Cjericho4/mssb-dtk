@@ -145,7 +145,7 @@ u32 recordsBookTexturesFileDescriptor[4] = {
 
 u32 RecordsBookFiles[2][4] = {
     { ASSET_TEXT_TEXT_STRINGS_599 },
-    { ASSET_PROP_KINOJI00 },
+    { ASSET_PROP_CHALLENGE_MAP_TOADSWORTH },
 };
 
 UIRecordDescriptor lbl_2_data_1FFB4[49] = {

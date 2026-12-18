@@ -137,11 +137,11 @@ MatchFileDescriptor CommonUIFiles_inGame[0x3E] = {
 };
 
 static MatchFileDescriptor lbl_3_data_4160[5] = {
-    { ASSET_PROP_COIN00 },
-    { ASSET_PROP_BALL_KAGE },
+    { ASSET_PROP_COIN },
+    { ASSET_PROP_BALL_SHADOW },
     { ASSET_TEXT_TEXT_STRINGS_23 },
     { ASSET_TEXT_TEXT_STRINGS_168 },
-    { ASSET_PROP_P_MACHINE00 },
+    { ASSET_PROP_PITCHING_MACHINE },
 };
 
 static inline s16 getRosterSlotCharID(u8 slot) {

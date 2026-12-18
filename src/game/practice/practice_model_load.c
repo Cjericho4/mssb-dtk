@@ -40,7 +40,7 @@ static const f32 lbl_3_rodata_3E50 = 0.5f;
 // ARAM file descriptors; only [1] (the packed model file) is loaded.
 static MatchFileDescriptor practiceModelFiles[2] = {
     { ASSET_TEXT_TEXT_STRINGS_168 },
-    { ASSET_PROP_P_MACHINE00 },
+    { ASSET_PROP_PITCHING_MACHINE },
 };
 
 // .text:0x001665E4 size:0xCC
