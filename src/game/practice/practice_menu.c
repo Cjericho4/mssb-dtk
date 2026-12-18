@@ -451,7 +451,7 @@ void practiceRelatedMenu(void) {
         break;
     }
     case PRACTICE_STATE_2:
-        fn_3_B49D4();
+        practiceMenu_updateCharacterSelect();
         practice_loadCharacter(0, 0, g_Minigame.selectSlots[g_Practice.homeAway].charID, g_Minigame.battingHandedness[g_Practice.homeAway]);
         sound_crowd_EffectsStruct._2C = 0;
         break;
@@ -496,7 +496,7 @@ void practiceRelatedMenu(void) {
 }
 
 // .text:0x000B49D4 size:0x26C
-void fn_3_B49D4(void) {
+void practiceMenu_updateCharacterSelect(void) {
     int i;
 
     for (i = 0; i < 4; i++) {

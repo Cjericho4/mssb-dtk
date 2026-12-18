@@ -106,7 +106,7 @@ void practiceSimulation(void) {
         freeFieldingPracticeControl();
         break;
     case SECONDARY_GAME_MODE_RETURN_TO_MENU:
-        fn_3_B3C64();
+        practice_exitToMenu();
         break;
     }
 
@@ -383,7 +383,7 @@ void setTutorialState(int state) {
     g_Practice.framesSincePracticeMenuDefaultTransition = 0;
 }
 
-void fn_3_B3C64(void) {
+void practice_exitToMenu(void) {
     g_GameLogic.framesOfExitingToMenu = TRUE;
 }
 

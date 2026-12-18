@@ -84,9 +84,9 @@ extern u8 lbl_3_data_21E18[4];
 
 
 static u8 lbl_3_bss_B840[0x10];
-static u8 lbl_3_bss_B800[4 * 4 * 4] ATTRIBUTE_ALIGN(32);
+static u8 pP_pulseTexels[4 * 4 * 4] ATTRIBUTE_ALIGN(32);
 static u32 lbl_3_bss_B7E4;
-static GXTexObj lbl_3_bss_B7C4;
+static GXTexObj pP_pulseTexObj;
 static u8 lbl_3_bss_B7C1;
 static u8 lbl_3_bss_B7C0;
 
@@ -1613,16 +1613,16 @@ void pP_InitPulseTexture(void) {
         for (x = 0; x < 4; x++) {
             offset = ppTexelByteOffset(pP_TiledTexelIndex(x, y, 4));
             if (offset < 32) {
-                lbl_3_bss_B800[offset + 0] = lbl_3_bss_B800[offset + 2] = 255;
-                lbl_3_bss_B800[offset + 1] = lbl_3_bss_B800[offset + 3] = 150;
+                pP_pulseTexels[offset + 0] = pP_pulseTexels[offset + 2] = 255;
+                pP_pulseTexels[offset + 1] = pP_pulseTexels[offset + 3] = 150;
             } else {
-                lbl_3_bss_B800[offset + 0] = lbl_3_bss_B800[offset + 2] = 0;
-                lbl_3_bss_B800[offset + 1] = lbl_3_bss_B800[offset + 3] = 0;
+                pP_pulseTexels[offset + 0] = pP_pulseTexels[offset + 2] = 0;
+                pP_pulseTexels[offset + 1] = pP_pulseTexels[offset + 3] = 0;
             }
         }
     }
-    GXInitTexObj(&lbl_3_bss_B7C4, lbl_3_bss_B800, 4, 4, GX_TF_RGBA8, GX_REPEAT, GX_REPEAT, GX_DISABLE);
-    GXInitTexObjLOD(&lbl_3_bss_B7C4, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_DISABLE, GX_DISABLE, GX_ANISO_1);
+    GXInitTexObj(&pP_pulseTexObj, pP_pulseTexels, 4, 4, GX_TF_RGBA8, GX_REPEAT, GX_REPEAT, GX_DISABLE);
+    GXInitTexObjLOD(&pP_pulseTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_DISABLE, GX_DISABLE, GX_ANISO_1);
     lbl_3_data_266A4 = -1;
     lbl_3_bss_B7E4 = 0;
     lbl_3_bss_B7C1 = 0;
@@ -1634,7 +1634,7 @@ s32 pP_TiledTexelIndex(int x, int y, s32 width) {
 }
 
 static inline u8* ppPulseTexel(s32 x, s32 y, s32 width) {
-    return &lbl_3_bss_B800[pP_TiledTexelIndex(x, y, width)];
+    return &pP_pulseTexels[pP_TiledTexelIndex(x, y, width)];
 }
 
 // .text:0x00141F30 size:0x100 mapped:0x80780FC4
@@ -1655,7 +1655,7 @@ void pP_UpdatePulseTexture(void) {
         for (i = 0; i < 32; i += 2) {
             tex[i] = value;
         }
-        DCFlushRange(lbl_3_bss_B800, 0x40);
+        DCFlushRange(pP_pulseTexels, 0x40);
         if (value + lbl_3_data_266A4 * 2 > 255 || value + lbl_3_data_266A4 * 2 < 0) {
             lbl_3_data_266A4 *= -1;
         }
@@ -1669,7 +1669,7 @@ void pP_PulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, 
     Mtx trans;
 
     pP_UpdatePulseTexture();
-    GXLoadTexObj(&lbl_3_bss_B7C4, *map);
+    GXLoadTexObj(&pP_pulseTexObj, *map);
     PSMTXIdentity(texMtx);
     PSMTXScale(postMtx, 0.5f, -0.5f, 0.0f);
     PSMTXTrans(trans, 0.5f, 0.5f, 1.0f);

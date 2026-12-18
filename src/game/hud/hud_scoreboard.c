@@ -39,7 +39,7 @@ typedef struct HudEventTiming {
     /*0x6*/ s16 yOffset;
 } HudEventTiming; // size 0x8
 
-extern void fn_3_ED0F4(void);
+extern void toyFieldHud_runsScoredBannerInit(void);
 extern void toyFieldDrawRelated_miniMap(void);
 
 UIRecordDescriptor lbl_3_data_8D88[] = {
@@ -1740,7 +1740,7 @@ void inGameEventBanner_update(void) {
     if (scene->unk1C == 0xF) {
         if (REC(scene, 0)->unk69[0] == 2) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                insertSceneTask(fn_3_ED0F4, 2);
+                insertSceneTask(toyFieldHud_runsScoredBannerInit, 2);
             }
             goto remove;
         }

@@ -2664,7 +2664,7 @@ void minigameEndHook(void) {
     } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
         wallBallEmptyHook();
     } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BARREL_BATTER) {
-        fn_3_1323CC();
+        bB_dropFallingBarrels();
     } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_CHAINCHOMP_SPRINT) {
         ccs_EmptyHook();
     } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_PIRANHA_PANIC) {

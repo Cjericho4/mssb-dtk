@@ -692,7 +692,7 @@ UIRecordDescriptor lbl_3_data_25A24[38] = {
     { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
 };
 
-UIRecordDescriptor lbl_3_data_25EE4[23] = {
+UIRecordDescriptor minigameResultsRecords[23] = {
     { 0, 0x126, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 22, 255, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
     { 0, 0x12E, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 21, 255, 1, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
     { 0, 0xC3, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 7, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
@@ -718,7 +718,7 @@ UIRecordDescriptor lbl_3_data_25EE4[23] = {
     { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0 }, 0x0, 0 },
 };
 
-u8 lbl_3_data_261C4[9][16] = {
+u8 resultCodeEncodeTable[9][16] = {
     { 16, 23, 2, 15, 24, 6, 9, 20, 5, 13, 7, 22, 12, 18, 17, 0 },
     { 12, 1, 11, 2, 24, 10, 8, 6, 9, 19, 25, 21, 20, 5, 4, 14 },
     { 9, 6, 2, 20, 11, 24, 23, 10, 4, 17, 7, 15, 18, 1, 0, 5 },
@@ -730,7 +730,7 @@ u8 lbl_3_data_261C4[9][16] = {
     { 20, 1, 3, 17, 25, 23, 5, 22, 2, 16, 9, 8, 15, 19, 0, 11 },
 };
 
-UIRecordDescriptor lbl_3_data_26254[19] = {
+UIRecordDescriptor resultCodeRecords[19] = {
     { 0, 0xBE, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 2, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
     { 0, 0xC1, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 0, 2, 255, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 0 },
     { 0, 0xC0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0xFFFFFFFF, 1, 2, 1, 3, { 0, 0, 0, 0, 0, 0, 0 }, 0x1, 15 },
@@ -777,7 +777,7 @@ void minigameGraphics(void) {
             insertSceneTask(minigameHudBannerInit, 2);
         }
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
-            node = insertSceneTask(fn_3_11DECC, 2);
+            node = insertSceneTask(minigameHud_updateResults, 2);
             *(DrawingSceneStruct**)&g_Minigame.resultsScene = node;
         }
     } else {
@@ -4981,13 +4981,13 @@ void fn_3_11E364(void) {
     }
 }
 
-void fn_3_11E308(void) {
+void minigameHud_startPointsTally(void) {
     if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_1 && g_GameLogic.framesInGameStatus_copy == 0) {
         ((MinigameHudScene*)insertSceneTask(minigame_pointsTally, 2))->_18 = 1;
     }
 }
 
-void fn_3_11DECC(void) {
+void minigameHud_updateResults(void) {
     MinigameHudScene* task = (MinigameHudScene*)currentDrawingItem;
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
     u32 i;
@@ -5008,7 +5008,7 @@ void fn_3_11DECC(void) {
     }
     switch (task->state) {
     case 0:
-        addGraphicsElementToScene((DrawingSceneStruct*)task, lbl_3_data_25EE4);
+        addGraphicsElementToScene((DrawingSceneStruct*)task, minigameResultsRecords);
         if (g_Minigame.grandPrixRound >= 1) {
             scene->_1E = g_Minigame.grandPrixOrder[g_Minigame.grandPrixRound - 1] - 1;
         }
@@ -5083,9 +5083,9 @@ void fn_3_11DECC(void) {
     } while (++i < 6);
 }
 
-void fn_3_11DE80(void) {
+void minigameHud_startResults(void) {
     if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_0) {
-        g_Minigame.resultsScene = (MinigameResultsScene*)insertSceneTask(fn_3_11DECC, 2);
+        g_Minigame.resultsScene = (MinigameResultsScene*)insertSceneTask(minigameHud_updateResults, 2);
     }
 }
 
@@ -5180,7 +5180,7 @@ void mm_EncodeResultCode(u8* out, u8* raw, u8 seed, u8 key) {
     out[15] |= ((charID >> 4) & 3) << 2;
     i = 1;
     do {
-        out[i] = lbl_3_data_261C4[out[0] % 9][out[i]];
+        out[i] = resultCodeEncodeTable[out[0] % 9][out[i]];
     } while (++i < 16);
 }
 
@@ -5225,7 +5225,7 @@ void mm_DrawResultCode(void) {
     }
     switch (scene->state) {
     case 0:
-        addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_26254);
+        addGraphicsElementToScene((DrawingSceneStruct*)scene, resultCodeRecords);
         if (g_Minigame.grandPrixInd != 0) {
             HUD_RECORD(scene, 0)->elementIndex = 0xBF;
             scene->_1E = 3;
