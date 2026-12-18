@@ -585,7 +585,7 @@ void updateStadiumScoreboardTexture(void) {
 }
 
 // .text:0x000053E0 size:0x138 mapped:0x80644474
-void fn_3_53E0(const u16* encoded, s16* column, s16* row, s16* width, s16* height, s16* page) {
+void decodeStadiumAtlasGlyph(const u16* encoded, s16* column, s16* row, s16* width, s16* height, s16* page) {
     int value = *encoded;
     if (value & STADIUM_ATLAS_SKIP_FLAG) {
         return;
@@ -671,7 +671,7 @@ void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digit
     }
     for (i = 0; i < count; i++) {
         digit = remaining % 10;
-        fn_3_53E0(glyphs[digit], &column, &row, &cellWidth, &cellHeight, &page);
+        decodeStadiumAtlasGlyph(glyphs[digit], &column, &row, &cellWidth, &cellHeight, &page);
         fn_3_42CC(texture, x, y, x + width, y + 18, column, row, cellWidth, cellHeight, foreground, background, 0);
         x -= width;
         remaining /= 10;

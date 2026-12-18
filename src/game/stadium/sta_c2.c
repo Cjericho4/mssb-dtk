@@ -104,8 +104,8 @@ static u32 lbl_3_bss_ADD0[12];
 static StadiumLink lbl_3_bss_ABD0[8];
 static StadiumLink lbl_3_bss_A9D0[8];
 static StadiumLink lbl_3_bss_A8D0[4];
-static ChainChompPhysicsParams lbl_3_bss_A8A8;
-static PalaceGfxScene* lbl_3_bss_A8A4;
+static ChainChompPhysicsParams chainChompPhysicsParams;
+static PalaceGfxScene* palaceGfxScene;
 static u8 palaceHitStates[12];
 static Vec palaceHitPositions[10];
 static u8 lbl_3_bss_A81C;
@@ -180,7 +180,7 @@ static PalaceTornadoPlacement TornadoPlacementConfig[6] = {
     {{0.0f, 0.0f, 0.0f}, 0, 0, 0, 0, 0.0f, {0.0f, 0.0f, 0.0f}, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
 };
 
-PalaceSlotPlacement lbl_3_data_1849C[11] = {
+PalaceSlotPlacement palaceSlotPlacements[11] = {
     {0.0f, -5.0f, 40.0f, 6, 1, 1, 0, {10.0f, 0.0f, 360.0f}},
     {20.0f, -5.0f, 40.0f, 6, 1, 2, 0, {10.0f, 0.0f, 360.0f}},
     {-20.0f, -5.0f, 40.0f, 6, 1, 3, 0, {10.0f, 0.0f, 360.0f}},
@@ -246,7 +246,7 @@ static u8 palaceFileTypes[26] = {
 
 f32 lbl_3_data_188E0 = 0.1f;
 
-extern UIRecordDescriptor lbl_3_data_10D3C[];
+extern UIRecordDescriptor warioPalaceRecords[];
 extern void fn_80035750(void* a, void* b, int c);
 
 typedef struct _PalaceSandObj {
@@ -492,8 +492,8 @@ void loadWarioPalace(void** files) {
         }
     }
     fn_80035750(files[ids[25]], files[ids[24]], 5);
-    lbl_3_bss_A8A4 = (PalaceGfxScene*)insertSceneTask(fn_3_CE954, 2);
-    addGraphicsElementToScene((DrawingSceneStruct*)lbl_3_bss_A8A4, lbl_3_data_10D3C);
+    palaceGfxScene = (PalaceGfxScene*)insertSceneTask(fn_3_CE954, 2);
+    addGraphicsElementToScene((DrawingSceneStruct*)palaceGfxScene, warioPalaceRecords);
     fn_3_D511C();
 
     stadiumObjectCollision.objectCount = 67;
@@ -954,7 +954,7 @@ void stadiumObjCollisionRelated_Palace(s32* idx) {
         stadiumObjectCollision.vertexOffsets[*idx] = off;
         initBoundingBoxLimits();
         for (j = 0; j < lbl_3_bss_A025; j++) {
-            cfg = &lbl_3_data_1849C[j];
+            cfg = &palaceSlotPlacements[j];
             if (i == cfg->group && cfg->usedFlag != 0xD) {
                 k = j + lbl_3_bss_A024;
                 if (stadiumObjectCollision.objects[k]._90b1) {
@@ -966,13 +966,13 @@ void stadiumObjCollisionRelated_Palace(s32* idx) {
                     CTRLBuildMatrix(&ctrl.ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                     r = *(f32*)&obj->anchorA;
-                    CTRLSetTranslation(&ctrl.ctrl, r + lbl_3_data_1849C[obj->_9C].x, 0.0f,
-                                       r + lbl_3_data_1849C[obj->_9C].z);
+                    CTRLSetTranslation(&ctrl.ctrl, r + palaceSlotPlacements[obj->_9C].x, 0.0f,
+                                       r + palaceSlotPlacements[obj->_9C].z);
                     CTRLBuildMatrix(&ctrl.ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                     r = *(f32*)&obj->anchorA;
-                    CTRLSetTranslation(&ctrl.ctrl, lbl_3_data_1849C[obj->_9C].x - r, 0.0f,
-                                       lbl_3_data_1849C[obj->_9C].z - r);
+                    CTRLSetTranslation(&ctrl.ctrl, palaceSlotPlacements[obj->_9C].x - r, 0.0f,
+                                       palaceSlotPlacements[obj->_9C].z - r);
                     CTRLBuildMatrix(&ctrl.ctrl, m);
                     transformVectorsUpdateBoundingBox(m, (StadiumMeshData*)obj->triangles);
                 }
@@ -1095,19 +1095,19 @@ void processPalaceObjectCollisions(Mtx view, struct _StadiumDrawOrder* order) {
         } while (i-- != 0);
         scratch = allocateAlignedMemoryBlock(0x20, (stadiumObjectCollision.objectCount - remaining) * sizeof(StadiumDrawOrder));
         fn_800C07BC(&order[remaining], scratch, stadiumObjectCollision.objectCount - remaining, sizeof(StadiumDrawOrder),
-                    (s32(*)(const f32*, const f32*))fn_3_D5470);
+                    (s32(*)(const f32*, const f32*))palace_compareF32);
         unkLoadingCleanupRelated(scratch);
         scratch = allocateAlignedMemoryBlock(0x20, (stadiumObjectCollision.objectCount - remaining) * sizeof(StadiumDrawOrder));
         for (i = 0; i < lbl_3_bss_A027; i++) {
             linked = (PalaceLinkedObj*)&stadiumObjectCollision.objects[lbl_3_bss_A026 + i];
             if (linked->nado->_D1 != 0) {
-                slots[0] = fn_3_D53C0(linked->animPhase);
-                slots[1] = fn_3_D53C0(linked->nado->_D2[0]);
-                slots[2] = fn_3_D53C0(linked->other->id);
+                slots[0] = palace_findObjectIndexById(linked->animPhase);
+                slots[1] = palace_findObjectIndexById(linked->nado->_D2[0]);
+                slots[2] = palace_findObjectIndexById(linked->other->id);
                 sorted[0] = order[slots[0]];
                 sorted[1] = order[slots[1]];
                 sorted[2] = order[slots[2]];
-                fn_800C07BC(slots, scratch, 3, sizeof(s32), (s32(*)(const f32*, const f32*))fn_3_D5444);
+                fn_800C07BC(slots, scratch, 3, sizeof(s32), (s32(*)(const f32*, const f32*))palace_compareU32);
                 order[slots[0]] = sorted[0];
                 order[slots[1]] = sorted[1];
                 order[slots[2]] = sorted[2];
@@ -1155,7 +1155,7 @@ void fn_3_D5494(Mtx view) {
 }
 
 // .text:0x000D5470 size:0x24 mapped:0x80714504
-int fn_3_D5470(const f32* a, const f32* b) {
+int palace_compareF32(const f32* a, const f32* b) {
     f32 x = *a;
     f32 y = *b;
 
@@ -1166,7 +1166,7 @@ int fn_3_D5470(const f32* a, const f32* b) {
 }
 
 // .text:0x000D5444 size:0x2C mapped:0x807144D8
-int fn_3_D5444(const u32* a, const u32* b) {
+int palace_compareU32(const u32* a, const u32* b) {
     u32 x = *a;
     u32 y = *b;
 
@@ -1177,7 +1177,7 @@ int fn_3_D5444(const u32* a, const u32* b) {
 }
 
 // .text:0x000D53C0 size:0x84 mapped:0x80714454
-int fn_3_D53C0(u8 id) {
+int palace_findObjectIndexById(u8 id) {
     u32 i;
 
     for (i = stadiumObjectCollision.objectCount; i != 0; i--) {
@@ -1192,17 +1192,17 @@ int fn_3_D53C0(u8 id) {
 
 // .text:0x000D511C size:0x2A4 mapped:0x807141B0
 void fn_3_D511C(void) {
-    memset(&lbl_3_bss_A8A8, 0, sizeof(ChainChompPhysicsParams));
-    lbl_3_bss_A8A8.restLength = 1.755f;
-    lbl_3_bss_A8A8.restitution = 0.5f;
-    lbl_3_bss_A8A8.stiffness = 300.0f;
-    lbl_3_bss_A8A8.damping = 20.0f;
-    lbl_3_bss_A8A8.groundFriction = 1.5f;
-    lbl_3_bss_A8A8.dragCoefficient = 0.001f;
-    lbl_3_bss_A8A8.solverIterations = 8;
-    lbl_3_bss_A8A8.externalForceScale = 1.0f / lbl_3_bss_A8A8.solverIterations / 60.0f;
-    lbl_3_bss_A8A8.dampingA = lbl_3_bss_A8A8.externalForceScale * lbl_3_bss_A8A8.externalForceScale;
-    lbl_3_bss_A8A8.dampingB = 1.0f / (2.0f * lbl_3_bss_A8A8.externalForceScale);
+    memset(&chainChompPhysicsParams, 0, sizeof(ChainChompPhysicsParams));
+    chainChompPhysicsParams.restLength = 1.755f;
+    chainChompPhysicsParams.restitution = 0.5f;
+    chainChompPhysicsParams.stiffness = 300.0f;
+    chainChompPhysicsParams.damping = 20.0f;
+    chainChompPhysicsParams.groundFriction = 1.5f;
+    chainChompPhysicsParams.dragCoefficient = 0.001f;
+    chainChompPhysicsParams.solverIterations = 8;
+    chainChompPhysicsParams.externalForceScale = 1.0f / chainChompPhysicsParams.solverIterations / 60.0f;
+    chainChompPhysicsParams.dampingA = chainChompPhysicsParams.externalForceScale * chainChompPhysicsParams.externalForceScale;
+    chainChompPhysicsParams.dampingB = 1.0f / (2.0f * chainChompPhysicsParams.externalForceScale);
     fn_3_D501C(lbl_3_bss_ABD0);
     fn_3_D501C(lbl_3_bss_A9D0);
 }
@@ -1601,9 +1601,9 @@ void chompState3_longDistanceAttack_Stalk(PalaceChompObj* obj) {
     CTRLSetTranslation((Control*)obj, obj->pos.x, -obj->pos.y, obj->pos.z);
     CTRLSetRotation((Control*)obj, 0.0f, obj->yaw, 0.0f);
     fn_3_D2220((StadiumObject*)obj);
-    hit = fn_3_D255C(obj);
+    hit = chomp_findTargetFielder(obj);
     if (hit >= 0) {
-        fn_3_D24E8(obj, hit);
+        chomp_knockOutFielder(obj, hit);
     }
 }
 
@@ -1672,12 +1672,12 @@ void chomp_attack(PalaceChompObj* obj) {
             palaceHitPositions[1].z = g_Ball.AtBat_Contact_BallPos.z;
         }
     }
-    if (fn_3_D249C((StadiumObject*)obj)) {
+    if (chomp_isChainStretched((StadiumObject*)obj)) {
         obj->state = PALACE_CHOMP_HOPPING_HOME;
     }
-    hit = fn_3_D255C(obj);
+    hit = chomp_findTargetFielder(obj);
     if (hit >= 0) {
-        fn_3_D24E8(obj, hit);
+        chomp_knockOutFielder(obj, hit);
         obj->state = PALACE_CHOMP_HOPPING_HOME;
     }
     if (obj->state == PALACE_CHOMP_HOPPING_HOME) {
@@ -1757,7 +1757,7 @@ Vec* fn_3_D2684(StadiumObject* obj) {
 }
 
 // .text:0x000D255C size:0x128 mapped:0x807115F0
-s8 fn_3_D255C(PalaceChompObj* obj) {
+s8 chomp_findTargetFielder(PalaceChompObj* obj) {
     Vec d;
     u8 right[9] = {
         FIELDING_POSITION_PITCHER, FIELDING_POSITION_CATCHER, FIELDING_POSITION_FIRST_BASE,
@@ -1795,7 +1795,7 @@ s8 fn_3_D255C(PalaceChompObj* obj) {
 }
 
 // .text:0x000D24E8 size:0x74 mapped:0x8071157C
-void fn_3_D24E8(PalaceChompObj* obj, s8 fielderIdx) {
+void chomp_knockOutFielder(PalaceChompObj* obj, s8 fielderIdx) {
     Vec d;
     int idx = fielderIdx;
     int ang;
@@ -1808,7 +1808,7 @@ void fn_3_D24E8(PalaceChompObj* obj, s8 fielderIdx) {
 }
 
 // .text:0x000D249C size:0x4C mapped:0x80711530
-BOOL fn_3_D249C(StadiumObject* obj) {
+BOOL chomp_isChainStretched(StadiumObject* obj) {
     Vec d;
 
     PSVECSubtract(&obj->links[7].pos, &obj->links[0].pos, &d);
@@ -1860,7 +1860,7 @@ void fn_3_D2220(StadiumObject* obj) {
     v.y += 4.5;
     links[7].pos = v;
     links[7].prevPos = links[7].pos;
-    chainChomp_simulateAndCollide(&lbl_3_bss_A8A8, obj->links, 8, &force, obj);
+    chainChomp_simulateAndCollide(&chainChompPhysicsParams, obj->links, 8, &force, obj);
 }
 
 // .text:0x000D1F2C size:0x2F4 mapped:0x80710FC0
@@ -2455,11 +2455,11 @@ void fn_3_D0490(void) {
     int idx = (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 2;
 
     palaceHitStates[idx] = 1;
-    ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + idx].object)->pos.x =
+    ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.x =
         g_Ball.AtBat_Contact_BallPos.x;
-    ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + idx].object)->pos.y =
+    ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.y =
         -g_Ball.AtBat_Contact_BallPos.y;
-    ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + idx].object)->pos.z =
+    ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.z =
         g_Ball.AtBat_Contact_BallPos.z;
 }
 
@@ -2865,11 +2865,11 @@ void fn_3_CEC98(void) {
     int idx = (g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + 8;
 
     palaceHitStates[idx] = 1;
-    ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + idx].object)->pos.x =
+    ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.x =
         g_Ball.AtBat_Contact_BallPos.x;
-    ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + idx].object)->pos.y =
+    ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.y =
         -g_Ball.AtBat_Contact_BallPos.y;
-    ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + idx].object)->pos.z =
+    ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.z =
         g_Ball.AtBat_Contact_BallPos.z;
 }
 
@@ -2879,9 +2879,9 @@ void fn_3_CEBBC(Vec* p, int idx) {
     s16 sy;
 
     fn_800528C0(p->x, p->y, p->z, &sx, &sy);
-    ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + idx].object)->pos.x = sx;
-    ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + idx].object)->pos.y = sy;
-    ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + idx].object)->pos.z = 0.0f;
+    ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.x = sx;
+    ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.y = sy;
+    ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.z = 0.0f;
 }
 
 // .text:0x000CE954 size:0x268 mapped:0x8070D9E8
@@ -2897,9 +2897,9 @@ void fn_3_CE954(void) {
             s16 sy;
             s16 sx;
             fn_800528C0(v->x, v->y, v->z, &sx, &sy);
-            ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + i].object)->pos.x = sx;
-            ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + i].object)->pos.y = sy;
-            ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + i].object)->pos.z = 0.0f;
+            ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + i].object)->pos.x = sx;
+            ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + i].object)->pos.y = sy;
+            ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + i].object)->pos.z = 0.0f;
             ((PalaceGfxObject*)graphicsRelatedArray[item->firstHandle + i].object)->frameIndex = 0;
             ((PalaceGfxObject*)graphicsRelatedArray[item->firstHandle + i].object)->flags |= 2;
             *state = 2;
@@ -2909,9 +2909,9 @@ void fn_3_CE954(void) {
             s16 sy;
             s16 sx;
             fn_800528C0(v->x, v->y, v->z, &sx, &sy);
-            ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + i].object)->pos.x = sx;
-            ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + i].object)->pos.y = sy;
-            ((PalaceGfxObject*)graphicsRelatedArray[lbl_3_bss_A8A4->firstHandle + i].object)->pos.z = 0.0f;
+            ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + i].object)->pos.x = sx;
+            ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + i].object)->pos.y = sy;
+            ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + i].object)->pos.z = 0.0f;
             {
                 int diff = 2 - ((PalaceGfxObject*)graphicsRelatedArray[item->firstHandle + i].object)->scale;
                 BOOL isZero = diff ? 0 : 1;
@@ -2926,7 +2926,7 @@ void fn_3_CE954(void) {
     }
     if (lbl_3_bss_A81C != 0) {
         removeCurrentDrawingItem();
-        removeGraphicsElementFromScene((DrawingSceneStruct*)lbl_3_bss_A8A4);
+        removeGraphicsElementFromScene((DrawingSceneStruct*)palaceGfxScene);
         lbl_3_bss_A81C = 0;
     }
 }
@@ -3171,8 +3171,8 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
         actorRelated(&lbl_3_bss_A764[0], 0, 1);
     }
     fn_80035750(files[ids[25]], files[ids[24]], 5);
-    lbl_3_bss_A8A4 = (PalaceGfxScene*)insertSceneTask(fn_3_CE954, 2);
-    addGraphicsElementToScene((DrawingSceneStruct*)lbl_3_bss_A8A4, lbl_3_data_10D3C);
+    palaceGfxScene = (PalaceGfxScene*)insertSceneTask(fn_3_CE954, 2);
+    addGraphicsElementToScene((DrawingSceneStruct*)palaceGfxScene, warioPalaceRecords);
     fn_3_D511C();
 
     stadiumObjectCollision.objectCount = 67;
@@ -3346,17 +3346,17 @@ void mPalaceObjHandling(PalaceChompObj* obj) {
 void fn_3_CC438(void) {
     f32 t;
 
-    lbl_3_bss_A8A8.restLength = 1.755f;
-    lbl_3_bss_A8A8.restitution = 0.5f;
-    lbl_3_bss_A8A8.stiffness = 300.0f;
-    lbl_3_bss_A8A8.damping = 20.0f;
-    lbl_3_bss_A8A8.groundFriction = 1.5f;
-    lbl_3_bss_A8A8.dragCoefficient = 0.001f;
-    lbl_3_bss_A8A8.solverIterations = 8;
-    t = 1.0f / lbl_3_bss_A8A8.solverIterations;
-    lbl_3_bss_A8A8.externalForceScale = t / 60.0f;
-    lbl_3_bss_A8A8.dampingA = lbl_3_bss_A8A8.externalForceScale * lbl_3_bss_A8A8.externalForceScale;
-    lbl_3_bss_A8A8.dampingB = 1.0f / (2.0f * lbl_3_bss_A8A8.externalForceScale);
+    chainChompPhysicsParams.restLength = 1.755f;
+    chainChompPhysicsParams.restitution = 0.5f;
+    chainChompPhysicsParams.stiffness = 300.0f;
+    chainChompPhysicsParams.damping = 20.0f;
+    chainChompPhysicsParams.groundFriction = 1.5f;
+    chainChompPhysicsParams.dragCoefficient = 0.001f;
+    chainChompPhysicsParams.solverIterations = 8;
+    t = 1.0f / chainChompPhysicsParams.solverIterations;
+    chainChompPhysicsParams.externalForceScale = t / 60.0f;
+    chainChompPhysicsParams.dampingA = chainChompPhysicsParams.externalForceScale * chainChompPhysicsParams.externalForceScale;
+    chainChompPhysicsParams.dampingB = 1.0f / (2.0f * chainChompPhysicsParams.externalForceScale);
     fn_3_CC354(lbl_3_bss_A8D0);
 }
 
@@ -3490,7 +3490,7 @@ void fn_3_CBAFC(StadiumObject* obj) {
     v.y += 4.5;
     lastLink->pos = v;
     lastLink->prevPos = lastLink->pos;
-    chainChomp_simulateAndCollide(&lbl_3_bss_A8A8, obj->links, 4, &force, obj);
+    chainChomp_simulateAndCollide(&chainChompPhysicsParams, obj->links, 4, &force, obj);
 }
 
 // .text:0x000CBA9C size:0x60 mapped:0x8070AB30

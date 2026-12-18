@@ -684,7 +684,7 @@ void fn_3_F65C8(s32* idx) {
 }
 
 // .text:0x000F6504 size:0xC4 mapped:0x80735598
-TriangleGroup* fn_3_F6504(int offset, Mtx m) {
+TriangleGroup* dkJungle_getHazardTriangles(int offset, Mtx m) {
     StadiumObject* obj = &stadiumObjectCollision.objects[offset];
 
     if (obj->_9D[0] == 2) {
@@ -763,13 +763,13 @@ void processJungleObjectCollisions(Mtx view, struct _StadiumDrawOrder* order) {
 
         sorted = allocateAlignedMemoryBlock(32, (stadiumObjectCollision.objectCount - remaining) * sizeof(StadiumDrawOrder));
         fn_800C07BC(order + remaining, sorted, stadiumObjectCollision.objectCount - remaining, sizeof(StadiumDrawOrder),
-                    (s32(*)(const f32*, const f32*))fn_3_F5F28);
+                    (s32(*)(const f32*, const f32*))dkJungle_compareF32);
         unkLoadingCleanupRelated(sorted);
 
         for (i = 0; i < nBarrelLaunchers; i++) {
             DKJungleCannon* cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[gFirstCannonPoolIndex + i];
-            u32 a = fn_3_F5E78(cannon->_C5);
-            u32 b = fn_3_F5E78(cannon->barrel->_C5);
+            u32 a = dkJungle_findObjectIndexById(cannon->_C5);
+            u32 b = dkJungle_findObjectIndexById(cannon->barrel->_C5);
 
             if (a > b) {
                 swap = order[a];
@@ -821,7 +821,7 @@ void fn_3_F5F4C(Mtx view) {
 }
 
 // .text:0x000F5F28 size:0x24 mapped:0x80734FBC
-int fn_3_F5F28(const f32* a, const f32* b) {
+int dkJungle_compareF32(const f32* a, const f32* b) {
     f32 x = *a;
     f32 y = *b;
     if (x < y) {
@@ -831,7 +831,7 @@ int fn_3_F5F28(const f32* a, const f32* b) {
 }
 
 // .text:0x000F5EFC size:0x2C mapped:0x80734F90
-int fn_3_F5EFC(const u32* a, const u32* b) {
+int dkJungle_compareU32(const u32* a, const u32* b) {
     if (*a < *b) {
         return -1;
     }
@@ -839,7 +839,7 @@ int fn_3_F5EFC(const u32* a, const u32* b) {
 }
 
 // .text:0x000F5E78 size:0x84 mapped:0x80734F0C
-int fn_3_F5E78(u8 id) {
+int dkJungle_findObjectIndexById(u8 id) {
     StadiumDrawOrder* p = stadiumObjectCollision.objectScratch + stadiumObjectCollision.objectCount;
     u32 i;
 

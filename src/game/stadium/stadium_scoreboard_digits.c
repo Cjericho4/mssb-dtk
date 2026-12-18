@@ -14,11 +14,11 @@
 void animateScoreBoardCheck(void* texture, int subTexture);
 void fn_3_16E328(void);
 void fn_3_16E2FC(void* texture, int subTexture);
-void fn_3_16DFC4(void);
-void fn_3_16E1A0(void);
+void scoreboardDigits_draw(void);
+void scoreboardDigits_updateValues(void);
 void animateScoreBoard(void);
 void fn_3_16DB6C(u8 digit);
-void fn_3_16D9B0(void);
+void scoreboardDigits_setupGX(void);
 
 f32 lbl_3_data_2A448[4][3] = {
     {0.0f, 0.0f, 101.785f},
@@ -36,11 +36,11 @@ extern void fn_80033B58(void*, int, int, int);
 extern void addDrawCallback(int, void*);
 extern u8 drawBufferIndex;
 void* lbl_3_data_2A498[2][2] = {
-    {0, (void*)fn_3_16DFC4},
-    {0, (void*)fn_3_16DFC4},
+    {0, (void*)scoreboardDigits_draw},
+    {0, (void*)scoreboardDigits_draw},
 };
 
-static s32 lbl_3_bss_D6F0[9];
+static s32 scoreboardDigitValues[9];
 static u8 lbl_3_bss_D6EC;
 static s32 objOrTextureCount;
 static void* lbl_3_bss_D6E4;
@@ -52,7 +52,7 @@ void animateScoreBoardCheck(void* texture, int subTexture) {
         lbl_3_bss_D6E4 = texture;
         objOrTextureCount = subTexture;
         lbl_3_bss_D6EC = FALSE;
-        memset(lbl_3_bss_D6F0, 0, 0x18);
+        memset(scoreboardDigitValues, 0, 0x18);
         insertSceneTask(animateScoreBoard, 5);
     }
 }
@@ -84,25 +84,25 @@ void animateScoreBoard(void) {
     }
     if ((g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_END) &
         (g_GameLogic.gameStatus != GAME_STATUS_HOMERUN_LAP)) {
-        fn_3_16E1A0();
+        scoreboardDigits_updateValues();
     }
     addDrawCallback(1, lbl_3_data_2A498[drawBufferIndex]);
 }
 
 // .text:0x0016E1A0 size:0x4C mapped:0x807AD234
-void fn_3_16E1A0(void) {
-    lbl_3_bss_D6F0[0] = g_Scores.scores[1].total;
-    lbl_3_bss_D6F0[1] = g_Scores.scores[0].total;
-    lbl_3_bss_D6F0[2] = g_Scores.Inning;
-    lbl_3_bss_D6F0[3] = g_BallsStrikesOuts.strikes;
-    lbl_3_bss_D6F0[4] = g_BallsStrikesOuts.balls;
-    lbl_3_bss_D6F0[5] = g_BallsStrikesOuts.outs;
+void scoreboardDigits_updateValues(void) {
+    scoreboardDigitValues[0] = g_Scores.scores[1].total;
+    scoreboardDigitValues[1] = g_Scores.scores[0].total;
+    scoreboardDigitValues[2] = g_Scores.Inning;
+    scoreboardDigitValues[3] = g_BallsStrikesOuts.strikes;
+    scoreboardDigitValues[4] = g_BallsStrikesOuts.balls;
+    scoreboardDigitValues[5] = g_BallsStrikesOuts.outs;
 }
 
 // .text:0x0016DFC4 size:0x1DC mapped:0x807AD058
-void fn_3_16DFC4(void) {
+void scoreboardDigits_draw(void) {
     u32 i;
-    fn_3_16D9B0();
+    scoreboardDigits_setupGX();
     for (i = 0; i < 6; i++) {
         fn_3_16DB6C(i);
     }
@@ -119,46 +119,46 @@ void fn_3_16DB6C(u8 digit) {
     case 0:
         x = -15.438f;
         y = -12.96f;
-        value = lbl_3_bss_D6F0[0];
+        value = scoreboardDigitValues[0];
         break;
     case 1:
         x = -10.878f;
         y = -12.96f;
-        value = lbl_3_bss_D6F0[2];
+        value = scoreboardDigitValues[2];
         break;
     case 2:
         x = -6.318f;
         y = -12.96f;
-        value = lbl_3_bss_D6F0[1];
+        value = scoreboardDigitValues[1];
         break;
     case 3:
         x = -15.438f;
         y = -9.0f;
-        value = lbl_3_bss_D6F0[4];
+        value = scoreboardDigitValues[4];
         break;
     case 4:
         x = -10.878f;
         y = -9.0f;
-        value = lbl_3_bss_D6F0[3];
+        value = scoreboardDigitValues[3];
         break;
     case 5:
         x = -6.318f;
         y = -9.0f;
-        value = lbl_3_bss_D6F0[5];
+        value = scoreboardDigitValues[5];
         break;
     default:
         return;
     }
     tens = (value % 100) / 10;
     if (tens != 0) {
-        fn_3_16D810(tens, x, y);
+        scoreboardDigits_drawDigit(tens, x, y);
     }
     x += 1.8f;
-    fn_3_16D810(value % 10, x, y);
+    scoreboardDigits_drawDigit(value % 10, x, y);
 }
 
 // .text:0x0016D9B0 size:0x1BC mapped:0x807ACA44
-void fn_3_16D9B0(void) {
+void scoreboardDigits_setupGX(void) {
     GXSetZMode(GX_ENABLE, GX_LEQUAL, GX_DISABLE);
     GXSetCullMode(GX_CULL_NONE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
@@ -185,7 +185,7 @@ void fn_3_16D9B0(void) {
 }
 
 // .text:0x0016D810 size:0x1A0 mapped:0x807AC8A4
-void fn_3_16D810(int digit, f32 x, f32 y) {
+void scoreboardDigits_drawDigit(int digit, f32 x, f32 y) {
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
     f32 u = 50.0f * digit / 512.0f;
     int i;

@@ -811,7 +811,7 @@ void fn_3_E763C(void) {
 }
 
 // .text:0x000E751C size:0x120 mapped:0x807265B0
-TriangleGroup* fn_3_E751C(int idx, Mtx m) {
+TriangleGroup* toyField_getHazardTriangles(int idx, Mtx m) {
     Control ctrl;
     ToyFieldObj* obj;
 

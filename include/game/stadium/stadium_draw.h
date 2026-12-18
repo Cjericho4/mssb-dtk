@@ -29,7 +29,7 @@ void fn_3_4984(void);
 void inningScoreDisplayRelated(u8 stadium);
 void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digitSlots,
                   GXColor foreground, GXColor background, u8 outline);
-void fn_3_53E0(const u16* encoded, s16* column, s16* row, s16* width, s16* height, s16* page);
+void decodeStadiumAtlasGlyph(const u16* encoded, s16* column, s16* row, s16* width, s16* height, s16* page);
 void updateStadiumScoreboardTexture(void);
 void drawStadiumObjects(void);
 void drawStadium(void);

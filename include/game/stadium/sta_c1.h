@@ -53,7 +53,7 @@ BOOL thwomp_smokeRelated(struct _CastleSmokeEmitter* smoke);
 void fn_3_C77AC(struct _CastleFireballEmitter* handle, StadiumObject* obj);
 void thwomp_slamControl(struct _CastleThwompObj* thwomp);
 void processThwompBoundingBoxes(s32* idx, s32* count);
-TriangleGroup* fn_3_C823C(int offset, Mtx m);
+TriangleGroup* bowserCastle_getHazardTriangles(int offset, Mtx m);
 void initBowserCastleCollisionBoxes(void);
 void loadBowserCastle(void** files);
 

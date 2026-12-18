@@ -241,7 +241,7 @@ typedef struct _GardenData {
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
 extern u8 lbl_3_data_84B8[0x3C];
-extern UIRecordDescriptor lbl_3_data_10E9C[];
+extern UIRecordDescriptor peachGardenRecords[];
 extern u8 lbl_3_data_10F7C[];
 extern u8 lbl_3_data_10F84[];
 extern u8 lbl_3_data_10F88[];
@@ -562,7 +562,7 @@ void loadPeachGarden(void** files) {
     sprayTexture = (u32)files[0];
     fn_80035750(files[ids[16]], files[ids[15]], 5);
     hitFxScene = (GardenHitFxScene*)insertSceneTask(fn_3_F8E20, 2);
-    addGraphicsElementToScene((DrawingSceneStruct*)hitFxScene, lbl_3_data_10E9C);
+    addGraphicsElementToScene((DrawingSceneStruct*)hitFxScene, peachGardenRecords);
 
     hugeAnimStruct.actorTables[3] = ActorObjectInitTable(0x10);
     animateBallRelated(hugeAnimStruct.actorTables[3], 0, 0, files[ids[1]], 0, 0);

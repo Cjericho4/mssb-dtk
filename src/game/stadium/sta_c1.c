@@ -323,7 +323,7 @@ typedef struct _CastleObjControl {
 } CastleObjControl;
 
 extern void fn_80035750(void* a, void* b, int c);
-extern UIRecordDescriptor lbl_3_data_10C1C[];
+extern UIRecordDescriptor bowserCastleRecords[];
 
 typedef enum _THWOMP_STATE {
     THWOMP_PERCHED,
@@ -438,7 +438,7 @@ static CastleFireSpawner BowserStadFireSpawners[11] = {
     { 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0 },
 };
 
-static CastleSlotPlacement lbl_3_data_17704[11] = {
+static CastleSlotPlacement castleSlotPlacements[11] = {
     { -12.891f, -5.93f, 87.961f, 348.0f, 4, 1, 1, 6 },
     { 12.891f, -5.93f, 87.961f, 12.0f, 4, 1, 1, 6 },
     { -23.0f, -0.02f, 72.0f, 0.0f, 5, 1, 2, 6 },
@@ -488,7 +488,7 @@ typedef struct _CastleSparkScene {
 static u32 lbl_3_bss_9F0C[5];
 static CastleActEffect lbl_3_bss_9EB0;
 static CastleActEffect lbl_3_bss_9E54;
-static CastleGfxScene* lbl_3_bss_9E50;
+static CastleGfxScene* castleGfxScene;
 static u8 lbl_3_bss_9E48[8];
 static Vec lbl_3_bss_9DE8[8];
 static u8 lbl_3_bss_9DE7;
@@ -616,8 +616,8 @@ void loadBowserCastle(void** files) {
     actRelated(files[ids[12]], &lbl_3_bss_9E54);
     actorRelated(&lbl_3_bss_9E54, 0, 0);
     fn_80035750(files[ids[15]], files[ids[14]], 5);
-    lbl_3_bss_9E50 = (CastleGfxScene*)insertSceneTask(fn_3_C3C2C, 2);
-    addGraphicsElementToScene((DrawingSceneStruct*)lbl_3_bss_9E50, lbl_3_data_10C1C);
+    castleGfxScene = (CastleGfxScene*)insertSceneTask(fn_3_C3C2C, 2);
+    addGraphicsElementToScene((DrawingSceneStruct*)castleGfxScene, bowserCastleRecords);
 
     stadiumObjectCollision.objectCount = 0x20;
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, 32 * sizeof(StadiumObject));
@@ -780,13 +780,13 @@ void loadBowserCastle(void** files) {
         done = FALSE;
         lbl_3_bss_9DE1 = 0;
         lbl_3_bss_9DE0 = n;
-        for (j = 0, padCfg = lbl_3_data_17704; j < 10; j++, padCfg++) {
+        for (j = 0, padCfg = castleSlotPlacements; j < 10; j++, padCfg++) {
             if (padCfg->usedFlag == 7) {
                 done = TRUE;
             }
             if (done) {
                 for (k = j; k < 11; k++) {
-                    lbl_3_data_17704[k].usedFlag = 7;
+                    castleSlotPlacements[k].usedFlag = 7;
                 }
                 break;
             }
@@ -883,7 +883,7 @@ void initBowserCastleCollisionBoxes(void) {
 }
 
 // .text:0x000C823C size:0x78 mapped:0x807072D0
-TriangleGroup* fn_3_C823C(int offset, Mtx m) {
+TriangleGroup* bowserCastle_getHazardTriangles(int offset, Mtx m) {
     StadiumObject* obj = &stadiumObjectCollision.objects[offset];
 
     CTRLBuildMatrix((Control*)obj, m);
@@ -1718,7 +1718,7 @@ void stadiumObjCollision_Castle(s32* idx, s32* count) {
             stadiumObjectCollision.vertexOffsets[*idx - 1] + stadiumObjectCollision.hazardData[*idx - 1];
         initBoundingBoxLimits();
         for (j = 0; j < 10; j++) {
-            if (i == lbl_3_data_17704[j].group && lbl_3_data_17704[j].usedFlag != 7) {
+            if (i == castleSlotPlacements[j].group && castleSlotPlacements[j].usedFlag != 7) {
                 if (stadiumObjectCollision.objects[j + lbl_3_bss_9DE0]._90b1) {
                     ((s32*)stadiumObjectCollision.vertexData)[off] = j + lbl_3_bss_9DE0;
                     off++;
@@ -1832,9 +1832,9 @@ void fn_3_C3E94(Vec* p, int idx) {
     s16 sy;
 
     fn_800528C0(p->x, p->y, p->z, &sx, &sy);
-    ((CastleGfxObject*)graphicsRelatedArray[lbl_3_bss_9E50->firstHandle + idx].object)->pos.x = sx;
-    ((CastleGfxObject*)graphicsRelatedArray[lbl_3_bss_9E50->firstHandle + idx].object)->pos.y = sy;
-    ((CastleGfxObject*)graphicsRelatedArray[lbl_3_bss_9E50->firstHandle + idx].object)->pos.z = 0.0f;
+    ((CastleGfxObject*)graphicsRelatedArray[castleGfxScene->firstHandle + idx].object)->pos.x = sx;
+    ((CastleGfxObject*)graphicsRelatedArray[castleGfxScene->firstHandle + idx].object)->pos.y = sy;
+    ((CastleGfxObject*)graphicsRelatedArray[castleGfxScene->firstHandle + idx].object)->pos.z = 0.0f;
 }
 
 void fn_3_C3C2C(void) {
@@ -1860,7 +1860,7 @@ void fn_3_C3C2C(void) {
     }
     if (lbl_3_bss_9DE7 != 0) {
         removeCurrentDrawingItem();
-        removeGraphicsElementFromScene((DrawingSceneStruct*)lbl_3_bss_9E50);
+        removeGraphicsElementFromScene((DrawingSceneStruct*)castleGfxScene);
         lbl_3_bss_9DE7 = 0;
     }
 }
