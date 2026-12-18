@@ -32,7 +32,7 @@ seen: debug/debug/versus_screens, debug/debug/hud_scoreboard, game/game/stadium/
 
 ### Jump or switch table outside any split → add a .data range over it
 The table is outside the unit's split, so its relocs do not compare and `.data` stays at 0% while the code matches. Once the table is owned, a normal switch works (fn_2_52690 went 42.38% to 52.59%). A `.data` score that moves with code layout (100%, then 0%) reads as reloc offsets, not a regression.
-seen: debug/debug/rep_7730, main/system/sub, main/Unknown/File_0x80024bb4, menus/menus/captain_select/teamselect, and 1 more
+seen: debug/debug/test_scenes, main/system/sub, main/Unknown/File_0x80024bb4, menus/menus/captain_select/teamselect, and 1 more
 
 ### Split .rodata or .data starts at a 4-aligned address, sha1 fails on flip → merge with the previous split
 MWCC gives string-only .rodata and .data 8-byte alignment. dtk warns `Alignment for <unit> .rodata expected 8`. A split can score 100% alone and still break sha1 when the Matching link moves its section.
@@ -45,24 +45,24 @@ seen: debug/debug/rep_3CE0, debug REL, menus, menus challenge/challenge_message
 
 ### Data object is extern in the unit → add its split range, then define it
 Add the range to the unit's split first. Defining the object with the target's field values gave `.data` 100.00% (DustParams, 0x40 bytes). Function scores did not change.
-seen: game/game/ball/ball_fielder_collision, debug/debug/rep_7920, debug/debug/rep_7BA0
+seen: game/game/ball/ball_fielder_collision, debug/debug/rep_7920, debug/debug/movie_player
 
 ### TU boundary unclear → read the data layout for boundaries
 A TU's `.data` starts with a debug-menu string table and ends with its jump tables, in function order. Jump tables at the end of `.data` mark boundaries that `.rodata` does not. Code on both sides of a unit with no rodata of its own was one TU.
 Each TU reads its own copy of the debug-menu table. A function that reads a field of one copy belongs to that copy's TU (fn_2_73994 reads `text_744C8`'s `0x2B3A4`). Between functions that read no data, the link cannot decide (`0x7265C` and `0x72814` both gave `4 files OK`). Use the screen's shape instead: per-state handlers, then the dispatcher, the init that loads the UI list, and the exit.
-seen: menus, debug REL (rep_0010), menus character_select/character_select_overlay/text_72814/text_744C8
+seen: menus, debug REL (debug_menu), menus character_select/character_select_overlay/text_72814/text_744C8
 
 ### Gap-sized .bss symbol, base-relative load names the wrong symbol → split symbols.txt at variable boundaries
 objdiff names a base-relative load by its containing symbol and addend (`lbz 0x7(r31)` as `lbl_1_bss_2FAC+3`). A 0xD or 0x13 byte symbol covering several variables makes that name differ even when the code matches.
-seen: debug/debug/rep_0250, debug/debug/rep_02A8
+seen: debug/debug/viewer_2d, debug/debug/sound_test
 
 ### Relocs named `...data.0` differ on .data references → widen the .data split to cover the pooled block
 Code and data bytes match. The TU's pooled static block is wider than the split, so the names differ until the split covers it.
-seen: debug/debug/rep_0250, debug/debug/rep_02A8
+seen: debug/debug/viewer_2d, debug/debug/sound_test
 
 ### Split bss symbol gives ARG_MISMATCH → change the source and symbols.txt together
 Each new scalar split leaves a pool-marker reloc naming the new symbol. The target names the old symbol plus an addend. The access matches only after symbols.txt has the same split.
-seen: debug/debug/rep_0610 (also the 3084, 5F7C, and 60xx splits)
+seen: debug/debug/character_viewer (also the 3084, 5F7C, and 60xx splits)
 
 ### .bss shared with an earlier function → the unit must span both functions
 `lbl_802EAF80` is also used by `manageFileReadingProcess`, earlier in `.text`. The unit must span at least 0x800A6900..0x800A77A0.

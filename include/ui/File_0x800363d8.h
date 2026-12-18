@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 
 // What fn_8000CEF0 fills in for one frame of a layout element. The callers' stack frames put the
-// size between 0x4C and 0x54 bytes; rep_7730 fn_1_25F98's frame pins it at 0x50.
+// size between 0x4C and 0x54 bytes; test_scenes fn_1_25F98's frame pins it at 0x50.
 typedef struct LayoutFrameInfo {
     /* 0x00 */ u8 _00[0x4];
     /* 0x04 */ u8 unk4;

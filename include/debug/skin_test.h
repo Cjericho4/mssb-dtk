@@ -1,5 +1,5 @@
-#ifndef __UNUSED_REL_REP_74A0_H_
-#define __UNUSED_REL_REP_74A0_H_
+#ifndef __DEBUG_SKIN_TEST_H_
+#define __DEBUG_SKIN_TEST_H_
 
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
@@ -181,4 +181,4 @@ void fn_1_1D450(void);
 void fn_1_1D470(void);
 void fn_1_1D514(void);
 
-#endif // !__UNUSED_REL_REP_74A0_H_
+#endif // !__DEBUG_SKIN_TEST_H_

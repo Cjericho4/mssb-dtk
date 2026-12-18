@@ -1,5 +1,5 @@
-#ifndef __UNUSED_REL_REP_7730_H_
-#define __UNUSED_REL_REP_7730_H_
+#ifndef __DEBUG_TEST_SCENES_H_
+#define __DEBUG_TEST_SCENES_H_
 
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
@@ -78,4 +78,4 @@ void fn_1_267F4(void);
 void fn_1_26928(void);
 void fn_1_26A34(void);
 
-#endif // !__UNUSED_REL_REP_7730_H_
+#endif // !__DEBUG_TEST_SCENES_H_

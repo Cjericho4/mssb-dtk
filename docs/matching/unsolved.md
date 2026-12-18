@@ -33,11 +33,11 @@ seen: game/game/stadium/sta_c4, game/game/stadium/sta_c2, bowser, game/game/stad
 
 ### Only register numbers differ, instructions match → permutation search plateaus; stop after a few variants
 `_OSAllocFromHeap` plateaued at 93.68% under declaration, expression and statement permutations, and a 216-combination brute force. `fn_1_5544` stayed at 94.76% after four variants. The target hoists two `lis` high halves into callee-saved bases, and ours hoists one and rematerializes the other. Spill-slot offset comparison is untested.
-seen: main/system/memory_stack, debug/debug/rep_0138, menus/menus/challenge/challenge_map_objects, game/game/stadium/sta_c1 and 4 more
+seen: main/system/memory_stack, debug/debug/stadium_viewer/stadium_viewer, menus/menus/challenge/challenge_map_objects, game/game/stadium/sta_c1 and 4 more
 
 ### Float constant register, load order or reuse differs → no lever yet
 The f0 zero constant `lbl_3_rodata_B20` sits in f0 at 27 of 31 sites in the target and at one site in ours. Ours gives it the highest free volatile FPR, the target the lowest. A named `f32 zero` local dropped `fn_3_3C270` from 99.74 to 92.26. The target reloads a float constant at each use in a loop (`fn_1_21040`), and ours keeps one copy. A `-1.0` constant swaps registers with `v.x` in `fn_2_6A708`, and `*=`, `-1*v` and comma forms did not fix it.
-seen: game/game/fielding/fielder, debug/debug/rep_7730, menus/menus/challenge/challenge_map_actors, debug/debug/rep_7920 and 3 more
+seen: game/game/fielding/fielder, debug/debug/test_scenes, menus/menus/challenge/challenge_map_actors, debug/debug/rep_7920 and 3 more
 
 ### Target reloads a global or field that ours forwards or CSEs → no lever yet; store-alias hypothesis untested
 In `processScoreChanges` the target reloads `g_BallsStrikesOuts.outs` for `outs + runnersOut >= 3`. Operand order, `+=` and casts did not change it, and inverting the `if` lost points (95.9). The target also reloads `g_TeamManagement` fields after stores to it. The untested hypothesis is that it treats those stores as aliasing everything. Deleting the final `charSel[port] = 0xFF` store moved `fn_8005CCE4` from 91.95 to 93.93, so that store drives the CSE.
@@ -51,7 +51,7 @@ seen: menus/menus/text_50898, menus/menus/main_menu, game/game/minigame/barrel_b
 ### Dead load, compare or clamp kept by target, removed by ours → only volatile locals keep it, at a cost
 The target keeps a `lwz` from field `+0x34` that nothing reads, and keeps two dead score clamps (0..99). At `-O4` an unused local is deleted. Plain locals, static inline clamps and dead `if (debug)` calls are removed too. Volatile locals keep the clamps but add stack stores. A zero-trip `for` kept the compares with loop residue.
 particle_effects fn_800324EC keeps a dead camera-translation Vec copy and a 32-word colour fill (31 unrolled stores plus a one-iteration remainder that reloads `colors[0]`). A volatile array keeps the stores (85.62) but not the loop shape; `colors[0] = c; for (i = 1; ...) colors[i] = colors[0];` came closest in shape (85.07).
-seen: debug/debug/rep_7BF0, debug/debug/rep_7730, menus/menus/rep_08E8, menus/menus/character_select/character_select, main/effects/particle_effects and 1 more
+seen: debug/debug/bat_sim, debug/debug/test_scenes, menus/menus/rep_08E8, menus/menus/character_select/character_select, main/effects/particle_effects and 1 more
 
 ### Loop test or pointer walk form differs → no lever yet
 The target for `fn_2_7302C` is not a ctr loop. It branches to the test with `b`, then uses `cmpw` and `blt`. The `for`, `while`, `break` and inlined-bound forms all gave a ctr loop. In the 0xA8-element clear loop, a plain `i++` loop keeps the guard but pairs the store addresses wrong, and a hand-unrolled `i += 8` body drops the guard. In `frontend/start_game` the target walks the array with a ctr-driven pointer, and a `for` over `u8` pointers is untried. In DecompressDiskData the target runs a variable-count byte copy as a guardless, un-unrolled `mtctr`/`bdnz`, with r28-r30 saved but unused; every `for`/`while` unrolled 8x with a guard, every do/while kept `subic.`/`bne`, and compilers GC/1.3.2 to 3.0a3 agree, so the original loop may have been inline asm.
@@ -63,15 +63,15 @@ seen: game/game/fielding/fielder_ai, menus/menus/challenge/challenge_map_objects
 
 ### Extra or missing extsb, or a clrlwi mask, on a narrow type → no lever yet
 In `handleBodyCheck2` the target runs `extsb.` on the raw byte of `g_FieldingLogic.baseFielderIsOn` for the compare, and `extsb` again for the value. Ours does one extension and an `mr`. In `wallJumpSOmething3` the target masks a return with `clrlwi rN, r3, 25`. s8 scored 99.57 and u8 99.54, which hints at a 7-bit field or narrow enum on the callee's return type. This is unconfirmed.
-seen: game/game/fielding/fielder, game/game/minigame/kinoko, debug/debug/rep_7730, scoutFlag_checkMissionSuccess
+seen: game/game/fielding/fielder, game/game/minigame/kinoko, debug/debug/test_scenes, scoutFlag_checkMissionSuccess
 
 ### Frame size differs by a few bytes → cause not found
 `fn_4E98` allocates 0xd0 bytes where the target allocates 0x100. The shift moves every `n(r1)` operand and hides real differences. In `loadWarioPalace` (0x1d0 vs 0x1c0) the target spills about 9 values that ours keeps in registers.
-seen: debug/debug/rep_0138, main/HVQM4/hvqm4dec, main/frontend/character_select, game/game/stadium/sta_c2
+seen: debug/debug/stadium_viewer/stadium_viewer, main/HVQM4/hvqm4dec, main/frontend/character_select, game/game/stadium/sta_c2
 
 ### Stack temp slots in the wrong order → no lever yet
 In `fn_1_126CC` the int-to-float temps sit at `sideX@0x8, sideZ@0x10, up@0x18, down@0x20, s12@0x28, s13@0x30`, and ours order them differently. The target holds the signed bias address in a GPR, and ours holds the unsigned one. Untried: `s32 v = S8; (f32)v`. For a run of `f = conv / k; y = s * f;` statements, see the compound-assignment entry in registers.md (fixed the slots in `byteWiseMultiply`).
-seen: debug/debug/rep_0610, main/Unknown/File_0x80024974, main/Unknown/File_0x800249d8, game/game/stadium/sta_c2
+seen: debug/debug/character_viewer, main/Unknown/File_0x80024974, main/Unknown/File_0x800249d8, game/game/stadium/sta_c2
 
 ### extab and extabindex 0% with a Large Frame target → cause not known
 The target's extab entry says Large Frame and lists saved GPRs r30 to r31. Ours differs in the data. Several units show 0% for extab and extabindex even where the code matches. Compare the frame flags and the saved GPR list first.
@@ -79,7 +79,7 @@ seen: main/frontend/set_menu_number, main/frontend/start_game, main/team_managem
 
 ### Callee-saved register count or set differs by one → no lever yet
 Ours saves one more register than the target in `fn_1_25F98`, `fn_1_23B54` and `fn_1_1E90C`, and reordering locals did not move it. In `palaceMinigameObjectLoading` the target keeps `idx = 1` in a register, where ours folds it to an immediate, leaving `stmw r15` against `r16`. In `team_management/z_menu` the target keeps 7 GPRs across the record stores, and ours keeps 5.
-seen: debug/debug/rep_7730, game/game/stadium/sta_c2, main/team_management/z_menu
+seen: debug/debug/test_scenes, game/game/stadium/sta_c2, main/team_management/z_menu
 
 ### Branchless select in ours, branch in target before a call → no lever yet; measure both
 Every ternary in `applyChargeAnimationEffect` and `charge_effects` compiled to a branchless select. The statement form `x = a; if (c) x = b;` before the call gives the target's branch, but scored about 2 points lower at that call site, so the ternary won there. Splitting the call into `if` and `else` duplicates the call and scored 86.36. In `challenge/challenge_board` the target sets the first four arguments before the ternary's compare, and every variant tried scored lower.
@@ -87,7 +87,7 @@ seen: game/game/batting/charge_effects, applyChargeAnimationEffect, menus/menus/
 
 ### Loop unroll shape differs → no lever yet
 The target unrolls a 13-trip attribute loop 6 times with `mtctr 2` and a peeled tail, and no tried loop shape unrolled it. A one-pass loop in `fn_80018DEC` is unrolled 8 times with a remainder in the target. An unrolled 16-byte option copy hoists every load before the stores.
-seen: debug/debug/rep_74A0, main/model/model, main/frontend/game_setup_screen
+seen: debug/debug/skin_test, main/model/model, main/frontend/game_setup_screen
 
 ### Store or instruction placement in the schedule differs → no source lever; reordering did not move it
 In `setDefaultInMemFielder` one store (`0xc0`) sits after `lis`, `addi` and `cmpwi` in ours, and before them in the target. Three placements scored 99.47%. In `fn_3_CD968` (`stadium_wario_palace.c`) the target stores one value in reverse order. `mulli` is scheduled late in the target and early in ours, and locals and helpers did not move it.

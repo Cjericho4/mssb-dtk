@@ -1,5 +1,5 @@
-#ifndef __UNUSED_REL_REP_7978_H_
-#define __UNUSED_REL_REP_7978_H_
+#ifndef __DEBUG_DEBUG_CAMERA_H_
+#define __DEBUG_DEBUG_CAMERA_H_
 
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
@@ -41,4 +41,4 @@ void fn_1_272DC(DbgCam *cam, u32 mtxId);
 void fn_1_27330(DbgCam *cam);
 void fn_1_273D8(DbgCam *cam);
 
-#endif // !__UNUSED_REL_REP_7978_H_
+#endif // !__DEBUG_DEBUG_CAMERA_H_

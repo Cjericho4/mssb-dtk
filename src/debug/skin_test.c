@@ -1,5 +1,5 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep74A0
-#include "debug/rep_74A0.h"
+#include "debug/skin_test.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"

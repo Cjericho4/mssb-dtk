@@ -36,7 +36,7 @@ Float problems where our instructions differ from the target in operand order, f
 
 ### fmuls operand order wrong with a power-of-two constant → write `x / 2^n` with the variable first
 Target puts the variable first. `x * 0.5f`, `x * 0.00390625f`, `x * 0.0078125f` and `x * 0.0009765625f` put the constant first. `x / 2.0f`, `/ 4.0f`, `/ 64.0f`, `/ 256.0f`, `/ 1024.0f` matched. `/ 512.0f` lost where the result feeds `fnmsubs`. Per site, `* 0.5f` once won over `/ 2.0f` (98.61% to 99.70%). `/ 100.f` matched a target with no `0.01f` in .rodata.
-seen: debug/debug/rep_0610, debug/debug/rep_7730, game/game/fielding/fielder, menus/menus/menu_camera, and 9 more
+seen: debug/debug/character_viewer, debug/debug/test_scenes, game/game/fielding/fielder, menus/menus/menu_camera, and 9 more
 
 ### Compound assignment fixes constant load order → write `x *= c` or `x += c`
 `frames = (int)(frames * 1.3f) + 0x1e` put the constant first. `frames *= 1.3f; frames += 0x1e;` matched (93.78% to 100) and applied to 28 sites with no drop. `x = x + C` swapped fadd operands; `x += C` fixed it (95.00 to 99.44). `a = a + x` mis-scheduled constants (93.88 to 99.32 with `+=`).
@@ -76,7 +76,7 @@ seen: game/game/fielding/fielder, game/game/ball/ball_physics, menus/menus/chall
 
 ### Target calls double libm and rounds with frsp → use the double call with a (f32) cast
 `bl sqrt` plus `frsp` matched `(f32)sqrt((f64)d)`. `sqrtf` did not. Same for acos, sin and cos (include stl/math.h). A product of cos and sin stays double until one store, so raw `cos()` and `sin()` gave 91.34% to 98.54%. `ATAN2F` adds an frsp; `atan2()` direct removed it (2076 B to 2072 B). Opposite case: `(f32)cos(...)` matched in setFielderVelocity (92.00% to 94.69%). Some sites fuse, so measure both.
-seen: debug/debug/rep_0138, game/game/fielding/fielder, game/game/stadium/sta_c1, menus/menus/challenge/challenge_map_actors
+seen: debug/debug/stadium_viewer/stadium_viewer, game/game/fielding/fielder, game/game/stadium/sta_c1, menus/menus/challenge/challenge_map_actors
 
 ### Int-to-float gives fsub plus frsp, or fsubs → plain cast or explicit double, measured per site
 The target's single `fsubs` after `lis 0x4330`, `xoris`, `lfd` matched a plain cast. An explicit `(f64)` bias added an fsub and frsp (86.09% explicit, 98.89% plain). The opposite held on fn_3_31678 (66.38% to 62.31% when plain). Threshold locals declared f64 matched a double chain (66.64% to 67.42%). One conversion on File_0x8000d164 is still unmatched.
@@ -84,11 +84,11 @@ seen: game/game/fielding/fielder, menus/menus/challenge/challenge_map_objects, m
 
 ### Extra extsb before int-to-float → cast the byte through (s32)
 `(f32)(s8)` added an extsb the target lacks. Casting through `(s32)` kept the signed path (85.57% to 88.83%). `(f32)(u8)` took the unsigned path (64.7%).
-seen: debug/debug/rep_7730
+seen: debug/debug/test_scenes
 
 ### Double literal in float math or pool mismatch → add the f suffix, spell the value the pool shows
 `100.0` as a double moved the .rodata pool and cost 96.25% in one function. `<= 1e-6` became `1e-6f` and matched the pooled float. A target pool entry 3e4ccccc is one ulp below 0.2f, so `0.19999999f` matched. Gravity is 0.04f, not 0.4f. A limit `3.1384f` had different .rodata bits from 0x4048DD97.
-seen: game/game/batting/batter, game/game/stadium/sta_c4, game/game/stadium/sta_c5, debug/debug/rep_7A28
+seen: game/game/batting/batter, game/game/stadium/sta_c4, game/game/stadium/sta_c5, debug/debug/particle_editor
 
 ### Extra double fsub or frsp → drop the (f64) cast and use an f32 operand
 `(f32)(f64)field - 3.1415927` gave a double fsub and frsp. `(f32)field - 3.1415927f` matched. `(i % 3) * 10.0` fused into a float op; `(i % 3) * 10` gave the target's mulli, then convert (88.36% to 92.16%).
@@ -96,15 +96,15 @@ seen: game/game/minigame/bobomb_derby, game/game/minigame/barrel_batter
 
 ### Int cast reused in several multiplies → write each product with its own cast
 `f32 d = (f32)x;` shared across two multiplies lost. The target converts `x` again per use. Three separate `S * (f32)x` moved fn_1_22874 84.3% to 99.55%. For a repeated constant global, caching helped (86.0% to 87.3%). For alpha converted at each use, an f32 local passed to GXColor4u8 matched.
-seen: debug/debug/rep_7730, main/frontend/boot_scenes
+seen: debug/debug/test_scenes, main/frontend/boot_scenes
 
 ### Float literal operand commuted or loaded through addi → put the constant in an f32 local
 `dir * 0.1f` came out as `fmuls fD, f0.1, fdir`. `f32 horizontalScale = 0.1f;` gave the target's order (startFielderJump). A literal that came through an inline parameter gave `addi rX, lit@l`; the target uses `lfs lit@l(rX)`.
-seen: game/game/fielding/fielder, debug/debug/rep_0610
+seen: game/game/fielding/fielder, debug/debug/character_viewer
 
 ### Float expression order or FPR numbering differs → split into separate statements
 `step = b - a; step /= k;` fixed the load order and the fmadds permutation (pitcherAISelectMoundLocation 90.55% to 100). `x = x * s` and `load * s` mirrored int-to-float temps (68% to 99.6% when split). A vector average, one pass per statement, fixed a register permutation. Reordering field stores moved where the narrow happens (94.24% to 99.22%). In independent statements, a dependency-checked search over the unit reached 100.
-seen: debug/debug/rep_7730, game/game/sound/m_sound, game/game/pitching/pitcher_ai, and 1 more
+seen: debug/debug/test_scenes, game/game/sound/m_sound, game/game/pitching/pitcher_ai, and 1 more
 
 ### Chained a = b = K gives one lfs → keep the chained initializer
 `offsetX = offsetZ = 2.0f;` gave one lfs and an fmr (99.17% to 100). Separate assignments emit one lfs per value.
@@ -112,11 +112,11 @@ seen: game/game/fielding/fielder
 
 ### Float in f1 with no visible reason → it is a call's float return or a float parameter
 MWCC keeps a call's float return in f1. Assign the return straight to the variable. An ignored return was a real bug: a 1.0f divide instead of the returned bone time. If `fctiwz f0, f1` appears where ours has `f0, f0`, check whether the callee's prototype takes a float.
-seen: game/game/animation/animation_dispatch, debug/debug/rep_0610, general
+seen: game/game/animation/animation_dispatch, debug/debug/character_viewer, general
 
 ### Stored float converted again (frsp) → re-read the stored field instead of the local
 MWCC forwards a just-stored value and rounds it. Reading the field back matched (95.59% to 96.12%). `fn_3_70838` reached 100 with dx, dy, dz computed before the store. Not every site: re-reading in pitchSetPhysicsConstants scored lower.
-seen: game/game/ball/ball_physics, game/game/pitching/pitcher, debug/debug/rep_7730
+seen: game/game/ball/ball_physics, game/game/pitching/pitcher, debug/debug/test_scenes
 
 ### Inlined sqrt keeps a sign test → write the caller's own check first
 The target runs fcmpo and bge before the sqrt body. `if (x < 0.0f) return 0.0f; return dolsqrtf2(x);` matched.

@@ -1017,19 +1017,19 @@ config.libs = [
     Rel(
         "debug",
         [
-            Object(Matching, "debug/rep_0010.c"),
-            Object(Matching, "debug/rep_00B0.c"),
-            Object(Matching, "debug/rep_0138.c"),
-            Object(Matching, "debug/rep_0250.c"),
-            Object(Matching, "debug/rep_02A8.c"),
-            Object(Matching, "debug/rep_0610.c"),
-            Object(Matching, "debug/rep_74A0.c"),
-            Object(Matching, "debug/rep_7730.c"),
+            Object(Matching, "debug/debug_menu.c"),
+            Object(Matching, "debug/stadium_viewer/collision_draw.c"),
+            Object(Matching, "debug/stadium_viewer/stadium_viewer.c"),
+            Object(Matching, "debug/viewer_2d.c"),
+            Object(Matching, "debug/sound_test.c"),
+            Object(Matching, "debug/character_viewer.c"),
+            Object(Matching, "debug/skin_test.c"),
+            Object(Matching, "debug/test_scenes.c"),
             Object(Matching, "debug/rep_7920.c"),
-            Object(Matching, "debug/rep_7978.c"),
-            Object(Matching, "debug/rep_7A28.c"),
-            Object(Matching, "debug/rep_7BA0.c"),
-            Object(Matching, "debug/rep_7BF0.c"),
+            Object(Matching, "debug/debug_camera.c"),
+            Object(Matching, "debug/particle_editor.c"),
+            Object(Matching, "debug/movie_player.c"),
+            Object(Matching, "debug/bat_sim.c"),
         ]
     )
 ]

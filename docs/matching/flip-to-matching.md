@@ -40,20 +40,20 @@ seen: game/game/batting/batter, game/game/minigame/toy_field_hud, game/game/ball
 
 ### `REL unit with out-of-order functions or .rodata → write the definitions in reverse address order`
 With `-inline deferred`, MWCC emits functions in reverse source order, and the literal pool follows. objdiff can still score 100% while the linked REL is laid out backwards. Write the definitions highest .text offset first, and keep static inline helpers above their callers. In captain_select, reversing 17 definitions moved .rodata from 58.70% to 97.78% and .text from 91.64% to 92.10%. No function regressed. objdiff.json sets reverse_fn_order for challenge/challenge_board.
-seen: menus/captain_select/captain_select, menus/challenge/challenge_board, menus/yd_step, debug/rep_7A28, and 1 more
+seen: menus/captain_select/captain_select, menus/challenge/challenge_board, menus/yd_step, debug/particle_editor, and 1 more
 
 ### `sha1 fails with .data 0x10 bytes short → end the .data split at the last real byte`
 MWCC does not emit trailing alignment padding, and our linker does not insert it. A split that covers the padding comes out 0x10 bytes short. End the split at the last real byte (0x273DC, not 0x273E0) and shrink dtk's gap symbol to match. After the flip, objdiff can stay near 99% because our relocations use `...data.0+off` and the target uses `lbl_3_data_*+off`. Trust the sha1 check.
 For adjacent linked objects, leave alignment outside both splits. In game.rel, end star_effect_glow at 0x273DC and start stat_book at 0x273E0. Assigning the four bytes to stat_book scores 99.91% for its .data. The gap gives both objects 100% and all four hashes pass.
-seen: data_only/rep_3B70, data_only/rep_3C80, debug REL (rep_0010), main/Musyx/hw_dspctrl (.data and .rodata in the DOL: shrinking the symbols to 0x12 and ending both splits at the last real byte took them to 100%, sha1 unchanged)
+seen: data_only/rep_3B70, data_only/rep_3C80, debug REL (debug_menu), main/Musyx/hw_dspctrl (.data and .rodata in the DOL: shrinking the symbols to 0x12 and ending both splits at the last real byte took them to 100%, sha1 unchanged)
 
 ### `section sizes agree but sha1 fails with relocation addends off by 2 or 4 → check the .bss array type and size`
 The relocation addends are what differs in the linked REL. A `.bss` array that dtk sized from a gap gives this result. In one case the real object was a plain `u16`, and the last 4 bytes were inter-unit padding. The compiler lays `.bss` out in reverse declaration order, so check the declaration order too.
-seen: debug REL (rep_0010, rep_7920), game/game/batting/batter
+seen: debug REL (debug_menu, rep_7920), game/game/batting/batter
 
 ### `objdiff shows 100% but sha1 fails → the layout is wrong, not the code → diff the linked REL against orig`
 objdiff matches functions by name, so a layout fault can score 100%. If a module .rel fails, binary-diff it against `orig/GYQE01/files/<module>.rel` before guessing. Then fix the layout in source: the end of a .data split, a `.bss` array, a weak fold, or the definition order.
-seen: game/game/batting/batter, debug REL (rep_0010)
+seen: game/game/batting/batter, debug REL (debug_menu)
 
 ### `flipped unit has .rodata 0x60 bytes more than the target → drop the unused include before flipping`
 objdiff scores .text only, so the unit showed 100% while our object still carried a `repHeaderData` from an unused `#include "header_rep_data.h"`, plus `_half` and `_three` from dolsqrtf2. Compare the section lists with `llvm-objdump -h`.

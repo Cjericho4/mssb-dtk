@@ -1,5 +1,5 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep0138
-#include "debug/rep_0138.h"
+#include "debug/stadium_viewer/stadium_viewer.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"

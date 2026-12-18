@@ -1,5 +1,5 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep00B0
-#include "debug/rep_00B0.h"
+#include "debug/stadium_viewer/collision_draw.h"
 #include "header_rep_data.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"

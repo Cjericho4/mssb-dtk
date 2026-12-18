@@ -1,5 +1,5 @@
-#ifndef __UNUSED_REL_REP_0610_H_
-#define __UNUSED_REL_REP_0610_H_
+#ifndef __DEBUG_CHARACTER_VIEWER_H_
+#define __DEBUG_CHARACTER_VIEWER_H_
 
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
@@ -467,4 +467,4 @@ void fn_1_179CC(void);
 void fn_1_17B5C(void);
 void fn_1_17D90(void);
 
-#endif // !__UNUSED_REL_REP_0610_H_
+#endif // !__DEBUG_CHARACTER_VIEWER_H_

@@ -1,5 +1,5 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep7978
-#include "debug/rep_7978.h"
+#include "debug/debug_camera.h"
 /* No dolsqrtf2() calls here; static linkage keeps its local statics out of .rodata. */
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"

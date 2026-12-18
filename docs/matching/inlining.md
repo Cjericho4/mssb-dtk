@@ -49,7 +49,7 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
 A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk. Under `-inline auto` the limit is a size count taken before optimisation, so a few nodes decide it. In HVQM4/hvqm4dec the Huffman decode stayed a bl once it ended `value = tree->left[node]; return value;` (no code change), and two accumulate helpers stayed a bl once their 16-step multiply-add loop was written out as 16 statements; a 16-step sum loop did the same but changed the helper's code. A one-line wrapper around a `static inline` body is also kept out of line, but its registers can differ.
-seen: main/HVQM4/hvqm4dec, game/game/fielding/fielder, game/game/baserunning/runner, game/game/pitching/pitcher, debug/debug/rep_0610 and 21 more
+seen: main/HVQM4/hvqm4dec, game/game/fielding/fielder, game/game/baserunning/runner, game/game/pitching/pitcher, debug/debug/character_viewer and 21 more
 
 ### Hand-copied helper body scores low at its call sites → call the real helper
 A hand copy drifts from the real body and can carry a real bug. Calls scored higher in most logged cases. Writing the expression out at each site scored lower than the call. A `static inline` wrapper around other helper calls was not inlined (spline2D), so call those helpers directly. Exceptions are in the call versus copy entry.
@@ -73,11 +73,11 @@ seen: game/game/fielding/fielder, game/game/camera/camera_script, game/game/fiel
 
 ### Standalone and inlined copies need opposite declaration orders → static inline copy for the caller
 No single declaration order fit both copies, since each order fixed one and broke the other. A `static inline` copy in the order the call site needs, with the standalone left alone, matched both. `static inline` emits no out-of-line symbol. The same fix worked for `_unused` copies (calculateBuntVerticalAngle).
-seen: game/game/batting/batter, debug/debug/rep_0610
+seen: game/game/batting/batter, debug/debug/character_viewer
 
 ### Standalone copy wraps an inline, or `inline` drops a symbol → real function, called by callers
-A `static inline` copy plus a wrapper for the standalone symbol changed the standalone's registers (rep_0610). The real function, called from its callers, is inlined where needed and keeps both copies right. minigames_fillRoster rose from 98.3 to 100 once it stopped wrapping an inline. Marking a same-file callee `inline` dropped its out-of-line symbol (fn_3_555AC, 98.03% to unmatched). Measure both forms.
-seen: debug/debug/rep_0610, debug/debug/rep_7730, game/game/minigame/minigame_framework, game/game/fielding/fielder_ai and 3 more
+A `static inline` copy plus a wrapper for the standalone symbol changed the standalone's registers (character_viewer). The real function, called from its callers, is inlined where needed and keeps both copies right. minigames_fillRoster rose from 98.3 to 100 once it stopped wrapping an inline. Marking a same-file callee `inline` dropped its out-of-line symbol (fn_3_555AC, 98.03% to unmatched). Measure both forms.
+seen: debug/debug/character_viewer, debug/debug/test_scenes, game/game/minigame/minigame_framework, game/game/fielding/fielder_ai and 3 more
 
 ### Our build emits a helper symbol the target lacks → make it static inline
 A plain `static` helper leaves an out-of-line copy or an unreferenced symbol. `static inline` removed it at the same score (97.23%). Helpers with no symbol in the target were inlined in the original, so making them `static inline` matched the symbol set. If the helper's body belongs in its caller, fold it there. settingValuesTo0 split into six static helpers, each with its own loop counter, scored 97.65 (98.06 as `static inline`). One body sharing a single `i` across all the loops gave 100: separate counters had changed how the zero constant and the counter were coalesced. When the helper's literals lead the pool (hw_volconv), the original was a plain `static`; see literal-pool.md. The out-of-line copy also adds its own extab/extabindex entry, and its pool constants come first: challenge/cap_application extab 66.7 to 100 and `.sdata2` order fixed by `static inline` alone.
@@ -85,11 +85,11 @@ seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/text_744C8, main/sys
 
 ### Constant argument folds in our build but not the target → define before use, or use a macro
 Defining fn_1_18E04 before its uses and calling it with `0.0f` reproduced the target's inlined copy. Expanding sin(0) and cos(0) by hand scored lower. A `long` parameter kept an inlined `li; cmpwi` unfolded, and `FADE_OUT_MUSIC(frames)` matched both forms (m_sound). `#pragma opt_propagation off` only probed the difference.
-seen: debug/debug/rep_74A0, game/game/baserunning/runner, game/game/sound/m_sound, main/Unknown/DisplayObject and 1 more
+seen: debug/debug/skin_test, game/game/baserunning/runner, game/game/sound/m_sound, main/Unknown/DisplayObject and 1 more
 
 ### Inlined copy colours registers differently → write the pointer or index as the copy does
 A store through `g_Fielders[idx]` matched where a local pointer did not. Passing `&arr[idx]` straight in scored 100%, where a local gave 91 to 92%. A standalone loop keeps `entries[i]` in a register, but the inlined copy re-reads it. `static inline bB_getBarrel(int)` matched `barrels[i - 1]`, which folded the offset the wrong way. A `u32` loop whose body is another unit's `(s8 index)` function swapped counter and element pointer (93%) until the body moved into a `static inline` taking the `s8` (model/bone_callbacks).
-seen: game/game/fielding/fielder, debug/debug/rep_7920, game/game/minigame/barrel_batter, debug/debug/rep_7730 and 4 more
+seen: game/game/fielding/fielder, debug/debug/rep_7920, game/game/minigame/barrel_batter, debug/debug/test_scenes and 4 more
 
 ### Callee over the auto-inline size limit stays a bl → split it or copy the body
 Callees of 232, 312 and 316 bytes inlined, while a 624-byte callee kept its bl. A callee can start inlining after its own source shrinks, so retest after each rewrite. Splitting a body into `static inline` pieces let the outer function inline (fielder_ai, bobomb_derby). A large helper the target inlines matched as a `static inline` (footEffect). Mark a hand copy in the checkpoint.
@@ -97,8 +97,8 @@ A debug macro defined as empty without parameters (`#define MUSY_DEBUG`) leaves 
 seen: main/Musyx/s_data, game/game/minigame/barrel_batter, game/game/minigame/bobomb_derby, game/game/fielding/fielder_ai, main/effects/hand_foot_effects and 2 more
 
 ### Helper inlines or stays a bl by its place in the file → move it above or below its caller
-Auto-inline only sees functions defined earlier. Moving initShortsHandleCompressedDiskReads below its caller stopped an inline the target lacks (fn_80017814, 56.21 to 86.51). Defining helpers first let them inline at every call site (rep_02A8). A later helper that stayed a bl matched once a `static inline` copy was added (updateFielderInBasePath). Units built with `-inline auto` emit in source order, so their functions are defined in ascending address order. If the target inlines a function into a caller at a lower address, the original had that body in a `static inline` helper defined above both: putting model.c in address order dropped fn_8001AB10 from 94.64 to 53.79 until fn_8001DEA4's body became `drawActorEntry`, called by both. After a reorder, check for callers that shrank.
-seen: main/model/model, debug/debug/rep_02A8, game/game/fielding/fielder, main/frontend/mb_subfunc and 2 more
+Auto-inline only sees functions defined earlier. Moving initShortsHandleCompressedDiskReads below its caller stopped an inline the target lacks (fn_80017814, 56.21 to 86.51). Defining helpers first let them inline at every call site (sound_test). A later helper that stayed a bl matched once a `static inline` copy was added (updateFielderInBasePath). Units built with `-inline auto` emit in source order, so their functions are defined in ascending address order. If the target inlines a function into a caller at a lower address, the original had that body in a `static inline` helper defined above both: putting model.c in address order dropped fn_8001AB10 from 94.64 to 53.79 until fn_8001DEA4's body became `drawActorEntry`, called by both. After a reorder, check for callers that shrank.
+seen: main/model/model, debug/debug/sound_test, game/game/fielding/fielder, main/frontend/mb_subfunc and 2 more
 
 ### No bl to a function anywhere in the target → call it from the caller that inlines it
 Grep `build/GYQE01/*/asm` for no `bl name` and no `.4byte name`, then find the caller whose body holds its code. In fielder_ai, 28 such functions existed, and calling them fixed several functions and removed two hand-written duplicates. Search the whole unit, since a function can inline in its own unit while other units call it with bl.
@@ -109,12 +109,12 @@ Flattening a shuffle body into its caller scored 95.31, and separate `static inl
 seen: game/game/batting/at_bat_results, main/graphics/camera_projection, main/Musyx/stream and 2 more
 
 ### Inlined arguments land in swapped registers → declare parameters in the target's order
-A standalone `mcardCrc16(data, len)` inlined with its arguments swapped. `static inline mcardChecksum(s32 length, u8* data)`, with the parameters reversed, matched. A `u32` return instead of `u8` changed a stuck register (rep_00B0). Interleaving int and float parameters changes register numbering, and 34 of 35 orders gave identical bytes.
-seen: main/mcard/mcard, debug/debug/rep_7BF0, debug/debug/rep_00B0 and 1 more
+A standalone `mcardCrc16(data, len)` inlined with its arguments swapped. `static inline mcardChecksum(s32 length, u8* data)`, with the parameters reversed, matched. A `u32` return instead of `u8` changed a stuck register (collision_draw). Interleaving int and float parameters changes register numbering, and 34 of 35 orders gave identical bytes.
+seen: main/mcard/mcard, debug/debug/bat_sim, debug/debug/stadium_viewer/collision_draw and 1 more
 
 ### Library abs or fabs leaves a bl or changes temps → ABS macro or two-statement form
 The target's abs was branchless (subf, srawi 31, xor, subf). Library `abs()` gave a `bl abs` and a 32-byte frame. `d = a - b; if (d < 0) d = -d;` moved one function from 59.76 to 66.38, and the ABS() macro moved another from 87.23 to 87.67. Where the target branches, `if (x < 0) x = -x;` matched. MSL `fabs` gave different temps than the macro form.
-seen: game/game/fielding/fielder, game/game/math/game_math, game/game/batting/at_bat_results, debug/debug/rep_74A0
+seen: game/game/fielding/fielder, game/game/math/game_math, game/game/batting/at_bat_results, debug/debug/skin_test
 
 ### Inlined copy differs in statement order or expression form → match the inlined copy
 In ballCollisionLogic the six inlined copies write deadballLastLoc before the reason, and the standalone writes the reason first. The copy's order scored 99.31%, and calls scored 98.74%. A boolean test inlined into an `if` can need a form the standalone does not, and no single form fit both. Check every inlined caller before keeping an order change.
@@ -132,7 +132,7 @@ seen: main/HVQM4/hvqm4dec, game/game/minigame/bobomb_derby, game/game/sound/m_so
 A `static inline` helper that declared its own counter inside it matched the target's register order (97.20 to 99.25). A search loop that topped out at 99.47% over 120 declaration orders reached 100% once it moved into a helper. The reverse also happened: a helper with its own loop and base register unrolled differently (offence_animation). Measure both forms.
 In team_management/team_management_load the counter sat below the three strength-reduced pointers (r24, target r27) whatever the declaration order; the loop in a `static inline` that owns `i` put it above them. Two things must be right at once: the row local also had to be read from an `s8` array into an `s8` (a `u8` array or an `s32` local swaps the registers again). With the old `u8` extern, the same helper had looked like a loss.
 Try moving one iteration into the helper. In `model.c`, `resetActorSlot` resets one slot. The caller `fn_8001A3FC` retains both loops over the bank flags. Check the second caller `fn_80019C00` after changing the helper.
-seen: debug/debug/rep_0250, game/game/animation/offence_animation, main/Unknown/File_0x8001d180, main/team_management/team_management_load, main/model/model
+seen: debug/debug/viewer_2d, game/game/animation/offence_animation, main/Unknown/File_0x8001d180, main/team_management/team_management_load, main/model/model
 
 ### Helper vanishes into its caller at -inline auto → declare its local inside its loop, or write the loop as for(;;) with break
 A helper at 98% with its local outside the loop was inlined, and the caller fell to 0%. With the local inside the loop, the call survived. Loops weigh heavily in the auto-inline size. `estimateXAndFrameAtBatterZ` as `for(;;)` with `break` stayed a call, where the `do/while` form was inlined.
@@ -144,7 +144,7 @@ seen: game/game/stadium/sta_c2, main/ui/spani_default
 
 ### Field stores sit between inlined blocks → split the helper around the stores
 The target ran view setup, then field stores, then projection math. One combined helper did not match. Two helpers, one on each side of the stores, did. A `Vec` copy and a by-value call landed in the wrong stack slot until they had their own `static inline`.
-seen: debug/debug/rep_7978, thirteen-small pass (initStadiumLighting)
+seen: debug/debug/debug_camera, thirteen-small pass (initStadiumLighting)
 
 ### Helper inlines into the next caller because its other callers are stubs → fill stubs in order
 A stub removes its callees' call sites. A helper whose only caller is a stub has no live callers, so MWCC inlines it into the next implemented caller. Count live in-file callers before judging a near-miss on the helper. A stub that held a register for `source` left the caller two callee-saved GPRs instead of three.
@@ -152,7 +152,7 @@ seen: fielder.c, game/game/ball/ball_fielder_collision
 
 ### Callee gets a crclr cr1eq marker before its bl → declare the callee variadic
 MWCC sets cr1eq before a call to an integer-only variadic function. Declaring the callee variadic reproduced the marker, and the caller reached 100%. A `void(void)` declaration did not. Variadic callees are not purity-analyzed, so their calls survive. A variadic function is never inlined, so a loop with `va_start` cannot move into a helper.
-seen: debug/debug/rep_0138, debug REL
+seen: debug/debug/stadium_viewer/stadium_viewer, debug REL
 
 ### Argument setup before a bl differs from the prototype → match the prototype's type
 The target sets `li r3, 0x40` right before `bl`. An existing `s32` prototype from another unit matched that and took a function from 96.63 to 100. `LITInitColor` takes a pointer in the SDK header, but the target passed the colour by value. A `static inline setLightColor` that takes the struct by value matched, and fn_2_48DB4 reached 100%.
@@ -191,7 +191,7 @@ Two functions ran the same search loop. In one the counter took the lowest regis
 seen: main/effects/terrain_effects
 
 ### Loop index and element pointer swap r30/r31 in a table loop → one element local, body in a static inline, one test through the array
-fn_800BD670 draws every entry of a table; the target has `i` in r31 and the entry in r30, ours had them swapped in every form that kept the per-entry body in the loop or took the entry late. Three things are needed together: `u16 i` declared before `entry`, `entry = &table->entries[i]` taken first with the actor tested through it (`entry->actor != NULL && table->entries[i].applyControl`), and the per-entry body in a `static inline (entry, cam)` that loads `actor` itself. `entry->applyControl` folds the second load onto the entry register (5 instructions differ); testing the actor through the array, `entry` declared first, or passing `&table->entries[i]` brings the swap back. A matched debug-REL copy of the loop (fn_1_1A290 in rep_74A0.c) already had this shape, so grep for loops over the same table first.
+fn_800BD670 draws every entry of a table; the target has `i` in r31 and the entry in r30, ours had them swapped in every form that kept the per-entry body in the loop or took the entry late. Three things are needed together: `u16 i` declared before `entry`, `entry = &table->entries[i]` taken first with the actor tested through it (`entry->actor != NULL && table->entries[i].applyControl`), and the per-entry body in a `static inline (entry, cam)` that loads `actor` itself. `entry->applyControl` folds the second load onto the entry register (5 instructions differ); testing the actor through the array, `entry` declared first, or passing `&table->entries[i]` brings the swap back. A matched debug-REL copy of the loop (fn_1_1A290 in skin_test.c) already had this shape, so grep for loops over the same table first.
 seen: main/model/actor_draw_table
 
 ### Address temp such as `&p[1]` takes the highest register in an inlined copy, the lowest in the standalone → pass it to a static inline helper

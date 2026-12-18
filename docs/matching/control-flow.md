@@ -52,7 +52,7 @@ seen: main/movie/movie, game/game/stadium/sta_c2, main/mcard/mcard_scene, game/g
 ### Dense case set expected as a jump table → plain switch with the same dense values
 A plain switch over dense enumerators emits the `cmplwi` bound check, `lwzx`, `mtctr` and `bctr` the target shows, with the table in `.data`. atBat_Pitcher went from 0% to 100% `.data` and to 100% overall this way. The same held in stadium_framework.
 Do not declare a `jumptable_*` symbol in C. A `.data` section that holds only that symbol needs only the switch.
-seen: game/game/pitching/pitcher, game/game/stadium/stadium_framework, debug/debug/rep_7730, menus/menus/challenge/challenge_board
+seen: game/game/pitching/pitcher, game/game/stadium/stadium_framework, debug/debug/test_scenes, menus/menus/challenge/challenge_board
 
 ### Early return guard has the wrong polarity → positive if with the body inside, else return
 When the target falls into the body, a negated early return gives the wrong branch sense or a separate exit block. `if (emitter == NULL) return;` written as `if (emitter != NULL) { ... } else { return; }` moved fn_3_16CC2C from 97.86 to 98.22. Writing `if (z > lo && z < hi) { action }` took one function from 70.52% to 98.03%. Building inside the if and returning in the else took fn_3_F6504 from 95.10% to 100%.
@@ -126,7 +126,7 @@ seen: game/game/minigame/chain_chomp_sprint, main/effects/dust_window_effect, te
 
 ### Branch op is inverted (beq vs bne, blt vs bge) → invert the if and check the logic
 Inverting `if (x != 0) {A} else {B}` to the target's sense fixed the block order (fn_1_20640: 91.76% to 95.62%). In one function the wrong sense was a real logic bug, so a branch-op mismatch can mean a wrong condition, not only a wrong layout. The target's `x < 1` as `cmpwi r3,0; bgt` means the source is `x <= 0`, and swapping the if/else bodies matched two other functions.
-seen: debug/debug/rep_7730, game/game/minigame/bobomb_derby, game/game/stadium/sta_c5, and 2 more
+seen: debug/debug/test_scenes, game/game/minigame/bobomb_derby, game/game/stadium/sta_c5, and 2 more
 
 ### Bool from a compare has the wrong idiom → assign a default, then override; test both polarities
 The target's branch idiom is `li 0; cmplwi; bne; li 1`. A ternary or if/else between two literals gave the branchless `subfic; cntlzw; srwi` instead. On calculateBobble, `modeFlag = 1; if (a != b) modeFlag = 0;` gave 99.90% and `modeFlag = 0; if (a == b) modeFlag = 1;` gave 99.92%, which matched. `x = A || B;` compiled branchless, while `x = 0; if (A || B) x = 1;` matched.
@@ -171,12 +171,12 @@ seen: main/Musyx/snd_midictrl
 
 ### Extra unreachable `b` after a switch → empty case above the highest handled label
 The target has an unreachable `b` after a switch dispatch. `default: break;` left it unchanged in two functions. Adding an empty `case 3: break;` after the highest handled case took one function to 100, after about 30 variants of the 0/1 bodies.
-seen: debug/debug/rep_0138, menus/menus/stadium_select/stadium_select_ui, and 1 more
+seen: debug/debug/stadium_viewer/stadium_viewer, menus/menus/stadium_select/stadium_select_ui, and 1 more
 
 ### Return value already in r3 gets an extra move before the epilogue → return the existing value
 When a function returns a pointer that is already in r3, the target gives an lr-first epilogue with no extra code (99.73% to 100%). `return src` or `return NULL` adds an `mr` or `li`.
 When `perpDistSq < 0` the target branches straight to the epilogue and leaves r3 untouched. A function with no return on that path reached 98.41%. An explicit early `return 0.0f;` gave 99.80% in the same function before its later fixes, so test both shapes.
-seen: debug/debug/rep_0610, game/game/fielding/fielder
+seen: debug/debug/character_viewer, game/game/fielding/fielder
 
 ### Bitwise compare results expected as values → use `|` instead of `||`
 `||` short-circuits and compiles to one branch per term. `|` evaluates both operands as values. An if/else-if chain with `||` scored 79.02% in getStadiumHazardTriangles. Rewriting the tests as `(x == 11) | (x == 12)` and `(a >= K) | (x == 11) | (x == 12)` reached 100% with no other change. Check the range-fold cases first.

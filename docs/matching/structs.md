@@ -72,7 +72,7 @@ seen: main/ui/transition_portrait_draw
 
 ### Frame size differs but the instructions match → size the highest-addressed local
 Only frame rounding shows a local's size. Sweep the highest local: a 0x20 guess gave a 0x50 frame against the target's 0x40, and 0x14 to 0x1C all match. `char buf[32]` in place of `u8 buf[0x28]` removed a 0x10 overshoot (99.97 to 100). An unused pad local is dropped, so `f32 sc[4]` gives the slot. Also count saved registers: seven give a 0x30 frame, six give 0x20. When the target frame or local offsets are 4 to 8 bytes larger with no extra local in sight, the target expanded a `static inline` helper: each of its locals keeps its own slot even when it lives in a register. HVQM4/hvqm4dec matched by ending two functions with `blockMean(out)` (one `s32 sum` local: block and acc moved up 4) and by reading a Huffman leaf through `getByte` (frame 0x28 to 0x30).
-seen: main/HVQM4/hvqm4dec, system/scene_task_run, game/game/stadium/sta_c5, main/text/text, debug/debug/rep_0610 and 1 more
+seen: main/HVQM4/hvqm4dec, system/scene_task_run, game/game/stadium/sta_c5, main/text/text, debug/debug/character_viewer and 1 more
 
 ### Struct size or padding wrong → fix the shared struct, not each field offset
 CHANNEL_DEFAULTS was 1 byte, but the target strides 9 (`mulli 9`). Making it 9 bytes moved inpGetChannelDefaults from 34.12 to 97.94. A local 9-byte shadow type helped some functions and hurt others. The target's `mulli 0x2c` means a 0x2C entry; the header had 0x24, which put voices at 0x908 instead of 0xB08. Start and update views overlap, so the size is 0x1C. A padding divide that rounds down moves the next field early, so check each padding divide for exact multiples. `ATTRIBUTE_ALIGN(16)` on a struct the target rounds to 8 gave .bss 880 against 872.
@@ -84,11 +84,11 @@ seen: game/game/minigame/wall_ball, game/game/minigame/chain_chomp_sprint, game/
 
 ### Several Vec locals reloaded after each store → one Vec array
 When the target reloads fields after each store, the stack Vecs must alias. `Vec pts[4]` in place of four locals took fn_3_67EF0 from 92 to 97. `Vec t[3]` in place of three took one function from 74 to 91. A function-scope Vec mutated in place, as in `PSVECSubtract(&a, &b, &a)`, shrank a frame from 0x40 to 0x30.
-seen: game/game/minigame/bobomb_derby, game/game/ball/ball_visuals, debug/debug/rep_00B0, scene_effects.c (fn_3_C0134)
+seen: game/game/minigame/bobomb_derby, game/game/ball/ball_visuals, debug/debug/stadium_viewer/collision_draw, scene_effects.c (fn_3_C0134)
 
 ### Struct copy of N bytes differs between bl memcpy and an inline loop → measure both forms
 These conflict. A 0x70-byte template copy by assignment gave an inline word loop at 80.66. `memcpy(&params, &template, sizeof(params))` gave 99.92, because the target calls memcpy. In another unit the target inlines the copy, and a 27-word struct (0x6c bytes) assigned directly matched. Count the words from the target's pointer arithmetic.
-seen: main/effects/ball_water, thirteen-small pass (handleBallRollInWater), debug/debug/rep_0138
+seen: main/effects/ball_water, thirteen-small pass (handleBallRollInWater), debug/debug/stadium_viewer/stadium_viewer
 
 ### Frame larger or smaller than the target → measure block scope against function-scope hoisting
 Two loops with their own locals reserve two sets of slots. Block scope gave the target's larger frame in fn_3_C82B4 (0xc0 to 0xf0, 95.30%). Hoisting to function scope gave the smaller frame in fn_3_C4F00 (0xc0 to 0x90, 86.10 to 94.12). Locals live across calls need more saved GPRs. Scoping them away from the calls matched the target's -0x20 frame in manageFileReadingProcess.
@@ -116,7 +116,7 @@ seen: menus/menus/character_select/character_select, menus/menus/character_selec
 
 ### Raw byte offset into a struct array reassociates → take the element address, add the field offset, then index
 `((s8 *)c)[idx*0x34 + 9 + row*2]` gave 98.3 because MWCC reassociated the sum. `(T *)((u8 *)&c->characters[idx] + 9)` then `[row]` reached 100 in three functions. A cast on an already typed pointer folds the member offset into the index, which helps only where the target shows that form.
-seen: menus/menus/challenge/challenge_board, debug/debug/rep_0610
+seen: menus/menus/challenge/challenge_board, debug/debug/character_viewer
 
 ### Second struct view of one block gives the wrong code → derive the second view from the first
 Writing ctxB as `ctxA + 0xD80`, with the stores in the target's order, took a function from 63.33 to 100. A byte-pointer stride store with the 0x120 store first gave 93.33, and a separate offset variable gave 61.67.
@@ -148,7 +148,7 @@ seen: game/game/fielding/fielder, not recorded (in_game.types.txt cache)
 
 ### Array indexed with a subtracted index is CSE'd into a register → declare the static as an array and index at each use
 `arr[x - k]` becomes `(arr - k*size) + x*size`, and a base used twice is CSE'd into its own register. Declare `T arr[N]` and write `arr[item->n - 1].f` at each use.
-seen: debug/debug/rep_7730
+seen: debug/debug/test_scenes
 
 ### Target does `add` then `lhz 0x20(rX)`, ours `addi 0x20` then `lhzx` → offset the pointer before indexing it
 For a field of a 0x20-byte record at `base + 4 + n*0x20`, every form that indexes from `base` (`((u16*)(base + idx*0x20))[0x10]`, `(idx << 5)`, a struct with a header word and `tex[]`) let MWCC fold the 0x20 into the index. `((TextureBody*)(base + 4))[idx].unk1C` gave the target's form: fn_80033B58 98.59 to 99.95, and +0.16 to +0.75 at seven other sites. Measure each site: at eight sites in the same file the target really uses `lhzx`, and the struct form lost 0.06 to 1.65 there.

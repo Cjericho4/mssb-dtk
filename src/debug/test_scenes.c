@@ -1,7 +1,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep7730
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
-#include "debug/rep_7730.h"
+#include "debug/test_scenes.h"
 #include "file/dvd_cancel.h"
 #include "header_rep_data.h"
 #include "system/scene_task_list.h"

@@ -1972,7 +1972,7 @@ now starts at `0xC8`.
   same layout inside one unit: `game_rel_entry.c` owns `.rodata 0x0-0x60`, the
   weak `dolsqrtf` statics followed by its header. So the menus entry code,
   this block and `rep_0010.c`'s header are one TU, as in the game REL (and as
-  `debug/rep_0010.c`, which owns the debug REL's entry code, shows). It stays a
+  `debug/debug_menu.c`, which owns the debug REL's entry code, shows). It stays a
   separate unit because `rep_0010.c` is `Matching` and the four functions have
   no C; merging them is the next step once they do.
 - **Not claimed.** `.bss 0x0-0x4` (unreferenced) and `lbl_2_bss_4` (read by
@@ -2737,20 +2737,20 @@ number of participants and the player slot. Both units remain `NonMatching`.
 `NonMatching`. Keep their data claims separate from the link evidence
 for the adjacent compiled units.
 
-## 2026-12-13: debug `rep_7BA0.c` owns `.data 0x112D8-0x11300`
+## 2026-12-13: debug `movie_player.c` owns `.data 0x112D8-0x11300`
 
 `movie1FileDescriptorDebug` (one 16-byte movie descriptor) is read only by
-`rep_7BA0.c`, which links between `rep_7A28.c` and `rep_7BF0.c`, the units on
+`movie_player.c`, which links between `particle_editor.c` and `bat_sim.c`, the units on
 either side of the range. The 24 zero bytes after it (`lbl_1_data_112E8`) are
-part of the same object: with only the descriptor, `rep_7BF0`'s `.data` linked
+part of the same object: with only the descriptor, `bat_sim`'s `.data` linked
 at `0x112E8` and debug.rel failed, so they are not alignment padding.
 
 Still unowned: `.data 0x1F0-0x200` (16 zero bytes, no references) and the common
-`.bss` from `0x472B0`. The 16 bytes are not `rep_0010.c`'s tail (a zero array
+`.bss` from `0x472B0`. The 16 bytes are not `debug_menu.c`'s tail (a zero array
 defined at the end of the file is emitted before its jump tables, while the
-target has it after them) and not `rep_00B0.c`'s head (`fn_1_19AC` addresses its
+target has it after them) and not `collision_draw.c`'s head (`fn_1_19AC` addresses its
 data from `0x200`; with the zeros first it addresses from `0x1F0`). Giving
-`rep_00B0` `align:32` instead fails the link. It may be a data-only unit.
+`collision_draw` `align:32` instead fails the link. It may be a data-only unit.
 
 ## 2026-12-13: menus.rel `.data` owners
 

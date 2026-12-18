@@ -1,5 +1,5 @@
-#ifndef __UNUSED_REL_REP_02A8_H_
-#define __UNUSED_REL_REP_02A8_H_
+#ifndef __DEBUG_SOUND_TEST_H_
+#define __DEBUG_SOUND_TEST_H_
 
 #include "mssbTypes.h"
 
@@ -55,4 +55,4 @@ s32 fn_1_BF34(s16 fxid);
 void sndTestVoiceScreen(void);
 void fn_1_C188(void);
 
-#endif // !__UNUSED_REL_REP_02A8_H_
+#endif // !__DEBUG_SOUND_TEST_H_

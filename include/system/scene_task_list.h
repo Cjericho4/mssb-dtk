@@ -38,7 +38,7 @@ void removeCurrentDrawingItem(void);
 #ifndef DRAWING_PRIORITY_U16
 DrawingSceneStruct *insertSceneTask(void (*func)(void), u32 priority);
 #else
-/* debug.rel rep_0610 was built against a u16 priority: an int argument is narrowed
+/* debug.rel character_viewer was built against a u16 priority: an int argument is narrowed
  * by the implicit conversion (clrlwi scheduled after the other argument setup).
  * The definition and the DOL callers take u32 (u16 regresses both). */
 DrawingSceneStruct *insertSceneTask(void (*func)(void), u16 priority);

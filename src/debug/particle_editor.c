@@ -1,5 +1,5 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep7A28
-#include "debug/rep_7A28.h"
+#include "debug/particle_editor.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"

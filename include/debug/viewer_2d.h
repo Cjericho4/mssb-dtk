@@ -1,5 +1,5 @@
-#ifndef __UNUSED_REL_REP_0250_H_
-#define __UNUSED_REL_REP_0250_H_
+#ifndef __DEBUG_VIEWER_2D_H_
+#define __DEBUG_VIEWER_2D_H_
 
 #include "mssbTypes.h"
 
@@ -28,4 +28,4 @@ void fn_1_97B8(void);
 void fn_1_97E4(void);
 void fn_1_9AB0(void);
 
-#endif // !__UNUSED_REL_REP_0250_H_
+#endif // !__DEBUG_VIEWER_2D_H_

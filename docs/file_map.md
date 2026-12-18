@@ -548,7 +548,7 @@ supports a name: whichever unit holds `captainSelectUnloadCSSLoadRelated` at
 
 ### Units renamed in the 2026-12-17 naming round
 
-Renames and moves only: no unit boundary changed. The evidence is in each unit's own symbols. Paths are under `src/menus` unless they start with `game/`, `src/` or `libs/src/` (the DOL units that were in `src/Unknown`). Merges the
+Renames and moves only: no unit boundary changed. The evidence is in each unit's own symbols. Paths are under `src/menus` unless they start with `game/`, `src/` or `libs/src/` (the DOL units that were in `src/Unknown`, and the debug.rel units under `src/debug`). Merges the
 `.data` layout suggests (for example `text_33E70`/`text_35EC0` into `challenge/challenge_board.c`, or the
 `text_744C8`..`text_8082C` run) are still to be link-tested in their own change.
 
@@ -690,6 +690,18 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/frontend/menu_graphics_load.c` | `Unknown/File_0x8006cebc.c` | inferred | menu-graphics load/unload pair (file comment) |
 | `libs/src/Dolphin/gd/GDTexture.c` | `Unknown/File_0x800a1a70.c` | high | the SDK GD library (GDBase, GDPixel and GDTexture code in one unit; splitting it along the SDK files needs a splits change) |
 | `libs/src/HVQM4/hvqm4dec.c` | `Unknown/File_0x800dfdd4.c` | med | the HVQM4 1.3 decoder (strings in movie.c, SDK function names); the SDK file name is unknown |
+| `src/debug/debug_menu.c` | `debug/rep_0010.c` | high | the debug.rel root menu: `debugMenu_init`/`debugMenu_update` launch the 10 tools; shared GX helpers `debugSetupVtxFormat`, `debugDrawGrid` |
+| `src/debug/stadium_viewer/collision_draw.c` | `debug/rep_00B0.c` | high | collision prims, boxes and test ray drawn as a GD display list ("Gd Buffer overflow:%d"); used only by the stadium viewer, shares `gStadiumView` with it |
+| `src/debug/stadium_viewer/stadium_viewer.c` | `debug/rep_0138.c` | high | root menu row 0: stadium/variant select (`StadiumFiles_debug_8D0`), fog editor, free camera, collision ray tool |
+| `src/debug/viewer_2d.c` | `debug/rep_0250.c` | high | root menu row 1: "2D VIEWER" (`DebugTexFiles` pages) and "MOVIE VIEWER" ("TEST MOVIE 0..2") |
+| `src/debug/sound_test.c` | `debug/rep_02A8.c` | high | root menu row 6: "Voice Test", "Voice Test2", "Training Se Test", "SE Test", "Surround Test" screens |
+| `src/debug/character_viewer.c` | `debug/rep_0610.c` | med | root menu row 2: character select over CHAR_ID, the 2052-row model/motion file table, motion categories, lights and camera pages; mostly a motion viewer |
+| `src/debug/skin_test.c` | `debug/rep_74A0.c` | med | root menu row 4: "test/obj/skin/*/model11.dat" models in BONE_ONLY/MODEL_ONLY/MIX modes, plus its particle demo |
+| `src/debug/test_scenes.c` | `debug/rep_7730.c` | inferred | root menu rows 5 and 7: a sprite file viewer ("spr.c") and a 4-entry test menu (body sim, cos/rand test, chain sim, stadium texture test) |
+| `src/debug/debug_camera.c` | `debug/rep_7978.c` | high | `DbgCam` init, matrices, load and free-fly control used by three tools |
+| `src/debug/particle_editor.c` | `debug/rep_7A28.c` | high | root menu row 3: "Fire 0", "Fire 1", "Smoke", "Fireball" preset editor with a 3D preview |
+| `src/debug/movie_player.c` | `debug/rep_7BA0.c` | high | root menu row 8: plays `movie1FileDescriptorDebug` through `movie/movie.c` |
+| `src/debug/bat_sim.c` | `debug/rep_7BF0.c` | high | root menu row 9: bat rigid-body sim ("BAT MENU", "SIM NUM", "LENGTH", "MASS", "A:Sim Start X:Sim Step") |
 
 ---
 
@@ -707,7 +719,7 @@ completely disjoint, with nothing shared or common between them.
 | `main` | the DOL | 480 named + ~600 `auto_*` | `libs/src/` (`Dolphin`, `Musyx`, `C3`, `HVQM4`) and the game's DOL folders under `src/` | SDK libraries decompiled; every DOL unit holding a hand-named function now has a source file (see below) |
 | `game` | match REL | 92 | `src/game/**` | all 92 units have a file, sorted into the 14 folders documented above |
 | `menus` | menu REL | 75 | `src/menus/**` | 55 units with code, 1,233 functions in total. The four `captain_select/` units include the debug unlock menu. |
-| `debug` | the game's unused developer debug menu | 13 | `src/debug/**` | stubs for all 13 units, 307 functions |
+| `debug` | the game's unused developer debug menu | 13 | `src/debug/**` | all 13 units match; named for the root menu's tools in the 2026-12-17 naming round (the table of renamed units above), with the stadium viewer's two files in `stadium_viewer/`; `rep_7920.c` keeps its placeholder |
 
 ### DOL loader and movie playback
 
@@ -778,11 +790,11 @@ DOL function, `0x80026130`, is likewise reduced to a bare `blr` stub.
 Both are called from real, live call sites inside `debug.rel` (three for
 `fn_80048BEC`, two for `0x80026130`) — the REL is functional, it is only
 the DOL-side developer-only renderers it depends on that were removed
-from the shipped game. See `docs/match_grind/debug_debug_rep_7BF0.md`
+from the shipped game. See `docs/match_grind/debug_debug_bat_sim.md`
 for the full finding, exact call-site offsets, and the renderer's
 struct-argument layout.
 
-Debug menu entry 3 (`rep_7A28.c`) is a particle/effect parameter editor
+Debug menu entry 3 (`particle_editor.c`) is a particle/effect parameter editor
 (fire/smoke/fireball/tail presets across 4 tunable-field tables), not a
 camera viewer; its grid+sphere 3D view is a live preview pane for whichever
 preset is being edited.

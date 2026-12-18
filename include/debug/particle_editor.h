@@ -1,5 +1,5 @@
-#ifndef __UNUSED_REL_REP_7A28_H_
-#define __UNUSED_REL_REP_7A28_H_
+#ifndef __DEBUG_PARTICLE_EDITOR_H_
+#define __DEBUG_PARTICLE_EDITOR_H_
 
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
@@ -76,4 +76,4 @@ void fn_1_27E98(void);
 void fn_1_28118(void);
 void fn_1_28200(void);
 
-#endif // !__UNUSED_REL_REP_7A28_H_
+#endif // !__DEBUG_PARTICLE_EDITOR_H_

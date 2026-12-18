@@ -107,7 +107,7 @@ seen: main/system/merge_sort
 
 ### Read-modify-write differs from target → split into two statements, or test +=, -=, and x = x op k
 `x = (x & ~m) | b;` gave one load and one store, where the target does `x &= ~m;` then `x |= b;`. That split moved one function from 80.4 to 88.2. Writing `delta.y` as one `=` followed by `-=` matched the target's statement shape. For a field, `frameToStartSwing -= 4` emitted an extra store and scored 94.65, while `x = x - 4` did not. But `p->sizeA += 0.38` beat `p->sizeA = p->sizeA + 0.38` by about 4.5 points on two functions. Measure all three forms on each site.
-seen: debug/debug/rep_7730, debug/debug/rep_7978, game/game/stadium/sta_c2, game/game/batting/batter_ai
+seen: debug/debug/test_scenes, debug/debug/debug_camera, game/game/stadium/sta_c2, game/game/batting/batter_ai
 
 ### Commutative expression uses the same opcodes in other registers → swap the operands
 For `x = (x & MASK) | value`, the same opcodes landed in other registers. Writing `x = value | (x & MASK)` put the loaded value in an allocatable register. It fixed four functions, from 99.27 to 99.47 up to 100, and an adjacent block with them. Try operand swaps of commutative operators (`|`, `&`, `^`, `+`, `*`) before declaration sweeps. A swap inside a pointer-plus-int subscript made no difference. A common subexpression in a shared inputs block ranked last in the target. Check that block's commutative expressions before a declaration sweep.
@@ -124,7 +124,7 @@ seen: game/game/batting/charge_effects, game/game/batting/batter, main/ui/spani_
 
 ### Load or store order inside a condition or chained assignment differs → assign inside the expression
 `if (x <= (p = bound))` loads `x` first and keeps `p` in the same register. The embedded form gave 100 where the separate form gave 98.97. The same idea covers `switch (NODE_U16(item = cur, 0x1C))` (100 against 92.98 for a plain initialiser) and `if ((st = g.gameStatus) == X)` with the local declared last. Chained stores match a target that writes one value into two fields: `a->x = a->y = expr;` took one function from 92.74 to 99.28. `count = hugeAnimStruct.effectCount = 30;` kept `count` live and matched the target's `li`, while `count = 30; effectCount = count;` folded the constant away.
-seen: game/game/minigame/toy_field_hud, menus/menus/records_screen, debug/debug/rep_7978, game/game/stadium/sta_c2 and 6 more
+seen: game/game/minigame/toy_field_hud, menus/menus/records_screen, debug/debug/debug_camera, game/game/stadium/sta_c2 and 6 more
 
 ### Stack offsets of locals or stack-passed arguments are reversed → declare locals in reverse of the target's stack order
 In this compiler the first declared local takes the highest stack offset. Declaring `f32 outZ;` before `f32 outX;` fixed two stack-passed rows, and the same swap on register locals changed nothing. Declaring `Mtx local;` before a temp fixed two swapped matrix slots (99.61 to 100). Declaring `toBall` before `fwd` moved one function from 99.82 to 100. For struct arrays, declare `VecXZ a[2]` before `b[2]` to match the pointer offsets.
@@ -141,7 +141,7 @@ seen: game/game/fielding/fielder, game/pitching/pitcher_stamina.c, game/game/pit
 
 ### Return value register differs from target → return the variable that holds the value, or the new value
 If the target leaves a new value in r3 after a call, return it. Returning the updated global (`return (lbl[0] = lbl[0] * 0x5D588B65 + 1);`) moved one function from 98.89 to 100, where the void version used a dead r0. An argument register reused after a call with no reload means the callee returns that value (88.66 to 99.92). A literal `return -1;` emits li, while the target extends the live register, so return the variable (`return (s8)found;`).
-seen: menus/menus/main_menu, menus/menus/character_select/character_select, game/game/fielding/fielder, debug/debug/rep_7730 and 3 more
+seen: menus/menus/main_menu, menus/menus/character_select/character_select, game/game/fielding/fielder, debug/debug/test_scenes and 3 more
 
 ### Float register numbers or float load order differ → load operands into float locals, hoist loop constants, sweep float declarations
 Comparing `*a < *b` inline gave f0 and f1 swapped (97.78). Loading each into an `f32` local first gave 100. The target keeps loop-invariant `.sdata2` constants in registers across the loop. Hoisting thirteen of them into locals moved one function from 39.20 to 91.48. Long-lived f32 locals take FPR numbers in declaration order, but the best order varies per function. Declaring `dz` before `dx` gave 99.36 to 99.74 on one function and cost another about 0.4, so sweep each function.

@@ -1,5 +1,5 @@
-#ifndef __UNUSED_REL_REP_0010_H_
-#define __UNUSED_REL_REP_0010_H_
+#ifndef __DEBUG_DEBUG_MENU_H_
+#define __DEBUG_DEBUG_MENU_H_
 
 #include "mssbTypes.h"
 #include "Dolphin/GX/GXEnum.h"
@@ -31,4 +31,4 @@ void fn_1_16A0(void);
 void fn_1_1948(void);
 void fn_1_1240(struct RepQuad *quad);
 
-#endif // !__UNUSED_REL_REP_0010_H_
+#endif // !__DEBUG_DEBUG_MENU_H_

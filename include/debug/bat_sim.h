@@ -1,5 +1,5 @@
-#ifndef __UNUSED_REL_REP_7BF0_H_
-#define __UNUSED_REL_REP_7BF0_H_
+#ifndef __DEBUG_BAT_SIM_H_
+#define __DEBUG_BAT_SIM_H_
 
 #include "mssbTypes.h"
 
@@ -20,4 +20,4 @@ void fn_1_295E8(void);
 void fn_1_29A48(void);
 void fn_1_29A9C(void);
 
-#endif // !__UNUSED_REL_REP_7BF0_H_
+#endif // !__DEBUG_BAT_SIM_H_

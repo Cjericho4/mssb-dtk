@@ -56,7 +56,7 @@ seen: game/game/minigame/piranha_panic
 
 ### Compare opcode differs from the target (cmpwi or cmpw, cmplwi or cmplw) → take the operand's signedness from the target's compare
 A bare `u8` compare gives `cmplwi`. An `int` gives `cmpw`, and a `u32` counter gives `cmplwi`. An unsigned literal `0x10U` gives `cmplwi` on a u8 flag. Read the opcode first. An int colour moved bB_connectingBarrels from 76.38% to 78.99%. `lbz; cmpwi` against a constant (no `extsb`) is a `u8` field cast to `(int)`, e.g. `(int)g_Challenge.opponentCaptainCharID == CHAR_ID_BOWSERJR`.
-seen: debug/debug/rep_7BF0, debug/debug/rep_7730, game/game/ball/ball_physics, game/game/minigame/barrel_batter, and 15 more
+seen: debug/debug/bat_sim, debug/debug/test_scenes, game/game/ball/ball_physics, game/game/minigame/barrel_batter, and 15 more
 
 ### Store of li -1 where the target has li -1, not li 0xff → declare the field s8, or cast the destination if the global stays u8
 A `u8` field assigned -1 compiles to `li 0xff`. Retyping a shared header field broke a sibling (98.18% to 97.52%). Adding s8 views to five fields took them from 95.36% to 97.28%. One retype in bobomb_derby moved 98.18% to 95.60%, so measure each.
@@ -71,7 +71,7 @@ seen: main/frontend/menu_header, game/game/match_setup/versus_screens, game/game
 ### Byte compared with cmpwi, or read through extsb, in the target → make the byte s8, or cast the read to (s8)
 `lbz` then `cmpwi` means a signed byte. A `(s8)` cast on a `== 1` test gave `cmpwi` (97.3% to 100%), and fn_800415A8 went from 77.15% to 80.33%. Non-negative constants hide the sign, so check a `-1` compare on the same field.
 `lbz; extsb.` on a truth test is an s8 read: `(s8)u8field` folds to `cmplwi`, a read through an `s8` view (`((s8 *)&gameSettings)[0x3F]`) keeps the `extsb.` (startGameRelated).
-seen: debug/debug/rep_0138, debug/debug/rep_0610, debug/debug/rep_7730, game/game/baserunning/runner, main/frontend/start_game, and 10 more
+seen: debug/debug/stadium_viewer/stadium_viewer, debug/debug/character_viewer, debug/debug/test_scenes, game/game/baserunning/runner, main/frontend/start_game, and 10 more
 
 ### Byte or halfword local typed u8, s8, int or s32 → match the type the target loads and extends
 A u8 local with `(s8)` casts at each use scored 76.5, and an s8 local scored 80.58. When every use casts, retype the field to s8 and drop the casts. Identical code with only the extsb register swapped can also mean an s8 field: `int vol = field; vol = (s8)vol;` scored 99.82, and an s8 field assigned to the int local scored 100 (m_sound). An int local gives lbz and cmpwi, and s8 adds extsb. A u8 flag tested in each branch gave 100%, while s32 and BOOL gave 98.1%.
@@ -79,16 +79,16 @@ seen: game/pitching/pitcher, game/game/stadium/sta_c4, game/game/stats/stat_look
 
 ### clrlwi at parameter entry, present or missing → set the parameter width from the target's entry code; measure u8, u16, s32 and int
 A u16 parameter dropped a clrlwi the target has (70.81% to 75.97% as s32). A parameter masked at every use is narrow. A raw parameter is wide (fn_2_EC54 97.06% to 100% as s32). Two texture dimensions as int gave 99.67%.
-seen: debug/debug/rep_02A8, debug/debug/rep_7730, debug/debug/rep_7BF0, game/game/stadium/stadium_framework, and 8 more
+seen: debug/debug/sound_test, debug/debug/test_scenes, debug/debug/bat_sim, game/game/stadium/stadium_framework, and 8 more
 
 ### Callee return width shows as extsh, extsb or clrlwi in callers → prototype the callee to match the target
 A callee returning int removed an extsh at its callers, where the shared header said s16. A local s16 prototype added extsh for an s32-returning function. Declare a file-local prototype when the header is too narrow, and say why in a comment. MWCC always re-extends a u8 call result, so a u8 result stored to a u16 field with no clrlwi means the caller saw an int return, even when the definition must stay u8 to match (translateStarSwing: 93.4 to 100 with `int translateStarSwing(u8)` declared in the caller).
 Check pointer types too. In `particle_effects.c`, the result of `fn_800337CC` points to a `ParticleGroup`. The typed return lets `allocParticleEffect` use one implementation for all callers. Compare the allocator and all inlined copies together.
-seen: team_management/star_progression_menu, debug/debug/rep_7730, main/frontend/character_select, main/model/model, main/team_management/z_menu, and 8 more
+seen: team_management/star_progression_menu, debug/debug/test_scenes, main/frontend/character_select, main/model/model, main/team_management/z_menu, and 8 more
 
 ### u8 or BOOL result tested in the caller → measure both; u8 keeps clrlwi, BOOL can drop it, and a flag tested later can need u8
 A `u8` return whose caller tests `old != new` got a clrlwi, and BOOL removed it. A BOOL flag tested later emitted `mfcr; extrwi`, where `u8` gave `clrlwi.`. The CLZ idiom needed an int BOOL for its first two tests, and u8 scored worse in bobomb_derby.
-seen: debug/debug/rep_7730, debug/debug/rep_7BA0, game/game/minigame/bobomb_derby, game/game/stadium/sta_c2, and 7 more
+seen: debug/debug/test_scenes, debug/debug/movie_player, game/game/minigame/bobomb_derby, game/game/stadium/sta_c2, and 7 more
 
 ### clrlwi at the assignment, or at each use → the local's declared width
 A clrlwi at the assignment marks a u8 local. A mr there, with clrlwi at each use, marks an int local with `(u8)` casts at the uses. `u8 base` added a clrlwi after `currentBase - 1`, and int moved it from 99.12% to 100%. Where the target compares `clrlwi` of an earlier load and ours reloads the field with `lbz`, the source compared a saved u8 local (`u8 old = f; prev = old; ... old != f`), 99.82 to 100 (options_screen).
@@ -116,11 +116,11 @@ seen: game/game/baserunning/runner_base_rounding, game/game/match_setup/versus_s
 
 ### Signed or unsigned divide or shift by a constant gives srawi or srwi → write / on the signed value, or the unsigned shift, that the target shows
 Signed `/` by a power of two gave srawi and addze, and `>>` gave another form (fn_1_1DA54 79.5% to 87.2%). `(s32)(field / 2U)` avoids srwi on a u8 field. A bare `srwi` straight after `lbz` came from `u8field / 2` stored into an s8 byte (`((s8 *)&gameSettings)[0x3E]`); into a u8 byte, `>> 1` gave srawi and `/ 2U` gave `extrwi` (possiblyTransferDataBetweenDifferentRels 79.24 to 79.48, then 79.94 with all four sites). The magic 0x2AAAAAAB means divide by 12, not 3. A divisor of 20 came from the multiply-high sequence where the source had 40.
-seen: debug/debug/rep_7730, game/game/fielding/fielder, game/game/stadium/sta_c1, main/HVQM4/hvqm4dec, main/frontend/File_0x80049878, and 4 more
+seen: debug/debug/test_scenes, game/game/fielding/fielder, game/game/stadium/sta_c1, main/HVQM4/hvqm4dec, main/frontend/File_0x80049878, and 4 more
 
 ### Pointer compared with cmplwi, pointer difference folded to a constant, or pointer declared with a cast → void *, u32 casts, or a typed pointer declaration
 A bss word compared with cmplwi needed `void *` (94.55% to 95.45%). A char pointer difference folds to `li 6`, so cast both sides to u32. A struct pointer declared `T *` gives slwi, add and lwz with displacement, where a cast gives slwi and addi.
-seen: debug/debug/rep_0610, main/ui/spani_default, menus/menus/captain_select/captain_select, menus/menus/menu_boot, and 4 more
+seen: debug/debug/character_viewer, main/ui/spani_default, menus/menus/captain_select/captain_select, menus/menus/menu_boot, and 4 more
 
 ### Loop counter or index signedness changes the loop compare → u32 for cmplwi bounds, s32 for index forms; measure each
 A `u32` counter matched `cmplwi 0x64` in chain_chomp_sprint. A signed `%` kept a toggle loop exact (58.19% to 98.25%). An `(s32)` cast on a counter fixed a register but moved a later `li`. An `int` index gave `add` and `lhau` where `s32` gave the shared base with `lhax`.
@@ -132,7 +132,7 @@ seen: debug/debug/rep_7920, main/ui/ui_keyframe, main/ui/ui_draw, main/Unknown/F
 
 ### Same value, different instructions (n -= n / 1000 * 1000, 1 - x * 2, x ^ 1) → write the form the target shows
 `n %= 1000` matched where `n -= n / 1000 * 1000` scored 56.7. `rand() % 2 * -2 + 1` moved fn_3_16C878 from 98.04% to 98.71%. `x ^ 1` gives xori and `1 - x` gives subfic. `a += k` dropped a redundant extsh that `a = a + k` kept. `!(a < b)` took fn_3_AABF8 from 89.71% to 100%.
-seen: debug/debug/rep_0138, debug/debug/rep_0250, game/game/ball/ball_fielder_collision, game/game/fielding/fielder, and 3 more
+seen: debug/debug/stadium_viewer/stadium_viewer, debug/debug/viewer_2d, game/game/ball/ball_fielder_collision, game/game/fielding/fielder, and 3 more
 
 ### Declared size, prototype or type differs from a shared header and changes codegen → declare the real size or header prototype, and check every user
 `highLevelSimulationFlag` was declared u8[2] but the code stores [3], and [4] fixed the store order. A file-local `extern f(void)` hid the arguments the header passes. Retyping minigameFielderIndex to s8 broke two matched functions. FrameCountOfEntireGame was declared four ways in seven files.
@@ -144,7 +144,7 @@ seen: main/graphics/screen_capture, main/effects/hand_foot_effects, main/system/
 
 ### Mask written as ~N, or as shift then mask → write the literal or the mask form the target shows (andi. or rlwinm)
 `&= ~0x20` gave rlwinm, and the literal 0xFFDF gave the target's andi. `obj->_99 &= 0xFB` took fn_3_D196C from 93.72% to 99.71%. A halfword shifted by 16 after a load folds to zero, so mask first. `& 0xFF` matched clrlwi where a `(u8)` cast did not.
-seen: debug/debug/rep_0250, game/game/stadium/sta_c2, game/game/stadium/sta_c6, main/C3/actor/act, and 2 more
+seen: debug/debug/viewer_2d, game/game/stadium/sta_c2, game/game/stadium/sta_c6, main/C3/actor/act, and 2 more
 
 ### Unsigned value converted to float or double → add (s32) or (int) for the signed xoris sequence, and drop a cast that adds an unsigned one
 The signed conversion uses xoris with 0x43300000. Without `(s32)` on a u32 field, calculateHorizontalPower stayed at 99.96%. `(f32)(int)u8_field` matched a signed target (96.9% to 97.90%). Dropping a triple cast before `rand() % N` took fn_3_C366C from 95.58% to 98.49%.
@@ -176,7 +176,7 @@ seen: game/game/ball/ball_fielder_collision, game/game/minigame/barrel_batter, m
 
 ### u64 field read as f32 calls __cvt routines, or a u64 argument → raw f32 pointer read, or a u64 parameter
 A u64 field used as f32 called `__cvt_dbl_usll` and `__cvt_ull_flt`. `*(f32 *)((u8 *)p + off)` removed them (44.86% to 50.20%). A u64 argument takes register pair r5:r6, so the prototype has no extra int. `(s64)(4 << shiftAmt)` matched where the 64-bit shift form did not.
-seen: debug/debug/rep_7730, game/game/fielding/fielder, main/mcard/mcard_scene, twelve-small pass
+seen: debug/debug/test_scenes, game/game/fielding/fielder, main/mcard/mcard_scene, twelve-small pass
 
 ### Sign-bit or negative test (< 0, >= 0, >> 31) → write the test the target shows, since the spellings are not interchangeable
 `t < 0` gave the target's sign-bit insert where a `& 0x8000` test did not. `(u32)x >> 31` gave extsb and srwi when the if body falls through. `*(s32 *)(S + 0x78)` gave one cmpwi for `< 0` and `== 0`. `x--; if ((s8)x < 0)` needs two statements.

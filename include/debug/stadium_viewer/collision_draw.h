@@ -1,5 +1,5 @@
-#ifndef __UNUSED_REL_REP_00B0_H_
-#define __UNUSED_REL_REP_00B0_H_
+#ifndef __DEBUG_STADIUM_VIEWER_COLLISION_DRAW_H_
+#define __DEBUG_STADIUM_VIEWER_COLLISION_DRAW_H_
 
 #include "mssbTypes.h"
 #include "Dolphin/gd.h"
@@ -58,4 +58,4 @@ void fn_1_4290(f32 *box);
 u32 fn_1_4728(Vec *ray, Vec *out);
 void fn_1_4A24(PickState *st, DlPrim *p);
 
-#endif // !__UNUSED_REL_REP_00B0_H_
+#endif // !__DEBUG_STADIUM_VIEWER_COLLISION_DRAW_H_

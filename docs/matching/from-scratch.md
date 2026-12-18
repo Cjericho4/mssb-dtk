@@ -16,7 +16,7 @@ Problems met when a stub, a function or a whole file is written from nothing, an
 - Callee not inlined because of a misnamed prototype → fix the prototype name
 ### Stub `void f(void)` but call sites pass args or use a result → read the signature from entry registers and call sites
 Reads of r3 to r10 or f1 to f8 before any write are arguments. A first `cmpwi r3,0` or `mr rN,r3` is decisive. `li r3,<const>` before `blr` means an int return, and a value left in f1 at `blr` means f32. A `mr r3` before each call, with r3 unread after it, means one argument. A `!!x` before `blr` means BOOL. Adding an int return took one function from 86.90% to 100%. A missing caller does not confirm a signature, and some void stubs in the same family were correct.
-seen: debug/debug/rep_7730, debug/debug/rep_7BF0, game/game/fielding/fielder, game/game/ball/ball_physics and 3 more
+seen: debug/debug/test_scenes, debug/debug/bat_sim, game/game/fielding/fielder, game/game/ball/ball_physics and 3 more
 
 ### Same body already in the file or inlined elsewhere → write the small copy first, then paste it
 An equal-size neighbour that matches instruction for instruction can be pasted in one step: 0.62 to 99.29. A body that repeats an earlier one in the file hits 100% on the draft. Write an inlined helper as its own function first. Zero-caller copies done first turn the large functions into pastes. For a shared tail, copy the scoring sibling's expression forms, and check each branch polarity (`== 0` against `< 0`) against the target.
@@ -24,7 +24,7 @@ seen: game/game/stadium/sta_c2, menus/menus/main_menu, menus/menus/character_sel
 
 ### Header prototype disagrees with the real function → audit every caller, then fix the header
 Check every caller before changing a header. `fn_800B21A8` is void in two .c files and `(int mode)` in the header. Changing `(void)` to `(MenuScene* scene)` moved a draft from 79.93 to 93.50. Local prototypes worked when the header could not compile, such as a stdarg.h redeclaration or stale include/Unknown prototypes. In pitcher, local externs conflicted with the corrected header, so the header was fixed instead. When one function is declared with different parameters in several headers, the definition uses `void*` parameters.
-seen: debug/debug/rep_0138, main/model/actor_util, main/graphics/sprt, game/game/pitching/pitcher and 2 more
+seen: debug/debug/stadium_viewer/stadium_viewer, main/model/actor_util, main/graphics/sprt, game/game/pitching/pitcher and 2 more
 
 ### Partial body scores low → decode the asm block by block and draft every branch first
 Score rises with branch coverage. `salBuildCommandList` went from 0.04% as a stub to 16.04% with the top-level flow, then to 23.86% with every branch drafted. A block-by-block decode of the asm scored 42 to 68%, and approximate drafts scored 8 to 34%. For a large body, run a dedicated decode pass before the writer.

@@ -66,7 +66,7 @@ seen: game/game/baserunning/runner, game/game/fielding/fielder, game/game/stadiu
 
 ### Loop is mtctr/bdnz in ours but compare-and-branch in the target, or the reverse → add `if (i == N) i = N;` in the body, or write the true trip count
 A deliberate `if (i == 45) { i = 45; }` stops MWCC from converting a search loop to mtctr, and removing it gave mtctr. A loop with a visible outer count of 4 that MWCC fully unrolled matched the target's split once the real total of 40 was written (+21 points). Back-compute the count as ctr times the unroll factor, counting only slots that do work. The unroll factor in the target reflects the size of the original body, which is diagnosis only. When the target compares a counter that ours decrements through ctr, index the arrays by the counter in `while (i-- != 0)` (graphics/gx_perf_overlay, 88.41 to 100).
-seen: game/game/match_setup/versus_screens, game/game/fielding/fielder, debug/debug/rep_7730, game/game/ball/ball_physics, and 1 more
+seen: game/game/match_setup/versus_screens, game/game/fielding/fielder, debug/debug/test_scenes, game/game/ball/ball_physics, and 1 more
 
 ### Target walks with lbzu or lhzu, ours does not → write `*++p`, or put the increment in the loop test
 The addressing mode of each loop decides the source form. `*++p` gave lbzu (79.42 against 75.38 for the `p++` form). `while (pairs[++i][0] != END)` removed the lhzu post-index walk that stayed at 90.8 to 92.3 (98.37). An addi-incremented pointer in the target means a pointer walk, and lbzx means an index. Post-incremented s16 pointer walks gained about 4 and 1 points in fn_80024FA4.
@@ -89,12 +89,12 @@ A fully looped version of the 13-entry pool loop gave 72.58. Four unrolled group
 seen: main/Unknown/File_0x8001f228, main/Unknown/File_0x80018270, game/game/stadium/sta_c5, main/Unknown/File_0x8003a688
 
 ### Target tests at the top of the loop, or enters it through `b test` → `for (;;)` with an early break, or `while`; measure both
-Both step loops written as `for (;;) { if (cond) break; ... }` went from 85.84 to 96.11 (fn_8001B35C). A loop the target enters through `b test` gained 12 points and 1.5 points from the while or for form (debug REL rep_0610). The loop keyword alone moved one function from 99.46 to 99.90 (`while (TRUE)` against `for (;;)`, rep_00B0). A do-while matched a binding search with no pre-check (File_0x80024fa4), where the pre-checked form was worse.
-seen: main/model/model, main/Unknown/File_0x80024fa4, debug/debug/rep_0610, debug/debug/rep_00B0
+Both step loops written as `for (;;) { if (cond) break; ... }` went from 85.84 to 96.11 (fn_8001B35C). A loop the target enters through `b test` gained 12 points and 1.5 points from the while or for form (debug REL character_viewer). The loop keyword alone moved one function from 99.46 to 99.90 (`while (TRUE)` against `for (;;)`, collision_draw). A do-while matched a binding search with no pre-check (File_0x80024fa4), where the pre-checked form was worse.
+seen: main/model/model, main/Unknown/File_0x80024fa4, debug/debug/character_viewer, debug/debug/stadium_viewer/collision_draw
 
 ### Loop runs once, or its counter is 0 on entry → write the body once, with no back edge
-The bone-search loops in the target run once. The counter is 0 on entry, so the back edge never runs, and one block with the inner walk matched. In debug rep_0610, a one-player loop `for (k = 0; k < 1; k++)` explained constants held in callee-saved FPRs; hoisting them out of that loop took one function from 92.5 to 97.3.
-seen: main/Unknown/File_0x80013680, main/Unknown/File_0x800127f8, debug/debug/rep_0610
+The bone-search loops in the target run once. The counter is 0 on entry, so the back edge never runs, and one block with the inner walk matched. In debug character_viewer, a one-player loop `for (k = 0; k < 1; k++)` explained constants held in callee-saved FPRs; hoisting them out of that loop took one function from 92.5 to 97.3.
+seen: main/Unknown/File_0x80013680, main/Unknown/File_0x800127f8, debug/debug/character_viewer
 
 ### Loop reloads a struct field or bound on each pass → read it once into locals before the loop, or keep the per-pass read; measure both
 In fielder, `->pos.x` and `->pos.z` reloaded on every pass, and two float locals read once before the loop matched. Caching a loop bound in challenge/challenge_map_objects regressed from 98.41 to 73.49, and the per-iteration read matched. A bound written inline in the condition, `i < (cond ? 1 : 0x14)`, stopped a full unroll that a `count` local caused (m_sound, 0.00 to 99.55).
@@ -126,7 +126,7 @@ seen: main/file/disk_read, chunk 2 units (fielder loop)
 
 ### Loop index scales a stride and becomes a running accumulator → declare the index `u16`
 With an `s32` index, `j * 0x90` became a running `+= 0x90`. The target recomputes `(u16)j * 0x90` on each pass (clrlwi and mulli), and a `u16 j` reproduced it.
-seen: debug/debug/rep_7730
+seen: debug/debug/test_scenes
 
 ### ctr loop matches except its base displacement, or a field is stored then reloaded → change the index offset, or write the fixed-trip loop over both elements
 `for (i = 9; i >= 1; i--)` with `[i+3] = [i+2]` gave the target's base 0x6c, and `for (i = 12; i > 3; i--)` with `[i] = [i-1]` gave 0x84. Hand-unrolling scored 43. Exact bounds count: `i >= 2` with an explicit trailing store scored 100, and `i >= 1` scored 97.4. The reload of the next iteration's load came from `for (i = 0; i < 2; i++)` over `[13+i]` and `[1+i]` (warioWaluStarHit 86.1 to 99.03).

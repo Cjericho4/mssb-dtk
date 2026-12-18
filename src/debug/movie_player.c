@@ -1,6 +1,6 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep7BA0
 #define SQRT2_LINKAGE static
-#include "debug/rep_7BA0.h"
+#include "debug/movie_player.h"
 #include "header_rep_data.h"
 #include "system/scene_task_list.h"
 #include "system/memory_stack.h"

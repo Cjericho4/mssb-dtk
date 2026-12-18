@@ -1,7 +1,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep0610
 #define DRAWING_PRIORITY_U16
-#include "debug/rep_0610.h"
-#include "debug/rep_0010.h"
+#include "debug/character_viewer.h"
+#include "debug/debug_menu.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"

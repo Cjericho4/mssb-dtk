@@ -1,6 +1,6 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep02A8
 #define SQRT2_LINKAGE static
-#include "debug/rep_02A8.h"
+#include "debug/sound_test.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"

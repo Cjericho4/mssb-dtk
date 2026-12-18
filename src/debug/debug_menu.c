@@ -31,7 +31,7 @@ inline const f32 *getRepLeadData_rep0010(void) {
 #include "C3/skinning.h"
 #include "graphics/texture_header.h"
 #include "game/match_setup/match_loading.h"
-#include "debug/rep_0010.h"
+#include "debug/debug_menu.h"
 
 typedef struct RepQuad {
     /* 0x00 */ u32 tag;

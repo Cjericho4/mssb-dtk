@@ -108,7 +108,7 @@ extern int loadAndAnimateCharacter(int, int);
 extern f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin, f32 nextMax);
 
 /* g_PadInput: the pad state readControllers fills each frame, one 0x20-byte
- * PadInput per port (0x80 bytes) from PADRead. rep_7BF0.c passes hold/trg/rep
+ * PadInput per port (0x80 bytes) from PADRead. bat_sim.c passes hold/trg/rep
  * to menuInput; UpdateControllerInputs reads the stick and trigger bytes. */
 typedef struct PadInput {
     /* 0x00 */ E(u16, INPUT_BUTTON) hold;
