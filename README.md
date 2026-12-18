@@ -60,9 +60,9 @@ Repository layout
 | `src/game` | `game.rel`: the baseball match, minigames, practice and challenge play. See [docs/file_map.md](docs/file_map.md). |
 | `src/menus` | `menus.rel`: the menus and their scenes. |
 | `src/debug` | `debug.rel`: the game's unused developer debug menu. |
-| `src/Dolphin`, `src/Musyx`, `src/C3` | SDK, sound and engine libraries in `main.dol`. |
+| `libs/src`, `libs/include` | The libraries Nintendo and Metrowerks supplied, linked into `main.dol`: the Dolphin SDK with the C library and debugger stub (`Dolphin`, `PowerPC_EABI_Support`, `stl`), the MusyX sound engine (`Musyx`), and the character pipeline (`C3`, `charPipeline`). |
 | `src/Unknown`, `src/text`, `src/challenge` | Game code in `main.dol`. Files under `src/Unknown` are named by address until their purpose is known. |
-| `include` | Headers, mirroring `src`. |
+| `include` | The game's headers, mirroring `src`. |
 | `config/<VERSION>` | `config.yml`, `splits.txt` and `symbols.txt` for each version. |
 | `docs` | Project notes: splits and symbols, matching notes, file maps and per-file match checkpoints (`docs/match_grind`). |
 | `tools` | Build, matching and Ghidra helper scripts. |

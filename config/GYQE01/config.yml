@@ -17,7 +17,7 @@ block_relocations:
   end: 0x800EE5E0
 
 # The MusyX DSP microcode, extracted at build time so the binary stays out of git
-# (included by src/Musyx/dsp_import.c).
+# (included by libs/src/Musyx/dsp_import.c).
 extract:
 - symbol: dspSlave
   binary: musyx/dspSlave.bin

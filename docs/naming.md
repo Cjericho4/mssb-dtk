@@ -24,6 +24,7 @@ These rules describe what the repo already does. Where existing names break them
 ## Source files
 
 - **`snake_case.c`**, named for what the file does: `stadium_select.c`, `team_management_screens.c`, `captain_model_load.c`.
+- **Library code goes in `libs/`.** `libs/src/` and `libs/include/` hold the code Nintendo and Metrowerks supplied (Dolphin SDK, MusyX, the character pipeline). `src/` and `include/` hold only the game's own code.
 - **The folder is the category.** `src/game/<category>/` for the match REL (see [file_map.md](file_map.md)). `src/menus/` folders such as `captain_select/` are used once a category has more than one file. DOL files belong in a subsystem folder too; `src/Unknown/` is where DOL files wait until they have one.
 - **Placeholder file names:** `File_0x<address>.c` (DOL), `rep_XXXX.c` and `text_XXXXX.c` (RELs). `text_XXXXX.c` units in menus.rel are address-window cuts, not recovered file boundaries, so one may belong with its neighbour. Merge units only when the evidence shows where the real boundary is, and keep splits changes in their own commit.
 - **Generic descriptive names are fine.** When the evidence shows what a file does but not what the developers called it, a plain name like `star_effect_glow.c` beats keeping `rep_0730.c`. Tag it `inferred` in `file_map.md`.

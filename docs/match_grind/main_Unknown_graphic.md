@@ -11,4 +11,4 @@ Status: complete
   - No real function precedes drawThreadMain in the split, so no game function can do the conversion earlier.
 - Optional splits tidy (not applied): ending graphic's `.rodata` at 0x800E77FB and `.sdata` at 0x803CBAD4 (the rest is padding before the next unit) gave 100% in the objdiff unit view with 4 files OK; the report already scores both 100 without it.
 - Draw callbacks receive the current node. Some menu callbacks still use a void parameter list.
-- 0xFFFFFF in GXSetCopyClear is the max 24-bit Z value; include/Dolphin has no GX_MAX_Z24 constant.
+- 0xFFFFFF in GXSetCopyClear is the max 24-bit Z value; libs/include/Dolphin has no GX_MAX_Z24 constant.

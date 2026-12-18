@@ -212,7 +212,8 @@ cflags_base = [
     "-sdata2 8",
     "-DVERNUM={version_num}",
     "-i include",
-    "-i include/stl"
+    "-i libs/include",
+    "-i libs/include/stl"
 ]
 
 # Debug flags
@@ -811,7 +812,8 @@ config.libs = [
             "-str reuse",
             "-nosyspath",
             "-i include",
-            "-i include/stl",
+            "-i libs/include",
+            "-i libs/include/stl",
             f"-i build/{config.version}/include",
             f"-DVERSION={version_num}",
             "-DNONMATCHING=0",],
@@ -1050,6 +1052,17 @@ def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
 
 # the rels don't strip their unused functions/data
 config.rel_strip_partial = False
+
+# The libraries Nintendo and Metrowerks supplied (Dolphin SDK with the C library
+# and debugger stub, MusyX, the character pipeline) live in libs/src; the game's
+# own code is in src/. Object names stay relative to their source folder, so
+# unit names don't depend on which folder a file is in.
+LIBS_SRC_DIR = "libs/src"
+LIB_SOURCE_ROOTS = ("Dolphin/", "Musyx/", "C3/")
+for lib in config.libs:
+    for obj in lib["objects"]:
+        if obj.name.startswith(LIB_SOURCE_ROOTS):
+            obj.options["src_dir"] = LIBS_SRC_DIR
 
 # Optional extra categories for progress tracking
 # Adjust as desired for your project
