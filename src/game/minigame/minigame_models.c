@@ -216,7 +216,7 @@ typedef struct {
 #define PM_WALL(i) ((MaybeWallBallStruct*)((u8*)&g_Minigame + MINIGAME_OFFSET(wallBallStruct) + (i) * PM_WALL_SIZE))
 
 extern void wallBall_spawnWallHitPuff(MaybeWallBallStruct* wall, u8 flag);
-extern void fn_3_1666B0(MaybeWallBallStruct* wall);
+extern void starSparks_spawnAtPos(MaybeWallBallStruct* wall);
 
 static u8 lbl_3_bss_B6C0[0x40];
 static f32 machineRecoil;
@@ -757,7 +757,7 @@ void mm_UpdateWallBallBlocks(void) {
             idx = i + 0xF4;
         } else {
             idx = i + 0x10A;
-            fn_3_1666B0(wall);
+            starSparks_spawnAtPos(wall);
         }
         fx = &FX(idx);
         fx->visible = TRUE;

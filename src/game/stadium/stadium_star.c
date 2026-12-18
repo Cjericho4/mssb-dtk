@@ -8,7 +8,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "Unknown/File_0x800b0a14.h"
 
-// The part of the shared effects block (lbl_3_common_bss_35154, used by ~30 units) that the
+// The part of the shared effects block (g_SceneEffects, used by ~30 units) that the
 // stadium star effect owns.
 typedef struct _StadiumStarState {
     /*0x000*/ u8 _000[0x3AC];
@@ -29,19 +29,19 @@ typedef struct _StadiumStarState {
 #define STADIUM_STAR_MAX_STARS 5
 #define SFX_STAR_AWARDED 0x19D
 
-extern StadiumStarState lbl_3_common_bss_35154;
+extern StadiumStarState g_SceneEffects;
 
 // .text:0x000CB7E8 size:0xC0 mapped:0x8070A87C
 void stadiumStarAwarded(f32 x, f32 y, f32 z) {
-    lbl_3_common_bss_35154.starPos.x = x;
-    lbl_3_common_bss_35154.starPos.y = y;
-    lbl_3_common_bss_35154.starPos.z = z;
-    lbl_3_common_bss_35154.starRot.z = 0.0f;
-    lbl_3_common_bss_35154.starRot.y = 0.0f;
-    lbl_3_common_bss_35154.starRot.x = 0.0f;
-    lbl_3_common_bss_35154.starFrames = STADIUM_STAR_FRAMES;
-    lbl_3_common_bss_35154.starActive = TRUE;
-    lbl_3_common_bss_35154.flags |= 4;
+    g_SceneEffects.starPos.x = x;
+    g_SceneEffects.starPos.y = y;
+    g_SceneEffects.starPos.z = z;
+    g_SceneEffects.starRot.z = 0.0f;
+    g_SceneEffects.starRot.y = 0.0f;
+    g_SceneEffects.starRot.x = 0.0f;
+    g_SceneEffects.starFrames = STADIUM_STAR_FRAMES;
+    g_SceneEffects.starActive = TRUE;
+    g_SceneEffects.flags |= 4;
     insertSceneTask(stadiumStarAnimation, (u16)(currentDrawingItem->priority + 1));
     playSoundEffect(SFX_STAR_AWARDED);
     if (g_GameLogic.TeamStars[g_GameLogic.teamBatting] < STADIUM_STAR_MAX_STARS) {
@@ -52,18 +52,18 @@ void stadiumStarAwarded(f32 x, f32 y, f32 z) {
 
 // .text:0x000CB7D4 size:0x14 mapped:0x8070A868
 void fn_3_CB7D4(void) {
-    lbl_3_common_bss_35154.starFrames = 0;
+    g_SceneEffects.starFrames = 0;
 }
 
 // .text:0x000CB738 size:0x9C mapped:0x8070A7CC
 void stadiumStarAnimation(void) {
-    StadiumStarState* star = &lbl_3_common_bss_35154;
+    StadiumStarState* star = &g_SceneEffects;
 
     if (g_d_GameSettings._55 != 0 || star->_479 != 0 || star->starFrames-- == 0) {
         star->starActive = FALSE;
         removeCurrentDrawingItem();
     } else {
-        fn_3_BD8D8();
+        stadiumStar_installDrawHooks();
         star->starPos.y += -0.03125f;
         star->starRot.y += 0.15707964f;
     }

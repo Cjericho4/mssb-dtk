@@ -1184,8 +1184,8 @@ void fn_3_21C90(void);
 void fn_3_21DE4(void);
 void fn_3_21C7C(int, int);
 void fn_3_219CC(void);
-void fn_3_249E8(int);
-void fn_3_24ADC(int, int);
+void animSetup_applyFielderEntry(int);
+void animSetup_applyEntry(int, int);
 BOOL fn_3_2273C(int);
 BOOL fn_3_2281C(int);
 void fn_3_BA150(void);
@@ -1193,7 +1193,7 @@ extern void** getAnimObjectActor(void*);
 static s16 lbl_3_bss_B67C[14];
 static s16 lbl_3_bss_B67A;
 static s16 pad_05_0000B678_bss;
-void fn_3_BBBC4(void);
+void screenParticles_startFromScript(void);
 void fn_3_7BC0C(void);
 void fn_3_7BBF8(void);
 void setScissorMode(int);
@@ -3188,19 +3188,19 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 2;
             continue;
         case 40:
-            fn_3_24ADC(ctx->_0000[1], 0);
+            animSetup_applyEntry(ctx->_0000[1], 0);
             ctx->_0000 += 2;
             continue;
         case 100:
-            fn_3_24ADC(ctx->_0000[1], 1);
+            animSetup_applyEntry(ctx->_0000[1], 1);
             ctx->_0000 += 2;
             continue;
         case 62:
             if (g_Batter.batterHand == 1) {
-                fn_3_24ADC(ctx->_0000[1], 0);
+                animSetup_applyEntry(ctx->_0000[1], 0);
                 ctx->_0000 += 3;
             } else {
-                fn_3_24ADC(ctx->_0000[2], 0);
+                animSetup_applyEntry(ctx->_0000[2], 0);
                 ctx->_0000 += 3;
             }
             continue;
@@ -3499,10 +3499,10 @@ BOOL fn_3_FDB30(void) {
         case 72:
             if (gl->Team_CaptainRosterLoc[gs->humanTeamNumber] ==
                 ANIM_OBJ(lbl_3_data_1E434[ctx->_0000[1]].slot)->_257) {
-                fn_3_24ADC(ctx->_0000[1], 0);
+                animSetup_applyEntry(ctx->_0000[1], 0);
                 ctx->_0000 += 3;
             } else {
-                fn_3_24ADC(ctx->_0000[2], 0);
+                animSetup_applyEntry(ctx->_0000[2], 0);
                 ctx->_0000 += 3;
             }
             continue;
@@ -3517,7 +3517,7 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 1;
             continue;
         case 75:
-            fn_3_249E8(ctx->_0000[1]);
+            animSetup_applyFielderEntry(ctx->_0000[1]);
             ctx->_0000 += 2;
             continue;
         case 78:
@@ -3525,7 +3525,7 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 2;
             continue;
         case 79:
-            fn_3_BBBC4();
+            screenParticles_startFromScript();
             ctx->_0000 += 1;
             continue;
         case 80:

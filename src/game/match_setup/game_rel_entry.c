@@ -58,7 +58,7 @@ static u32 lbl_3_bss_0;
 
 void _prolog(void) {
     insertSceneTask(transferSomeValuesOnMatchLoad, 1);
-    fn_3_C0824();
+    sceneFx_queueClearPaused();
     fn_80036C88(lbl_3_data_118, &lbl_3_data_118[ARRAY_COUNT(lbl_3_data_118) / 2]);
     fn_800B0D28(&lbl_3_data_118[ARRAY_COUNT(lbl_3_data_118) / 2]);
     fn_8004B270();
@@ -67,7 +67,7 @@ void _prolog(void) {
 void _epilog(void) {
     g_d_GameSettings._55 = 0;
     maybeUpdateFunctionPointer(NULL);
-    fn_3_BF20C();
+    sceneFx_clearAnimEventHooks();
 }
 
 void fn_3_258(void) {

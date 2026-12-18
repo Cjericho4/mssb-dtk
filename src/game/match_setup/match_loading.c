@@ -33,7 +33,7 @@ extern struct {
 extern u8 animRelated[0x124];
 extern u8 lbl_8037169C[0x1C];
 extern s8 lbl_803C6CF8[0x708];
-extern u8 lbl_3_common_bss_35154[0x480];
+extern u8 g_SceneEffects[0x480];
 extern u8 audioFileDescriptors[0x39C];
 extern MatchFileDescriptor CharacterFiles[];
 
@@ -311,7 +311,7 @@ void fn_3_59F40(void) {
         }
         break;
     case 8:
-        if (lbl_3_common_bss_35154[0x3B0] == 0) {
+        if (g_SceneEffects[0x3B0] == 0) {
             g_UnkSimulation_31AC0.step++;
         }
         break;

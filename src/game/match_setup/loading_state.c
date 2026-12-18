@@ -23,7 +23,7 @@ extern struct {
 } lbl_803716B8;
 
 extern MatchFileDescriptor StadiumFiles[];
-extern u8 lbl_3_common_bss_35154[0x480];
+extern u8 g_SceneEffects[0x480];
 extern void fn_800229CC(void);
 
 void manageLoadingState(void) {
@@ -81,7 +81,7 @@ void manageLoadingState(void) {
         }
         break;
     case 5:
-        if (lbl_3_common_bss_35154[0x3B0] == 0) {
+        if (g_SceneEffects[0x3B0] == 0) {
             node->state = 6;
         }
         break;

@@ -38,7 +38,7 @@ extern void baseballCTRLSetScale(f32 x, f32 y, f32 z, int model);
 extern void setContactWordSprite(int kind, f32 x, f32 y, f32 z);
 extern void applyUniformScaleToObject(f32 scale, int model);
 
-// The part of the shared effects block (lbl_3_common_bss_35154) this unit reads.
+// The part of the shared effects block (g_SceneEffects) this unit reads.
 extern struct {
     /*0x000*/ u8 _000[4];
     /*0x004*/ TextureHeader* textures;
@@ -46,7 +46,7 @@ extern struct {
     /*0x3AC*/ u32 flags;
     /*0x3B0*/ u8 _3B0[0x47A - 0x3B0];
     /*0x47A*/ u16 garlicSplitFrames[2];
-} lbl_3_common_bss_35154;
+} g_SceneEffects;
 
 // One entry of the ball trail table, indexed by trail type. `texture` holds a
 // record index into the game texture container until fn_3_6750C resolves it.
@@ -187,7 +187,7 @@ void AnimBlr(void) {
 void fn_3_6A160(void) {
     int type;
 
-    if (g_Ball.framesSinceHit == 0 && (lbl_3_common_bss_35154.flags & 3) == 0) {
+    if (g_Ball.framesSinceHit == 0 && (g_SceneEffects.flags & 3) == 0) {
         if (g_Batter.captainStarSwingActivated != 0 || g_Batter.didNonCaptainStarSwingConnect != 0) {
             type = 4;
         } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
@@ -303,7 +303,7 @@ void ballAnimations(void) {
     if (g_Ball.warioWaluGarlicIsActive) {
         index = 14;
         isWaluigi = g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_WARIO;
-        if (g_Ball.framesUntilBallHitsGround <= lbl_3_common_bss_35154.garlicSplitFrames[isWaluigi != FALSE]) {
+        if (g_Ball.framesUntilBallHitsGround <= g_SceneEffects.garlicSplitFrames[isWaluigi != FALSE]) {
             index = isWaluigi + 15;
         }
         garlicIndex = index;
@@ -1134,10 +1134,10 @@ void setupBallTrailEffect(int type, u16 duration) {
     lbl_3_bss_16A0 = type;
     if (type == 10) {
         lbl_3_data_6880[type].texture =
-            &lbl_3_common_bss_35154.textures->records[lbl_3_data_6940[g_Pitcher.charID] + 0x21];
+            &g_SceneEffects.textures->records[lbl_3_data_6940[g_Pitcher.charID] + 0x21];
     } else if (type == 11) {
         lbl_3_data_6880[type].texture =
-            &lbl_3_common_bss_35154.textures->records[lbl_3_data_6940[g_Batter.charID] + 0x21];
+            &g_SceneEffects.textures->records[lbl_3_data_6940[g_Batter.charID] + 0x21];
     }
     lbl_3_bss_16A8 = 255.0f;
     if (duration == 0) {

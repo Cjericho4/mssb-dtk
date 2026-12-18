@@ -21,7 +21,7 @@ typedef struct {
     s32 _04[20];
 } Rep3C80Emitter;
 
-extern struct { void* _00; void* texture; } lbl_3_common_bss_35154;
+extern struct { void* _00; void* texture; } g_SceneEffects;
 extern u8 lbl_800FC0FC[][3];
 extern void fn_8002955C(VecXYZ*, int, void*);
 extern void fn_80030D88(VecXYZ*, VecXYZ*, void*, int);
@@ -55,8 +55,8 @@ void fn_3_15F648(int collisionType, int animByte, VecXYZ* position, VecXYZ* velo
     if (animByte == 1) {
         speed = PSVECMag((Vec*)velocity);
         if (speed >= (f32)sSpeedThresholds[1] / 100000.0f) {
-            sEmitter0.texture = lbl_3_common_bss_35154.texture;
-            sBurst1.texture = lbl_3_common_bss_35154.texture;
+            sEmitter0.texture = g_SceneEffects.texture;
+            sBurst1.texture = g_SceneEffects.texture;
             fn_8002955C(position, 0, &sEmitter0);
             fn_80030D88(position, velocity, &sBurst1, 5);
         }
@@ -67,7 +67,7 @@ void fn_3_15F648(int collisionType, int animByte, VecXYZ* position, VecXYZ* velo
     speed = PSVECMag((Vec*)velocity);
     if (speed >= (f32)sSpeedThresholds[0] / 100000.0f) {
         Rep3C80Burst* burst = &sBurst0;
-        burst->texture = lbl_3_common_bss_35154.texture;
+        burst->texture = g_SceneEffects.texture;
         burst->color = ((u32)lbl_800FC0FC[burstType][0] << 24) |
                        (((u32)lbl_800FC0FC[burstType][1] & 0xFF) << 16) |
                        ((u32)lbl_800FC0FC[burstType][2] << 8);
@@ -80,7 +80,7 @@ void fn_3_15F648(int collisionType, int animByte, VecXYZ* position, VecXYZ* velo
         case 1:
         case 3:
         case 7:
-            sEmitter1.texture = lbl_3_common_bss_35154.texture;
+            sEmitter1.texture = g_SceneEffects.texture;
             fn_8002955C(position, 0, &sEmitter1);
             break;
         }

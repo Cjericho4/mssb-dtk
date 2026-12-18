@@ -10,7 +10,7 @@
 
 extern s16 pitchConstantsArray[][7];
 
-// The part of the shared effects block (lbl_3_common_bss_35154, used by ~30 units) that this
+// The part of the shared effects block (g_SceneEffects, used by ~30 units) that this
 // unit reads: a pointer-sized value at +0x4, and an in-use flag at +0x464.
 typedef struct _StarSwingSharedEffectsBlock {
     u8 _000[0x4];
@@ -20,7 +20,7 @@ typedef struct _StarSwingSharedEffectsBlock {
     u8 _466[0x480 - 0x466];
 } StarSwingSharedEffectsBlock;
 
-extern StarSwingSharedEffectsBlock lbl_3_common_bss_35154;
+extern StarSwingSharedEffectsBlock g_SceneEffects;
 
 extern void setDaisyStarEffectTarget(VecXYZ* pos);
 extern void setPeachStarEffectTarget(VecXYZ* pos);
@@ -133,7 +133,7 @@ void peachDaisyStarEffect_setup(int side) {
 
     switch (mode) {
     case 0:
-        if (lbl_3_common_bss_35154.unk464 != 0) {
+        if (g_SceneEffects.unk464 != 0) {
             break;
         }
 
@@ -156,11 +156,11 @@ void peachDaisyStarEffect_setup(int side) {
             vB.z = g_Pitcher.ballCurrentPosition.z;
 
             if (side) {
-                daisyPitchEffect.unk0 = lbl_3_common_bss_35154.unk4;
+                daisyPitchEffect.unk0 = g_SceneEffects.unk4;
                 daisyPitchEffect.frames = starPitchTargets[side].frameCount;
                 spawnDaisyStarEffect(&vB, &vA, &daisyPitchEffect);
             } else {
-                starPitchTargets[side].texture = lbl_3_common_bss_35154.unk4;
+                starPitchTargets[side].texture = g_SceneEffects.unk4;
                 spawnPeachStarEffect((Vec*)&vB, (Vec*)&vA, &starPitchTargets[side]);
             }
         }
@@ -169,7 +169,7 @@ void peachDaisyStarEffect_setup(int side) {
     case 1:
     case 2:
         if (side) {
-            daisySwingEffect.unk0 = lbl_3_common_bss_35154.unk4;
+            daisySwingEffect.unk0 = g_SceneEffects.unk4;
             memcpy(&vA, &g_Ball.AtBat_Contact_BallPos, sizeof(VecXYZ));
 
             i = 0;
@@ -194,7 +194,7 @@ void peachDaisyStarEffect_setup(int side) {
         } else {
             f32 lo, range;
 
-            starSwingTargets[side].texture = lbl_3_common_bss_35154.unk4;
+            starSwingTargets[side].texture = g_SceneEffects.unk4;
             lo = (f32)starSwingTargets[side].target[0] / 100000.0f / 100.0f;
             range = (f32)starSwingTargets[side].target[1] / 100000.0f / 100.0f - lo;
 

@@ -40,7 +40,7 @@ static const GXColor fogBlack = {0, 0, 0, 0};
 extern void fn_80023F0C(void* source, void* destination, s32 sourceX, s32 sourceY,
                        s32 width, s32 height, s32 destinationX, s32 destinationY);
 extern int checkObjectVisibility(int mode, void* box, MtxPtr matrix);
-extern u8 lbl_3_common_bss_35154[];
+extern u8 g_SceneEffects[];
 extern void fn_8003A2C0(void);
 extern void fn_8003AE5C(u8 mode);
 extern u32 GXGetTexObjHeight(GXTexObj* texture);
@@ -355,7 +355,7 @@ void updateStadiumFileHeaders(void* file) {
 
     texture = bytes + *(u32*)(bytes + 0x28);
     convertTextureHeader(texture);
-    *(void**)(lbl_3_common_bss_35154 + 0x3B4) = texture + 4;
+    *(void**)(g_SceneEffects + 0x3B4) = texture + 4;
     setSunLocation(g_d_GameSettings.StadiumID, g_d_GameSettings.miniGameStadiumIndicator);
 
     if (*(u32*)(bytes + 0x2C) != 0) {
@@ -481,8 +481,8 @@ void drawStadiumObjects(void) {
     if (hugeAnimStruct._307E == 0) {
         return;
     }
-    lbl_3_common_bss_35154[0x3E0] = g_GameLogic.sceneID != SCENE_ID_AT_BAT;
-    if (lbl_3_common_bss_35154[0x3E0]) {
+    g_SceneEffects[0x3E0] = g_GameLogic.sceneID != SCENE_ID_AT_BAT;
+    if (g_SceneEffects[0x3E0]) {
         sunRelated(fn_80052768_getCamera(0)->view);
     }
     fn_3_B8C08(fn_80052768_getCamera(0)->view);
@@ -550,7 +550,7 @@ void drawStadiumObjects(void) {
         break;
     }
     addDrawCallback(0, &lbl_3_data_93C[drawBufferIndex]);
-    if (lbl_3_common_bss_35154[0x3E0] != 0) {
+    if (g_SceneEffects[0x3E0] != 0) {
         drawSun();
     }
     lbl_803C5090[0x1D] = light->_0C;

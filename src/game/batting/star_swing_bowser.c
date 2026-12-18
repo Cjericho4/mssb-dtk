@@ -13,7 +13,7 @@ typedef struct {
     VecXYZ previousPosition;
 } Rep3C28SceneFx;
 
-extern Rep3C28SceneFx lbl_3_common_bss_35154;
+extern Rep3C28SceneFx g_SceneEffects;
 extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;
 
 typedef struct {
@@ -42,10 +42,10 @@ void fn_3_15F574(void) {
         effectIndex = frames > 0;
     }
 
-    position = &lbl_3_common_bss_35154.position;
-    PSVECSubtract((Vec*)&lbl_3_common_bss_35154.previousPosition, (Vec*)position, (Vec*)&delta);
+    position = &g_SceneEffects.position;
+    PSVECSubtract((Vec*)&g_SceneEffects.previousPosition, (Vec*)position, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
-        lbl_3_data_27C98[effectIndex].texture = lbl_3_common_bss_35154.texture;
+        lbl_3_data_27C98[effectIndex].texture = g_SceneEffects.texture;
         if (lbl_80366158._28 == FALSE) {
             fn_8002C2D0(position, &delta, &lbl_3_data_27C98[effectIndex]);
         }

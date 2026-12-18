@@ -14,7 +14,7 @@
 #include "Unknown/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
 
-// One effect slot of the shared effects block (lbl_3_common_bss_35154), 0x5C bytes each.
+// One effect slot of the shared effects block (g_SceneEffects), 0x5C bytes each.
 typedef struct _ActorFxSlot {
     /*0x00*/ f32 unk0;
     /*0x04*/ f32 frame;
@@ -37,7 +37,7 @@ typedef struct _ActorFxBlock {
     /*0x47A*/ u8 _47A[0x480 - 0x47A];
 } ActorFxBlock;
 
-// A drawing entry of the lbl_3_data_285A8 table, 0x20 bytes.
+// A drawing entry of the sActorFxCharHeightOffsets table, 0x20 bytes.
 typedef struct _ActorTransformEntry {
     /*0x00*/ u32 _00;
     /*0x04*/ void (*draw)(struct _ActorTransformEntry* entry);
@@ -93,9 +93,9 @@ typedef struct _ActorTransformModel {
     /*0x60*/ f32 animTime;
 } ActorTransformModel;
 
-extern ActorFxBlock lbl_3_common_bss_35154;
+extern ActorFxBlock g_SceneEffects;
 // Per-character vertical offset of the effect, in 1/100000 units.
-static s32 lbl_3_data_285A8[NUM_CHOOSABLE_CHARACTERS] = {
+static s32 sActorFxCharHeightOffsets[NUM_CHOOSABLE_CHARACTERS] = {
     -250000, -250000, -250000, -200000, -200000, -200000,
     -250000, -240000, -240000, -250000, -200000, -150000,
     -200000, -200000, -250000, -350000, -200000, -250000,
@@ -116,15 +116,15 @@ static s32 lbl_3_data_28680[18] = {
 };
 
 #define E_ { 0, mUpdateActorTransformAndAnimation }
-static ActorTransformEntry lbl_3_data_286C8[9][2] = {
+static ActorTransformEntry sActorFxDrawEntries[9][2] = {
     { E_, E_ }, { E_, E_ }, { E_, E_ }, { E_, E_ }, { E_, E_ },
     { E_, E_ }, { E_, E_ }, { E_, E_ }, { E_, E_ },
 };
 #undef E_
 
-// Per-slot "already queued this frame" flags, cleared once per frame by fn_3_1690C0.
-static E(u8, BOOL) lbl_3_data_28908[9] = { FALSE };
-static u8 lbl_3_data_28914[10] = { 0 };
+// Per-slot "already queued this frame" flags, cleared once per frame by actorFx_resetFrameFlags.
+static E(u8, BOOL) sActorFxDrawnThisFrame[9] = { FALSE };
+static u8 sActorFxLoopFlags[10] = { 0 };
 static u16 lbl_3_data_2891E = 9;
 static u16 lbl_3_data_28920 = 9;
 static u16 lbl_3_data_28922 = 9;
@@ -140,19 +140,19 @@ extern void addDrawCallback(s32 arg0, void* arg1);
 extern void fn_800BDA24(void* arg);
 
 // .text:0x00169150 size:0x2C
-void fn_3_169150(void) {
-    insertSceneTask(fn_3_1690C0, 0);
+void actorFx_queueFrameReset(void) {
+    insertSceneTask(actorFx_resetFrameFlags, 0);
 }
 
 // .text:0x001690C0 size:0x90
-void fn_3_1690C0(void) {
+void actorFx_resetFrameFlags(void) {
     int i;
 
-    memset(lbl_3_data_28908, 0, sizeof(lbl_3_data_28908));
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    memset(sActorFxDrawnThisFrame, 0, sizeof(sActorFxDrawnThisFrame));
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects._479 != 0) {
         removeCurrentDrawingItem();
     } else {
-        u8* flags = &lbl_3_data_28914[8];
+        u8* flags = &sActorFxLoopFlags[8];
         i = 8;
         do {
             *flags &= 0xFD;
@@ -167,7 +167,7 @@ void displayChem_antiChemGraphics(int fielder, BOOL anti) {
     ActorTransformNode* node;
 
     if (ANIM_OBJ(fielder) != NULL) {
-        node = (ActorTransformNode*)insertSceneTask(fn_3_168DFC, (u16)(currentDrawingItem->priority + 1));
+        node = (ActorTransformNode*)insertSceneTask(actorFx_updateOneShot, (u16)(currentDrawingItem->priority + 1));
         node->slot = fielder;
         node->frame = 0;
         node->scale = lbl_3_data_28680[13] / 100000.0f;
@@ -185,23 +185,23 @@ void displayChem_antiChemGraphics(int fielder, BOOL anti) {
 }
 
 // .text:0x00168DFC size:0x1A4 mapped:0x807A7E90
-void fn_3_168DFC(void) {
+void actorFx_updateOneShot(void) {
     ActorTransformNode* node = (ActorTransformNode*)currentDrawingItem;
     ActorTransformEntry* entry;
     ActorTransformActor* actor;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects._479 != 0) {
         removeCurrentDrawingItem();
-    } else if (lbl_3_data_28908[node->slot] != 0) {
+    } else if (sActorFxDrawnThisFrame[node->slot] != 0) {
         removeCurrentDrawingItem();
     } else {
-        lbl_3_data_28908[node->slot] = TRUE;
+        sActorFxDrawnThisFrame[node->slot] = TRUE;
         actor = ANIM_OBJ(node->slot);
-        entry = &lbl_3_data_286C8[node->slot][drawBufferIndex];
+        entry = &sActorFxDrawEntries[node->slot][drawBufferIndex];
         entry->draw = mUpdateActorTransformAndAnimation;
         entry->frame = node->frame;
         entry->pos.x = node->pos.x;
-        entry->pos.y = node->pos.y + lbl_3_data_285A8[actor->charId] / 100000.0f;
+        entry->pos.y = node->pos.y + sActorFxCharHeightOffsets[actor->charId] / 100000.0f;
         entry->pos.z = node->pos.z;
         entry->scale = node->scale;
         entry->modelIndex = node->modelIndex;
@@ -211,19 +211,19 @@ void fn_3_168DFC(void) {
             node->frame++;
         }
         addDrawCallback(0, entry);
-        if (node->frame >= lbl_3_common_bss_35154.slots[node->slotA].frames) {
+        if (node->frame >= g_SceneEffects.slots[node->slotA].frames) {
             removeCurrentDrawingItem();
         }
     }
 }
 
 // .text:0x00168CD8 size:0x124 mapped:0x807A7D6C
-void fn_3_168CD8(ActorTransformActor* actor, f32 value) {
+void actorFx_onAnimEventOneShot(ActorTransformActor* actor, f32 value) {
     ActorTransformNode* node;
     int animIndex = actor->animIndex;
 
     if (value == lbl_3_data_28680[14] / 100000.0f && actor != NULL) {
-        node = (ActorTransformNode*)insertSceneTask(fn_3_168DFC, (u16)(currentDrawingItem->priority + 1));
+        node = (ActorTransformNode*)insertSceneTask(actorFx_updateOneShot, (u16)(currentDrawingItem->priority + 1));
         node->slot = animIndex;
         node->frame = 0;
         node->scale = lbl_3_data_28680[15] / 100000.0f;
@@ -243,9 +243,9 @@ void mUpdateActorTransformAndAnimation(ActorTransformEntry* entry) {
     Mtx mtx;
     Mtx rot;
 
-    model = (ActorTransformModel*)(lbl_3_common_bss_35154.models + entry->modelIndex * 0x90 + 0x34);
-    slot = &lbl_3_common_bss_35154.slots[entry->slotA];
-    handle = lbl_3_common_bss_35154.slots[entry->slotA].handle;
+    model = (ActorTransformModel*)(g_SceneEffects.models + entry->modelIndex * 0x90 + 0x34);
+    slot = &g_SceneEffects.slots[entry->slotA];
+    handle = g_SceneEffects.slots[entry->slotA].handle;
     view = returnFloatFromModeIndex(returnsCurrentMode())->view;
     PSMTXTrans(mtx,
                lbl_3_data_28680[entry->offsetIndex * 3 + 1] / 100000.0f,
@@ -276,15 +276,15 @@ void mUpdateActorTransformAndAnimation(ActorTransformEntry* entry) {
 }
 
 // .text:0x0016892C size:0x140 mapped:0x807A79C0
-void fn_3_16892C(ActorTransformActor* actor, f32 value, s16 arg) {
+void actorFx_onAnimEventLoop(ActorTransformActor* actor, f32 value, s16 arg) {
     ActorTransformNode* node;
     int animIndex = actor->animIndex;
 
     if (value == lbl_3_data_28680[16] / 100000.0f) {
-        if ((lbl_3_data_28914[animIndex] & 1) == 0) {
-            lbl_3_data_28914[animIndex] |= 1;
+        if ((sActorFxLoopFlags[animIndex] & 1) == 0) {
+            sActorFxLoopFlags[animIndex] |= 1;
             if (actor != NULL) {
-                node = (ActorTransformNode*)insertSceneTask(fn_3_168704, (u16)(currentDrawingItem->priority + 1));
+                node = (ActorTransformNode*)insertSceneTask(actorFx_updateLoop, (u16)(currentDrawingItem->priority + 1));
                 node->slot = animIndex;
                 node->frame = 0;
                 node->scale = lbl_3_data_28680[17] / 100000.0f;
@@ -296,33 +296,33 @@ void fn_3_16892C(ActorTransformActor* actor, f32 value, s16 arg) {
             }
         }
     }
-    lbl_3_data_28914[animIndex] |= 2;
+    sActorFxLoopFlags[animIndex] |= 2;
 }
 
 // .text:0x00168704 size:0x228 mapped:0x807A7798
-void fn_3_168704(void) {
+void actorFx_updateLoop(void) {
     ActorTransformNode* node = (ActorTransformNode*)currentDrawingItem;
     ActorTransformEntry* entry;
     ActorTransformActor* actor;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154._479 != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects._479 != 0) {
         removeCurrentDrawingItem();
-    } else if (lbl_3_data_28908[node->slot] != 0) {
+    } else if (sActorFxDrawnThisFrame[node->slot] != 0) {
         if (lbl_80366158._28 != 0) {
-            lbl_3_data_28914[node->slot] &= ~1;
+            sActorFxLoopFlags[node->slot] &= ~1;
         }
         removeCurrentDrawingItem();
-    } else if ((lbl_3_data_28914[node->slot] & 2) == 0) {
-        lbl_3_data_28914[node->slot] &= ~1;
+    } else if ((sActorFxLoopFlags[node->slot] & 2) == 0) {
+        sActorFxLoopFlags[node->slot] &= ~1;
         removeCurrentDrawingItem();
     } else {
-        lbl_3_data_28908[node->slot] = TRUE;
+        sActorFxDrawnThisFrame[node->slot] = TRUE;
         actor = ANIM_OBJ(node->slot);
-        entry = &lbl_3_data_286C8[node->slot][drawBufferIndex];
-        entry->draw = fn_3_168414;
+        entry = &sActorFxDrawEntries[node->slot][drawBufferIndex];
+        entry->draw = actorFx_drawLoop;
         entry->frame = node->frame;
         getAnimRelatedCoordinates(node->slot, lbl_3_data_28922, &entry->pos);
-        entry->pos.y += lbl_3_data_285A8[actor->charId] / 100000.0f;
+        entry->pos.y += sActorFxCharHeightOffsets[actor->charId] / 100000.0f;
         entry->scale = lbl_3_data_28680[13] / 100000.0f;
         entry->modelIndex = node->modelIndex;
         entry->slotA = node->slotA;
@@ -337,7 +337,7 @@ void fn_3_168704(void) {
 }
 
 // .text:0x00168414 size:0x2F0 mapped:0x807A74A8
-void fn_3_168414(ActorTransformEntry* entry) {
+void actorFx_drawLoop(ActorTransformEntry* entry) {
     ActorTransformChild* child;
     void* handles[2];
     ActorFxSlot* slots[2];
@@ -347,11 +347,11 @@ void fn_3_168414(ActorTransformEntry* entry) {
     MtxPtr view;
     int i;
 
-    model = (ActorTransformModel*)(lbl_3_common_bss_35154.models + entry->modelIndex * 0x90 + 0x34);
-    slots[0] = &lbl_3_common_bss_35154.slots[entry->slotA];
-    slots[1] = &lbl_3_common_bss_35154.slots[entry->slotB];
-    handles[0] = lbl_3_common_bss_35154.slots[entry->slotA].handle;
-    handles[1] = lbl_3_common_bss_35154.slots[entry->slotB].handle;
+    model = (ActorTransformModel*)(g_SceneEffects.models + entry->modelIndex * 0x90 + 0x34);
+    slots[0] = &g_SceneEffects.slots[entry->slotA];
+    slots[1] = &g_SceneEffects.slots[entry->slotB];
+    handles[0] = g_SceneEffects.slots[entry->slotA].handle;
+    handles[1] = g_SceneEffects.slots[entry->slotB].handle;
 
     view = returnFloatFromModeIndex(returnsCurrentMode())->view;
     PSMTXTrans(mtx,

@@ -24,7 +24,7 @@ typedef struct _FireEmitterConfig {
     /*0x04*/ u8 _04[0x58 - 0x4];
 } FireEmitterConfig;
 
-// The part of the shared effects block (lbl_3_common_bss_35154, used by ~30 units) that this
+// The part of the shared effects block (g_SceneEffects, used by ~30 units) that this
 // unit touches.
 typedef struct _FireSharedBlock {
     /*0x000*/ u8 _000[0x4];
@@ -40,7 +40,7 @@ typedef struct _FireAnimActor {
     /*0x25A*/ u8 mirrored;
 } FireAnimActor;
 
-extern FireSharedBlock lbl_3_common_bss_35154;
+extern FireSharedBlock g_SceneEffects;
 #define ANIM_OBJ(i) ((FireAnimActor*)hugeAnimStruct.objects[i])
 extern struct {
     u8 _00[0x28];
@@ -218,7 +218,7 @@ void fn_3_CB6EC(f32 x, f32 y, f32 z) {
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    lbl_3_data_18268.texture = lbl_3_common_bss_35154.burstTexture;
+    lbl_3_data_18268.texture = g_SceneEffects.burstTexture;
     fn_8002955C(&pos, 0, &lbl_3_data_18268);
 }
 
@@ -244,10 +244,10 @@ void fn_3_CB538(int mode) {
     } else {
         state = g_Ball.framesSinceHit > 0;
     }
-    PSVECSubtract(&lbl_3_common_bss_35154.trailEnd, &lbl_3_common_bss_35154.trailStart, &dir);
+    PSVECSubtract(&g_SceneEffects.trailEnd, &g_SceneEffects.trailStart, &dir);
     if (PSVECMag(&dir)) {
         lbl_3_data_17DC0[state][0].texture = lbl_3_data_17DC0[state][1].texture = lbl_3_data_17DC0[state][2].texture =
-            lbl_3_data_18180[state].texture = lbl_3_common_bss_35154.burstTexture;
+            lbl_3_data_18180[state].texture = g_SceneEffects.burstTexture;
         if (mode == 2) {
             lbl_3_data_17DC0[state][0].effectId = 0x1B;
             lbl_3_data_17DC0[state][1].effectId = 0x1C;
@@ -255,14 +255,14 @@ void fn_3_CB538(int mode) {
             lbl_3_data_17DC0[state][0].effectId = 0x15;
             lbl_3_data_17DC0[state][1].effectId = 7;
         }
-        fn_8002F5F4(&lbl_3_common_bss_35154.trailStart, &dir, &lbl_3_data_18180[state]);
+        fn_8002F5F4(&g_SceneEffects.trailStart, &dir, &lbl_3_data_18180[state]);
         if (lbl_80366158._28 == 0) {
             for (i = 1; i < 3; i++) {
-                fn_80030D88(&lbl_3_common_bss_35154.trailStart, &dir, &lbl_3_data_17DC0[state][i], 5);
+                fn_80030D88(&g_SceneEffects.trailStart, &dir, &lbl_3_data_17DC0[state][i], 5);
             }
             PSVECNormalize(&dir, &dir);
-            PSVECSubtract(&lbl_3_common_bss_35154.trailStart, &lbl_3_common_bss_35154.trailEnd, &back);
-            fn_80030470(&lbl_3_common_bss_35154.trailStart, &dir, &back, &lbl_3_data_17DC0[state][0], 5);
+            PSVECSubtract(&g_SceneEffects.trailStart, &g_SceneEffects.trailEnd, &back);
+            fn_80030470(&g_SceneEffects.trailStart, &dir, &back, &lbl_3_data_17DC0[state][0], 5);
         }
     }
 }
@@ -276,7 +276,7 @@ void animatePitchersHandOnFire(void) {
 
     if (PSVECMag(&lbl_3_data_1824C) && actor != NULL) {
         lbl_3_data_17DC0[3][0].texture = lbl_3_data_17DC0[3][1].texture = lbl_3_data_17DC0[3][2].texture =
-            lbl_3_common_bss_35154.burstTexture;
+            g_SceneEffects.burstTexture;
         lbl_3_data_17DC0[3][0].effectId = 0x15;
         lbl_3_data_17DC0[3][1].effectId = 7;
         anim = 0x1A;

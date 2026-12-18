@@ -6,11 +6,11 @@
 
 struct _MagiAnimObj;
 
-void fn_3_1666B0(Vec* pos);
+void starSparks_spawnAtPos(Vec* pos);
 void fn_3_16689C(void);
 void magikoopaAnimationRelated(void);
 void applyStarRelatedTransformations(void);
-void fn_3_166C30(struct _MagiAnimObj* obj, s8 node);
+void starSparks_spawnAtBone(struct _MagiAnimObj* obj, s8 node);
 void fn_3_166D40(void);
 void fn_3_166E04(void);
 void fn_3_166FCC(void);

@@ -76,7 +76,7 @@ typedef struct _StarHitCameraState {
     /*0x4*/ f32 angle;
 } StarHitCameraState;
 
-// The part of the shared effects block (lbl_3_common_bss_35154, used by ~30 units) that this
+// The part of the shared effects block (g_SceneEffects, used by ~30 units) that this
 // unit touches.
 typedef struct _StarHitSharedBlock {
     /*0x000*/ u8 _000[0x3AC];
@@ -87,19 +87,19 @@ typedef struct _StarHitSharedBlock {
 extern StarHitState animRelated;
 extern StarHitPlayState lbl_3_common_bss_32220;
 extern StarHitCameraState lbl_3_common_bss_3223C;
-extern StarHitSharedBlock lbl_3_common_bss_35154;
+extern StarHitSharedBlock g_SceneEffects;
 
-extern void fn_3_BD4F0(void);
+extern void captainStarEffect_stop(void);
 extern void animationRelated(f32 x, f32 y, f32 z, BOOL afterHit);
-extern void fn_3_BD6AC(BOOL flag, f32 x, f32 y, f32 z);
+extern void captainStarEffect_start(BOOL flag, f32 x, f32 y, f32 z);
 extern void setContactWordSprite(int type, f32 x, f32 y, f32 z);
 extern void pauseAnimations(void);
 extern void fn_3_CABB4(void);
 extern void fn_80011578(void);
 extern void fn_3_CB344(int actorIndex, int starType);
 extern void chargeAnimRelated(void);
-extern void fn_3_C0770(void);
-extern void fn_3_C07B0(void);
+extern void batterSwingTrail_stop(void);
+extern void batterSwingTrail_start(void);
 
 // .text:0x0006AB58 size:0x368 mapped:0x806A9BEC
 void animateChargeSprites(void) {
@@ -113,7 +113,7 @@ void animateChargeSprites(void) {
     fn_3_6A83C();
     animateStarHits_Pitches();
     fn_3_6A300();
-    if (g_Ball.framesSinceHit == 0 && (lbl_3_common_bss_35154.flags & 3) == 0) {
+    if (g_Ball.framesSinceHit == 0 && (g_SceneEffects.flags & 3) == 0) {
         if (g_Batter.captainStarSwingActivated != 0 || g_Batter.didNonCaptainStarSwingConnect != 0) {
             type = 4;
         } else if (g_Batter.hitGeneralType == BAT_CONTACT_TYPE_BUNT) {
@@ -152,9 +152,9 @@ void fn_3_6AA98(void) {
         if (type == 3 || type == 4) {
             chargeAnimRelated();
         } else if (type == 9) {
-            fn_3_C0770();
+            batterSwingTrail_stop();
         } else if (lbl_3_common_bss_32220.phase == 2 && type == 2) {
-            fn_3_C07B0();
+            batterSwingTrail_start();
         }
     }
 }
@@ -233,7 +233,7 @@ void fn_3_6A83C(void) {
 void animateStarHits_Pitches(void) {
     if (g_Pitcher.pitchTotalTimeCounter <= 0) {
         if (animRelated.hitPhase != 0) {
-            fn_3_BD4F0();
+            captainStarEffect_stop();
             animRelated.hitPhase = 0;
         }
         return;
@@ -242,7 +242,7 @@ void animateStarHits_Pitches(void) {
         fn_3_CB1B0(0, g_Pitcher.starPitchType, g_Pitcher.windupCountdownUntilBallReleased);
     }
     if (g_Ball.pitchHangtimeCounter == 1) {
-        fn_3_BD6AC(FALSE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+        captainStarEffect_start(FALSE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
         switch (g_Pitcher.starPitchType) {
             case CAPTAIN_STAR_TYPE_MARIO:
             case CAPTAIN_STAR_TYPE_LUIGI:
@@ -267,7 +267,7 @@ void animateStarHits_Pitches(void) {
         animationRelated(g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z, g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)
             && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_MARIO && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_LUIGI) {
-            fn_3_BD4F0();
+            captainStarEffect_stop();
             animRelated.hitPhase = 0;
             return;
         }
@@ -276,7 +276,7 @@ void animateStarHits_Pitches(void) {
         animationRelated(g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z, g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)
             && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_YOSHI && g_Ball.currentStarSwing != CAPTAIN_STAR_TYPE_BIRDO) {
-            fn_3_BD4F0();
+            captainStarEffect_stop();
             animRelated.hitPhase = 0;
             return;
         }
@@ -285,26 +285,26 @@ void animateStarHits_Pitches(void) {
         switch (g_Ball.currentStarSwing) {
             case CAPTAIN_STAR_TYPE_MARIO:
             case CAPTAIN_STAR_TYPE_LUIGI:
-                fn_3_BD6AC(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+                captainStarEffect_start(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
                 animRelated.hitPhase = 1;
                 break;
             case CAPTAIN_STAR_TYPE_PEACH:
             case CAPTAIN_STAR_TYPE_DAISY:
-                fn_3_BD6AC(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+                captainStarEffect_start(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
                 break;
             case CAPTAIN_STAR_TYPE_YOSHI:
             case CAPTAIN_STAR_TYPE_BIRDO:
-                fn_3_BD6AC(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+                captainStarEffect_start(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
                 animRelated.hitPhase = 3;
                 break;
             case CAPTAIN_STAR_TYPE_BOWSER:
             case CAPTAIN_STAR_TYPE_BOWSERJR:
-                fn_3_BD6AC(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+                captainStarEffect_start(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
                 animRelated.hitPhase = 4;
                 break;
             case CAPTAIN_STAR_TYPE_WARIO:
             case CAPTAIN_STAR_TYPE_WALUIGI:
-                fn_3_BD6AC(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
+                captainStarEffect_start(TRUE, g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z);
                 animRelated.hitPhase = 5;
                 break;
         }
@@ -313,7 +313,7 @@ void animateStarHits_Pitches(void) {
         animationRelated(g_Ball.AtBat_Contact_BallPos.x, -g_Ball.AtBat_Contact_BallPos.y, g_Ball.AtBat_Contact_BallPos.z, g_Ball.framesSinceHit >= 1);
         if ((g_Ball.framesSinceHit >= 0 || g_Ball.postPitchResultCounter >= 0 || g_GameLogic.gameStatus == GAME_STATUS_DEFAULT)
             && g_Ball.currentStarSwing == 0) {
-            fn_3_BD4F0();
+            captainStarEffect_stop();
             animRelated.hitPhase = 0;
         }
     }

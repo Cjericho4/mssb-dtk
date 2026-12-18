@@ -48,7 +48,7 @@ extern MGMinigame g_Minigame;
 extern u8 animRelated[0x124];
 extern f32 bB_barrelConsts[6];
 extern u8 lbl_80366158[0x30];
-extern u8 lbl_3_common_bss_35154[];
+extern u8 g_SceneEffects[];
 
 extern void fn_8002F5F4(Vec* start, Vec* dir, void* header);
 extern void fn_80030D88(Vec* start, Vec* dir, MGFxSlot* slot, int arg);
@@ -285,7 +285,7 @@ BOOL piranhaPanic_updateSpitTrailEffect(MGTrailEffect* effect) {
                 if (PSVECMag(&dir)) {
                     spitTrailSlots[0].texture = spitTrailSlots[1].texture =
                         spitTrailSlots[2].texture = *(u32*)&animRelated[0x6C];
-                    spitTrailHeader.texture = *(u32*)&lbl_3_common_bss_35154[4];
+                    spitTrailHeader.texture = *(u32*)&g_SceneEffects[4];
                     if (obj->_1C <= 3 && obj->_1C >= 0) {
                         ids = minigameFxEffectIds[obj->_1C];
                         spitTrailSlots[0].effectId = ids[0];

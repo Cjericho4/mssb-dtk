@@ -27,7 +27,7 @@ typedef struct {
     u8 remaining;
 } Rep3D50Node;
 
-extern Rep3D50Shared lbl_3_common_bss_35154;
+extern Rep3D50Shared g_SceneEffects;
 extern u8 lbl_80366158[];
 u32 lbl_3_data_281F0[8][0x10] = {
     {
@@ -83,7 +83,7 @@ void fn_3_160814(int side) {
     u16 priority;
     int nodeSide;
     u8 tableSide;
-    if (lbl_3_common_bss_35154.active == 0) {
+    if (g_SceneEffects.active == 0) {
         priority = currentDrawingItem->priority + 1;
         node = (Rep3D50Node*)insertSceneTask(fn_3_160578, priority);
         lbl_3_bss_B9B8.node = node;
@@ -94,7 +94,7 @@ void fn_3_160814(int side) {
         lbl_3_bss_B9B8.node->delay = *(u32*)((u8*)lbl_3_data_283F0 + nodeSide * 0x10);
         lbl_3_bss_B9B8.node->remaining = 0;
         tableSide = lbl_3_bss_B9B8.node->side;
-        lbl_3_common_bss_35154.duration[tableSide != 0] = *(u32*)((u8*)lbl_3_data_28410 + (tableSide << 2));
+        g_SceneEffects.duration[tableSide != 0] = *(u32*)((u8*)lbl_3_data_28410 + (tableSide << 2));
     }
 }
 
@@ -104,11 +104,11 @@ void fn_3_160578(void) {
     VecXYZ delta;
     int effectIndex;
 
-    if (g_d_GameSettings._55 != 0 || lbl_3_common_bss_35154.enabled != 0) {
+    if (g_d_GameSettings._55 != 0 || g_SceneEffects.enabled != 0) {
         removeCurrentDrawingItem();
         return;
     }
-    if (*(u8*)((u8*)&lbl_3_common_bss_35154 + 0x466) == 0) {
+    if (*(u8*)((u8*)&g_SceneEffects + 0x466) == 0) {
         lbl_3_bss_B9B8.node = 0;
         removeCurrentDrawingItem();
         return;
@@ -135,25 +135,25 @@ void fn_3_160578(void) {
     if (node->side != 0) {
         effectIndex += 4;
     }
-    PSVECSubtract((Vec*)&lbl_3_common_bss_35154.previousPosition, (Vec*)&lbl_3_common_bss_35154.position, (Vec*)&delta);
+    PSVECSubtract((Vec*)&g_SceneEffects.previousPosition, (Vec*)&g_SceneEffects.position, (Vec*)&delta);
     if (PSVECMag((Vec*)&delta)) {
-        *(u32*)((u8*)lbl_3_data_281F0 + effectIndex * 0x40) = *(u32*)((u8*)&lbl_3_common_bss_35154 + 4);
-        fn_8002C2D0(&lbl_3_common_bss_35154.position, &delta, (u8*)lbl_3_data_281F0 + effectIndex * 0x40);
+        *(u32*)((u8*)lbl_3_data_281F0 + effectIndex * 0x40) = *(u32*)((u8*)&g_SceneEffects + 4);
+        fn_8002C2D0(&g_SceneEffects.position, &delta, (u8*)lbl_3_data_281F0 + effectIndex * 0x40);
     }
     ballPosition.x = *(f32*)((u8*)&g_Ball + 0x1A80);
     ballPosition.y = -*(f32*)((u8*)&g_Ball + 0x1A84);
     ballPosition.z = *(f32*)((u8*)&g_Ball + 0x1A88);
     if (effectIndex % 4 == 3) {
-        PSVECSubtract((Vec*)&lbl_3_common_bss_35154._458, (Vec*)&ballPosition, (Vec*)&delta);
+        PSVECSubtract((Vec*)&g_SceneEffects._458, (Vec*)&ballPosition, (Vec*)&delta);
         if (PSVECMag((Vec*)&delta)) {
-            if (g_Ball.framesUntilBallHitsGround == lbl_3_common_bss_35154.duration[node->side != 0]) {
+            if (g_Ball.framesUntilBallHitsGround == g_SceneEffects.duration[node->side != 0]) {
                 effectIndex--;
             }
             fn_8002C2D0(&ballPosition, &delta, (u8*)lbl_3_data_281F0 + effectIndex * 0x40);
         }
     }
     if (node->state == 2) {
-        memcpy(lbl_3_common_bss_35154._458, &ballPosition, sizeof(VecXYZ));
+        memcpy(g_SceneEffects._458, &ballPosition, sizeof(VecXYZ));
     }
     node->remaining = node->delay;
     if (node->delay != 0) {

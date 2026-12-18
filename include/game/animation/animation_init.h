@@ -66,12 +66,12 @@ typedef struct AnimScreenState {
     /*0x281*/ u8 _281[0x288 - 0x281];
 } AnimScreenState;
 
-void fn_3_249E8(int setupIndex);
-void fn_3_24ADC(int setupIndex, int queueAnim);
-void fn_3_24DBC(int value);
-void fn_3_24EA0(void);
+void animSetup_applyFielderEntry(int setupIndex);
+void animSetup_applyEntry(int setupIndex, int queueAnim);
+void animSetup_resetState(int value);
+void animSetup_clearSlots(void);
 void fn_3_24F20(void);
-void fn_3_24F24(int scriptIndex);
+void animSetup_startScript(int scriptIndex);
 void initializeAnimations(void);
 
 #endif // !__GAME_ANIMATION_ANIMATION_INIT_H_

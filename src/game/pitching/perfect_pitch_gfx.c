@@ -72,7 +72,7 @@ typedef struct _PerfectPitchState {
     /*0x24*/ u8 _24[0x5C - 0x24];
 } PerfectPitchState;
 
-// The part of the shared effects block (lbl_3_common_bss_35154, used by ~30 units) that this
+// The part of the shared effects block (g_SceneEffects, used by ~30 units) that this
 // unit touches.
 typedef struct _PerfectPitchSharedBlock {
     /*0x000*/ u8 _000[0x10];
@@ -88,7 +88,7 @@ typedef struct _PerfectPitchSharedBlock {
     /*0x468*/ u8 _468[0x480 - 0x468];
 } PerfectPitchSharedBlock;
 
-extern PerfectPitchSharedBlock lbl_3_common_bss_35154;
+extern PerfectPitchSharedBlock g_SceneEffects;
 #define ANIM_OBJ(i) ((PerfectPitchActor*)hugeAnimStruct.objects[i])
 extern u8 drawBufferIndex;
 extern struct {
@@ -118,7 +118,7 @@ void fn_3_CB344(int actorIndex, int starType) {
             && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
         maybeConfigureChargeEffectGraphics(actorIndex);
     }
-    lbl_3_common_bss_35154.starHitPitch = starType;
+    g_SceneEffects.starHitPitch = starType;
 }
 
 // .text:0x000CB284 size:0xC0 mapped:0x8070A318
@@ -128,12 +128,12 @@ void fn_3_CB284(int actorIndex, int frame, f32 charge) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES
         || (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY
             && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
-        if (lbl_3_common_bss_35154.starHitPitch != 0 && frame == 0x23) {
+        if (g_SceneEffects.starHitPitch != 0 && frame == 0x23) {
             actor = ANIM_OBJ(actorIndex);
-            lbl_3_common_bss_35154.starHitPos.x = actor->pos.x;
-            lbl_3_common_bss_35154.starHitPos.y = -actor->pos.y;
-            lbl_3_common_bss_35154.starHitPos.z = actor->pos.z;
-            lbl_3_common_bss_35154.flags |= 0x10;
+            g_SceneEffects.starHitPos.x = actor->pos.x;
+            g_SceneEffects.starHitPos.y = -actor->pos.y;
+            g_SceneEffects.starHitPos.z = actor->pos.z;
+            g_SceneEffects.flags |= 0x10;
         }
         applyChargeAnimationEffect(actorIndex, 100.0f * charge, 100.0f, frame == 0x1E);
     }
@@ -156,12 +156,12 @@ void fn_3_CB1B0(int actorIndex, u8 pitch, int frame) {
         || (g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BOBOMB_DERBY
             && g_Minigame.GameMode_MiniGame != MINI_GAME_ID_BARREL_BATTER)) {
         if (frame == 0x23) {
-            lbl_3_common_bss_35154.starHitPitch = pitch;
+            g_SceneEffects.starHitPitch = pitch;
             actor = ANIM_OBJ(actorIndex);
-            lbl_3_common_bss_35154.starHitPos.x = actor->pos.x;
-            lbl_3_common_bss_35154.starHitPos.y = -actor->pos.y;
-            lbl_3_common_bss_35154.starHitPos.z = actor->pos.z;
-            lbl_3_common_bss_35154.flags |= 0x10;
+            g_SceneEffects.starHitPos.x = actor->pos.x;
+            g_SceneEffects.starHitPos.y = -actor->pos.y;
+            g_SceneEffects.starHitPos.z = actor->pos.z;
+            g_SceneEffects.flags |= 0x10;
         }
     }
 }
@@ -232,7 +232,7 @@ void fn_3_CAE00(void) {
         lbl_3_data_17D10[node->slot] = NULL;
         removeCurrentDrawingItem();
     }
-    if (node->frame >= lbl_3_common_bss_35154.states[0].trailFrames) {
+    if (node->frame >= g_SceneEffects.states[0].trailFrames) {
         lbl_3_data_17D10[node->slot] = NULL;
         removeCurrentDrawingItem();
     }
@@ -250,10 +250,10 @@ void fn_3_CABF0(PerfectPitchTrail* trail) {
     s32 i;
 
     scale = lbl_3_data_17D08[0] / 100000.0f;
-    model = (PerfectPitchModel*)(lbl_3_common_bss_35154.trailOwner + 0xC4);
+    model = (PerfectPitchModel*)(g_SceneEffects.trailOwner + 0xC4);
     for (i = 0; i < 3; i++) {
-        handles[i] = lbl_3_common_bss_35154.states[i].handle;
-        states[i] = &lbl_3_common_bss_35154.states[i];
+        handles[i] = g_SceneEffects.states[i].handle;
+        states[i] = &g_SceneEffects.states[i];
     }
 
     PSMTXQuat(mtx, &trail->rot);

@@ -8,7 +8,7 @@ void _epilog(void);
 void fn_3_258(void);
 void maybeProcessTeamData(void);
 
-void fn_3_C0824(void);
+void sceneFx_queueClearPaused(void);
 void fn_80036C88(void* arg0, void* arg1);
 void fn_800B0D28(void* arg0);
 void fn_8004B270(void);

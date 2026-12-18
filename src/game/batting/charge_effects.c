@@ -91,7 +91,7 @@ typedef struct _ChargeAnimState {
     /*0x0C*/ s16 unkC;
 } ChargeAnimState;
 
-// The part of the shared effects block (lbl_3_common_bss_35154, used by ~30 units) that this
+// The part of the shared effects block (g_SceneEffects, used by ~30 units) that this
 // unit touches.
 typedef struct _ChargeSharedEffectsBlock {
     /*0x000*/ u8 _000[0x4];
@@ -119,7 +119,7 @@ typedef struct _ChargeSharedEffectsBlock {
     /*0x479*/ u8 _479[0x480 - 0x479];
 } ChargeSharedEffectsBlock;
 
-extern ChargeSharedEffectsBlock lbl_3_common_bss_35154;
+extern ChargeSharedEffectsBlock g_SceneEffects;
 #define ANIM_OBJ(i) ((ChargeAnimActor*)hugeAnimStruct.objects[i])
 extern u8 drawBufferIndex;
 extern struct {
@@ -206,7 +206,7 @@ void maybeConfigureChargeEffectGraphics(int actorIndex) {
         return;
     }
 
-    chargeBurstParams.texture = lbl_3_common_bss_35154.burstTexture;
+    chargeBurstParams.texture = g_SceneEffects.burstTexture;
     chargeSlots[slot].actorIndex = actorIndex;
     chargeSlots[slot].origin.x = actor->pos.x;
     chargeSlots[slot].origin.z = actor->pos.z;
@@ -215,7 +215,7 @@ void maybeConfigureChargeEffectGraphics(int actorIndex) {
     chargeSlots[slot].burstTimer = 0;
     fn_80027918(getChargeEffectId(slot), 0.0f);
     fn_3_C0F8C();
-    lbl_3_common_bss_35154.glowActive[slot] = FALSE;
+    g_SceneEffects.glowActive[slot] = FALSE;
 }
 
 // .text:0x000C1344 size:0x42C mapped:0x807003D8
@@ -254,8 +254,8 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
                    chargeAlpha[slot] * (0.5 * sin(release * chargeWaveFreq[slot] / 100.0f) + 0.5));
         chargeSlots[slot].phase = release;
     }
-    if (fullyCharged && lbl_3_common_bss_35154.glowActive[slot] == FALSE) {
-        lbl_3_common_bss_35154.glowActive[slot] = TRUE;
+    if (fullyCharged && g_SceneEffects.glowActive[slot] == FALSE) {
+        g_SceneEffects.glowActive[slot] = TRUE;
         fn_3_C0C4C(slot);
     }
 }
@@ -358,11 +358,11 @@ void fn_3_C0D10(int row, u8 r, u8 g, u8 b, u8 a) {
 
 // .text:0x000C0CE8 size:0x28 mapped:0x806FFD7C
 void fn_3_C0CE8(int pitch, f32 x, f32 y, f32 z) {
-    lbl_3_common_bss_35154.starHitPos.x = x;
-    lbl_3_common_bss_35154.starHitPos.y = y;
-    lbl_3_common_bss_35154.starHitPos.z = z;
-    lbl_3_common_bss_35154.starHitPitch = pitch;
-    lbl_3_common_bss_35154.flags |= 0x100;
+    g_SceneEffects.starHitPos.x = x;
+    g_SceneEffects.starHitPos.y = y;
+    g_SceneEffects.starHitPos.z = z;
+    g_SceneEffects.starHitPitch = pitch;
+    g_SceneEffects.flags |= 0x100;
 }
 
 // .text:0x000C0C4C size:0x9C mapped:0x806FFCE0
@@ -399,7 +399,7 @@ void fn_3_C0AD8(void) {
         chargeDrawItems[node->slot] = NULL;
         removeCurrentDrawingItem();
     }
-    if (node->frame >= lbl_3_common_bss_35154.glowFrames) {
+    if (node->frame >= g_SceneEffects.glowFrames) {
         chargeDrawItems[node->slot] = NULL;
         removeCurrentDrawingItem();
     }
@@ -410,13 +410,13 @@ void fn_3_C095C(ChargeGlowEntry* entry) {
     Mtx mtx;
     void* handles[2];
     ChargeAnimState* states[2];
-    StadiumModel* model = (StadiumModel*)(lbl_3_common_bss_35154.glowOwner + 0x34);
+    StadiumModel* model = (StadiumModel*)(g_SceneEffects.glowOwner + 0x34);
     s32 i;
 
-    handles[0] = lbl_3_common_bss_35154.glowHandleA;
-    states[0] = &lbl_3_common_bss_35154.glowStateA;
-    handles[1] = lbl_3_common_bss_35154.glowHandleB;
-    states[1] = &lbl_3_common_bss_35154.glowStateB;
+    handles[0] = g_SceneEffects.glowHandleA;
+    states[0] = &g_SceneEffects.glowStateA;
+    handles[1] = g_SceneEffects.glowHandleB;
+    states[1] = &g_SceneEffects.glowStateB;
 
     PSMTXTrans(mtx, entry->pos.x, entry->pos.y, entry->pos.z);
     PSMTXConcat(returnFloatFromModeIndex(returnsCurrentMode())->view, mtx, mtx);

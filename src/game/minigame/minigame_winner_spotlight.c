@@ -59,7 +59,7 @@ typedef struct {
     s32 beamHeight;
 } SpotlightSettings;
 
-extern u8 lbl_3_common_bss_35154[];
+extern u8 g_SceneEffects[];
 
 typedef struct {
     u8 _000[4];
@@ -75,7 +75,7 @@ typedef struct {
     u8 _47A[6];
 } SpotlightState;
 
-#define sState (*(SpotlightState*)lbl_3_common_bss_35154)
+#define sState (*(SpotlightState*)g_SceneEffects)
 extern u8 drawBufferIndex;
 extern void addDrawCallback(s32, void*);
 

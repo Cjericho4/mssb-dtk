@@ -7,7 +7,7 @@
 #include "header_rep_data.h"
 
 // A 16-frame keyframed sprite effect drawn through scene_effects' sprite-
-// animation player (fn_3_BF8F8) with a custom node evaluator (scale X/Y,
+// animation player (spriteAnim_draw) with a custom node evaluator (scale X/Y,
 // translate X, rotate Y/Z, alpha), using the shared effects texture container
 // and an additive-style blend (SRCALPHA/DSTALPHA). Nothing in the REL calls
 // keyframedSpriteEffect_draw or _stop, and nothing writes its state's index or
@@ -117,7 +117,7 @@ static u8 lbl_3_data_17B80 = 1;
 static f32 lbl_3_data_17B84[5] = { 4.0f, 2.0f, 1.0f, 0.9f, 0.0f };
 
 
-extern struct { void* base; void* texture; } lbl_3_common_bss_35154;
+extern struct { void* base; void* texture; } g_SceneEffects;
 extern void fn_80034120(Mtx out);
 
 // MWCC lays .bss out in reverse declaration order, so the phase byte (0x9F34) is declared first.
@@ -134,16 +134,16 @@ f32 keyframedSpriteEffect_evalNode(SpriteFxNode* node, int frame, Mtx out, f32 t
     f32 v;
 
     PSMTXIdentity(out);
-    out[0][0] = fn_3_BFDA4((HudKey*)node->ch[0], node->count[0], frame, node->index[0], &node->index[0], t);
-    out[1][1] = fn_3_BFDA4((HudKey*)node->ch[1], node->count[1], frame, node->index[1], &node->index[1], t);
+    out[0][0] = spriteAnim_interpKeys((HudKey*)node->ch[0], node->count[0], frame, node->index[0], &node->index[0], t);
+    out[1][1] = spriteAnim_interpKeys((HudKey*)node->ch[1], node->count[1], frame, node->index[1], &node->index[1], t);
     if (node->ch[2] != NULL) {
-        v = fn_3_BFDA4((HudKey*)node->ch[2], node->count[2], frame, node->index[2], &node->index[2], t);
+        v = spriteAnim_interpKeys((HudKey*)node->ch[2], node->count[2], frame, node->index[2], &node->index[2], t);
     } else {
         v = 0.0f;
     }
     out[0][3] = v;
     if (node->ch[5] != NULL) {
-        v = fn_3_BFDA4((HudKey*)node->ch[5], node->count[5], frame, node->index[5], &node->index[5], t);
+        v = spriteAnim_interpKeys((HudKey*)node->ch[5], node->count[5], frame, node->index[5], &node->index[5], t);
     } else {
         v = 0.0f;
     }
@@ -152,7 +152,7 @@ f32 keyframedSpriteEffect_evalNode(SpriteFxNode* node, int frame, Mtx out, f32 t
         PSMTXConcat(tmp, out, out);
     }
     if (node->ch[6] != NULL) {
-        v = fn_3_BFDA4((HudKey*)node->ch[6], node->count[6], frame, node->index[6], &node->index[6], t);
+        v = spriteAnim_interpKeys((HudKey*)node->ch[6], node->count[6], frame, node->index[6], &node->index[6], t);
     } else {
         v = 0.0f;
     }
@@ -160,7 +160,7 @@ f32 keyframedSpriteEffect_evalNode(SpriteFxNode* node, int frame, Mtx out, f32 t
         PSMTXRotRad(tmp, 'Z', v);
         PSMTXConcat(tmp, out, out);
     }
-    return fn_3_BFDA4((HudKey*)node->ch[7], node->count[7], frame, node->index[7], &node->index[7], t);
+    return spriteAnim_interpKeys((HudKey*)node->ch[7], node->count[7], frame, node->index[7], &node->index[7], t);
 }
 
 BOOL keyframedSpriteEffect_draw(void) {
@@ -195,12 +195,12 @@ BOOL keyframedSpriteEffect_draw(void) {
     active = lbl_3_data_17B80;
     idx = state->index;
     lbl_3_data_17B04[idx].time = state->time;
-    lbl_3_data_17B04[idx].textures = &lbl_3_common_bss_35154.texture;
+    lbl_3_data_17B04[idx].textures = &g_SceneEffects.texture;
     if (active != 0) {
         GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
     }
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
-    fn_3_BF8F8((HudObj*)&lbl_3_data_17B04[state->index], view, &state->origin, (HudEvalFn)keyframedSpriteEffect_evalNode);
+    spriteAnim_draw((HudObj*)&lbl_3_data_17B04[state->index], view, &state->origin, (HudEvalFn)keyframedSpriteEffect_evalNode);
     if (lbl_3_data_17B80 != 0) {
         GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     }
