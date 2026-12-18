@@ -36,7 +36,7 @@ s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 studio);
 extern s16 lbl_2_data_373C[];
 extern s16 lbl_2_data_296B8[];
 extern s16 lbl_2_data_29700[];
-extern E(u8, CHAR_ID) lbl_800E869C[];
+extern E(u8, CHAR_ID) recordsCharacterToCharID[];
 extern SceneChangeState lbl_8037169C;
 extern u8 menuNumber[];
 extern struct {
@@ -256,12 +256,12 @@ void fn_2_3AF08(void) {
             item->timer = 50;
             item->phase = 7;
         } else if (buttons & INPUT_BUTTON_A) {
-            if (challenge_isCharRecruited(lbl_800E869C[RECORD_SELECTED]) == TRUE) {
+            if (challenge_isCharRecruited(recordsCharacterToCharID[RECORD_SELECTED]) == TRUE) {
                 WORK_S16(0x7712) = 0;
                 WORK_S16(0x7710) = 0;
                 WORK_S16(0x770C) = 0;
                 WORK_S16(0x770E) = 0;
-                RECORD_MENU_SIZE = starRecordMenuSizes[challenge_getVariantClass(lbl_800E869C[RECORD_SELECTED])];
+                RECORD_MENU_SIZE = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[RECORD_SELECTED])];
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 item->phase = 8;
             } else {
@@ -641,12 +641,12 @@ void fn_2_399C0(void) {
             if (RECORD_ROW == 0 && RECORD_COLUMN == 5) {
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 cur->phase = 12;
-            } else if (challenge_isCharRecruited(lbl_800E869C[RECORD_SELECTED]) == TRUE) {
+            } else if (challenge_isCharRecruited(recordsCharacterToCharID[RECORD_SELECTED]) == TRUE) {
                 WORK_S16(0x7712) = 0;
                 WORK_S16(0x7710) = 0;
                 WORK_S16(0x770C) = 0;
                 WORK_S16(0x770E) = 0;
-                RECORD_MENU_SIZE = starRecordMenuSizes[challenge_getVariantClass(lbl_800E869C[RECORD_SELECTED])];
+                RECORD_MENU_SIZE = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[RECORD_SELECTED])];
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 cur->phase = 10;
             } else {

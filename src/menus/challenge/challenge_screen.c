@@ -21,6 +21,7 @@
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_loading.h"
 #include "main/ui/scene_transition.h"
+#include "main/file/assets.h"
 
 extern u8 lbl_2_bss_1034C[];
 
@@ -39,7 +40,7 @@ typedef struct TeamStarTexture {
 extern u8 lbl_803C6CF8[];
 
 MatchFileDescriptor teamStarModelFileDescriptorMenus[1] = {
-    { 0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 },
+    { ASSET_PROP_TEAM_STAR },
 };
 TeamStarTexture *lbl_2_data_4BA0 = (TeamStarTexture *)lbl_2_bss_1034C;
 GXColor lbl_2_data_4BA4 = { 0x11, 0x77, 0x55, 0x00 };

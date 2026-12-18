@@ -339,6 +339,7 @@ typedef enum _STADIUM_ID {
     STADIUM_ID_PEACH_GARDEN,
     STADIUM_ID_DK_JUNGLE,
     STADIUM_ID_TOY_FIELD,
+    NUM_STADIUMS,
 } STADIUM_ID;
 
 /* Defensive positions (Ghidra: enumFielder). */

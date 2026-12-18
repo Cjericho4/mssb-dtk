@@ -78,7 +78,7 @@ extern u8 *menuWork;
 extern ChallengeState *challengeState;
 extern u8 *superstarFlagsPtr;
 extern s16 lbl_2_data_3714[];
-extern u8 lbl_800E869C[0x20];
+extern u8 recordsCharacterToCharID[0x20];
 extern s16 lbl_2_data_38C0[];
 extern s16 lbl_2_data_373C[];
 extern u8 lbl_2_data_3764[];
@@ -5002,7 +5002,7 @@ void fn_2_2DCA8(void *arg0, void *arg1) {
     case 2: {
         TextGraphicsObject *obj;
         load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x43, *(s16 *)((u8 *)arg1 + 0x10));
-        if (challenge_isCharRecruited(lbl_800E869C[*(s16 *)((u8 *)arg1 + 0x10)]) == 1) {
+        if (challenge_isCharRecruited(recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)]) == 1) {
             obj = SCENE_RECORD(arg0, arg1);
             *(u32 *)((u8 *)obj + 0x5C) = 0;
         } else {
@@ -5051,7 +5051,7 @@ void fn_2_2DAA8(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        u8 charID = lbl_800E869C[*(s16 *)((u8 *)arg1 + 0x10)];
+        u8 charID = recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)];
         int flag = challengeState->charIsSuperstar[charID];
         if (challenge_isCharRecruited(charID)) {
             if (flag == 1) {
@@ -5108,7 +5108,7 @@ void fn_2_2D8C4(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        u8 charID = lbl_800E869C[*(s16 *)((u8 *)arg1 + 0x10)];
+        u8 charID = recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)];
         int flag = challengeState->charIsSuperstar[charID];
         if (challenge_isCharRecruited(charID)) {
             if (flag == 1) {
@@ -5765,7 +5765,7 @@ void fn_2_2C1A8(void *arg0, void *arg1) {
     case 4:
         break;
     case 2: {
-        u8 charID = lbl_800E869C[WORK_S16(0x7706)];
+        u8 charID = recordsCharacterToCharID[WORK_S16(0x7706)];
         TextGraphicsObject *obj;
         setRecordFrame(arg0, arg1, Static_Stats_Tables.characterStats[charID / 9][charID % 9].stats.CharacterClass << 16);
         obj = SCENE_RECORD(arg0, arg1);
@@ -5820,7 +5820,7 @@ void fn_2_2BF20(void *arg0, void *arg1) {
             s8 statusA;
             s16 a;
             ChallengeTrackingStruct *tracker;
-            tracker = &challengeState->characters[lbl_800E869C[charRow]];
+            tracker = &challengeState->characters[recordsCharacterToCharID[charRow]];
             a = *(s16 *)&menuWork[0x190000 + 0x7710];
             statusA = tracker->inGameMissionTracker[a].starMissionStatus;
             if (!(statusA < 0 && tracker->inGameMissionTracker[b = *(s16 *)&menuWork[0x190000 + 0x7712]].starMissionStatus < 0 && a != b)) {
@@ -5928,7 +5928,7 @@ void fn_2_2BB34(void *arg0, void *arg1) {
         s16 row = *(s16 *)((u8 *)arg1 + 0xA);
         s16 charRow = *(s16 *)&menuWork[0x190000 + 0x7706];
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(lbl_800E869C[charRow])[row].starMissionStatus < 0) {
+            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
                 load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x5A, 1);
             } else {
                 load_Icon(arg0, *(s16 *)((u8 *)arg1 + 0xE), 1, 0x5A, 0);
@@ -5991,7 +5991,7 @@ void fn_2_2B884(void *arg0, void *arg1) {
         s16 charRow = *(s16 *)&menuWork[0x190000 + 0x7706];
         s16 row = *(s16 *)((u8 *)arg1 + 0xA);
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(lbl_800E869C[charRow])[row].starMissionStatus < 0) {
+            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
                 if (*(s16 *)&menuWork[0x190000 + 0x7710] == row) {
                     obj = SCENE_RECORD(arg0, arg1);
                     obj->flags |= UI_FLAG_VISIBLE;
@@ -6058,7 +6058,7 @@ void fn_2_2B654(void *arg0, void *arg1) {
         s16 row = *(s16 *)((u8 *)arg1 + 0xA);
         s16 charRow = *(s16 *)&menuWork[0x190000 + 0x7706];
         if (starMissionRequirementsTable[charRow][row].type != STAR_MISSION_TYPE_NONE) {
-            if (MISSION_TRACKER(lbl_800E869C[charRow])[row].starMissionStatus < 0) {
+            if (MISSION_TRACKER(recordsCharacterToCharID[charRow])[row].starMissionStatus < 0) {
                 obj = SCENE_RECORD(arg0, arg1);
                 obj->flags |= UI_FLAG_VISIBLE;
                 obj = SCENE_RECORD(arg0, arg1);
@@ -6324,7 +6324,7 @@ void fn_2_2AD30(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        determineIfMissionDescriptionIsShown(lbl_800E869C[*(s16 *)&menuWork[0x190000 + 0x7706]]);
+        determineIfMissionDescriptionIsShown(recordsCharacterToCharID[*(s16 *)&menuWork[0x190000 + 0x7706]]);
         setRecordFrame(arg0, arg1, (u32) * (s16 *)&menuWork[0x190000 + 0x7706] << 16);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
@@ -6371,7 +6371,7 @@ void fn_2_2AA8C(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 0, lbl_800E869C[*(s16 *)&menuWork[0x190000 + 0x7706]] + 8);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 0, recordsCharacterToCharID[*(s16 *)&menuWork[0x190000 + 0x7706]] + 8);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         *state = 3;
@@ -6439,7 +6439,7 @@ void fn_2_2A77C(void *sceneArg, void *recordArg) {
         rec->state = 0x26;
         break;
     case 2:
-        charID = lbl_800E869C[WORK_S16(0x7706)];
+        charID = recordsCharacterToCharID[WORK_S16(0x7706)];
         rankRow = challenge_getVariantClass(charID);
         missionCount = countStarMissionsCompleted(charID);
         rankOffset = starRankByMissionCount[rankRow][missionCount];
@@ -6507,7 +6507,7 @@ void fn_2_2A338(void *sceneArg, void *recordArg) {
     case 2:
     case 8:
         textId = starMissionDisplayRules[WORK_S16(0x7706)][WORK_S16(0x7710)].textID;
-        character = &challengeState->characters[lbl_800E869C[WORK_S16(0x7706)]];
+        character = &challengeState->characters[recordsCharacterToCharID[WORK_S16(0x7706)]];
         flags = starMissionRequirementsTable[WORK_S16(0x7706)][WORK_S16(0x7710)].flags;
         textAlt = starMissionDisplayRules[WORK_S16(0x7706)][WORK_S16(0x7710)].mode;
         minLevel = starMissionRequirementsTable[WORK_S16(0x7706)][WORK_S16(0x7710)]._6[0];
@@ -6700,7 +6700,7 @@ void fn_2_29F18(void *arg0, void *arg1) {
     }
 }
 
-#define RECRUIT_CHAR_ID lbl_800E869C[*(s16 *)((u8 *)arg1 + 0x10)]
+#define RECRUIT_CHAR_ID recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)]
 
 #define RECRUIT_ICON(flagField)                                                                      \
     if (challenge_isCharRecruited(RECRUIT_CHAR_ID) == 1) {                                           \
@@ -6903,8 +6903,8 @@ void fn_2_28EA0(void *arg0, void *arg1) {
             obj->flags &= ~UI_FLAG_VISIBLE;
             obj = SCENE_RECORD(arg0, arg1);
             ((UIRecord *)obj)->playMode = UI_PLAY_STOP;
-        } else if (challenge_isCharRecruited(lbl_800E869C[*(s16 *)((u8 *)arg1 + 0x10)]) == 1) {
-            int charID = lbl_800E869C[*(s16 *)((u8 *)arg1 + 0x10)];
+        } else if (challenge_isCharRecruited(recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)]) == 1) {
+            int charID = recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)];
             int flag;
             int a;
             int b;
@@ -6936,7 +6936,7 @@ void fn_2_28EA0(void *arg0, void *arg1) {
         setRecordFrame(arg0, arg1, 0);
         {
             int flag;
-            int charID = lbl_800E869C[*(s16 *)((u8 *)arg1 + 0x10)];
+            int charID = recordsCharacterToCharID[*(s16 *)((u8 *)arg1 + 0x10)];
             int a;
             int b;
             flag = challengeState->_44B9[charID];

@@ -12,6 +12,7 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/pad.h"
 #include "stl/mem.h"
+#include "main/file/assets.h"
 
 extern void fn_80030D88(Vec *start, Vec *dir, void *slot, int arg);
 extern void fn_8002F5F4(Vec *start, Vec *dir, void *header);
@@ -36,7 +37,7 @@ extern u8 lbl_80366158[0x30];
 
 void (*gParticleEditInputFuncs[2])(void) = {particleEdit_topMenu, particleEdit_editPresets};
 void (*gParticleEditDrawFuncs[2])(void) = {fn_1_27AD0, particleEdit_emitPreview};
-u32 particleTexFileDescriptorDebug[4] = {0x40B, 0x40046100, 0xE641000, 0x24B48};
+u32 particleTexFileDescriptorDebug[4] = {ASSET_PROP_TEAM_STAR};
 DbgTexEntry gParticlePresets[3] = {
     {NULL, 0x0, 0x5, 0x445C0, 0x0, 0x0, 0x4, 0x2, 0x1D4C0, 0x15F90,
      0x0, 0x80, 0xF4240, 0xF4240, -0x7A120, 0x7A120, 0xFFFFFF00, 0x0, -0x6D60, 0x1},

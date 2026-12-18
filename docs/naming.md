@@ -19,7 +19,7 @@ These rules describe what the repo already does. Where existing names break them
 - **File-local statics: `s` prefix** where the module already does it (`sCardIcon`).
 - **Constant tables: say what the table maps.** `batterRunDelayFrames`, `stadiumHazardSoundIDs`, `menuCameraPresets`. Float and double constants that compilers pool keep their `@1234` names. Name a pooled constant only if the source declares it by name.
 - **File descriptor tables** follow [file_descriptor_tables.md](file_descriptor_tables.md): `PascalCaseFiles` for a table, `...FileDescriptor` for one descriptor.
-- **Split a mixed symbol before naming it.** If one `lbl_` covers a table plus pointers, or two structs, split it in `symbols.txt` first (as `rep_0F60`'s `lbl_2_data_2FDC0` was). A whole-symbol name over mixed data misleads.
+- **Split a mixed symbol before naming it.** If one `lbl_` covers a table plus pointers, or two structs, split it in `symbols.txt` first (as `challenge_map_models.c`'s `recordsCharacterToCharID_menus` was). A whole-symbol name over mixed data misleads.
 
 ## Source files
 
@@ -34,3 +34,30 @@ These rules describe what the repo already does. Where existing names break them
 Some existing names hedge: `stadiumScreenAnimations_maybe`, `stadiumRandomRelated`, `cssCheckSomethingAboutCharacters`. A name containing `maybe`, `Related`, `Something`, `unk` or `probably` counts as weak. Replace a weak name when you have high-confidence evidence for a better one, and list the change separately in your report so a reviewer sees it. Correct a name that isn't weak only on evidence that contradicts it.
 
 Don't add new weak names. If you can't name it plainly, leave the placeholder or use a generic descriptive name.
+
+## Assets
+
+`config/GYQE01/assets.txt` is the source of truth for the names of the files in `ZZZZ.dat`. MSSB-Editor and mssb-mods take their names from it. Change a name there, run `python tools/gen_assets_h.py`, and update the macro's uses in `src/`. Never change a record, only the path.
+
+**Macro names.** `tools/gen_assets_h.py` turns each path into a macro in `include/main/file/assets.h`: drop `.dat` (and a leading `aram/`), turn every run of other characters than letters and digits into `_`, uppercase, and prefix `ASSET_`, or `ARAM_ASSET_` for files inside the ARAM chunk. `char/mario/anim_batting.dat` becomes `ASSET_CHAR_MARIO_ANIM_BATTING`, and `aram/char/mario/model.dat` becomes `ARAM_ASSET_CHAR_MARIO_MODEL`. Paths must give distinct macros; the script adds `_2`, `_3` on a clash, which counts as a weak name.
+
+**Folders.**
+
+| folder | holds |
+|---|---|
+| `char/<character>/` | one character's files from `CharacterFiles` and `CharacterHandFiles`. Folder names follow `CHAR_ID` order and colours (`koopa_troopa_green` is slot 12). |
+| `char/shared/` | files every character uses (hand-pose event sets) |
+| `aram/` | files inside the ARAM chunk (`rel` 1, `AramCharacterFiles`), with the same layout below it: `aram/char/mario/model.dat` |
+| `stadium/`, `stadium/props/` | `StadiumFiles` and `StadiumPropFiles`, named by stadium and variant |
+| `prop/` | models that are not characters or stadiums; a table's models get a subfolder named for the table's screen (`prop/captain_select/`, `prop/challenge_map/`, `prop/skin_test/`) |
+| `hand/` | hand models outside the character tables (`hand/debug_viewer/`) |
+| `tex/`, `text/`, `audio/`, `movie/`, `data/` | textures, text, sound, movies and data files |
+
+**Rules.**
+
+- Plain English. Name what the file is or what loads it, as the code shows it: `anim_batting_practice` is the batter bank `GAME_TYPE_PRACTICE` loads. Translate Japanese internal names (`packun`, `kinopio`, `teresa`) to the names the decomp uses.
+- No opaque codes and no numbers from collisions. A variant's suffix names the difference the code makes: the mode or screen that loads it (`_minigame`, `_practice`, `_toy_field`, `_select`), the table slot (`mario_stadium_minigame`), or `_copy` for a byte-for-byte duplicate.
+- Don't repeat what the folder or prefix already says (`stadium/previews`, not `stadium/stadium_preview_pictures`; `aram/char/mario/model`, not `char/mario/aram_model`).
+- Use a character's `char/` folder name wherever a file belongs to one roster slot.
+
+**Original names.** The last column of `assets.txt` keeps the developers' own name for a file where one is known, and `gen_assets_h.py` prints it in the macro's comment as `dev: ...`. It comes from two places: debug.rel's file list in `src/debug/character_viewer.c` (`char/ninNN/motb2.dat`, NN = roster slot; its second set of records matches `CharacterFiles` one for one), or the `.gpc`/`.tpl` asset name embedded in the file (`stadium0.gpc`, `packun.gpc`). A clearer path never replaces this record: keep the column when you rename, and write `-` only where no original is known.

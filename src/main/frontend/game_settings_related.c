@@ -6,10 +6,11 @@
 #include "main/frontend/game_settings_input.h"
 #include "main/frontend/stadium_select_dol.h"
 #include "main/frontend/game_set_up_step.h"
+#include "main/file/assets.h"
 
 extern GameSetUpStep gameSetUpStep;
 
-u32 skyPanoramaFileDescriptor[4] = {0x40B, 0x4037CF5C, 0x18B3A800, 0x208AF0};
+u32 skyPanoramaFileDescriptor[4] = {ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS};
 
 void fn_80049D3C(void);
 

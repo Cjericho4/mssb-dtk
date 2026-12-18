@@ -32,6 +32,7 @@ inline const f32 *getRepLeadData_rep0010(void) {
 #include "main/graphics/texture_header.h"
 #include "game/match_setup/match_loading.h"
 #include "debug/debug_menu.h"
+#include "main/file/assets.h"
 
 typedef struct RepQuad {
     /* 0x00 */ u32 tag;
@@ -104,14 +105,14 @@ extern void testMenu_init(void);
 extern void moviePlayer_init(void);
 extern void batSim_init(void);
 
-MatchFileDescriptor StadiumPropFiles_debug[7] = {
-    {0x0000040B, 0x40022EF0, 0x07684800, 0x00016B18},
-    {0x0000040B, 0x40020260, 0x0769B800, 0x00012864},
-    {0x0000040B, 0x4002FDC0, 0x076AE800, 0x000207F8},
-    {0x0000040B, 0x40024E2C, 0x076CF000, 0x000159AC},
-    {0x0000040B, 0x4001CB88, 0x076E5000, 0x0000EE60},
-    {0x0000040B, 0x40035BD0, 0x076F4000, 0x000257FC},
-    {0x0000040B, 0x400397CC, 0x07719800, 0x00023FF4},
+MatchFileDescriptor StadiumPropFiles_debug[NUM_STADIUMS] = {
+    {ASSET_STADIUM_PROPS_MARIO_STADIUM},
+    {ASSET_STADIUM_PROPS_BOWSERS_CASTLE},
+    {ASSET_STADIUM_PROPS_WARIO_PALACE},
+    {ASSET_STADIUM_PROPS_YOSHI_PARK},
+    {ASSET_STADIUM_PROPS_PEACH_GARDEN},
+    {ASSET_STADIUM_PROPS_DK_JUNGLE},
+    {ASSET_STADIUM_PROPS_TOY_FIELD},
 };
 
 static RepQuad gTextureQuadDraw[2] = {

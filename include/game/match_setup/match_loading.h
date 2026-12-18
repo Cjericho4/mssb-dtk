@@ -11,7 +11,7 @@ typedef struct {
 } MatchFileDescriptor; // size: 0x10
 
 extern MatchFileDescriptor sequencedSongsFileDescriptor[];
-extern MatchFileDescriptor lbl_3_data_3D70;
+extern MatchFileDescriptor sequencedSongsPracticeFileDescriptor;
 extern MatchFileDescriptor CommonUIFiles_inGame[0x3E];
 
 void QueueTextToDisplay(int arg0);

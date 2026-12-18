@@ -19,6 +19,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_cameraScript
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
+#include "main/file/assets.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -1166,7 +1167,7 @@ s32 lbl_3_data_20FD0[] = {
     7, 7, 6,
 };
 u32 cameraDataFileDescriptor[] = {
-    1035, 0x40073538, 0x18AC7000, 0x27344,
+    ASSET_DATA_CAMERA_DATA_SETS,
 };
 VecXYZ lbl_3_data_20FEC = {0.0f, 1.0f, 0.0f};
 VecXYZ lbl_3_data_20FF8 = {0.0f, 0.0f, 1.0f};

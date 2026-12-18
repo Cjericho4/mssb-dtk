@@ -25,6 +25,7 @@
 #include "Dolphin/mtxext.h"
 #include "main/file/dvd_cancel.h"
 #include "HugeAnimStruct.h"
+#include "main/file/assets.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -342,7 +343,7 @@ static u8 lbl_3_data_11378[6] = {
     1, 0, 0, 1, 2, 1,
 };
 
-static MatchFileDescriptor teamStarModelFileDescriptorGame = { 0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 };
+static MatchFileDescriptor teamStarModelFileDescriptorGame = { ASSET_PROP_TEAM_STAR };
 
 static SceneStarFn lbl_3_data_11390[55] = {
     pitcherFire_initTexture, NULL, NULL, NULL, NULL, NULL,
@@ -372,7 +373,7 @@ static UIRecordDescriptor contactWordRecords[12] = {
     { 3, 0x0, { 0, 0, 0, 0, 0, 0, 0, 0 }, 0x00000000, 0, 0x0, 0x0, 0, { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 0x0, 0 },
 };
 
-static MatchFileDescriptor contactWordModelsFileDescriptor = { 0x0000040B, 0x4000D320, 0x0E666000, 0x00006364 };
+static MatchFileDescriptor contactWordModelsFileDescriptor = { ASSET_PROP_CONTACT_WORDS };
 
 static s32 lbl_3_data_115FC[9] = {
     0, -30000, 0, 0, -180000, 0,

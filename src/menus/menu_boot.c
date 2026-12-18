@@ -9,6 +9,7 @@
 #include "main/system/scene_task_list.h"
 #include "main/frontend/game_set_up_step.h"
 #include "menus/menu_screen.h"
+#include "main/file/assets.h"
 
 extern Text00110Ctl *menuControlVariables;
 extern GameSetUpStep gameSetUpStep;
@@ -25,7 +26,7 @@ void setStickDeadZone(s32 a, s32 b);
 u32 OSGetTick(void);
 void sndVolume(u8 volume, u16 time, u8 volGroup);
 
-AssetLoadInstructions rosterFileDescriptorMenus = { 0, { 0x46E0 }, 0x06CF8800, 0x46E0 };
+AssetLoadInstructions rosterFileDescriptorMenus = { ASSET_DATA_CHARACTER_STATS_AND_LINEUPS };
 
 #define OBJ_U8(obj, off) (*((u8 *)(obj) + (off)))
 #define NODE_U16(node, off) (*(u16 *)((u8 *)(node) + (off)))

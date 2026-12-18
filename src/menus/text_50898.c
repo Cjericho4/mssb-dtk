@@ -18,6 +18,7 @@
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "menus/menu_screen.h"
+#include "main/file/assets.h"
 
 DebugMenuText lbl_2_data_1F4D8 = {
     { "BAT FIRST", "BAT LAST" },
@@ -43,10 +44,10 @@ char lbl_2_data_1F7C4[6][0x20] = {
 };
 
 MatchFileDescriptor challengeMapTexturesFileDescriptor[1] = {
-    { 0x0000040B, 0x400B2CB8, 0x18E3F000, 0x00053454 },
+    { ASSET_TEX_CHALLENGE_MODE_MAP_AND_SPEECH_BUBBLES },
 };
 MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1] = {
-    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
+    { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
 
 extern s16 lbl_2_bss_9E08;

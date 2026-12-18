@@ -41,7 +41,7 @@ extern u8 *challengeState;
 extern u8 *menuWork;
 extern u8 lbl_2_bss_1A81D4[];
 extern u8 drawBufferIndex;
-extern AssetLoadInstructions lbl_2_data_12EC0[];
+extern AssetLoadInstructions CharacterCaptainSelectModelFiles_text42BE8[];
 extern u8 lbl_2_data_13228[];
 extern u16 fontGlyphWidths[];
 
@@ -1217,7 +1217,7 @@ void fn_2_477C0(void) {
     /* Retail advances 19 descriptors per character, past the end of the local descriptor list. */
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
         index = i * 19;
-        size = lbl_2_data_12EC0[index].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[index].flagsAndSize & 0x0FFFFFFF;
         if (maxSize < size) {
             maxSize = size;
         }
@@ -1252,19 +1252,19 @@ void fn_2_47540(void) {
     u8 *buf;
 
     for (i = 0; i < 4; i++) {
-        size = lbl_2_data_12EC0[i * 19 + 4].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * 19 + 4].flagsAndSize & 0x0FFFFFFF;
         if (max2 < size) {
             max2 = size;
         }
-        size = lbl_2_data_12EC0[i * 19 + 3].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * 19 + 3].flagsAndSize & 0x0FFFFFFF;
         if (max1 < size) {
             max1 = size;
         }
-        size = lbl_2_data_12EC0[i * 19 + 5].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * 19 + 5].flagsAndSize & 0x0FFFFFFF;
         if (max3 < size) {
             max3 = size;
         }
-        size = lbl_2_data_12EC0[i * 19 + 2].flagsAndSize & 0x0FFFFFFF;
+        size = CharacterCaptainSelectModelFiles_text42BE8[i * 19 + 2].flagsAndSize & 0x0FFFFFFF;
         if (max0 < size) {
             max0 = size;
         }

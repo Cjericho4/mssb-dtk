@@ -16,6 +16,7 @@
 #include "main/ui/File_0x800204cc.h"
 #include "main/ui/File_0x80034cec.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
+#include "main/file/assets.h"
 
 extern u8 lbl_2_bss_33FBCC[];
 extern u8 *lbl_2_bss_3401BC;
@@ -159,8 +160,8 @@ char lbl_2_data_2F884[6][0x20] = {
 };
 
 MatchFileDescriptor ChallengeMapSceneFiles[2] = {
-    { 0x0000040B, 0x400B2CB8, 0x18E3F000, 0x00053454 },
-    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
+    { ASSET_TEX_CHALLENGE_MODE_MAP_AND_SPEECH_BUBBLES },
+    { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
 
 E(u8, CHAR_ID) lbl_2_data_2F964[6] = {
