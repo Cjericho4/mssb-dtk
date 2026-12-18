@@ -13,11 +13,11 @@ void startMenuSoundEffectFadeOut(u16 frames);
 void menuSoundEffectFadeStep(void);
 void stopMenuSoundEffect(void);
 void setMenuSoundEffectVolume(u8 volume);
-void fn_2_D08(u16 slot, u16 time, u8 mode);
-void fn_2_D88(u16 slot, s16 song);
-void fn_2_E84(u16 slot, s16 song);
+void setMenuMusicSlotVolume(u16 slot, u16 time, u8 mode);
+void playMenuMusicIfChanged(u16 slot, s16 song);
+void playMenuMusic(u16 slot, s16 song);
 void stopAllMenuMusic(void);
 void stopMenuMusicSlot(u16 slot);
-void fn_2_10AC(void **arg0);
+void initMenuMusic(void **arg0);
 
 #endif // !__MENUS_MENU_MUSIC_H_

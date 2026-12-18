@@ -11,31 +11,31 @@ extern bool32 sndSeqGetValid(s32 seqId);
 
 extern f32 menuSoundEffectVolume;
 extern u8 menuSoundEffectFadeActive;
-MenuSongEntry lbl_2_data_128[] = {
+MenuSongEntry menuSongTable[] = {
     { 0x1F, 0x13, 0 },
     { 0x1F, 0x14, 1 },
 };
 SND_VOICEID currentMenuSoundEffectVoice = SND_ID_ERROR;
-extern s16 lbl_2_bss_D958[];
+extern s16 menuMusicCurrentSong[];
 extern u32 menuMusicSequenceIds[];
-extern void **lbl_2_bss_D984;
+extern void **menuMusicGroupData;
 
 // NOTE: -inline deferred makes MWCC emit functions in REVERSE source order,
 // so definitions below are written in reverse of their final .text addresses.
 
 // .text:0x000010AC size:0x50 mapped:0x80640140
-void fn_2_10AC(void **arg0) {
+void initMenuMusic(void **arg0) {
     arg0[0] = (void *)((u32)arg0[0] + (u32)arg0);
     arg0[1] = (void *)((u32)arg0[1] + (u32)arg0);
     menuMusicSequenceIds[0] = SND_SEQ_ERROR_ID;
-    lbl_2_bss_D958[0] = -1;
+    menuMusicCurrentSong[0] = -1;
     menuMusicSequenceIds[1] = SND_SEQ_ERROR_ID;
-    lbl_2_bss_D958[1] = -1;
+    menuMusicCurrentSong[1] = -1;
     menuMusicSequenceIds[2] = SND_SEQ_ERROR_ID;
-    lbl_2_bss_D958[2] = -1;
+    menuMusicCurrentSong[2] = -1;
     menuMusicSequenceIds[3] = SND_SEQ_ERROR_ID;
-    lbl_2_bss_D958[3] = -1;
-    lbl_2_bss_D984 = arg0;
+    menuMusicCurrentSong[3] = -1;
+    menuMusicGroupData = arg0;
 }
 
 // .text:0x00001018 size:0x94 mapped:0x806400AC
@@ -46,7 +46,7 @@ void stopMenuMusicSlot(u16 slot) {
             sndSeqStop(menuMusicSequenceIds[slot]);
         }
         menuMusicSequenceIds[slot] = SND_SEQ_ERROR_ID;
-        lbl_2_bss_D958[slot] = -1;
+        menuMusicCurrentSong[slot] = -1;
     }
 }
 
@@ -60,25 +60,25 @@ void stopAllMenuMusic(void) {
 }
 
 // .text:0x00000E84 size:0xE0 mapped:0x8063FF18
-void fn_2_E84(u16 slot, s16 song) {
-    MenuSongEntry *entry = &lbl_2_data_128[song];
+void playMenuMusic(u16 slot, s16 song) {
+    MenuSongEntry *entry = &menuSongTable[song];
 
     stopMenuMusicSlot(slot);
     menuMusicSequenceIds[slot] = sndSeqPlayEx(entry->sgid, entry->sid,
-                                        lbl_2_bss_D984[entry->arr], NULL, 0);
-    lbl_2_bss_D958[slot] = song;
+                                        menuMusicGroupData[entry->arr], NULL, 0);
+    menuMusicCurrentSong[slot] = song;
 }
 
 // .text:0x00000D88 size:0xFC mapped:0x8063FE1C
-void fn_2_D88(u16 slot, s16 song) {
-    if (song == lbl_2_bss_D958[slot] && sndSeqGetValid(menuMusicSequenceIds[slot])) {
+void playMenuMusicIfChanged(u16 slot, s16 song) {
+    if (song == menuMusicCurrentSong[slot] && sndSeqGetValid(menuMusicSequenceIds[slot])) {
         return;
     }
-    fn_2_E84(slot, song);
+    playMenuMusic(slot, song);
 }
 
 // .text:0x00000D08 size:0x80 mapped:0x8063FD9C
-void fn_2_D08(u16 slot, u16 time, u8 mode) {
+void setMenuMusicSlotVolume(u16 slot, u16 time, u8 mode) {
     if (menuMusicSequenceIds[slot] != SND_SEQ_ERROR_ID) {
         if (sndSeqGetValid(menuMusicSequenceIds[slot])) {
             sndSeqVolume(0, time, menuMusicSequenceIds[slot], mode);

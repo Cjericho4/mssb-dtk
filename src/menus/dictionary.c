@@ -197,7 +197,7 @@ UIRecordDescriptor lbl_2_data_1FFB4[49] = {
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
 };
 
-MenuRowDef lbl_2_data_205D4[43] = {
+MenuRowDef dictionaryRowLayout[43] = {
     { fn_2_58510, 0, 0, 0, 27, 0, 0 },
     { fn_2_58470, 1, 0, 0, 1, 0, 0 },
     { fn_2_58328, 2, 0, 0, 2, 0, 0 },
@@ -1002,7 +1002,7 @@ static inline void finishDictionaryFrame(void) {
     GXSetZCompLoc(FALSE);
 }
 
-void fn_2_54BB0(void) {
+void dictionaryScreen(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     Static_MSSB_Data *st = &Static_Stats_Tables;
     MenuTableTask *task;
@@ -1029,13 +1029,13 @@ void fn_2_54BB0(void) {
         memset(lbl_2_bss_1A8250, 0, sizeof(lbl_2_bss_1A8250));
         fn_2_54474();
         WB(0x197848) = 1;
-        fn_2_94854(0);
+        menuCamera_setPreset(0);
         menuCamera_setFollowSlot(-1);
         menuCamera_setEyeFollowsSlot(FALSE);
         menuCamera_snapToPreset();
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
         WORK_U8(MENU_WORK_ACTIVE_PORT) = st->playerNumberByPort[0];
-        task = (MenuTableTask *)insertSceneTask(fn_2_549B4, 2);
+        task = (MenuTableTask *)insertSceneTask(dictionary_loadTask, 2);
         task->phase = 0;
         item->state = 0;
         fn_8000F4B8(0, -1, -1, -1);
@@ -1064,8 +1064,8 @@ void fn_2_54BB0(void) {
         task = (MenuTableTask *)insertSceneTask(fn_2_5389C, 0);
         task->state = 0;
         task->_1E = 0;
-        rows = lbl_2_data_205D4;
-        for (i = 0; i < (s32)ARRAY_COUNT(lbl_2_data_205D4); i++) {
+        rows = dictionaryRowLayout;
+        for (i = 0; i < (s32)ARRAY_COUNT(dictionaryRowLayout); i++) {
             dst = lbl_2_bss_1A8234 + rows->group * 0x5100 + rows->slot * 0x18;
             *(DictionaryUpdate *)(dst + 0x00) = rows->func;
             *(s16 *)(dst + 0x08) = rows->slot;
@@ -1293,7 +1293,7 @@ void fn_2_54B38(void) {
 }
 
 // .text:0x000549B4 size:0x184 mapped:0x80693A48
-void fn_2_549B4(void) {
+void dictionary_loadTask(void) {
     MenuTableTask *item = (MenuTableTask *)currentDrawingItem;
 
     switch (item->phase) {

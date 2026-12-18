@@ -2306,7 +2306,7 @@ void fn_2_904A8(void);
 void fn_2_9257C(void);
 void fn_2_90428(int idx);
 void fn_2_92654(s32 slot, s32 value);
-void fn_2_94854(int value);
+void menuCamera_setPreset(int value);
 void menuCamera_setFollowSlot(int slot);
 void menuCamera_setEyeFollowsSlot(int follows);
 void menuCamera_setSpringPreset(s32 preset);
@@ -8860,7 +8860,7 @@ void fn_2_24800(void) {
         fn_2_90428(0x1B);
         fn_2_92654(0x1B, 2);
     }
-    fn_2_94854(0xB);
+    menuCamera_setPreset(0xB);
     menuCamera_setFollowSlot(0);
     menuCamera_setEyeFollowsSlot(1);
     menuCamera_setSpringPreset(1);

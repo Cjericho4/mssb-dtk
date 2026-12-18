@@ -789,7 +789,7 @@ UIRecordDescriptor lbl_2_data_20C68[738] = {
     {UI_DESC_END},
 };
 
-MenuRowDef lbl_2_data_268A8[736] = {
+MenuRowDef recordsLayout[736] = {
     { fn_2_68234, 0, 0, 0, 0, 0, 0 },
     { fn_2_681A0, 1, 0, 0, 2, 0, 0 },
     { fn_2_67FEC, 2, 0, 1, 3, 0, 0 },

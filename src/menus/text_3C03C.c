@@ -50,7 +50,7 @@ extern u8 lbl_800EFBA4[];
 void menuCamera_setEyeFollowsSlot(s32 arg);
 void menuCamera_setFollowSlot(s32 arg);
 void menuCamera_setSpringPreset(s32 arg);
-void fn_2_94854(u8 value);
+void menuCamera_setPreset(u8 value);
 void fn_2_42490(void);
 void fn_2_72054(s32 index, u8 state);
 s32 fn_80062890(s32 arg);
@@ -755,7 +755,7 @@ void fn_2_3C168(void) {
             }
 
             if ((s8)WORK[0x7851] != -1) {
-                fn_2_94854(0xB);
+                menuCamera_setPreset(0xB);
                 menuCamera_setFollowSlot((s8)WORK[0x7851] + 7);
                 menuCamera_setEyeFollowsSlot(1);
                 menuCamera_setSpringPreset(1);
@@ -792,7 +792,7 @@ void fn_2_3C03C(void) {
         break;
     case 1:
         if (item->timer-- == 0) {
-            fn_2_94854(0xB);
+            menuCamera_setPreset(0xB);
             menuCamera_setFollowSlot(0);
             menuCamera_setEyeFollowsSlot(1);
             menuCamera_setSpringPreset(1);

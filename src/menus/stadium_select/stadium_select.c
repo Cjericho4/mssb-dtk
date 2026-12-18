@@ -44,8 +44,8 @@ void fn_80062A74(void);
 void fn_800AD038(void *arg0);
 void fn_8004EEF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void fn_2_328(void);
-void bPressOnStadSelectScreen(void);
+void stadiumLoadQueue_pushLoad(void);
+void stadiumLoadQueue_pushUnload(void);
 
 
 DebugMenuText lbl_2_data_1000 = {
@@ -473,9 +473,9 @@ void stadiumSelectControls(u8 idx) {
 
         do {
             if (superstarUnlocked[0xF5] != 0) {
-                r = stadiumRandomizer(0, 5);
+                r = randomRange(0, 5);
             } else {
-                r = stadiumRandomizer(0, 4);
+                r = randomRange(0, 4);
             }
         } while (cur == r);
 
@@ -543,7 +543,7 @@ void stadiumSelectControls(u8 idx) {
             } else if (gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
                 g_d_GameSettings.StadiumID = cursorToStadIDMapping[menuCursors[0x11]];
                 cssWork.stadiumChosen = 1;
-                fn_2_328();
+                stadiumLoadQueue_pushLoad();
                 cursorSndFx(INPUT_BUTTON_A);
                 updateCharacterSelectProcessCode(0, 0x25);
                 *(u16*)(menuControlVariables + 4) = 4;
@@ -551,7 +551,7 @@ void stadiumSelectControls(u8 idx) {
         }
     } else if (input1 & INPUT_BUTTON_B) {
         if (rerolling == 0 && gameSetUpStep.currentCharacterSelectProcess[0] == 0) {
-            bPressOnStadSelectScreen();
+            stadiumLoadQueue_pushUnload();
             cursorSndFx(INPUT_BUTTON_B);
             *(u16*)(menuControlVariables + 6) = 0xC;
             updateCharacterSelectProcessCode(0, 0x24);

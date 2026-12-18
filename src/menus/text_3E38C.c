@@ -836,7 +836,7 @@ void fn_2_3E7EC(void) {
 }
 
 static inline void setMapSceneCamera(s32 slot) {
-    fn_2_94854(11);
+    menuCamera_setPreset(11);
     menuCamera_setFollowSlot(slot);
     menuCamera_setEyeFollowsSlot(TRUE);
     menuCamera_setSpringPreset(1);

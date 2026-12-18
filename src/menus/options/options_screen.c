@@ -125,7 +125,7 @@ void optionsScreen(void) {
         }
         break;
     case OPTIONS_SCREEN_INPUT:
-        fn_2_197AC(Static_Stats_Tables.playerNumberByPort[0]);
+        options_handleInput(Static_Stats_Tables.playerNumberByPort[0]);
         break;
     case OPTIONS_SCREEN_SAVE:
         fn_2_194E8();
@@ -162,7 +162,7 @@ void optionsScreen(void) {
 }
 
 // .text:0x000197AC size:0x558 mapped:0x80658840
-void fn_2_197AC(u8 port) {
+void options_handleInput(u8 port) {
     u8 changed = FALSE;
     controllerInputStruct input;
 
@@ -176,7 +176,7 @@ void fn_2_197AC(u8 port) {
 
     if (input.newInput & INPUT_BUTTON_A) {
         if (OPTIONS.editing != 0) {
-            fn_2_195DC();
+            options_applySetting();
         } else {
             OPTIONS.editing = TRUE;
         }
@@ -308,7 +308,7 @@ void fn_2_19778(void) {
 }
 
 // .text:0x000195DC size:0x19C mapped:0x80658670
-void fn_2_195DC(void) {
+void options_applySetting(void) {
     switch (OPTIONS.cursor) {
     case OPTIONS_ITEM_MUSIC:
         if (OPTIONS.music != 0 && audioFileDescriptors.enableMusic == 0) {

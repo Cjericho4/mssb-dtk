@@ -3,6 +3,6 @@
 
 #include "mssbTypes.h"
 
-void fn_2_854B0(void);
+void memoryCardCheckScreen(void);
 
 #endif // !__MENUS_MEMORY_CARD_CHECK_H_

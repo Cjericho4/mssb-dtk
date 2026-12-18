@@ -110,7 +110,7 @@ void fn_2_54890(void) {
     item->state = 0;
     item->_1E = 0;
 
-    fn_2_54354(lbl_2_data_205D4, ARRAY_COUNT(lbl_2_data_205D4));
+    fn_2_54354(dictionaryRowLayout, ARRAY_COUNT(dictionaryRowLayout));
 
     lbl_2_bss_1A8234->flags[0][0] = 1;
     lbl_2_bss_1A8234->flags[0][1] = 1;

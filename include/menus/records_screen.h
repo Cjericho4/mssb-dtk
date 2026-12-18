@@ -19,7 +19,7 @@ void fn_2_5DC5C(void);
 void recordsScreen(void);
 void fn_2_5E84C(void);
 void fn_2_5EB78(void);
-void fn_2_5ED3C(void);
+void records_loadTextTask(void);
 void fn_2_5EE34(void);
 void fn_2_5EEBC(TextScene *scene, TextHandleRec *rec);
 void fn_2_5F08C(TextScene *scene, TextHandleRec *rec);

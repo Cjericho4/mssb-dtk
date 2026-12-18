@@ -37,8 +37,8 @@ void fn_8004D0F0(void);
 void set803c5f77(void);
 void loadDemoMatch(s32 arg0, s32 arg1, s32 arg2);
 void cursorSndFx(s32 id);
-s32 stadiumRandomizer(s32 min, s32 max);
-void fn_2_1D54(s32 *cursor, u8 port, s32 count);
+s32 randomRange(s32 min, s32 max);
+void moveCursorVertical(s32 *cursor, u8 port, s32 count);
 void fn_800216F8(s32 arg0, void (*func)(void));
 void fn_8006285C(void);
 
@@ -528,7 +528,7 @@ void randCharAlgo2(u8 port) {
             range = 20 - (9 - empty);
             do {
                 do {
-                    r = stadiumRandomizer(0, range);
+                    r = randomRange(0, range);
                     id = pool[r];
                 } while (id == CHAR_ID_NONE);
             } while (Static_Stats_Tables.charOnCharacterGridSelected[id] == 1);
@@ -926,7 +926,7 @@ void fn_2_EAE0(void) {
         do {
             port = Static_Stats_Tables.portsActiveInMatch[Static_Stats_Tables.playerNumberByPort[i]] == 0 ?
                        Static_Stats_Tables.playerNumberByPort[i] : Static_Stats_Tables.playerNumberByPort[0] == 0;
-            fn_2_1D54(&((s32 *)&menuCursors)[8 + i], port, NUM_CHOOSABLE_CHARACTERS);
+            moveCursorVertical(&((s32 *)&menuCursors)[8 + i], port, NUM_CHOOSABLE_CHARACTERS);
         } while (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[menuCursors.grid[i]]] != FALSE ||
                  menuCursors.grid[0] == menuCursors.grid[0]);
     }
@@ -1373,7 +1373,7 @@ void fn_2_C7DC(u8 slot, u8 team) {
         }
 
         do {
-            pick = stadiumRandomizer(0, CHAR_ID_MAX);
+            pick = randomRange(0, CHAR_ID_MAX);
         } while (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[pick]] != FALSE);
 
         for (j = 0; j < slot; j++) {
@@ -1527,7 +1527,7 @@ void fn_2_B920(void) {
     fn_2_A288();
     if (lbl_2_bss_3E0[0] != -1) {
         do {
-            r = stadiumRandomizer(1, 2);
+            r = randomRange(1, 2);
         } while (lbl_2_bss_3E0[r] == 0);
         mode = r;
     } else {
@@ -1578,7 +1578,7 @@ void fn_2_B66C(void) {
     if ((s8)lbl_2_bss_3E0[0] != -1) {
         s32 r;
         do {
-            r = stadiumRandomizer(1, 2);
+            r = randomRange(1, 2);
         } while ((s8)lbl_2_bss_3E0[r] == 0);
         result = (s8)r;
     } else {

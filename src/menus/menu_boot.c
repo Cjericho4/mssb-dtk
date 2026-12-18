@@ -14,7 +14,7 @@ extern GameSetUpStep gameSetUpStep;
 extern u8 lbl_80366158[];
 extern u32 lbl_803CB750;
 extern u32 lbl_2_bss_B644;
-extern DrawingSceneStruct *lbl_2_bss_4;
+extern DrawingSceneStruct *stadiumLoadQueue;
 
 s32 fn_80022A24(u8 a, u8 b);
 void fn_800229CC(void);
@@ -31,15 +31,15 @@ AssetLoadInstructions rosterFileDescriptorMenus = { 0, { 0x46E0 }, 0x06CF8800, 0
 #define CURSOR_WRAP(x) ((x) % 32)
 
 // .text:0x00000A14 size:0x5C mapped:0x8063FAA8
-void fn_2_A14(void) {
-    insertSceneTask(fn_2_160, 0x1000);
-    insertSceneTask(fn_2_110, 0xF000);
+void menuRel_startInputTasks(void) {
+    insertSceneTask(menuInput_latchTriggers, 0x1000);
+    insertSceneTask(menuInput_clearLatchedTriggers, 0xF000);
     menuControlVariables->currentState = 0;
     menuControlVariables->currentScreen = 0;
 }
 
 // .text:0x00000978 size:0x9C mapped:0x8063FA0C
-void fn_2_978(void) {
+void menuRel_startScreenDispatch(void) {
     u8 screen = lbl_80366158[0x1D];
 
     insertSceneTask(currentScreenFunctionChooser, 0x2000);
@@ -67,28 +67,28 @@ void fn_2_978(void) {
 }
 
 // .text:0x00000940 size:0x38 mapped:0x8063F9D4
-void fn_2_940(void) {
+void menuRel_waitForExit(void) {
     if (menuControlVariables->unk00 == 5) {
         removeCurrentDrawingItem();
     }
 }
 
 // .text:0x00000794 size:0x1AC mapped:0x8063F828
-void fn_2_794(void) {
+void menuRel_mainStep(void) {
     DrawingSceneStruct *node = currentDrawingItem;
 
     switch (menuControlVariables->unk00) {
     case 0:
         *(s16 *)((u8 *)node + 0x10) = 0;
-        fn_2_A14();
-        insertSceneTask(fn_2_940, 0x100);
+        menuRel_startInputTasks();
+        insertSceneTask(menuRel_waitForExit, 0x100);
         menuControlVariables->unk00++;
         break;
     case 1:
         menuControlVariables->unk00 = 3;
         break;
     case 3:
-        fn_2_978();
+        menuRel_startScreenDispatch();
         menuControlVariables->unk00 = 4;
         /* fall through */
     case 4:
@@ -107,7 +107,7 @@ void fn_2_794(void) {
 }
 
 // .text:0x00000708 size:0x8C mapped:0x8063F79C
-void fn_2_708(void) {
+void menuRel_init(void) {
     DrawingSceneStruct *node = currentDrawingItem;
 
     lbl_803CB750 += OSGetTick();
@@ -115,12 +115,12 @@ void fn_2_708(void) {
     fn_800A97D0(0x10, 0x1E);
     menuControlVariables->unk00 = 0;
     NODE_U16(node, 0x14) = 0;
-    insertSceneTask(fn_2_664, 0x1000);
-    currentDrawingItem->func = fn_2_554;
+    insertSceneTask(menuInput_updatePortInputs, 0x1000);
+    currentDrawingItem->func = menuRel_bootStep;
 }
 
 // .text:0x00000664 size:0xA4 mapped:0x8063F6F8
-void fn_2_664(void) {
+void menuInput_updatePortInputs(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -137,14 +137,14 @@ void fn_2_664(void) {
 }
 
 // .text:0x00000554 size:0x110 mapped:0x8063F5E8
-void fn_2_554(void) {
+void menuRel_bootStep(void) {
     DrawingSceneStruct *node = currentDrawingItem;
     u16 state = NODE_U16(node, 0x14);
 
     switch (state) {
     case 0:
         lbl_2_bss_B644 = OSGetTick();
-        fn_800216F8(2, (void *)fn_2_10FC);
+        fn_800216F8(2, (void *)loadMenuAudioGroup);
         NODE_U16(node, 0x14) = 1;
         /* fall through */
     case 1:
@@ -161,8 +161,8 @@ void fn_2_554(void) {
         break;
     case 3:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            node->func = fn_2_794;
-            lbl_2_bss_4 = insertSceneTask(fn_2_374, 0x8000);
+            node->func = menuRel_mainStep;
+            stadiumLoadQueue = insertSceneTask(stadiumLoadQueue_update, 0x8000);
         }
         break;
     default:
@@ -171,7 +171,7 @@ void fn_2_554(void) {
 }
 
 // .text:0x00000510 size:0x44 mapped:0x8063F5A4
-u8 fn_2_510(u8 *obj) {
+u8 stadiumLoadQueue_pop(u8 *obj) {
     u8 next;
 
     if (OBJ_U8(obj, 0x16) == OBJ_U8(obj, 0x15)) {
@@ -183,7 +183,7 @@ u8 fn_2_510(u8 *obj) {
 }
 
 // .text:0x000004C4 size:0x4C mapped:0x8063F558
-s32 fn_2_4C4(u8 *obj, u8 value) {
+s32 stadiumLoadQueue_push(u8 *obj, u8 value) {
     u8 next = CURSOR_WRAP(OBJ_U8(obj, 0x15) + 1);
 
     if (next == OBJ_U8(obj, 0x16)) {
@@ -195,19 +195,19 @@ s32 fn_2_4C4(u8 *obj, u8 value) {
 }
 
 // .text:0x00000374 size:0x150 mapped:0x8063F408
-void fn_2_374(void) {
+void stadiumLoadQueue_update(void) {
     u8 *node = (u8 *)currentDrawingItem;
     u8 next;
 
     switch (OBJ_U8(node, 0x14)) {
     case 0:
-        OBJ_U8(node, 0x14) = fn_2_510(node);
+        OBJ_U8(node, 0x14) = stadiumLoadQueue_pop(node);
         break;
     case 1:
         if (fn_80022A24(g_d_GameSettings.StadiumID, g_d_GameSettings.miniGameStadiumIndicator) == 0) {
             break;
         }
-        next = fn_2_510(node);
+        next = stadiumLoadQueue_pop(node);
         OBJ_U8(node, 0x14) = next;
         if (next != 2) {
             break;
@@ -215,7 +215,7 @@ void fn_2_374(void) {
         /* fall through */
     case 2:
         fn_800229CC();
-        OBJ_U8(node, 0x14) = fn_2_510(node);
+        OBJ_U8(node, 0x14) = stadiumLoadQueue_pop(node);
         break;
     default:
         break;
@@ -223,13 +223,13 @@ void fn_2_374(void) {
 }
 
 // .text:0x00000328 size:0x4C mapped:0x8063F3BC
-void fn_2_328(void) {
-    fn_2_4C4((u8 *)lbl_2_bss_4, 1);
+void stadiumLoadQueue_pushLoad(void) {
+    stadiumLoadQueue_push((u8 *)stadiumLoadQueue, 1);
 }
 
 // .text:0x000002DC size:0x4C mapped:0x8063F370
-void bPressOnStadSelectScreen(void) {
-    fn_2_4C4((u8 *)lbl_2_bss_4, 2);
+void stadiumLoadQueue_pushUnload(void) {
+    stadiumLoadQueue_push((u8 *)stadiumLoadQueue, 2);
 }
 
 // .text:0x000002D8 size:0x4 mapped:0x8063F36C
@@ -237,7 +237,7 @@ void fn_2_2D8(void) {
 }
 
 // .text:0x000001A8 size:0x130 mapped:0x8063F23C
-s32 fn_2_1A8(u8 index, u8 mode, u16 mask) {
+s32 menuInput_getDirection(u8 index, u8 mode, u16 mask) {
     u16 value = 0;
     s32 result = -1;
 
@@ -277,7 +277,7 @@ s32 fn_2_1A8(u8 index, u8 mode, u16 mask) {
 }
 
 // .text:0x00000160 size:0x48 mapped:0x8063F1F4
-void fn_2_160(void) {
+void menuInput_latchTriggers(void) {
     Text00110Ctl *ctl = menuControlVariables;
 
     ctl->slots[0] |= g_PadInput[0].trg;
@@ -286,7 +286,7 @@ void fn_2_160(void) {
 }
 
 // .text:0x00000110 size:0x50 mapped:0x8063F1A4
-void fn_2_110(void) {
+void menuInput_clearLatchedTriggers(void) {
     u8 i;
 
     for (i = 0; i < 2; i++) {

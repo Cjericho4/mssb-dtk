@@ -135,17 +135,17 @@ void titleScreen(void) {
         }
         break;
     case 2:
-        fn_2_8EDC4();
+        title_checkMemoryCard();
         break;
     case 3:
-        fn_2_8ED4C();
+        title_setupDemoMatch();
         changeScene(4, 6);
         changeScreenVariables(4);
         break;
     }
 }
 // .text:0x0008EDC4 size:0x104 mapped:0x806CDE58
-void fn_2_8EDC4(void) {
+void title_checkMemoryCard(void) {
     TitleScreenWork *work = &lbl_2_bss_340234;
     switch (work->cardStep) {
     case 0:
@@ -178,7 +178,7 @@ void fn_2_8EDC4(void) {
 }
 
 // .text:0x0008ED4C size:0x78 mapped:0x806CDDE0
-void fn_2_8ED4C(void) {
+void title_setupDemoMatch(void) {
     g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_CPU_VS_CPU;
     g_d_GameSettings.home_AwaySetting = 0;
     loadDemoMatch(9, FALSE, TRUE);

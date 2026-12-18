@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "Unknown/File_0x80034e20.h"
 
-void fn_2_94854(u8 value);
+void menuCamera_setPreset(u8 value);
 void fn_2_9486C(void);
 void fn_2_948B8(void);
 void fn_2_9493C(MenuScene *scene);

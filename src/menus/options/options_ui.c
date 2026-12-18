@@ -679,6 +679,6 @@ void fn_2_9486C(void) {
 }
 
 // .text:0x00094854 size:0x18 mapped:0x806D38E8
-void fn_2_94854(u8 value) {
+void menuCamera_setPreset(u8 value) {
     *(lbl_2_bss_1A824C + 0x197849) = value;
 }

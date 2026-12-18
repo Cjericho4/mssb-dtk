@@ -32,10 +32,10 @@ extern CapSelectState capSelectState;
 extern u8 captainIDOrderedOnCapSS[12];
 extern int menuCursors[0x16];
 
-int stadiumRandomizer(int min, int max);
+int randomRange(int min, int max);
 void add_or_RemoveCharToATeam(int team, int charID, BOOL add);
 
-void fn_2_1A88(void);
+void assignPlayerPorts(void);
 void *fn_8001CB10(void *arg0, int arg1);
 void fn_8001CCC8(void *arg0);
 
@@ -244,7 +244,7 @@ void fn_2_16460(void) {
 
 // .text:0x0001641C size:0x44 mapped:0x806554B0
 void onlySetPort1ToActiveOnInitialCapSSLoad(void) {
-    fn_2_1A88();
+    assignPlayerPorts();
     Static_Stats_Tables.portsActiveInMatch[0] = 0;
     Static_Stats_Tables.portsActiveInMatch[1] = -1;
     Static_Stats_Tables.portsActiveInMatch[2] = -1;
@@ -728,7 +728,7 @@ void captainSelect_randomizeCaptainForSlot(int slot) {
     chosen[0] = captainIDOrderedOnCapSS[menuCursors[4]];
     chosen[1] = captainIDOrderedOnCapSS[menuCursors[5]];
     do {
-        chosen[slot] = stadiumRandomizer(0, 0x13);
+        chosen[slot] = randomRange(0, 0x13);
         for (i = 0; i < 12; i++) {
             if (captainIDOrderedOnCapSS[i] == chosen[slot]) {
                 break;

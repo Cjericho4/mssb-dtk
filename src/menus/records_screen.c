@@ -39,7 +39,7 @@ extern u8 recordsScreenTextFileDescriptor[];
 extern u8 menuBarsFileDescriptorRecordsScreen[];
 extern u8 menuNumber[0x28];
 extern u8 *lbl_2_bss_1A8234;
-extern u8 lbl_2_data_268A8[0x2E10];
+extern u8 recordsLayout[0x2E10];
 extern struct {
     u8 _0[8];
     u16 label;
@@ -80,7 +80,7 @@ void fn_2_53DF8(DrawingSceneStruct *item);
 void fn_2_54120(void);
 void text_freeAllBlocks(void);
 void fn_2_8DFB0(void);
-void fn_2_94854(int arg0);
+void menuCamera_setPreset(int arg0);
 void menuCamera_setFollowSlot(int arg0);
 void menuCamera_setEyeFollowsSlot(int arg0);
 void menuCamera_snapToPreset(void);
@@ -2730,7 +2730,7 @@ void fn_2_5EE34(void) {
 }
 
 // .text:0x0005ED3C size:0xF8 mapped:0x8069DDD0
-void fn_2_5ED3C(void) {
+void records_loadTextTask(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     s8 state = ITEM_STATE(item);
 
@@ -2961,7 +2961,7 @@ void recordsScreen(void) {
         break;
 
     case 1:
-        d = insertSceneTask(fn_2_5ED3C, 2);
+        d = insertSceneTask(records_loadTextTask, 2);
         NODE_U8(d, 0x28) = 0;
         item->state = 0;
         menuControlVariables->currentState = 2;
@@ -2980,7 +2980,7 @@ void recordsScreen(void) {
         d = insertSceneTask(fn_2_5AE54, 0);
         NODE_U16(d, 0x1C) = 0;
         NODE_U16(d, 0x1E) = 0;
-        fn_2_54354(lbl_2_data_268A8, 0x2E0);
+        fn_2_54354(recordsLayout, 0x2E0);
         WA(0x162604) = 1;
         WA(0x162605) = 1;
         fn_2_6ACF4();
@@ -3192,7 +3192,7 @@ void fn_2_5D26C(void) {
 
     case 1:
         if (item->state == 1) {
-            fn_2_94854(1);
+            menuCamera_setPreset(1);
             menuCamera_setFollowSlot(-1);
             menuCamera_setEyeFollowsSlot(0);
             menuCamera_snapToPreset();
@@ -3226,7 +3226,7 @@ void fn_2_5D26C(void) {
 
     case 6:
         if (item->state == 1) {
-            fn_2_94854(1);
+            menuCamera_setPreset(1);
             menuCamera_setFollowSlot(-1);
             menuCamera_setEyeFollowsSlot(0);
             menuCamera_snapToPreset();
@@ -4054,7 +4054,7 @@ void fn_2_5AF24(void) {
     item = insertSceneTask(fn_2_5AE54, 0);
     NODE_U16(item, 0x1C) = 0;
     NODE_U16(item, 0x1E) = 0;
-    fn_2_54354(lbl_2_data_268A8, 0x2E0);
+    fn_2_54354(recordsLayout, 0x2E0);
     WA(0x162604) = 1;
     WA(0x162605) = 1;
 }
@@ -4104,7 +4104,7 @@ void fn_2_5A224(void) {
         lbl_2_bss_1A824C->selectedCharacter = 0;
         lbl_2_bss_1A824C->cursorColumn = 1;
         lbl_2_bss_1A824C->cursorRow = 0;
-        fn_2_94854(lbl_2_data_35A0[lbl_2_bss_1A824C->selectedCharacter] + 2);
+        menuCamera_setPreset(lbl_2_data_35A0[lbl_2_bss_1A824C->selectedCharacter] + 2);
         menuCamera_setFollowSlot(-1);
         menuCamera_setEyeFollowsSlot(0);
         menuCamera_snapToPreset();
@@ -4213,7 +4213,7 @@ void fn_2_5A224(void) {
     case 16:
         WAH(0x162600) = 0x14;
         WA(0x162654) = 1;
-        fn_2_94854(lbl_2_data_35A0[lbl_2_bss_1A824C->selectedCharacter] + 2);
+        menuCamera_setPreset(lbl_2_data_35A0[lbl_2_bss_1A824C->selectedCharacter] + 2);
         WCH(0x32) = 17;
         break;
     case 17:

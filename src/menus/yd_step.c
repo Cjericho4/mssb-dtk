@@ -21,14 +21,14 @@
 extern menuControlStruct *menuControlVariables;
 extern DrawingSceneStruct *currentDrawingItem;
 void (*pCurrentScreenControlFunction[])(void) = {
-    fn_2_119C,
+    emptyStep,
     titleScreen,
     removedStep,
     removedStep,
-    fn_2_1164,
+    endStep,
     mainMenuScreen,
     optionsScreen,
-    fn_2_54BB0,
+    dictionaryScreen,
     recordsScreen,
     captainSelectScreen_manager,
     teamSelectScreenMain,
@@ -38,7 +38,7 @@ void (*pCurrentScreenControlFunction[])(void) = {
     challengeFileSelect,
     challengeMap,
     fn_2_1B7B4,
-    fn_2_854B0,
+    memoryCardCheckScreen,
 };
 extern void *audioFileDescriptors[];
 extern int fn_80021518(int arg0, void *arg1);
@@ -65,23 +65,23 @@ void changeScreenVariables(u16 screen) {
 }
 
 // .text:0x0000119C size:0x4 mapped:0x8064022C
-void fn_2_119C(void) {
+void emptyStep(void) {
 }
 
 // .text:0x00001164 size:0x38 mapped:0x806401F8
-void fn_2_1164(void) {
+void endStep(void) {
     currentDrawingItem->currentDrawingItem->state = 1;
     removeCurrentDrawingItem();
 }
 
 // .text:0x00001130 size:0x34 mapped:0x806401C4
-void fn_2_1130(s16 state) {
+void endStepWithState(s16 state) {
     currentDrawingItem->currentDrawingItem->state = state;
     removeCurrentDrawingItem();
 }
 
 // .text:0x000010FC size:0x34 mapped:0x80640190
-int fn_2_10FC(void) {
+int loadMenuAudioGroup(void) {
     fn_80021518(0x1F, audioFileDescriptors[3]);
     return 0;
 }

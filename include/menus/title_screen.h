@@ -3,8 +3,8 @@
 
 #include "mssbTypes.h"
 
-void fn_2_8ED4C(void);
-void fn_2_8EDC4(void);
+void title_setupDemoMatch(void);
+void title_checkMemoryCard(void);
 void titleScreen(void);
 
 #endif // !__MENUS_TITLE_SCREEN_H_

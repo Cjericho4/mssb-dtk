@@ -9,9 +9,9 @@ void fn_2_194E8(void);
 void fn_2_19520(void);
 BOOL fn_2_19554(void);
 void fn_2_195D8(void);
-void fn_2_195DC(void);
+void options_applySetting(void);
 void fn_2_19778(void);
-void fn_2_197AC(u8 port);
+void options_handleInput(u8 port);
 void optionsScreen(void);
 
 #endif // !__MENUS_OPTIONS_OPTIONS_SCREEN_H_

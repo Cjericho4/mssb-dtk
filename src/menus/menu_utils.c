@@ -3,7 +3,7 @@
 extern u32 lbl_803CB750;
 
 // .text:0x00001554 size:0x24 mapped:0x806405E8
-u32 fn_2_1554(void) {
+u32 menuRandomNext(void) {
     return (lbl_803CB750 = lbl_803CB750 * 0x5D588B65 + 1);
 }
 
@@ -13,7 +13,7 @@ static inline s32 nextMenuRandom(void) {
 }
 
 // .text:0x000014F8 size:0x5C mapped:0x8064058C
-int stadiumRandomizer(int a, int b) {
+int randomRange(int a, int b) {
     int lo;
     int value;
     int count;
@@ -35,7 +35,7 @@ int stadiumRandomizer(int a, int b) {
 }
 
 // .text:0x0000148C size:0x6C mapped:0x80640520
-int fn_2_148C(u16 *s) {
+int glyphStringWidth(u16 *s) {
     int width = 0;
     u16 c;
 
@@ -64,7 +64,7 @@ done:
 }
 
 // .text:0x0000145C size:0x30 mapped:0x806404F0
-int fn_2_145C(u16 *a, u16 *b) {
+int glyphStringEquals(u16 *a, u16 *b) {
     u16 ca;
     u16 cb;
 
@@ -80,7 +80,7 @@ int fn_2_145C(u16 *a, u16 *b) {
 }
 
 // .text:0x00001354 size:0x108 mapped:0x806403E8
-void fn_2_1354(Unk8Rec *arr, int n, int desc) {
+void insertionSortByKey(Unk8Rec *arr, int n, int desc) {
     u32 i;
     u32 j;
 
@@ -112,7 +112,7 @@ void fn_2_1354(Unk8Rec *arr, int n, int desc) {
 }
 
 // .text:0x00001328 size:0x2C mapped:0x806403BC
-void fn_2_1328(u32 *p, u16 v) {
+void addSaturateS32(u32 *p, u16 v) {
     if (*p + v > S32_MAX) {
         *p = S32_MAX;
     } else {
@@ -121,7 +121,7 @@ void fn_2_1328(u32 *p, u16 v) {
 }
 
 // .text:0x000012F8 size:0x30 mapped:0x8064038C
-void fn_2_12F8(u16 *p, int v) {
+void addSaturateU16(u16 *p, int v) {
     if (*p + (u16)v > U16_MAX) {
         *p = U16_MAX;
     } else {
@@ -130,7 +130,7 @@ void fn_2_12F8(u16 *p, int v) {
 }
 
 // .text:0x000012CC size:0x2C mapped:0x80640360
-void fn_2_12CC(u8 *p, int v) {
+void addSaturateU8(u8 *p, int v) {
     if (*p + (u16)v > U8_MAX) {
         *p = U8_MAX;
     } else {
@@ -139,7 +139,7 @@ void fn_2_12CC(u8 *p, int v) {
 }
 
 // .text:0x000012A0 size:0x2C mapped:0x80640334
-void fn_2_12A0(s16 *p, int v) {
+void addSaturateS16(s16 *p, int v) {
     if (*p < S16_MAX - (s16)v) {
         *p = *p + v;
     } else {
@@ -148,7 +148,7 @@ void fn_2_12A0(s16 *p, int v) {
 }
 
 // .text:0x00001258 size:0x48 mapped:0x806402EC
-u32 fn_2_1258(u8 *p, int off, int type) {
+u32 readValueBySize(u8 *p, int off, int type) {
     u32 val = 0;
 
     switch (type) {

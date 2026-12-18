@@ -290,7 +290,7 @@ void initSpecialHandBones(void *rec, void *actor);
 void fn_80014204(s32 count);
 void *fn_80023AA4(void);
 extern void *lbl_2_bss_1A8248;
-void fn_2_94854(s32 a);
+void menuCamera_setPreset(s32 a);
 void menuCamera_setFollowSlot(s32 a);
 void menuCamera_setEyeFollowsSlot(s32 a);
 void menuCamera_setSpringPreset(s32 a);
@@ -365,7 +365,7 @@ void fn_2_8EA80(void) {
         item[0x28] = 7;
         break;
     case 7:
-        fn_2_94854(0xB);
+        menuCamera_setPreset(0xB);
         menuCamera_setFollowSlot(0);
         menuCamera_setEyeFollowsSlot(0);
         menuCamera_setSpringPreset(1);
