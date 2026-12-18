@@ -813,23 +813,24 @@ void camera_zoomInDuringFielderAction_slide_clamber_wallJump(u8 arg4, u16 arg5, 
     }
 }
 
-inline void fn_3_19FA4_updateView(void) {
-    {
-        f32 pitch = radianAngleReduction(g_pCamera->_2874);
-        f32 horizontal = COSF(pitch) * 20.f;
-        f32 vertical = SINF(pitch);
-        f32 yaw = radianAngleReduction(g_pCamera->_2870);
-        f32 c = COSF(yaw);
-        f32 s = SINF(yaw);
-        Vec v;
-        v.x = c * horizontal;
-        v.z = s * horizontal;
-        v.y = vertical * 20.f;
-        fn_3_1C8AC_inline(&v, c, s);
-    }
-    g_pCamera->_289C = radToShortAngle(g_pCamera->_2870);
-    g_pCamera->_289E = normalizeAngleToRange(g_pCamera->_2874);
-}
+#define CAM_AIM_FROM_RADIAN_ANGLES() \
+    do { \
+        { \
+            f32 pitch = radianAngleReduction(g_pCamera->_2874); \
+            f32 horizontal = COSF(pitch) * 20.f; \
+            f32 vertical = SINF(pitch); \
+            f32 yaw = radianAngleReduction(g_pCamera->_2870); \
+            f32 c = COSF(yaw); \
+            f32 s = SINF(yaw); \
+            Vec v; \
+            v.x = c * horizontal; \
+            v.z = s * horizontal; \
+            v.y = vertical * 20.f; \
+            fn_3_1C8AC_inline(&v, c, s); \
+        } \
+        g_pCamera->_289C = radToShortAngle(g_pCamera->_2870); \
+        g_pCamera->_289E = normalizeAngleToRange(g_pCamera->_2874); \
+    } while (0)
 
 // .text:0x00019FA4 size:0xEA0 mapped:0x80659038
 void fn_3_19FA4(void) {
@@ -888,8 +889,8 @@ void fn_3_19FA4(void) {
         VecXZ result;
         f32 t;
         for (i = 0; i < g_pCamera->_0012; i++) {
-            lbl_3_data_A40_s* view = &cameraData_homePlateViews[g_pCamera->_0004[i]];
-            VEC_COPY(&buf.points[i], &view->_00);
+            int view = g_pCamera->_0004[i];
+            VEC_COPY(&buf.points[i], &cameraData_homePlateViews[view]._00);
         }
         totalFrames = 0;
         for (i = 0; i < g_pCamera->_0012 - 1; i++) {
@@ -916,9 +917,11 @@ void fn_3_19FA4(void) {
         {
             lbl_3_data_A40_s* first = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013]];
             lbl_3_data_A40_s* second = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013 + 1]];
-            g_pCamera->_2878 = (f32)g_pCamera->_000E * (second->_0C - first->_0C) / (f32)r31 + first->_0C;
+            f32 delta = second->_0C - first->_0C;
+            delta = delta * (f32)g_pCamera->_000E / (f32)r31;
+            g_pCamera->_2878 = delta + first->_0C;
         }
-        fn_3_19FA4_updateView();
+        CAM_AIM_FROM_RADIAN_ANGLES();
         if (g_pCamera->_0010 < S16_MAX - 1) {
             g_pCamera->_0010++;
         } else {
@@ -926,13 +929,20 @@ void fn_3_19FA4(void) {
         }
     } else {
         lbl_3_data_A40_s* first = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013]];
+        int j;
         lbl_3_data_A40_s* second = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013 + 1]];
-        g_pCamera->_2858.x = (f32)g_pCamera->_000E * (second->_00.x - first->_00.x) / (f32)r31 + first->_00.x;
-        g_pCamera->_2858.y = (f32)g_pCamera->_000E * (second->_00.y - first->_00.y) / (f32)r31 + first->_00.y;
-        g_pCamera->_2858.z = (f32)g_pCamera->_000E * (second->_00.z - first->_00.z) / (f32)r31 + first->_00.z;
-        for (i = 0; i < 2; i++) {
-            f32 a = shortAngleToRad_Capped(first->_10[i]);
-            f32 b = shortAngleToRad_Capped(second->_10[i]);
+        {
+            f32 offset;
+            offset = (f32)g_pCamera->_000E * (second->_00.x - first->_00.x) / (f32)r31;
+            g_pCamera->_2858.x = offset + first->_00.x;
+            offset = (f32)g_pCamera->_000E * (second->_00.y - first->_00.y) / (f32)r31;
+            g_pCamera->_2858.y = offset + first->_00.y;
+            offset = (f32)g_pCamera->_000E * (second->_00.z - first->_00.z) / (f32)r31;
+            g_pCamera->_2858.z = offset + first->_00.z;
+        }
+        for (j = 0; j < 2; j++) {
+            f32 a = shortAngleToRad_Capped(first->_10[j]);
+            f32 b = shortAngleToRad_Capped(second->_10[j]);
             f32 delta = b - a;
             if (delta > 3.1415927f) {
                 delta = -(6.2831855f - delta);
@@ -941,7 +951,7 @@ void fn_3_19FA4(void) {
                 delta = 6.2831855f + delta;
             }
             delta = delta * (f32)g_pCamera->_000E / (f32)r31;
-            if (i == 0) {
+            if (j == 0) {
                 g_pCamera->_2870 = delta + a;
                 g_pCamera->_2870 = radianAngleReduction(g_pCamera->_2870);
             } else {
@@ -949,8 +959,11 @@ void fn_3_19FA4(void) {
                 g_pCamera->_2874 = radianAngleReduction(g_pCamera->_2874);
             }
         }
-        g_pCamera->_2878 = (f32)g_pCamera->_000E * (second->_0C - first->_0C) / (f32)r31 + first->_0C;
-        fn_3_19FA4_updateView();
+        {
+            f32 delta = (f32)g_pCamera->_000E * (second->_0C - first->_0C) / (f32)r31;
+            g_pCamera->_2878 = delta + first->_0C;
+        }
+        CAM_AIM_FROM_RADIAN_ANGLES();
     }
 }
 
