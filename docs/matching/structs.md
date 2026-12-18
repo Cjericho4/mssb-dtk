@@ -2,6 +2,7 @@
 Use this when a function has the right logic but the wrong struct layout, copy form, array shape, or stack slot.
 
 ## Index
+- Stack array sits below a matrix local in ours and above it in the target → two smaller arrays, not one
 - Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries
 - Indexed load shape differs (addis/addi/lwzx vs folded lwz) → measure the typed index against the byte-offset form
 - Target does `add` then `lhz 0x20(rX)`, ours `addi 0x20` then `lhzx` → offset the pointer before indexing it
@@ -39,6 +40,10 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Byte loop reads every array as `lbzx base, k`, ours walks a pointer through the stack one → pointer local for each
 - Prologue does `mr r29, r3; mr r30, r29`, then r29 takes a local struct's address → reassign the parameter to the local copy
 - Target has lwzu on a table element's field → repeat `table[i].field` with a local index, no element pointer
+
+### Stack array sits below a matrix local in ours and above it in the target → two smaller arrays, not one
+fn_800BE498 used eight `Vec` values as four points and four directions. One `Vec pts[8]` was placed above the `Mtx` local whatever the declaration order, the target has the vectors at 0x30 to 0x90 and the matrix at 0x90. Two `Vec[4]` locals gave the target's layout and removed 16 bytes of frame (89.52 to 93.37).
+seen: main/main/graphics/shadow_map
 
 ### Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries
 A whole-struct VecXYZ copy compiles to integer word copies with another base register. Field-by-field copies fixed fn_3_12FD6C (72.21 to 100), launcher.pos (90.58 to 99.77) and stadiumSetupRelated (79.19 to 88.12). Measure both: in camera_script a direct component copy scored 41.43, one vector assignment 48.57, and scalar temporaries loaded in x, y, z order 96.71 (97.43 with reverse declaration).
