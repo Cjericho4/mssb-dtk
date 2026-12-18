@@ -35,7 +35,7 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 
 ### Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
 In `fn_8000CEF0`, `applyLayoutWords` reads a halfword index and a word value. Use `while (n-- != 0)` with `indices[n + 4]` and `values[n]`. The four halfwords before the indices form the header. A repeated index tests the write order. The earlier value must win. In contrast, `applyLayoutSpans` counts down but advances both pointers.
-seen: main/Unknown/File_0x8000ba3c
+seen: main/ui/ui_draw
 
 ### Hand-written copies or unrolled statements score below the target's unrolled loop → write one plain `for` loop over the range
 Three hand-written per-outfielder blocks went from 88.44 to 98.43 as a `for` loop over `g_Fielders`. MWCC unrolls a plain loop the way the target does, and the unroller picks the register assignment. Hand-written scans (18 by 3, 9 by 6 chemistry block, 13-slot loops) also lost to one loop. Turning off `opt_unroll_loops` did not stop variable-count loops from unrolling, so the source shape decides. In File_0x8000ef1c, direct indexing of four points beat a `for` loop (40.88 against 35.58), so test both for small counts. A dead counter stepping by the unroll factor minus one (`addi r4, r4, 8` next to `mtctr 6` over 54 bytes) shows the compiler unrolled the loop. In SetMenuNumber a hand-unrolled 6 x 9 `*++p` scan scored 98.01, and `for (i = 0; i < 54; i++)` with a break gave the counter (100 after the declaration order was fixed). In menu_tables_init a nested loop hand-unrolled into eight 0x18-byte record clears per pass (`j < 0x6C`) scored 92.77; the true trip count `j < 0x360` with one record per pass gave the target's 8x unroll and guard (99.08), and an explicit record pointer local instead of a static inline clear helper, declared before the counters, gave 100.
@@ -47,7 +47,7 @@ seen: game/game/ball/ball_visuals, game/game/batting/charge_effects, game/game/m
 
 ### Walking pointer gives the wrong register order or addressing → index the array with the counter, and measure both
 Indexed arrays won in fielder (g_Fielders[i] gained 0.30; a hoisted incrementing pointer cost 2.3), sta_c2 (a walk was catastrophic), sprt (98.16 against 90.79), File_0x8004c9fc (96.42 against 95.78), and File_0x80033f64 (99.72 against 96.78). The pointer form won in minigame_fielder_anim (out pointer 99.66 against 98.27 for the index) and in a straight-line scan over consecutive indices (+8.5 and +3.1). A per-index record address beat a walking pointer in fn_800145F8 (99.70 against 77.7). In nested team/player loops, `row = &inMemRoster[team][player]` at the top of the inner loop gave the target's `mr rRow, rTeamBase` and register order, where `row = inMemRoster[team]` with `row++` did not (98.20 to 99.72).
-seen: game/game/fielding/fielder, game/game/stadium/sta_c2, main/Unknown/sprt, main/Unknown/File_0x8004c9fc, and 6 more
+seen: game/game/fielding/fielder, game/game/stadium/sta_c2, main/graphics/sprt, main/Unknown/File_0x8004c9fc, and 6 more
 
 ### Vestigial guard `li r0,0; cmpwi; bge` is missing before an unrolled loop → declare the counter `s32`, and measure `int`
 An `s32` counter keeps the guard, and `int` drops it with no other change (setDefaultInMemBall 83.2 to 85.5; resetInMemFielders 91.46 to 94.02; fn_3_2E41C 82.22 to 91.93). Switching the fixed-trip store loops in versus_screens to `s32` fixed about seven functions in one sweep. The reverse held in spani_default (fn_800362F0 94.83 to 100 with `int`) and in challenge/challenge_map_models's 57-word offset loop (fn_2_8C910 98.20 to 100 with `int`), and int and s32 tied in an inner loop of estimateWhereBallWillHitWall. Named integer trip counts keep the guard; an `ARRAY_COUNT` with a cast removed it. A guard that tests the induction register itself comes from an earlier loop on that same variable.
@@ -74,11 +74,11 @@ seen: main/Unknown/File_0x8001fc4c, pitcher_fire_effect, main/Unknown/File_0x800
 
 ### Nested loops do not match → nest with the inner loop unrolled, or write the inner body longhand; measure a flat loop too
 Nested captain loops of 5 by 3 with the inner loop unrolled went 72.23 to 100 (challenge/challenge_results). A flat 15-check body unrolled differently. A nested 9 by 6 alloc loop scored below one 54-iteration loop (fn_2_477C0). Nested 4 by 4 loops stayed rolled under every counter form; writing the 16 pixels out gave 49 to 93.5 (fn_800E1708). Where the target's inner region has no bdnz, the inner body is straight-line code (fn_2_A288, 66.71 to 72.53).
-seen: menus/menus/challenge/challenge_results, menus/menus/character_select/character_select, main/Unknown/File_0x800dfdd4, main/Unknown/model
+seen: menus/menus/challenge/challenge_results, menus/menus/character_select/character_select, main/Unknown/File_0x800dfdd4, main/model/model
 
 ### Short table walked by hand (2 to 4 entries) → write a `for` loop over the table; MWCC unrolls it
 `for (p = 0; p < 4; p++) if (cursorPos[p] == j && ...) { claim = p + 1; break; }` matched where the hand-unrolled chain did not (File_0x8004c9fc). `for (i = 1; i < 4; i++)` over base_MoundCoordinates gave bdnz with no hoisted pointer (97.64 to 99.50), and reading the entries directly with lfsx reached 99.99. A one-entry list walked as a one-iteration loop gave the target's fmr shape (97.42 to 97.89). fn_2_1A88 went from 41 to 100 as two loops with `ports[n++]`.
-seen: game/game/fielding/fielder, main/Unknown/File_0x8004c9fc, main/Unknown/File_0x800639bc, menus (fn_2_1A88)
+seen: game/game/fielding/fielder, main/Unknown/File_0x8004c9fc, main/effects/ball_water, menus (fn_2_1A88)
 
 ### Loop setup has an extra `mr` or `addi r0` copy the target lacks → index the array, or use an integer index
 A user walking pointer left a phantom `mr rHome, r0` in about 40 variants of a copy loop. An integer index, `dst[i] = src[i]`, let MWCC build both pointers, and it matched at once (initTextRendering). Deleting a walking pointer and indexing the array removed an offset cascade of 4 (text_draw_conditional). Two strength-reduced pointers for one byte access got separate induction registers; writing both through the struct put them on one pointer (97.21 to 98.89).
@@ -90,7 +90,7 @@ seen: main/Unknown/File_0x8001f228, main/Unknown/File_0x80018270, game/game/stad
 
 ### Target tests at the top of the loop, or enters it through `b test` → `for (;;)` with an early break, or `while`; measure both
 Both step loops written as `for (;;) { if (cond) break; ... }` went from 85.84 to 96.11 (fn_8001B35C). A loop the target enters through `b test` gained 12 points and 1.5 points from the while or for form (debug REL rep_0610). The loop keyword alone moved one function from 99.46 to 99.90 (`while (TRUE)` against `for (;;)`, rep_00B0). A do-while matched a binding search with no pre-check (File_0x80024fa4), where the pre-checked form was worse.
-seen: main/Unknown/model, main/Unknown/File_0x80024fa4, debug/debug/rep_0610, debug/debug/rep_00B0
+seen: main/model/model, main/Unknown/File_0x80024fa4, debug/debug/rep_0610, debug/debug/rep_00B0
 
 ### Loop runs once, or its counter is 0 on entry → write the body once, with no back edge
 The bone-search loops in the target run once. The counter is 0 on entry, so the back edge never runs, and one block with the inner walk matched. In debug rep_0610, a one-player loop `for (k = 0; k < 1; k++)` explained constants held in callee-saved FPRs; hoisting them out of that loop took one function from 92.5 to 97.3.
@@ -106,7 +106,7 @@ seen: minigame_framework, low-match game REL pass (rebaseStadiumPointerTable), m
 
 ### Loop unrolls 8x where the target unrolls 4x or 2x → count down with `c > 0; c--`, or use `while (count-- != 0)`
 A count-up lerp loop unrolled 8x and added 480 bytes. `for (c = comps; c > 0; c--)` gave the target's 4x and 2x. In a byte-append loop, `while (count-- != 0)` gave the target's 4x `srwi.`/`andi.` unroll, and `i < count` gave 8x. A global index such as `arr[0x473 + n++]` gives `add` and `stb` with a displacement. For the s8 blend the target uses 4x and the s16 blend 2x, and our build gave 8x for both. This is still open.
-seen: main/Unknown/File_0x80024d2c, main/Unknown/File_0x80024fa4, unit not recorded (byte-append loop)
+seen: main/model/actor_util, main/Unknown/File_0x80024fa4, unit not recorded (byte-append loop)
 
 ### Early-exit loop has the wrong mtctr value, or copies that end `li rResult, N; b end` → `while` form for mtctr, `for` with break for copies
 `for (i = 0; i < N; i += step) { ...; if (cond) break; }` gave mtctr = trip/5 with five unrolled bodies. `while (i < N) { ...; if (cond) { i += step; } else break; }` gave mtctr = trip, which matched a target with mtctr 30. A hand-written scan with the same test repeated and `li; b end` copies matched `for (i = 0; i < 4; i++) { if (...) { result = i; break; } }` (setRunnerChasingAfter 77.33 to 99.27). A do/while that the target runs with mtctr/bdnz needed `for`.
@@ -149,4 +149,4 @@ seen: main/Unknown/File_0x800494cc, and the same loop in menus/menus/stadium_sel
 
 ### Our small loop over parallel values is unrolled, target keeps it rolled with many stack stores and reloads → one local array per value
 The target's `mtctr 4` loop stores each colour channel to its own 16-byte stack array and reloads it. The original split the colours into `r[4], g[4], b[4], a[4]` and the same for the tint, which makes the body too large to unroll. Scalars let MWCC unroll it by two (twice as many `/ 255` as the target). triggerDefaultHUDAction went 58.46 to 67.94 with separate arrays and 61.70 with `[4][4]` arrays.
-seen: main/Unknown/File_0x8000ba3c
+seen: main/ui/ui_draw

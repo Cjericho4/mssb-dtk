@@ -1,7 +1,7 @@
 #include "menus/text_44F14.h"
 #include "game/challenge/star_mission_data.h"
 #include "challenge/challenge_progress.h"
-#include "Unknown/File_0x8004c094.h"
+#include "effects/dust.h"
 
 typedef struct ChallengeMapCaptain {
     u8 _0[3];

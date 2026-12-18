@@ -1,6 +1,6 @@
 #include "mssbTypes.h"
 #include "Dolphin/os.h"
-#include "Unknown/graphic.h"
+#include "graphics/graphic.h"
 
 // 0x80023CF4-0x80023D4C: one translation unit by its .sbss word (docs/splits.md,
 // 2026-11-21): the progressive-scan setting.

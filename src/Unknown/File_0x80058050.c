@@ -4,9 +4,9 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/challenge/challenge_state.h"
 #include "text/text.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x800363d8.h"
-#include "Unknown/File_0x80034cec.h"
+#include "ui/File_0x80034e20.h"
+#include "ui/File_0x800363d8.h"
+#include "ui/File_0x80034cec.h"
 #include "Unknown/orderchange.h"
 #include "musyx/musyx.h"
 

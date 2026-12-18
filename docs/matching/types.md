@@ -84,7 +84,7 @@ seen: debug/debug/rep_02A8, debug/debug/rep_7730, debug/debug/rep_7BF0, game/gam
 ### Callee return width shows as extsh, extsb or clrlwi in callers → prototype the callee to match the target
 A callee returning int removed an extsh at its callers, where the shared header said s16. A local s16 prototype added extsh for an s32-returning function. Declare a file-local prototype when the header is too narrow, and say why in a comment. MWCC always re-extends a u8 call result, so a u8 result stored to a u16 field with no clrlwi means the caller saw an int return, even when the definition must stay u8 to match (translateStarSwing: 93.4 to 100 with `int translateStarSwing(u8)` declared in the caller).
 Check pointer types too. In `particle_effects.c`, the result of `fn_800337CC` points to a `ParticleGroup`. The typed return lets `allocParticleEffect` use one implementation for all callers. Compare the allocator and all inlined copies together.
-seen: File_0x80056ae4, debug/debug/rep_7730, main/Unknown/File_0x8004c9fc, main/Unknown/model, main/Unknown/File_0x80058394, and 8 more
+seen: File_0x80056ae4, debug/debug/rep_7730, main/Unknown/File_0x8004c9fc, main/model/model, main/Unknown/File_0x80058394, and 8 more
 
 ### u8 or BOOL result tested in the caller → measure both; u8 keeps clrlwi, BOOL can drop it, and a flag tested later can need u8
 A `u8` return whose caller tests `old != new` got a clrlwi, and BOOL removed it. A BOOL flag tested later emitted `mfcr; extrwi`, where `u8` gave `clrlwi.`. The CLZ idiom needed an int BOOL for its first two tests, and u8 scored worse in bobomb_derby.
@@ -108,7 +108,7 @@ seen: game/game/stadium/sta_c2, game/game/stadium/sta_c1, main/mcard/mcard_scene
 
 ### slwi or clrlslwi on an index or slot → int for slwi, u8 for clrlslwi; check each site
 `slwi` means a 32-bit zero-extended value. `clrlslwi 16,3` means a u16 index. A u8 slot re-extends at every word index, and `int slot` matched in captain_select. The same int change gave an inlined reader a clrlslwi in kinoko (70.87% to 99.67%).
-seen: game/game/minigame/kinoko, game/game/stadium/sta_c5, game/game/stadium/sta_c1, main/Unknown/File_0x80020278, and 4 more
+seen: game/game/minigame/kinoko, game/game/stadium/sta_c5, game/game/stadium/sta_c1, main/ui/scene_transition, and 4 more
 
 ### Vestigial loop guard (li r0,0; cmpwi; bge) missing from an unrolled loop → make the counter s32, not int
 With `int i`, MWCC drops the guard. `s32 j` restored it and moved an unrolled loop from 74.03% to 87.57%. An s32 `count` scored 94.77 against 99.76 for int in spline3D_evaluate, so measure both.
@@ -120,15 +120,15 @@ seen: debug/debug/rep_7730, game/game/fielding/fielder, game/game/stadium/sta_c1
 
 ### Pointer compared with cmplwi, pointer difference folded to a constant, or pointer declared with a cast → void *, u32 casts, or a typed pointer declaration
 A bss word compared with cmplwi needed `void *` (94.55% to 95.45%). A char pointer difference folds to `li 6`, so cast both sides to u32. A struct pointer declared `T *` gives slwi, add and lwz with displacement, where a cast gives slwi and addi.
-seen: debug/debug/rep_0610, main/Unknown/spani_default, menus/menus/captain_select/captain_select, menus/menus/menu_boot, and 4 more
+seen: debug/debug/rep_0610, main/ui/spani_default, menus/menus/captain_select/captain_select, menus/menus/menu_boot, and 4 more
 
 ### Loop counter or index signedness changes the loop compare → u32 for cmplwi bounds, s32 for index forms; measure each
 A `u32` counter matched `cmplwi 0x64` in chain_chomp_sprint. A signed `%` kept a toggle loop exact (58.19% to 98.25%). An `(s32)` cast on a counter fixed a register but moved a later `li`. An `int` index gave `add` and `lhau` where `s32` gave the shared base with `lhax`.
-seen: game/game/minigame/chain_chomp_sprint, game/game/practice/practice_scene, main/Unknown/spani_default, main/Unknown/sprt, and 3 more
+seen: game/game/minigame/chain_chomp_sprint, game/game/practice/practice_scene, main/ui/spani_default, main/graphics/sprt, and 3 more
 
 ### Flag bits tested one at a time (extrwi, rlwinm, rlwimi) → declare the byte as bitfields, or add byte and nibble views
 `u8 hasShadow : 1;` as the first member moved fn_3_B8298 from 99.26% to 99.89%. A single high bit as a 1-bit field raised updateModelAnimations from 92.34% to 94.58%. A low nibble read as unsigned needs its own view.
-seen: debug/debug/rep_7920, main/Unknown/File_0x8000a0ac, main/Unknown/File_0x8000ba3c, main/Unknown/File_0x80025ddc, and 3 more
+seen: debug/debug/rep_7920, main/ui/ui_keyframe, main/ui/ui_draw, main/Unknown/File_0x80025ddc, and 3 more
 
 ### Same value, different instructions (n -= n / 1000 * 1000, 1 - x * 2, x ^ 1) → write the form the target shows
 `n %= 1000` matched where `n -= n / 1000 * 1000` scored 56.7. `rand() % 2 * -2 + 1` moved fn_3_16C878 from 98.04% to 98.71%. `x ^ 1` gives xori and `1 - x` gives subfic. `a += k` dropped a redundant extsh that `a = a + k` kept. `!(a < b)` took fn_3_AABF8 from 89.71% to 100%.
@@ -140,7 +140,7 @@ seen: game/batting/batter_ai, game/game/fielding/fielder_ai, game/game/stadium/s
 
 ### Operand or statement order differs (add, subf, store) → write the operands and statements in the target's order
 `lo + heap + 7` kept the target's add order, while `lo + (heap + 7)` dropped _OSAllocFromHeap to 73.7. `winnerCd == humanTeamNumber` and the reverse gave different subf operands. `*p = old + 1` left a dead zero-extend, unlike `*p += 1`.
-seen: main/Unknown/File_0x80039aa8, main/Unknown/File_0x8004abd8, main/system/memory_stack, menus/menus/main_menu, and 3 more
+seen: main/graphics/screen_capture, main/effects/hand_foot_effects, main/system/memory_stack, menus/menus/main_menu, and 3 more
 
 ### Mask written as ~N, or as shift then mask → write the literal or the mask form the target shows (andi. or rlwinm)
 `&= ~0x20` gave rlwinm, and the literal 0xFFDF gave the target's andi. `obj->_99 &= 0xFB` took fn_3_D196C from 93.72% to 99.71%. A halfword shifted by 16 after a load folds to zero, so mask first. `& 0xFF` matched clrlwi where a `(u8)` cast did not.
@@ -156,11 +156,11 @@ seen: game/game/minigame/toy_field_offscreen, game/game/baserunning/runner, toy_
 
 ### Mode or flag parameter, narrow or wide → measure u32, s32, BOOL, or the numeric value the target tests
 A mode parameter as u8 or s8 scored 87.9, while s32, u32 and BOOL scored 96.16. A `u32 mode` matched the target's cmplwi. A BOOL kept and tested as a parameter is a flag passed in. Flags the target tests as 0, 1 and 2 stay numeric.
-seen: game/game/fielding/fielder, game/game/pitching/pitcher_fire_effect, main/Unknown/File_0x8000a0ac, menus/text_5E84C, and 2 more
+seen: game/game/fielding/fielder, game/game/pitching/pitcher_fire_effect, main/ui/ui_keyframe, menus/text_5E84C, and 2 more
 
 ### Narrow index or id parameter (u8, s8, u16, s16) → keep it int-sized, u32, or enum-typed
 A `charIdA` parameter as u8, s8, u16 or s16 scored 62.26, and int or u32 scored 92.90. An enum-typed parameter ties int. An int index parameter gave slwi once, then addi per step. Measure per function, since int and s32 are not interchangeable.
-seen: game/game/stats/stat_lookups, main/Unknown/File_0x800639bc, main/Unknown/model, stadium_draw, and 2 more
+seen: game/game/stats/stat_lookups, main/effects/ball_water, main/model/model, stadium_draw, and 2 more
 
 ### Second use of an index, or a narrowing cast, changes CSE or the lookup → cast the second use, or drop the narrowing cast
 `[(u16)buffer]` on the second use kept the table address from being reused across memset (83% to 99.85%). Removing a narrowing cast on a loop-bounded parameter lifted fn_2_12B60 from 44.11% to 97.08%.
@@ -172,7 +172,7 @@ seen: main/sound/jukebox, twelve-small pass, practice_loadingRelated, debug REL,
 
 ### Flag built from compares with branches, where the target is branchless → accumulate with |= into a u8, or write the if/else in the target's order
 `u8 f = 0; f |= (a == b);` matched the target's rlwimi pattern (fn_3_12EE68 86.39% to 99.87%). `x = (y != 0)` gave neg, or and srwi. Combined `((a) | (b)) != 0` matched at 100%, while `||` with a BOOL return gave 88.36%.
-seen: game/game/ball/ball_fielder_collision, game/game/minigame/barrel_batter, main/Unknown/File_0x80039aa8, menus/menus/captain_select/captain_select
+seen: game/game/ball/ball_fielder_collision, game/game/minigame/barrel_batter, main/graphics/screen_capture, menus/menus/captain_select/captain_select
 
 ### u64 field read as f32 calls __cvt routines, or a u64 argument → raw f32 pointer read, or a u64 parameter
 A u64 field used as f32 called `__cvt_dbl_usll` and `__cvt_ull_flt`. `*(f32 *)((u8 *)p + off)` removed them (44.86% to 50.20%). A u64 argument takes register pair r5:r6, so the prototype has no extra int. `(s64)(4 << shiftAmt)` matched where the 64-bit shift form did not.
@@ -180,7 +180,7 @@ seen: debug/debug/rep_7730, game/game/fielding/fielder, main/mcard/mcard_scene, 
 
 ### Sign-bit or negative test (< 0, >= 0, >> 31) → write the test the target shows, since the spellings are not interchangeable
 `t < 0` gave the target's sign-bit insert where a `& 0x8000` test did not. `(u32)x >> 31` gave extsb and srwi when the if body falls through. `*(s32 *)(S + 0x78)` gave one cmpwi for `< 0` and `== 0`. `x--; if ((s8)x < 0)` needs two statements.
-seen: main/Unknown/File_0x80024d2c, main/Unknown/File_0x80037054, captainSelectScreenInputs, debug REL
+seen: main/model/actor_util, main/model/body_physics, captainSelectScreenInputs, debug REL
 
 ### Field read again after a store, or a global read in each test → re-read the struct field at each use
 Deleting a cached local and reading the field after the store took calculateHitVariables from 98.36% to 100%. A global read in each test gave the repeated extsb (fn_2_4AEE4 to 99.94%). A cached local gets one extension, and each re-read gets its own.
@@ -188,11 +188,11 @@ seen: game/game/batting/batter, menus/menus/rep_08E8, animation_dispatch, pitche
 
 ### Table or array read signed by the target → type the table s8, or read it through an s8 row
 A table typed `s8` and read through an `s8 *` row matched fn_80062E6C at 100%, while a plain index gave 99.62%. An s8 array for lbl_803C6CF8 re-extends at the store, and fn_80009028 reached 100%.
-seen: game/game/minigame/barrel_batter, main/Unknown/File_0x80008E00, main/Unknown/File_0x80062be4, menus/menus/text_5E84C
+seen: game/game/minigame/barrel_batter, main/Unknown/File_0x80008E00, main/effects/terrain_effects, menus/menus/text_5E84C
 
 ### Sentinel compare on an unsigned value (-1, 0xFF, 0xFFFF) → compare the target's immediate form, and return BOOL
 `val != -1` on an unsigned byte is a different compare from `val != 0xFF`. An int helper returning 0xFFFF on a miss matched cmplwi 0xffff (99.87%, against 98.96% for a u16 helper).
-seen: main/Unknown/File_0x80062be4, main/Unknown/File_0x80069b68, menus/menus/character_select/character_select, sound/menu_sound.c
+seen: main/effects/terrain_effects, main/Unknown/File_0x80069b68, menus/menus/character_select/character_select, sound/menu_sound.c
 
 ### Signed value compared with an unsigned frame, global or threshold → keep the threshold signed, or sign-extend the stored value
 The frame comparison promotes a signed threshold to unsigned, as the target does. Recruitment compares a sign-extended stored captain with an unsigned global. A u16 cast truncated negative limits, so the signed table load stayed.
@@ -208,11 +208,11 @@ seen: game/game/batting/at_bat_results, game/game/match_setup/versus_screens, ga
 
 ### Byte-offset read of a global, or raw byte reads → name the member, or read through a raw s8 pointer
 `*((u8 *)&g + 0x70)` aliases every store. Naming the member `g._70` let the scheduler order the loads. `((s8*)obj)[off]` loaded straight into the register, and File_0x8004beb0 reached 100%.
-seen: main/Unknown/File_0x8004beb0, debug REL
+seen: main/effects/dust_window_effect, debug REL
 
 ### Prologue, address-load and loop-setup order all differ around one byte field the source reads as `(s8)p[off]` → declare the field s8
 A cast on a u8 read is a conversion on top of the load, so MWCC shares one `extsb` across all the tests and sets list pointers (`li rP, list`) before the byte load. A real s8 load sets them after it, and each loop over a list extends the byte again. fn_800639BC read `(s8)obj[0x252]` through a `u8*` and stayed at 97.93 through a permuter sweep and many loop, switch and local rewrites; an `s8 charId` member gave 100 at once, fixing the prologue, the loop setups and the registers together. `*(s8*)&obj[0x252]` also gives 100; a u8 member with the cast, or a u8 local with casts, does not (97.93, 97.70). Operand order counts too: `list[i] == obj->charId` gave 98.06. Before any register work, grep src/ for other structs that name the same offset: five files already had 0x252 as an s8 character id.
-seen: main/Unknown/File_0x800639bc
+seen: main/effects/ball_water
 
 ### Prototype width differs between a REL and the DOL → test a u16 prototype with a project-wide report diff
 insertGraphicDrawingFunction's priority is u32 in the definition and for the DOL callers. With u16, the definition dropped from 100 to 96.5. An SND_FXID id in a u16 local matched (92 to 100). Change the header and definition together.

@@ -4,7 +4,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/challenge/challenge_state.h"
 #include "text/text.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 #include "Unknown/team_management_screens.h"
 #include "Unknown/mb_subfunc.h"
 

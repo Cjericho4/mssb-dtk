@@ -10,7 +10,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x800204cc.h"
+#include "ui/File_0x800204cc.h"
 #include "sound/File_0x80021410.h"
 #include "sound/File_0x80062a50.h"
 #include "system/memory_stack.h"

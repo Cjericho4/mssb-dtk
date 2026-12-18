@@ -3,10 +3,10 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
-#include "Unknown/File_0x80034cec.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034cec.h"
+#include "ui/File_0x80034e20.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x800363d8.h"
+#include "ui/File_0x800363d8.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_statBook
 #include "header_rep_data.h"
 #include "game/match_setup/pause_menu.h"

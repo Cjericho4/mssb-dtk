@@ -2,7 +2,7 @@
 #define __UNKNOWN_TEAM_MANAGEMENT_SCREENS_H_
 
 #include "mssbTypes.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 
 void starMissionRelated1(MenuScene* scene);
 void battingOrderProcessInputs(MenuScene* scene, s32 port);

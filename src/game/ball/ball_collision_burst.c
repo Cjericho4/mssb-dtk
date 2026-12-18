@@ -4,9 +4,9 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/ball/collision_primitives.h"
-#include "Unknown/File_0x8004ad54.h"
-#include "Unknown/File_0x8004c094.h"
-#include "Unknown/File_0x80064344.h"
+#include "effects/File_0x8004ad54.h"
+#include "effects/dust.h"
+#include "effects/File_0x80064344.h"
 #include "Dolphin/vec.h"
 
 typedef struct {

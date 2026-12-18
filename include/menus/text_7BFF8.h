@@ -2,7 +2,7 @@
 #define __MENUS_TEXT_7BFF8_H_
 
 #include "mssbTypes.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 
 void cssAction_case9(MenuScene *scene, s32 channel);
 void fn_2_7D85C(MenuScene *scene, s32 channel);

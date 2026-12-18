@@ -1,5 +1,5 @@
 #include "Unknown/File_0x80069a98.h"
-#include "Unknown/File_0x80034cec.h"
+#include "ui/File_0x80034cec.h"
 #include "system/scene_task_list.h"
 #include "text/text.h"
 

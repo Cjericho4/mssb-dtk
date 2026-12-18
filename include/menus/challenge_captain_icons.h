@@ -3,8 +3,8 @@
 
 #include "mssbTypes.h"
 #include "text/text.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x800363d8.h"
+#include "ui/File_0x80034e20.h"
+#include "ui/File_0x800363d8.h"
 
 extern u8 lbl_2_data_2B3A4[];
 

@@ -5,7 +5,7 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
-#include "Unknown/File_0x800363d8.h"
+#include "ui/File_0x800363d8.h"
 #include "game/challenge/challenge_state.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/challenge/star_mission_data.h"

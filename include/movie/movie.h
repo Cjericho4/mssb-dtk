@@ -13,7 +13,7 @@
 #include "stl/mem.h"
 #include "file/disk_read.h"
 #include "file/dvd_cancel.h"
-#include "Unknown/graphic_state.h"
+#include "graphics/graphic_state.h"
 #include "Unknown/File_0x800dfdd4.h"
 
 typedef struct MovieRing {

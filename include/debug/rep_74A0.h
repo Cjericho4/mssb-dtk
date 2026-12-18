@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/GX/GXTypes.h"
-#include "Unknown/File_0x800bdd74.h"
+#include "model/File_0x800bdd74.h"
 #include "system/scene_task_list.h"
 
 typedef struct Particle {

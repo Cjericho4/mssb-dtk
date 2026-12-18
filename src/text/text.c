@@ -1,12 +1,12 @@
 #include "text/text.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/dvd.h"
-#include "Unknown/File_0x800c0770.h"
-#include "Unknown/sprt.h"
+#include "graphics/texture_header.h"
+#include "graphics/sprt.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/File_0x800363d8.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x8000a0ac.h"
+#include "ui/File_0x800363d8.h"
+#include "ui/File_0x80034e20.h"
+#include "ui/ui_keyframe.h"
 #include "system/sub.h"
 
 /* A draw request passed to addDrawCallback; draw receives the entry itself. */

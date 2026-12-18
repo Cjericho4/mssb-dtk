@@ -13,8 +13,8 @@
 #include "menus/main_menu.h"
 #include "menus/yd_step.h"
 #include "game/challenge/challenge_state.h"
-#include "Unknown/File_0x800204cc.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x800204cc.h"
+#include "ui/File_0x80034e20.h"
 #include "Unknown/File_0x800625a4.h"
 #include "menus/css_work.h"
 

@@ -46,7 +46,7 @@ seen: game/game/fielding/fielder, game/game/minigame/barrel_batter, game/game/st
 
 ### Indexed load shape differs (addis/addi/lwzx vs folded lwz) → measure the typed index against the byte-offset form
 Typed indexing folds the offset into `add; lwz 8(rX)`, and a typed extern can fold a displacement into one lwz. Byte-offset forms (`*(T**)((u8*)base + ...)`) give `addi; lwzx` or `lbzx`. A 2-D table `table[a][b]` scored 42.26, a flat offset 84.35 and a byte view 92.90. A typed s16 index on a recruitment table gave 76.4 and the byte form stayed. Mixing the two forms in one function cost points. Pick per function from the target's instructions.
-seen: main/Unknown/model, menus/menus/challenge/challenge_map_actors, menus/menus/records_screen, menus/menus/text_42BE8 and 4 more
+seen: main/model/model, menus/menus/challenge/challenge_map_actors, menus/menus/records_screen, menus/menus/text_42BE8 and 4 more
 
 ### Global access through a cast gives base-in-r0 codegen → declare the global as an array of the struct
 `(PadInput *)&AtBat_ButtonInput1` scored 86.8. `extern PadInput AtBat_ButtonInput1[4]`, indexed directly, scored 97.4 and matched the target's addressing. An extern struct's fields (`lbl.field`) gave the target's lwz; sth; cmplwi order where a pointer local did not. A store through a cast (`((PadInput *)&g_PadInput)[port].rep |= ...`) also counts as an unknown store: MWCC forgets the values it forwarded from earlier pointer-global stores and reloads them, where the target keeps them in registers. Declaring `g_PadInput` as `PadInput[4]` in `UnknownHomes_Static.h` took fn_2_54BB0 from 88.03 to 95.33 and changed no other unit.
@@ -60,7 +60,7 @@ seen: game/game/baserunning/runner, main/Unknown/team_management_screens, main/U
 The target saves the angle at `0x14(r1)` across a cross product. The rotation call writes a quaternion at `0x08(r1)`.
 Use its `w` field at offset 12 for the angle. Pass that field by value to the rotation call.
 This removed the last float register difference in fn_800332B8. A separate local used f30.
-seen: main/Unknown/particle_effects
+seen: main/effects/particle_effects
 
 ### Stack slots in the wrong place → declare locals in reverse of the target's slot order
 MWCC gives the first-declared local the highest stack address. Declaring four Quaternion locals as c3, c2, c1, c0 matched the target's offsets (99.14 to 99.25). Counter case: runner_base_rounding matched in draft order, so check the offsets before reordering.
@@ -68,7 +68,7 @@ seen: game/game/sound/m_sound, game/game/stadium/sta_c5, main/text/text, text/sp
 
 ### Small struct locals sit below an Mtx whatever the declaration order, target has them above → one array of them
 Four `Quaternion` locals came out below two `Mtx` locals in every declaration order; only the order inside each group changed. The target had the four 16-byte slots above the matrices. `Quaternion c[4]` put them there (98.75 to 98.97, then 100 once a prototype was fixed). Declaration order still ranks the matrices among themselves.
-seen: main/Unknown/File_0x8001fe00
+seen: main/ui/transition_portrait_draw
 
 ### Frame size differs but the instructions match → size the highest-addressed local
 Only frame rounding shows a local's size. Sweep the highest local: a 0x20 guess gave a 0x50 frame against the target's 0x40, and 0x14 to 0x1C all match. `char buf[32]` in place of `u8 buf[0x28]` removed a 0x10 overshoot (99.97 to 100). An unused pad local is dropped, so `f32 sc[4]` gives the slot. Also count saved registers: seven give a 0x30 frame, six give 0x20. When the target frame or local offsets are 4 to 8 bytes larger with no extra local in sight, the target expanded a `static inline` helper: each of its locals keeps its own slot even when it lives in a register. File_0x800dfdd4 matched by ending two functions with `blockMean(out)` (one `s32 sum` local: block and acc moved up 4) and by reading a Huffman leaf through `getByte` (frame 0x28 to 0x30).
@@ -76,7 +76,7 @@ seen: main/Unknown/File_0x800dfdd4, system/scene_task_run, game/game/stadium/sta
 
 ### Struct size or padding wrong → fix the shared struct, not each field offset
 CHANNEL_DEFAULTS was 1 byte, but the target strides 9 (`mulli 9`). Making it 9 bytes moved inpGetChannelDefaults from 34.12 to 97.94. A local 9-byte shadow type helped some functions and hurt others. The target's `mulli 0x2c` means a 0x2C entry; the header had 0x24, which put voices at 0x908 instead of 0xB08. Start and update views overlap, so the size is 0x1C. A padding divide that rounds down moves the next field early, so check each padding divide for exact multiples. `ATTRIBUTE_ALIGN(16)` on a struct the target rounds to 8 gave .bss 880 against 872.
-seen: main/Musyx/snd_midictrl, main/Musyx/synth_vsamples, main/Unknown/model, main/file/disk_read
+seen: main/Musyx/snd_midictrl, main/Musyx/synth_vsamples, main/model/model, main/file/disk_read
 
 ### A loop or stride walks past a struct's declared size → the field is an array, check the gap to the next field
 Stride times count equal to the byte gap to the next known field proves an array. In wall_ball, 7 x 0x2C fits the gap to 0x860. In chain_chomp_sprint, stride 12 over 0..99 gives `VecXYZ[100]`. In ball_physics, indexing `pastCoordinates[i]` past its declared 27 entries matched (98.88 to 100). A base-pointer local was 4 to 10 points worse. Record the real extent in the checkpoint and leave the shared struct alone.
@@ -88,15 +88,15 @@ seen: game/game/minigame/bobomb_derby, game/game/ball/ball_visuals, debug/debug/
 
 ### Struct copy of N bytes differs between bl memcpy and an inline loop → measure both forms
 These conflict. A 0x70-byte template copy by assignment gave an inline word loop at 80.66. `memcpy(&params, &template, sizeof(params))` gave 99.92, because the target calls memcpy. In another unit the target inlines the copy, and a 27-word struct (0x6c bytes) assigned directly matched. Count the words from the target's pointer arithmetic.
-seen: main/Unknown/File_0x800639bc, thirteen-small pass (handleBallRollInWater), debug/debug/rep_0138
+seen: main/effects/ball_water, thirteen-small pass (handleBallRollInWater), debug/debug/rep_0138
 
 ### Frame larger or smaller than the target → measure block scope against function-scope hoisting
 Two loops with their own locals reserve two sets of slots. Block scope gave the target's larger frame in fn_3_C82B4 (0xc0 to 0xf0, 95.30%). Hoisting to function scope gave the smaller frame in fn_3_C4F00 (0xc0 to 0x90, 86.10 to 94.12). Locals live across calls need more saved GPRs. Scoping them away from the calls matched the target's -0x20 frame in manageFileReadingProcess.
-seen: game/game/stadium/sta_c1, main/Unknown/File_0x80037054, main/file/dvdsys
+seen: game/game/stadium/sta_c1, main/model/body_physics, main/file/dvdsys
 
 ### Cached local scores worse than re-reading the field → re-read the field at each use
 A `hdr` local in actRelated scored worse. Re-reading `act->header` at each use matched. Caching charID and starIdx gave a 0x30 frame and fell from 93.50 to 79.93. Exception: READ_TREE copies the reader into a local at its start, as the target does, and took fn_800E4FF4 from 50 to 97.8.
-seen: main/Unknown/File_0x80024d2c, main/Unknown/team_management_screens, main/Unknown/File_0x80056f70, main/Unknown/File_0x80048eb8
+seen: main/model/actor_util, main/Unknown/team_management_screens, main/Unknown/File_0x80056f70, main/Unknown/File_0x80048eb8
 
 ### Struct passed or assigned by value gives a different copy or register → pass or assign by value
 A by-value Vec parameter is a private copy, so the compiler knows the source cannot alias the destination. `fn_3_C48D0(handle, Vec pos)` went from 98.80 to 100. A GXColor argument must be by value, as in `GXSetTevColor`. A local prototype with the wrong argument type gives the wrong ABI, since a struct argument passes its address.
@@ -120,7 +120,7 @@ seen: menus/menus/challenge/challenge_board, debug/debug/rep_0610
 
 ### Second struct view of one block gives the wrong code → derive the second view from the first
 Writing ctxB as `ctxA + 0xD80`, with the stores in the target's order, took a function from 63.33 to 100. A byte-pointer stride store with the 0x120 store first gave 93.33, and a separate offset variable gave 61.67.
-seen: main/Unknown/sprt
+seen: main/graphics/sprt
 
 ### Field displacement differs on the same base → wrong member or padded offset, name it
 A `lfs 0x50(rN)` against `0x58(rN)` was a source bug: the code read `joggingSpeed` where the original read `currentVelocity`. Similar bugs: `maybeMovementState` should be `fielderVeloAdjustmentCode`, and `0x248` should be `hitbox[3]`. In runner, `_pad_NN[offset]` hid wrong-field bugs. Name every padded offset the function touches.
@@ -136,7 +136,7 @@ seen: menus/text_579B4
 
 ### Object fields through void * are CSE'd into a saved register → use a typed struct pointer
 A `RigidBody` struct (size 0x154) with typed `RigidBody *` parameters recomputes member addresses per call, as the target does. `void *` with casts was CSE'd into saved registers.
-seen: main/Unknown/File_0x80037054
+seen: main/model/body_physics
 
 ### Indexed byte store or chained element access gives immediate-offset form → flat byte-offset expression or named element local
 `((u8 *)base)[idx * 0xBC + 0x2294] = val;` gives the target's mulli, addi, stbx sequence, and two functions went from 30.71 to 100. For `elems[obj->index].field` in a call argument, a named `UnkElem90 *e` local gave the target's indexed load (91.06 to 100).
@@ -153,7 +153,7 @@ seen: debug/debug/rep_7730
 ### Target does `add` then `lhz 0x20(rX)`, ours `addi 0x20` then `lhzx` → offset the pointer before indexing it
 For a field of a 0x20-byte record at `base + 4 + n*0x20`, every form that indexes from `base` (`((u16*)(base + idx*0x20))[0x10]`, `(idx << 5)`, a struct with a header word and `tex[]`) let MWCC fold the 0x20 into the index. `((TextureBody*)(base + 4))[idx].unk1C` gave the target's form: fn_80033B58 98.59 to 99.95, and +0.16 to +0.75 at seven other sites. Measure each site: at eight sites in the same file the target really uses `lhzx`, and the struct form lost 0.06 to 1.65 there.
 The declared form is simpler where the object is a struct: `obj->boneSlots[i]` (a u16 array member at 0x162) gives `add; lhz 0x162`, where `*(u16*)(obj + 0x162 + i * 2)` and every other cast gave `addi 0x162; lhzx` (File_0x80037054, 97.75 to 99.90 for the whole function).
-seen: main/Unknown/particle_effects, File_0x80037054
+seen: main/effects/particle_effects, File_0x80037054
 
 ### Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
 MWCC places smaller locals lower, and drops unused ones. In maybeProcessActLayout an output pointer sat at 0x50, above a Mtx at 0xC, with 0xA0 bytes unexplained. It was `temp.skinObject` (offset 0x14) of an `Actor temp` at 0x3C, and sizeof(Actor) is 0xA0. Subtract candidate field offsets from the slot address. The score barely moves when only the frame is wrong, so read the `stwu`.
@@ -161,23 +161,23 @@ seen: main/C3/actor/act
 
 ### Nested table lookup computes `idx*4+8` into its own register before loading the table (`addi; lwz; lwzx`) → getter that takes the entry's address, then loads through it
 `table->entries[a]->entries[b]` on `{u32 count; u32 unk; void *entries[]}` tables. Typed indexing, byte offsets, reused parameters and about 600 plain value or address getters all left 3 to 10 register differences in setIndicatorSlotState. `static inline void *getTableEntry(Table *table, int i) { void *entry = &table->entries[i]; entry = *(void **)entry; return entry; }`, used for both levels, matched it and fixed the same lookup in fn_8003656C and maybeProcessUIUpdates. The local must be assigned twice: `void **p = &...; return *p;` is folded and changes nothing. fn_8003656C also needed the call that fills a stack struct moved into a helper returning one field (`color = getFrameColor(slot, element, frame)`), which gives `lwzu r3; mr r30, r3` in place of `lwzu r30; mr r3, r30`.
-seen: main/Unknown/spani_default
+seen: main/ui/spani_default
 
 ### Table lookup uses the right instructions in the wrong registers just before a count is read from the result → one local for both the index and the count
 fn_8003664C and fn_80035F20 look up an element by a record's index, then walk its parts down from the last. `n = rec->elementIndex; element = table->entries[n]; n = element->count; n--;` matched. An `index` local of its own is folded away, and an offset kept in the pointer local (`elem = (u8 *)(i * 4 + 8)`) gets the order but not the registers. `n--` as its own statement matters too. In fn_80035F20, the early-return branch also needed its own block-scope `part` and `count`.
-seen: main/Unknown/spani_default
+seen: main/ui/spani_default
 
 ### Target makes the address of element 0 with `addi rD, rBase, 0` and the rest with `addi rD, rBase, n` → separate static objects, not one array
 maybeProcessUIUpdates picks one of four matrices. dtk shows them as one 0xC0-byte symbol, but an array gives either four separate addresses or `mr rD, rBase` for element 0 and puts the base in the wrong saved register. Four `static Mtx` objects make MWCC address them all from the start of the section: the base becomes a compiler temporary (r31, set after the `stmw`), and element 0 keeps its `addi ..., 0`. objdiff shows the base as `...data.0`.
-seen: main/Unknown/spani_default
+seen: main/ui/spani_default
 
 ### Byte loop reads every array as `lbzx base, k`, ours walks a pointer through the stack one → pointer local for each
 fn_8000A3EC blends four colours by channel, k from 3 to 0. The target computes `addi r5, rowA, 0x1c; addi r6, rowB, 0x1c` for each colour and indexes those and the stack colour with k. Indexing the stack union directly strength-reduced it into its own pointer. `blended = color.channels; fromColor = row->colors[0].channels; toColor = ..`, all indexed with k, with two record pointers stepped by the stride, gave the target's instructions; one direct read `color.channels[3]` stays a stack load. The caller-saved registers then ascended in declaration order (r3 blended, r5 fromColor, r6 toColor, r7 and r8 rows, r9 i, r10 k), so the target's numbers give the declaration order. `colors[i * stride]` without the row pointers scored 98.04.
-seen: main/Unknown/File_0x8000a0ac
+seen: main/ui/ui_keyframe
 
 ### Prologue does `mr r29, r3; mr r30, r29`, then r29 takes a local struct's address → reassign the parameter to the local copy
 fn_80037BAC works on a stack copy of its argument. `RigidBody* st = &buf;` left the parameter in one register and dropped the second copy (99.39, 4 bytes short). `RigidBody* saved = obj; ... obj = &buf; memcpy(obj, saved, N);` gave the target's three moves.
-seen: main/Unknown/File_0x80037054
+seen: main/model/body_physics
 
 ### Target has lwzu on a table element's field → repeat `table[i].field` with a local index, no element pointer
 fn_8000F534 reads `textureContainerSlots[slot].layout` three times. A pointer to the slot gives plain `lwz 0x38(r)`. `int slot = graphics->textureSlot;` with the full expression at each use makes MWCC share the address and load the first with `lwzu`.

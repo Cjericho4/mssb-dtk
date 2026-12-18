@@ -2,7 +2,7 @@
 #define __GAME_BALL_BALL_VISUALS_H_
 
 #include "mssbTypes.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 
 void ballTrail_initTextures(TextureHeader* textures);
 void ballTrail_startFade(u16 frames);

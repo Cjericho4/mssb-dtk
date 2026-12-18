@@ -4,7 +4,7 @@
 #include "header_rep_data.h"
 #include "musyx/musyx.h"
 #include "musyx/seq.h"
-#include "Unknown/File_0x80052734.h"
+#include "graphics/File_0x80052734.h"
 #include "system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"

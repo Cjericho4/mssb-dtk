@@ -4,7 +4,7 @@
 #include "C3/skinning/GQRSetup.h"
 #include "C3/geoPalette.h"
 #include "C3/geoPalette/DisplayObject.h"
-#include "Unknown/File_0x800bde8c.h"
+#include "graphics/shadow_map.h"
 #include "C3/skinning.h"
 #include "C3/actor.h"
 #include "C3/anim.h"

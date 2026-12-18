@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 #include "menus/text_35EC0.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 
 typedef void (*DictionaryUpdate)(TextScene *scene, TextHandleRec *rec);
 

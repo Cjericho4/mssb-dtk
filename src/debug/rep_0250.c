@@ -4,9 +4,9 @@
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x80035ca4.h"
-#include "Unknown/File_0x80034cec.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80035ca4.h"
+#include "ui/File_0x80034cec.h"
+#include "ui/File_0x80034e20.h"
 #include "text/text.h"
 #include "static/UnknownHomes_Static.h"
 

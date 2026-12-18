@@ -9,7 +9,7 @@
 #include "Dolphin/rand.h"
 #include "game/ball/collision_primitives.h"
 #include "game/math/spline.h"
-#include "Unknown/File_0x80052734.h"
+#include "graphics/File_0x80052734.h"
 
 typedef struct {
     /* 0x00 */ VecXYZ _00;

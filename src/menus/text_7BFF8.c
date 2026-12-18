@@ -7,7 +7,7 @@
 #include "text/text.h"
 #include "menus/yd_step.h"
 #include "game/challenge/challenge_state.h"
-#include "Unknown/File_0x800363d8.h"
+#include "ui/File_0x800363d8.h"
 #include "menus/css_work.h"
 #include "menus/text_744C8.h"
 

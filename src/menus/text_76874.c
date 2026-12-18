@@ -2,7 +2,7 @@
 #include "menus/text_76874.h"
 #include "challenge/unlocks.h"
 #include "menus/text_744C8.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 #include "Unknown/File_0x80062674.h"
 #include "Unknown/orderchange.h"
 #include "text/text.h"

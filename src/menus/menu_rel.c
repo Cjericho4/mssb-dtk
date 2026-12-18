@@ -1,10 +1,10 @@
 #include "menus/menu_boot.h"
 #include "static/menu_control.h"
-#include "Unknown/File_0x8001e460.h"
-#include "Unknown/File_0x8001f228.h"
+#include "model/File_0x8001e460.h"
+#include "model/File_0x8001f228.h"
 #include "Unknown/File_0x80062674.h"
 #include "system/scene_task_list.h"
-#include "Unknown/graphic.h"
+#include "graphics/graphic.h"
 
 extern MenuControl *menuControlVariables;
 

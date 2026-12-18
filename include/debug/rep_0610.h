@@ -40,7 +40,7 @@ typedef struct DbgModel {
     /*0x98*/ u8 f98;
 } DbgModel;
 
-/* Same layout as ActorObjectEntry (Unknown/File_0x800bdd74.h), with the actor typed as the model view used here. */
+/* Same layout as ActorObjectEntry (model/File_0x800bdd74.h), with the actor typed as the model view used here. */
 typedef struct DbgActorEnt {
     /*0x00*/ DbgModel *model;
     /*0x04*/ void *anim;

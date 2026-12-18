@@ -14,10 +14,10 @@
 #include "Dolphin/stl.h"
 #include "stl/math.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/File_0x80052734.h"
+#include "graphics/camera_projection.h"
+#include "graphics/File_0x80052734.h"
 #include "C3/actor/actorAnim.h"
-#include "Unknown/File_0x800bda94.h"
+#include "model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
 
 typedef void (*ChargeTevCallback)(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);

@@ -15,7 +15,7 @@
 #include "game/match_setup/roster_init.h"
 #include "game/match_setup/match_loading.h"
 #include "game/fielding/fielder.h"
-#include "Unknown/particle_effects.h"
+#include "effects/particle_effects.h"
 #include "musyx/musyx.h"
 #include "game/minigame/toy_field.h"
 #include "Dolphin/gx.h"
@@ -25,7 +25,7 @@
 #include "Dolphin/stl.h"
 #include "stl/stdlib.h"
 #include "stl/math.h"
-#include "Unknown/File_0x800204cc.h"
+#include "ui/File_0x800204cc.h"
 #include "system/sub.h"
 #include "HugeAnimStruct.h"
 #undef g_Minigame

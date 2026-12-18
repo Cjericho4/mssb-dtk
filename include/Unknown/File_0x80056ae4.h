@@ -2,7 +2,7 @@
 #define __UNKNOWN_FILE_0X80056AE4_H_
 
 #include "mssbTypes.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 
 void drawStarProgressionMenu(MenuScene* scene);
 

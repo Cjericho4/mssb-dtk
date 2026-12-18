@@ -6,7 +6,7 @@
 #include "file/dvdsys.h"
 #include "file/dvd_cancel.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x8001cbd4.h"
+#include "model/File_0x8001cbd4.h"
 #include "game/stadium/stadium_draw.h"
 #include "game/match_setup/match_loading.h"
 #include "game/minigame/minigame_framework.h"

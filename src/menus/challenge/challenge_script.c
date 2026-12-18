@@ -2,7 +2,7 @@
 #include "menus/challenge/challenge_script.h"
 #include "text/text.h"
 #include "game/match_setup/match_loading.h"
-#include "Unknown/graphic.h"
+#include "graphics/graphic.h"
 #include "Dolphin/vec.h"
 #include "system/scene_task_list.h"
 #include "game/challenge/star_mission_data.h"

@@ -4,15 +4,15 @@
 #include "game/UnknownHomes_Game.h"
 #include "menus/captain_select/captain_select_overlay.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x800363d8.h"
+#include "ui/File_0x80034e20.h"
+#include "ui/File_0x800363d8.h"
 #include "text/text.h"
 #include "game/challenge/challenge_state.h"
 #include "Unknown/game_set_up_step.h"
 #include "Unknown/orderchange.h"
 #include "Unknown/File_0x800625a4.h"
 #include "Unknown/File_0x80062674.h"
-#include "Unknown/File_0x80034cec.h"
+#include "ui/File_0x80034cec.h"
 #include "game/match_setup/match_loading.h"
 
 extern u8 lbl_803CBBC4[8];

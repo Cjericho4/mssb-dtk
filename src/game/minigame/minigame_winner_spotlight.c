@@ -7,11 +7,11 @@
 #include "Dolphin/gx.h"
 #include "Dolphin/GX/GXFifo.h"
 #include "system/sub.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/File_0x80052734.h"
-#include "Unknown/File_0x80052694.h"
+#include "graphics/camera_projection.h"
+#include "graphics/File_0x80052734.h"
+#include "graphics/File_0x80052694.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 #include "static/UnknownHomes_Static.h"
 #include <stdarg.h>
 #include <string.h>

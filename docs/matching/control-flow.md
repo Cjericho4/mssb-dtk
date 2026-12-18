@@ -40,14 +40,14 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 ### Switch case bodies out of order → write case bodies in the target's jump-table order
 MWCC emits switch case bodies in source-text order, not case-value order. The jump table still dispatches by value, so the labels can be reordered. Read the physical order from the table: each `.4byte fn+0xNN` reloc in the unit's data gives one case body's offset. Reordering moved one switch from 58.38% to 94.50% and another from 47% to 91%, with no logic change.
 The right order is not fixed. Default first helped one switch, and ascending order helped another. On a sparse two-value switch, case 0 first gave 94.7% and case 1 first gave 74.6%. Dense switches did not change with label order, so measure both orders on a sparse switch.
-seen: menus/menus/main_menu, game/game/minigame/barrel_batter, game/game/minigame/bobomb_derby, main/Unknown/File_0x8004b284, and 20 more
+seen: menus/menus/main_menu, game/game/minigame/barrel_batter, game/game/minigame/bobomb_derby, main/effects/foot_effect, and 20 more
 
 ### Compare ladder on a state, mode or probe value → switch on that value
 The target dispatches on the value through a jump table or a binary-search compare tree. An if/else or if/else-if ladder on the same value builds a different tree. Measured: `switch (*state)` on a u8 went from 24.6% to 97.27%, `switch (diskReadState)` from 86.21% to 92.26%, and a 0/1/2 mode dispatch from nested if/else at 68.20% to 100%.
 When the target has a range, write the range as stacked case labels, such as `case 1:` to `case 9:`. A switch whose case 1 falls into case 2 scored 84.61%, so use fall-through only where the target shows it.
 A two-value u8 step read as `cmpwi 1; beq case1; bge exit; cmpwi 0; bge case0; b exit` is `switch (step) { case 0: ... case 1: ... }`; an `if (step != 1) { if (step >= 2) return; ... }` ladder lost the extra `bge`/`b` pair and scored 73.55, the switch 97.4.
 Check for a documented status that requires no action. In `MovDecodeThread`, `fn_800AF1A8` can return 1 to retry. An explicit `case 1: break;` makes the first comparison test 2. Omitting the case makes it test 3.
-seen: main/movie/movie, game/game/stadium/sta_c2, main/mcard/mcard_scene, game/game/fielding/fielder, main/Unknown/spani_default, main/Unknown/File_0x80048eb8, and 8 more
+seen: main/movie/movie, game/game/stadium/sta_c2, main/mcard/mcard_scene, game/game/fielding/fielder, main/ui/spani_default, main/Unknown/File_0x80048eb8, and 8 more
 
 ### Dense case set expected as a jump table → plain switch with the same dense values
 A plain switch over dense enumerators emits the `cmplwi` bound check, `lwzx`, `mtctr` and `bctr` the target shows, with the table in `.data`. atBat_Pitcher went from 0% to 100% `.data` and to 100% overall this way. The same held in stadium_framework.
@@ -57,7 +57,7 @@ seen: game/game/pitching/pitcher, game/game/stadium/stadium_framework, debug/deb
 ### Early return guard has the wrong polarity → positive if with the body inside, else return
 When the target falls into the body, a negated early return gives the wrong branch sense or a separate exit block. `if (emitter == NULL) return;` written as `if (emitter != NULL) { ... } else { return; }` moved fn_3_16CC2C from 97.86 to 98.22. Writing `if (z > lo && z < hi) { action }` took one function from 70.52% to 98.03%. Building inside the if and returning in the else took fn_3_F6504 from 95.10% to 100%.
 Positive guards also gave the fused `blelr` or `bgelr` return the target emits. An unreachable `b epilogue` after a conditional branch goes away when the arm is written as `else { return; }`.
-seen: game/game/ball/ball_fielder_collision, game/game/fielding/fielder, game/game/stadium/sta_c5, main/Unknown/File_0x80048c14, and 6 more
+seen: game/game/ball/ball_fielder_collision, game/game/fielding/fielder, game/game/stadium/sta_c5, main/graphics/gx_perf_overlay, and 6 more
 
 ### Arm that falls through comes out last → invert the outer test or swap the arms
 The first arm of an if/else sets the block order of everything after it. Measure which arm the target falls into before writing the test. One top-level polarity error moved a function from 0.0% to 32.1%, because every later block shifts. Inverting only the outermost if/else moved running_liveBall_human from 7.9% to 95.55%.
@@ -67,7 +67,7 @@ seen: game/game/fielding/fielder, game/game/fielding/fielder_ai, game/game/baser
 ### Several exits to one shared epilogue → one exit: goto end, do/while break, or one return variable
 Each textual return costs an 8-byte exit block, and the target branches to one epilogue. An if/else-if chain that ends in one `return 1;` moved fn_3_46688 from 93.09% to 96.58%. `ret = N; break;` with one `return ret;` matched the target's single r3 preload, while separate `return N` cases scored lower. Three source forms of the tail `if (bit & 2) return 3; return -1;` all gave the same `beqlr` shape, and the early-return form was the worst.
 When several conditions share one exit, `goto end; ... end: return result;` gave the target's branch layout for two functions. A `return width;` in the middle of a `while (1)` left an extra `blr`, and `case 0: goto done;` with `done: return width;` after the loop fixed a 112 B object against 108 B.
-seen: game/game/fielding/fielder, menus/menus/challenge/challenge_map_hud, main/Unknown/model, menus/menus/main_menu, and 4 more
+seen: game/game/fielding/fielder, menus/menus/challenge/challenge_map_hud, main/model/model, menus/menus/main_menu, and 4 more
 
 ### Shared exit reached from many sites → measure the goto against flag and structured forms
 Structured forms duplicate or misorder the shared exit block. Across 19 audited sites, 7 structured forms tied or won and 11 lost. skipPush went from 96.95% to 76.56% and ballLoose from 94.95% to 74.57% when structured. A goto out of nested loops scored 92.78%, a flag 89.73%, and an inline helper tail 17.74%, and the flag form also changed the stack frame size (1504 B vs 1492 B).
@@ -86,7 +86,7 @@ MWCC does not tail-merge duplicate blocks. A shared bool for two arms stayed at 
 The same holds for a call: a shared `configureDisplayCopy()` after an if/else scored 48.73, and writing the call in each branch scored 77.34. Hand-unrolling a 6-iteration loop regressed one function from 36.1% to 24.7%, so apply this to branch arms only. Collapsing identical arms lost points in one function and gained in another, so measure.
 A loop that copies the same fields to `table[a]` in one arm and `table[i]` in the other (target: a ctr loop, the `[i]` arm via a strength-reduced pointer, the `[a]` arm rematerialising the base) needs both copies written out; selecting a destination pointer with a ternary or a `port` local first scored 73.55 and 85.16 against 100.
 Switch labels work the same way: `case 2: case 0x11: helper(); break;` gives one body, while the target's jump table sends the two labels to two copies. Writing `helper(); break;` under each label took fn_2_648CC from 63.09 to 93.34.
-seen: game/game/fielding/fielder, menus/menus/main_menu, main/Unknown/graphic, main/Unknown/File_0x80058050, main/Unknown/File_0x80048eb8, and 6 more
+seen: game/game/fielding/fielder, menus/menus/main_menu, main/graphics/graphic, main/Unknown/File_0x80058050, main/Unknown/File_0x80048eb8, and 6 more
 
 ### Identical return blocks merge into one → switch with a case and a default
 `if (x == 1) return 20; return 20;` compiles to one shared block, but the target keeps two. `switch (x) { case 1: return 20; default: return 20; }` kept them apart and lifted a function from 83% to 99%.
@@ -122,7 +122,7 @@ seen: game/game/ball/collision_primitives, main/Musyx/synthvoice, game/game/fiel
 ### Compare operand or sense differs from the target → write the compare form the target shows
 The source form picks the compare and branch the compiler emits. `chompStateTimer <= 1` moved a chomp function from 66.08% to 100%. In the same runner unit, the target's `cmplwi 1; bgt` where ours had `cmplwi 2; bge` means the source should read `<= 1`. `x >= c` gives `cror` plus `bne`, while `!(x < c)` gives a single `blt`. A float test written `!(x <= 0.0f)` gave the target's `cror`. Negated `!(frame <= hi)` gave `cror` and `bne` where the target had `ble` and `b`, so the plain form stayed.
 Compare pairs written less-than first gave a register order the target does not have. Writing each pair greater-than first matched (87.50% to 98.71%). Swapping `cmpw` operands changed the operand order in one function.
-seen: game/game/minigame/chain_chomp_sprint, main/Unknown/File_0x8004beb0, text/text_draw_conditional, game/game/fielding/fielder, and 4 more
+seen: game/game/minigame/chain_chomp_sprint, main/effects/dust_window_effect, text/text_draw_conditional, game/game/fielding/fielder, and 4 more
 
 ### Branch op is inverted (beq vs bne, blt vs bge) → invert the if and check the logic
 Inverting `if (x != 0) {A} else {B}` to the target's sense fixed the block order (fn_1_20640: 91.76% to 95.62%). In one function the wrong sense was a real logic bug, so a branch-op mismatch can mean a wrong condition, not only a wrong layout. The target's `x < 1` as `cmpwi r3,0; bgt` means the source is `x <= 0`, and swapping the if/else bodies matched two other functions.
@@ -141,7 +141,7 @@ seen: main/Unknown/File_0x80061b9c
 A break test inside its if was one branch off. Moving the test outside the if matched the target's jump to the count check (98.39% to 100%). An outer scan as `while (1) { if (type == 3) break; ... }` scored 91.51%, a `for` with the same test 81.8%, and a goto loop 62.9%.
 An extra re-test after a loop that already exited on the same condition is not in the target: `goto found` in place of it took 98.99% to 99.87%. A lookup in the `while` condition beat a body `break` (55.9 to 98.2). A callback list walk came out rotated with `for` or rotated `while`, and `while (1) { link = node->link; if (link == 0) break; ... }` matched (92.90% to 99.26%).
 `if (frame >= endF) continue;` gave the target's `cror; beq`, while `frame < endF` gave `bge` (98.22% to 99.26%). In a do-while, `else { continue; }` goes to the condition, so put the pointer advance in the condition to keep one shared tail.
-seen: game/game/fielding/fielder, main/Unknown/File_0x80034e20, main/Unknown/File_0x8004c094, game/game/minigame/minigame_framework, and 3 more
+seen: game/game/fielding/fielder, main/Unknown/File_0x80034e20, main/effects/dust, game/game/minigame/minigame_framework, and 3 more
 
 ### Block looks dead or condition looks wrong → resolve every branch target and keep the original form
 A block that looks dead can be a live guard. Two forward `beq`s skipped 212 bytes of body. Writing the guard as `if (ballState != HIT && ballState != LOOSE)` took a function from 91.92% to 98.97%. Resolve each forward branch destination before you call a block dead.

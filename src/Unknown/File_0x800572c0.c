@@ -5,7 +5,7 @@
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
 #include "text/text.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 #include "system/sub.h"
 
 // The check-stars menu state this unit touches; see TEAM_MANAGEMENT_LOCAL_VIEW

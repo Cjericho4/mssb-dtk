@@ -11,9 +11,9 @@
 #include "musyx/musyx.h"
 #include "static/UnknownHomes_Static.h"
 #include "system/sub.h"
-#include "Unknown/File_0x8001b728.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/File_0x80052734.h"
+#include "model/File_0x8001b728.h"
+#include "graphics/camera_projection.h"
+#include "graphics/File_0x80052734.h"
 #include "system/scene_task_list.h"
 
 // Powerup visual effects shared by Star Dash and Chain Chomp Sprint ("kinoko" =

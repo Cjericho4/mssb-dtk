@@ -35,17 +35,17 @@ system/rel_loader.c:
 	.rodata     start:0x800E6588 end:0x800E65D0
 	.data       start:0x800E8AA8 end:0x800E8F44
 
-Unknown/File_0x80009e94.c:
+ui/bezier.c:
 	.text       start:0x80009E94 end:0x8000A0AC
 	.sdata2     start:0x803CC400 end:0x803CC420
 
-Unknown/File_0x8000a0ac.c:
+ui/ui_keyframe.c:
 	extab       start:0x80005640 end:0x80005660
 	extabindex  start:0x80006CC0 end:0x80006CF0
 	.text       start:0x8000A0AC end:0x8000BA3C
 	.sdata2     start:0x803CC420 end:0x803CC458
 
-Unknown/File_0x8000ba3c.c:
+ui/ui_draw.c:
 	extab       start:0x80005660 end:0x800056D8
 	extabindex  start:0x80006CF0 end:0x80006DA4
 	.text       start:0x8000BA3C end:0x8000F150
@@ -70,7 +70,7 @@ text/text_draw_conditional.c:
 text/text_init.c:
 	.text       start:0x80010FA0 end:0x80011000
 
-Unknown/model.c:
+model/model.c:
 	extab       start:0x80005728 end:0x800059D0
 	extabindex  start:0x80006E1C end:0x80007218
 	.text       start:0x80011000 end:0x8001FE00
@@ -82,18 +82,18 @@ Unknown/model.c:
 	.sdata2     start:0x803CC4B8 end:0x803CC530
 	.sbss2      start:0x803CD308 end:0x803CD30E
 
-Unknown/File_0x8001fe00.c:
+ui/transition_portrait_draw.c:
 	extab       start:0x800059D0 end:0x800059D8
 	extabindex  start:0x80007218 end:0x80007224
 	.text       start:0x8001FE00 end:0x80020048
 	.sdata2     start:0x803CC530 end:0x803CC548
 
-Unknown/File_0x80020048.c:
+ui/match_transition.c:
 	extab       start:0x800059D8 end:0x800059E8
 	extabindex  start:0x80007224 end:0x8000723C
 	.text       start:0x80020048 end:0x80020278
 
-Unknown/File_0x80020278.c:
+ui/scene_transition.c:
 	extab       start:0x800059E8 end:0x80005A38
 	extabindex  start:0x8000723C end:0x800072B4
 	.text       start:0x80020278 end:0x800211F0
@@ -118,7 +118,7 @@ file/character_files.c:
 	.bss        start:0x8017E320 end:0x8017EB40
 	.sdata      start:0x803CB7E0 end:0x803CB7E8
 
-Unknown/objinit.c:
+model/objinit.c:
 	extab       start:0x80005B08 end:0x80005B40
 	extabindex  start:0x800073EC end:0x80007440
 	.text       start:0x80022DAC end:0x80023B04
@@ -127,12 +127,12 @@ Unknown/objinit.c:
 	.sbss       start:0x803CBC58 end:0x803CBC60
 	.sdata2     start:0x803CC560 end:0x803CC568
 
-Unknown/File_0x80023b04.c:
+model/actor_array.c:
 	extab       start:0x80005B40 end:0x80005B48
 	extabindex  start:0x80007440 end:0x8000744C
 	.text       start:0x80023B04 end:0x80023B90
 
-Unknown/File_0x80023b90.c:
+model/character_lighting.c:
 	extab       start:0x80005B48 end:0x80005B50
 	extabindex  start:0x8000744C end:0x80007458
 	.text       start:0x80023B90 end:0x80023CF4
@@ -153,7 +153,7 @@ system/sub.c:
 	.data       start:0x800F76E0 end:0x800F7830
 	.sdata2     start:0x803CC580 end:0x803CC5A8
 
-Unknown/File_0x80024d2c.c:
+model/actor_util.c:
 	extab       start:0x80005BA0 end:0x80005BC0
 	extabindex  start:0x800074D0 end:0x80007500
 	.text       start:0x80024D2C end:0x80026134
@@ -161,14 +161,14 @@ Unknown/File_0x80024d2c.c:
 	.sbss       start:0x803CBC68 end:0x803CBC70
 	.sdata2     start:0x803CC5A8 end:0x803CC5D8
 
-Unknown/File_0x80026134.c:
+model/bone_look_at.c:
 	extab       start:0x80005BC0 end:0x80005BC8
 	extabindex  start:0x80007500 end:0x8000750C
 	.text       start:0x80026134 end:0x800263FC
 	.rodata     start:0x800E6768 end:0x800E6778
 	.sdata2     start:0x803CC5D8 end:0x803CC5F0
 
-Unknown/particle_effects.c:
+effects/particle_effects.c:
 	extab       start:0x80005BC8 end:0x80005D98
 	extabindex  start:0x8000750C end:0x800077C4
 	.text       start:0x800263FC end:0x80034BCC
@@ -179,7 +179,7 @@ Unknown/particle_effects.c:
 	.sbss       start:0x803CBC70 end:0x803CBC90
 	.sdata2     start:0x803CC5F0 end:0x803CC6E8
 
-Unknown/spani_default.c:
+ui/spani_default.c:
 	extab       start:0x80005D98 end:0x80005E48
 	extabindex  start:0x800077C4 end:0x800078CC
 	.text       start:0x80034BCC end:0x80037054
@@ -190,7 +190,7 @@ Unknown/spani_default.c:
 	.sbss       start:0x803CBC90 end:0x803CBCA0
 	.sdata2     start:0x803CC6E8 end:0x803CC720
 
-Unknown/File_0x80037054.c:
+model/body_physics.c:
 	extab       start:0x80005E48 end:0x80005EE8
 	extabindex  start:0x800078CC end:0x800079BC
 	.text       start:0x80037054 end:0x80039AA8
@@ -199,7 +199,7 @@ Unknown/File_0x80037054.c:
 	.sbss       start:0x803CBCA0 end:0x803CBCA8
 	.sdata2     start:0x803CC720 end:0x803CC7A0
 
-Unknown/File_0x80039aa8.c:
+graphics/screen_capture.c:
 	extab       start:0x80005EE8 end:0x80005F20
 	extabindex  start:0x800079BC end:0x80007A10
 	.text       start:0x80039AA8 end:0x8003A37C
@@ -207,7 +207,7 @@ Unknown/File_0x80039aa8.c:
 	.bss        start:0x8023DD80 end:0x802D3D80
 	.sdata2     start:0x803CC7A0 end:0x803CC7D8
 
-Unknown/File_0x8003a37c.c:
+graphics/shadow_blob.c:
 	extab       start:0x80005F20 end:0x80005F60
 	extabindex  start:0x80007A10 end:0x80007A70
 	.text       start:0x8003A37C end:0x8003AE64
@@ -264,7 +264,7 @@ Unknown/File_0x80048764.c:
 	extabindex  start:0x80007BC0 end:0x80007BD8
 	.text       start:0x80048764 end:0x80048C14
 
-Unknown/File_0x80048c14.c:
+graphics/gx_perf_overlay.c:
 	extab       start:0x80006050 end:0x80006068
 	extabindex  start:0x80007BD8 end:0x80007BFC
 	.text       start:0x80048C14 end:0x80048EB8
@@ -320,7 +320,7 @@ mcard/mcard_message_box.c:
 	.text       start:0x8004A328 end:0x8004ABD8
 	.data       start:0x800FB5C0 end:0x800FB798
 
-Unknown/File_0x8004abd8.c:
+effects/hand_foot_effects.c:
 	extab       start:0x800060C0 end:0x800060F0
 	extabindex  start:0x80007C80 end:0x80007CC8
 	.text       start:0x8004ABD8 end:0x8004B284
@@ -329,27 +329,27 @@ Unknown/File_0x8004abd8.c:
 	.sbss       start:0x803CBCF8 end:0x803CBD10
 	.sdata2     start:0x803CC7F8 end:0x803CC818
 
-Unknown/File_0x8004b284.c:
+effects/foot_effect.c:
 	extab       start:0x800060F0 end:0x800060F8
 	extabindex  start:0x80007CC8 end:0x80007CD4
 	.text       start:0x8004B284 end:0x8004B6EC
 	.data       start:0x800FBF10 end:0x800FC388
 	.sdata2     start:0x803CC818 end:0x803CC828
 
-Unknown/File_0x8004b7f4.c:
+model/hand_items.c:
 	extab       start:0x800060F8 end:0x80006120
 	extabindex  start:0x80007CD4 end:0x80007D10
 	.text       start:0x8004B6EC end:0x8004BEB0
 	.data       start:0x800FC388 end:0x800FC398
 
-Unknown/File_0x8004beb0.c:
+effects/dust_window_effect.c:
 	extab       start:0x80006120 end:0x80006128
 	extabindex  start:0x80007D10 end:0x80007D1C
 	.text       start:0x8004BEB0 end:0x8004C094
 	.data       start:0x800FC398 end:0x800FC720
 	.sdata2     start:0x803CC828 end:0x803CC840
 
-Unknown/File_0x8004c094.c:
+effects/dust.c:
 	extab       start:0x80006128 end:0x80006148
 	extabindex  start:0x80007D1C end:0x80007D4C
 	.text       start:0x8004C094 end:0x8004C5F8
@@ -357,7 +357,7 @@ Unknown/File_0x8004c094.c:
 	.sdata      start:0x803CB860 end:0x803CB870
 	.sdata2     start:0x803CC840 end:0x803CC850
 
-Unknown/File_0x8004c5f8.c:
+effects/slide_effect.c:
 	extab       start:0x80006148 end:0x80006150
 	extabindex  start:0x80007D4C end:0x80007D58
 	.text       start:0x8004C5F8 end:0x8004C9FC
@@ -371,14 +371,14 @@ Unknown/File_0x8004c9fc.c:
 	.data       start:0x800FCA60 end:0x800FEB08
 	.sdata      start:0x803CB870 end:0x803CB880
 
-Unknown/File_0x800521b0.c:
+model/actor_fade.c:
 	extab       start:0x800061E0 end:0x800061F0
 	extabindex  start:0x80007E30 end:0x80007E48
 	.text       start:0x800521B0 end:0x80052634
 	.data       start:0x800FEB08 end:0x800FEB30
 	.sdata2     start:0x803CC860 end:0x803CC870
 
-Unknown/File_0x8005268c.c:
+graphics/camera_projection.c:
 	extab       start:0x800061F0 end:0x80006228
 	extabindex  start:0x80007E48 end:0x80007E9C
 	.text       start:0x80052634 end:0x800531D0
@@ -480,31 +480,31 @@ sound/menu_music.c:
 	.rodata     start:0x800E69A8 end:0x800E69B8
 	.sdata      start:0x803CB888 end:0x803CB890
 
-Unknown/File_0x80062be4.c:
+effects/terrain_effects.c:
 	extab       start:0x800063E8 end:0x80006418
 	extabindex  start:0x8000813C end:0x80008184
 	.text       start:0x80062BE4 end:0x80063028
 	.data       start:0x80108B90 end:0x80108D30
 	.sdata2     start:0x803CC8D0 end:0x803CC8D8
 
-Unknown/File_0x80063028.c:
+model/bone_matrix.c:
 	extab       start:0x80006418 end:0x80006428
 	extabindex  start:0x80008184 end:0x8000819C
 	.text       start:0x80063028 end:0x80063718
 	.sdata2     start:0x803CC8D8 end:0x803CC8F0
 
-Unknown/File_0x80063718.c:
+model/bone_callbacks.c:
 	extab       start:0x80006428 end:0x80006440
 	extabindex  start:0x8000819C end:0x800081C0
 	.text       start:0x80063718 end:0x80063958
 	.sdata      start:0x803CB890 end:0x803CB898
 
-Unknown/File_0x80063958.c:
+effects/fielder_terrain.c:
 	extab       start:0x80006440 end:0x80006448
 	extabindex  start:0x800081C0 end:0x800081CC
 	.text       start:0x80063958 end:0x800639BC
 
-Unknown/File_0x800639bc.c:
+effects/ball_water.c:
 	extab       start:0x80006448 end:0x80006468
 	extabindex  start:0x800081CC end:0x800081FC
 	.text       start:0x800639BC end:0x80064754
@@ -544,7 +544,7 @@ Unknown/File_0x8006c100.c:
 	.sdata      start:0x803CB8E0 end:0x803CB8F0
 	.sdata2     start:0x803CC938 end:0x803CC940
 
-Unknown/File_0x8006c3f0.c:
+effects/frame_effect_hooks.c:
 	extab       start:0x800065A0 end:0x800065B0
 	extabindex  start:0x800083D0 end:0x800083E8
 	.text       start:0x8006C3F0 end:0x8006C48C
@@ -1354,7 +1354,7 @@ file/dvd_init.c:
 	.data       start:0x8010F420 end:0x8010F454
 	.bss        start:0x802EAF80 end:0x802ECFC0
 
-Unknown/File_0x800a7ad8.c:
+graphics/debug_font.c:
 	extab       start:0x80006688 end:0x80006698
 	extabindex  start:0x8000852C end:0x80008544
 	.text       start:0x800A7AD8 end:0x800A7C08
@@ -1362,7 +1362,7 @@ Unknown/File_0x800a7ad8.c:
 	.bss        start:0x802ECFC0 end:0x802ED140
 	.sdata2     start:0x803CCEC8 end:0x803CCED0
 
-Unknown/graphic.c:
+graphics/graphic.c:
 	extab       start:0x80006698 end:0x800066C8
 	extabindex  start:0x80008544 end:0x8000858C
 	.text       start:0x800A7C08 end:0x800A8518
@@ -1423,7 +1423,7 @@ movie/movie_stream.c:
 	.text       start:0x800AFBF0 end:0x800B0724
 	.sbss       start:0x803CC1A8 end:0x803CC1B0
 
-Unknown/File_0x800b0724.c:
+graphics/look_at.c:
 	extab       start:0x800068E8 end:0x800068F0
 	extabindex  start:0x800088BC end:0x800088C8
 	.text       start:0x800B0724 end:0x800B07FC
@@ -1448,7 +1448,7 @@ system/scene_task_run.c:
 	extabindex  start:0x800088F8 end:0x80008904
 	.text       start:0x800B0CB8 end:0x800B0D28
 
-Unknown/sprt.c:
+graphics/sprt.c:
 	extab       start:0x80006918 end:0x80006990
 	extabindex  start:0x80008904 end:0x800089B8
 	.text       start:0x800B0D28 end:0x800B2AC8
@@ -1539,13 +1539,13 @@ C3/light/light.c:
 	.sbss       start:0x803CC220 end:0x803CC228
 	.sdata2     start:0x803CD058 end:0x803CD060
 
-Unknown/File_0x800bd548.c:
+model/actor_draw_table.c:
 	extab       start:0x80006B98 end:0x80006BB0
 	extabindex  start:0x80008CC4 end:0x80008CE8
 	.text       start:0x800BD478 end:0x800BD8C4
 	.data       start:0x80112338 end:0x80112380
 
-Unknown/File_0x800bd8c4.c:
+model/actor_object.c:
 	extab       start:0x80006BB0 end:0x80006BD8
 	extabindex  start:0x80008CE8 end:0x80008D24
 	.text       start:0x800BD8C4 end:0x800BDE8C
@@ -1553,7 +1553,7 @@ Unknown/File_0x800bd8c4.c:
 	.data       start:0x80112380 end:0x801123A8
 	.sdata2     start:0x803CD060 end:0x803CD068
 
-Unknown/File_0x800bde8c.c:
+graphics/shadow_map.c:
 	extab       start:0x80006BD8 end:0x80006C20
 	extabindex  start:0x80008D24 end:0x80008D90
 	.text       start:0x800BDE8C end:0x800BF074
@@ -1571,7 +1571,7 @@ C3/skinning/SKNControl.c:
 C3/skinning/SKNAsm.c:
 	.text       start:0x800BFE90 end:0x800C0770
 
-Unknown/File_0x800c0770.c:
+graphics/texture_header.c:
 	.text       start:0x800C0770 end:0x800C07BC
 
 system/merge_sort.c:

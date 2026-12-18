@@ -6,7 +6,7 @@
 #include "Dolphin/OS/OSUtil.h"
 #include "game/math/game_math.h"
 #include "header_rep_data.h"
-#include "Unknown/File_0x80023b04.h"
+#include "model/actor_array.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "Dolphin/GX/GXEnum.h"

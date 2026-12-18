@@ -23,8 +23,8 @@
 #include "stl/mem.h"
 #include "Dolphin/rand.h"
 #include "text/text.h"
-#include "Unknown/File_0x800363d8.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x800363d8.h"
+#include "ui/File_0x80034e20.h"
 
 #define GFX_OBJ(item) \
     ((u8 *)graphicsRelatedArray[*(u16 *)(*(u8 **)((u8 *)(item) + 0x14) + 0x14)].object)

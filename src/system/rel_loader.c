@@ -15,8 +15,8 @@
 #include "system/scene_task_list.h"
 #include "sound/File_0x80021308.h"
 #include "sound/File_0x80021410.h"
-#include "Unknown/File_0x80035838.h"
-#include "Unknown/File_0x800bde8c.h"
+#include "ui/File_0x80035838.h"
+#include "graphics/shadow_map.h"
 #include "file/dvdsys.h"
 
 typedef struct {

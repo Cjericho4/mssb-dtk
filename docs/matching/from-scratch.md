@@ -24,15 +24,15 @@ seen: game/game/stadium/sta_c2, menus/menus/main_menu, menus/menus/character_sel
 
 ### Header prototype disagrees with the real function → audit every caller, then fix the header
 Check every caller before changing a header. `fn_800B21A8` is void in two .c files and `(int mode)` in the header. Changing `(void)` to `(MenuScene* scene)` moved a draft from 79.93 to 93.50. Local prototypes worked when the header could not compile, such as a stdarg.h redeclaration or stale include/Unknown prototypes. In pitcher, local externs conflicted with the corrected header, so the header was fixed instead. When one function is declared with different parameters in several headers, the definition uses `void*` parameters.
-seen: debug/debug/rep_0138, main/Unknown/File_0x80024d2c, main/Unknown/sprt, game/game/pitching/pitcher and 2 more
+seen: debug/debug/rep_0138, main/model/actor_util, main/graphics/sprt, game/game/pitching/pitcher and 2 more
 
 ### Partial body scores low → decode the asm block by block and draft every branch first
 Score rises with branch coverage. `salBuildCommandList` went from 0.04% as a stub to 16.04% with the top-level flow, then to 23.86% with every branch drafted. A block-by-block decode of the asm scored 42 to 68%, and approximate drafts scored 8 to 34%. For a large body, run a dedicated decode pass before the writer.
-seen: main/Musyx/hw_dspctrl, main/Musyx/synthmacros, main/Unknown/particle_effects, main/Unknown/sprt and 1 more
+seen: main/Musyx/hw_dspctrl, main/Musyx/synthmacros, main/effects/particle_effects, main/graphics/sprt and 1 more
 
 ### Caller's return type or callee visibility is wrong → declare the real return type and a visible prototype
 A callee with no prototype is read as int. An int-to-float sequence (`xoris`, `lis`, `lfd`, `fsubs`) right after a call means this. A callee defined later in the file is invisible, so add a file-scope forward declaration. An epilogue that sets r3 to 0 or 1 on some paths means the function returns a value, and MWCC emits those `li r3` only for a returning function. Read the callers' extern declarations before choosing int or void.
-seen: main/Unknown/model, main/Unknown/File_0x80020048, menus/menus/character_select/character_select, game/game/fielding/fielder
+seen: main/model/model, main/ui/match_transition, menus/menus/character_select/character_select, game/game/fielding/fielder
 
 ### Two functions look alike → diff the target operands and branch targets before cloning
 Same byte size does not mean same body. Fifteen 436-byte functions were identical, while five 380-byte functions were five different bodies. Mnemonic-only comparison gave a false match. A fuzzy body match can over-count, so check one branch target: two 0x1A0 functions differed only in whether a store sat inside the else arm. Also search the source for the first statements.
@@ -48,7 +48,7 @@ seen: game/game/fielding/fielder, game/game/baserunning/runner, Unknown/File_0x8
 
 ### Callee reads an argument the caller does not pass → pass the real argument list, and change the header and every caller together
 A one-argument cast call to a four-argument callee left r4 to r6 holding stale caller values. The cast version scored 88.11, wrong extra arguments scored 64.05, and the full call reached 100. A target that passes an extra write-cursor argument needs the shared prototype changed first: `aramStoreData` went from 8.97 to 95.47 once the third argument threaded through every caller.
-seen: main/Musyx/hw_aramdma, main/Unknown/model
+seen: main/Musyx/hw_aramdma, main/model/model
 
 ### Many callers blocked by one hub → rank hubs by unblock yield, not caller count
 Once a callee is too large to inline, its callers' code depends on its call site, so a hub can stay far below 100% and still unblock its callers. Yield is the number of blocked functions whose only stub blocker is that hub. Hubs with 11 callers and yield 0 gained nothing. `autoMovementDetermineWhatToDo`, with 5 callers and yield 5, went from 7.69% to 100% together with two callers once its 484-byte leaf had a body.

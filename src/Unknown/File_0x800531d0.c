@@ -1,7 +1,7 @@
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x80034cec.h"
-#include "Unknown/File_0x800363d8.h"
+#include "ui/File_0x80034e20.h"
+#include "ui/File_0x80034cec.h"
+#include "ui/File_0x800363d8.h"
 #include "text/text.h"
 
 // 0x800531D0-0x800542C4: fn_800531D0, fn_80053810 and fn_80053FE8, with the

@@ -8,10 +8,10 @@
 #include "Dolphin/mtx.h"
 #include "stl/mem.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x8005268c.h"
-#include "Unknown/File_0x80052734.h"
+#include "graphics/camera_projection.h"
+#include "graphics/File_0x80052734.h"
 #include "C3/actor/actorAnim.h"
-#include "Unknown/File_0x800bda94.h"
+#include "model/File_0x800bda94.h"
 #include "HugeAnimStruct.h"
 
 // One effect slot of the shared effects block (g_SceneEffects), 0x5C bytes each.

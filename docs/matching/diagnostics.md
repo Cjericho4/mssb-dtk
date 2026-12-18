@@ -49,7 +49,7 @@ seen: debug/debug/rep_74A0, game/game/batting/batter, game/game/batting/at_bat_r
 
 ### Declaration-order sweep flat or small → sweep only the locals the diff names
 With 8 or fewer locals, sweep every order (8! is 40320, cheap with a scratch compile). Hill climbs stalled below the best order. With more locals, sweep the 2 or 3 the diff names. One pitcher function gave a best of 96.16 over 300 orders. Cap a sweep at 720 permutations, since 5040 runs past the 10-minute command limit.
-seen: game/game/pitching/pitcher_fire_effect, main/Unknown/spani_default, game/game/match_setup/result_stats, debug/debug/rep_00B0 and 4 more
+seen: game/game/pitching/pitcher_fire_effect, main/ui/spani_default, game/game/match_setup/result_stats, debug/debug/rep_00B0 and 4 more
 
 ### Report and per-unit diff disagree → label each figure with its method
 report.json and report generate score higher than per-unit objdiff diff, because the diff CLI penalises reloc-name-only differences. Iterate with per-unit diff, which needs no full build. Count 100% from report.json at close-out, and never compare figures across methods. Plain objdiff matches the report with `-c function_reloc_diffs=none -c ppc_calculate_pool_relocations=false`. Check objdiff match_percent before flipping a unit: report.json showed 100.00 where objdiff gave 99.67.
@@ -61,7 +61,7 @@ seen: game/game/batting/batter, menus/menus/text_744C8, menus/menus/stadium_sele
 
 ### Relocation name differences count against the score → check diff_kind
 fn_1_6050 and fn_1_5AC0 had identical instructions and differed only in names (@NNN vs lbl_*_rodata_*, ...bss.0 vs lbl_1_bss_C0). The diff CLI penalises these, and report fuzzy does not. If every remaining line is a name, code changes cannot raise the score. Try extern const labels on their own. The report scores a literal relocation as matched when the literal's value is right, whatever its pool offset, so `match_families` windows and `match_survey relocs` rows that differ only in `lbl_3_rodata_*` against `@N` do not explain a function below 100 in the report. Look past them for the real difference.
-seen: debug/debug/rep_0138, main/Unknown/model, game/game/stadium/stadium_framework, menus/menus/challenge/challenge_board and 1 more
+seen: debug/debug/rep_0138, main/model/model, game/game/stadium/stadium_framework, menus/menus/challenge/challenge_board and 1 more
 
 ### Flag sweep helps one function and regresses siblings → score every flag on the whole unit
 Most flag sets tied exactly or regressed other functions. `-opt nodeadstore` lowered two targets and regressed eight. `-schedule off` broke all four targets by 25 to 43 points. Score each flag against every function in the unit, and revert after each run. Flags are diagnosis only.
@@ -133,7 +133,7 @@ seen: debug/debug/rep_00B0, debug/debug/rep_0610, debug/debug/rep_7730 and 1 mor
 
 ### Section percent moves for unrelated reasons → judge the section total
 Section scores compare position by position. Changing one unwind descriptor from 0x6808 to 0x4008 moved extab from 82.01 to 78.20. A `.data-0` symbol read 81.48 per symbol while the .data section reported 100, so the section total is the number to trust. Count fixed-position descriptor records to find the real change.
-seen: main/Unknown/model, main/Unknown/team_management_screens, main/Dolphin/os/OSExec
+seen: main/model/model, main/Unknown/team_management_screens, main/Dolphin/os/OSExec
 
 ### Edit moves untouched functions or a section total → normalise @N names
 Adding dolsqrtf2 renumbered the rodata pool. Eight finished functions in ball_physics dropped 0.1 to 0.4, but their instructions were identical once @N names and branch addresses were normalised. Compare normalised bytes and unit totals, and bisect per function when a batch drops something.
@@ -141,11 +141,11 @@ seen: game/game/ball/ball_physics, menus/menus/captain_select/captain_select, ga
 
 ### Score and size disagree → compare our object size with every score
 The report generate size column is the target's size, not ours. A 720 B target read as parity while ours was 748 B. A second pointer raised setFielderVelocity to 89.85 but shrank it to 2128 B against a 2160 B target, because MWCC folded a recompute the target keeps. Measure our size with objdiff-cli diff.
-seen: game/game/fielding/fielder, main/Unknown/model, debug/debug/rep_7730
+seen: game/game/fielding/fielder, main/model/model, debug/debug/rep_7730
 
 ### extab or extabindex stay 0% while .text is pending → check the unwind entry
 The target entry lists Large Frame, saved GPR r31 and no frame pointer. Once the frame and saved registers match, check the unwind entry against that description.
-seen: main/Unknown/File_0x80020048, main/Unknown/File_0x80048eb8, main/Unknown/File_0x80056f70
+seen: main/ui/match_transition, main/Unknown/File_0x80048eb8, main/Unknown/File_0x80056f70
 
 ### Register colouring unexplained → micro TU, then the colouring simulator
 Cut the unit to the one function in a micro TU, and check that it reproduces our output (0 words different) before trusting it. The micro TU needs the `header_rep_data.h` weak local static. Break at `colorgraph` in GC/2.6 mwcceppc.exe (0x5089A9) to dump the GPR and FPR priority lists, then ask which node must survive to a later simplify pass.

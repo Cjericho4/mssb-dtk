@@ -3,10 +3,10 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x8003649c.h"
+#include "ui/File_0x80034e20.h"
+#include "ui/File_0x8003649c.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x80034cec.h"
+#include "ui/File_0x80034cec.h"
 extern u8 animRelated[0x124];
 #define REP_HEADER_DATA_FN getRepHeaderData_outsIndicator
 #include "header_rep_data.h"

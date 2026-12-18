@@ -5,8 +5,8 @@
 #include "static/UnknownHomes_Static.h"
 #include "sound/File_0x80021410.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x8003649c.h"
-#include "Unknown/File_0x80034cec.h"
+#include "ui/File_0x8003649c.h"
+#include "ui/File_0x80034cec.h"
 #include "system/memory_stack.h"
 #include "Unknown/mb_subfunc.h"
 

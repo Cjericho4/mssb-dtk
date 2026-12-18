@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_37F04.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x800204cc.h"
+#include "ui/File_0x800204cc.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "menus/text_44F14.h"

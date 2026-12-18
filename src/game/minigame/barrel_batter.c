@@ -17,11 +17,11 @@
 #include "Dolphin/stl.h"
 #include "game/math/game_math.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/File_0x800204cc.h"
+#include "ui/File_0x800204cc.h"
 #include "game/minigame/toy_field.h"
 #include "game/match_setup/match_loading.h"
 #include "game/match_setup/match_main.h"
-#include "Unknown/File_0x8004c094.h"
+#include "effects/dust.h"
 #include "game/minigame/minigame_effects.h"
 #include "system/sub.h"
 

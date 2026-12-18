@@ -1,8 +1,8 @@
 #include "system/File_0x80008fd0.h"
 #include "system/File_0x80009180.h"
-#include "Unknown/graphic.h"
+#include "graphics/graphic.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x80035168.h"
+#include "ui/File_0x80035168.h"
 
 /* START | X | B (PAD_BUTTON_*; Dolphin/pad.h clashes with the local OS prototypes here): holding
  * all three for 30 frames requests a reset. */

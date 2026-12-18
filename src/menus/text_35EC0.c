@@ -1,7 +1,7 @@
 #include "menus/text_35EC0.h"
 #include "text/text.h"
 #include "game/challenge/challenge_state.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 
 s16 fn_2_53BC8(void *arg0);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);

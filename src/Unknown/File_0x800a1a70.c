@@ -3,7 +3,7 @@
 #include "Dolphin/OS/OSCache.h"
 
 // 0x800A1A70-0x800A2B5C: the Dolphin SDK GD (display-list) library as linked into
-// the game: GDBase plus the BP-register writers used by Unknown/sprt.c
+// the game: GDBase plus the BP-register writers used by graphics/sprt.c
 // (docs/splits.md, 2026-11-21). The names in File_0x800a1a70.h map the SDK's onto this binary's symbols.
 
 /* GX filter / wrap to hardware encoding, and the BP register ids of each texture map. */

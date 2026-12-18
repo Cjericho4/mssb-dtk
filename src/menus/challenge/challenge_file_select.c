@@ -9,7 +9,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"
 #include "Dolphin/gx.h"
-#include "Unknown/File_0x800204cc.h"
+#include "ui/File_0x800204cc.h"
 #include "system/scene_task_list.h"
 
 /* The drawing task that runs the challenge file-select screen; only the step

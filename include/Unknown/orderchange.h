@@ -2,7 +2,7 @@
 #define __UNKNOWN_ORDERCHANGE_H_
 
 #include "mssbTypes.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 
 s8 lineupOrderChangeRelated(u8 team, int position);
 void transferStatsToInMemRoster(u8 team);

@@ -7,7 +7,7 @@
 // animation_dispatch, defence/offence_animation, versus_screens and the
 // minigame units) all reach them by symbol, so this is a data-only TU.
 #include "game/UnknownHomes_Game.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 
 u8 lbl_3_data_69C0[0x10] = {
     0x00, 0x01, 0x01, 0x00, 0x01, 0x00, 0x01, 0x00,

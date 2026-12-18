@@ -9,8 +9,8 @@
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x80034cec.h"
+#include "ui/File_0x80034e20.h"
+#include "ui/File_0x80034cec.h"
 
 extern UIRecordDescriptor lbl_801075A8[];
 

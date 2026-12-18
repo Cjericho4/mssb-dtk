@@ -3,12 +3,12 @@
 #include "game/batting/star_effect_glow.h"
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
-#include "Unknown/File_0x80052734.h"
+#include "graphics/File_0x80052734.h"
 #include "system/sub.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/GX/GXFifo.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 
 // An additive-blended glow quad drawn at the captain star-effect position
 // (the shared effects block's +0x440, which scene_effects' captainStarEffect_start and

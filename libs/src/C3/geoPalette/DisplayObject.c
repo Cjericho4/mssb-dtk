@@ -7,7 +7,7 @@
 #include "system/sub.h"
 #include "C3/light/light.h"
 #include "stl/stdarg.h"
-#include "Unknown/File_0x800bde8c.h"
+#include "graphics/shadow_map.h"
 #include "C3/geoPalette/geoPalette.h"
 
 u32 lbl_803CBB58 = 1;

@@ -5,7 +5,7 @@
 #include "menus/records_work.h"
 #include "musyx/musyx.h"
 #include "HugeAnimStruct.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 #include "static/UnknownHomes_Static.h"
 #include "system/scene_task_list.h"
 #include "file/dvd_cancel.h"

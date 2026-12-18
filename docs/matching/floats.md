@@ -44,7 +44,7 @@ seen: game/game/fielding/fielder_ai, game/game/stadium/sta_c2, game/game/stadium
 
 ### Target has fmuls then fadds, ours fuses to fmadds → name each product in its own f32 statement
 `dx*dx + dz*dz` fused. `f32 dxSq = dx*dx; f32 dzSq = dz*dz;` matched (98.75% to 100), but the same change lost on two other functions (83.98% to 78.77%). Check each site. Separate `dx *= t; dz *= t;` then separate adds moved one case 64.09 to 98.41. A macro that repeats its argument, like SQ(), also stops fusion. Where the target builds one fmadd chain, keep one expression: explicit weight temps dropped BezierInterpolate 55.35 to 38.59. Measure both.
-seen: game/game/fielding/fielder, game/game/baserunning/runner, camera (gameplay_Camera), main/Unknown/File_0x80009e94
+seen: game/game/fielding/fielder, game/game/baserunning/runner, camera (gameplay_Camera), main/ui/bezier
 
 ### Sqrt of a sum of squares emits fmadds → write squares as separate statements, then sweep forms
 `dolsqrtf2(dx*dx + dz*dz)` emitted an fmadds the target lacks. `dx = dx*dx; dz = dz*dz; dolsqrtf2(dx + dz);` went 95.87% to 98.64%. The best form varies by function: `sqx = dx*dx; sqz = dz*dz;` took one from 90.81 to 99.83 but lost in most others. Sweep 4 to 6 forms per function. The spelling `a*a + b*b` against `b*b + a*a` also changes the operands.
@@ -148,11 +148,11 @@ seen: main/system/sub
 
 ### `m[0][3] = m[0][0] * x` multiplies before m[0][0] is stored, target after → set all elements, then the products
 The target stores m[0][0] before the multiply and delays the m[0][3] store past the next loads. With each row written as a pair, ours multiplied first. `m[0][0] = ..; m[1][1] = ..; m[0][3] = m[0][0] * -x; m[1][3] = m[1][1] * -y;` matched. Locals for the two scales made it worse in every order.
-seen: main/Unknown/File_0x8000a0ac
+seen: main/ui/ui_keyframe
 
 ### Fused multiply-add takes `K, x` where the target has `x, K`, however the product is spelled → hold K in an f32 local
 `e += y * 20.0f` and `e += 20.0f * y` both compile to `fmadds f1, f20, fy, f1`: MWCC puts a literal first. 70 spellings of the pair did not move it. `f32 gravity = 20.0f;` and `e += y * gravity` keep the written order (`gravity * y` does not). The local also fits the other use of 20 in the function.
-seen: main/Unknown/File_0x80037054
+seen: main/model/body_physics
 
 ### Target has `fmuls f1, f1, f0; fctiwz f0, f1`, ours `fmuls f0` / `fctiwz f0, f0` → convert into an f32 local, then `*=` it
 `lo + (s32)((f32)diff * mult)` put the product in a fresh FPR. `f32 x = hi - lo; x *= mult; value = lo + (s32)x;` keeps the product in the conversion's register. The same change also fixed a swap of two hoisted loop-invariant GPRs (r4/r5) that ~40 loop and declaration respellings had not moved: initFielders and resetInMemFielders 94.21/94.42 to 100. `x = diff; x *= mult` also matched; `x = diff;` followed by `(s32)(x * mult)` did not.

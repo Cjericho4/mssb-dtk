@@ -12,7 +12,7 @@
 #include "game/sound/m_sound.h"
 #include "game/ball/ball_visuals.h"
 #include "game/stadium/stadium_framework.h"
-#include "Unknown/File_0x800204cc.h"
+#include "ui/File_0x800204cc.h"
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
 

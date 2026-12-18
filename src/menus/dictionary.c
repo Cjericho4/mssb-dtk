@@ -6,7 +6,7 @@
 #include "menus/text_53408.h"
 #include "menus/challenge/challenge_map_models.h"
 #include "file/dvdsys.h"
-#include "Unknown/File_0x80035838.h"
+#include "ui/File_0x80035838.h"
 #include "challenge/unlocks.h"
 #include "header_rep_data.h"
 #include "system/scene_task_list.h"
@@ -23,10 +23,10 @@
 #include <string.h>
 #include "HugeAnimStruct.h"
 #include "menus/text_35EC0.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 #include "sound/File_0x80021410.h"
 #include "system/memory_stack.h"
-#include "Unknown/File_0x8001f228.h"
+#include "model/File_0x8001f228.h"
 
 extern u8 lbl_803C6CF8[];
 void fn_800111B4(void *bank);

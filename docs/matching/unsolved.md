@@ -51,11 +51,11 @@ seen: menus/menus/text_50898, menus/menus/main_menu, game/game/minigame/barrel_b
 ### Dead load, compare or clamp kept by target, removed by ours → only volatile locals keep it, at a cost
 The target keeps a `lwz` from field `+0x34` that nothing reads, and keeps two dead score clamps (0..99). At `-O4` an unused local is deleted. Plain locals, static inline clamps and dead `if (debug)` calls are removed too. Volatile locals keep the clamps but add stack stores. A zero-trip `for` kept the compares with loop residue.
 particle_effects fn_800324EC keeps a dead camera-translation Vec copy and a 32-word colour fill (31 unrolled stores plus a one-iteration remainder that reloads `colors[0]`). A volatile array keeps the stores (85.62) but not the loop shape; `colors[0] = c; for (i = 1; ...) colors[i] = colors[0];` came closest in shape (85.07).
-seen: debug/debug/rep_7BF0, debug/debug/rep_7730, menus/menus/rep_08E8, menus/menus/character_select/character_select, main/Unknown/particle_effects and 1 more
+seen: debug/debug/rep_7BF0, debug/debug/rep_7730, menus/menus/rep_08E8, menus/menus/character_select/character_select, main/effects/particle_effects and 1 more
 
 ### Loop test or pointer walk form differs → no lever yet
 The target for `fn_2_7302C` is not a ctr loop. It branches to the test with `b`, then uses `cmpw` and `blt`. The `for`, `while`, `break` and inlined-bound forms all gave a ctr loop. In the 0xA8-element clear loop, a plain `i++` loop keeps the guard but pairs the store addresses wrong, and a hand-unrolled `i += 8` body drops the guard. In `File_0x80048eb8` the target walks the array with a ctr-driven pointer, and a `for` over `u8` pointers is untried. In DecompressDiskData the target runs a variable-count byte copy as a guardless, un-unrolled `mtctr`/`bdnz`, with r28-r30 saved but unused; every `for`/`while` unrolled 8x with a guard, every do/while kept `subic.`/`bne`, and compilers GC/1.3.2 to 3.0a3 agree, so the original loop may have been inline asm.
-seen: menus/menus/character_select/character_select_overlay, menus/menus/text_50898, main/Unknown/File_0x80048eb8, main/Unknown/File_0x80020048 and 2 more
+seen: menus/menus/character_select/character_select_overlay, menus/menus/text_50898, main/Unknown/File_0x80048eb8, main/ui/match_transition and 2 more
 
 ### Float pool value or placement differs → no lever yet
 The 0x4330 bias is pooled as its own anonymous constant. Declaring it `extern const f32` forces an `fsub` and `frsp` path that scores lower. The f64 bias `lbl_2_rodata_10A0` is anonymous in ours and named in the target. In `fn_3_C1C18` the target pools 512 before 100, and folding `scale` in fixed that order but dropped the function from 93.72 to 93.14. A literal `1.4` pools one ulp low, and no tried form gives the target's value.
@@ -87,7 +87,7 @@ seen: game/game/batting/charge_effects, applyChargeAnimationEffect, menus/menus/
 
 ### Loop unroll shape differs → no lever yet
 The target unrolls a 13-trip attribute loop 6 times with `mtctr 2` and a peeled tail, and no tried loop shape unrolled it. A one-pass loop in `fn_80018DEC` is unrolled 8 times with a remainder in the target. An unrolled 16-byte option copy hoists every load before the stores.
-seen: debug/debug/rep_74A0, main/Unknown/model, main/Unknown/File_0x800542c4
+seen: debug/debug/rep_74A0, main/model/model, main/Unknown/File_0x800542c4
 
 ### Store or instruction placement in the schedule differs → no source lever; reordering did not move it
 In `setDefaultInMemFielder` one store (`0xc0`) sits after `lis`, `addi` and `cmpwi` in ours, and before them in the target. Three placements scored 99.47%. In `fn_3_CD968` (`stadium_wario_palace.c`) the target stores one value in reverse order. `mulli` is scheduled late in the target and early in ours, and locals and helpers did not move it.
@@ -102,4 +102,4 @@ seen: game/game/fielding/fielder, minigame_framework
 
 ### Target divides by a constant with `divwu` against `li rN, k`, ours uses a magic multiply → no C spelling found
 In particle_effects fn_80027968 the target computes a hop count with `li r0,7; divwu`. `(u32)q / 7`, u32 locals, a `period = 7` local, and a `divCount(a, b)` helper called with 7 (static or static inline) all became `mulhw`/`mulhwu` under `-O4,p`, because the constant propagates. A divisor read from memory (a struct field or a non-const static) is untested.
-seen: main/Unknown/particle_effects
+seen: main/effects/particle_effects

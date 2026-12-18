@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x80034e20.h"
 
 // One of the eight character-select slots, stored back to back at
 // challengeState + 0x1610 (stride 0xD8).

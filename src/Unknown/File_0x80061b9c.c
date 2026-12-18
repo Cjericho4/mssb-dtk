@@ -1,7 +1,7 @@
 #define TEAM_MANAGEMENT_LOCAL_VIEW
 #include "Unknown/File_0x80061b9c.h"
-#include "Unknown/File_0x800363d8.h"
-#include "Unknown/File_0x80034e20.h"
+#include "ui/File_0x800363d8.h"
+#include "ui/File_0x80034e20.h"
 #include "system/scene_task_list.h"
 #include "Unknown/team_management_screens.h"
 #include "game/UnknownHomes_Game.h"

@@ -8,7 +8,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x80035838.h"
+#include "ui/File_0x80035838.h"
 #include "file/dvdsys.h"
 #include "game/stadium/stadium_draw.h"
 #include "Unknown/mb_subfunc.h"

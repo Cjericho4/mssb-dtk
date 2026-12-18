@@ -14,7 +14,7 @@
 #include "Dolphin/gx.h"
 #include "Dolphin/mtx.h"
 #include "C3/actor/act.h"
-#include "Unknown/File_0x800204cc.h"
+#include "ui/File_0x800204cc.h"
 #include "system/scene_task_list.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_cameraScript
 #include "header_rep_data.h"

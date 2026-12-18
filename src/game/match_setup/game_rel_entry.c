@@ -6,7 +6,7 @@
 #include "file/dvdsys.h"
 #include "file/dvd_cancel.h"
 #include "system/scene_task_list.h"
-#include "Unknown/File_0x800bde8c.h"
+#include "graphics/shadow_map.h"
 #include "game/animation/scene_effects.h"
 #include "game/match_setup/match_main.h"
 #include "game/match_setup/match_loading.h"

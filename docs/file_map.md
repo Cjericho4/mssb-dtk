@@ -613,6 +613,46 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/system/scene_task_list.c` | `Unknown/File_0x800b0a14.c` | high | insertSceneTask, removeCurrentDrawingItem, resetAllDrawingStructs |
 | `src/system/scene_task_run.c` | `Unknown/File_0x800b0cb8.c` | high | runSceneTasks only (merge candidate with scene_task_list.c) |
 | `src/system/merge_sort.c` | `Unknown/File_0x800c07bc.c` | high | the stable merge sort (comment), used by particle zsort and collision sorts |
+| `src/ui/bezier.c` | `Unknown/File_0x80009e94.c` | med | interpolatePointsUnknown, BezierInterpolate; used by the UI keyframe code |
+| `src/ui/ui_keyframe.c` | `Unknown/File_0x8000a0ac.c` | med | keyframe path and blend helpers, relocateUILayout (comments) |
+| `src/ui/ui_draw.c` | `Unknown/File_0x8000ba3c.c` | med | updateMenuOrBackgroundUI, updateHUDRelatedUI, triggerDefaultHUDAction, handleUIAction, SetSpriteRect |
+| `src/model/model.c` | `Unknown/model.c` | high | own "model.c" literal; move only |
+| `src/ui/transition_portrait_draw.c` | `Unknown/File_0x8001fe00.c` | inferred | one sprite/text draw (DrawSprite_TexObj, lbl_8037169C transition state); called only by the transition code |
+| `src/ui/match_transition.c` | `Unknown/File_0x80020048.c` | inferred | calledWhenStartingMatch + two lbl_8037169C helpers |
+| `src/ui/scene_transition.c` | `Unknown/File_0x80020278.c` | med | changeScene, challenge_setTransitionScreenCharacterPortrait, transition texture and overlay tasks |
+| `src/model/objinit.c` | `Unknown/objinit.c` | high | own "objinit.c" literal; move only |
+| `src/model/actor_array.c` | `Unknown/File_0x80023b04.c` | inferred | initActorArray only |
+| `src/model/character_lighting.c` | `Unknown/File_0x80023b90.c` | inferred | characterLightingRelated only (rotates light dirs) |
+| `src/model/actor_util.c` | `Unknown/File_0x80024d2c.c` | inferred | getHandTrackFlags, ACTActorRelated, adjustInternalPointers, actorRelated, actRelated |
+| `src/model/bone_look_at.c` | `Unknown/File_0x80026134.c` | med | aimBoneAtTarget (head look-at, comment) |
+| `src/effects/particle_effects.c` | `Unknown/particle_effects.c` | med | move only |
+| `src/ui/spani_default.c` | `Unknown/spani_default.c` | high | own "spani_default.c" literal; move only |
+| `src/model/body_physics.c` | `Unknown/File_0x80037054.c` | med | rigid rod, rope and tracked-body simulations (file comment) |
+| `src/graphics/screen_capture.c` | `Unknown/File_0x80039aa8.c` | med | GetUITexture, captureBlurFrame, frame-copy overlay (file comment) |
+| `src/graphics/shadow_blob.c` | `Unknown/File_0x8003a37c.c` | med | shadow-texture capture and blob queue (file comment) |
+| `src/graphics/gx_perf_overlay.c` | `Unknown/File_0x80048c14.c` | med | GXPerf counter overlay (file comment) |
+| `src/effects/hand_foot_effects.c` | `Unknown/File_0x8004abd8.c` | inferred | effect-spawn parameters, hand/foot effect state, Set_803cb848, marioHandOnFire_endFireAnimation |
+| `src/effects/foot_effect.c` | `Unknown/File_0x8004b284.c` | inferred | stadium-coloured foot/impact effect spawner (file comment) |
+| `src/model/hand_items.c` | `Unknown/File_0x8004b7f4.c` | inferred | processCharacterStateBasedOnGameMode, updateSpecialBatAttach, initSpecialHandBones |
+| `src/effects/dust_window_effect.c` | `Unknown/File_0x8004beb0.c` | inferred | dust/impact effect in a per-character frame window (file comment) |
+| `src/effects/dust.c` | `Unknown/File_0x8004c094.c` | inferred | spawnDust and three siblings (file comment) |
+| `src/effects/slide_effect.c` | `Unknown/File_0x8004c5f8.c` | inferred | landing/slide effect spawner (file comment) |
+| `src/model/actor_fade.c` | `Unknown/File_0x800521b0.c` | med | actor fade task and updateActorFade (file comment) |
+| `src/graphics/camera_projection.c` | `Unknown/File_0x8005268c.c` | med | getCamera, setScissorAndProjection, isWorldPosOnScreen, worldToScreen, camera shake callback |
+| `src/effects/terrain_effects.c` | `Unknown/File_0x80062be4.c` | inferred | small particle front ends skipped when paused, bone callback (file comment) |
+| `src/model/bone_matrix.c` | `Unknown/File_0x80063028.c` | med | two bone matrix builders (file comment) |
+| `src/model/bone_callbacks.c` | `Unknown/File_0x80063718.c` | inferred | two bone callbacks, installers, fielder terrain reset (file comment) |
+| `src/effects/fielder_terrain.c` | `Unknown/File_0x80063958.c` | inferred | maybeUpdateFielderTerrainStatus only |
+| `src/effects/ball_water.c` | `Unknown/File_0x800639bc.c` | inferred | handleBallRollInWater, spawnDustPuff and fn_800639BC (fielder collision effects) |
+| `src/effects/frame_effect_hooks.c` | `Unknown/File_0x8006c3f0.c` | inferred | two per-frame effect hooks (file comment) |
+| `src/graphics/debug_font.c` | `Unknown/File_0x800a7ad8.c` | inferred | debug font texture setup and wakeDrawThread |
+| `src/graphics/graphic.c` | `Unknown/graphic.c` | high | own "graphic.c" literal; move only |
+| `src/graphics/look_at.c` | `Unknown/File_0x800b0724.c` | inferred | makeLookAtMatrix only |
+| `src/graphics/sprt.c` | `Unknown/sprt.c` | high | own "sprt.c" literal; move only |
+| `src/model/actor_draw_table.c` | `Unknown/File_0x800bd548.c` | med | stores/replays the draw args of ActorObjectEntry and draws the table (file comment) |
+| `src/model/actor_object.c` | `Unknown/File_0x800bd8c4.c` | inferred | sknRelated, animateBallRelated, ActorObjectInitTable |
+| `src/graphics/shadow_map.c` | `Unknown/File_0x800bde8c.c` | med | setVectors, DrawShadows, GetDrawShadows, shadow projection and buffers |
+| `src/graphics/texture_header.c` | `Unknown/File_0x800c0770.c` | inferred | convertTextureHeader only |
 
 ---
 
@@ -772,11 +812,11 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 | `libs/src/C3/skinning`, `libs/src/C3/light` | 4 | `GQRSetup.c` (`__MTGQR5-7`, `GQRSetup7/6/5`, `0x800BD1F0-0x800BD2B0`) and `light.c` (the ambient override plus `LITXForm`, `LITInit*`, `LITAlloc`, `0x800BD2B0-0x800BD478`); both `Matching`, and `SKNControl.c` (`SKNLoadFile`, `SKNInit`, the flush/zero helpers and the two skinning drivers, `0x800BF074-0x800BFE90`) and `SKNAsm.c` (the six vertex kernels, `0x800BFE90-0x800C0770`, stubs; name is a proposal). |
 | `libs/src/C3/control` | 2 | `control.c` — the CTRL actor/transform layer stadium and minigame code calls into (`CTRLSetScale`, `CTRLSetRotation`, `CTRLSetQuat`; main.dol `.text` `0x800B845C-0x800B993C`) and `frustum.c`, the view-frustum setup and culling stubs (`fn_800B806C`, `checkObjectVisibility`; `0x800B7D3C-0x800B845C`, name is a proposal). |
 | `src/challenge` | 1 | `challenge_progress.c` — the Challenge-mode star mission and scout flag tables (`.data 0x80109420-0x8010B610`), star drawing on the mission menu, recruitment, intermediate stat buffs and star rank (main.dol `.text` `0x8006C48C-0x8006CEBC`); replaces `Unknown/File_0x8006c48c/7c4/9d8/be4/ca4.c`. The REL half of Challenge mode is `src/game/challenge`. |
-| `src/Unknown/sprt.c` | 1 | the sprite renderer (`AllocateSprite`, `DrawSprite` and its wrappers `DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj`, `setTextRenderingMode`, plus 11 functions without C; main.dol `.text` `0x800B0D28-0x800B2AC8`, `NonMatching`); named by its own `OSPanic` file string. |
-| `src/Unknown/File_0x800bde8c.c` | 1 | the shadow-map pass (`setVectors`, `DrawShadows`/`GetDrawShadows`/`ShouldDrawShadows`, `loadTlutRelated` and eight functions without C; main.dol `.text` `0x800BDE8C-0x800BF074`, `NonMatching`); address-named because the binary gives no file name. |
+| `src/graphics/sprt.c` | 1 | the sprite renderer (`AllocateSprite`, `DrawSprite` and its wrappers `DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj`, `setTextRenderingMode`, plus 11 functions without C; main.dol `.text` `0x800B0D28-0x800B2AC8`, `NonMatching`); named by its own `OSPanic` file string. |
+| `src/graphics/shadow_map.c` | 1 | the shadow-map pass (`setVectors`, `DrawShadows`/`GetDrawShadows`/`ShouldDrawShadows`, `loadTlutRelated` and eight functions without C; main.dol `.text` `0x800BDE8C-0x800BF074`, `NonMatching`); address-named because the binary gives no file name. |
 | `src/sound/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
-| `src/Unknown/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initShortsHandleCompressedDiskReads`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `NonMatching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
-| `src/Unknown/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `maybeProcessUIUpdates`, `diskReadRelated`, `unregisterObjectByID`, `load_Icon`, `setIndicatorSlotState`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
+| `src/model/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initShortsHandleCompressedDiskReads`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `NonMatching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
+| `src/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `maybeProcessUIUpdates`, `diskReadRelated`, `unregisterObjectByID`, `load_Icon`, `setIndicatorSlotState`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
 | `src/Unknown` | 98 | DOL translation units named by address because their role is not yet identified (98 files as of 2026-11-21: the 2026-11-20 literal-pool merges, then the 2026-11-21 data-order pass in docs/splits.md, which folded 32 small units into larger ones and added gap-only units). Among them: `system/main.c` (`main`'s TU with `PostRetraceCallback`), `File_0x8004617c.c` (team management / pause menu), `File_0x8004c9fc.c` (character select, `0x8004C9FC-0x80052188`), `file/character_files.c` (character / stadium file loading), `sound/sound_setup.c` (sound setup), `sound/jukebox.c` (the DVD-stream jukebox), `File_0x800a1a70.c` (a sprite/GX helper linked between the OdemuExi2 and exi SDK libraries) and `File_0x800dfdd4.c` (the HVQM4 movie decoder, the last code in the DOL). Two were written by hand (`file/File_0x800a6304.c`, a small ring-buffer/accumulator with 3/5 functions matched, and `file/disk_read.c`); the rest were promoted from `auto_*` — see below. The text engine's 8 units moved to `src/text` (see above). |
 | `src/executor.c` | 1 | REL glue: `_prolog`, `_epilog`, `_unresolved`. |
 

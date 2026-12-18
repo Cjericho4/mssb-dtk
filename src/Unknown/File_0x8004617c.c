@@ -645,9 +645,9 @@ void initTeamManagementScreen(void) {
 
 #include "Unknown/File_0x8004ca6c.h"
 #include "Unknown/File_0x8004cc18.h"
-#include "Unknown/File_0x800204cc.h"
+#include "ui/File_0x800204cc.h"
 #include "sound/File_0x80021410.h"
-#include "Unknown/File_0x80035ca4.h"
+#include "ui/File_0x80035ca4.h"
 #include "system/scene_task_list.h"
 #include "sound/File_0x80062a50.h"
 

@@ -1,6 +1,6 @@
 #include "Unknown/File_0x80057c08.h"
-#include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x800363d8.h"
+#include "ui/File_0x80034e20.h"
+#include "ui/File_0x800363d8.h"
 #include "Unknown/File_0x800576f0.h"
 #include "system/scene_task_list.h"
 #include "text/text.h"

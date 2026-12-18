@@ -65,7 +65,7 @@ seen: menus/yd_step (applies to all REL units), menus/menus/rep_0840
 
 ### `DOL link fails with undefined symbol from another unit's object → merge the symbols first`
 After the unit was set to Matching, the link failed with `undefined: 'lbl_802706FE'`, referenced from File_0x8003ae64.o. The flip succeeded after the symbols were merged.
-seen: main/Unknown/File_0x80039aa8
+seen: main/graphics/screen_capture
 
 ### `sha1 fails with a file-static outside the unit's split → check that all unit data falls inside its split`
 hw_dolphin's `dram_image` is file-static and lies outside the unit's split, so the flip failed.
@@ -77,7 +77,7 @@ seen: main/Unknown/File_0x80069b68
 
 ### `extab score moves with each function's saved GPR and FPR set → fix the register set, not the extab`
 extab encodes each function's saved GPR and FPR set. A draft with the wrong saved set scored 91.67%, and it fell to 87.50% after the redraft. The extab clears when each function matches register for register.
-seen: main/Unknown/File_0x800bde8c
+seen: main/graphics/shadow_map
 
 ### `old-style mflr and stwu prologues in SDK code → the unit uses mw_version GC/1.2.5n`
 Dolphin SDK code shows `mflr; stw r0,4(r1); stwu` prologues in the target. These appear only with `mw_version GC/1.2.5n`. This is a build fact.
