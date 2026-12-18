@@ -7,15 +7,15 @@
 #include "menus/menu_work.h"
 #include "static/UnknownHomes_Static.h"
 
-void fn_2_4E7EC(void);
-void fn_2_4E824(void);
+void restoreMenuHeapMarks(void);
+void saveMenuHeapMarks(void);
 void fn_2_4E8E0(void);
-s32 fn_2_4EABC(void);
-void fn_2_515DC(s32 arg);
-void fn_2_54474(void);
+s32 loadChallengeTextures(void);
+void menuMessage_init(s32 arg);
+void menuTables_reset(void);
 void fn_2_245C8(void);
-void fn_2_422FC(s32 arg);
-void fn_2_42388(void);
+void challengeScript_load(s32 arg);
+void challengeScript_runTask(void);
 void changeScene(u8 scene, u16 arg1);
 BOOL fn_80068514(u32 frames, u32 target);
 BOOL fn_8006862C(u32 frames, u32 target);
@@ -37,10 +37,10 @@ void fn_800ADBFC(void);
 void fn_800AD830(void *dec);
 void fn_800ADC40(void *buf, u32 size);
 
-extern u8 *lbl_2_bss_1A824C;
-extern ChallengeState *lbl_2_bss_1A8248;
-extern u8 *lbl_2_bss_1A8234;
-extern u8 *lbl_2_bss_1A8230;
+extern u8 *menuWork;
+extern ChallengeState *challengeState;
+extern u8 *largeMenuTable;
+extern u8 *smallMenuTable;
 extern u8 lbl_8037169C[];
 
 extern u32 lbl_803CB850[4];
@@ -74,11 +74,11 @@ const f32 lbl_2_rodata_7F0[2][10] = {
 MatchFileDescriptor movie2FileDescriptor = {0, 0x33452C, 0x5245800, 0x33452C};
 MatchFileDescriptor movie3FileDescriptor = {0, 0x1700804, 0x557A000, 0x1700804};
 s32 lbl_2_data_12190[] = {1, 0, 0x12, 0, 0, 0x6E, 0x16, 0, 0, -0x80, S32_MAX};
-MovieCallbackTable lbl_2_data_121BC = {
+MovieCallbackTable movieCueCallbacks = {
     lbl_2_data_12190,
     -1,
     {&lbl_803CB850[2], &lbl_803CB850[2], &lbl_803CB850[2], &lbl_803CB850[2]},
-    &lbl_2_data_121BC,
+    &movieCueCallbacks,
     {&lbl_803CB850[2], &lbl_803CB850[2], &lbl_803CB850[2]},
     {
         {fn_2_37D94, 0, 0x10064, 0x800000, 0, 0, 9, 0},
@@ -107,17 +107,17 @@ typedef struct MovieWork {
     /* 0x14 */ u8 _14[4];
 } MovieWork;
 
-MovieWork lbl_2_bss_15A0;
+MovieWork movieWork;
 
-// Work area behind lbl_2_bss_1A824C (the 0x190000 window).
-#define WORK_BASE()   (lbl_2_bss_1A824C + 0x190000)
-#define UI_1A8234()   (lbl_2_bss_1A8234 + 0x160000)
-#define UI_1A8230()   (lbl_2_bss_1A8230 + 0x30000)
+// Work area behind menuWork (the 0x190000 window).
+#define WORK_BASE()   (menuWork + 0x190000)
+#define UI_1A8234()   (largeMenuTable + 0x160000)
+#define UI_1A8230()   (smallMenuTable + 0x30000)
 #define ITEM_STATE(item) (*(u8 *)((u8 *)(item) + 0x28))
 #define ITEM_S16(item, off) (*(s16 *)((u8 *)(item) + (off)))
 
 #define CURRENT_MOVIE_CUE \
-    (lbl_2_data_34E0[lbl_2_bss_1A8248->captain == CHALLENGE_CAPTAIN_BOWSER][*(u32 *)(WORK_BASE() + 0x76B8)])
+    (lbl_2_data_34E0[challengeState->captain == CHALLENGE_CAPTAIN_BOWSER][*(u32 *)(WORK_BASE() + 0x76B8)])
 
 static inline u16 moviePressedButtons(void) {
     return g_PadInput[(s8)WORK_BASE()[MENU_WORK_ACTIVE_PORT]].trg;
@@ -179,7 +179,7 @@ void fn_2_379D0(void) {
 
     switch ((s8)ITEM_STATE(item)) {
     case 0:
-        if (fn_2_4EABC() == TRUE) {
+        if (loadChallengeTextures() == TRUE) {
             ITEM_STATE(item) = 1;
         }
         break;
@@ -187,13 +187,13 @@ void fn_2_379D0(void) {
         GXColor clear = lbl_2_data_12270;
         GXSetCopyClear(clear, 0x00FFFFFF);
         changeScene(1, 6);
-        fn_2_515DC(4);
+        menuMessage_init(4);
         *(u8 *)(UI_1A8234() + 0x2992) = 0;
         *(u8 *)(UI_1A8230() + 0x2A86) = 0;
-        fn_2_54474();
+        menuTables_reset();
         fn_2_245C8();
         *(s16 *)(WORK_BASE() + 0x76E4) = 0x168;
-        lbl_2_bss_15A0.skipped = FALSE;
+        movieWork.skipped = FALSE;
         ITEM_STATE(item) = 2;
         break;
     }
@@ -202,7 +202,7 @@ void fn_2_379D0(void) {
         break;
     case 3:
         if (lbl_8037169C[0x12] != 0) {
-            DrawingSceneStruct *node = insertSceneTask(fn_2_37630, 2);
+            DrawingSceneStruct *node = insertSceneTask(challenge_playMovie2Task, 2);
             ITEM_STATE(node) = 0;
             ITEM_S16(item, 0x10) = 0;
             ITEM_STATE(item) = 4;
@@ -210,7 +210,7 @@ void fn_2_379D0(void) {
         break;
     case 4:
         if (ITEM_S16(item, 0x10) != 0) {
-            if (lbl_2_bss_15A0.skipped) {
+            if (movieWork.skipped) {
                 changeScene(3, 6);
                 *(u8 *)(UI_1A8234() + 0x2838) = TRUE;
                 *(u8 *)(UI_1A8234() + 0x2839) = TRUE;
@@ -219,13 +219,13 @@ void fn_2_379D0(void) {
                 ITEM_STATE(item) = 7;
             } else {
                 playStream(0xB);
-                if (lbl_2_bss_1A8248->captain == CHALLENGE_CAPTAIN_BOWSER) {
-                    fn_2_422FC(TRUE);
+                if (challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
+                    challengeScript_load(TRUE);
                 } else {
-                    fn_2_422FC(FALSE);
+                    challengeScript_load(FALSE);
                 }
                 {
-                    DrawingSceneStruct *node = insertSceneTask(fn_2_42388, 2);
+                    DrawingSceneStruct *node = insertSceneTask(challengeScript_runTask, 2);
                     ITEM_STATE(node) = 0;
                 }
                 ITEM_S16(item, 0x10) = 0;
@@ -280,8 +280,8 @@ void fn_2_379D0(void) {
 }
 
 // .text:0x00037630 size:0x3A0 mapped:0x806766C4
-void fn_2_37630(void) {
-    MovieWork *work = &lbl_2_bss_15A0;
+void challenge_playMovie2Task(void) {
+    MovieWork *work = &movieWork;
     DrawingSceneStruct *item = currentDrawingItem;
 
     switch ((s8)ITEM_STATE(item)) {
@@ -290,7 +290,7 @@ void fn_2_37630(void) {
         *(u32 *)(WORK_BASE() + 0x76B4) = 0;
         *(u32 *)(WORK_BASE() + 0x76B8) = 0;
         *(s32 *)(WORK_BASE() + 0x76BC) = 0;
-        fn_2_4E824();
+        saveMenuHeapMarks();
         work->decoder = _OSAllocFromHeap(0x20, 0x1C0);
         memset(work->decoder, 0, 0x1C0);
         work->bufSize = 0x400000;
@@ -349,7 +349,7 @@ void fn_2_37630(void) {
         }
         break;
     case 5:
-        fn_2_4E7EC();
+        restoreMenuHeapMarks();
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         ITEM_STATE(item) = 0;
@@ -358,13 +358,13 @@ void fn_2_37630(void) {
 }
 
 // .text:0x00037460 size:0x1D0 mapped:0x806764F4
-void fn_2_37460(void) {
-    MovieWork *work = &lbl_2_bss_15A0;
+void challenge_playMovie3Task(void) {
+    MovieWork *work = &movieWork;
     DrawingSceneStruct *item = currentDrawingItem;
 
     switch ((s8)ITEM_STATE(item)) {
     case 0:
-        fn_2_4E824();
+        saveMenuHeapMarks();
         work->decoder = _OSAllocFromHeap(0x20, 0x1C0);
         memset(work->decoder, 0, 0x1C0);
         work->bufSize = 0x400000;
@@ -402,7 +402,7 @@ void fn_2_37460(void) {
         }
         break;
     case 5:
-        fn_2_4E7EC();
+        restoreMenuHeapMarks();
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         ITEM_STATE(item) = 0;

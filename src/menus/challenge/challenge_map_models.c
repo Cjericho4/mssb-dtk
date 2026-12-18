@@ -247,7 +247,7 @@ typedef struct {
     s16 modelCount;
 } MapModelState;
 
-extern MapModelState *lbl_2_bss_1A824C;
+extern MapModelState *menuWork;
 extern u8 lbl_2_data_3CD0[];
 extern E(u8, CHAR_ID) lbl_800E869C[32];
 
@@ -261,7 +261,7 @@ void UpdateTexturePalettePointers(void *a, void *b);
 void animateBallRelated(void *table, u16 index, u16 slot, void *data, int anim, int arg5);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void removeCurrentDrawingItem(void);
-void fn_2_4E824(void);
+void saveMenuHeapMarks(void);
 void fn_80052D70(void);
 void menuCamera_snapToPreset(void);
 extern void *currentDrawingItem;
@@ -289,7 +289,7 @@ void fn_80062ED4(void *rec, void *actor);
 void initSpecialHandBones(void *rec, void *actor);
 void fn_80014204(s32 count);
 void *fn_80023AA4(void);
-extern void *lbl_2_bss_1A8248;
+extern void *challengeState;
 void menuCamera_setPreset(s32 a);
 void menuCamera_setFollowSlot(s32 a);
 void menuCamera_setEyeFollowsSlot(s32 a);
@@ -326,7 +326,7 @@ void fn_2_8EA80(void) {
         lbl_2_bss_340140 = &hugeAnimStruct;
         lbl_2_bss_3401BC = &lbl_2_bss_3401C0;
         *(s16 *)(item + 0x14) = 0;
-        fn_2_4E824();
+        saveMenuHeapMarks();
         fn_80052D70();
         fn_2_8DCD8();
         fn_2_48DB4();
@@ -334,7 +334,7 @@ void fn_2_8EA80(void) {
         item[0x28] = 1;
         break;
     case 1:
-        lbl_2_bss_340140->records[*(s16 *)(item + 0x14)].archive = ARAMTransfer(&ChallengeMapCharacterFiles[*((u8 *)lbl_2_bss_1A8248 + 0x441C)], 0, 0, 0);
+        lbl_2_bss_340140->records[*(s16 *)(item + 0x14)].archive = ARAMTransfer(&ChallengeMapCharacterFiles[*((u8 *)challengeState + 0x441C)], 0, 0, 0);
         *(s16 *)(item + 0x14) += 1;
         item[0x28] = 2;
         break;
@@ -350,7 +350,7 @@ void fn_2_8EA80(void) {
         break;
     case 4:
         if (lbl_803C6CF8[0x715] == 1) {
-            if (*(s16 *)(item + 0x14) == lbl_2_bss_1A824C->modelCount) {
+            if (*(s16 *)(item + 0x14) == menuWork->modelCount) {
                 item[0x28] = 5;
             } else {
                 item[0x28] = 3;
@@ -386,7 +386,7 @@ void fn_2_8E8A4(void) {
     case 0:
         lbl_2_bss_340140 = &hugeAnimStruct;
         *(s16 *)(item + 0x14) = 0;
-        fn_2_4E824();
+        saveMenuHeapMarks();
         fn_80052D70();
         fn_2_8DCD8();
         fn_2_48DB4();
@@ -424,7 +424,7 @@ void fn_2_8E6A4(void) {
     case 0:
         lbl_2_bss_340140 = &hugeAnimStruct;
         *(s16 *)(item + 0x14) = 0;
-        fn_2_4E824();
+        saveMenuHeapMarks();
         fn_80052D70();
         fn_2_8DCD8();
         fn_2_48DB4();
@@ -482,7 +482,7 @@ void fn_2_8E478(void) {
         fn_2_8B418();
         fn_2_8C724();
         fn_80052D70();
-        *((u8 *)lbl_2_bss_1A824C + 0x1978F3) = 1;
+        *((u8 *)menuWork + 0x1978F3) = 1;
         lbl_2_bss_340140->_307A = 4;
         *(s16 *)(*(u8 **)((u8 *)currentDrawingItem + 0x0C) + 0x10) = 1;
         removeCurrentDrawingItem();
@@ -499,14 +499,14 @@ void fn_2_8DFB0(void) {
     case 0:
         lbl_2_bss_340140 = &hugeAnimStruct;
         *(s16 *)(item + 0x14) = 0;
-        fn_2_4E824();
+        saveMenuHeapMarks();
         fn_80052D70();
         fn_2_48DB4();
         menuCamera_snapToPreset();
         item[0x28] = 1;
         break;
     case 1:
-        lbl_2_bss_1A824C->modelCount = 0;
+        menuWork->modelCount = 0;
         lbl_2_bss_340140->archive = ARAMTransfer(cupModelsFileDescriptorChallengeMap, 0, 0, 0);
         *(s16 *)(item + 0x14) += 1;
         item[0x28] = 2;
@@ -553,11 +553,11 @@ void fn_2_8DCD8(void) {
     fn_2_8DC00();
     fn_2_8DB14();
 
-    initActorArray(lbl_2_bss_1A824C->modelCount);
-    fn_80014204(lbl_2_bss_1A824C->modelCount);
+    initActorArray(menuWork->modelCount);
+    fn_80014204(menuWork->modelCount);
     lbl_2_bss_340140->_13C = fn_80023AA4();
 
-    for (i = 0; i < lbl_2_bss_1A824C->modelCount; i++) {
+    for (i = 0; i < menuWork->modelCount; i++) {
         lbl_2_bss_340140->records[i].slotIndex = i;
         lbl_2_bss_340140->objects[i] = NULL;
         lbl_2_bss_340140->unk2D6A[i] = -1;
@@ -589,8 +589,8 @@ void fn_2_8DC00(void) {
         }
     }
     stride = (max + 0x1F) & ~0x1F;
-    lbl_2_bss_340140->archivePool = _OSAllocFromHeap(32, stride * lbl_2_bss_1A824C->modelCount);
-    for (i = 0; i < lbl_2_bss_1A824C->modelCount; i++) {
+    lbl_2_bss_340140->archivePool = _OSAllocFromHeap(32, stride * menuWork->modelCount);
+    for (i = 0; i < menuWork->modelCount; i++) {
         lbl_2_bss_340140->records[i].archive = (u32 *)(lbl_2_bss_340140->archivePool + i * stride);
     }
 }
@@ -601,7 +601,7 @@ void fn_2_8DB14(void) {
     u32 max = 0;
     u32 stride;
 
-    for (i = 0; i < lbl_2_bss_1A824C->modelCount; i++) {
+    for (i = 0; i < menuWork->modelCount; i++) {
         u32 v = ChallengeMapCharacterFiles[i]._04 & 0x0FFFFFFF;
 
         if (max < v) {
@@ -610,8 +610,8 @@ void fn_2_8DB14(void) {
     }
     stride = (max + 0x1F) & ~0x1F;
     lbl_2_bss_340140->unk2C90 = stride;
-    lbl_2_bss_340140->unk2C88 = _OSAllocFromHeap(32, stride * lbl_2_bss_1A824C->modelCount);
-    for (i = 0; i < lbl_2_bss_1A824C->modelCount; i++) {
+    lbl_2_bss_340140->unk2C88 = _OSAllocFromHeap(32, stride * menuWork->modelCount);
+    for (i = 0; i < menuWork->modelCount; i++) {
         lbl_2_bss_340140->records[i].bank = NULL;
     }
 }
@@ -621,7 +621,7 @@ void fn_2_8D9DC(s32 mode) {
     s32 i;
     s16 modelSlot;
 
-    for (i = 0; i < lbl_2_bss_1A824C->modelCount; i++) {
+    for (i = 0; i < menuWork->modelCount; i++) {
         lbl_2_bss_340140->objects[i] = &hugeAnimStruct.records[i];
         lbl_2_bss_340140->objects[i]->slotIndex = i;
         lbl_2_bss_340140->objects[i]->slot = i;
@@ -633,7 +633,7 @@ void fn_2_8D9DC(s32 mode) {
             lbl_2_bss_340140->objects[i]->character = CHAR_ID_TOADSWORTH;
             break;
         case 2:
-            lbl_2_bss_340140->objects[i]->character = lbl_800E869C[lbl_2_bss_1A824C->selectedRow];
+            lbl_2_bss_340140->objects[i]->character = lbl_800E869C[menuWork->selectedRow];
             break;
         }
         modelSlot = i;
@@ -896,7 +896,7 @@ void fn_2_8D024(void) {
     s32 boneIdx;
     f32 time;
 
-    for (i = 0; i < lbl_2_bss_1A824C->modelCount; i++) {
+    for (i = 0; i < menuWork->modelCount; i++) {
         obj = lbl_2_bss_340140->objects[i];
         if (obj == NULL || obj->_25D == 0) {
             continue;
@@ -1240,7 +1240,7 @@ void fn_2_8ACE0(void) {
         delta.x *= -1.0f;
         delta.z *= -1.0f;
         if (delta.x != 0.0f || delta.z != 0.0f) {
-            lbl_2_bss_B2B8 = fn_2_4A1E8(delta.z, delta.x);
+            lbl_2_bss_B2B8 = atan2Safe(delta.z, delta.x);
         }
         memcpy(&lbl_2_data_2FEE0, &rec->pos, sizeof(Vec));
         if (position.x != 0.0f) {

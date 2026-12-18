@@ -33,13 +33,13 @@ extern u32 lbl_2_data_30900[];
 
 extern u8 inputParams[0x268];
 
-extern Unk1A8248 *lbl_2_bss_1A8248;
+extern Unk1A8248 *challengeState;
 extern Unk340140 *lbl_2_bss_340140;
 extern Unk3401BC *lbl_2_bss_3401BC;
 
 extern DrawingSceneStruct *currentDrawingItem;
 extern s32 lbl_2_data_38BC[];
-extern u8 *lbl_2_bss_1A824C;
+extern u8 *menuWork;
 
 f32 lbl_2_bss_B640;
 
@@ -128,7 +128,7 @@ void fn_2_91B80(UnkObjBC *obj) {
     UnkObjBC *o;
     fn_2_8AC84(obj->index, 1);
     idx = obj->index;
-    o = &lbl_2_bss_1A8248->objs[idx];
+    o = &challengeState->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
     if (arr != NULL) {
         o->unkA6 = 0;
@@ -199,7 +199,7 @@ void fn_2_919CC(UnkObjBC *obj) {
         e->unk5B = 3;
     }
     idx = obj->index;
-    o = &lbl_2_bss_1A8248->objs[idx];
+    o = &challengeState->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
     if (arr != NULL) {
         o->unkA6 = 0;
@@ -230,7 +230,7 @@ void fn_2_918F4(UnkObjBC *obj) {
     UnkObjBC *o;
     fn_2_8AC84(obj->index, 1);
     idx = obj->index;
-    o = &lbl_2_bss_1A8248->objs[idx];
+    o = &challengeState->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
     if (arr != NULL) {
         o->unkA6 = 0;
@@ -281,7 +281,7 @@ void fn_2_91788(UnkObjBC *obj) {
         e->unk5B = 3;
     }
     idx = obj->index;
-    o = &lbl_2_bss_1A8248->objs[idx];
+    o = &challengeState->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
     if (arr != NULL) {
         o->unkA6 = 0;
@@ -299,7 +299,7 @@ void fn_2_9177C(UnkObjBC *obj) {
 void fn_2_916F8(UnkObjBC *obj) {
     UnkElem90 *e = &lbl_2_bss_340140->unk68->elems[obj->index];
     if (scanBoneAttachmentData(e->unk0) == 0.0f) {
-        UnkObjBC *o = &lbl_2_bss_1A8248->objs[obj->index];
+        UnkObjBC *o = &challengeState->objs[obj->index];
         o->unkAB = 2;
         o->state = 0;
     }
@@ -356,7 +356,7 @@ void fn_2_91518(UnkObjBC *obj) {
         }
     }
     idx = obj->index;
-    o = &lbl_2_bss_1A8248->objs[idx];
+    o = &challengeState->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
     if (arr != NULL) {
         o->unkA6 = 0;
@@ -374,7 +374,7 @@ void fn_2_9150C(UnkObjBC *obj) {
 void fn_2_91488(UnkObjBC *obj) {
     UnkElem90 *e = &lbl_2_bss_340140->unk68->elems[obj->index];
     if (scanBoneAttachmentData(e->unk0) == 0.0f) {
-        UnkObjBC *o = &lbl_2_bss_1A8248->objs[obj->index];
+        UnkObjBC *o = &challengeState->objs[obj->index];
         o->unkAB = 2;
         o->state = 0;
     }
@@ -431,7 +431,7 @@ void fn_2_912A8(UnkObjBC *obj) {
         }
     }
     idx = obj->index;
-    o = &lbl_2_bss_1A8248->objs[idx];
+    o = &challengeState->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
     if (arr != NULL) {
         o->unkA6 = 0;
@@ -449,7 +449,7 @@ void fn_2_9129C(UnkObjBC *obj) {
 void fn_2_91218(UnkObjBC *obj) {
     UnkElem90 *e = &lbl_2_bss_340140->unk68->elems[obj->index];
     if (scanBoneAttachmentData(e->unk0) == 0.0f) {
-        UnkObjBC *o = &lbl_2_bss_1A8248->objs[obj->index];
+        UnkObjBC *o = &challengeState->objs[obj->index];
         o->unkAB = 2;
         o->state = 0;
     }
@@ -469,7 +469,7 @@ void fn_2_91058(UnkObjBC *obj) {
     UnkRec28 *arr;
     f32 a;
     f32 b;
-    Unk1A8248 *base = lbl_2_bss_1A8248;
+    Unk1A8248 *base = challengeState;
 
     fn_2_8AC84(obj->index, 1);
     idx = obj->index;
@@ -490,7 +490,7 @@ void fn_2_91058(UnkObjBC *obj) {
         e->unk5B = 3;
     }
     idx = obj->index;
-    o = &lbl_2_bss_1A8248->objs[idx];
+    o = &challengeState->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
     if (arr != NULL) {
         o->unkA6 = 0;
@@ -523,13 +523,13 @@ void fn_2_90EC4(UnkObjBC *obj) {
     obj->unk0 -= v.x;
     obj->unk8 -= v.z;
     if (obj->unk4 >= 0.0f) {
-        fn_2_46D34(lbl_2_data_38BC[0]);
-        if (lbl_2_bss_1A8248->unk43BE < 999) {
+        challenge_addStatCounter(lbl_2_data_38BC[0]);
+        if (challengeState->unk43BE < 999) {
             DrawingSceneStruct *d = insertSceneTask(fn_2_3FA14, 2);
             *((u8 *) d + 0x28) = 0;
             item->state = 0;
         } else {
-            *(s16 *) (lbl_2_bss_1A824C + 0x197740) = 1;
+            *(s16 *) (menuWork + 0x197740) = 1;
         }
         obj->state = 2;
     }
@@ -537,7 +537,7 @@ void fn_2_90EC4(UnkObjBC *obj) {
 
 // .text:0x00090E98 size:0x2C mapped:0x806CFF2C
 void fn_2_90E98(UnkObjBC *obj) {
-    UnkObjBC *o = &lbl_2_bss_1A8248->objs[obj->index];
+    UnkObjBC *o = &challengeState->objs[obj->index];
     o->unkAB = 0;
     o->state = 0;
 }
@@ -605,7 +605,7 @@ void fn_2_90C4C(UnkObjBC *obj) {
     obj->unk8C = 0.06f;
     obj->unkA0 = 0;
     idx = obj->index;
-    o = &lbl_2_bss_1A8248->objs[idx];
+    o = &challengeState->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
     if (arr != NULL) {
         o->unkA6 = 0;
@@ -617,7 +617,7 @@ void fn_2_90C4C(UnkObjBC *obj) {
 // .text:0x00090C14 size:0x38 mapped:0x806CFCA8
 void fn_2_90C14(UnkObjBC *obj) {
     if (obj->unkA0 == 1) {
-        UnkObjBC *o = &lbl_2_bss_1A8248->objs[obj->index];
+        UnkObjBC *o = &challengeState->objs[obj->index];
         o->unkAB = 0;
         o->state = 0;
     }
@@ -660,7 +660,7 @@ void fn_2_90ABC(UnkObjBC *obj) {
         e->unk5B = 3;
     }
     idx = obj->index;
-    o = &lbl_2_bss_1A8248->objs[idx];
+    o = &challengeState->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
     if (arr != NULL) {
         o->unkA6 = 0;
@@ -678,7 +678,7 @@ void fn_2_90AB0(UnkObjBC *obj) {
 void fn_2_90A2C(UnkObjBC *obj) {
     UnkElem90 *e = &lbl_2_bss_340140->unk68->elems[obj->index];
     if (scanBoneAttachmentData(e->unk0) == 0.0f) {
-        UnkObjBC *o = &lbl_2_bss_1A8248->objs[obj->index];
+        UnkObjBC *o = &challengeState->objs[obj->index];
         o->unkAB = 2;
         o->state = 0;
     }
@@ -700,7 +700,7 @@ void fn_2_9094C(UnkObjBC *obj) {
     obj->unkA0 = 0;
     fn_2_8AC84(obj->index, 1);
     idx = obj->index;
-    o = &lbl_2_bss_1A8248->objs[idx];
+    o = &challengeState->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
     if (arr != NULL) {
         o->unkA6 = 0;
@@ -732,7 +732,7 @@ void fn_2_90888(UnkObjBC *obj) {
 
     obj->unk8C = 0.8f;
     idx = obj->index;
-    o = &lbl_2_bss_1A8248->objs[idx];
+    o = &challengeState->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
     if (arr != NULL) {
         o->unkA6 = 0;
@@ -801,7 +801,7 @@ void fn_2_90698(UnkObjBC *obj) {
     }
     obj->unk8C = 0.02f;
     idx = obj->index;
-    o = &lbl_2_bss_1A8248->objs[idx];
+    o = &challengeState->objs[idx];
     arr = lbl_2_bss_340140->unk2D94;
     if (arr != NULL) {
         o->unkA6 = 0;
@@ -816,7 +816,7 @@ void fn_2_90628(UnkObjBC *obj) {
         UnkObjBC *o;
         fn_2_8AC84(obj->index, 0);
         obj->unkA0 = 2;
-        o = &lbl_2_bss_1A8248->objs[obj->index];
+        o = &challengeState->objs[obj->index];
         o->unkAB = 0;
         o->state = 0;
     }
@@ -832,7 +832,7 @@ void fn_2_90538(void) {
     UnkObjBC *o;
     int i = 0;
     do {
-        o = &lbl_2_bss_1A8248->objs[i];
+        o = &challengeState->objs[i];
         memset(o, 0, sizeof(UnkObjBC));
         o->index = i;
         o->unk7C = i;
@@ -861,7 +861,7 @@ void fn_2_904A8(void) {
     UnkObjBC *o;
     int i;
     for (i = 0; i < 29; i++) {
-        o = &lbl_2_bss_1A8248->objs[i];
+        o = &challengeState->objs[i];
         o->index = i;
         o->unk7C = i;
         o->unk84 = 0.0f;
@@ -885,7 +885,7 @@ void fn_2_904A8(void) {
 
 // .text:0x00090428 size:0x80 mapped:0x806CF4BC
 void fn_2_90428(int idx) {
-    UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
+    UnkObjBC *o = &challengeState->objs[idx];
     memcpy(o, &lbl_2_data_3198[idx], 0xC);
     o->unk30 = 0.0f;
     o->unk28 = lbl_2_data_3198[idx].unkC;
@@ -893,7 +893,7 @@ void fn_2_90428(int idx) {
 
 // .text:0x000903A8 size:0x80 mapped:0x806CF43C
 void fn_2_903A8(int idx) {
-    UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
+    UnkObjBC *o = &challengeState->objs[idx];
     memcpy(o, &lbl_2_data_369C[idx], 0xC);
     o->unk30 = 0.0f;
     o->unk28 = lbl_2_data_369C[idx].unkC;
@@ -901,7 +901,7 @@ void fn_2_903A8(int idx) {
 
 // .text:0x0009033C size:0x6C mapped:0x806CF3D0
 void fn_2_9033C(int idx, void *src, f32 f) {
-    UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
+    UnkObjBC *o = &challengeState->objs[idx];
     memcpy(o, src, 0xC);
     o->unk28 = f;
     o->unk30 = 0.0f;
@@ -910,14 +910,14 @@ void fn_2_9033C(int idx, void *src, f32 f) {
 
 // .text:0x0009007C size:0x2C0 mapped:0x806CF110
 void fn_2_9007C(void) {
-    int idx = *(s16 *) &lbl_2_bss_1A824C[0x190000 + 0x72BE];
+    int idx = *(s16 *) &menuWork[0x190000 + 0x72BE];
     fn_2_8FE9C(idx);
     fn_2_8FDB0(idx);
 }
 
 // .text:0x0008FE9C size:0x1E0 mapped:0x806CEF30
 void fn_2_8FE9C(int idx) {
-    UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
+    UnkObjBC *o = &challengeState->objs[idx];
     Vec pos;
     Vec diff;
 
@@ -925,14 +925,14 @@ void fn_2_8FE9C(int idx) {
     PSVECSubtract(&pos, &lbl_2_data_308F4, &diff);
     diff.x *= -1.0f;
     diff.z *= -1.0f;
-    pos.x += g_PadInput[(s8)lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT]].stickX / 768.0f;
-    pos.z += g_PadInput[(s8)lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT]].stickY / 768.0f;
+    pos.x += g_PadInput[(s8)menuWork[0x190000 + MENU_WORK_ACTIVE_PORT]].stickX / 768.0f;
+    pos.z += g_PadInput[(s8)menuWork[0x190000 + MENU_WORK_ACTIVE_PORT]].stickY / 768.0f;
     if (diff.x != 0.0f || diff.z != 0.0f) {
-        lbl_2_bss_B640 = fn_2_4A1E8(diff.z, diff.x);
+        lbl_2_bss_B640 = atan2Safe(diff.z, diff.x);
     }
-    if (g_PadInput[(s8)lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT]].rep & PAD_TRIGGER_L) {
+    if (g_PadInput[(s8)menuWork[0x190000 + MENU_WORK_ACTIVE_PORT]].rep & PAD_TRIGGER_L) {
         pos.y -= 0.05f;
-    } else if (g_PadInput[(s8)lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT]].rep & PAD_TRIGGER_R) {
+    } else if (g_PadInput[(s8)menuWork[0x190000 + MENU_WORK_ACTIVE_PORT]].rep & PAD_TRIGGER_R) {
         pos.y += 0.05f;
     }
     memcpy(&lbl_2_data_308F4, o, 0xC);
@@ -944,7 +944,7 @@ void fn_2_8FE9C(int idx) {
 
 // .text:0x0008FDB0 size:0xEC mapped:0x806CEE44
 void fn_2_8FDB0(int idx) {
-    UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
+    UnkObjBC *o = &challengeState->objs[idx];
     if (!(o->unk30 <= 0.0f)) {
         Mtx m;
         Vec v;
@@ -975,7 +975,7 @@ void fn_2_8FD14(void) {
     for (i = 0; i < lbl_2_bss_340140->unk3078; i++) {
         if (lbl_2_bss_340140->unk2D94 != NULL) {
             entry = &lbl_2_bss_340140->unk2D94[i];
-            obj = &lbl_2_bss_1A8248->objs[i];
+            obj = &challengeState->objs[i];
             memcpy(entry->unk4, obj, sizeof(Vec));
             entry->unk14 = obj->unk28;
             entry->unk26 = obj->unkAA;
@@ -1222,17 +1222,17 @@ void fn_2_8F774(int idx) {
 
 // .text:0x0008F758 size:0x1C mapped:0x806CE7EC
 void fn_2_8F758(int idx, u8 val) {
-    ((u8 *)lbl_2_bss_1A8248)[idx * 0xBC + 0x2288] = val;
+    ((u8 *)challengeState)[idx * 0xBC + 0x2288] = val;
 }
 
 // .text:0x0008F73C size:0x1C mapped:0x806CE7D0
 void fn_2_8F73C(int idx, u8 val) {
-    ((u8 *)lbl_2_bss_1A8248)[idx * 0xBC + 0x2294] = val;
+    ((u8 *)challengeState)[idx * 0xBC + 0x2294] = val;
 }
 
 // .text:0x0008F720 size:0x1C mapped:0x806CE7B4
 int fn_2_8F720(int idx) {
-    return ((u8 *) lbl_2_bss_1A8248)[idx * 0xBC + 0x2294];
+    return ((u8 *) challengeState)[idx * 0xBC + 0x2294];
 }
 
 static inline UnkRec28 *getShadows(void) {
@@ -1241,7 +1241,7 @@ static inline UnkRec28 *getShadows(void) {
 
 // .text:0x0008F6D0 size:0x50 mapped:0x806CE764
 void fn_2_8F6D0(s32 idx, s32 entryIdx) {
-    UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
+    UnkObjBC *o = &challengeState->objs[idx];
     UnkRec28 *arr = getShadows();
     if (arr != NULL) {
         o->unkA6 = 0;
@@ -1265,7 +1265,7 @@ void fn_2_8F640(void) {
 
 // .text:0x0008F528 size:0x118 mapped:0x806CE5BC
 void fn_2_8F528(int idx) {
-    UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
+    UnkObjBC *o = &challengeState->objs[idx];
     GXColor color = *(GXColor *) &inputParams[0x28];
     int v;
     switch (o->unkA6) {
@@ -1293,7 +1293,7 @@ void fn_2_8F528(int idx) {
 
 // .text:0x0008F3D4 size:0x154 mapped:0x806CE468
 void fn_2_8F3D4(int idx) {
-    UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
+    UnkObjBC *o = &challengeState->objs[idx];
     GXColor color = *(GXColor *) &inputParams[0x28];
     int v;
     switch (o->unkA6) {
@@ -1327,7 +1327,7 @@ void fn_2_8F3D4(int idx) {
 
 // .text:0x0008F27C size:0x158 mapped:0x806CE310
 void fn_2_8F27C(int idx) {
-    UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
+    UnkObjBC *o = &challengeState->objs[idx];
     GXColor color = *(GXColor *) &inputParams[0x28];
     int v;
     switch (o->unkA6) {
@@ -1360,7 +1360,7 @@ void fn_2_8F27C(int idx) {
 
 // .text:0x0008F0F4 size:0x188 mapped:0x806CE188
 void fn_2_8F0F4(int idx) {
-    UnkObjBC *o = &lbl_2_bss_1A8248->objs[idx];
+    UnkObjBC *o = &challengeState->objs[idx];
     GXColor color = *(GXColor *) &inputParams[0x28];
     int v;
     switch (o->unkA6) {

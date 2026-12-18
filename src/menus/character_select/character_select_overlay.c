@@ -16,8 +16,8 @@
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 
-extern u8 *lbl_2_bss_1A8248;
-extern u8 *lbl_2_bss_1A824C;
+extern u8 *challengeState;
+extern u8 *menuWork;
 extern void (*lbl_2_data_2A1E8[3])(CssSlot *slot);
 extern void (*lbl_2_data_2A2EC[21])(CssSlot *slot);
 extern void fn_2_82DE8(void);
@@ -281,7 +281,7 @@ void css_updateOverlay(void) {
 
 // .text:0x00072054 size:0x28
 void fn_2_72054(int index, u8 state) {
-    CssSlot *slot = (CssSlot *)(lbl_2_bss_1A8248 + index * sizeof(CssSlot) + CSS_SLOT_BASE);
+    CssSlot *slot = (CssSlot *)(challengeState + index * sizeof(CssSlot) + CSS_SLOT_BASE);
 
     slot->state = state;
     slot->mode = 0;
@@ -289,23 +289,23 @@ void fn_2_72054(int index, u8 state) {
 
 // .text:0x00072038 size:0x1C
 void fn_2_72038(int index, s16 value) {
-    *(s16 *)(lbl_2_bss_1A8248 + index * sizeof(CssSlot) + 0x16C4) = value;
+    *(s16 *)(challengeState + index * sizeof(CssSlot) + 0x16C4) = value;
 }
 
 // .text:0x00071F60 size:0xD8
 void fn_2_71F60(void) {
     s32 i;
 
-    if (((ChallengeState *)lbl_2_bss_1A8248)->_44F2 == 1 ||
-        ((ChallengeState *)lbl_2_bss_1A8248)->_44F2 == 2 ||
-        ((ChallengeState *)lbl_2_bss_1A8248)->_44F2 == 3) {
+    if (((ChallengeState *)challengeState)->_44F2 == 1 ||
+        ((ChallengeState *)challengeState)->_44F2 == 2 ||
+        ((ChallengeState *)challengeState)->_44F2 == 3) {
         return;
     }
     for (i = 0; i < 8; i++) {
-        fn_2_71F20(&((CssSlotTable *)lbl_2_bss_1A8248)->slots[i]);
+        fn_2_71F20(&((CssSlotTable *)challengeState)->slots[i]);
     }
-    if (lbl_2_bss_1A824C[0x1972BC] != 0) {
-        lbl_2_bss_1A824C[0x1972BC] = 0;
+    if (menuWork[0x1972BC] != 0) {
+        menuWork[0x1972BC] = 0;
         removeCurrentDrawingItem();
     }
 }
@@ -318,7 +318,7 @@ void fn_2_71F20(CssSlot *slot) {
 
 // .text:0x00071EFC size:0x24
 void fn_2_71EFC(CssSlot *slot) {
-    *(u8 *)(lbl_2_bss_1A8248 + slot->index * sizeof(CssSlot) + 0x16D0) = 0;
+    *(u8 *)(challengeState + slot->index * sizeof(CssSlot) + 0x16D0) = 0;
 }
 
 // .text:0x00071EC4 size:0x38

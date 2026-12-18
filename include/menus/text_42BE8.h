@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-// Element of the saved-lineup style sort in fn_2_44414.
+// Element of the saved-lineup style sort in sortEntriesByKey.
 typedef struct _SortEntry {
     /*0x0*/ s32 key;
     /*0x4*/ s32 value;
@@ -21,11 +21,11 @@ void fn_2_439D0(void);
 void fn_2_43E8C(void);
 void fn_2_44014(void);
 void fn_2_44184(void);
-BOOL fn_2_44238(int charID);
-BOOL fn_2_442E8(void);
-BOOL fn_2_44368(void);
-void fn_2_44414(SortEntry *entries);
+BOOL challenge_isInSavedLineup(int charID);
+BOOL challenge_lineupHasMarioOrLuigi(void);
+BOOL challenge_lineupHasToad(void);
+void sortEntriesByKey(SortEntry *entries);
 void fn_2_44504(void);
-int fn_2_44E2C(int charIdx);
+int countCharacterStarMissions(int charIdx);
 
 #endif // !__MENUS_TEXT_42BE8_H_

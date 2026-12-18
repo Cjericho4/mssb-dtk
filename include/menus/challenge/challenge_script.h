@@ -5,13 +5,13 @@
 
 void fn_2_4078C(void);
 void fn_2_408BC(void);
-void fn_2_409CC(void);
+void challenge_loadDialogueTextTask(void);
 void fn_2_40A9C(void);
 void fn_2_40B90(void);
-s32 fn_2_40CB8(void);
-void fn_2_42270(s32 index);
-void fn_2_422FC(s32 index);
-void fn_2_42388(void);
+s32 challengeScript_step(void);
+void challengeScript_loadAlt(s32 index);
+void challengeScript_load(s32 index);
+void challengeScript_runTask(void);
 void fn_2_42474(void);
 void fn_2_42490(void);
 void fn_2_42638(void);

@@ -6,7 +6,7 @@
 #include "Unknown/File_0x80034e20.h"
 
 // One of the eight character-select slots, stored back to back at
-// lbl_2_bss_1A8248 + 0x1610 (stride 0xD8).
+// challengeState + 0x1610 (stride 0xD8).
 typedef struct CssSlot {
     /* 0x00 */ u8 _00[0x80];
     /* 0x80 */ s32 index;

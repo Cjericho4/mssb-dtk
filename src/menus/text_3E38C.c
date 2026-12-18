@@ -14,16 +14,16 @@
 #include "menus/challenge/challenge_map_models.h"
 #include "static/UnknownHomes_Static.h"
 
-extern ChallengeState *lbl_2_bss_1A8248;
-extern u8 *lbl_2_bss_1A8234;
-extern u8 *lbl_2_bss_1A824C;
+extern ChallengeState *challengeState;
+extern u8 *largeMenuTable;
+extern u8 *menuWork;
 extern u8 lbl_2_data_3198[];
 extern s16 lbl_2_data_3CE8[6][6];
 
-#define WORK_U8(off) (*(u8 *)(lbl_2_bss_1A824C + 0x190000 + (off)))
-#define WORK_S16(off) (*(s16 *)(lbl_2_bss_1A824C + 0x190000 + (off)))
-#define WORK_S8(off) (*(s8 *)(lbl_2_bss_1A824C + 0x190000 + (off)))
-#define WORK_U32(off) (*(u32 *)(lbl_2_bss_1A824C + 0x190000 + (off)))
+#define WORK_U8(off) (*(u8 *)(menuWork + 0x190000 + (off)))
+#define WORK_S16(off) (*(s16 *)(menuWork + 0x190000 + (off)))
+#define WORK_S8(off) (*(s8 *)(menuWork + 0x190000 + (off)))
+#define WORK_U32(off) (*(u32 *)(menuWork + 0x190000 + (off)))
 
 u32 fn_80062890(u32 id);
 
@@ -49,8 +49,8 @@ enum {
     MAP_NODE_COUNT = 51
 };
 
-#define MAP_FIELD(i, field) (lbl_2_bss_1A8248->_40EE[(i) * MAP_NODE_SIZE + (field)])
-#define MENU_FLAG(row, col) (lbl_2_bss_1A8234[0x162604 + (row) * 0x46 + (col)])
+#define MAP_FIELD(i, field) (challengeState->_40EE[(i) * MAP_NODE_SIZE + (field)])
+#define MENU_FLAG(row, col) (largeMenuTable[0x162604 + (row) * 0x46 + (col)])
 
 static inline void clearMapNodeIfActive(s32 index, u8 first, u8 second) {
     if ((MAP_FIELD(index, MAP_NODE_ID) == first && MAP_FIELD(index, MAP_NODE_STATE) == 1) ||
@@ -65,10 +65,10 @@ void fn_2_405B4(void) {
 
     switch (node->phase) {
     case 0:
-        if (fn_2_45938(lbl_2_bss_1A8248->_16C2) == FALSE) {
+        if (challenge_isMapCaptainUnrecruited(challengeState->_16C2) == FALSE) {
             node->timer = 180;
-            MAP_FIELD(lbl_2_bss_1A8248->_16C2, MAP_NODE_STATE) = 2;
-            WORK_S8(0x7854) = MAP_FIELD(lbl_2_bss_1A8248->_16C2, MAP_NODE_CAPTAIN);
+            MAP_FIELD(challengeState->_16C2, MAP_NODE_STATE) = 2;
+            WORK_S8(0x7854) = MAP_FIELD(challengeState->_16C2, MAP_NODE_CAPTAIN);
             fn_2_90428(WORK_S8(0x7854) + 10);
             fn_2_90428(WORK_S8(0x7854) + 16);
             fn_2_92654(WORK_S8(0x7854) + 10, 12);
@@ -105,10 +105,10 @@ void fn_2_4041C(void) {
 
     switch (node->phase) {
     case 0:
-        if (fn_2_45938(lbl_2_bss_1A8248->_16C2) == FALSE) {
+        if (challenge_isMapCaptainUnrecruited(challengeState->_16C2) == FALSE) {
             node->timer = 180;
-            MAP_FIELD(lbl_2_bss_1A8248->_16C2, MAP_NODE_STATE) = 2;
-            WORK_S8(0x7854) = MAP_FIELD(lbl_2_bss_1A8248->_16C2, MAP_NODE_CAPTAIN);
+            MAP_FIELD(challengeState->_16C2, MAP_NODE_STATE) = 2;
+            WORK_S8(0x7854) = MAP_FIELD(challengeState->_16C2, MAP_NODE_CAPTAIN);
             MENU_FLAG(6, 25) = TRUE;
             fn_80062890(3);
             node->phase = 1;
@@ -122,7 +122,7 @@ void fn_2_4041C(void) {
         }
         break;
     case 2:
-        MAP_FIELD(lbl_2_bss_1A8248->_16C2, MAP_NODE_STATE) = 3;
+        MAP_FIELD(challengeState->_16C2, MAP_NODE_STATE) = 3;
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -144,9 +144,9 @@ void fn_2_3FDE0(void) {
     switch (node->phase) {
     case 0:
         node->timer = 70;
-        id = lbl_2_data_3CE8[lbl_2_bss_1A8248->captain][lbl_2_bss_1A8248->stage + 1];
+        id = lbl_2_data_3CE8[challengeState->captain][challengeState->stage + 1];
         WORK_S8(0x7851) = -1;
-        if (lbl_2_data_3CE8[lbl_2_bss_1A8248->captain][lbl_2_bss_1A8248->stage] != CHALLENGE_CAPTAIN_BOWSER) {
+        if (lbl_2_data_3CE8[challengeState->captain][challengeState->stage] != CHALLENGE_CAPTAIN_BOWSER) {
             for (i = 0; i < MAP_NODE_COUNT; i++) {
                 if (id == MAP_FIELD(i, MAP_NODE_ID) && MAP_FIELD(i, MAP_NODE_STATE) == 1) {
                     MAP_FIELD(i, MAP_NODE_STATE) = 0;
@@ -155,8 +155,8 @@ void fn_2_3FDE0(void) {
             }
         }
         if (WORK_S8(0x7851) != -1) {
-            lbl_2_bss_1A8248->_440C[WORK_S8(0x7851)] = TRUE;
-            switch (lbl_2_bss_1A8248->captain) {
+            challengeState->_440C[WORK_S8(0x7851)] = TRUE;
+            switch (challengeState->captain) {
             case CHALLENGE_CAPTAIN_MARIO:
                 if (WORK_S8(0x7851) == CHALLENGE_CAPTAIN_DK) {
                     for (i = 0; i < MAP_NODE_COUNT; i++) {
@@ -211,7 +211,7 @@ void fn_2_3FDE0(void) {
         break;
     case 3:
         if (node->timer-- == 0) {
-            lbl_2_bss_1A8248->_4416[0x441A - 0x4416] = 1;
+            challengeState->_4416[0x441A - 0x4416] = 1;
             node->phase = 4;
         }
         break;
@@ -235,8 +235,8 @@ void fn_2_3FA14(void) {
     switch (node->phase) {
     case 0:
         WORK_S16(0x7740) = 0;
-        WORK_S16(0x7734) = lbl_2_bss_1A8248->_43BC;
-        WORK_S16(0x7736) = WORK_S16(0x773C) = *(s16 *)lbl_2_bss_1A8248->_43BE;
+        WORK_S16(0x7734) = challengeState->_43BC;
+        WORK_S16(0x7736) = WORK_S16(0x773C) = *(s16 *)challengeState->_43BE;
         WORK_S16(0x773A) = 0;
         WORK_S16(0x7738) = WORK_S16(0x7734) / 2;
         node->phase = 1;
@@ -309,8 +309,8 @@ void fn_2_3F66C(void) {
     switch (node->phase) {
     case 0:
         WORK_S16(0x7740) = 0;
-        WORK_S16(0x7734) = lbl_2_bss_1A8248->_43BC;
-        WORK_S16(0x7736) = WORK_S16(0x773C) = *(s16 *)lbl_2_bss_1A8248->_43BE;
+        WORK_S16(0x7734) = challengeState->_43BC;
+        WORK_S16(0x7736) = WORK_S16(0x773C) = *(s16 *)challengeState->_43BE;
         WORK_S16(0x773A) = 0;
         WORK_S16(0x7738) = WORK_S16(0x7734) + (WORK_S16(0x7736) - WORK_S16(0x7734)) / 2;
         node->phase = 1;
@@ -381,7 +381,7 @@ void fn_2_3F55C(void) {
     switch (phase) {
     case 0: {
         node->timer = 40;
-        challenge = lbl_2_bss_1A8248;
+        challenge = challengeState;
         if (challenge->_4416[0x4418 - 0x4416] < 5) {
             fn_80062890(7);
             node->phase = 1;
@@ -401,7 +401,7 @@ void fn_2_3F55C(void) {
     } break;
     }
 
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (menuWork[0x19783F] == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -417,7 +417,7 @@ void fn_2_3F44C(void) {
     switch (phase) {
     case 0: {
         node->timer = 40;
-        challenge = lbl_2_bss_1A8248;
+        challenge = challengeState;
         if (challenge->_4416[0x4418 - 0x4416] != 0) {
             fn_80062890(8);
             node->phase = 1;
@@ -437,7 +437,7 @@ void fn_2_3F44C(void) {
     } break;
     }
 
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (menuWork[0x19783F] == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -452,19 +452,19 @@ void fn_2_3F29C(void) {
 
     switch (phase) {
     case 0: {
-        lbl_2_bss_1A8234[0x1627B9] = TRUE;
+        largeMenuTable[0x1627B9] = TRUE;
         node->timer = 10;
         node->phase = 1;
     } break;
     case 1: {
         if (node->timer-- == 0) {
-            challenge = lbl_2_bss_1A8248;
+            challenge = challengeState;
             challenge->_4423[0x4439 - 0x4423] = 0;
             fn_2_92654(8, 0);
             fn_2_90428(9);
             fn_2_92654(9, 0xb);
             fn_2_46C2C(0, (Vec *)(lbl_2_data_3198 + 0xB4));
-            lbl_2_bss_1A8248->_4416[0x441A - 0x4416] = 0;
+            challengeState->_4416[0x441A - 0x4416] = 0;
             MAP_FIELD(41, MAP_NODE_BYTE_6) = 0;
             fn_80062890(5);
             node->timer = 80;
@@ -486,7 +486,7 @@ void fn_2_3F29C(void) {
     } break;
     }
 
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (menuWork[0x19783F] == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -522,7 +522,7 @@ void fn_2_3F188(void) {
     } break;
     }
 
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (menuWork[0x19783F] == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -546,10 +546,10 @@ void fn_2_3F004(void) {
         }
         break;
     case 2:
-        if ((lbl_2_bss_1A8248->captain == CHALLENGE_CAPTAIN_DK && lbl_2_bss_1A8248->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
-             lbl_2_bss_1A8248->_16C2 == 11) ||
-            (lbl_2_bss_1A8248->captain == CHALLENGE_CAPTAIN_DK && lbl_2_bss_1A8248->opponentCaptain == CHALLENGE_CAPTAIN_BOWSER &&
-             lbl_2_bss_1A8248->_16C2 == 42)) {
+        if ((challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_PEACH &&
+             challengeState->_16C2 == 11) ||
+            (challengeState->captain == CHALLENGE_CAPTAIN_DK && challengeState->opponentCaptain == CHALLENGE_CAPTAIN_BOWSER &&
+             challengeState->_16C2 == 42)) {
             if (node->timer-- == 0) {
                 node->phase = 3;
             }
@@ -599,7 +599,7 @@ void fn_2_3EEF0(void) {
     } break;
     }
 
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (menuWork[0x19783F] == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -635,7 +635,7 @@ void fn_2_3EDD8(void) {
     } break;
     }
 
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (menuWork[0x19783F] == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -671,7 +671,7 @@ void fn_2_3ECC0(void) {
     } break;
     }
 
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (menuWork[0x19783F] == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -707,7 +707,7 @@ void fn_2_3EBA8(void) {
     } break;
     }
 
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (menuWork[0x19783F] == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -729,7 +729,7 @@ void fn_2_3EA44(void) {
         if (node->timer-- == 0) {
             node->timer = 360;
             fn_2_72054(0, 9);
-            challenge = lbl_2_bss_1A8248;
+            challenge = challengeState;
             fn_2_72054(challenge->opponentCaptain, 10);
             node->phase = 2;
         }
@@ -740,7 +740,7 @@ void fn_2_3EA44(void) {
         }
     } break;
     case 3: {
-        challenge = lbl_2_bss_1A8248;
+        challenge = challengeState;
         if (challenge->captain == CHALLENGE_CAPTAIN_BOWSER) {
             MAP_FIELD(challenge->_16C2, MAP_NODE_STATE) = 3;
         }
@@ -750,7 +750,7 @@ void fn_2_3EA44(void) {
     } break;
     }
 
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (menuWork[0x19783F] == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -772,7 +772,7 @@ void fn_2_3E918(void) {
         if (node->timer-- == 0) {
             node->timer = 60;
             fn_2_72054(0, 11);
-            challenge = lbl_2_bss_1A8248;
+            challenge = challengeState;
             fn_2_72054(challenge->opponentCaptain, 11);
             node->phase = 2;
         }
@@ -789,7 +789,7 @@ void fn_2_3E918(void) {
     } break;
     }
 
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (menuWork[0x19783F] == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -811,7 +811,7 @@ void fn_2_3E7EC(void) {
         if (node->timer-- == 0) {
             node->timer = 60;
             fn_2_72054(0, 10);
-            challenge = lbl_2_bss_1A8248;
+            challenge = challengeState;
             fn_2_72054(challenge->opponentCaptain, 9);
             node->phase = 2;
         }
@@ -828,7 +828,7 @@ void fn_2_3E7EC(void) {
     } break;
     }
 
-    if (lbl_2_bss_1A824C[0x19783F] == TRUE) {
+    if (menuWork[0x19783F] == TRUE) {
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         node->phase = 0;
@@ -855,8 +855,8 @@ void fn_2_3E38C(void) {
     case 0:
         fn_2_1C490();
         node->timer = 30;
-        if (lbl_2_bss_1A8248->stage >= 4 && lbl_2_bss_1A8248->_4446[0] == 0 && lbl_2_bss_1A8248->captain != CHALLENGE_CAPTAIN_BOWSER) {
-            lbl_2_bss_1A8248->_4446[0] = 1;
+        if (challengeState->stage >= 4 && challengeState->_4446[0] == 0 && challengeState->captain != CHALLENGE_CAPTAIN_BOWSER) {
+            challengeState->_4446[0] = 1;
             node->phase = 1;
         } else {
             node->phase = 14;
@@ -864,7 +864,7 @@ void fn_2_3E38C(void) {
         break;
     case 1:
         if ((u8)fn_8006862C(120, 0) == FALSE) {
-            lbl_2_bss_1A8248->_44F2 = 4;
+            challengeState->_44F2 = 4;
             setMapSceneCamera(12);
             node->timer = 60;
             node->phase = 2;
@@ -896,12 +896,12 @@ void fn_2_3E38C(void) {
         }
         break;
     case 7:
-        lbl_2_bss_1A8248->_4423[0x4439 - 0x4423] = 0;
+        challengeState->_4423[0x4439 - 0x4423] = 0;
         fn_2_92654(8, 0);
         fn_2_90428(9);
         fn_2_92654(9, 11);
         fn_2_46C2C(0, (Vec *)(lbl_2_data_3198 + 0xB4));
-        lbl_2_bss_1A8248->_4416[0x441A - 0x4416] = 0;
+        challengeState->_4416[0x441A - 0x4416] = 0;
         MAP_FIELD(41, MAP_NODE_BYTE_6) = 0;
         fn_80062890(5);
         node->timer = 80;
@@ -937,7 +937,7 @@ void fn_2_3E38C(void) {
         break;
     case 13:
         if (node->timer-- == 0) {
-            lbl_2_bss_1A8248->_44F2 = 0;
+            challengeState->_44F2 = 0;
             node->phase = 14;
         }
         break;
@@ -970,9 +970,9 @@ void fn_2_3E058(void) {
     case 0:
         fn_2_1C490();
         node->timer = 30;
-        if (lbl_2_bss_1A8248->stage >= 5 && lbl_2_bss_1A8248->_4446[1] == 0 &&
-            lbl_2_bss_1A8248->captain == CHALLENGE_CAPTAIN_BOWSER) {
-            lbl_2_bss_1A8248->_4446[1] = 1;
+        if (challengeState->stage >= 5 && challengeState->_4446[1] == 0 &&
+            challengeState->captain == CHALLENGE_CAPTAIN_BOWSER) {
+            challengeState->_4446[1] = 1;
             node->phase = 1;
         } else {
             node->phase = 14;
@@ -980,7 +980,7 @@ void fn_2_3E058(void) {
         break;
     case 1:
         if ((u8)fn_8006862C(120, 0) == FALSE) {
-            lbl_2_bss_1A8248->_44F2 = 4;
+            challengeState->_44F2 = 4;
             setMapSceneCamera(12);
             node->timer = 60;
             node->phase = 2;
@@ -992,7 +992,7 @@ void fn_2_3E058(void) {
         }
         break;
     case 3:
-        lbl_2_bss_1A8234[0x162679] = TRUE;
+        largeMenuTable[0x162679] = TRUE;
         node->timer = 200;
         node->phase = 4;
         break;
@@ -1027,7 +1027,7 @@ void fn_2_3E058(void) {
         break;
     case 13:
         if (node->timer-- == 0) {
-            lbl_2_bss_1A8248->_44F2 = 0;
+            challengeState->_44F2 = 0;
             node->phase = 14;
         }
         break;

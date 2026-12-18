@@ -37,7 +37,7 @@ void (*pCurrentScreenControlFunction[])(void) = {
     gameSettingsScreen,
     challengeFileSelect,
     challengeMap,
-    fn_2_1B7B4,
+    challengeModeScreen,
     memoryCardCheckScreen,
 };
 extern void *audioFileDescriptors[];

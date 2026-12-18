@@ -37,8 +37,8 @@ enum {
 
 extern int lbl_2_bss_1598;
 extern MenuControl *lbl_2_bss_1A823C;
-extern u8 *lbl_2_bss_1A824C;
-extern u8 *lbl_2_bss_1A8248;
+extern u8 *menuWork;
+extern u8 *challengeState;
 extern u8 lbl_8037169C[0x1C];
 
 void settingValuesTo0(void);
@@ -46,7 +46,7 @@ void changeScreenVariables(u16 screen);
 void fn_2_4AB1C(void);
 int fn_2_46D00(void);
 
-#define WB(off) (lbl_2_bss_1A824C[(off)])
+#define WB(off) (menuWork[(off)])
 
 DebugMenuText lbl_2_data_2B78 = {
     { "BAT FIRST", "BAT LAST" },
@@ -71,11 +71,11 @@ BOOL fn_2_1A420(void) {
     if (lbl_2_bss_1A823C->sceneMode == 3) {
         fn_2_4AB1C();
         if ((s8)WB(0x197843) == 0) {
-            if (lbl_2_bss_1A8248[0x441C] == 5) {
+            if (challengeState[0x441C] == 5) {
                 if (fn_2_46D00() != 0) {
                     found = TRUE;
                 }
-            } else if (lbl_2_bss_1A8248[0x4426] & 0x20) {
+            } else if (challengeState[0x4426] & 0x20) {
                 found = TRUE;
             }
         }
@@ -84,7 +84,7 @@ BOOL fn_2_1A420(void) {
 }
 
 // .text:0x0001A2AC size:0x174 mapped:0x80659340
-void fn_2_1A2AC(void) {
+void challengeFileSelect_drawTask(void) {
     ChallengeFileTask *task = (ChallengeFileTask *)currentDrawingItem;
 
     switch (task->step) {

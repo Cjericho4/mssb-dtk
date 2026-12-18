@@ -6,7 +6,7 @@
 #include "Dolphin/mtx.h"
 #include "menus/menu_work.h"
 
-/* Fields of the menus work area (lbl_2_bss_1A824C + 0x190000) owned by the menu camera.
+/* Fields of the menus work area (menuWork + 0x190000) owned by the menu camera.
  * Vec fields hold x, y, z at +0, +4, +8. */
 #define MENU_CAM_EYE                0x7608 /* Vec: current (spring-smoothed) eye */
 #define MENU_CAM_TARGET             0x7614 /* Vec: current (spring-smoothed) look-at target */

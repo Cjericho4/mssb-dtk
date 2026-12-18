@@ -16,8 +16,8 @@
 
 // Local prototypes and externs for symbols owned by other units.
 extern u8 *menuControlVariables;
-extern u8 *lbl_2_bss_1A8248;
-extern u8 *lbl_2_bss_1A824C;
+extern u8 *challengeState;
+extern u8 *menuWork;
 extern u8 lbl_2_bss_33FBCC[];
 extern u8 lbl_2_bss_9E08[];
 extern u8 challengeMapTexturesFileDescriptor[];
@@ -32,7 +32,7 @@ void fn_2_52690(void);
 void fn_80035B50(int arg0);
 void fn_80042D38(u16 screen);
 void changeScene(u8 scene, u16 arg1);
-void fn_2_54474(void);
+void menuTables_reset(void);
 void fn_80053FE8(void);
 void fn_2_5389C(void);
 void fn_2_1FFC4(s32 arg);
@@ -40,16 +40,16 @@ void fn_2_1FF10(s32 arg);
 void fn_2_1FF14(s32 arg);
 void fn_2_1FF0C(s32 arg);
 void menuCamera_snapToPreset(void);
-void fn_2_489DC(void);
-void fn_2_4E878(void *item, const void *data);
-void fn_2_4E858(void *item);
+void addMenuDrawCallback(void);
+void addSceneElements(void *item, const void *data);
+void removeSceneElements(void *item);
 void fn_8000F8F4(void *item);
 
 typedef struct MenuEntry MenuEntry;
 typedef void (*MenuEntryUpdate)(void *scene, void *entry);
 
 // One 0x10-byte record of a source table that fills the 0x18-byte entries
-// of lbl_2_bss_1A8230 / lbl_2_bss_1A8234.
+// of smallMenuTable / largeMenuTable.
 typedef struct MenuEntryDescriptor {
     /* 0x00 */ MenuEntryUpdate update;
     /* 0x04 */ s16 slot;
@@ -95,8 +95,8 @@ typedef struct LargeMenuTable {
     /* 0x162992 */ E(u8, BOOL) closeRequested;
 } LargeMenuTable;
 
-extern SmallMenuTable *lbl_2_bss_1A8230;
-extern LargeMenuTable *lbl_2_bss_1A8234;
+extern SmallMenuTable *smallMenuTable;
+extern LargeMenuTable *largeMenuTable;
 
 // .text:0x00054890 size:0x124 mapped:0x80693924
 void fn_2_54890(void) {
@@ -110,24 +110,24 @@ void fn_2_54890(void) {
     item->state = 0;
     item->_1E = 0;
 
-    fn_2_54354(dictionaryRowLayout, ARRAY_COUNT(dictionaryRowLayout));
+    largeMenuTable_addEntries(dictionaryRowLayout, ARRAY_COUNT(dictionaryRowLayout));
 
-    lbl_2_bss_1A8234->flags[0][0] = 1;
-    lbl_2_bss_1A8234->flags[0][1] = 1;
-    lbl_2_bss_1A8234->flags[0][2] = 1;
-    lbl_2_bss_1A8234->flags[0][3] = 1;
-    lbl_2_bss_1A8234->flags[0][6] = 1;
+    largeMenuTable->flags[0][0] = 1;
+    largeMenuTable->flags[0][1] = 1;
+    largeMenuTable->flags[0][2] = 1;
+    largeMenuTable->flags[0][3] = 1;
+    largeMenuTable->flags[0][6] = 1;
 }
 
 // .text:0x00054874 size:0x1C mapped:0x80693908
 void fn_2_54874(void) {
-    *(s16 *)(lbl_2_bss_1A824C + 0x197754) = 0;
+    *(s16 *)(menuWork + 0x197754) = 0;
 }
 
 // .text:0x00054848 size:0x2C mapped:0x806938DC
 void fn_2_54848(void) {
-    *(s16 *)(lbl_2_bss_1A824C + 0x197754) = 1;
-    *(s16 *)(lbl_2_bss_1A824C + 0x197752) = 10;
+    *(s16 *)(menuWork + 0x197754) = 1;
+    *(s16 *)(menuWork + 0x197752) = 10;
 }
 
 // .text:0x00054844 size:0x4 mapped:0x806938D8
@@ -149,32 +149,32 @@ static inline void clearTableEntry(MenuEntry *entry) {
 }
 
 // .text:0x00054474 size:0x3D0 mapped:0x80693508
-void fn_2_54474(void) {
+void menuTables_reset(void) {
     MenuEntry *dst;
     s32 i;
     s32 j;
 
     for (i = 0; i < LARGE_MENU_GROUPS; i++) {
         for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
-            dst = &lbl_2_bss_1A8234->entries[i][j];
+            dst = &largeMenuTable->entries[i][j];
             clearTableEntry(dst);
         }
     }
     for (i = 0; i < SMALL_MENU_GROUPS; i++) {
         for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
-            dst = &lbl_2_bss_1A8230->entries[i][j];
+            dst = &smallMenuTable->entries[i][j];
             clearTableEntry(dst);
         }
     }
 }
 
 // .text:0x00054354 size:0x120 mapped:0x806933E8
-void fn_2_54354(void *srcv, s32 count) {
+void largeMenuTable_addEntries(void *srcv, s32 count) {
     MenuEntryDescriptor *src = (MenuEntryDescriptor *)srcv;
     s32 k;
 
     for (k = 0; k < count; k++) {
-        MenuEntry *dst = &lbl_2_bss_1A8234->entries[src[k].group][src[k].slot];
+        MenuEntry *dst = &largeMenuTable->entries[src[k].group][src[k].slot];
         dst->update = src[k].update;
         dst->slot = src[k].slot;
         dst->row = src[k].row;
@@ -185,12 +185,12 @@ void fn_2_54354(void *srcv, s32 count) {
 }
 
 // .text:0x00054234 size:0x120 mapped:0x806932C8
-void fn_2_54234(void *srcv, s32 count) {
+void smallMenuTable_addEntries(void *srcv, s32 count) {
     MenuEntryDescriptor *src = (MenuEntryDescriptor *)srcv;
     s32 k;
 
     for (k = 0; k < count; k++) {
-        MenuEntry *dst = &lbl_2_bss_1A8230->entries[src[k].group][src[k].slot];
+        MenuEntry *dst = &smallMenuTable->entries[src[k].group][src[k].slot];
         dst->update = src[k].update;
         dst->slot = src[k].slot;
         dst->row = src[k].row;
@@ -205,19 +205,19 @@ void fn_2_54120(void) {
     s32 i;
 
     for (i = 0; i < LARGE_MENU_GROUPS; i++) {
-        lbl_2_bss_1A8234->flags[0][i] = 0;
-        lbl_2_bss_1A8234->flags[1][i] = 0;
-        lbl_2_bss_1A8234->flags[2][i] = 0;
-        lbl_2_bss_1A8234->flags[3][i] = 0;
-        lbl_2_bss_1A8234->flags[4][i] = 0;
-        lbl_2_bss_1A8234->flags[5][i] = 0;
-        lbl_2_bss_1A8234->flags[6][i] = 0;
-        lbl_2_bss_1A8234->flags[7][i] = 0;
-        lbl_2_bss_1A8234->flags[8][i] = 0;
-        lbl_2_bss_1A8234->flags[9][i] = 0;
-        lbl_2_bss_1A8234->flags[10][i] = 0;
-        lbl_2_bss_1A8234->flags[11][i] = 0;
-        lbl_2_bss_1A8234->flags[12][i] = 0;
+        largeMenuTable->flags[0][i] = 0;
+        largeMenuTable->flags[1][i] = 0;
+        largeMenuTable->flags[2][i] = 0;
+        largeMenuTable->flags[3][i] = 0;
+        largeMenuTable->flags[4][i] = 0;
+        largeMenuTable->flags[5][i] = 0;
+        largeMenuTable->flags[6][i] = 0;
+        largeMenuTable->flags[7][i] = 0;
+        largeMenuTable->flags[8][i] = 0;
+        largeMenuTable->flags[9][i] = 0;
+        largeMenuTable->flags[10][i] = 0;
+        largeMenuTable->flags[11][i] = 0;
+        largeMenuTable->flags[12][i] = 0;
     }
 }
 
@@ -226,19 +226,19 @@ void fn_2_5400C(void) {
     s32 i;
 
     for (i = 0; i < SMALL_MENU_GROUPS; i++) {
-        lbl_2_bss_1A8230->flags[0][i] = 0;
-        lbl_2_bss_1A8230->flags[1][i] = 0;
-        lbl_2_bss_1A8230->flags[2][i] = 0;
-        lbl_2_bss_1A8230->flags[3][i] = 0;
-        lbl_2_bss_1A8230->flags[4][i] = 0;
-        lbl_2_bss_1A8230->flags[5][i] = 0;
-        lbl_2_bss_1A8230->flags[6][i] = 0;
-        lbl_2_bss_1A8230->flags[7][i] = 0;
-        lbl_2_bss_1A8230->flags[8][i] = 0;
-        lbl_2_bss_1A8230->flags[9][i] = 0;
-        lbl_2_bss_1A8230->flags[10][i] = 0;
-        lbl_2_bss_1A8230->flags[11][i] = 0;
-        lbl_2_bss_1A8230->flags[12][i] = 0;
+        smallMenuTable->flags[0][i] = 0;
+        smallMenuTable->flags[1][i] = 0;
+        smallMenuTable->flags[2][i] = 0;
+        smallMenuTable->flags[3][i] = 0;
+        smallMenuTable->flags[4][i] = 0;
+        smallMenuTable->flags[5][i] = 0;
+        smallMenuTable->flags[6][i] = 0;
+        smallMenuTable->flags[7][i] = 0;
+        smallMenuTable->flags[8][i] = 0;
+        smallMenuTable->flags[9][i] = 0;
+        smallMenuTable->flags[10][i] = 0;
+        smallMenuTable->flags[11][i] = 0;
+        smallMenuTable->flags[12][i] = 0;
     }
 }
 
@@ -249,7 +249,7 @@ void fn_2_53F88(void *arg) {
 
     for (i = 0; i < LARGE_MENU_GROUPS; i++) {
         for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
-            MenuEntry *entry = &lbl_2_bss_1A8234->entries[i][j];
+            MenuEntry *entry = &largeMenuTable->entries[i][j];
             if (entry->update != NULL) {
                 entry->update(arg, entry);
             }
@@ -264,7 +264,7 @@ void fn_2_53F04(void *arg) {
 
     for (i = 0; i < SMALL_MENU_GROUPS; i++) {
         for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
-            MenuEntry *entry = &lbl_2_bss_1A8230->entries[i][j];
+            MenuEntry *entry = &smallMenuTable->entries[i][j];
             if (entry->update != NULL) {
                 entry->update(arg, entry);
             }
@@ -283,7 +283,7 @@ void fn_2_53DF8(void *arg) {
 
     for (i = 0; i < LARGE_MENU_GROUPS; i++) {
         for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
-            entry = &lbl_2_bss_1A8234->entries[i][j];
+            entry = &largeMenuTable->entries[i][j];
             if (entry->update != NULL) {
                 ENTRY_OBJECT(arg, entry)->playMode = UI_PLAY_STOP;
                 ENTRY_OBJECT(arg, entry)->flags &= ~UI_FLAG_VISIBLE;
@@ -300,7 +300,7 @@ void fn_2_53CEC(void *arg) {
 
     for (i = 0; i < 10; i++) {
         for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
-            entry = &lbl_2_bss_1A8230->entries[i][j];
+            entry = &smallMenuTable->entries[i][j];
             if (entry->update != NULL) {
                 ENTRY_OBJECT(arg, entry)->playMode = UI_PLAY_STOP;
                 ENTRY_OBJECT(arg, entry)->flags &= ~UI_FLAG_VISIBLE;
@@ -314,31 +314,31 @@ s16 fn_2_53BC8(void *arg) {
     s32 result = -1;
     MenuEntry *entry = arg;
 
-    if (lbl_2_bss_1A8234->flags[0][entry->group] != 0) {
+    if (largeMenuTable->flags[0][entry->group] != 0) {
         result = 0;
-    } else if (lbl_2_bss_1A8234->flags[1][entry->group] != 0) {
+    } else if (largeMenuTable->flags[1][entry->group] != 0) {
         result = 2;
-    } else if (lbl_2_bss_1A8234->flags[8][entry->group] != 0) {
+    } else if (largeMenuTable->flags[8][entry->group] != 0) {
         result = 5;
-    } else if (lbl_2_bss_1A8234->flags[2][entry->group] != 0) {
+    } else if (largeMenuTable->flags[2][entry->group] != 0) {
         result = 0x17;
-    } else if (lbl_2_bss_1A8234->flags[3][entry->group] != 0) {
+    } else if (largeMenuTable->flags[3][entry->group] != 0) {
         result = 8;
-    } else if (lbl_2_bss_1A8234->flags[4][entry->group] != 0) {
+    } else if (largeMenuTable->flags[4][entry->group] != 0) {
         result = 0xB;
-    } else if (lbl_2_bss_1A8234->flags[5][entry->group] != 0) {
+    } else if (largeMenuTable->flags[5][entry->group] != 0) {
         result = 0xE;
-    } else if (lbl_2_bss_1A8234->flags[6][entry->group] != 0) {
+    } else if (largeMenuTable->flags[6][entry->group] != 0) {
         result = 0x11;
-    } else if (lbl_2_bss_1A8234->flags[7][entry->group] != 0) {
+    } else if (largeMenuTable->flags[7][entry->group] != 0) {
         result = 0x14;
-    } else if (lbl_2_bss_1A8234->flags[9][entry->group] != 0) {
+    } else if (largeMenuTable->flags[9][entry->group] != 0) {
         result = 0x18;
-    } else if (lbl_2_bss_1A8234->flags[10][entry->group] != 0) {
+    } else if (largeMenuTable->flags[10][entry->group] != 0) {
         result = 0x1B;
-    } else if (lbl_2_bss_1A8234->flags[11][entry->group] != 0) {
+    } else if (largeMenuTable->flags[11][entry->group] != 0) {
         result = 0x1E;
-    } else if (lbl_2_bss_1A8234->flags[12][entry->group] != 0) {
+    } else if (largeMenuTable->flags[12][entry->group] != 0) {
         result = 0x21;
     }
     return result;
@@ -349,31 +349,31 @@ s16 fn_2_53AA4(void *arg) {
     s32 result = -1;
     MenuEntry *entry = arg;
 
-    if (lbl_2_bss_1A8230->flags[0][entry->group] != 0) {
+    if (smallMenuTable->flags[0][entry->group] != 0) {
         result = 0;
-    } else if (lbl_2_bss_1A8230->flags[1][entry->group] != 0) {
+    } else if (smallMenuTable->flags[1][entry->group] != 0) {
         result = 2;
-    } else if (lbl_2_bss_1A8230->flags[8][entry->group] != 0) {
+    } else if (smallMenuTable->flags[8][entry->group] != 0) {
         result = 5;
-    } else if (lbl_2_bss_1A8230->flags[2][entry->group] != 0) {
+    } else if (smallMenuTable->flags[2][entry->group] != 0) {
         result = 0x17;
-    } else if (lbl_2_bss_1A8230->flags[3][entry->group] != 0) {
+    } else if (smallMenuTable->flags[3][entry->group] != 0) {
         result = 8;
-    } else if (lbl_2_bss_1A8230->flags[4][entry->group] != 0) {
+    } else if (smallMenuTable->flags[4][entry->group] != 0) {
         result = 0xB;
-    } else if (lbl_2_bss_1A8230->flags[5][entry->group] != 0) {
+    } else if (smallMenuTable->flags[5][entry->group] != 0) {
         result = 0xE;
-    } else if (lbl_2_bss_1A8230->flags[6][entry->group] != 0) {
+    } else if (smallMenuTable->flags[6][entry->group] != 0) {
         result = 0x11;
-    } else if (lbl_2_bss_1A8230->flags[7][entry->group] != 0) {
+    } else if (smallMenuTable->flags[7][entry->group] != 0) {
         result = 0x14;
-    } else if (lbl_2_bss_1A8230->flags[9][entry->group] != 0) {
+    } else if (smallMenuTable->flags[9][entry->group] != 0) {
         result = 0x18;
-    } else if (lbl_2_bss_1A8230->flags[10][entry->group] != 0) {
+    } else if (smallMenuTable->flags[10][entry->group] != 0) {
         result = 0x1B;
-    } else if (lbl_2_bss_1A8230->flags[11][entry->group] != 0) {
+    } else if (smallMenuTable->flags[11][entry->group] != 0) {
         result = 0x1E;
-    } else if (lbl_2_bss_1A8230->flags[12][entry->group] != 0) {
+    } else if (smallMenuTable->flags[12][entry->group] != 0) {
         result = 0x21;
     }
     return result;
@@ -385,7 +385,7 @@ void fn_2_5389C(void) {
 
     switch (item->state) {
     case 0:
-        fn_2_4E878(item, lbl_2_data_1FFB4);
+        addSceneElements(item, lbl_2_data_1FFB4);
         item->state = 1;
         item->_18 = 0;
         break;
@@ -397,19 +397,19 @@ void fn_2_5389C(void) {
 
     fn_2_54120();
 
-    if (lbl_2_bss_1A8234->closeRequested != FALSE) {
+    if (largeMenuTable->closeRequested != FALSE) {
         fn_8000F8F4(item);
         text_freeAllBlocks();
-        fn_2_4E858(item);
+        removeSceneElements(item);
         removeCurrentDrawingItem();
         item->state = 0;
         item->_1E = 0;
-        lbl_2_bss_1A8234->closeRequested = FALSE;
+        largeMenuTable->closeRequested = FALSE;
     }
 }
 
-#define ACTIVE_BUTTONS (g_PadInput[(s8)lbl_2_bss_1A824C[0x190000 + MENU_WORK_ACTIVE_PORT]].trg)
-#define WORK_S32(offset) (*(s32 *)&lbl_2_bss_1A824C[0x190000 + (offset)])
+#define ACTIVE_BUTTONS (g_PadInput[(s8)menuWork[0x190000 + MENU_WORK_ACTIVE_PORT]].trg)
+#define WORK_S32(offset) (*(s32 *)&menuWork[0x190000 + (offset)])
 
 // .text:0x000535B0 size:0x2EC mapped:0x80692644
 void fn_2_535B0(void) {
@@ -437,9 +437,9 @@ void fn_2_535B0(void) {
             case 1:
                 if (WORK_S32(0x76A0) == i) {
                     if (ACTIVE_BUTTONS & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT)) {
-                        lbl_2_bss_1A824C[0x190000 + 0x784A] = 1;
-                        lbl_2_bss_1A824C[0x190000 + 0x7846] = 0;
-                        lbl_2_bss_1A824C[0x190000 + 0x7845] = 1;
+                        menuWork[0x190000 + 0x784A] = 1;
+                        menuWork[0x190000 + 0x7846] = 0;
+                        menuWork[0x190000 + 0x7845] = 1;
                         lbl_2_bss_9E10[0] = 1;
                         item->phase = 2;
                     }
@@ -461,10 +461,10 @@ void fn_2_535B0(void) {
                     E(u16, INPUT_BUTTON) flags = ACTIVE_BUTTONS;
 
                     if (flags & INPUT_BUTTON_B) {
-                        lbl_2_bss_1A824C[0x190000 + 0x784A] = 0;
-                        lbl_2_bss_1A824C[0x190000 + 0x7846] = 0;
+                        menuWork[0x190000 + 0x784A] = 0;
+                        menuWork[0x190000 + 0x7846] = 0;
                         WORK_S32(0x76A4) = 0;
-                        lbl_2_bss_1A824C[0x190000 + 0x7845] = 0;
+                        menuWork[0x190000 + 0x7845] = 0;
                         item->phase = 1;
                     } else if (flags & INPUT_BUTTON_A) {
                         lbl_2_bss_9E10[0] ^= 1;
@@ -472,7 +472,7 @@ void fn_2_535B0(void) {
                         menuCamera_snapToPreset();
                     }
                     if ((s8)lbl_2_bss_9E10[0] != 0) {
-                        fn_2_489DC();
+                        addMenuDrawCallback();
                     }
                 }
                 break;

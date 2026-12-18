@@ -3,15 +3,15 @@
 
 #include "mssbTypes.h"
 
-void fn_2_1B1BC(void);
+void challenge_loadTeamStarModelTask(void);
 void fn_2_1B314(void);
-void fn_2_1B52C(void);
-void fn_2_1B5C0(void);
+void challenge_loadFontTask(void);
+void challenge_loadScreenFilesTask(void);
 void fn_2_1B6CC(void);
-void fn_2_1B7B4(void);
+void challengeModeScreen(void);
 void fn_2_1BF50(void);
 void fn_2_1BFD0(void);
-void fn_2_1C0D4(void);
+void challenge_initWork(void);
 void fn_2_1C21C(void);
 void fn_2_1C244(void);
 void fn_2_1C33C(void);

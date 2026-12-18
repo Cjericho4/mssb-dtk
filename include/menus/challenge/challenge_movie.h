@@ -3,8 +3,8 @@
 
 #include "mssbTypes.h"
 
-void fn_2_37460(void);
-void fn_2_37630(void);
+void challenge_playMovie3Task(void);
+void challenge_playMovie2Task(void);
 void fn_2_379D0(void);
 void fn_2_37D70(void);
 void fn_2_37D74(void);

@@ -69,8 +69,8 @@ typedef struct MenuScriptState {
     /* 0x197863 */ s8 activePort;
 } MenuScriptState;
 
-extern MenuScriptState *lbl_2_bss_1A824C;
-#define SCRIPT lbl_2_bss_1A824C
+extern MenuScriptState *menuWork;
+#define SCRIPT menuWork
 
 extern struct {
     /* 0x000000 */ u8 _000000[0x162658];
@@ -84,7 +84,7 @@ extern struct {
     /* 0x162871 */ u8 _162871;
     /* 0x162872 */ u8 _162872;
     /* 0x162873 */ u8 _162873;
-} *lbl_2_bss_1A8234;
+} *largeMenuTable;
 
 u16 lbl_2_bss_9A08[2][0x100];
 u16 lbl_2_bss_9608[2][0x100];
@@ -3887,7 +3887,7 @@ s32 lbl_2_data_1E98C[4] = {
     0, 8, 919, 1,
 };
 
-void *lbl_2_data_1E99C[641] = {
+void *menuMessageScriptTable[641] = {
     lbl_2_data_13460, lbl_2_data_134A0, lbl_2_data_134D4, lbl_2_data_13520, lbl_2_data_13524, lbl_2_data_135A8,
     lbl_2_data_1364C, lbl_2_data_136B0, lbl_2_data_13714, lbl_2_data_13778, lbl_2_data_137DC, lbl_2_data_137E0,
     lbl_2_data_13864, lbl_2_data_138E8, lbl_2_data_1396C, lbl_2_data_139F0, lbl_2_data_13A54, lbl_2_data_13AD8,
@@ -4021,7 +4021,7 @@ void *memcpy(void *destination, const void *source, u32 size);
 void *_OSAllocFromHeap(s32 alignment, s32 size);
 void fn_800ACFB0(void *block);
 
-extern u8 *lbl_2_bss_1A8248;
+extern u8 *challengeState;
 extern u8 lbl_2_data_12EA8[];
 extern u8 lbl_2_data_1323C[];
 extern u8 challengeCaptainCharIDs[];
@@ -4040,7 +4040,7 @@ void addGraphicsElementToScene(void *node, const void *descriptors);
 void fn_2_4C3EC(void);
 
 static inline ChallengeTrackingStruct *getChallengeRecord(s32 index) {
-    return &((ChallengeState *)lbl_2_bss_1A8248)->characters[index];
+    return &((ChallengeState *)challengeState)->characters[index];
 }
 
 static inline void backupScoutFlags(void) {
@@ -4064,7 +4064,7 @@ static inline void backupMissionRecords(void) {
 }
 
 static inline void reloadMenuScript(void) {
-    memcpy(lbl_2_bss_5600, lbl_2_data_1E99C[SCRIPT->scriptID], sizeof(lbl_2_bss_5600));
+    memcpy(lbl_2_bss_5600, menuMessageScriptTable[SCRIPT->scriptID], sizeof(lbl_2_bss_5600));
     SCRIPT->pc = lbl_2_bss_5600;
 }
 
@@ -4080,17 +4080,17 @@ static inline void waitMenuScript(s32 waitOpcode) {
 }
 
 static inline void activateScriptScene(void) {
-    lbl_2_bss_1A8234->_162842 = TRUE;
-    lbl_2_bss_1A8234->_162871 = TRUE;
-    lbl_2_bss_1A8234->_162872 = TRUE;
+    largeMenuTable->_162842 = TRUE;
+    largeMenuTable->_162871 = TRUE;
+    largeMenuTable->_162872 = TRUE;
 }
 
 static inline void openScriptWindow(s32 window, s32 value, s32 waitOpcode) {
     SCRIPT->windowValues[window] = value;
     if (window == 0) {
-        lbl_2_bss_1A8234->windowActive[0] = TRUE;
+        largeMenuTable->windowActive[0] = TRUE;
     } else {
-        lbl_2_bss_1A8234->windowActive[1] = TRUE;
+        largeMenuTable->windowActive[1] = TRUE;
     }
     SCRIPT->_197298[window] = 0;
     SCRIPT->activeWindow = window;
@@ -4099,13 +4099,13 @@ static inline void openScriptWindow(s32 window, s32 value, s32 waitOpcode) {
 
 void *memset(void *destination, s32 value, u32 size);
 
-void fn_2_515DC(u8 arg0) {
+void menuMessage_init(u8 arg0) {
     memset((u8 *)SCRIPT + 0x19542C, 0, 0x1E90);
     SCRIPT->textBank = arg0;
     fn_2_4906C();
 }
 
-u32 fn_2_5156C(s32 idx, u16 mode) {
+u32 menuMessage_getString(s32 idx, u16 mode) {
     TextBank *bank;
 
     if (mode == 0) {
@@ -4123,7 +4123,7 @@ u16 fn_2_51470(s32 index, u16 font) {
     u16 *text;
     u16 advance;
 
-    text = (u16 *)fn_2_5156C(index, font);
+    text = (u16 *)menuMessage_getString(index, font);
     for (;;) {
         glyph = *text++;
         if (glyph & 0x4000) {
@@ -4148,7 +4148,7 @@ u16 fn_2_51470(s32 index, u16 font) {
     }
 }
 
-u16 fn_2_513E8(u16 *text, u16 font) {
+u16 glyphTextWidthForFont(u16 *text, u16 font) {
     u16 glyph;
     u16 advance;
     u16 width = 0;
@@ -4347,7 +4347,7 @@ void fn_2_50D40(s32 idx) {
 }
 
 // .text:0x00050CC0 size:0x80
-void fn_2_50CC0(s16 arg0) {
+void menuMessage_start(s16 arg0) {
     DrawingSceneStruct *task;
 
     SCRIPT->scriptID = arg0;
@@ -4355,12 +4355,12 @@ void fn_2_50CC0(s16 arg0) {
     SCRIPT->_196FCA[0] = 0;
     SCRIPT->enableWindow[1] = 0;
     SCRIPT->enableWindow[0] = 0;
-    task = insertSceneTask(fn_2_509A4, 4);
+    task = insertSceneTask(menuMessage_runTask, 4);
     *(s8 *)&task->unk_28 = 0;
 }
 
 // .text:0x00050BF4 size:0xCC
-void fn_2_50BF4(s16 arg0) {
+void menuMessage_reload(s16 arg0) {
     SCRIPT->_196FD4 = 0;
     SCRIPT->_196FD2 = 0;
     SCRIPT->scriptID = arg0;
@@ -4369,11 +4369,11 @@ void fn_2_50BF4(s16 arg0) {
     SCRIPT->enableWindow[1] = 0;
     SCRIPT->enableWindow[0] = 0;
     reloadMenuScript();
-    fn_2_4EB9C();
+    menuMessage_step();
 }
 
 // .text:0x00050B0C size:0xE8
-void fn_2_50B0C(s16 arg0, s16 arg1) {
+void menuMessage_setScript(s16 arg0, s16 arg1) {
     SCRIPT->_196FD4 = 0;
     SCRIPT->_196FD2 = 0;
     SCRIPT->scriptID = arg0;
@@ -4383,11 +4383,11 @@ void fn_2_50B0C(s16 arg0, s16 arg1) {
     SCRIPT->enableWindow[1] = 0;
     SCRIPT->enableWindow[0] = 0;
     reloadMenuScript();
-    fn_2_4EB9C();
+    menuMessage_step();
 }
 
 // .text:0x000509A4 size:0x168
-void fn_2_509A4(void) {
+void menuMessage_runTask(void) {
     DrawingSceneStruct *task = currentDrawingItem;
     s16 result;
 
@@ -4398,7 +4398,7 @@ void fn_2_509A4(void) {
         reloadMenuScript();
         (*(s8 *)&task->unk_28)++;
     case 1:
-        result = fn_2_4EB9C();
+        result = menuMessage_step();
         if (result != 0) {
             switch (result) {
             case 1:
@@ -4439,7 +4439,7 @@ void fn_2_50898(u32 arg0) {
 }
 
 // .text:0x0004EB9C size:0x1CFC mapped:0x8068DC30
-s16 fn_2_4EB9C(void) {
+s16 menuMessage_step(void) {
     DrawingSceneStruct *task = currentDrawingItem;
     DrawingSceneStruct *child;
     s32 textHandles[2];
@@ -4477,7 +4477,7 @@ s16 fn_2_4EB9C(void) {
             break;
         case 0x8:
             SCRIPT->windowValues[0] = SCRIPT->pc[1];
-            lbl_2_bss_1A8234->windowActive[0] = 1;
+            largeMenuTable->windowActive[0] = 1;
             SCRIPT->_197298[0] = 0;
             SCRIPT->pc += 2;
             continue;
@@ -4485,9 +4485,9 @@ s16 fn_2_4EB9C(void) {
             idx = 0;
             SCRIPT->windowValues[idx] = SCRIPT->pc[1];
             if (idx == 0) {
-                lbl_2_bss_1A8234->windowActive[0] = TRUE;
+                largeMenuTable->windowActive[0] = TRUE;
             } else {
-                lbl_2_bss_1A8234->windowActive[1] = TRUE;
+                largeMenuTable->windowActive[1] = TRUE;
             }
             SCRIPT->_197298[idx] = 0;
             SCRIPT->activeWindow = idx;
@@ -4692,19 +4692,19 @@ s16 fn_2_4EB9C(void) {
             }
             break;
         case 0x12:
-            lbl_2_bss_1A8234->_162658 = 1;
+            largeMenuTable->_162658 = 1;
             SCRIPT->pc++;
             continue;
         case 0x13:
-            lbl_2_bss_1A8234->_162842 = 1;
+            largeMenuTable->_162842 = 1;
             SCRIPT->pc++;
             continue;
         case 0x2F:
-            lbl_2_bss_1A8234->_162689 = 1;
+            largeMenuTable->_162689 = 1;
             SCRIPT->pc++;
             continue;
         case 0x30:
-            lbl_2_bss_1A8234->_162873 = 1;
+            largeMenuTable->_162873 = 1;
             SCRIPT->pc++;
             continue;
         case 0x17:
@@ -4729,7 +4729,7 @@ s16 fn_2_4EB9C(void) {
             fn_2_50E5C(idx);
             val = SCRIPT->variables[key];
             text = _OSAllocFromHeap(0x10, 0xC);
-            fn_2_4917C(text, val, flags, 4, 1);
+            formatNumberGlyphs(text, val, flags, 4, 1);
             fn_2_50DB4(idx, -1, text);
             fn_2_50D40(idx);
             if (text != NULL) {
@@ -4882,25 +4882,25 @@ BOOL fn_2_4EB64(void) {
 }
 
 // .text:0x0004EB2C size:0x38 mapped:0x8068DBC0
-BOOL fn_2_4EB2C(void) {
+BOOL loadMenuBars(void) {
     return diskReadRelated(menuBarsFileDescriptor, 0x15) != 0;
 }
 
 // .text:0x0004EAF4 size:0x38 mapped:0x8068DB88
-BOOL fn_2_4EAF4(void) {
+BOOL loadStadiumPreviews(void) {
     return diskReadRelated(stadiumPreviewsFileDescriptor, 0xC) != 0;
 }
 
 // .text:0x0004EABC size:0x38 mapped:0x8068DB50
-BOOL fn_2_4EABC(void) {
+BOOL loadChallengeTextures(void) {
     return diskReadRelated(ChallengeTexFiles, 0x17) != 0;
 }
 
 // .text:0x0004E9A8 size:0x114 mapped:0x8068DA3C
-BOOL fn_2_4E9A8(void) {
+BOOL loadChallengeCaptainFiles(void) {
     u8 *base = lbl_2_data_12EA8;
 
-    switch (((ChallengeState *)lbl_2_bss_1A8248)->captain) {
+    switch (((ChallengeState *)challengeState)->captain) {
         case CHALLENGE_CAPTAIN_MARIO:
             if (diskReadRelated(base + 0x3D4, 0x18) == 0) {
                 return FALSE;
@@ -4938,7 +4938,7 @@ BOOL fn_2_4E9A8(void) {
 }
 
 // .text:0x0004E970 size:0x38 mapped:0x8068DA04
-BOOL fn_2_4E970(void) {
+BOOL loadMenuFont(void) {
     return diskReadRelated(menuFontFileDescriptor, 0x17) != 0;
 }
 
@@ -4973,23 +4973,23 @@ void fn_2_4E898(void) {
 }
 
 // .text:0x0004E878 size:0x20 mapped:0x8068D90C
-void fn_2_4E878(void *node, const void *descriptors) {
+void addSceneElements(void *node, const void *descriptors) {
     addGraphicsElementToScene(node, descriptors);
 }
 
 // .text:0x0004E858 size:0x20 mapped:0x8068D8EC
-void fn_2_4E858(void *node) {
+void removeSceneElements(void *node) {
     removeGraphicsElementFromScene(node);
 }
 
 // .text:0x0004E824 size:0x34 mapped:0x8068D8B8
-void fn_2_4E824(void) {
+void saveMenuHeapMarks(void) {
     SCRIPT->memoryLow = memoryUsedOrStorage[1];
     SCRIPT->memoryHigh = memoryUsedOrStorage[2];
 }
 
 // .text:0x0004E7EC size:0x38 mapped:0x8068D880
-void fn_2_4E7EC(void) {
+void restoreMenuHeapMarks(void) {
     fn_800AD054(SCRIPT->memoryLow, SCRIPT->memoryHigh);
 }
 
@@ -5000,22 +5000,22 @@ void fn_2_4E7A4(void) {
 
 // .text:0x0004E1C0 size:0x5E4 mapped:0x8068D254
 void fn_2_4E1C0(void) {
-    if (((ChallengeState *)lbl_2_bss_1A8248)->_44EF == 0) {
+    if (((ChallengeState *)challengeState)->_44EF == 0) {
         SCRIPT->_197843 = -1;
-        ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain =
-            lbl_2_bss_1A8248[((ChallengeState *)lbl_2_bss_1A8248)->_16C2 * 10 + 0x40F3];
-        ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptainCharID =
-            challengeCaptainCharIDs[((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain];
+        ((ChallengeState *)challengeState)->opponentCaptain =
+            challengeState[((ChallengeState *)challengeState)->_16C2 * 10 + 0x40F3];
+        ((ChallengeState *)challengeState)->opponentCaptainCharID =
+            challengeCaptainCharIDs[((ChallengeState *)challengeState)->opponentCaptain];
         fn_2_4C3EC();
-        lbl_2_bss_1A8248[0x444A] = 0;
+        challengeState[0x444A] = 0;
         backupScoutFlags();
         backupMissionRecords();
     } else {
         SCRIPT->_197843 = -1;
-        ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_MARIO;
-        ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptainCharID = CHAR_ID_MARIO;
+        ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_MARIO;
+        ((ChallengeState *)challengeState)->opponentCaptainCharID = CHAR_ID_MARIO;
         fn_2_4C3EC();
-        lbl_2_bss_1A8248[0x444A] = 0;
+        challengeState[0x444A] = 0;
         backupScoutFlags();
         backupMissionRecords();
     }
@@ -5024,9 +5024,9 @@ void fn_2_4E1C0(void) {
 // .text:0x0004DEE8 size:0x2D8 mapped:0x8068CF7C
 void fn_2_4DEE8(void) {
     SCRIPT->_197843 = -1;
-    ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
-    ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptainCharID = CHAR_ID_BOWSERJR;
-    lbl_2_bss_1A8248[0x444A] = 0;
+    ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
+    ((ChallengeState *)challengeState)->opponentCaptainCharID = CHAR_ID_BOWSERJR;
+    challengeState[0x444A] = 0;
     backupScoutFlags();
     backupMissionRecords();
 }
@@ -5034,7 +5034,7 @@ void fn_2_4DEE8(void) {
 // .text:0x0004DC24 size:0x2C4 mapped:0x8068CCB8
 void fn_2_4DC24(void) {
     SCRIPT->_197843 = -1;
-    ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
+    ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     backupScoutFlags();
     backupMissionRecords();
 }
@@ -5042,7 +5042,7 @@ void fn_2_4DC24(void) {
 // .text:0x0004D960 size:0x2C4 mapped:0x8068C9F4
 void fn_2_4D960(void) {
     SCRIPT->_197843 = -1;
-    ((ChallengeState *)lbl_2_bss_1A8248)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
+    ((ChallengeState *)challengeState)->opponentCaptain = CHALLENGE_CAPTAIN_PEACH;
     backupScoutFlags();
     backupMissionRecords();
 }

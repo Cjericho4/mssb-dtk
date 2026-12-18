@@ -400,7 +400,7 @@ void fn_2_868C8(void) {
     delta.x *= -1.0f;
     delta.z *= -1.0f;
     if (delta.x != 0.0f || delta.z != 0.0f) {
-        lbl_2_bss_B29C = fn_2_4A1E8(delta.z, delta.x);
+        lbl_2_bss_B29C = atan2Safe(delta.z, delta.x);
     }
     memcpy(&lbl_2_data_2E9D0, &rec->pos, sizeof(Vec));
     rec->pos.x = prev.x;
@@ -432,7 +432,7 @@ void fn_2_86470(void) {
         delta.x *= -1.0f;
         delta.z *= -1.0f;
         if (delta.x != 0.0f || delta.z != 0.0f) {
-            lbl_2_bss_B2A0 = fn_2_4A1E8(delta.z, delta.x);
+            lbl_2_bss_B2A0 = atan2Safe(delta.z, delta.x);
         }
         memcpy(&lbl_2_data_2E9E8, &rec->pos, sizeof(Vec));
         rec->pos.x = pos.x;

@@ -10,7 +10,7 @@
 #include "Unknown/game_set_up_step.h"
 #include "menus/debug_menu_text.h"
 
-extern u8 *lbl_2_bss_1A824C;
+extern u8 *menuWork;
 DebugMenuText lbl_2_data_30918 = {
     { "BAT FIRST", "BAT LAST" },
     "FL",
@@ -108,7 +108,7 @@ typedef struct MenuFlowState {
     /* 0x0F */ E(u8, BOOL) closeOverlay;
 } MenuFlowState;
 
-extern MenuFlowState lbl_2_bss_1033C;
+extern MenuFlowState optionsWork;
 
 #define SCENE_RECORD(scene, offset) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (offset)].object)
 #define GROUP_RECORD(scene, base, index) ((UIRecord *)graphicsRelatedArray[(scene)->firstHandle + (base) + (index)].object)
@@ -157,7 +157,7 @@ void fn_2_96AD4(void) {
     }
     load_Icon(scene, 4, 1, 3, 0);
     load_Icon(scene, 3, 1, 4, 0);
-    if (lbl_2_bss_1033C.active == 0) {
+    if (optionsWork.active == 0) {
         /* i is 3 here. The frame belongs to record 19. */
         GROUP_RECORD(scene, 16, i)->frame = 0;
         SCENE_RECORD(scene, 16)->playMode = UI_PLAY_STOP;
@@ -181,7 +181,7 @@ void fn_2_96698(void) {
         fn_2_95E80(scene);
         break;
     case 0x5B:
-        if (lbl_2_bss_1033C.unkB != 0) {
+        if (optionsWork.unkB != 0) {
             fn_2_95654(scene);
             fn_2_95604();
         } else {
@@ -194,8 +194,8 @@ void fn_2_96698(void) {
         fn_2_9493C(scene);
         break;
     }
-    if (lbl_2_bss_1033C.closeMenu != 0) {
-        lbl_2_bss_1033C.closeMenu = FALSE;
+    if (optionsWork.closeMenu != 0) {
+        optionsWork.closeMenu = FALSE;
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }
@@ -209,12 +209,12 @@ void fn_2_96118(MenuScene *scene) {
     if (stepStateIs(SET_UP_STEP_START)) {
         SCENE_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
         for (i = 0; i < 3; i++) {
-            if (i == lbl_2_bss_1033C.selected) {
+            if (i == optionsWork.selected) {
                 GROUP_RECORD(scene, 15, i)->frame = 0;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_FORWARD;
                 GROUP_RECORD(scene, 18, i)->frame = 0;
                 GROUP_RECORD(scene, 18, i)->playMode = UI_PLAY_FORWARD;
-            } else if (lbl_2_bss_1033C.active != 0 || i != 1) {
+            } else if (optionsWork.active != 0 || i != 1) {
                 GROUP_RECORD(scene, 15, i)->frame = 0;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_STOP;
                 GROUP_RECORD(scene, 18, i)->frame = 0;
@@ -226,7 +226,7 @@ void fn_2_96118(MenuScene *scene) {
             case 0:
                 SCENE_RECORD(scene, 24)->frame = 0;
                 SCENE_RECORD(scene, 25)->frame = 0;
-                if (lbl_2_bss_1033C.active != 0) {
+                if (optionsWork.active != 0) {
                     SCENE_RECORD(scene, 24)->elementIndex = 0x18;
                     SCENE_RECORD(scene, 25)->elementIndex = 0x15;
                     SCENE_RECORD(scene, 24)->playMode = UI_PLAY_STOP;
@@ -241,8 +241,8 @@ void fn_2_96118(MenuScene *scene) {
             case 1:
                 for (j = 0; j < 3; j++) {
                     GROUP_RECORD(scene, 26, j)->frame = 0;
-                    if (lbl_2_bss_1033C.active != 0) {
-                        if (lbl_2_bss_1033C.unk7 == j) {
+                    if (optionsWork.active != 0) {
+                        if (optionsWork.unk7 == j) {
                             GROUP_RECORD(scene, 26, j)->elementIndex = 0x18;
                             GROUP_RECORD(scene, 26, j)->playMode = UI_PLAY_STOP;
                         } else {
@@ -251,7 +251,7 @@ void fn_2_96118(MenuScene *scene) {
                         }
                     } else {
                         SCENE_RECORD(scene, 7)->playMode = UI_PLAY_FORWARD;
-                        if (lbl_2_bss_1033C.unk7 == j) {
+                        if (optionsWork.unk7 == j) {
                             GROUP_RECORD(scene, 26, j)->elementIndex = 0x19;
                         } else {
                             GROUP_RECORD(scene, 26, j)->elementIndex = 0x17;
@@ -263,7 +263,7 @@ void fn_2_96118(MenuScene *scene) {
             case 2:
                 SCENE_RECORD(scene, 29)->frame = 0;
                 SCENE_RECORD(scene, 30)->frame = 0;
-                if (lbl_2_bss_1033C.unk8 != 0) {
+                if (optionsWork.unk8 != 0) {
                     SCENE_RECORD(scene, 29)->elementIndex = 0x18;
                     SCENE_RECORD(scene, 30)->elementIndex = 0x15;
                     SCENE_RECORD(scene, 29)->playMode = UI_PLAY_STOP;
@@ -297,7 +297,7 @@ void fn_2_95FE0(MenuScene *scene) {
         count++;
         done += maybeCheckAndResetGrapicsElement(scene, 0, 0xF) != 0;
         for (i = 0; i < 3; i++) {
-            if (i != lbl_2_bss_1033C.selected) {
+            if (i != optionsWork.selected) {
                 count++;
                 done += maybeCheckAndResetGrapicsElement(scene, i + 6, 0xF) != 0;
             }
@@ -339,7 +339,7 @@ void fn_2_95E80(MenuScene *scene) {
             changeScene(3, 6);
         }
         if (done == count) {
-            lbl_2_bss_1033C.closeMenu = TRUE;
+            optionsWork.closeMenu = TRUE;
             makeCursorMovable(0);
             gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_DONE;
         }
@@ -352,19 +352,19 @@ void fn_2_95B78(MenuScene *scene) {
 
     if (stepStateIs(SET_UP_STEP_START)) {
         for (i = 0; i < 3; i++) {
-            if (i == lbl_2_bss_1033C.selected) {
+            if (i == optionsWork.selected) {
                 GROUP_RECORD(scene, 15, i)->frame = 0;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_FORWARD;
                 GROUP_RECORD(scene, 18, i)->frame = 0;
                 GROUP_RECORD(scene, 18, i)->playMode = UI_PLAY_FORWARD;
                 GROUP_RECORD(scene, 6, i)->playMode = UI_PLAY_BACKWARD;
-            } else if (i == lbl_2_bss_1033C.pending) {
+            } else if (i == optionsWork.pending) {
                 GROUP_RECORD(scene, 15, i)->frame = 10 << 16;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_BACKWARD;
                 GROUP_RECORD(scene, 18, i)->frame = 10 << 16;
                 GROUP_RECORD(scene, 18, i)->playMode = UI_PLAY_BACKWARD;
                 GROUP_RECORD(scene, 6, i)->playMode = UI_PLAY_FORWARD;
-            } else if (lbl_2_bss_1033C.active != 0 || i != 1) {
+            } else if (optionsWork.active != 0 || i != 1) {
                 GROUP_RECORD(scene, 15, i)->frame = 0;
                 GROUP_RECORD(scene, 15, i)->playMode = UI_PLAY_STOP;
                 GROUP_RECORD(scene, 18, i)->frame = 0;
@@ -374,10 +374,10 @@ void fn_2_95B78(MenuScene *scene) {
             }
         }
         SCENE_RECORD(scene, 3)->frame = 0;
-        load_Icon(scene, 3, 1, 4, lbl_2_bss_1033C.selected);
+        load_Icon(scene, 3, 1, 4, optionsWork.selected);
         SCENE_RECORD(scene, 3)->playMode = UI_PLAY_FORWARD;
         SCENE_RECORD(scene, 4)->frame = 0;
-        load_Icon(scene, 4, 1, 3, lbl_2_bss_1033C.selected);
+        load_Icon(scene, 4, 1, 3, optionsWork.selected);
         SCENE_RECORD(scene, 4)->playMode = UI_PLAY_FORWARD;
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_PLAYING;
@@ -397,11 +397,11 @@ void fn_2_95654(MenuScene *scene) {
     s32 i;
 
     if (stepStateIs(SET_UP_STEP_START)) {
-        switch (lbl_2_bss_1033C.selected) {
+        switch (optionsWork.selected) {
         case 0:
             SCENE_RECORD(scene, 24)->elementIndex = 0x15;
             SCENE_RECORD(scene, 25)->elementIndex = 0x15;
-            if (lbl_2_bss_1033C.active != 0) {
+            if (optionsWork.active != 0) {
                 SCENE_RECORD(scene, 24)->frame = 0;
                 SCENE_RECORD(scene, 25)->frame = 15 << 16;
                 SCENE_RECORD(scene, 24)->playMode = UI_PLAY_FORWARD;
@@ -422,13 +422,13 @@ void fn_2_95654(MenuScene *scene) {
             SCENE_RECORD(scene, 27)->elementIndex = 0x15;
             SCENE_RECORD(scene, 28)->elementIndex = 0x15;
             for (i = 0; i < 3; i++) {
-                if (lbl_2_bss_1033C.active != 0) {
-                    if (lbl_2_bss_1033C.unk7 == i) {
+                if (optionsWork.active != 0) {
+                    if (optionsWork.unk7 == i) {
                         GROUP_RECORD(scene, 26, i)->frame = 0;
                         GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_FORWARD;
                         GROUP_RECORD(scene, 33, i)->rgba = (GROUP_RECORD(scene, 33, i)->rgba & ~0xFF) | 0xFF;
                     } else {
-                        if (lbl_2_bss_1033C.unk9 == i) {
+                        if (optionsWork.unk9 == i) {
                             GROUP_RECORD(scene, 26, i)->frame = 15 << 16;
                             GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_BACKWARD;
                         } else {
@@ -443,7 +443,7 @@ void fn_2_95654(MenuScene *scene) {
         case 2:
             SCENE_RECORD(scene, 29)->elementIndex = 0x15;
             SCENE_RECORD(scene, 30)->elementIndex = 0x15;
-            if (lbl_2_bss_1033C.unk8 != 0) {
+            if (optionsWork.unk8 != 0) {
                 SCENE_RECORD(scene, 29)->frame = 0;
                 SCENE_RECORD(scene, 30)->frame = 15 << 16;
                 SCENE_RECORD(scene, 29)->playMode = UI_PLAY_FORWARD;
@@ -478,12 +478,12 @@ void fn_2_94A8C(MenuScene *scene) {
     s32 i;
 
     if (stepStateIs(SET_UP_STEP_START)) {
-        if (lbl_2_bss_1033C.unkB != 0) {
-            switch (lbl_2_bss_1033C.selected) {
+        if (optionsWork.unkB != 0) {
+            switch (optionsWork.selected) {
             case 0:
                 SCENE_RECORD(scene, 24)->frame = 0;
                 SCENE_RECORD(scene, 25)->frame = 0;
-                if (lbl_2_bss_1033C.active != 0) {
+                if (optionsWork.active != 0) {
                     SCENE_RECORD(scene, 24)->elementIndex = 0x18;
                     SCENE_RECORD(scene, 25)->elementIndex = 0x15;
                     SCENE_RECORD(scene, 24)->playMode = UI_PLAY_FORWARD;
@@ -500,7 +500,7 @@ void fn_2_94A8C(MenuScene *scene) {
             case 1:
                 for (i = 0; i < 3; i++) {
                     GROUP_RECORD(scene, 26, i)->frame = 0;
-                    if (lbl_2_bss_1033C.unk7 == i) {
+                    if (optionsWork.unk7 == i) {
                         GROUP_RECORD(scene, 26, i)->elementIndex = 0x18;
                         GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_FORWARD;
                         GROUP_RECORD(scene, 33, i)->rgba = (GROUP_RECORD(scene, 33, i)->rgba & ~0xFF) | 0xFF;
@@ -513,7 +513,7 @@ void fn_2_94A8C(MenuScene *scene) {
             case 2:
                 SCENE_RECORD(scene, 29)->frame = 0;
                 SCENE_RECORD(scene, 30)->frame = 0;
-                if (lbl_2_bss_1033C.unk8 != 0) {
+                if (optionsWork.unk8 != 0) {
                     SCENE_RECORD(scene, 29)->elementIndex = 0x18;
                     SCENE_RECORD(scene, 30)->elementIndex = 0x15;
                     SCENE_RECORD(scene, 29)->playMode = UI_PLAY_FORWARD;
@@ -528,19 +528,19 @@ void fn_2_94A8C(MenuScene *scene) {
                 }
                 break;
             }
-            GROUP_RECORD(scene, 18, lbl_2_bss_1033C.selected)->frame = 10 << 16;
-            GROUP_RECORD(scene, 18, lbl_2_bss_1033C.selected)->playMode = UI_PLAY_BACKWARD;
-            GROUP_RECORD(scene, 15, lbl_2_bss_1033C.selected)->frame = 10 << 16;
-            GROUP_RECORD(scene, 15, lbl_2_bss_1033C.selected)->playMode = UI_PLAY_BACKWARD;
-            GROUP_RECORD(scene, 12, lbl_2_bss_1033C.selected)->rgba = (GROUP_RECORD(scene, 12, lbl_2_bss_1033C.selected)->rgba & ~0xFF) | 0xFF;
-            GROUP_RECORD(scene, 21, lbl_2_bss_1033C.selected)->frame = 0;
-            GROUP_RECORD(scene, 21, lbl_2_bss_1033C.selected)->playMode = UI_PLAY_FORWARD;
+            GROUP_RECORD(scene, 18, optionsWork.selected)->frame = 10 << 16;
+            GROUP_RECORD(scene, 18, optionsWork.selected)->playMode = UI_PLAY_BACKWARD;
+            GROUP_RECORD(scene, 15, optionsWork.selected)->frame = 10 << 16;
+            GROUP_RECORD(scene, 15, optionsWork.selected)->playMode = UI_PLAY_BACKWARD;
+            GROUP_RECORD(scene, 12, optionsWork.selected)->rgba = (GROUP_RECORD(scene, 12, optionsWork.selected)->rgba & ~0xFF) | 0xFF;
+            GROUP_RECORD(scene, 21, optionsWork.selected)->frame = 0;
+            GROUP_RECORD(scene, 21, optionsWork.selected)->playMode = UI_PLAY_FORWARD;
         } else {
-            switch (lbl_2_bss_1033C.selected) {
+            switch (optionsWork.selected) {
             case 0:
                 SCENE_RECORD(scene, 24)->frame = 0;
                 SCENE_RECORD(scene, 25)->frame = 0;
-                if (lbl_2_bss_1033C.active != 0) {
+                if (optionsWork.active != 0) {
                     SCENE_RECORD(scene, 7)->frame = 15 << 16;
                     SCENE_RECORD(scene, 7)->playMode = UI_PLAY_STOP;
                     SCENE_RECORD(scene, 24)->elementIndex = 0x18;
@@ -551,7 +551,7 @@ void fn_2_94A8C(MenuScene *scene) {
                     SCENE_RECORD(scene, 32)->rgba &= ~0xFF;
                     for (i = 0; i < 3; i++) {
                         GROUP_RECORD(scene, 26, i)->frame = 0;
-                        if (lbl_2_bss_1033C.unk7 == i) {
+                        if (optionsWork.unk7 == i) {
                             GROUP_RECORD(scene, 26, i)->elementIndex = 0x19;
                         } else {
                             GROUP_RECORD(scene, 26, i)->elementIndex = 0x17;
@@ -571,7 +571,7 @@ void fn_2_94A8C(MenuScene *scene) {
                     SCENE_RECORD(scene, 31)->rgba &= ~0xFF;
                     SCENE_RECORD(scene, 32)->rgba &= ~0xFF;
                     for (i = 0; i < 3; i++) {
-                        if (lbl_2_bss_1033C.unk7 == i) {
+                        if (optionsWork.unk7 == i) {
                             GROUP_RECORD(scene, 26, i)->elementIndex = 0x19;
                         } else {
                             GROUP_RECORD(scene, 26, i)->elementIndex = 0x17;
@@ -587,7 +587,7 @@ void fn_2_94A8C(MenuScene *scene) {
             case 1:
                 for (i = 0; i < 3; i++) {
                     GROUP_RECORD(scene, 26, i)->frame = 0;
-                    if (lbl_2_bss_1033C.unk7 == i) {
+                    if (optionsWork.unk7 == i) {
                         GROUP_RECORD(scene, 26, i)->elementIndex = 0x18;
                         GROUP_RECORD(scene, 26, i)->playMode = UI_PLAY_STOP;
                         SCENE_RECORD(scene, 33)->rgba &= ~0xFF;
@@ -602,7 +602,7 @@ void fn_2_94A8C(MenuScene *scene) {
             case 2:
                 SCENE_RECORD(scene, 29)->frame = 0;
                 SCENE_RECORD(scene, 30)->frame = 0;
-                if (lbl_2_bss_1033C.unk8 != 0) {
+                if (optionsWork.unk8 != 0) {
                     SCENE_RECORD(scene, 29)->elementIndex = 0x18;
                     SCENE_RECORD(scene, 30)->elementIndex = 0x15;
                     SCENE_RECORD(scene, 29)->playMode = UI_PLAY_STOP;
@@ -619,13 +619,13 @@ void fn_2_94A8C(MenuScene *scene) {
                 }
                 break;
             }
-            GROUP_RECORD(scene, 18, lbl_2_bss_1033C.selected)->frame = 0;
-            GROUP_RECORD(scene, 18, lbl_2_bss_1033C.selected)->playMode = UI_PLAY_FORWARD;
-            GROUP_RECORD(scene, 15, lbl_2_bss_1033C.selected)->frame = 0;
-            GROUP_RECORD(scene, 15, lbl_2_bss_1033C.selected)->playMode = UI_PLAY_FORWARD;
-            GROUP_RECORD(scene, 12, lbl_2_bss_1033C.selected)->rgba &= ~0xFF;
-            GROUP_RECORD(scene, 21, lbl_2_bss_1033C.selected)->frame = 10 << 16;
-            GROUP_RECORD(scene, 21, lbl_2_bss_1033C.selected)->playMode = UI_PLAY_BACKWARD;
+            GROUP_RECORD(scene, 18, optionsWork.selected)->frame = 0;
+            GROUP_RECORD(scene, 18, optionsWork.selected)->playMode = UI_PLAY_FORWARD;
+            GROUP_RECORD(scene, 15, optionsWork.selected)->frame = 0;
+            GROUP_RECORD(scene, 15, optionsWork.selected)->playMode = UI_PLAY_FORWARD;
+            GROUP_RECORD(scene, 12, optionsWork.selected)->rgba &= ~0xFF;
+            GROUP_RECORD(scene, 21, optionsWork.selected)->frame = 10 << 16;
+            GROUP_RECORD(scene, 21, optionsWork.selected)->playMode = UI_PLAY_BACKWARD;
         }
         makeCursorUnmovable(0);
         gameSetUpStep.stepFlags[13][0] = SET_UP_STEP_PLAYING;
@@ -640,12 +640,12 @@ void fn_2_9493C(MenuScene *scene) {
     if (stepStateIs(SET_UP_STEP_PLAYING)) {
         done = 0;
         count = 0;
-        if (lbl_2_bss_1033C.active != 0 && lbl_2_bss_1033C.selected == 0 && lbl_2_bss_1033C.unkB == 0) {
+        if (optionsWork.active != 0 && optionsWork.selected == 0 && optionsWork.unkB == 0) {
             count++;
             done += maybeCheckAndResetGrapicsElement(scene, 0x13, 0) != 0;
         }
         if (done == count) {
-            if (lbl_2_bss_1033C.active != 0 && lbl_2_bss_1033C.selected == 0 && lbl_2_bss_1033C.unkB == 0) {
+            if (optionsWork.active != 0 && optionsWork.selected == 0 && optionsWork.unkB == 0) {
                 SCENE_RECORD(scene, 19)->frame = 0;
                 SCENE_RECORD(scene, 22)->frame = 0;
                 SCENE_RECORD(scene, 19)->elementIndex = 0x1A;
@@ -661,7 +661,7 @@ void fn_2_9493C(MenuScene *scene) {
 void fn_2_948B8(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
 
-    lbl_2_bss_1033C.closeOverlay = FALSE;
+    optionsWork.closeOverlay = FALSE;
     addGraphicsElementToScene((DrawingSceneStruct *)scene, lbl_2_data_311E4);
     SCENE_RECORD(scene, 0)->frame = 40 << 16;
     currentDrawingItem->func = fn_2_9486C;
@@ -671,8 +671,8 @@ void fn_2_948B8(void) {
 void fn_2_9486C(void) {
     MenuScene *scene = (MenuScene *)currentDrawingItem;
 
-    if (lbl_2_bss_1033C.closeOverlay != 0) {
-        lbl_2_bss_1033C.closeOverlay = FALSE;
+    if (optionsWork.closeOverlay != 0) {
+        optionsWork.closeOverlay = FALSE;
         removeGraphicsElementFromScene((DrawingSceneStruct *)scene);
         removeCurrentDrawingItem();
     }
@@ -680,5 +680,5 @@ void fn_2_9486C(void) {
 
 // .text:0x00094854 size:0x18 mapped:0x806D38E8
 void menuCamera_setPreset(u8 value) {
-    *(lbl_2_bss_1A824C + 0x197849) = value;
+    *(menuWork + 0x197849) = value;
 }

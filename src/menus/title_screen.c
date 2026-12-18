@@ -19,7 +19,7 @@ typedef struct TitlePrompt {
     u8 result;
 } TitlePrompt;
 
-extern TitleScreenWork lbl_2_bss_340234;
+extern TitleScreenWork titleScreenWork;
 static u8 lbl_2_bss_B2C4[0x37C];
 TitlePrompt *lbl_2_bss_B2C0;
 extern menuControlStruct *menuControlVariables;
@@ -110,7 +110,7 @@ void changeScene(u8 scene, u16 priority);
 
 // .text:0x0008EEC8 size:0x22C mapped:0x806CDF5C
 void titleScreen(void) {
-    TitleScreenWork *work = &lbl_2_bss_340234;
+    TitleScreenWork *work = &titleScreenWork;
     switch (work->state) {
     case 0:
         if (menuControlVariables->previousScreen != 5) {
@@ -146,7 +146,7 @@ void titleScreen(void) {
 }
 // .text:0x0008EDC4 size:0x104 mapped:0x806CDE58
 void title_checkMemoryCard(void) {
-    TitleScreenWork *work = &lbl_2_bss_340234;
+    TitleScreenWork *work = &titleScreenWork;
     switch (work->cardStep) {
     case 0:
         if (cardCheck[0] == 0) {
@@ -171,7 +171,7 @@ void title_checkMemoryCard(void) {
         // Fall through.
     case 2:
         work->cardStep = 0;
-        lbl_2_bss_340234.state = 0;
+        titleScreenWork.state = 0;
         changeScreenVariables(5);
         break;
     }

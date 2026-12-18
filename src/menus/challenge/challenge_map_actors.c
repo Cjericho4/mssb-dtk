@@ -9,7 +9,7 @@
 #include "C3/light/light.h"
 #include "HugeAnimStruct.h"
 
-// One of the character slots stored back to back at lbl_2_bss_1A8248 + 0x1610
+// One of the character slots stored back to back at challengeState + 0x1610
 // (stride 0xD8); the same layout as CssSlot, with every accessed field spelled out.
 typedef struct Rep0B08Slot {
     /* 0x00 */ Vec pos;
@@ -106,7 +106,7 @@ typedef struct {
     } candidates[50];
 } Rep0B08Menu;
 
-#define MENU ((Rep0B08Menu *)lbl_2_bss_1A8248)
+#define MENU ((Rep0B08Menu *)challengeState)
 
 typedef struct {
     /* 0x000000 */ u8 _000000[0x197746];
@@ -130,13 +130,13 @@ typedef struct {
     /* 0x5 */ u8 _5;
 } Rep0B08AnimEntry;
 
-#define ANIM lbl_2_bss_1A824C
+#define ANIM menuWork
 #define REP_SLOT(idx) (&MENU->slots[idx])
-#define SLOTS ((Rep0B08Slot *)(lbl_2_bss_1A8248 + 0x1610))
+#define SLOTS ((Rep0B08Slot *)(challengeState + 0x1610))
 
 
-extern u8 *lbl_2_bss_1A8248;
-extern Rep0B08Anim *lbl_2_bss_1A824C;
+extern u8 *challengeState;
+extern Rep0B08Anim *menuWork;
 extern u8 inputParams[0x268];
 extern u8 lbl_2_data_2EA4[];
 extern u8 lbl_2_data_3150[];
@@ -246,13 +246,13 @@ Rep0B08StateFn lbl_2_data_2A2EC[21] = {
     fn_2_6B4C4,
 };
 
-f32 fn_2_4A18C(f32 angle);
+f32 wrapAngleRad(f32 angle);
 void fn_2_8CD58(s32 idx, s16 a, u8 b, s32 c, s16 d, s32 e, s32 f);
-s32 fn_2_4A2C4(f32 angle);
-s16 fn_2_4A150(s16 angle);
-f32 fn_2_4A1E8(f32 x, f32 y);
-s16 fn_2_4A234(f32 x, f32 y);
-s16 fn_2_4A310(s16 a, s16 b);
+s32 radToSAng(f32 angle);
+s16 wrapAngleS16(s16 angle);
+f32 atan2Safe(f32 x, f32 y);
+s16 atan2ToSAng(f32 x, f32 y);
+s16 sAngDistance(s16 a, s16 b);
 
 Vec lbl_2_data_2A340 = { 0.0f, 0.0f, 0.0f };
 extern u8 g_PadInput[];
@@ -273,7 +273,7 @@ static inline void rep0B08TransitionSlot(s32 idx, u8 state) {
 }
 
 static inline void rep0B08EnableSlot(s32 idx) {
-    ((Rep0B08Slot *)(lbl_2_bss_1A8248 + idx * sizeof(Rep0B08Slot) + 0x1610))->unkC0 = 1;
+    ((Rep0B08Slot *)(challengeState + idx * sizeof(Rep0B08Slot) + 0x1610))->unkC0 = 1;
 }
 
 static inline void rep0B08EnableObj(Rep0B08Slot *obj) {
@@ -281,7 +281,7 @@ static inline void rep0B08EnableObj(Rep0B08Slot *obj) {
 }
 
 static inline void rep0B08CheckAnimCue(Rep0B08Slot *obj) {
-    u8 kind = lbl_2_bss_1A8248[0x441C];
+    u8 kind = challengeState[0x441C];
     s32 base = lbl_2_data_2E80[kind][0] * 2;
     s32 a = base - lbl_2_data_2E80[kind][2] * 2;
     s32 b = base - lbl_2_data_2E80[kind][1] * 2;
@@ -301,7 +301,7 @@ static inline void rep0B08LookAtPartner(Rep0B08Slot *obj, s32 idx) {
     Rep0B08Slot *other = REP_SLOT((s8)obj->unkCE);
     Rep0B08Slot *self = REP_SLOT(idx);
     f32 heading = atan2(-(self->pos.x - other->pos.x), -(self->pos.z - other->pos.z));
-    f32 diff = fn_2_4A18C(other->unk4C) - heading;
+    f32 diff = wrapAngleRad(other->unk4C) - heading;
     if (other->state == 7 && (obj->mode == 0 || obj->mode == 1)) {
         if ((f32)fabs(diff) < 1.5707964f) {
             ANIM->unk1978F1 = 0;
@@ -317,7 +317,7 @@ static inline f32 rep0B08TurnToSlot(s32 idx, s32 other) {
     Rep0B08Slot *self = REP_SLOT(idx);
     Rep0B08Slot *o = REP_SLOT(other);
     f32 h = atan2(-(o->pos.x - self->pos.x), -(o->pos.z - self->pos.z));
-    return fn_2_4A18C(self->unk4C) - h;
+    return wrapAngleRad(self->unk4C) - h;
 }
 
 static inline u8 rep0B08FacingTarget(s32 idx, s32 other) {
@@ -404,7 +404,7 @@ void fn_2_71098(Rep0B08Slot *obj) {
     fn_2_68FBC(idx, 0);
     for (i = 1; i < 7; i++) {
         s32 nearby = fn_2_68C80(idx, i);
-        if (nearby && i == 1 && lbl_2_bss_1A8248[0x44F3] == 0) {
+        if (nearby && i == 1 && challengeState[0x44F3] == 0) {
                 obj->unkC4 = 2;
                 obj->unkCB = (u8)i;
                 rep0B08TransitionSlot(idx, 3);
@@ -461,7 +461,7 @@ void fn_2_709A0(Rep0B08Slot *obj) {
     }
     for (i = 1; i < 7; i++) {
         BOOL hit = fn_2_68C80(idx, i);
-        if (hit && i == 1 && lbl_2_bss_1A8248[0x44F3] == 0) {
+        if (hit && i == 1 && challengeState[0x44F3] == 0) {
             obj->unkC4 = 2;
             obj->unkCB = i;
             rep0B08TransitionSlot(idx, 3);
@@ -513,7 +513,7 @@ void fn_2_705C0(Rep0B08Slot *obj) {
         rep0B08TransitionSlot(idx, 4);
     }
     for (i = 1; i < 7; i++) {
-        if (fn_2_68C80(idx, i) && i == 1 && lbl_2_bss_1A8248[0x44F3] == 0) {
+        if (fn_2_68C80(idx, i) && i == 1 && challengeState[0x44F3] == 0) {
             obj->unkC4 = 2;
             obj->unkCB = i;
             rep0B08TransitionSlot(idx, 3);
@@ -568,7 +568,7 @@ void fn_2_70110(Rep0B08Slot *obj) {
     }
     for (i = 1; i < 7; i++) {
         BOOL hit = fn_2_68C80(idx, i);
-        if (hit && i == 1 && lbl_2_bss_1A8248[0x44F3] == 0) {
+        if (hit && i == 1 && challengeState[0x44F3] == 0) {
             obj->unkC4 = 2;
             obj->unkCB = i;
             rep0B08TransitionSlot(idx, 3);
@@ -593,7 +593,7 @@ void fn_2_6FE6C(Rep0B08Slot *obj) {
     }
     for (i = 1; i < 7; i++) {
         BOOL hit = fn_2_68C80(idx, i);
-        if (hit && i == 1 && lbl_2_bss_1A8248[0x44F3] == 0) {
+        if (hit && i == 1 && challengeState[0x44F3] == 0) {
             obj->unkC4 = 2;
             obj->unkCB = i;
             rep0B08TransitionSlot(idx, 3);
@@ -682,7 +682,7 @@ void fn_2_6F78C(Rep0B08Slot *obj) {
     f32 r;
     obj->unk4C = (f32)atan2(-(b->pos.x - obj->pos.x),
                                       -(b->pos.z - obj->pos.z));
-    r = fn_2_4A18C(obj->unk34 - obj->unk4C);
+    r = wrapAngleRad(obj->unk34 - obj->unk4C);
     if ((r < 0.02 && r > 0.0f) || (r > -0.02 && r < 0.0f)) {
         obj->mode = 3;
     } else if (r < 0.0f) {
@@ -745,7 +745,7 @@ void fn_2_6F104(Rep0B08Slot *obj) {
         }
     }
     if (fn_2_68C80(idx, other)) {
-        if (idx == 1 && lbl_2_bss_1A8248[0x44F3] == 0) {
+        if (idx == 1 && challengeState[0x44F3] == 0) {
             fn_2_68FBC(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
@@ -780,7 +780,7 @@ void fn_2_6ED30(Rep0B08Slot *obj) {
         }
     }
     if (fn_2_68C80(idx, other)) {
-        if (idx == 1 && lbl_2_bss_1A8248[0x44F3] == 0) {
+        if (idx == 1 && challengeState[0x44F3] == 0) {
             fn_2_68FBC(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
@@ -825,7 +825,7 @@ void fn_2_6EA74(Rep0B08Slot *obj) {
         }
     }
     if (fn_2_68C80(idx, other)) {
-        if (idx == 1 && lbl_2_bss_1A8248[0x44F3] == 0) {
+        if (idx == 1 && challengeState[0x44F3] == 0) {
             fn_2_68FBC(idx, 1);
             obj->unkC4 = 2;
             obj->unkCB = 0;
@@ -855,7 +855,7 @@ void fn_2_6E88C(Rep0B08Slot *obj) {
     f32 step;
     obj->unk4C = (f32)atan2(-(b->pos.x - obj->pos.x),
                                       -(b->pos.z - obj->pos.z));
-    r = fn_2_4A18C(obj->unk34 - obj->unk4C);
+    r = wrapAngleRad(obj->unk34 - obj->unk4C);
     t = (f32)fabs(r);
     if (t > 2.268928050994873f) {
         step = 1.5707963705062866f;
@@ -944,7 +944,7 @@ void fn_2_6E1D0(Rep0B08Slot *obj) {
             return;
         }
         if (idx >= 2 && idx <= 6) {
-            Rep0B08Menu **menu = (Rep0B08Menu **)&lbl_2_bss_1A8248;
+            Rep0B08Menu **menu = (Rep0B08Menu **)&challengeState;
 
             if (((*menu)->slots[idx].unkB2 == chosen && (*menu)->slots[idx].unkB0 == chosen) ||
                 ((*menu)->slots[idx].unkB2 == lbl_2_data_3ED4[idx - 2] && (*menu)->slots[idx].unkB0 == lbl_2_data_3ED4[idx - 2])) {
@@ -1069,7 +1069,7 @@ void fn_2_6D968(Rep0B08Slot *obj) {
     f32 r;
     obj->unk4C = (f32)atan2(-(b->pos.x - obj->pos.x),
                                       -(b->pos.z - obj->pos.z));
-    r = fn_2_4A18C(obj->unk34 - obj->unk4C);
+    r = wrapAngleRad(obj->unk34 - obj->unk4C);
     if ((r < 0.02 && r > 0.0f) || (r > -0.02 && r < 0.0f)) {
         obj->mode = 4;
     } else if (r < 0.0f) {
@@ -1130,7 +1130,7 @@ void fn_2_6D5D4(Rep0B08Slot *obj) {
     s32 n = obj->index;
     MENU->slots[n].unkC0 = 1;
     if (obj->unk84 == 0) {
-        fn_80062890(lbl_2_data_3C40[lbl_2_bss_1A8248[0x441C]]);
+        fn_80062890(lbl_2_data_3C40[challengeState[0x441C]]);
     } else if (obj->unk84 == 1) {
         fn_80062890(lbl_2_data_3C40[6]);
     }
@@ -1164,7 +1164,7 @@ void fn_2_6D374(Rep0B08Slot *obj) {
     s32 n = obj->index;
     MENU->slots[n].unkC0 = 1;
     if (obj->unk84 == 0) {
-        fn_80062890(lbl_2_data_3C5C[lbl_2_bss_1A8248[0x441C]]);
+        fn_80062890(lbl_2_data_3C5C[challengeState[0x441C]]);
     } else if (obj->unk84 == 1) {
         fn_80062890(lbl_2_data_3C5C[6]);
     }
@@ -1242,7 +1242,7 @@ void fn_2_6CCB8(Rep0B08Slot *obj) {
         obj->unkC4 = 1;
         for (i = 0; i < 4; i++) {
             if (MENU->slots[0].unkB0 == lbl_2_data_3D30[MENU->slots[0].unkB2][i]) {
-                lbl_2_bss_1A8248[0x4448] = i;
+                challengeState[0x4448] = i;
             }
         }
         MENU->slots[0].unkB2 = MENU->slots[0].unkB0;
@@ -1318,7 +1318,7 @@ void fn_2_6C5E0(Rep0B08Slot *obj) {
     s32 flag;
     rep0B08EnableSlot(idx);
     obj->unkBA = 0xB;
-    if (lbl_2_bss_1A8248[0x4439] == 1) {
+    if (challengeState[0x4439] == 1) {
         memcpy(&obj->unk74, lbl_2_data_2EA4 + 0x1E0, 12);
         flag = 1;
     } else if (obj->pos.x > *(f32 *)(lbl_2_data_2EA4 + 0x1E0) &&
@@ -1352,7 +1352,7 @@ void fn_2_6C348(Rep0B08Slot *obj) {
     s32 idx = obj->index;
     fn_2_69E1C(idx);
     if (obj->unk50 <= 0.0f) {
-        if (lbl_2_bss_1A8248[0x4439] == 1) {
+        if (challengeState[0x4439] == 1) {
             obj->unkBA = 4;
             obj->unkC4 = 1;
             obj->mode = 3;
@@ -1377,7 +1377,7 @@ void fn_2_6C2E8(Rep0B08Slot *obj) {
 
 // .text:0x0006C2C4 size:0x24 mapped:0x806AB358
 void fn_2_6C2C4(void) {
-    lbl_2_bss_1A8248[0x442F] = 0;
+    challengeState[0x442F] = 0;
     rep0B08TransitionSlot(1, 0);
 }
 
@@ -1391,7 +1391,7 @@ void fn_2_6C190(Rep0B08Slot *obj) {
     MENU->slots[obj->index].unkC0 = 1;
     fn_2_68FBC(obj->index, 1);
     obj->unk34 = obj->unk4C;
-    fn_2_46C88(lbl_2_bss_1A8248[0x441E], 0);
+    fn_2_46C88(challengeState[0x441E], 0);
     obj->mode = 1;
 }
 
@@ -1409,7 +1409,7 @@ void fn_2_6C020(Rep0B08Slot *obj) {
     f32 r;
     obj->unk4C = (f32)atan2(-(b->pos.x - obj->pos.x),
                                       -(b->pos.z - obj->pos.z));
-    r = fn_2_4A18C(obj->unk34 - obj->unk4C);
+    r = wrapAngleRad(obj->unk34 - obj->unk4C);
     if ((r < 0.02 && r > 0.0f) || (r > -0.02 && r < 0.0f)) {
         obj->mode = 3;
     } else if (r < 0.0f) {
@@ -1822,7 +1822,7 @@ void fn_2_6A708(void) {
     tmp.x += (s8)g_PadInput[(s8)ANIM->unk197863 * 0x20 + 0x10] / 768.0f;
     tmp.z += (s8)g_PadInput[(s8)ANIM->unk197863 * 0x20 + 0x11] / 768.0f;
     if (v.x != 0.0f || v.z != 0.0f) {
-        lbl_2_bss_A170 = fn_2_4A1E8(v.z, v.x);
+        lbl_2_bss_A170 = atan2Safe(v.z, v.x);
     }
     memcpy(&lbl_2_data_2A340, slot, sizeof(Vec));
     slot->pos.x = tmp.x;
@@ -1900,9 +1900,9 @@ void fn_2_69E1C(s32 idx) {
     s16 ang2;
     u8 kind;
     if (slot->unk50 > 0.0f) {
-        ang1 = fn_2_4A2C4(slot->unk4C);
-        ang2 = fn_2_4A2C4(slot->unk54);
-        fn_2_4A310(ang1, ang2);
+        ang1 = radToSAng(slot->unk4C);
+        ang2 = radToSAng(slot->unk54);
+        sAngDistance(ang1, ang2);
         slot->unkBC = 0;
         slot->unkBD = 0;
         if (slot->unk9E < 0x7FFE) {
@@ -1954,7 +1954,7 @@ void fn_2_69E1C(s32 idx) {
         break;
     case 12:
         if (idx == 0) {
-            kind = lbl_2_bss_1A8248[0x441C];
+            kind = challengeState[0x441C];
             slot->unk38 = lbl_2_data_3F44[kind];
         } else {
             slot->unk38 = 0.04f;
@@ -2000,7 +2000,7 @@ void fn_2_69E1C(s32 idx) {
         if (slot->unkBA != 4 && slot->unkBA != 0x18 && slot->unk50 > 0.0f) {
             slot->unk4C = atan2(-(slot->unk0C - slot->pos.x),
                                          -(slot->unk14 - slot->pos.z));
-            r = fn_2_4A18C(slot->unk34 - slot->unk4C);
+            r = wrapAngleRad(slot->unk34 - slot->unk4C);
             a = fabs(r);
             if (a > 2.268928050994873f) {
                 step = 1.5707964f;
@@ -2077,7 +2077,7 @@ void fn_2_699D4(s32 idx) {
     if (slot->unkBA != 4 && slot->unkBA != 0x18 && slot->unk50 > 0.0f) {
         slot->unk4C = atan2(-(slot->unk0C - slot->pos.x),
                                      -(slot->unk14 - slot->pos.z));
-        r = fn_2_4A18C(slot->unk34 - slot->unk4C);
+        r = wrapAngleRad(slot->unk34 - slot->unk4C);
         a = fabs(r);
         if (a > 2.268928050994873f) {
             step = 1.5707964f;
@@ -2137,9 +2137,9 @@ void fn_2_698EC(s32 idx, f32 angle) {
 void fn_2_69710(s32 idx) {
     Rep0B08Slot *slot = REP_SLOT(idx);
     if (slot->unk9C == 0) {
-        s16 a1 = fn_2_4A2C4(slot->unk4C);
-        s16 a2 = fn_2_4A2C4(slot->unk30);
-        s16 d = fn_2_4A150((s16)(a1 - a2));
+        s16 a1 = radToSAng(slot->unk4C);
+        s16 a2 = radToSAng(slot->unk30);
+        s16 d = wrapAngleS16((s16)(a1 - a2));
         if (d < 0x200) {
             slot->unkBE = 0;
         } else if (d < 0x600) {
@@ -2240,9 +2240,9 @@ void fn_2_692D0(s32 idx, s32 n, f32 x, f32 z, f32 *outX, f32 *outZ, f32 *outT) {
     len = dolsqrtf2(x * x + z * z);
     nx = x / len;
     nz = z / len;
-    ang = fn_2_4A234(nx, nz);
+    ang = atan2ToSAng(nx, nz);
     if (!(slot->unk38 < 0.05f) && slot->unk9A >= 0 &&
-        fn_2_4A310(ang, slot->unk9A) > 0x2A8) {
+        sAngDistance(ang, slot->unk9A) > 0x2A8) {
         acc = 0.0f;
     }
     cnt = slot->unkB7;
@@ -2355,11 +2355,11 @@ u8 fn_2_68C80(s32 idx, s32 otherIdx) {
     f32 lhs;
     f32 rhs;
     if (idx == 0) {
-        lhs = lbl_2_data_3EF4[lbl_2_bss_1A8248[0x441C]];
+        lhs = lbl_2_data_3EF4[challengeState[0x441C]];
         rhs = lbl_2_data_3F0C[otherIdx];
     } else {
         lhs = lbl_2_data_3F0C[idx];
-        rhs = lbl_2_data_3EF4[lbl_2_bss_1A8248[0x441C]];
+        rhs = lbl_2_data_3EF4[challengeState[0x441C]];
     }
     if (distance < lhs + rhs && slot->unkC0 != 0 && other->unkC0 != 0) {
         return TRUE;
@@ -2375,11 +2375,11 @@ u8 fn_2_68B54(s32 idx, s32 otherIdx) {
     f32 lhs;
     f32 rhs;
     if (idx == 0) {
-        lhs = lbl_2_data_3EF4[lbl_2_bss_1A8248[0x441C]] + lbl_2_data_3F2C[lbl_2_bss_1A8248[0x441C]];
+        lhs = lbl_2_data_3EF4[challengeState[0x441C]] + lbl_2_data_3F2C[challengeState[0x441C]];
         rhs = lbl_2_data_3F0C[otherIdx];
     } else {
         lhs = lbl_2_data_3F0C[idx];
-        rhs = lbl_2_data_3EF4[lbl_2_bss_1A8248[0x441C]] + lbl_2_data_3F2C[lbl_2_bss_1A8248[0x441C]];
+        rhs = lbl_2_data_3EF4[challengeState[0x441C]] + lbl_2_data_3F2C[challengeState[0x441C]];
     }
     if (distance < lhs + rhs && slot->unkC0 != 0 && other->unkC0 != 0) {
         return TRUE;
@@ -2390,7 +2390,7 @@ u8 fn_2_68B54(s32 idx, s32 otherIdx) {
 // .text:0x00068A88 size:0xCC mapped:0x806A7B1C
 BOOL fn_2_68A88(s32 idx, s32 which) {
     Rep0B08Slot *slot = REP_SLOT(idx);
-    Vec *rec = (Vec *)(lbl_2_bss_1A8248 + 0x21E0 + which * 0xBC);
+    Vec *rec = (Vec *)(challengeState + 0x21E0 + which * 0xBC);
     Vec tmp;
     f32 dist;
     f32 lhs;
@@ -2399,7 +2399,7 @@ BOOL fn_2_68A88(s32 idx, s32 which) {
     tmp.y = rec->y / 2.0f;
     tmp.z = rec->z / 2.0f;
     dist = PSVECDistance(&slot->pos, &tmp);
-    lhs = lbl_2_data_3EF4[lbl_2_bss_1A8248[0x441C]];
+    lhs = lbl_2_data_3EF4[challengeState[0x441C]];
     rhs = lbl_2_data_3F5C;
     if (dist < lhs + rhs && slot->unkC0 != 0) {
         return TRUE;
@@ -2431,7 +2431,7 @@ s16 fn_2_689CC(s32 idx) {
 f32 fn_2_68940(s32 idxA, s32 idxB) {
     Rep0B08Slot *a = REP_SLOT(idxA);
     Rep0B08Slot *b = REP_SLOT(idxB);
-    return fn_2_4A18C(a->unk4C) -
+    return wrapAngleRad(a->unk4C) -
            (f32)atan2(-(b->pos.x - a->pos.x),
                       -(b->pos.z - a->pos.z));
 }
@@ -2441,7 +2441,7 @@ f32 fn_2_688A4(s32 idx, s32 which) {
     f32 tmp[3];
     Rep0B08Slot *a = REP_SLOT(idx);
     memcpy(tmp, lbl_2_data_2EA4 + which * 0xC, 12);
-    return fn_2_4A18C(a->unk4C) -
+    return wrapAngleRad(a->unk4C) -
            (f32)atan2(-(tmp[0] - a->pos.x),
                       -(tmp[2] - a->pos.z));
 }
@@ -2470,7 +2470,7 @@ BOOL fn_2_686EC(s32 idxA, s32 idxB) {
     Rep0B08Slot *a = REP_SLOT(idxA);
     Rep0B08Slot *b = REP_SLOT(idxB);
     f32 diff;
-    diff = fn_2_4A18C(a->unk4C) -
+    diff = wrapAngleRad(a->unk4C) -
            (f32)atan2(-(b->pos.x - a->pos.x),
                       -(b->pos.z - a->pos.z));
     if (diff < 1.2217305898666382f && diff > -1.2217305898666382f) {
@@ -2550,7 +2550,7 @@ void fn_2_683EC(void) {
     }
     MENU->slots[1].unkB2 = MENU->slots[0].unkB2;
     rep0B08TransitionSlot(1, 6);
-    lbl_2_bss_1A8248[0x442F] = 1;
+    challengeState[0x442F] = 1;
 }
 
 // .text:0x0006832C size:0xC0 mapped:0x806A73C0
@@ -2574,5 +2574,5 @@ void fn_2_6832C(void) {
     }
     MENU->slots[1].unkB2 = 5;
     rep0B08TransitionSlot(1, 6);
-    lbl_2_bss_1A8248[0x442F] = 1;
+    challengeState[0x442F] = 1;
 }
