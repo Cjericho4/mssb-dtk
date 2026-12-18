@@ -14,6 +14,7 @@
 #include "menus/menu_boot.h"
 #include "musyx/musyx.h"
 #include "menus/css_work.h"
+#include "menus/menu_screen.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
@@ -294,7 +295,7 @@ void removeAllPlayersFromTeam(MenuScene *scene, s32 controller) {
             gfx_cssCharStatBars_and_sthgElse(scene, port);
         }
     }
-    if ((buttons & INPUT_BUTTON_Y) && menuControlVariables->currentScreen == 10 && cssWork.rosterClearPending[port] != 0 &&
+    if ((buttons & INPUT_BUTTON_Y) && menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT && cssWork.rosterClearPending[port] != 0 &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE && cssWork.rosterClearAnimating[port] == 0)
     {
         if (gameSetUpStep.preventCursorMovement[port]) {
@@ -414,7 +415,7 @@ void fn_2_76DF0(MenuScene *scene, u8 channel) {
     u8 stance;
 
     if (cssWork.zMenuPageDrawn[channel] == 0) {
-        if (menuControlVariables->currentScreen == 9) {
+        if (menuControlVariables->currentScreen == MENU_SCREEN_CAPTAIN_SELECT) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 character = mapCaptainCursorPositionToCharID[menuCursors[(s32)channel + 4]];
             } else {
@@ -518,7 +519,7 @@ void fn_2_76DF0(MenuScene *scene, u8 channel) {
         CHANNEL_RECORD(scene, channel, 0xE2)->playMode = UI_PLAY_BACKWARD;
         cssWork.zMenuPageDrawn[channel] = 1;
     }
-    if (menuControlVariables->currentScreen == 10 && cssWork.onCharacterGrid[channel] != 0 &&
+    if (menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT && cssWork.onCharacterGrid[channel] != 0 &&
         cssWork.zMenuCharID[channel] != menuCursors[(s32)channel + 8])
     {
         gfx_cssCharStatBars_and_sthgElse(scene, channel);
@@ -543,7 +544,7 @@ void fn_2_76874(MenuScene *scene, u8 channel) {
         CHANNEL_RECORD(scene, channel, 0xE0)->playMode = UI_PLAY_STOP;
         CHANNEL_RECORD(scene, channel, 0xB6)->playMode = UI_PLAY_BACKWARD;
         CHANNEL_RECORD(scene, channel, 0xC6)->playMode = UI_PLAY_BACKWARD;
-        if (menuControlVariables->currentScreen == 9) {
+        if (menuControlVariables->currentScreen == MENU_SCREEN_CAPTAIN_SELECT) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 character = mapCaptainCursorPositionToCharID[menuCursors[channel + 4]];
             } else {
@@ -576,10 +577,10 @@ void fn_2_76874(MenuScene *scene, u8 channel) {
         } else {
             star = starType - 1;
             starIndex = translateStarPitchHitIndex(star);
-            if ((s8)starIndex != -1 && ((s8 *)&g_Challenge)[0x15F1 + (s8)starIndex] == 0 && menuControlVariables->currentScreen == 9) {
+            if ((s8)starIndex != -1 && ((s8 *)&g_Challenge)[0x15F1 + (s8)starIndex] == 0 && menuControlVariables->currentScreen == MENU_SCREEN_CAPTAIN_SELECT) {
                 swing = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarSwing);
                 pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarPitch);
-            } else if ((s8)starIndex != -1 && g_Challenge._43C2[(s8)starIndex] == 0 && menuControlVariables->currentScreen == 10) {
+            } else if ((s8)starIndex != -1 && g_Challenge._43C2[(s8)starIndex] == 0 && menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT) {
                 swing = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarSwing);
                 pitch = regularStarIconIndex(Static_Stats_Tables.characterStats[(s8)(character / PLAYERS_PER_TEAM)][(s8)(character % PLAYERS_PER_TEAM)].stats.NonCaptainStarPitch);
             } else {
@@ -600,7 +601,7 @@ void fn_2_76874(MenuScene *scene, u8 channel) {
         CHANNEL_RECORD(scene, channel, 0xE2)->playMode = UI_PLAY_FORWARD;
         cssWork.zMenuPageDrawn[channel] = 1;
     }
-    if (menuControlVariables->currentScreen == 10 && cssWork.onCharacterGrid[channel] != 0 &&
+    if (menuControlVariables->currentScreen == MENU_SCREEN_CHARACTER_SELECT && cssWork.onCharacterGrid[channel] != 0 &&
         cssWork.zMenuCharID[channel] != menuCursors[(s32)channel + 8])
     {
         gfx_cssCharStatBars_and_sthgElse(scene, channel);

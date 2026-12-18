@@ -20,6 +20,7 @@
 #include "menus/challenge/challenge_map_models.h"
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_loading.h"
+#include "main/ui/scene_transition.h"
 
 extern u8 lbl_2_bss_1034C[];
 
@@ -627,7 +628,7 @@ void challengeModeScreen(void) {
             SCENE_STATE = 12;
         } else {
             GXSetCopyClear(*(GXColor *)lbl_2_data_4BA8, 0xFFFFFF);
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             if (CHALLENGE->difficulty >= 3) {
                 if (loadMenuFont() == TRUE) {
                     SCENE_STATE = 5;

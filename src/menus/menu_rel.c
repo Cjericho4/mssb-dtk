@@ -5,6 +5,7 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/system/scene_task_list.h"
 #include "main/graphics/graphic.h"
+#include "menus/menu_screen.h"
 
 extern MenuControl *menuControlVariables;
 
@@ -30,7 +31,7 @@ DrawCallbackNode menuRelDrawCallback = {0, menuRel_setDrawZCompare};
 // .text:0x00000088 size:0x88
 void _prolog(void) {
     menuControlVariables = &g_MenuControl;
-    g_MenuControl.currentScene = 0;
+    g_MenuControl.currentScene = MENU_SCREEN_NONE;
     addDrawCallback(0, &menuRelDrawCallback);
     insertSceneTask(menuRel_init, 0x8000);
     resetCursorFramesTillMovable();

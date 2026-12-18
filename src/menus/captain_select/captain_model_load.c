@@ -5,6 +5,7 @@
 #include "header_rep_data.h"
 #include "menus/debug_menu_text.h"
 #include "static/UnknownHomes_Static.h"
+#include "menus/menu_screen.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "main/system/scene_task_list.h"
@@ -648,7 +649,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
                 hugeAnimStruct.poolObjects[task->index].visible = task->showOnLoad != 0;
             }
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE || cpuCode != 0 ||
-                menuControlVariables->previousScreen == 5) {
+                menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU) {
                 fn_2_14BB8(task->index, 1);
             } else if (capSelectState.captainLocked[0] != 0) {
                 fn_2_14BB8(task->index, task->index != 0);
@@ -963,7 +964,7 @@ void fn_2_16DA8(void) {
         p[CAP_STATE_MODEL_LOAD_QUEUED] = 0;
         p--;
     } while (i-- != 0);
-    if (menuControlVariables->previousScreen == 5 || g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+    if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU || g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         capSelectState.showModelOnLoad[0] = TRUE;
         capSelectState.showModelOnLoad[1] = FALSE;
     } else {

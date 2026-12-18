@@ -16,6 +16,8 @@
 #include "Dolphin/GX/GXPixel.h"
 #include "menus/text_33E70.h"
 #include "menus/text_35EC0.h"
+#include "menus/menu_screen.h"
+#include "main/ui/scene_transition.h"
 
 typedef struct ChallengeMenuRecord {
     u8 _00[4];
@@ -2249,8 +2251,8 @@ void fn_2_246E0(void);
 void fn_2_1B314(void);
 void challenge_loadTeamStarModelTask(void);
 void playStream(u8 streamId);
-void changeScene(u8 scene, u16 arg1);
-void challenge_setTransitionScreenCharacterPortrait(u8 scene, s8 charID);
+void changeScene(u8 request, u16 duration);
+void challenge_setTransitionScreenCharacterPortrait(u8 request, s8 charID);
 void fn_2_4358C(void);
 void fn_2_42BE8(void);
 void fn_2_432EC(void);
@@ -9081,9 +9083,9 @@ void fn_2_2416C(void) {
 #define SELECTED_FIELD(field) MAP_FIELD(challengeState->_16C2, field)
 #define PORTRAIT_OR_SCENE(captainOffset, flagOffset)                                               \
     if ((s32)CHALLENGE_BYTE(flagOffset) == 1) {                                                       \
-        changeScene(3, 6);                                                                         \
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);                                                                         \
     } else {                                                                                       \
-        challenge_setTransitionScreenCharacterPortrait(0xC, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(captainOffset)]); \
+        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(captainOffset)]); \
         WORK_S16(0x76F2) = 0x78;                                                                   \
     }
 
@@ -9154,35 +9156,35 @@ void challenge_boardMain(void) {
         case 2:
         case 7:
         case 8:
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
         case 3:
             if (CHALLENGE_S8(0x4443) == 1) {
-                changeScene(1, 6);
+                changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(0xA, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441E)]);
+                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441E)]);
             }
             break;
         case 4:
             if (CHALLENGE_S8(0x443E) == 1) {
-                changeScene(1, 6);
+                changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(0xA, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
+                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
             }
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
         case 5:
             if (CHALLENGE_S8(0x443C) == 1) {
-                changeScene(1, 6);
+                changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(0xA, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
+                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
             }
             break;
         case 6:
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
         default:
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
         }
         largeMenuTable[0x160000 + 0x264B] = 1;
@@ -9510,7 +9512,7 @@ void challenge_boardMain(void) {
             } else {
                 fn_2_4D194();
                 currentDrawingItem->func = currentScreenFunctionChooser;
-                changeScreenVariables(0xA);
+                changeScreenVariables(MENU_SCREEN_CHARACTER_SELECT);
                 g_MenuControl.sceneMode = 3;
                 g_MenuControl.sceneState = 0;
             }
@@ -9561,7 +9563,7 @@ void challenge_boardMain(void) {
             } else {
                 fn_2_4CEE0();
                 currentDrawingItem->func = currentScreenFunctionChooser;
-                changeScreenVariables(4);
+                changeScreenVariables(MENU_SCREEN_EXIT);
                 g_MenuControl.sceneMode = 4;
                 g_MenuControl.sceneState = 0;
             }
@@ -9640,7 +9642,7 @@ void challenge_boardMain(void) {
             } else {
                 fn_2_4C9C4();
                 currentDrawingItem->func = currentScreenFunctionChooser;
-                changeScreenVariables(4);
+                changeScreenVariables(MENU_SCREEN_EXIT);
                 g_MenuControl.sceneMode = 5;
                 g_MenuControl.sceneState = 0;
             }
@@ -9694,7 +9696,7 @@ void challenge_boardMain(void) {
             } else {
                 fn_2_4C81C();
                 currentDrawingItem->func = currentScreenFunctionChooser;
-                changeScreenVariables(4);
+                changeScreenVariables(MENU_SCREEN_EXIT);
                 g_MenuControl.sceneMode = 6;
                 g_MenuControl.sceneState = 0;
             }
@@ -9824,7 +9826,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 60:
-        changeScene(4, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         SCENE_STATE = 0x3D;
         break;
     case 61:
@@ -9839,7 +9841,7 @@ void challenge_boardMain(void) {
         break;
     case 63:
         if (item->state == 1) {
-            changeScreenVariables(0xF);
+            changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
             g_MenuControl.sceneMode = 0xA;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
@@ -9928,7 +9930,7 @@ void challenge_boardMain(void) {
         settings->challengeShopItemActive[(s8)CHALLENGE_BYTE(0x444B)] = FALSE;
         CHALLENGE_S8(0x444C) = -1;
         CHALLENGE_S8(0x444B) = -1;
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         item->state = 1;
         SCENE_STATE = 0x66;
         break;
@@ -10115,7 +10117,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 70:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         SCENE_STATE = 0x7A;
         break;
     case 71:
@@ -10134,7 +10136,7 @@ void challenge_boardMain(void) {
     case 73: {
         s16 v = item->state;
         if (v == 1) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             SCENE_STATE = 0x7A;
         } else if (v == 2 || v == 3) {
             CHALLENGE_BYTE(0x44F2) = 0;
@@ -10163,7 +10165,7 @@ void challenge_boardMain(void) {
     case 77: {
         s16 v = item->state;
         if (v == 1) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             SCENE_STATE = 0x7E;
         } else if (v == 2 || v == 3) {
             CHALLENGE_BYTE(0x44F2) = 0;
@@ -10192,7 +10194,7 @@ void challenge_boardMain(void) {
     case 81: {
         s16 v = item->state;
         if (v == 1) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             SCENE_STATE = 0x7C;
         } else if (v == 2) {
             SCENE_STATE = 0x52;
@@ -10212,7 +10214,7 @@ void challenge_boardMain(void) {
     case 83: {
         s16 v = item->state;
         if (v == 1) {
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             SCENE_STATE = 0x7E;
         } else if (v == 2 || v == 3) {
             CHALLENGE_BYTE(0x44F2) = 0;
@@ -10249,7 +10251,7 @@ void challenge_boardMain(void) {
         break;
     case 123:
         if (item->state == 1) {
-            changeScreenVariables(0xF);
+            changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
             g_MenuControl.sceneMode = 8;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
@@ -10264,7 +10266,7 @@ void challenge_boardMain(void) {
         break;
     case 125:
         if (item->state == 1) {
-            changeScreenVariables(0xF);
+            changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
             g_MenuControl.sceneMode = 9;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;
@@ -10279,7 +10281,7 @@ void challenge_boardMain(void) {
         break;
     case 127:
         if (item->state == 1) {
-            changeScreenVariables(5);
+            changeScreenVariables(MENU_SCREEN_MAIN_MENU);
             g_MenuControl.sceneMode = 9;
             g_MenuControl.sceneState = 0;
             currentDrawingItem->func = currentScreenFunctionChooser;

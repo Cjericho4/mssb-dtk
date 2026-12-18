@@ -296,7 +296,7 @@ void bB_prepareNextPitch(void) {
     }
     g_GameLogic.pre_PostMiniGameInd = FALSE;
 
-    changeScene(1, 6);
+    changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
 }
 
@@ -321,7 +321,7 @@ void barrelBatterTransitionToMainFunction(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_2:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         g_GameLogic._125++;
         break;
     case TRANSITION_CALCULATION_TYPE_3:
@@ -368,14 +368,14 @@ void bB_nextRoundOrPostgame(void) {
 void fn_3_13119C(void) {
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
         break;
     case TRANSITION_CALCULATION_TYPE_1:
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] &&
              checkForButtonPressToSkip(1, INPUT_BUTTON_START | INPUT_BUTTON_A))) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_2;
         }
         break;

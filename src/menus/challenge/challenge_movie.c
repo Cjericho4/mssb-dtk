@@ -6,6 +6,7 @@
 #include "Dolphin/pad.h"
 #include "menus/menu_work.h"
 #include "static/UnknownHomes_Static.h"
+#include "main/ui/scene_transition.h"
 
 void restoreMenuHeapMarks(void);
 void saveMenuHeapMarks(void);
@@ -16,7 +17,7 @@ void menuTables_reset(void);
 void fn_2_245C8(void);
 void challengeScript_load(s32 arg);
 void challengeScript_runTask(void);
-void changeScene(u8 scene, u16 arg1);
+void changeScene(u8 request, u16 duration);
 BOOL fn_80068514(u32 frames, u32 target);
 BOOL fn_8006862C(u32 frames, u32 target);
 void playStream(u8 streamId);
@@ -186,7 +187,7 @@ void fn_2_379D0(void) {
     case 1: {
         GXColor clear = lbl_2_data_12270;
         GXSetCopyClear(clear, 0x00FFFFFF);
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         menuMessage_init(4);
         *(u8 *)(UI_1A8234() + 0x2992) = 0;
         *(u8 *)(UI_1A8230() + 0x2A86) = 0;
@@ -211,7 +212,7 @@ void fn_2_379D0(void) {
     case 4:
         if (ITEM_S16(item, 0x10) != 0) {
             if (movieWork.skipped) {
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 *(u8 *)(UI_1A8234() + 0x2838) = TRUE;
                 *(u8 *)(UI_1A8234() + 0x2839) = TRUE;
                 *(u8 *)(UI_1A8234() + 0x2835) = TRUE;
@@ -238,7 +239,7 @@ void fn_2_379D0(void) {
 
         if (ITEM_S16(item, 0x10) == 1) {
             WORK_BASE()[0x783F] = FALSE;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             *(u8 *)(UI_1A8234() + 0x2838) = TRUE;
             *(u8 *)(UI_1A8234() + 0x2839) = TRUE;
             *(u8 *)(UI_1A8234() + 0x2835) = TRUE;

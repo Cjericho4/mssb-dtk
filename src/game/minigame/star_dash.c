@@ -365,7 +365,7 @@ void sD_RoundIntro(void) {
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
         minigameQueueHudEvent(2, minigameIntroFrames[0]);
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
         break;
@@ -384,7 +384,7 @@ void sD_RoundIntro(void) {
 void sD_StartPlay(void) {
     setDefaultInMemBall();
     sD_InitAI();
-    changeScene(1, 6);
+    changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_LIVE_BALL);
 }
 
@@ -450,7 +450,7 @@ void sD_UpdateTimeUp(void) {
         starDash_stopAllSparks();
     }
     if (--g_GameLogic.CountdownUntilFade == 7) {
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     }
     if (g_GameLogic.CountdownUntilFade <= 0) {
         sD_EndGame();

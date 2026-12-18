@@ -1,5 +1,6 @@
 #include "game/match_setup/match_loading.h"
 #include "main/system/rel_loader.h"
+#include "menus/menu_screen.h"
 
 #include "Dolphin/OS/OSCache.h"
 #include "Dolphin/OS/OSModule.h"
@@ -26,7 +27,7 @@ typedef struct {
     /* 0x0C */ u32 flags;
     /* 0x10 */ u8 _10[0x1C - 0x10];
     /* 0x1C */ u8 unk1C;
-    /* 0x1D */ u8 unk1D;
+    /* 0x1D */ E(u8, MENU_ENTRY) unk1D;
     /* 0x1E */ u8 _1E[0x25 - 0x1E];
     /* 0x25 */ u8 unk25;
     /* 0x26 */ u8 unk26;
@@ -221,9 +222,9 @@ void handleLoadingProcess(void) {
             }
         }
         if (result) {
-            lbl_80366158.unk1D = 0;
+            lbl_80366158.unk1D = MENU_ENTRY_PROGRESSIVE_SCAN;
         } else {
-            lbl_80366158.unk1D = 9;
+            lbl_80366158.unk1D = MENU_ENTRY_BOOT;
         }
         if ((lbl_80366158.flags & 1) != 0 && (lbl_80366158.flags & 0x80000000) != 0) {
             lbl_80366158.unk29 = 1;
@@ -316,22 +317,22 @@ void handleLoadingProcess(void) {
             node->loaderState = 8;
             g_d_GameSettings.miniGameStadiumIndicator = 0;
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
-                lbl_80366158.unk1D = 7;
+                lbl_80366158.unk1D = MENU_ENTRY_AFTER_DEMO;
                 lbl_80366158.unk29 = 2;
             } else if (g_d_GameSettings.exhibitionMatchInd == 0) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_d_GameSettings.bJMatchInd == 0) {
-                    lbl_80366158.unk1D = 1;
+                    lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
                 } else {
                     g_d_GameSettings.GameModeSelected = GAME_TYPE_CHALLENGE;
                 }
             } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ||
                        g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES ||
                        g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-                lbl_80366158.unk1D = 1;
+                lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
             } else if (lbl_80366158.unk1C == 1) {
-                lbl_80366158.unk1D = 1;
+                lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
             } else {
-                lbl_80366158.unk1D = 1;
+                lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
             }
         }
         break;

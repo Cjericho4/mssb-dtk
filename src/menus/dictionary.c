@@ -27,6 +27,8 @@
 #include "main/sound/File_0x80021410.h"
 #include "main/system/memory_stack.h"
 #include "main/model/File_0x8001f228.h"
+#include "menus/menu_screen.h"
+#include "main/ui/scene_transition.h"
 
 extern u8 lbl_803C6CF8[];
 void relocateTextBank(void *bank);
@@ -56,7 +58,7 @@ extern void fn_2_72054(s32 arg0, s32 arg1);
 extern void initMenuHeaderScene(void);
 extern void menuList_moveCursor(s16 *arg0, s16 *arg1, s16 arg2, int arg3, int arg4);
 extern void stopMenuVoice2(void);
-extern void changeScene(u8 scene, u16 arg1);
+extern void changeScene(u8 request, u16 duration);
 extern void fn_2_47FF8(void);
 extern void fn_2_47CFC(void);
 extern void restoreMenuHeapMarks(void);
@@ -1050,7 +1052,7 @@ void dictionaryScreen(void) {
 
     case 2:
         insertSceneTask(menuMusicTask, 2);
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         fn_2_6ACF4();
         insertSceneTask(fn_2_71F60, 2);
         v.x = v.y = v.z = 0.0f;
@@ -1236,7 +1238,7 @@ void dictionaryScreen(void) {
     case 16:
         if (WAH(0x162600)-- == 0) {
             stopMenuVoice2();
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             menuControlVariables->currentState = 0x11;
         }
         break;
@@ -1262,7 +1264,7 @@ void dictionaryScreen(void) {
             screenTextArray.textBanks[2] = NULL;
         }
         lbl_2_bss_1A823C[0x34] = 0;
-        changeScreenVariables(5);
+        changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         break;
 
     case 19:
