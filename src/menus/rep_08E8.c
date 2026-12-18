@@ -1331,13 +1331,15 @@ void fn_2_472C4(s16 *cursor, s16 *page, s16 count, s16 pageSize, s16 flags) {
     if ((pageSize == 0) | (count < pageSize)) {
         pageSize = count;
     }
-    lastPageSize = pageSize;
     if (count % pageSize != 0) {
         lastPageSize = count % pageSize;
+    } else {
+        lastPageSize = pageSize;
     }
-    lastPage = count - pageSize;
     if (flags & PAGE_ALLOW_PARTIAL) {
         lastPage = count - lastPageSize;
+    } else {
+        lastPage = count - pageSize;
     }
     switch (g_PadInput[(s8)menuWork[0x197863]].rep) {
     case PAD_TRIGGER_R:
