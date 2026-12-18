@@ -6,7 +6,7 @@
 #include "game/challenge/star_mission_data.h"
 #include "text/text.h"
 #include "Unknown/File_0x80034e20.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 
 // The check-stars menu state this unit touches; see TEAM_MANAGEMENT_LOCAL_VIEW
 // for why the full-size type is not used.

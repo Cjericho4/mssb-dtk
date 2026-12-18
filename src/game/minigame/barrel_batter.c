@@ -23,7 +23,7 @@
 #include "game/match_setup/match_main.h"
 #include "Unknown/File_0x8004c094.h"
 #include "game/minigame/minigame_effects.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 
 extern u8 lbl_800EFBA4[0x10];
 extern s16 minigameTuningConstants[10];

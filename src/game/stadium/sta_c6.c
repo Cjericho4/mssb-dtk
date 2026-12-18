@@ -20,7 +20,7 @@
 #include "Dolphin/pad.h"
 #include "Unknown/File_0x800bdc88.h"
 #include "Unknown/File_0x800bdd74.h"
-#include "Unknown/File_0x800acf14.h"
+#include "system/memory_stack.h"
 #include "game/sound/m_sound.h"
 #include "C3/light/light.h"
 #include "Unknown/File_0x800bd478.h"

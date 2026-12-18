@@ -3,7 +3,7 @@
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x80035ca4.h"
 #include "Unknown/File_0x80034cec.h"
 #include "Unknown/File_0x80034e20.h"

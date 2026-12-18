@@ -13,11 +13,11 @@
 #include "game/sound/m_sound.h"
 #include "musyx/musyx.h"
 #include "text/text.h"
-#include "Unknown/File_0x80021410.h"
+#include "sound/File_0x80021410.h"
 #include "Unknown/File_0x80034cec.h"
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/File_0x800363d8.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x8004cc18.h"
 #include "game/match_setup/pause_menu.h"
 

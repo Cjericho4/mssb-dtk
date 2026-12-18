@@ -1,5 +1,5 @@
 #include "mssbTypes.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "C3/actor/actorAnim.h"
 
 // .text 0x800521B0-0x80052634: one translation unit by its literal pool (docs/splits.md,

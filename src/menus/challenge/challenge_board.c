@@ -6,7 +6,7 @@
 #include "header_rep_data.h"
 #include "game/challenge/challenge_state.h"
 #include "game/challenge/star_mission_data.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x800363d8.h"
 #include "text/text.h"
 #include "Unknown/File_0x80034e20.h"

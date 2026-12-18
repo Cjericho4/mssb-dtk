@@ -1,17 +1,17 @@
 #include "Unknown/File_0x800203e0.h"
 #include "Unknown/File_0x800204cc.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/File_0x80034cec.h"
 #include "Unknown/File_0x80035838.h"
 #include "Unknown/File_0x8003649c.h"
-#include "Unknown/File_0x800acf14.h"
+#include "system/memory_stack.h"
 #include "Unknown/File_0x800c0770.h"
-#include "Unknown/dvdsys.h"
+#include "file/dvdsys.h"
 #include "game/match_setup/match_loading.h"
 #include "text/text.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/File_0x800a7568.h"
+#include "file/dvd_cancel.h"
 
 // 0x80020278-0x80021188: one translation unit by its .sdata and .data order
 // (docs/splits.md, 2026-11-21): the former File_0x800203e0.c and

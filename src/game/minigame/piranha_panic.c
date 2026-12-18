@@ -26,7 +26,7 @@
 #include "stl/stdlib.h"
 #include "stl/math.h"
 #include "Unknown/File_0x800204cc.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 #include "HugeAnimStruct.h"
 #undef g_Minigame
 

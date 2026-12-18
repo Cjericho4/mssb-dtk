@@ -4,7 +4,7 @@
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "Unknown/File_0x80052734.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/GX/GXFifo.h"

@@ -4,7 +4,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "Unknown/File_0x8005268c.h"
 #include "Unknown/File_0x80052734.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/stl.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_stadiumScoreboardDigits

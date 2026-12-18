@@ -6,11 +6,11 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/GX/GXFifo.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 #include "Unknown/File_0x8005268c.h"
 #include "Unknown/File_0x80052734.h"
 #include "Unknown/File_0x80052694.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x80034e20.h"
 #include "static/UnknownHomes_Static.h"
 #include <stdarg.h>

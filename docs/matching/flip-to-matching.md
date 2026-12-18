@@ -32,7 +32,7 @@ Problems that show up when a unit reaches 100% and is flipped to Object(Matching
 
 ### `extab or extabindex at 0% with .text at 100% → add -cpp_exceptions on to the unit's Object`
 The original build used `-cpp_exceptions on` for DOL units with extab. Without it the object emits no exception tables, so extab or extabindex score 0% and the unit cannot flip. Adding the flag to the 51 Unknown units with extab or extabindex in splits.txt changed no .text.
-seen: main/Unknown (51 units), text/text_channel, Unknown/File_0x800b0cb8, main/Unknown/File_0x800a76bc, and 1 more
+seen: main/Unknown (51 units), text/text_channel, system/scene_task_run, main/file/dvd_init, and 1 more
 
 ### `sha1 fails with .rodata 0x50 bytes short in a second flipped unit → define REP_HEADER_DATA_FN per unit`
 `repHeaderData` in include/header_rep_data.h is a weak local static, named after the enclosing function. mwld folds identically named weak symbols, so one copy vanishes. Moving the include does not help. Add `#define REP_HEADER_DATA_FN getRepHeaderData_<unit>` before the include in each newly flipped unit of a module that already has a Matching unit using the header.
@@ -94,8 +94,8 @@ seen: main/Musyx/synth, main/Musyx/hw_aramdma, main/Musyx/hw_dspctrl
 
 ### `sha1 fails with every common or .bss address after one object off by 4 → a u64 or f64 member over-aligns that object`
 objdiff scored 100%, but the DOL had `DSS_Head1` and all later common objects 4 bytes too high. Its struct had u64 members, so the compiler aligned the array to 8, and the target address (`0x803C7A24`) is only 4-aligned. A struct in an object at such an address has no u64 or f64 member. The target's low-word-first store pairs, which had suggested `u64 x = 0`, also come from `x[0] = x[1] = 0` on a `u32 x[2]`. Check the address of every object of the type before typing a field as 8 bytes.
-seen: main/Unknown/File_0x800b0a14
+seen: main/system/scene_task_list
 
 ### `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
 objdiff pairs functions by name, so it does not see their order. File_0x80021ac8 stayed unlinked with all 20 functions at 100% because `fn_80022B14` was defined above `fn_80022A24`. Compare the relocations: `objdump -r -j extabindex` on the target and our object lists the functions in order. Put the definitions in address order and declare the later one above its caller.
-seen: main/Unknown/File_0x80021ac8
+seen: main/file/character_files

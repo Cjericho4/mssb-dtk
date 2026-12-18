@@ -1,6 +1,6 @@
 #include "Unknown/File_0x8004a2bc.h"
 #include "Unknown/File_0x8004a1bc.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "menus/yd_step.h"
 
 extern menuControlStruct* menuControlVariables;

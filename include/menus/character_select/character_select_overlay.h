@@ -2,7 +2,7 @@
 #define __MENUS_CHARACTER_SELECT_CHARACTER_SELECT_OVERLAY_H_
 
 #include "mssbTypes.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x80034e20.h"
 
 // One of the eight character-select slots, stored back to back at

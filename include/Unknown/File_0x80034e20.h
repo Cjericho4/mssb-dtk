@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 
 /* ---- 2D menu scene graphics ---------------------------------------------
  * Every 2D menu (main menu, Options, Records, the pause screens...) is a set

@@ -1,6 +1,6 @@
 #include "Unknown/File_0x80069a98.h"
 #include "Unknown/File_0x80034cec.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "text/text.h"
 
 extern DrawingSceneStruct* lbl_803CBD30;

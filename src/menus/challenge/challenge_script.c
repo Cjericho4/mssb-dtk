@@ -4,7 +4,7 @@
 #include "game/match_setup/match_loading.h"
 #include "Unknown/graphic.h"
 #include "Dolphin/vec.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "game/challenge/star_mission_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "challenge/challenge_progress.h"

@@ -47,7 +47,7 @@ The target dispatches on the value through a jump table or a binary-search compa
 When the target has a range, write the range as stacked case labels, such as `case 1:` to `case 9:`. A switch whose case 1 falls into case 2 scored 84.61%, so use fall-through only where the target shows it.
 A two-value u8 step read as `cmpwi 1; beq case1; bge exit; cmpwi 0; bge case0; b exit` is `switch (step) { case 0: ... case 1: ... }`; an `if (step != 1) { if (step >= 2) return; ... }` ladder lost the extra `bge`/`b` pair and scored 73.55, the switch 97.4.
 Check for a documented status that requires no action. In `MovDecodeThread`, `fn_800AF1A8` can return 1 to retry. An explicit `case 1: break;` makes the first comparison test 2. Omitting the case makes it test 3.
-seen: main/Unknown/movie, game/game/stadium/sta_c2, main/Unknown/File_0x8003ae64, game/game/fielding/fielder, main/Unknown/spani_default, main/Unknown/File_0x80048eb8, and 8 more
+seen: main/movie/movie, game/game/stadium/sta_c2, main/mcard/mcard_scene, game/game/fielding/fielder, main/Unknown/spani_default, main/Unknown/File_0x80048eb8, and 8 more
 
 ### Dense case set expected as a jump table → plain switch with the same dense values
 A plain switch over dense enumerators emits the `cmplwi` bound check, `lwzx`, `mtctr` and `bctr` the target shows, with the table in `.data`. atBat_Pitcher went from 0% to 100% `.data` and to 100% overall this way. The same held in stadium_framework.
@@ -73,7 +73,7 @@ seen: game/game/fielding/fielder, menus/menus/challenge/challenge_map_hud, main/
 Structured forms duplicate or misorder the shared exit block. Across 19 audited sites, 7 structured forms tied or won and 11 lost. skipPush went from 96.95% to 76.56% and ballLoose from 94.95% to 74.57% when structured. A goto out of nested loops scored 92.78%, a flag 89.73%, and an inline helper tail 17.74%, and the flag form also changed the stack frame size (1504 B vs 1492 B).
 A goto into the second copy of a block that MWCC does not tail-merge took loadAndAnimateCharacter from 88.88% to 98.52%. If several forms tie, stop: the form did not decide the match (88.57% to 90.00%).
 In `MovDecodeThread`, branches at `+0x40`, `+0x1D0` and `+0x418` share cleanup at `+0x448`. The two cancellation jumps to `exitThread` kept the function at 100%. Repeating cleanup at early returns scored 97.02%. An inline wait scored 93.47% and a cancellation flag scored 93.77%.
-seen: main/Unknown/movie, game/game/fielding/fielder, game/game/baserunning/runner, game/game/fielding/fielder_ai, game/game/baserunning/play_result_tracking, and 6 more
+seen: main/movie/movie, game/game/fielding/fielder, game/game/baserunning/runner, game/game/fielding/fielder_ai, game/game/baserunning/play_result_tracking, and 6 more
 
 ### Switch compare tree or jump table has the wrong shape → add or drop empty case labels
 An empty `case N: break;` changes the compare tree. Empty labels for skipped values force a linear compare chain, while a sparse set (real cases plus the boundary) gives a jump table. Listing every intermediate value turned a jump table into a chain. Cases 0 to 7 with empty breaks for 1, 3, 4 and 0x25 matched a 15-function group.
@@ -105,7 +105,7 @@ seen: game/game/ball/ball_physics, main/Unknown/File_0x8004c9fc, and 1 more
 Constant stores that sit in different arms need an if/else. `cond ? 5 : 3` cost about 14 points, because the target stores each constant in its own arm. `if (x <= 0) v = 1; else v = 2;` reached 99.87%, above the best ternary at 98.09%. A per-case delta written as a nested ternary scored 71.5%, and a default with `if` overrides scored 95.2%, because the target loads the default into one register and overwrites it.
 Ternaries did win in some places. `a < b ? a : b` matched a distance helper (99.17% to 100%), and a clamp written as a ternary scored 98.75% against 81.5% for the if/else-if form. A ternary with a branch sense reversed against the asm scored 77.88%, and the if/else with the asm's compare order gave 79.06%. Measure both polarities.
 A float clamp `t = t > 1.f ? 1.f : (t < -1.f ? -1.f : t);` matched hwLowPassFrqToCoef (94.26 to 100), where the if/else-if form clamped in place. The sign is a result register apart from `t` (`lfs f3, 1.0; fcmpo f0, f3`, then `fmr f3, f0` on the in-range path) and a 16-byte larger frame, because the separate temporary gets its own stack slot.
-seen: game/game/fielding/fielder, main/Unknown/sub, game/game/minigame/chain_chomp_sprint, game/game/stadium/sta_c1, and 7 more
+seen: game/game/fielding/fielder, main/system/sub, game/game/minigame/chain_chomp_sprint, game/game/stadium/sta_c1, and 7 more
 
 ### Separate return tests merge or split wrongly → one combined `||` return or separate statements; measure both
 Two sequential `if (A == -1) return 0;` tests gave 16 B over the target. One combined `if (A || B) return N;` reached 100%. Three groupings of the same size scored 94.18%, 99.86% and 99.67%. Splitting `loc < 0 || loc > 3` into two returns matched a target with two direct branches (98.97% to 99.82%), but the split was worse at another site.

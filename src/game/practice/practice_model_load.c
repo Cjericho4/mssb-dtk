@@ -1,8 +1,8 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_practiceModelLoad
 #include "game/practice/practice_model_load.h"
 #include "header_rep_data.h"
-#include "Unknown/dvdsys.h"
-#include "Unknown/File_0x800a7568.h"
+#include "file/dvdsys.h"
+#include "file/dvd_cancel.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
 #include "Unknown/File_0x80024d2c.h"

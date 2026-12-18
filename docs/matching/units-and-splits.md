@@ -24,7 +24,7 @@ Split ranges, TU boundaries, and data ownership that stop a function or its data
 
 ### Shared pool literals across split units, undefined label on flip → merge the units that share the pool
 MWCC does not share literal pools across TUs. Flipping one split alone fails to link (`undefined: lbl_803CC5A0`). The pool follows first use, so the split with the lowest-address first use goes in the merged unit.
-seen: main/Unknown/sub, main/Unknown/File_0x80024bb4, main/Unknown/File_0x80024974, and 4 more
+seen: main/system/sub, main/Unknown/File_0x80024bb4, main/Unknown/File_0x80024974, and 4 more
 
 ### Base register reaches several data objects → the unit must define that data
 One pooled base reaches data in another unit (`lbl_3_data_19018 + offset`, or base + 0x200 and + 0x240). MWCC does that only inside one TU. Casts through the first table scored lower than defining both. Deep-base data (versus_screens, hud_scoreboard) moves into the reaching unit. Data reached only by symbol from several units can stay in a data-only unit.
@@ -32,7 +32,7 @@ seen: debug/debug/versus_screens, debug/debug/hud_scoreboard, game/game/stadium/
 
 ### Jump or switch table outside any split → add a .data range over it
 The table is outside the unit's split, so its relocs do not compare and `.data` stays at 0% while the code matches. Once the table is owned, a normal switch works (fn_2_52690 went 42.38% to 52.59%). A `.data` score that moves with code layout (100%, then 0%) reads as reloc offsets, not a regression.
-seen: debug/debug/rep_7730, main/Unknown/sub, main/Unknown/File_0x80024bb4, menus/menus/captain_select/teamselect, and 1 more
+seen: debug/debug/rep_7730, main/system/sub, main/Unknown/File_0x80024bb4, menus/menus/captain_select/teamselect, and 1 more
 
 ### Split .rodata or .data starts at a 4-aligned address, sha1 fails on flip → merge with the previous split
 MWCC gives string-only .rodata and .data 8-byte alignment. dtk warns `Alignment for <unit> .rodata expected 8`. A split can score 100% alone and still break sha1 when the Matching link moves its section.
@@ -66,7 +66,7 @@ seen: debug/debug/rep_0610 (also the 3084, 5F7C, and 60xx splits)
 
 ### .bss shared with an earlier function → the unit must span both functions
 `lbl_802EAF80` is also used by `manageFileReadingProcess`, earlier in `.text`. The unit must span at least 0x800A6900..0x800A77A0.
-seen: main/Unknown/File_0x800a76bc
+seen: main/file/dvd_init
 
 ### Strings or path table used by another function → claim only what no other function uses
 Strings written as C literals stayed at 4 files OK only where no other function used them. The next strings and the jump table belonged to the next function.

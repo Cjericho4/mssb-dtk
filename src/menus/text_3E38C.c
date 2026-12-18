@@ -1,6 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_3E38C.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/mb_subfunc.h"
 #include "game/challenge/challenge_state.h"
 #include "game/UnknownHomes_Game.h"

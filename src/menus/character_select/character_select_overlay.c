@@ -3,7 +3,7 @@
 #include "challenge/unlocks.h"
 #include "game/UnknownHomes_Game.h"
 #include "menus/character_select/character_select_overlay.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/File_0x800363d8.h"
 #include "text/text.h"

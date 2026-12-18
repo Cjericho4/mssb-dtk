@@ -2,7 +2,7 @@
 #include "Unknown/File_0x800bdd74.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
-#include "Unknown/File_0x800acf14.h"
+#include "system/memory_stack.h"
 
 ShadowState drawShadows;
 

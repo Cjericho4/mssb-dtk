@@ -1,5 +1,5 @@
 #include "menus/memory_card_check.h"
-#include "Unknown/File_0x8004a328.h"
+#include "mcard/mcard_message_box.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0CF0
 #include "header_rep_data.h"
 #include "menus/menu_boot.h"

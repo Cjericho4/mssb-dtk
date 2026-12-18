@@ -14,7 +14,7 @@ Sections:
 	.sdata2     type:rodata align:4
 	.sbss2      type:bss align:32
 
-Unknown/File_0x80008e00.c:
+system/main.c:
 	extab       start:0x80005600 end:0x80005630
 	extabindex  start:0x80006C60 end:0x80006CA8
 	.text       start:0x80008E00 end:0x800096DC
@@ -22,13 +22,13 @@ Unknown/File_0x80008e00.c:
 	.sbss       start:0x803CBBA0 end:0x803CBBD0
 	.sbss2      start:0x803CD300 end:0x803CD308
 
-Unknown/File_0x800096dc.c:
+system/loader_files.c:
 	extab       start:0x80005630 end:0x80005638
 	extabindex  start:0x80006CA8 end:0x80006CB4
 	.text       start:0x800096DC end:0x800097A0
 	.rodata     start:0x800E6550 end:0x800E6588
 
-Unknown/File_0x800097a0.c:
+system/rel_loader.c:
 	extab       start:0x80005638 end:0x80005640
 	extabindex  start:0x80006CB4 end:0x80006CC0
 	.text       start:0x800097A0 end:0x80009E94
@@ -100,7 +100,7 @@ Unknown/File_0x80020278.c:
 	.data       start:0x800EEFD0 end:0x800EF508
 	.sdata      start:0x803CB7C8 end:0x803CB7D8
 
-Unknown/File_0x800211f0.c:
+sound/sound_setup.c:
 	extab       start:0x80005A38 end:0x80005AA8
 	extabindex  start:0x800072B4 end:0x8000735C
 	.text       start:0x800211F0 end:0x80021AA0
@@ -110,7 +110,7 @@ Unknown/File_0x800211f0.c:
 	.sbss       start:0x803CBC40 end:0x803CBC48
 	.sdata2     start:0x803CC548 end:0x803CC560
 
-Unknown/File_0x80021ac8.c:
+file/character_files.c:
 	extab       start:0x80005AA8 end:0x80005B08
 	extabindex  start:0x8000735C end:0x800073EC
 	.text       start:0x80021AA0 end:0x80022DAC
@@ -139,13 +139,13 @@ Unknown/File_0x80023b90.c:
 	.rodata     start:0x800E6708 end:0x800E6720
 	.sdata2     start:0x803CC568 end:0x803CC580
 
-Unknown/File_0x80023cf4.c:
+system/progressive_mode.c:
 	extab       start:0x80005B50 end:0x80005B58
 	extabindex  start:0x80007458 end:0x80007464
 	.text       start:0x80023CF4 end:0x80023D4C
 	.sbss       start:0x803CBC60 end:0x803CBC68
 
-Unknown/sub.c:
+system/sub.c:
 	extab       start:0x80005B58 end:0x80005BA0
 	extabindex  start:0x80007464 end:0x800074D0
 	.text       start:0x80023D4C end:0x80024D2C
@@ -217,7 +217,7 @@ Unknown/File_0x8003a37c.c:
 	.sbss       start:0x803CBCA8 end:0x803CBCB8
 	.sdata2     start:0x803CC7D8 end:0x803CC7E8
 
-Unknown/File_0x8003ae64.c:
+mcard/mcard_scene.c:
 	extab       start:0x80005F60 end:0x80005FB0
 	extabindex  start:0x80007A70 end:0x80007AE8
 	.text       start:0x8003AE64 end:0x80040FE0
@@ -227,7 +227,7 @@ Unknown/File_0x8003ae64.c:
 	.sdata      start:0x803CB830 end:0x803CB838
 	.sbss       start:0x803CBCB8 end:0x803CBCC0
 
-Unknown/File_0x80040fe0.c:
+mcard/save_data.c:
 	extab       start:0x80005FB0 end:0x80005FD8
 	extabindex  start:0x80007AE8 end:0x80007B24
 	.text       start:0x80040FE0 end:0x8004207C
@@ -314,7 +314,7 @@ Unknown/File_0x8004a2bc.c:
 	extabindex  start:0x80007C44 end:0x80007C50
 	.text       start:0x8004A2BC end:0x8004A328
 
-Unknown/File_0x8004a328.c:
+mcard/mcard_message_box.c:
 	extab       start:0x800060A0 end:0x800060C0
 	extabindex  start:0x80007C50 end:0x80007C80
 	.text       start:0x8004A328 end:0x8004ABD8
@@ -467,13 +467,13 @@ Unknown/File_0x800625a4.c:
 Unknown/File_0x80062674.c:
 	.text       start:0x80062674 end:0x80062764
 
-Unknown/File_0x80062764.c:
+sound/menu_sound.c:
 	extab       start:0x80006398 end:0x800063D8
 	extabindex  start:0x800080C4 end:0x80008124
 	.text       start:0x80062764 end:0x8006295C
 	.data       start:0x80108B18 end:0x80108B90
 
-Unknown/File_0x8006295c.c:
+sound/menu_music.c:
 	extab       start:0x800063D8 end:0x800063E8
 	extabindex  start:0x80008124 end:0x8000813C
 	.text       start:0x8006295C end:0x80062BE4
@@ -1308,46 +1308,46 @@ Dolphin/si/SISamplingRate.c:
 	.data       start:0x8010F388 end:0x8010F420
 	.sbss       start:0x803CC120 end:0x803CC128
 
-Unknown/File_0x800a6304.c:
+file/File_0x800a6304.c:
 	extab       start:0x800065D8 end:0x800065E0
 	extabindex  start:0x80008424 end:0x80008430
 	.text       start:0x800A6304 end:0x800A64E0
 	.bss        start:0x803C6780 end:0x803C6990 align:4 common
 
-Unknown/File_0x800a64e0.c:
+file/disk_read.c:
 	extab       start:0x800065E0 end:0x80006618
 	extabindex  start:0x80008430 end:0x80008484
 	.text       start:0x800A64E0 end:0x800A6900
 	.bss        start:0x802E9F80 end:0x802EAF80
 	.bss        start:0x803C6990 end:0x803C6CF8 align:4 common
 
-Unknown/dvdsys.c:
+file/dvdsys.c:
 	extab       start:0x80006618 end:0x80006650
 	extabindex  start:0x80008484 end:0x800084D8
 	.text       start:0x800A6900 end:0x800A7544
 	.rodata     start:0x800E7730 end:0x800E77C8
 
-Unknown/File_0x800a7544.c:
+file/convert_path.c:
 	extab       start:0x80006650 end:0x80006658
 	extabindex  start:0x800084D8 end:0x800084E4
 	.text       start:0x800A7544 end:0x800A7568
 
-Unknown/File_0x800a7568.c:
+file/dvd_cancel.c:
 	extab       start:0x80006658 end:0x80006660
 	extabindex  start:0x800084E4 end:0x800084F0
 	.text       start:0x800A7568 end:0x800A75EC
 
-Unknown/File_0x800a75ec.c:
+file/dvd_cancel_callback1.c:
 	extab       start:0x80006660 end:0x80006668
 	extabindex  start:0x800084F0 end:0x800084FC
 	.text       start:0x800A75EC end:0x800A7670
 
-Unknown/File_0x800a7670.c:
+file/dvd_cancel_callback2.c:
 	extab       start:0x80006668 end:0x80006670
 	extabindex  start:0x800084FC end:0x80008508
 	.text       start:0x800A7670 end:0x800A76BC
 
-Unknown/File_0x800a76bc.c:
+file/dvd_init.c:
 	extab       start:0x80006670 end:0x80006688
 	extabindex  start:0x80008508 end:0x8000852C
 	.text       start:0x800A76BC end:0x800A7AD8
@@ -1372,26 +1372,26 @@ Unknown/graphic.c:
 	.sdata      start:0x803CBAD0 end:0x803CBAD8
 	.sdata2     start:0x803CCED0 end:0x803CCEE0
 
-Unknown/File_0x800a8518.c:
+sound/jukebox.c:
 	extab       start:0x800066C8 end:0x80006750
 	extabindex  start:0x8000858C end:0x80008658
 	.text       start:0x800A8518 end:0x800A94C4
 	.bss        start:0x802EF140 end:0x802EF2C0
 	.sbss       start:0x803CC128 end:0x803CC158
 
-Unknown/File_0x800a9520.c:
+system/controller.c:
 	extab       start:0x80006750 end:0x80006760
 	extabindex  start:0x80008658 end:0x80008670
 	.text       start:0x800A94C4 end:0x800A983C
 	.data       start:0x80110080 end:0x80110090
 	.bss        start:0x803C77B8 end:0x803C7838 align:4 common
 
-Unknown/File_0x800a983c.c:
+system/controller_init.c:
 	extab       start:0x80006760 end:0x80006768
 	extabindex  start:0x80008670 end:0x8000867C
 	.text       start:0x800A983C end:0x800A9864
 
-Unknown/mcard.c:
+mcard/mcard.c:
 	extab       start:0x80006768 end:0x80006808
 	extabindex  start:0x8000867C end:0x8000876C
 	.text       start:0x800A9864 end:0x800ACF14
@@ -1401,11 +1401,11 @@ Unknown/mcard.c:
 	.sbss       start:0x803CC158 end:0x803CC170
 	.sdata2     start:0x803CCEE0 end:0x803CCEE8
 
-Unknown/File_0x800acf14.c:
+system/memory_stack.c:
 	.text       start:0x800ACF14 end:0x800AD070
 	.bss        start:0x803C7898 end:0x803C78A4 align:4 common
 
-Unknown/movie.c:
+movie/movie.c:
 	extab       start:0x80006808 end:0x800068A8
 	extabindex  start:0x8000876C end:0x8000885C
 	.text       start:0x800AD070 end:0x800AFBF0
@@ -1417,7 +1417,7 @@ Unknown/movie.c:
 	.sbss       start:0x803CC170 end:0x803CC1A8
 	.sdata2     start:0x803CCEE8 end:0x803CCF08
 
-Unknown/movie_stream.c:
+movie/movie_stream.c:
 	extab       start:0x800068A8 end:0x800068E8
 	extabindex  start:0x8000885C end:0x800088BC
 	.text       start:0x800AFBF0 end:0x800B0724
@@ -1429,7 +1429,7 @@ Unknown/File_0x800b0724.c:
 	.text       start:0x800B0724 end:0x800B07FC
 	.sdata2     start:0x803CCF08 end:0x803CCF18
 
-Unknown/sound.c:
+sound/sound.c:
 	extab       start:0x800068F0 end:0x80006910
 	extabindex  start:0x800088C8 end:0x800088F8
 	.text       start:0x800B07FC end:0x800B0A14
@@ -1439,11 +1439,11 @@ Unknown/sound.c:
 	.sdata      start:0x803CBB10 end:0x803CBB18
 	.sdata2     start:0x803CCF18 end:0x803CCF30
 
-Unknown/File_0x800b0a14.c:
+system/scene_task_list.c:
 	.text       start:0x800B0A14 end:0x800B0CB8
 	.bss        start:0x803C7A24 end:0x803C8A24 align:4 common
 
-Unknown/File_0x800b0cb8.c:
+system/scene_task_run.c:
 	extab       start:0x80006910 end:0x80006918
 	extabindex  start:0x800088F8 end:0x80008904
 	.text       start:0x800B0CB8 end:0x800B0D28
@@ -1574,7 +1574,7 @@ C3/skinning/SKNAsm.c:
 Unknown/File_0x800c0770.c:
 	.text       start:0x800C0770 end:0x800C07BC
 
-Unknown/File_0x800c07bc.c:
+system/merge_sort.c:
 	extab       start:0x80006C40 end:0x80006C48
 	extabindex  start:0x80008DC0 end:0x80008DCC
 	.text       start:0x800C07BC end:0x800C0A8C

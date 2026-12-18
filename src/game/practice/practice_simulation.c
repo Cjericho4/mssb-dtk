@@ -15,8 +15,8 @@
 #include "musyx/musyx.h"
 #include "Unknown/File_0x800204cc.h"
 #include "Unknown/File_0x80014f40.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x80062a94.h"
+#include "system/scene_task_list.h"
+#include "sound/File_0x80062a94.h"
 #include "text/text.h"
 #include "HugeAnimStruct.h"
 

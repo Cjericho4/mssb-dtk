@@ -18,12 +18,12 @@
 #include "Dolphin/stl.h"
 #include "stl/math.h"
 #include "stl/mem.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x8005268c.h"
 #include "Unknown/sprt.h"
 #include "Unknown/File_0x80052734.h"
 #include "Dolphin/mtxext.h"
-#include "Unknown/File_0x800a7568.h"
+#include "file/dvd_cancel.h"
 #include "HugeAnimStruct.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the

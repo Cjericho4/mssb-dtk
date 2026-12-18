@@ -646,10 +646,10 @@ void initTeamManagementScreen(void) {
 #include "Unknown/File_0x8004ca6c.h"
 #include "Unknown/File_0x8004cc18.h"
 #include "Unknown/File_0x800204cc.h"
-#include "Unknown/File_0x80021410.h"
+#include "sound/File_0x80021410.h"
 #include "Unknown/File_0x80035ca4.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x80062a50.h"
+#include "system/scene_task_list.h"
+#include "sound/File_0x80062a50.h"
 
 
 /* File_0x80047fe4.c's own view of g_TeamManagement is merged into the

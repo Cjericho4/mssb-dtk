@@ -17,7 +17,7 @@
 #include "Dolphin/GX/GXTev.h"
 #include "C3/light/light.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/File_0x800a64e0.h"
+#include "file/disk_read.h"
 
 typedef struct {
     u8 _000[8];

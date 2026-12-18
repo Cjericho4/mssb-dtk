@@ -2,8 +2,8 @@
 #define SQRT2_LINKAGE static
 #include "debug/rep_7BA0.h"
 #include "header_rep_data.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x800acf14.h"
+#include "system/scene_task_list.h"
+#include "system/memory_stack.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
 #include "stl/mem.h"

@@ -10,11 +10,11 @@
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 #include "Unknown/File_0x8001b728.h"
 #include "Unknown/File_0x8005268c.h"
 #include "Unknown/File_0x80052734.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 
 // Powerup visual effects shared by Star Dash and Chain Chomp Sprint ("kinoko" =
 // mushroom): a pulsing glow texture applied to the powerup holder's model, and the

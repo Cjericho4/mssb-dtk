@@ -62,7 +62,7 @@ seen: game/game/stadium/sta_c5, game/game/minigame/barrel_batter, main/Unknown/F
 
 ### Pointer that advances with the index drifts or gets the wrong order → put the increment in the `for` header, and match the order
 `for (i = 0; i < 9; i++, fielder++)` keeps the pointer in step when `continue` runs; an increment at the end of the body would desync. `for (i = 0; i < 4; i++, runner++)` reached 100 (running_initLiveBallWithoutContact), and a copy loop went 69.4 to 83.0. The order of two increments changes the output: `i--, runner--` and `runner--, i--` compile differently, and in a nested loop `j++, n++` matched while `n++` in the body scored 96.05 (three of six orders gave 100).
-seen: game/game/baserunning/runner, game/game/fielding/fielder, game/game/stadium/sta_c2, main/Unknown/File_0x80021ac8, and 1 more
+seen: game/game/baserunning/runner, game/game/fielding/fielder, game/game/stadium/sta_c2, main/file/character_files, and 1 more
 
 ### Loop is mtctr/bdnz in ours but compare-and-branch in the target, or the reverse → add `if (i == N) i = N;` in the body, or write the true trip count
 A deliberate `if (i == 45) { i = 45; }` stops MWCC from converting a search loop to mtctr, and removing it gave mtctr. A loop with a visible outer count of 4 that MWCC fully unrolled matched the target's split once the real total of 40 was written (+21 points). Back-compute the count as ctr times the unroll factor, counting only slots that do work. The unroll factor in the target reflects the size of the original body, which is diagnosis only. When the target compares a counter that ours decrements through ctr, index the arrays by the counter in `while (i-- != 0)` (File_0x80048c14, 88.41 to 100).
@@ -118,11 +118,11 @@ seen: game/game/baserunning/runner, menus/menus/character_select/character_selec
 
 ### List walk emits an extra `b` and a duplicated `lwz` → do/while from the head sentinel, or `while (1)` with a break
 The walk starts at the head sentinel and loops with do/while until the priority test ends it (88.10 to 92.90). An unrotated walk gave the target's shape with `while (1) { x = ...; if (!x) break; }`, where `while ((x = ...) != 0)` produces the rotated form (someGFXRenderingFn 92.9 to 99.3).
-seen: main/Unknown/File_0x800b0a14, twelve-small-DOL-files pass (someGFXRenderingFn)
+seen: main/system/scene_task_list, twelve-small-DOL-files pass (someGFXRenderingFn)
 
 ### Target sets the loop count or a sum before a load or loop → compute that value first in the source
 The target sets CTR before it loads the write pointer, so the original computed the repetition count first. Matching that order moved DecompressDiskData from 91.64 to 95.00. `outsNeeded = storedOuts + 2` matched, because MWCC did not hoist `outsBefore + 2` out of the fielder loop.
-seen: main/Unknown/File_0x800a64e0, chunk 2 units (fielder loop)
+seen: main/file/disk_read, chunk 2 units (fielder loop)
 
 ### Loop index scales a stride and becomes a running accumulator → declare the index `u16`
 With an `s32` index, `j * 0x90` became a running `+= 0x90`. The target recomputes `(u16)j * 0x90` on each pass (clrlwi and mulli), and a `u16 j` reproduced it.

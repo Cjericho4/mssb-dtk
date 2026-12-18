@@ -11,7 +11,7 @@
 #include "C3/control.h"
 #include "C3/actor/actorAnim.h"
 #include "C3/control/frustum.h"
-#include "Unknown/File_0x800acf14.h"
+#include "system/memory_stack.h"
 #include "Dolphin/gx.h"
 #include "stl/math.h"
 

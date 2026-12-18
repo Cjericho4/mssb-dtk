@@ -5,7 +5,7 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/GX/GXTypes.h"
 #include "Unknown/File_0x800bdd74.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 
 typedef struct Particle {
     /*0x00*/ struct Particle *next;

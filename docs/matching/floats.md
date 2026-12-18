@@ -144,7 +144,7 @@ seen: game/game/minigame/chain_chomp_sprint, minigame_effects, camera_script, st
 
 ### Repeated int→float→int blocks differ only in registers, slots or s/c convert order → reuse one int and one float local
 MWCC folds a local's last one or two definitions into their use before it assigns registers and conversion slots, so separate locals per block, or inline expressions, all compile alike. One `int` reused for the input and the result of every block, plus one `f32` reused for the quotient and the product (`n = (c >> 8) & 0xFF; f = n / 255.0f; f = s * f; n = f; out |= n << 8;`), limits the fold to the last block. In byteWiseMultiply the reused int fixed the GPR rotation and OR registers, and writing the last block as one expression (`n = s * (n / 255.0f);`) fixed its fmuls register and slot order. Both changes were needed together (98.72 to 100).
-seen: main/Unknown/sub
+seen: main/system/sub
 
 ### `m[0][3] = m[0][0] * x` multiplies before m[0][0] is stored, target after → set all elements, then the products
 The target stores m[0][0] before the multiply and delays the m[0][3] store past the next loads. With each row written as a pair, ours multiplied first. `m[0][0] = ..; m[1][1] = ..; m[0][3] = m[0][0] * -x; m[1][3] = m[1][1] * -y;` matched. Locals for the two scales made it worse in every order.

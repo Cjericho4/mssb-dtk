@@ -10,7 +10,7 @@
 #include "musyx/musyx.h"
 #include "Dolphin/gx.h"
 #include "Unknown/File_0x800204cc.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 
 /* The drawing task that runs the challenge file-select screen; only the step
  * counter and the owning scene node are used. */

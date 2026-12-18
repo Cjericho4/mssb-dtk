@@ -1,7 +1,7 @@
 #define SQRT2_LINKAGE static
 #include <string.h>
 #include "Unknown/spani_default.h"
-#include "Unknown/File_0x800acf14.h"
+#include "system/memory_stack.h"
 #include "Unknown/File_0x8004cc18.h"
 #include "text/text.h"
 #include "Unknown/File_0x8000ba3c.h"
@@ -11,8 +11,8 @@
 #include "text/text_draw_conditional.h"
 #include "game/UnknownHomes_Game.h"
 #include "Dolphin/os.h"
-#include "Unknown/dvdsys.h"
-#include "Unknown/File_0x800a7568.h"
+#include "file/dvdsys.h"
+#include "file/dvd_cancel.h"
 #include "Unknown/File_0x800c0770.h"
 
 typedef struct UIAnchorQuery {

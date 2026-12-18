@@ -3,9 +3,9 @@
 #include "game/UnknownHomes_Game.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_gameRelEntry
 #include "header_rep_data.h"
-#include "Unknown/dvdsys.h"
-#include "Unknown/File_0x800a7568.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "file/dvdsys.h"
+#include "file/dvd_cancel.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x800bde8c.h"
 #include "game/animation/scene_effects.h"
 #include "game/match_setup/match_main.h"

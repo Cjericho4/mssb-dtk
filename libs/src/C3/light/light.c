@@ -1,6 +1,6 @@
 #include "C3/light/light.h"
 #include "C3/charPipeline.h"
-#include "Unknown/File_0x800acf14.h"
+#include "system/memory_stack.h"
 
 static GXColor lightingDataArray __attribute__((aligned(4)));
 static u8 maybeDoLighting;

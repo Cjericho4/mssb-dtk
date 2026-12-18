@@ -11,7 +11,7 @@
 #include "Unknown/File_0x800b0724.h"
 #include "C3/control/frustum.h"
 #include "Dolphin/stl.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 
 void fn_800521B0(void);
 

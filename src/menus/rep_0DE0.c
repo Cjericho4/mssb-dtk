@@ -11,7 +11,7 @@
 #include "C3/charPipeline.h"
 #include "C3/control/frustum.h"
 #include "Dolphin/GX/GXTransform.h"
-#include "Unknown/File_0x800acf14.h"
+#include "system/memory_stack.h"
 #include "Unknown/File_0x800bd478.h"
 #include "Unknown/File_0x800bda94.h"
 #include "Unknown/File_0x800bdd74.h"

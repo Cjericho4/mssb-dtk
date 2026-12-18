@@ -1,12 +1,12 @@
 #include "Unknown/particle_effects.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 #include "Dolphin/mtx.h"
 #include <string.h>
 #include "Dolphin/GX/GXTexture.h"
 #include "Dolphin/GX/GXTev.h"
 #include "Dolphin/GX/GXPixel.h"
 #include <math.h>
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 
 static u8 particleGroups[0x600];
 static u8 particleNodes[0x78000];

@@ -1,5 +1,5 @@
 #include "Unknown/File_0x80023b04.h"
-#include "Unknown/File_0x800acf14.h"
+#include "system/memory_stack.h"
 #include "Unknown/File_0x800bdd74.h"
 #include "HugeAnimStruct.h"
 

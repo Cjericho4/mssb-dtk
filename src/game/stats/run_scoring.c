@@ -4,7 +4,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/hud/hud_gauges.h"
 #include "game/hud/hud_scoreboard.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "game/match_setup/pause_menu.h"
 
 // .text:0x0009C794 size:0x35C mapped:0x806DB828

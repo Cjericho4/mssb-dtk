@@ -1,5 +1,5 @@
 #include "Unknown/File_0x800bd8c4.h"
-#include "Unknown/File_0x800acf14.h"
+#include "system/memory_stack.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
 #include "game/stadium/stadium_framework.h"

@@ -34,10 +34,10 @@
 #include "Unknown/File_0x800204cc.h"
 #include "Unknown/File_0x8004abd8.h"
 #include "Unknown/File_0x8004cc18.h"
-#include "Unknown/File_0x80021410.h"
+#include "sound/File_0x80021410.h"
 #include "Unknown/File_0x800203e0.h"
 #include "Unknown/File_0x80052f98.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "HugeAnimStruct.h"
 
 

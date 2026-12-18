@@ -25,10 +25,10 @@
 #include "Unknown/orderchange.h"
 #include "Unknown/File_0x8004ca6c.h"
 #include "Unknown/File_0x80050760.h"
-#include "Unknown/File_0x80062a50.h"
-#include "Unknown/File_0x800628d4.h"
+#include "sound/File_0x80062a50.h"
+#include "sound/File_0x800628d4.h"
 #include "Unknown/File_0x80050138.h"
-#include "Unknown/File_0x800acf14.h"
+#include "system/memory_stack.h"
 
 void addOrRemoveCharacterToTeam(s32 team, s32 charID, BOOL add);
 void captainSelect_setModelVisible(int idx, int flag);

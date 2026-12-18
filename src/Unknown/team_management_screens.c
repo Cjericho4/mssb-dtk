@@ -9,7 +9,7 @@
 #include "game/challenge/challenge_state.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/challenge/star_mission_data.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 #include "musyx/musyx.h"
 
 extern struct {

@@ -3,7 +3,7 @@
 #include "C3/anim.h"
 #include "C3/geoPalette.h"
 #include "C3/skinning.h"
-#include "Unknown/File_0x800acf14.h"
+#include "system/memory_stack.h"
 #include "Dolphin/OS/OSError.h"
 #include "string.h"
 

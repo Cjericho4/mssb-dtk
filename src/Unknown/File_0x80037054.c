@@ -2,7 +2,7 @@
 #include <math.h>
 #include "mssbTypes.h"
 #include "Dolphin/mtx.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x8001b80c.h"
 #include "Unknown/File_0x8004b7f4.h"
 #include "Unknown/File_0x800bdd74.h"

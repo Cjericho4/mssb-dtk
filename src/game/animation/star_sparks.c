@@ -6,7 +6,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "Unknown/File_0x8001b728.h"
 #include "Unknown/File_0x80052734.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Dolphin/mtx.h"
 #include "Dolphin/rand.h"
 #include "Dolphin/stl.h"

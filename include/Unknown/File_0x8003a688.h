@@ -5,7 +5,7 @@
 #include "Dolphin/gx.h"
 #include "C3/geoPalette.h"
 #include "Unknown/File_0x80034e20.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 
 #define TEX_SLOT_COUNT 13
 #define SHADOW_SLOT_COUNT 64

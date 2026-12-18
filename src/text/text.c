@@ -7,7 +7,7 @@
 #include "Unknown/File_0x800363d8.h"
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/File_0x8000a0ac.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 
 /* A draw request passed to addDrawCallback; draw receives the entry itself. */
 typedef struct TextRenderEntry {

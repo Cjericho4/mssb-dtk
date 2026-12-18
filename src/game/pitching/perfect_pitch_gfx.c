@@ -11,7 +11,7 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/stl.h"
 #include "stl/math.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x8005268c.h"
 #include "Unknown/File_0x80052734.h"
 #include "C3/actor/actorAnim.h"

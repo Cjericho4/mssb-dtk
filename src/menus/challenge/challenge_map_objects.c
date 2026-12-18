@@ -5,7 +5,7 @@
 #include "C3/light/light.h"
 #include "C3/actor/act.h"
 #include "C3/actor/actorAnim.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "stl/math.h"
 #include "static/UnknownHomes_Static.h"

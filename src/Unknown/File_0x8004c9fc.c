@@ -16,7 +16,7 @@
 #include "PowerPC_EABI_Support/MSL_C/MSL_Common/rand.h"
 #include "Unknown/File_0x80050760.h"
 #include "Unknown/File_0x80050fe8.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/File_0x80034cec.h"
 #include "Unknown/File_0x800363d8.h"

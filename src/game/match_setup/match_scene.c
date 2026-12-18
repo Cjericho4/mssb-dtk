@@ -20,7 +20,7 @@
 #include "Unknown/File_0x8003649c.h"
 #include "Unknown/File_0x800363d8.h"
 #include "Unknown/File_0x80069a98.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 
 // Drawing-script node of a pause-menu screen.
 typedef struct PauseMenuScene {

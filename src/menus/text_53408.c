@@ -8,9 +8,9 @@
 #include "menus/text_35EC0.h"
 #include "Dolphin/GX/GXPixel.h"
 #include "Unknown/File_0x80035838.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x80034e20.h"
-#include "Unknown/dvdsys.h"
+#include "file/dvdsys.h"
 #include "menus/menu_work.h"
 #include "HugeAnimStruct.h"
 

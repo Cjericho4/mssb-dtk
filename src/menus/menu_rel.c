@@ -3,7 +3,7 @@
 #include "Unknown/File_0x8001e460.h"
 #include "Unknown/File_0x8001f228.h"
 #include "Unknown/File_0x80062674.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/graphic.h"
 
 extern MenuControl *menuControlVariables;

@@ -50,7 +50,7 @@ seen: main/Unknown/model, menus/menus/challenge/challenge_map_actors, menus/menu
 
 ### Global access through a cast gives base-in-r0 codegen → declare the global as an array of the struct
 `(PadInput *)&AtBat_ButtonInput1` scored 86.8. `extern PadInput AtBat_ButtonInput1[4]`, indexed directly, scored 97.4 and matched the target's addressing. An extern struct's fields (`lbl.field`) gave the target's lwz; sth; cmplwi order where a pointer local did not. A store through a cast (`((PadInput *)&g_PadInput)[port].rep |= ...`) also counts as an unknown store: MWCC forgets the values it forwarded from earlier pointer-global stores and reloads them, where the target keeps them in registers. Declaring `g_PadInput` as `PadInput[4]` in `UnknownHomes_Static.h` took fn_2_54BB0 from 88.03 to 95.33 and changed no other unit.
-seen: menus/menus/menu_camera, menus/menus/records_screen, menus/menus/text_3C03C, Unknown/File_0x800a7670, menus/menus/dictionary
+seen: menus/menus/menu_camera, menus/menus/records_screen, menus/menus/text_3C03C, file/dvd_cancel_callback2, menus/menus/dictionary
 
 ### Pointer local for an array element vs plain indexing → measure both
 These levers conflict and each won somewhere. Constant indices into one global array: plain access gave 100 and a pointer local per element gave 92.43, because the pointer reloads lis/addi. One element used many times at a variable index: `Runner *r = &g_Runners[i];` was right. `scoutState.entries[i]` indexing took a function from 88.3 to 99.8. A `CharacterStats *` local into inMemRoster did not match, and direct `inMemRoster[team][player]` did.
@@ -72,11 +72,11 @@ seen: main/Unknown/File_0x8001fe00
 
 ### Frame size differs but the instructions match → size the highest-addressed local
 Only frame rounding shows a local's size. Sweep the highest local: a 0x20 guess gave a 0x50 frame against the target's 0x40, and 0x14 to 0x1C all match. `char buf[32]` in place of `u8 buf[0x28]` removed a 0x10 overshoot (99.97 to 100). An unused pad local is dropped, so `f32 sc[4]` gives the slot. Also count saved registers: seven give a 0x30 frame, six give 0x20. When the target frame or local offsets are 4 to 8 bytes larger with no extra local in sight, the target expanded a `static inline` helper: each of its locals keeps its own slot even when it lives in a register. File_0x800dfdd4 matched by ending two functions with `blockMean(out)` (one `s32 sum` local: block and acc moved up 4) and by reading a Huffman leaf through `getByte` (frame 0x28 to 0x30).
-seen: main/Unknown/File_0x800dfdd4, Unknown/File_0x800b0cb8, game/game/stadium/sta_c5, main/text/text, debug/debug/rep_0610 and 1 more
+seen: main/Unknown/File_0x800dfdd4, system/scene_task_run, game/game/stadium/sta_c5, main/text/text, debug/debug/rep_0610 and 1 more
 
 ### Struct size or padding wrong → fix the shared struct, not each field offset
 CHANNEL_DEFAULTS was 1 byte, but the target strides 9 (`mulli 9`). Making it 9 bytes moved inpGetChannelDefaults from 34.12 to 97.94. A local 9-byte shadow type helped some functions and hurt others. The target's `mulli 0x2c` means a 0x2C entry; the header had 0x24, which put voices at 0x908 instead of 0xB08. Start and update views overlap, so the size is 0x1C. A padding divide that rounds down moves the next field early, so check each padding divide for exact multiples. `ATTRIBUTE_ALIGN(16)` on a struct the target rounds to 8 gave .bss 880 against 872.
-seen: main/Musyx/snd_midictrl, main/Musyx/synth_vsamples, main/Unknown/model, main/Unknown/File_0x800a64e0
+seen: main/Musyx/snd_midictrl, main/Musyx/synth_vsamples, main/Unknown/model, main/file/disk_read
 
 ### A loop or stride walks past a struct's declared size → the field is an array, check the gap to the next field
 Stride times count equal to the byte gap to the next known field proves an array. In wall_ball, 7 x 0x2C fits the gap to 0x860. In chain_chomp_sprint, stride 12 over 0..99 gives `VecXYZ[100]`. In ball_physics, indexing `pastCoordinates[i]` past its declared 27 entries matched (98.88 to 100). A base-pointer local was 4 to 10 points worse. Record the real extent in the checkpoint and leave the shared struct alone.
@@ -92,7 +92,7 @@ seen: main/Unknown/File_0x800639bc, thirteen-small pass (handleBallRollInWater),
 
 ### Frame larger or smaller than the target → measure block scope against function-scope hoisting
 Two loops with their own locals reserve two sets of slots. Block scope gave the target's larger frame in fn_3_C82B4 (0xc0 to 0xf0, 95.30%). Hoisting to function scope gave the smaller frame in fn_3_C4F00 (0xc0 to 0x90, 86.10 to 94.12). Locals live across calls need more saved GPRs. Scoping them away from the calls matched the target's -0x20 frame in manageFileReadingProcess.
-seen: game/game/stadium/sta_c1, main/Unknown/File_0x80037054, main/Unknown/dvdsys
+seen: game/game/stadium/sta_c1, main/Unknown/File_0x80037054, main/file/dvdsys
 
 ### Cached local scores worse than re-reading the field → re-read the field at each use
 A `hdr` local in actRelated scored worse. Re-reading `act->header` at each use matched. Caching charID and starIdx gave a 0x30 frame and fell from 93.50 to 79.93. Exception: READ_TREE copies the reader into a local at its start, as the target does, and took fn_800E4FF4 from 50 to 97.8.

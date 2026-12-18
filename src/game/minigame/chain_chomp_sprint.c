@@ -19,7 +19,7 @@
 #include "Unknown/File_0x8004c094.h"
 #include "Unknown/File_0x800204cc.h"
 #include "Unknown/particle_effects.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/stl.h"
 #include "stl/stdlib.h"

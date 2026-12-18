@@ -4,7 +4,7 @@
 #include "Unknown/File_0x80057c08.h"
 #include "Unknown/File_0x80058050.h"
 #include "Unknown/File_0x80061b9c.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 
 typedef struct MenuLabel {
     /* 0x0 */ u8 _0[8];

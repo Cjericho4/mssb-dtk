@@ -3,11 +3,11 @@
 #include "game/match_setup/match_loading.h"
 #include "Dolphin/vi.h"
 #include "Unknown/spani_default.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x800204cc.h"
 #include "musyx/musyx.h"
 #include "text/text.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 #include "Dolphin/GX/GXFifo.h"
 #include "Dolphin/GX/GXGeometry.h"
 #include "Dolphin/GX/GXLight.h"
@@ -15,7 +15,7 @@
 #include "Dolphin/GX/GXFrameBuffer.h"
 #include "Dolphin/GX/GXTransform.h"
 #include "Dolphin/GX/GXPixel.h"
-#include "Unknown/File_0x800a7568.h"
+#include "file/dvd_cancel.h"
 
 // .text 0x80069B68-0x8006C0D0: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20). The title / boot-sequence scenes.

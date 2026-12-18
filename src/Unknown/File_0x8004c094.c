@@ -1,7 +1,7 @@
 #include "Unknown/File_0x8004c094.h"
 #include "Dolphin/stl.h"
 #include "Unknown/File_0x8001b728.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 
 // 0x8004C094-0x8004C5F8: one translation unit by its .sdata and literal pool
 // (docs/splits.md, 2026-11-21): spawnDust plus fn_8004C108, fn_8004C19C and

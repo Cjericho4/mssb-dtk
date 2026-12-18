@@ -100,11 +100,11 @@ seen: game/game/fielding/fielder, game/game/stadium/sta_c2, game/game/stadium/st
 
 ### Field read through lhz, lha, lhax or an (s16) cast → the load's opcode sets the field's signedness
 `lhz` means u16 and `lha` means s16. Retyping InputStruct._08 to u16 took atBat_Fielders from 98.95% to 100%. An `(s16)` cast gave `lhax` on starRankTextIDs. An s16 array subscript did not give `lhax` on dictionary.
-seen: game/game/fielding/fielder, main/Unknown/File_0x80021ac8, main/Unknown/File_0x80056ae4, main/Unknown/File_0x80056f70, and 5 more
+seen: game/game/fielding/fielder, main/file/character_files, main/Unknown/File_0x80056ae4, main/Unknown/File_0x80056f70, and 5 more
 
 ### clrlwi on an argument at each call site → declare the callee parameter u8, not casts at the call sites
 Call-site `(u8)` casts made fn_3_C597C worse (98.76% to 98.32%). A u8 parameter raised thwomp_slamControl from 96.78% to 97.28%. A cast on a call result matched in sta_c2, so check which side the target truncates.
-seen: game/game/stadium/sta_c2, game/game/stadium/sta_c1, main/Unknown/File_0x8003ae64, main/Unknown/File_0x8004617c, and 4 more
+seen: game/game/stadium/sta_c2, game/game/stadium/sta_c1, main/mcard/mcard_scene, main/Unknown/File_0x8004617c, and 4 more
 
 ### slwi or clrlslwi on an index or slot → int for slwi, u8 for clrlslwi; check each site
 `slwi` means a 32-bit zero-extended value. `clrlslwi 16,3` means a u16 index. A u8 slot re-extends at every word index, and `int slot` matched in captain_select. The same int change gave an inlined reader a clrlslwi in kinoko (70.87% to 99.67%).
@@ -140,7 +140,7 @@ seen: game/batting/batter_ai, game/game/fielding/fielder_ai, game/game/stadium/s
 
 ### Operand or statement order differs (add, subf, store) → write the operands and statements in the target's order
 `lo + heap + 7` kept the target's add order, while `lo + (heap + 7)` dropped _OSAllocFromHeap to 73.7. `winnerCd == humanTeamNumber` and the reverse gave different subf operands. `*p = old + 1` left a dead zero-extend, unlike `*p += 1`.
-seen: main/Unknown/File_0x80039aa8, main/Unknown/File_0x8004abd8, main/Unknown/File_0x800acf14, menus/menus/main_menu, and 3 more
+seen: main/Unknown/File_0x80039aa8, main/Unknown/File_0x8004abd8, main/system/memory_stack, menus/menus/main_menu, and 3 more
 
 ### Mask written as ~N, or as shift then mask → write the literal or the mask form the target shows (andi. or rlwinm)
 `&= ~0x20` gave rlwinm, and the literal 0xFFDF gave the target's andi. `obj->_99 &= 0xFB` took fn_3_D196C from 93.72% to 99.71%. A halfword shifted by 16 after a load folds to zero, so mask first. `& 0xFF` matched clrlwi where a `(u8)` cast did not.
@@ -168,7 +168,7 @@ seen: game/game/stadium/sta_c4, main/Unknown/File_0x8002399c, menus/menus/captai
 
 ### Global or field reloaded before each compare, or a load kept after a store → declare it volatile, or drop const from the pointer parameter
 Without volatile, lbl_803CC144 was loaded once and fn_800A8518 stayed at 89.8%. Flags set by async callbacks kept their loads only as volatile views. A `const T *` parameter let MWCC hoist loads, and dropping const took allocateGraphicsSlot from 85 to 100.
-seen: main/Unknown/File_0x800a8518, twelve-small pass, practice_loadingRelated, debug REL, and 1 more
+seen: main/sound/jukebox, twelve-small pass, practice_loadingRelated, debug REL, and 1 more
 
 ### Flag built from compares with branches, where the target is branchless → accumulate with |= into a u8, or write the if/else in the target's order
 `u8 f = 0; f |= (a == b);` matched the target's rlwimi pattern (fn_3_12EE68 86.39% to 99.87%). `x = (y != 0)` gave neg, or and srwi. Combined `((a) | (b)) != 0` matched at 100%, while `||` with a BOOL return gave 88.36%.
@@ -176,7 +176,7 @@ seen: game/game/ball/ball_fielder_collision, game/game/minigame/barrel_batter, m
 
 ### u64 field read as f32 calls __cvt routines, or a u64 argument → raw f32 pointer read, or a u64 parameter
 A u64 field used as f32 called `__cvt_dbl_usll` and `__cvt_ull_flt`. `*(f32 *)((u8 *)p + off)` removed them (44.86% to 50.20%). A u64 argument takes register pair r5:r6, so the prototype has no extra int. `(s64)(4 << shiftAmt)` matched where the 64-bit shift form did not.
-seen: debug/debug/rep_7730, game/game/fielding/fielder, main/Unknown/File_0x8003ae64, twelve-small pass
+seen: debug/debug/rep_7730, game/game/fielding/fielder, main/mcard/mcard_scene, twelve-small pass
 
 ### Sign-bit or negative test (< 0, >= 0, >> 31) → write the test the target shows, since the spellings are not interchangeable
 `t < 0` gave the target's sign-bit insert where a `& 0x8000` test did not. `(u32)x >> 31` gave extsb and srwi when the if body falls through. `*(s32 *)(S + 0x78)` gave one cmpwi for `< 0` and `== 0`. `x--; if ((s8)x < 0)` needs two statements.
@@ -192,7 +192,7 @@ seen: game/game/minigame/barrel_batter, main/Unknown/File_0x80008E00, main/Unkno
 
 ### Sentinel compare on an unsigned value (-1, 0xFF, 0xFFFF) → compare the target's immediate form, and return BOOL
 `val != -1` on an unsigned byte is a different compare from `val != 0xFF`. An int helper returning 0xFFFF on a miss matched cmplwi 0xffff (99.87%, against 98.96% for a u16 helper).
-seen: main/Unknown/File_0x80062be4, main/Unknown/File_0x80069b68, menus/menus/character_select/character_select, Unknown/File_0x80062764.c
+seen: main/Unknown/File_0x80062be4, main/Unknown/File_0x80069b68, menus/menus/character_select/character_select, sound/menu_sound.c
 
 ### Signed value compared with an unsigned frame, global or threshold → keep the threshold signed, or sign-extend the stored value
 The frame comparison promotes a signed threshold to unsigned, as the target does. Recruitment compares a sign-extended stored captain with an unsigned global. A u16 cast truncated negative limits, so the signed table load stayed.
@@ -230,7 +230,7 @@ seen: menus/menus/menu_music, main/Musyx/snd_midictrl
 
 ### Target divides by 125000, or multiplies a 64-bit value by 1000000 → SDK time macros on an OSTime
 `lwz 0xF8(0x80000000); srwi 2; mulhwu 0x431BDE83; srwi 15; bl __div2i` is `ticks * 8 / (OS_TIMER_CLOCK / 125000)`, which is `OSTicksToMicroseconds(ticks)`. Write the macro on an OSTime local or expression. Two u32 fields that are added with a manual carry are one u64. Fixing both in movie.c took MovDecodeThread 30.87 to 53.73 and showed a term the draft had left out. `tools/match_divisors.py` finds these.
-seen: main/Unknown/movie
+seen: main/movie/movie
 
 ### u16 local reused through `&=` and `%=` → compound assignments, not one expression or a cast
 calculateTextBlockWidth masks, remaps and wraps a glyph code in place: the target keeps raw load, masked value and cell in one saved register. `glyph = table[(u16)glyph] & 0x7FFF` splits them. `glyph = table[glyph]; glyph &= 0x7FFF; glyph %= 0x844;` on one `u16` gave the target's shape and frame. The control code needs the same form, `code = glyph; code &= 0x3FFF;`, so that it masks the raw register. The same form fixed DrawText.

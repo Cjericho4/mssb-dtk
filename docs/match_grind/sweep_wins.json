@@ -344,7 +344,7 @@
  {
   "rule": "perm",
   "bucket": "REORDER/OPCODE",
-  "unit": "main/Unknown/File_0x80021ac8",
+  "unit": "main/file/character_files",
   "function": "fn_800227E4",
   "from": 95.598,
   "to": 96.049,
@@ -353,7 +353,7 @@
  {
   "rule": "loop",
   "bucket": "REORDER/OPCODE",
-  "unit": "main/Unknown/File_0x80021ac8",
+  "unit": "main/file/character_files",
   "function": "fn_800227E4",
   "from": 96.049,
   "to": 96.377,
@@ -992,7 +992,7 @@
  {
   "rule": "decl",
   "bucket": "REORDER/OPCODE",
-  "unit": "main/Unknown/File_0x800a9520",
+  "unit": "main/system/controller",
   "function": "readControllers",
   "from": 78.273,
   "to": 79.029,
@@ -1001,7 +1001,7 @@
  {
   "rule": "type",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x800a9520",
+  "unit": "main/system/controller",
   "function": "readControllers",
   "from": 80.581,
   "to": 80.64,
@@ -1010,7 +1010,7 @@
  {
   "rule": "type",
   "bucket": "SIZE_DIFF",
-  "unit": "main/Unknown/File_0x800a9520",
+  "unit": "main/system/controller",
   "function": "readControllers",
   "from": 85.448,
   "to": 85.506,
@@ -1037,7 +1037,7 @@
  {
   "rule": "decl",
   "bucket": "REG:gv",
-  "unit": "main/Unknown/File_0x800acf14",
+  "unit": "main/system/memory_stack",
   "function": "_OSAllocFromHeap",
   "from": 93.947,
   "to": 95.0,

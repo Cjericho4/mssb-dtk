@@ -2,7 +2,7 @@
 #define __GAME_SOUND_SOUND_BANK_LOADING_H_
 
 #include "mssbTypes.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 
 void fn_3_90754(u8 *base, u8 a, u8 b);
 int fn_3_90764(void);

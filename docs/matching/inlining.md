@@ -81,7 +81,7 @@ seen: debug/debug/rep_0610, debug/debug/rep_7730, game/game/minigame/minigame_fr
 
 ### Our build emits a helper symbol the target lacks → make it static inline
 A plain `static` helper leaves an out-of-line copy or an unreferenced symbol. `static inline` removed it at the same score (97.23%). Helpers with no symbol in the target were inlined in the original, so making them `static inline` matched the symbol set. If the helper's body belongs in its caller, fold it there. settingValuesTo0 split into six static helpers, each with its own loop counter, scored 97.65 (98.06 as `static inline`). One body sharing a single `i` across all the loops gave 100: separate counters had changed how the zero constant and the counter were coalesced. When the helper's literals lead the pool (hw_volconv), the original was a plain `static`; see literal-pool.md. The out-of-line copy also adds its own extab/extabindex entry, and its pool constants come first: File_0x8004207c extab 66.7 to 100 and `.sdata2` order fixed by `static inline` alone.
-seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/text_744C8, main/Unknown/File_0x800b0a14, menus/menus/settings_reset and 5 more
+seen: main/Musyx/hw_volconv, main/Musyx/s_data, menus/menus/text_744C8, main/system/scene_task_list, menus/menus/settings_reset and 5 more
 
 ### Constant argument folds in our build but not the target → define before use, or use a macro
 Defining fn_1_18E04 before its uses and calling it with `0.0f` reproduced the target's inlined copy. Expanding sin(0) and cos(0) by hand scored lower. A `long` parameter kept an inlined `li; cmpwi` unfolded, and `FADE_OUT_MUSIC(frames)` matched both forms (m_sound). `#pragma opt_propagation off` only probed the difference.
@@ -110,7 +110,7 @@ seen: game/game/batting/at_bat_results, main/Unknown/File_0x8005268c, main/Musyx
 
 ### Inlined arguments land in swapped registers → declare parameters in the target's order
 A standalone `mcardCrc16(data, len)` inlined with its arguments swapped. `static inline mcardChecksum(s32 length, u8* data)`, with the parameters reversed, matched. A `u32` return instead of `u8` changed a stuck register (rep_00B0). Interleaving int and float parameters changes register numbering, and 34 of 35 orders gave identical bytes.
-seen: main/Unknown/mcard, debug/debug/rep_7BF0, debug/debug/rep_00B0 and 1 more
+seen: main/mcard/mcard, debug/debug/rep_7BF0, debug/debug/rep_00B0 and 1 more
 
 ### Library abs or fabs leaves a bl or changes temps → ABS macro or two-statement form
 The target's abs was branchless (subf, srawi 31, xor, subf). Library `abs()` gave a `bl abs` and a 32-byte frame. `d = a - b; if (d < 0) d = -d;` moved one function from 59.76 to 66.38, and the ABS() macro moved another from 87.23 to 87.67. Where the target branches, `if (x < 0) x = -x;` matched. MSL `fabs` gave different temps than the macro form.
@@ -196,11 +196,11 @@ seen: main/Unknown/File_0x800bd548
 
 ### Address temp such as `&p[1]` takes the highest register in an inlined copy, the lowest in the standalone → pass it to a static inline helper
 A loop fills two neighbouring elements. Standalone, the target has p r7, i r6, zero r5, `&p[1]` r3. Inlined into another function, it has `&p[1]` r7, i r6, p r5, zero r3. A `q = &p[1]` local declared first fixes the inlined copy but breaks the standalone. Move the two-element body into `static inline void initPair(T *head, T *tail)`, call it as `initPair(&p[0], &p[1])`, and declare `int i` before `p`. One body then gives both allocations. An inlined argument gets its register number as a helper local, so it goes ahead of the caller's own.
-seen: main/Unknown/File_0x800b0a14
+seen: main/system/scene_task_list
 
 ### `a->prev->next = a->next` loads next before prev, target loads prev first → read prev through a static inline getter
 With `a` a global pointer, MWCC loads the right side first in every plain form: locals for prev or next, casts, field retyping, and helpers that do the store. `getPrev(a)->next = a->next` with `static inline T *getPrev(T *item) { return item->prev; }` loads prev first. The getter must take the item as a parameter; one that reads the global itself changes nothing. Using a getter for next as well swaps the loads back.
-seen: main/Unknown/File_0x800b0a14
+seen: main/system/scene_task_list
 
 ### `&arr[1]` of a stack array is numbered before the pointer locals, target after → fill it in a static inline
 fn_8000A0AC picks two source pointers, fills `InterpPoint pts[4]` from them and passes `&pts[0]` to `&pts[3]` to a call. The target has the pointers in r9 and r10 and `&pts[1]` in r11; ours gave the address r9 in every declaration order, with pointer locals for the elements, and with the copies or the call in helpers (99.62). The address is the function's own temporary, and the pointers must be numbered before it, so they belong to an inlined function: `static inline void getPathPoints(pts, from, to)` holds both the selection and the copies. The selection alone in a helper with out-parameters is not enough.

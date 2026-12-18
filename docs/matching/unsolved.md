@@ -33,7 +33,7 @@ seen: game/game/stadium/sta_c4, game/game/stadium/sta_c2, bowser, game/game/stad
 
 ### Only register numbers differ, instructions match → permutation search plateaus; stop after a few variants
 `_OSAllocFromHeap` plateaued at 93.68% under declaration, expression and statement permutations, and a 216-combination brute force. `fn_1_5544` stayed at 94.76% after four variants. The target hoists two `lis` high halves into callee-saved bases, and ours hoists one and rematerializes the other. Spill-slot offset comparison is untested.
-seen: main/Unknown/File_0x800acf14, debug/debug/rep_0138, menus/menus/challenge/challenge_map_objects, game/game/stadium/sta_c1 and 4 more
+seen: main/system/memory_stack, debug/debug/rep_0138, menus/menus/challenge/challenge_map_objects, game/game/stadium/sta_c1 and 4 more
 
 ### Float constant register, load order or reuse differs → no lever yet
 The f0 zero constant `lbl_3_rodata_B20` sits in f0 at 27 of 31 sites in the target and at one site in ours. Ours gives it the highest free volatile FPR, the target the lowest. A named `f32 zero` local dropped `fn_3_3C270` from 99.74 to 92.26. The target reloads a float constant at each use in a loop (`fn_1_21040`), and ours keeps one copy. A `-1.0` constant swaps registers with `v.x` in `fn_2_6A708`, and `*=`, `-1*v` and comma forms did not fix it.

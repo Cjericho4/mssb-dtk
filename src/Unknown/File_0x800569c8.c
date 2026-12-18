@@ -1,6 +1,6 @@
 #include "Unknown/File_0x800569c8.h"
 #include "Unknown/File_0x80056120.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
 
 typedef struct MenuLabel {

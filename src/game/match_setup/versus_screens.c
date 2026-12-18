@@ -10,7 +10,7 @@
 #include "game/camera/camera.h"
 #include "static/UnknownHomes_Static.h"
 #include "Unknown/File_0x800204cc.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "game/ball/ball_physics.h"
 #include "game/pitching/pitcher.h"
 #include "game/batting/batter.h"

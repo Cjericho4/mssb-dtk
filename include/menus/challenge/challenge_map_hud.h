@@ -2,7 +2,7 @@
 #define __MENUS_CHALLENGE_CHALLENGE_MAP_HUD_H_
 
 #include "mssbTypes.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 
 void fn_2_8782C(void);
 void fn_2_87998(DrawingSceneStruct *node);

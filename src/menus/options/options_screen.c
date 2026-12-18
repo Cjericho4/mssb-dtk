@@ -8,8 +8,8 @@
 #include "musyx/musyx.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "Unknown/File_0x800204cc.h"
-#include "Unknown/File_0x800b0a14.h"
-#include "Unknown/File_0x80021410.h"
+#include "system/scene_task_list.h"
+#include "sound/File_0x80021410.h"
 #include "Unknown/File_0x800625a4.h"
 #include "C3/geoPalette/DisplayObject.h"
 

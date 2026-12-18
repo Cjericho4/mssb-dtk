@@ -5,7 +5,7 @@
 #include "text/text.h"
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/File_0x8003649c.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x80034cec.h"
 extern u8 animRelated[0x124];
 #define REP_HEADER_DATA_FN getRepHeaderData_outsIndicator

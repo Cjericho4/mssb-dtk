@@ -3,13 +3,13 @@
 #include "static/UnknownHomes_Static.h"
 #include "text/text.h"
 #include "Unknown/File_0x80034e20.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x80034cec.h"
 #include "Unknown/File_0x80056ae4.h"
 #include "Unknown/File_0x80056f70.h"
 #include "Unknown/File_0x800572c0.h"
 #include "Unknown/orderchange.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 #include "challenge/challenge_progress.h"
 
 // The team-management state this unit touches; see TEAM_MANAGEMENT_LOCAL_VIEW

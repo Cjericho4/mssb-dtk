@@ -11,7 +11,7 @@
 #include "Unknown/File_0x80034e20.h"
 #include "Unknown/File_0x8003649c.h"
 #include "Unknown/File_0x800363d8.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_hudScoreboard
 #include "header_rep_data.h"
 #include "game/match_setup/pause_menu.h"

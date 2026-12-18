@@ -1,5 +1,5 @@
 #include "Unknown/File_0x80039aa8.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Unknown/graphic.h"
 #include "Unknown/sprt.h"
 #include "Dolphin/GX/GXFrameBuffer.h"

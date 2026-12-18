@@ -16,7 +16,7 @@
 #include "header_rep_data.h"
 #include "static/UnknownHomes_static.h"
 #include "game/sound/m_sound.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 #include "HugeAnimStruct.h"
 
 extern u8 lbl_3_data_4710[2];

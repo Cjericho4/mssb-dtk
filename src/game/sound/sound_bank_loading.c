@@ -3,11 +3,11 @@
 #include "game/challenge/star_mission_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
-#include "Unknown/File_0x80021410.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "sound/File_0x80021410.h"
+#include "system/scene_task_list.h"
 #include "Unknown/File_0x8003649c.h"
 #include "Unknown/File_0x80034cec.h"
-#include "Unknown/File_0x800acf14.h"
+#include "system/memory_stack.h"
 #include "Unknown/mb_subfunc.h"
 
 extern u8 unkCharacterArray[32];

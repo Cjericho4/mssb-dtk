@@ -548,7 +548,7 @@ supports a name: whichever unit holds `captainSelectUnloadCSSLoadRelated` at
 
 ### Units renamed in the 2026-12-17 naming round
 
-Renames and moves only: no unit boundary changed. The evidence is in each unit's own symbols. Paths are under `src/menus` unless they start with `game/`. Merges the
+Renames and moves only: no unit boundary changed. The evidence is in each unit's own symbols. Paths are under `src/menus` unless they start with `game/`, `src/` or `libs/src/` (the DOL units that were in `src/Unknown`). Merges the
 `.data` layout suggests (for example `text_33E70`/`text_35EC0` into `challenge/challenge_board.c`, or the
 `text_744C8`..`text_8082C` run) are still to be link-tested in their own change.
 
@@ -582,6 +582,37 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `challenge/challenge_map_objects.c` | `rep_1028.c` | inferred | the 29 map objects at `g_Challenge+0x21E0` and their state tables |
 | `game/sound/sound_bank_loading.c` | `game/match_setup/character_loading.c` | med | match-load steps that load and free sound banks; no model or animation loading |
 | `game/ball/ball_collision_burst.c` | `game/ball/ball_contact_burst.c` | med | burst on ball-vs-stadium collision, not bat-ball contact |
+| `src/system/main.c` | `Unknown/File_0x80008e00.c` | high | main, PostRetraceCallback, checkResetRequested; main's TU by its .sbss |
+| `src/system/loader_files.c` | `Unknown/File_0x800096dc.c` | inferred | PrepFilesToBeLoaded only; strings aaaa.dat/ZZZZ.dat, s32ProgId |
+| `src/system/rel_loader.c` | `Unknown/File_0x800097a0.c` | high | handleLoadingProcess: OSLink/OSUnlink, "Load dll. (%d) at %x", relFileTable (rel_loader.md) |
+| `src/sound/sound_setup.c` | `Unknown/File_0x800211f0.c` | high | f_initSound, sndSetHooks allocator, audio groups, audioFileLoaderTask |
+| `src/file/character_files.c` | `Unknown/File_0x80021ac8.c` | med | CharacterFiles/StadiumFiles/HandPoseEventSetFiles tables and the ARAM file-load queue |
+| `src/system/progressive_mode.c` | `Unknown/File_0x80023cf4.c` | high | OSSetProgressiveMode setter/getters and the .sbss flag |
+| `src/system/sub.c` | `Unknown/sub.c` | high | own "sub.c" literal; mixed helpers (gOz_GXSetTexture, VecRing, LERP); move only |
+| `src/mcard/mcard_scene.c` | `Unknown/File_0x8003ae64.c` | med | sceneDrawingLogic, startMemoryCardCheck, mcard* scene tasks; sCardIcon/sCardBanner |
+| `src/mcard/save_data.c` | `Unknown/File_0x80040fe0.c` | med | save image CRC stamp/check, apply loaded data, validation (comments) |
+| `src/mcard/mcard_message_box.c` | `Unknown/File_0x8004a328.c` | med | memory-card message box with its .data table (file comment) |
+| `src/sound/menu_sound.c` | `Unknown/File_0x80062764.c` | med | menu sound helpers: group pushes, playMenuSound, playPlayerSelectedSound (file comment) |
+| `src/sound/menu_music.c` | `Unknown/File_0x8006295c.c` | med | the fx-484 menu music routine ("sound end"), startMenuMusic (menu_music.md) |
+| `src/file/File_0x800a6304.c` | `Unknown/File_0x800a6304.c` | keep | small ring/accumulator on `lbl_803C6780`; purpose unclear, so the placeholder name stays |
+| `src/file/disk_read.c` | `Unknown/File_0x800a64e0.c` | high | SetReadParameters, StartThreadForReadingFromDisk, ReadDataFromDisk, DecompressDiskData, ReadBits |
+| `src/file/dvdsys.c` | `Unknown/dvdsys.c` | high | own "dvdsys.c" literal; move only |
+| `src/file/convert_path.c` | `Unknown/File_0x800a7544.c` | inferred | ConvertPathToEntryNum only (merge candidate, dvdsys.c) |
+| `src/file/dvd_cancel.c` | `Unknown/File_0x800a7568.c` | inferred | handleDVDCancelAndARQRemoval only (merge candidate) |
+| `src/file/dvd_cancel_callback1.c` | `Unknown/File_0x800a75ec.c` | inferred | cancelReadCallback1 only (merge candidate) |
+| `src/file/dvd_cancel_callback2.c` | `Unknown/File_0x800a7670.c` | inferred | cancelReadCallback2 only (merge candidate) |
+| `src/file/dvd_init.c` | `Unknown/File_0x800a76bc.c` | med | initializeDVDSystem; splits.md says it is probably one TU with dvdsys.c |
+| `src/sound/jukebox.c` | `Unknown/File_0x800a8518.c` | high | jukeboxCmd, jukeboxStop, LoadFile, DVD streaming (custom_music.md) |
+| `src/system/controller.c` | `Unknown/File_0x800a9520.c` | high | readControllers, rumble, stick dead zone |
+| `src/system/controller_init.c` | `Unknown/File_0x800a983c.c` | inferred | initInputDevices only (merge candidate with controller.c) |
+| `src/mcard/mcard.c` | `Unknown/mcard.c` | high | own "mcard.c" literal; move only |
+| `src/system/memory_stack.c` | `Unknown/File_0x800acf14.c` | high | the two-ended stack allocator (allocate/free/resize, lo/hi setters) |
+| `src/movie/movie.c` | `Unknown/movie.c` | high | own "movie.c" literal; move only |
+| `src/movie/movie_stream.c` | `Unknown/movie_stream.c` | inferred | move only |
+| `src/sound/sound.c` | `Unknown/sound.c` | high | own "4sound.c" literal; move only |
+| `src/system/scene_task_list.c` | `Unknown/File_0x800b0a14.c` | high | insertSceneTask, removeCurrentDrawingItem, resetAllDrawingStructs |
+| `src/system/scene_task_run.c` | `Unknown/File_0x800b0cb8.c` | high | runSceneTasks only (merge candidate with scene_task_list.c) |
+| `src/system/merge_sort.c` | `Unknown/File_0x800c07bc.c` | high | the stable merge sort (comment), used by particle zsort and collision sorts |
 
 ---
 
@@ -609,8 +640,8 @@ for the exception tables and common symbol layout.
 
 | File in `src/Unknown` | Ranges | Purpose and evidence | Confidence |
 |---|---|---|---|
-| `File_0x800096dc.c` | `.text 0x800096DC-0x800097A0` | `PrepFilesToBeLoaded` resolves two paths. Their file entries now belong to the next unit. | high |
-| `File_0x800097a0.c` | `.text 0x800097A0-0x80009E94`, `.data 0x800E8AA8-0x800E8F44` | `handleLoadingProcess` uses descriptor groups of 3, 3 and 62 entries. Two file entries and the jump table follow. | high |
+| `system/loader_files.c` | `.text 0x800096DC-0x800097A0` | `PrepFilesToBeLoaded` resolves two paths. Their file entries now belong to the next unit. | high |
+| `system/rel_loader.c` | `.text 0x800097A0-0x80009E94`, `.data 0x800E8AA8-0x800E8F44` | `handleLoadingProcess` uses descriptor groups of 3, 3 and 62 entries. Two file entries and the jump table follow. | high |
 | `movie.c` | `.text 0x800AD070-0x800AFBF0`, common `.bss 0x803C78A4-0x803C78C4` | Movie decoding, colour conversion and playback. The texture object precedes four stream commons in a generated object at `0x803C78C4-0x803C7A24`. `NonMatching`. | med |
 | `movie_stream.c` | `.text 0x800AFBF0-0x800B0724`, `.sbss 0x803CC1A8-0x803CC1B0` | `fn_800AFC10` primes the circular buffer. `fn_800B0230` reads from ARAM and `fn_800B03F4` writes to ARAM. The name describes these 12 functions. The original filename is unknown. | inferred |
 
@@ -743,10 +774,10 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 | `src/challenge` | 1 | `challenge_progress.c` — the Challenge-mode star mission and scout flag tables (`.data 0x80109420-0x8010B610`), star drawing on the mission menu, recruitment, intermediate stat buffs and star rank (main.dol `.text` `0x8006C48C-0x8006CEBC`); replaces `Unknown/File_0x8006c48c/7c4/9d8/be4/ca4.c`. The REL half of Challenge mode is `src/game/challenge`. |
 | `src/Unknown/sprt.c` | 1 | the sprite renderer (`AllocateSprite`, `DrawSprite` and its wrappers `DrawNullSprite`, `renderSprite`, `DrawSprite_TexObj`, `setTextRenderingMode`, plus 11 functions without C; main.dol `.text` `0x800B0D28-0x800B2AC8`, `NonMatching`); named by its own `OSPanic` file string. |
 | `src/Unknown/File_0x800bde8c.c` | 1 | the shadow-map pass (`setVectors`, `DrawShadows`/`GetDrawShadows`/`ShouldDrawShadows`, `loadTlutRelated` and eight functions without C; main.dol `.text` `0x800BDE8C-0x800BF074`, `NonMatching`); address-named because the binary gives no file name. |
-| `src/Unknown/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
+| `src/sound/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
 | `src/Unknown/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initShortsHandleCompressedDiskReads`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `NonMatching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
 | `src/Unknown/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `maybeProcessUIUpdates`, `diskReadRelated`, `unregisterObjectByID`, `load_Icon`, `setIndicatorSlotState`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
-| `src/Unknown` | 98 | DOL translation units named by address because their role is not yet identified (98 files as of 2026-11-21: the 2026-11-20 literal-pool merges, then the 2026-11-21 data-order pass in docs/splits.md, which folded 32 small units into larger ones and added gap-only units). Among them: `File_0x80008e00.c` (`main`'s TU with `PostRetraceCallback`), `File_0x8004617c.c` (team management / pause menu), `File_0x8004c9fc.c` (character select, `0x8004C9FC-0x80052188`), `File_0x80021ac8.c` (character / stadium file loading), `File_0x800211f0.c` (sound setup), `File_0x800a8518.c` (the DVD-stream jukebox), `File_0x800a1a70.c` (a sprite/GX helper linked between the OdemuExi2 and exi SDK libraries) and `File_0x800dfdd4.c` (the HVQM4 movie decoder, the last code in the DOL). Two were written by hand (`File_0x800a6304.c`, a small ring-buffer/accumulator with 3/5 functions matched, and `File_0x800a64e0.c`); the rest were promoted from `auto_*` — see below. The text engine's 8 units moved to `src/text` (see above). |
+| `src/Unknown` | 98 | DOL translation units named by address because their role is not yet identified (98 files as of 2026-11-21: the 2026-11-20 literal-pool merges, then the 2026-11-21 data-order pass in docs/splits.md, which folded 32 small units into larger ones and added gap-only units). Among them: `system/main.c` (`main`'s TU with `PostRetraceCallback`), `File_0x8004617c.c` (team management / pause menu), `File_0x8004c9fc.c` (character select, `0x8004C9FC-0x80052188`), `file/character_files.c` (character / stadium file loading), `sound/sound_setup.c` (sound setup), `sound/jukebox.c` (the DVD-stream jukebox), `File_0x800a1a70.c` (a sprite/GX helper linked between the OdemuExi2 and exi SDK libraries) and `File_0x800dfdd4.c` (the HVQM4 movie decoder, the last code in the DOL). Two were written by hand (`file/File_0x800a6304.c`, a small ring-buffer/accumulator with 3/5 functions matched, and `file/disk_read.c`); the rest were promoted from `auto_*` — see below. The text engine's 8 units moved to `src/text` (see above). |
 | `src/executor.c` | 1 | REL glue: `_prolog`, `_epilog`, `_unresolved`. |
 
 ---

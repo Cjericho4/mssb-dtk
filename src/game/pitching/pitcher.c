@@ -24,7 +24,7 @@
 #include "game/stats/stat_tracking.h"
 #include "musyx/musyx.h"
 #include "Unknown/File_0x8001c920.h"
-#include "Unknown/sub.h"
+#include "system/sub.h"
 #include "HugeAnimStruct.h"
 
 /* minigamePlayerSelectedOrder is -1 when no player is selected. This file

@@ -1,6 +1,6 @@
 #include "menus/yd_step.h"
 #include "header_rep_data.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "Dolphin/os.h"
 #include "menus/title_screen.h"
 #include "menus/main_menu.h"

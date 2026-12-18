@@ -1,6 +1,6 @@
 #include "menus/challenge/challenge_message.h"
 #include "game/challenge/challenge_state.h"
-#include "Unknown/File_0x800b0a14.h"
+#include "system/scene_task_list.h"
 #include "text/text.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/pad.h"
