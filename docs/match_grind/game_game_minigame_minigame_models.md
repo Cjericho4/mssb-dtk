@@ -5,6 +5,7 @@
 | mm_SetBarrelColour | pending | 99.57 | The actor base and index use opposite operands of lwzx at +0x20. |
 | mm_SetPiranhaBallColour | pending | 98.00 | The table pointer, the entry offset and the entries address use r7, r4 and r6. The target uses r4, r7 and r0. |
 | mm_SetPiranhaColour | pending | 97.37 | The table pointer, the entry offset and the entries address use r7, r4 and r7. The target uses r4, r8 and r0. |
+| mm_DrawThwompShadow | pending | 99.82 | The height calculation and quad corner setup use different float registers. |
 
 ## pmGetActor
 worked:

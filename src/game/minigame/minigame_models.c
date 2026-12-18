@@ -138,6 +138,13 @@ static inline Actor* pmGetActor(int idx) {
     return ((ActorObjectEntry*)((u8*)(idx * sizeof(ActorObjectEntry)) + (u32)table))->actor;
 }
 
+static inline PMMeshC* pmGetFirstMesh(int idx) {
+    u32 offset = idx * sizeof(PMModelObj);
+    u32 base = (u32)PM_ACTORS->entries;
+    base = offset + base;
+    return ((PMModelObj*)base)->model->parts[0]->b->c;
+}
+
 typedef union _PMMinigame {
     MiniGameStruct;
     SDState sd;
@@ -945,7 +952,7 @@ void mm_FlashBombBarrel(int idx) {
     if (g_Minigame.barrels[g_Minigame.bB_bombBarrelID_bOD_hrPitch].animationCounter % lbl_3_data_2263E != 0) {
         return;
     }
-    c = ((PMModel*)pmGetActor(idx))->parts[0]->b->c;
+    c = pmGetFirstMesh(idx);
     c->d[1].frame = lbl_3_data_2263C[c->d[1].frame] == 0;
     c->d[2].frame = lbl_3_data_2263C[c->d[2].frame] == 0;
     c->d[3].frame = lbl_3_data_2263C[c->d[3].frame] == 0;
@@ -1365,7 +1372,7 @@ void mm_SetPipeFrame(int idx) {
     } else {
         frame = lbl_3_data_226BC[4];
     }
-    ((PMModel*)pmGetActor(idx))->parts[0]->b->c->d[1].frame = frame;
+    pmGetFirstMesh(idx)->d[1].frame = frame;
 }
 
 // .text:0x0011874C size:0xD0 mapped:0x807577E0
