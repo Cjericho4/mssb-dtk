@@ -69,7 +69,7 @@ void menuRel_startScreenDispatch(void) {
 
 // .text:0x00000940 size:0x38 mapped:0x8063F9D4
 void menuRel_waitForExit(void) {
-    if (menuControlVariables->unk00 == 5) {
+    if (menuControlVariables->unk00 == MENU_REL_STEP_EXIT) {
         removeCurrentDrawingItem();
     }
 }
@@ -79,26 +79,26 @@ void menuRel_mainStep(void) {
     DrawingSceneStruct *node = currentDrawingItem;
 
     switch (menuControlVariables->unk00) {
-    case 0:
+    case MENU_REL_STEP_INIT:
         *(s16 *)((u8 *)node + 0x10) = 0;
         menuRel_startInputTasks();
         insertSceneTask(menuRel_waitForExit, 0x100);
         menuControlVariables->unk00++;
         break;
-    case 1:
-        menuControlVariables->unk00 = 3;
+    case MENU_REL_STEP_STARTED:
+        menuControlVariables->unk00 = MENU_REL_STEP_START_SCREENS;
         break;
-    case 3:
+    case MENU_REL_STEP_START_SCREENS:
         menuRel_startScreenDispatch();
-        menuControlVariables->unk00 = 4;
+        menuControlVariables->unk00 = MENU_REL_STEP_RUNNING;
         /* fall through */
-    case 4:
+    case MENU_REL_STEP_RUNNING:
         if (*(s16 *)((u8 *)node + 0x10) == 0) {
             break;
         }
-        menuControlVariables->unk00 = 5;
+        menuControlVariables->unk00 = MENU_REL_STEP_EXIT;
         /* fall through */
-    case 5:
+    case MENU_REL_STEP_EXIT:
         node->currentDrawingItem->state = *(s16 *)((u8 *)node + 0x10);
         removeCurrentDrawingItem();
         break;
@@ -114,7 +114,7 @@ void menuRel_init(void) {
     lbl_803CB750 += OSGetTick();
     calcSaveFileSize();
     setStickDeadZone(0x10, 0x1E);
-    menuControlVariables->unk00 = 0;
+    menuControlVariables->unk00 = MENU_REL_STEP_INIT;
     NODE_U16(node, 0x14) = 0;
     insertSceneTask(menuInput_updatePortInputs, 0x1000);
     currentDrawingItem->func = menuRel_bootStep;
