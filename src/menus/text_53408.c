@@ -30,10 +30,10 @@ extern u8 lbl_2_bss_9E10[];
 
 void fn_2_52690(void);
 void fn_80035B50(int arg0);
-void fn_80042D38(u16 screen);
+void changeMenuScreen(u16 screen);
 void changeScene(u8 scene, u16 arg1);
 void menuTables_reset(void);
-void fn_80053FE8(void);
+void initMenuHeaderScene(void);
 void fn_2_5389C(void);
 void fn_2_1FFC4(s32 arg);
 void fn_2_1FF10(s32 arg);
@@ -105,7 +105,7 @@ void fn_2_54890(void) {
     menuNumber[0] = 0x5C;
     menuNumber[9] = menuNumber[8];
     menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x5C8);
-    insertSceneTask(fn_80053FE8, 0);
+    insertSceneTask(initMenuHeaderScene, 0);
     item = (MenuTableTask *)insertSceneTask(fn_2_5389C, 0);
     item->state = 0;
     item->_1E = 0;
@@ -505,7 +505,7 @@ void challengeMap(void) {
                 fn_80035B50(8);
                 g_MenuControl.sceneMode = 9;
                 g_MenuControl.sceneState = 0;
-                fn_80042D38(5);
+                changeMenuScreen(5);
                 *(u16 *)lbl_2_bss_33FBCC = 0;
                 menuCursors[0x14] = 0;
                 *(s16 *)lbl_2_bss_9E08 = 0;

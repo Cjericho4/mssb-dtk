@@ -102,7 +102,7 @@ void fn_800AD830(void* dec);
 void fn_800AD070(void);
 void freeMemoryBlock(void* block);
 void fn_8006B668(void);
-void fn_8006AF9C(void);
+void initBootSequence(void);
 void popSoundGroupChecked(void);
 void freeAudioFile(s32 arg);
 void freeAlignedMemoryBlock(void* arg);
@@ -115,7 +115,7 @@ void fn_80035750(void* buffer, void* textures, s32 id);
 void convertTextureHeader(void* tex);
 void fn_8006B78C(void);
 void fn_8006BB60(void);
-void fn_8006C088(BOOL widescreen);
+void setVideoWidescreen(BOOL widescreen);
 extern u8 drawBufferIndex;
 
 // One queued draw for fn_8006AC24, which picks the routine by mode.
@@ -157,7 +157,7 @@ typedef struct BootFadeRecord {
         addDrawCallback(0, BOOT_FADE_REC(it));                         \
     } while (0)
 
-BOOL fn_80069B68(void) {
+BOOL loadTitleScreenTextures(void) {
     if (diskReadRelated(&titleScreenTexturesFileDescriptor, 0x16)) {
         lbl_803CBD30 = insertSceneTask(fn_80069B08, currentDrawingItem->priority);
         addGraphicsElementToScene(lbl_803CBD30, lbl_80109378);
@@ -427,7 +427,7 @@ void fn_8006AF6C(void) {
     }
 }
 
-void fn_8006AF9C(void) {
+void initBootSequence(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* it = (u8*)item;
     s16 state = *(s16*)(it + 0x34);
@@ -623,7 +623,7 @@ void fn_8006B668(void) {
     case 5:
         if (((u8*)currentDrawingItem)[0x3B] != 0) {
             *(s16*)((u8*)item + 0x34) = 0;
-            currentDrawingItem->func = fn_8006AF9C;
+            currentDrawingItem->func = initBootSequence;
         }
         break;
     case 4:
@@ -682,7 +682,7 @@ void fn_8006B78C(void) {
         *(s16*)(it + 0x36) = 0;
         *(s16*)(it + 0x34) = 0;
         setBlackScreenCallback(fn_800A7F10);
-        currentDrawingItem->func = fn_8006AF9C;
+        currentDrawingItem->func = initBootSequence;
     } else {
         switch (*(s16*)(it + 0x34)) {
         case 6:
@@ -794,7 +794,7 @@ void fn_8006BE00(void) {
             break;
         }
         if (lbl_80366158[0x29] == 0 || lbl_80366158[0x29] == 1) {
-            setBlackScreenCallback((void (*)(void))fn_8006C088);
+            setBlackScreenCallback((void (*)(void))setVideoWidescreen);
         }
         lbl_801093B8.status = currentDrawingItem;
         requestAudioGroupLoad(&lbl_801093B8);
@@ -819,7 +819,7 @@ void fn_8006BE00(void) {
     }
 }
 
-void fn_8006C088(BOOL widescreen) {
+void setVideoWidescreen(BOOL widescreen) {
     if (widescreen) {
         lbl_803CBD34 = &lbl_8010928C;
     } else {

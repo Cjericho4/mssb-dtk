@@ -76,7 +76,7 @@ extern void fn_2_5163C(void);
 extern void fn_2_89F70(void);
 extern void fn_2_82DE8(void);
 extern void fn_2_8ABFC(void);
-extern void fn_80053FE8(void);
+extern void initMenuHeaderScene(void);
 extern void fn_2_460EC(s32 team);
 extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void applyLoadedSaveData(s32, s32);
@@ -383,7 +383,7 @@ void fn_2_52690(void) {
             fn_80035B50(8);
             switch ((s32)B33(6)) {
             case 0:
-                fn_80042D38(0xC);
+                changeMenuScreen(0xC);
                 break;
             case 1:
                 stopMenuMusic();
@@ -394,7 +394,7 @@ void fn_2_52690(void) {
                 setMemoryStackRange((u32)Static_Stats_Tables._46E8[2], (u32)Static_Stats_Tables._46E8[3]);
                 maybeLoadsGameSoundFiles();
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);
-                fn_80042D38(0x10);
+                changeMenuScreen(0x10);
                 break;
             case 2:
                 break;
@@ -405,9 +405,9 @@ void fn_2_52690(void) {
             fn_80035B50(6);
             fn_80035B50(8);
             if (g_MenuControl.sceneMode == 8) {
-                fn_80042D38(0x10);
+                changeMenuScreen(0x10);
             } else {
-                fn_80042D38(5);
+                changeMenuScreen(5);
             }
             menuNumber[0x26] = 1;
         }
@@ -423,17 +423,17 @@ void fn_2_52690(void) {
         Static_Stats_Tables._48AF[0] = 1;
         if (FILE_MODE == 0) {
             fn_80035B50(8);
-            fn_80042D38(5);
+            changeMenuScreen(5);
             fn_2_52690_setScene(1);
         } else {
             fn_80035B50(6);
             fn_80035B50(8);
             if (g_MenuControl.sceneMode != 10) {
                 fn_2_52690_setScene(8);
-                fn_80042D38(0x10);
+                changeMenuScreen(0x10);
             } else {
                 fn_2_52690_setScene(9);
-                fn_80042D38(5);
+                changeMenuScreen(5);
             }
         }
         fn_2_52690_finish();
@@ -576,7 +576,7 @@ void fn_2_52198(void) {
     s32 screen;
 
     if (menuControlVariables->previousScene == 5 || menuControlVariables->previousScene == 0x10) {
-        insertSceneTask(fn_80053FE8, 0);
+        insertSceneTask(initMenuHeaderScene, 0);
         insertSceneTask(fn_2_82DE8, 0x3000);
     }
     if (FILE_MODE == 0) {

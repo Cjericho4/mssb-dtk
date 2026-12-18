@@ -34,7 +34,7 @@ extern MenuEntry lbl_800FEF70[0x5D0 / sizeof(MenuEntry)];
 extern u8 lbl_803CB8D0[];
 extern s32 menuCursors[0x16];
 extern GameSetUpStep gameSetUpStep;
-extern void fn_80053FE8(void);
+extern void initMenuHeaderScene(void);
 
 DebugMenuText lbl_2_data_2A3C0 = {
     { "BAT FIRST", "BAT LAST" },
@@ -146,7 +146,7 @@ void cssCheckSomethingAboutCharacters(void) {
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_MatchInfo._06[0xB] == 0) {
         g_MatchInfo._06[0xB] = 1;
-        insertSceneTask(fn_80053FE8, 0x3000);
+        insertSceneTask(initMenuHeaderScene, 0x3000);
         insertSceneTask(fn_2_82DE8, 0x3000);
     }
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {

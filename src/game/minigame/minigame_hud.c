@@ -110,7 +110,7 @@ extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 extern void fn_8004D0F0(void);
 extern void minigame_pointsTally(void);
 extern u8 lbl_8037169C[];
-extern void fn_80053FE8(void);
+extern void initMenuHeaderScene(void);
 extern void fn_80051D00(void);
 extern void fn_80050F78(int arg0);
 extern void fn_3_EA454(void);
@@ -850,7 +850,7 @@ void minigameHudMenuGraphics(void) {
     if (g_GameLogic.gameStatus >= GAME_STATUS_MINIGAME_SELECT && g_GameLogic.gameStatus <= GAME_STATUS_0x20
         && animRelated[0xD9] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
         insertSceneTask(minigameHudBannerInit, 2);
-        insertSceneTask(fn_80053FE8, 2);
+        insertSceneTask(initMenuHeaderScene, 2);
         if (g_Minigame.challengeModeInd != 0) {
             SET_MENU(0x23);
         } else {
@@ -936,7 +936,7 @@ void minigameHudMenuGraphics(void) {
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_2 && g_GameLogic.framesInGameStatus_copy == 0) {
             insertSceneTask(minigameHudHelpInit, 2);
             if (g_Minigame.retryInd != 0 || g_Minigame.grandPrixInd != 0) {
-                insertSceneTask(fn_80053FE8, 2);
+                insertSceneTask(initMenuHeaderScene, 2);
             }
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 if (g_Minigame.challengeModeInd != 0) {

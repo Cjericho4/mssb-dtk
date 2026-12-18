@@ -16,8 +16,8 @@
 extern void fn_80030D88(Vec *start, Vec *dir, void *slot, int arg);
 extern void fn_8002F5F4(Vec *start, Vec *dir, void *header);
 extern void fn_80030470(Vec *start, Vec *dir, Vec *end, void *slot, int arg);
-extern void fn_80048BEC(void *arg0, s32 arg1, s32 arg2);
-extern void fn_80048820(void *arg0, u16 arg1, u16 arg2, u16 arg3, u8 arg4);
+extern void debugMenuDraw(void *arg0, s32 arg1, s32 arg2);
+extern void debugMenuHandleInput(void *arg0, u16 arg1, u16 arg2, u16 arg3, u8 arg4);
 extern void setMemoryStackLo(void *arg0);
 extern void fn_8003414C(Mtx m);
 extern void fn_1_272DC(void *arg0, s32 arg1);
@@ -382,7 +382,7 @@ void fn_1_276CC(void) {
     DbgScene *item = DBG_SCENE();
 
     if (item->flags & 8) {
-        fn_80048820(item->menu, PAD_CUR, PAD_NEW, PAD_PROC, *((u8 *)&g_PadInput + 0x15));
+        debugMenuHandleInput(item->menu, PAD_CUR, PAD_NEW, PAD_PROC, *((u8 *)&g_PadInput + 0x15));
         if (PAD_CUR & INPUT_BUTTON_A) {
             DBG_SCENE()->flags &= ~2;
             DBG_SCENE()->flags |= 2;
@@ -479,7 +479,7 @@ void fn_1_27594(void) {
         DBG_SCENE()->flags ^= 2;
     }
     if (DBG_SCENE()->flags & 8) {
-        fn_80048BEC(item->menu, 1, 1);
+        debugMenuDraw(item->menu, 1, 1);
     }
 }
 

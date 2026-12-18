@@ -47,7 +47,7 @@ extern s32 muteMasterVolume(void (*fn)(void));
 extern u32 fn_800AD490(void *p);
 extern void fn_800AD914(void *p);
 extern void fn_800AD95C(void *p, u8 b);
-extern void fn_8000F3E8(s32 a);
+extern void setDiscErrorScreen(s32 a);
 extern void runSceneTasks(void);
 extern void fn_800B251C(void);
 extern void captureBlurFrame(void);
@@ -279,7 +279,7 @@ void main(void) {
         }
 
         if (cur != 0) {
-            fn_8000F3E8(lbl_803CBBA0);
+            setDiscErrorScreen(lbl_803CBBA0);
         } else {
             runSceneTasks();
             fn_800B251C();

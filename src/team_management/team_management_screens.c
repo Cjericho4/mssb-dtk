@@ -71,7 +71,7 @@ extern void fn_80058E0C(MenuScene* scene, u8 port);
 extern void fn_80058B20(MenuScene* scene, u8 port);
 extern void fn_80058644(MenuScene* scene);
 extern void zMenuLoadGraphics(MenuScene* scene);
-extern BOOL fn_80042D68(MenuScene* scene, int handle, int frame);
+extern BOOL checkUIRecordReachedFrame(MenuScene* scene, int handle, int frame);
 extern void removeGraphicsElementFromScene(DrawingSceneStruct* node);
 
 static inline UIRecord* TEAM_MANAGEMENT_RECORD(MenuScene* scene, s32 handle) {
@@ -91,7 +91,7 @@ static inline void countElementDone(MenuScene* scene, s32 handle, s32 frame, s32
 
 static inline void countElementDone_80042D68(MenuScene* scene, s32 handle, s32 frame, s32* completeCount, s32* requiredCount) {
     (*requiredCount)++;
-    *completeCount += fn_80042D68(scene, handle, frame) != 0;
+    *completeCount += checkUIRecordReachedFrame(scene, handle, frame) != 0;
 }
 
 static inline BOOL isAnimStepStart(u8 step) {

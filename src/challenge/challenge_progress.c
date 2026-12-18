@@ -1087,7 +1087,7 @@ int determineIfMissionDescriptionIsShown(int charID) {
     return starRankByMissionCount[t->variantClassification][count];
 }
 
-int fn_8006CDC0(int charID) {
+int countStarMissionsCompleted(int charID) {
     ChallengeState* cs = &g_Challenge;
     ChallengeTrackingStruct* t;
     int count;

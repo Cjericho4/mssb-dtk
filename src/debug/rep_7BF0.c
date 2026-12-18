@@ -22,10 +22,10 @@ extern void rodStepGroundSpring(void *arg0, void *arg1);
 extern void fn_800383BC(void *arg0);
 extern void fn_1_273D8(void *arg0);
 extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
-extern void fn_80048BEC(void *arg0, s32 arg1, s32 arg2);
+extern void debugMenuDraw(void *arg0, s32 arg1, s32 arg2);
 extern void fn_1_272DC(void *arg0, s32 arg1);
 extern void fn_1_AF4(s32 arg0, s32 arg1, f32 arg2);
-extern void fn_80048820(void *arg0, u16 arg1, u16 arg2, u16 arg3, u8 arg4);
+extern void debugMenuHandleInput(void *arg0, u16 arg1, u16 arg2, u16 arg3, u8 arg4);
 extern void fn_1_26D28(void *arg0, u16 arg1, u16 arg2, u16 arg3, void *arg4);
 extern void fn_1_27330(void *arg0);
 
@@ -204,7 +204,7 @@ static inline void menuInput(MenuDescendState *state, u16 hold, u16 trg, u16 rep
     } else {
         mask = (hold & INPUT_BUTTON_X) ? 0x50 : 0;
     }
-    fn_80048820(state, hold, trg, rep, mask);
+    debugMenuHandleInput(state, hold, trg, rep, mask);
 }
 
 // .text:0x0002948C size:0x15C
@@ -241,7 +241,7 @@ void fn_1_2948C(void *arg0) {
 // .text:0x00029414 size:0x78
 void fn_1_29414(void *arg0) {
     if (*((u8 *)arg0 + 0x14) != 0) {
-        fn_80048BEC(&gMenuState, 0, 0);
+        debugMenuDraw(&gMenuState, 0, 0);
     }
     fn_1_272DC(gBssC, 0);
     fn_1_AF4(10, 10, 1.0f);

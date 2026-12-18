@@ -6,10 +6,10 @@
 
 s8 lineupOrderChangeRelated(u8 team, int position);
 void transferStatsToInMemRoster(u8 team);
-int randRange_FUN_80042bf0(int a, int b);
+int randRangeInclusive(int a, int b);
 void sndFXRelated(u16 input);
-void fn_80042D38(u16 screen);
-BOOL fn_80042D68(MenuScene* scene, int handle, int frame);
+void changeMenuScreen(u16 screen);
+BOOL checkUIRecordReachedFrame(MenuScene* scene, int handle, int frame);
 BOOL maybeCheckAndResetGrapicsElement(MenuScene* scene, int handle, int frame);
 void challengeStarMenu(void);
 void starMenuCursor(void);

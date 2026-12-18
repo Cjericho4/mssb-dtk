@@ -606,7 +606,7 @@ void fn_2_432EC(void) {
                     if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
                         character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
-                    if (mode == 1 && fn_8006CDC0(charID) >= minStars && challengeState->difficulty >= minLevel) {
+                    if (mode == 1 && countStarMissionsCompleted(charID) >= minStars && challengeState->difficulty >= minLevel) {
                         character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                 }
@@ -675,7 +675,7 @@ void fn_2_42FC8(void) {
                     minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
                     minLevel = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
                     if (mode != -1 && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE &&
-                        mode == 1 && fn_8006CDC0(charID) >= minStars && challengeState->difficulty >= minLevel) {
+                        mode == 1 && countStarMissionsCompleted(charID) >= minStars && challengeState->difficulty >= minLevel) {
                         character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                     }
                     if (type != STAR_MISSION_TYPE_NONE && character->inGameMissionTracker[mission].starMissionStatus < 0) {
@@ -740,7 +740,7 @@ void fn_2_42BE8(void) {
                     if (mode != -1 && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE) {
                         switch (mode) {
                         case 1:
-                            if (fn_8006CDC0(charID) >= minStars && challengeState->difficulty >= minLevel) {
+                            if (countStarMissionsCompleted(charID) >= minStars && challengeState->difficulty >= minLevel) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }
                             break;
@@ -804,7 +804,7 @@ void fn_2_42708(void) {
                     if (mode != -1 && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE) {
                         switch (mode) {
                         case 1:
-                            if (fn_8006CDC0(charID) >= minStars &&
+                            if (countStarMissionsCompleted(charID) >= minStars &&
                                 challengeState->difficulty >= minScoutRow) {
                                 character->inGameMissionTracker[mission].shownOnPauseMenu = TRUE;
                             }

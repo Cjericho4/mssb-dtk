@@ -55,11 +55,11 @@ void *memset(void *dst, s32 c, u32 n);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void convertTextureHeader(void *tex);
 void setEffectTexture(void *p);
-void fn_80068720(u8 index);
+void playMenuStream(u8 index);
 void freeMemoryBlock(void *block);
 void resetGameStadiumStateOnExit(void);
 BOOL maybeLoadsGameSoundFiles(void);
-int fn_8006CDC0(int charID);
+int countStarMissionsCompleted(int charID);
 void fn_8006C488(void);
 void fn_2_20328(void);
 void fn_2_46418(void);
@@ -254,7 +254,7 @@ void fn_2_1C860(void) {
             menuList_moveCursor(&SELECTION->missionRow, &SELECTION->missionScroll, SELECTION->missionCount, 10, 9);
         }
         SELECTION->mission = SELECTION->missionRow + SELECTION->missionScroll;
-        completed = fn_8006CDC0(SELECTION->character);
+        completed = countStarMissionsCompleted(SELECTION->character);
         available = countCharacterStarMissions(SELECTION->character);
         character = &CHALLENGE->characters[SELECTION->character];
         if ((SELECTION_PAD.trg & (INPUT_BUTTON_A | INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT)) &&
@@ -270,7 +270,7 @@ void fn_2_1C860(void) {
                     character->inGameMissionTracker[SELECTION->mission].starMissionStatus =
                         STAR_MISSION_TRACKING_COMPLETED_SAVED;
                 }
-                fn_8006CDC0(SELECTION->character);
+                countStarMissionsCompleted(SELECTION->character);
             }
         } else if (SELECTION_PAD.trg & INPUT_BUTTON_B) {
             DRAW_STATE(node) = 1;
@@ -529,7 +529,7 @@ void challenge_initWork(void) {
 
 // .text:0x0001BFD0 size:0x104 mapped:0x8065B064
 void fn_2_1BFD0(void) {
-    fn_80068720(0xA);
+    playMenuStream(0xA);
     menuWork[0x1972BC] = 1;
     menuWork[0x1972C0] = 1;
     *(s16 *)&menuWork[0x1976D6] = 0;
@@ -557,7 +557,7 @@ void fn_2_1BFD0(void) {
 
 // .text:0x0001BF50 size:0x80 mapped:0x8065AFE4
 void fn_2_1BF50(void) {
-    fn_80068720(0xD);
+    playMenuStream(0xD);
     menuWork[0x1972BC] = 1;
     menuWork[0x1972C0] = 1;
     *(s16 *)&menuWork[0x1976D6] = 0;
@@ -607,7 +607,7 @@ void challengeModeScreen(void) {
         fn_8006C488();
         resetGameStadiumStateOnExit();
         challenge_initWork();
-        fn_8000F4B8(0, -1, -1, -1);
+        setTextSkipPorts(0, -1, -1, -1);
         SCENE_STATE = 2;
         break;
     case 1:

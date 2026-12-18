@@ -46,14 +46,14 @@ extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_800FEF70[0x5D0];
 extern u8 lbl_8037169C[0x1C];
 
-extern void fn_8000F4B8(int arg0, int arg1, int arg2, int arg3);
+extern void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
 extern void menuCamera_setFollowSlot(s16 slot);
 extern void menuCamera_setEyeFollowsSlot(u8 follows);
 extern void menuCamera_snapToPreset(void);
 extern void menuMusicTask(void);
 extern void fn_2_71F60(void);
 extern void fn_2_72054(s32 arg0, s32 arg1);
-extern void fn_80053FE8(void);
+extern void initMenuHeaderScene(void);
 extern void menuList_moveCursor(s16 *arg0, s16 *arg1, s16 arg2, int arg3, int arg4);
 extern void stopMenuVoice2(void);
 extern void changeScene(u8 scene, u16 arg1);
@@ -1038,7 +1038,7 @@ void dictionaryScreen(void) {
         task = (MenuTableTask *)insertSceneTask(dictionary_loadTask, 2);
         task->phase = 0;
         item->state = 0;
-        fn_8000F4B8(0, -1, -1, -1);
+        setTextSkipPorts(0, -1, -1, -1);
         menuControlVariables->currentState = 1;
         break;
 
@@ -1060,7 +1060,7 @@ void dictionaryScreen(void) {
         menuNumber[0] = 0x5C;
         menuNumber[9] = menuNumber[8];
         menuNumber[8] = *(u16 *)&lbl_800FEF70[0x5C8];
-        insertSceneTask(fn_80053FE8, 0);
+        insertSceneTask(initMenuHeaderScene, 0);
         task = (MenuTableTask *)insertSceneTask(fn_2_5389C, 0);
         task->state = 0;
         task->_1E = 0;

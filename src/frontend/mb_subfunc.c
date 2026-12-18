@@ -261,7 +261,7 @@ void setCaptainLocInRoster(void) {
     }
 }
 
-BOOL fn_800697B0(void) {
+BOOL loadTestTextFile(void) {
     switch (lbl_803CBD24[0]) {
     case 0:
         screenTextArray.textBanks[1] = ARAMTransfer(testTextFileDescriptor, 0, 1, 0);
@@ -435,7 +435,7 @@ void unknownSettingTeamValues(void) {
                     charID = Static_Stats_Tables.challengeRosters[11].charID[slot];
                     if (charID != CHAR_ID_BOWSERJR && (n = count) != 0) {
                         do {
-                            index = randRange_FUN_80042bf0(0, n - 1);
+                            index = randRangeInclusive(0, n - 1);
                             charID = avail[index];
                         } while (charID == CHAR_ID_NONE);
                         avail[index] = CHAR_ID_NONE;
@@ -498,7 +498,7 @@ void playStream(u8 streamId) {
     }
 }
 
-void fn_80068720(u8 index) {
+void playMenuStream(u8 index) {
     if (audioFileDescriptors.enableMusic) {
         jukeboxCmd(3);
         fn_800A8B78(lbl_802E4CE8[index]);
@@ -565,9 +565,9 @@ BOOL fn_80068514(u32 frames, u32 target) {
 void fn_800684A4(void) {
     int* ids = Static_Stats_Tables.captainSelectedID;
 
-    ids[0] = captainIDOrderedOnCapSS[randRange_FUN_80042bf0(0, 12)];
+    ids[0] = captainIDOrderedOnCapSS[randRangeInclusive(0, 12)];
     do {
-        ids[1] = captainIDOrderedOnCapSS[randRange_FUN_80042bf0(0, 12)];
+        ids[1] = captainIDOrderedOnCapSS[randRangeInclusive(0, 12)];
     } while (ids[0] == ids[1]);
 }
 
@@ -606,7 +606,7 @@ void DraftRandomTeamDemo(u8 team) {
             }
         }
         do {
-            index = randRange_FUN_80042bf0(0, 19);
+            index = randRangeInclusive(0, 19);
             pick = avail[index];
         } while (pick == -1);
         avail[index] = -1;
@@ -882,10 +882,10 @@ void selectRandomStadium(void) {
     u8 stadium;
 
     if (superstarUnlocked[0xF5]) {
-        stadium = randRange_FUN_80042bf0(STADIUM_ID_MARIO_STADIUM, STADIUM_ID_DK_JUNGLE);
+        stadium = randRangeInclusive(STADIUM_ID_MARIO_STADIUM, STADIUM_ID_DK_JUNGLE);
     } else {
         do {
-            stadium = randRange_FUN_80042bf0(STADIUM_ID_MARIO_STADIUM, STADIUM_ID_DK_JUNGLE);
+            stadium = randRangeInclusive(STADIUM_ID_MARIO_STADIUM, STADIUM_ID_DK_JUNGLE);
         } while (stadium == STADIUM_ID_BOWSERS_CASTLE);
     }
     g_d_GameSettings.StadiumID = stadium;
@@ -1012,7 +1012,7 @@ void characterSelectScreen(u8 team) {
             }
             if (k == 5) {
                 do {
-                    slot = randRange_FUN_80042bf0(0, 8);
+                    slot = randRangeInclusive(0, 8);
                 } while (order[slot] != CHAR_ID_NONE);
                 order[slot] = captains[0];
             }
@@ -1061,7 +1061,7 @@ void characterSelectScreen(u8 team) {
                 }
                 if (k == 5) {
                     do {
-                        slot = randRange_FUN_80042bf0(0, 8);
+                        slot = randRangeInclusive(0, 8);
                     } while (order[slot] != CHAR_ID_NONE);
                     order[slot] = captains[j];
                 }
@@ -1123,7 +1123,7 @@ void characterSelectScreen(u8 team) {
         }
         if (k == 5) {
             do {
-                slot = randRange_FUN_80042bf0(0, 8);
+                slot = randRangeInclusive(0, 8);
             } while (order[slot] != CHAR_ID_NONE);
             order[slot] = others[j];
         }
@@ -1216,7 +1216,7 @@ void unsure_FillRosterPositions(u8 team) {
             }
             if (j == 5) {
                 do {
-                    randomPosition = randRange_FUN_80042bf0(FIELDING_POSITION_PITCHER, FIELDING_POSITION_RIGHT_FIELD);
+                    randomPosition = randRangeInclusive(FIELDING_POSITION_PITCHER, FIELDING_POSITION_RIGHT_FIELD);
                     for (m = 0; m < 9; m++) {
                         if (positions[m] == randomPosition) {
                             ok = FALSE;
@@ -1288,7 +1288,7 @@ void unsure_FillRosterPositions(u8 team) {
                 }
                 if (k == 5) {
                     do {
-                        randomPosition = randRange_FUN_80042bf0(FIELDING_POSITION_PITCHER, FIELDING_POSITION_RIGHT_FIELD);
+                        randomPosition = randRangeInclusive(FIELDING_POSITION_PITCHER, FIELDING_POSITION_RIGHT_FIELD);
                         for (m = 0; m < 9; m++) {
                             if (positions[m] == randomPosition) {
                                 ok = FALSE;
@@ -1374,7 +1374,7 @@ void unsure_FillRosterPositions(u8 team) {
         }
         if (k == 5) {
             do {
-                randomPosition = randRange_FUN_80042bf0(FIELDING_POSITION_PITCHER, FIELDING_POSITION_RIGHT_FIELD);
+                randomPosition = randRangeInclusive(FIELDING_POSITION_PITCHER, FIELDING_POSITION_RIGHT_FIELD);
                 okOther = TRUE;
                 for (m = 0; m < 9; m++) {
                     if (positions[m] == randomPosition) {
@@ -1397,8 +1397,8 @@ void unsure_FillRosterPositions(u8 team) {
     }
 }
 
-void fn_800649BC(void) {
-    g_d_GameSettings.home_AwaySetting = randRange_FUN_80042bf0(0, 1);
+void setDemoMatchSettings(void) {
+    g_d_GameSettings.home_AwaySetting = randRangeInclusive(0, 1);
     inningSetting.inningCount = 3;
     inningSetting.aiDifficulty = lbl_803CB8D0[0];
 }

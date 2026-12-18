@@ -40,7 +40,7 @@ extern u8 charSelectStruct[];
 extern void minigameCharLoadQueueUpdate(void);
 extern void addOrRemoveCharacterToTeam(int team, int charID, BOOL add);
 extern void playPlayerSelectedSound(int charID);
-extern int fn_8004FD64(int team);
+extern int getCursorCharacter(int team);
 extern void stopMenuMusic(void);
 extern void exitMenu_resetFrame(void);
 extern void endGame_resetSaveStage(void);
@@ -540,7 +540,7 @@ void practiceMenu_updateCharacterSelect(void) {
                 }
                 g_Minigame.selectSlots[i].onBottomControlInd = FALSE;
             } else {
-                g_Minigame.selectSlots[i].charID = fn_8004FD64(i);
+                g_Minigame.selectSlots[i].charID = getCursorCharacter(i);
                 g_Minigame.selectSlots[i].onBottomControlInd = TRUE;
                 g_Minigame.selectSlots[i].charReadyInd = FALSE;
             }

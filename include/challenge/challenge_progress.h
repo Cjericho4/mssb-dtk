@@ -13,6 +13,6 @@ f32 intermediateStatBuffForScoutFlags(void);
 f32 intermediateStatBuffForCompletedMissions(int charID);
 int challenge_getStarRank(int charID);
 int determineIfMissionDescriptionIsShown(int charID);
-int fn_8006CDC0(int charID);
+int countStarMissionsCompleted(int charID);
 
 #endif // !__CHALLENGE_CHALLENGE_PROGRESS_H_

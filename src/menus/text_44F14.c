@@ -118,7 +118,7 @@ void fn_2_466AC(void) {
                 pair->shownOnPauseMenu = TRUE;
             }
             if (mode == MISSION_VISIBILITY_STARS) {
-                if (fn_8006CDC0(i) >= minStars && challengeState->difficulty >= minScoutRow) {
+                if (countStarMissionsCompleted(i) >= minStars && challengeState->difficulty >= minScoutRow) {
                     pair->shownOnPauseMenu = TRUE;
                 } else {
                     pair->shownOnPauseMenu = FALSE;
@@ -312,7 +312,7 @@ void fn_2_454E8(void) {
     s32 n;
     fn_2_45810();
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        s32 earned = fn_8006CDC0(i);
+        s32 earned = countStarMissionsCompleted(i);
         s32 count = countCharacterMissions(i);
         if (earned == count && count != 0) {
             challengeState->charIsSuperstar[i] = TRUE;
@@ -345,7 +345,7 @@ void fn_2_45354(void) {
 void fn_2_45204(void) {
     s32 i;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        s32 earned = fn_8006CDC0(i);
+        s32 earned = countStarMissionsCompleted(i);
         s32 count = countCharacterMissions(i);
         if (earned == count && count != 0 && !challengeState->charIsSuperstar[i]) {
             challengeState->_4483[i] = TRUE;

@@ -91,7 +91,7 @@ extern struct {
     u16 _5B8;
     u8 _5BA[0x5D0 - 0x5BA];
 } lbl_800FEF70;
-extern void fn_80053FE8(void);
+extern void initMenuHeaderScene(void);
 
 typedef struct MenuFlowState {
     /* 0x00 */ u8 unk0[0x2];
@@ -120,7 +120,7 @@ static inline BOOL stepStateIs(u8 state) {
 
 // .text:0x00096D20 size:0x74 mapped:0x806D5DB4
 void fn_2_96D20(void) {
-    insertSceneTask(fn_80053FE8, 0x3000);
+    insertSceneTask(initMenuHeaderScene, 0x3000);
     menuNumber[0] = 0x5B;
     menuNumber[9] = menuNumber[8];
     menuNumber[8] = lbl_800FEF70._5B8;

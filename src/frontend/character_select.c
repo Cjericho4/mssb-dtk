@@ -1473,7 +1473,7 @@ void fn_8004F964(void) {
     currentDrawingItem->func = fn_8004F10C;
 }
 
-int fn_8004FD64(int team) {
+int getCursorCharacter(int team) {
     int slot = charSelectStruct.cursorPos[team];
 
     if (charSelectStruct.slotUnavailable[slot] != 0) {
@@ -1482,7 +1482,7 @@ int fn_8004FD64(int team) {
     return characterIconsOnCSS[slot];
 }
 
-void fn_8004FDA0(int charID) {
+void markCharacterUnavailable(int charID) {
     int i;
 
     for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {

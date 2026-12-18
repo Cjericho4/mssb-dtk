@@ -77,7 +77,7 @@ void startGameRelated(void) {
                 unregisterObjectByID(0x6);
                 ((u8 *)&g_MatchInfo)[0xF] = 0;
                 OSReport("Goto Game ..... option end \n");
-                fn_80042D38(4);
+                changeMenuScreen(4);
             } else {
                 transferStatsToInMemRoster(0);
                 capApplicationFunction();
@@ -91,7 +91,7 @@ void startGameRelated(void) {
                 ((u8 *)&g_MatchInfo)[0x11] = 0;
                 Static_Stats_Tables._48AF[0] = 1;
                 menuNumber[0x26] = 1;
-                fn_80042D38(4);
+                changeMenuScreen(4);
             }
         } else {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
@@ -101,11 +101,11 @@ void startGameRelated(void) {
                 menuNumber[0x00] = 5;
                 menuNumber[0x09] = menuNumber[0x08];
                 menuNumber[0x08] = lbl_800FEF70[5].label;
-                fn_80042D38(0xC);
+                changeMenuScreen(0xC);
             } else {
                 gameSettings.unk32 = 0;
                 lbl_803C5EE0[0x15] = 1;
-                fn_80042D38(0xB);
+                changeMenuScreen(0xB);
             }
         }
 

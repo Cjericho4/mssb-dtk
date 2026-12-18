@@ -82,7 +82,7 @@ extern s16 lbl_2_data_373C[];
 extern u8 lbl_2_data_3764[];
 extern u8 challengeCaptainCharIDs[];
 extern int determineIfMissionDescriptionIsShown(int charID);
-extern int fn_8006CDC0(int charID);
+extern int countStarMissionsCompleted(int charID);
 extern int countCharacterStarMissions(int charIdx);
 extern s32 playMenuSound(s32 arg0);
 extern s32 challenge_isCharRecruited(u8 arg0);
@@ -6439,7 +6439,7 @@ void fn_2_2A77C(void *sceneArg, void *recordArg) {
     case 2:
         charID = lbl_800E869C[WORK_S16(0x7706)];
         rankRow = challenge_getVariantClass(charID);
-        missionCount = fn_8006CDC0(charID);
+        missionCount = countStarMissionsCompleted(charID);
         rankOffset = starRankByMissionCount[rankRow][missionCount];
         text_setPtrToWhereCharsAreStored(rec->channel, 0, rankOffset + starRankTextIDs[WORK_S16(0x7706)]);
         CHALLENGE_RECORD(scene, rec)->flags |= UI_FLAG_VISIBLE;
@@ -6778,7 +6778,7 @@ void fn_2_29884(void *arg0, void *arg1) {
     if (challenge_isCharRecruited(RECRUIT_CHAR_ID) == 1) {                                          \
         decls                                                                                       \
         flag = challengeState->_44B9[charID];                                                     \
-        a = fn_8006CDC0(charID);                                                                    \
+        a = countStarMissionsCompleted(charID);                                                                    \
         b = countCharacterStarMissions(charID);                                                                     \
         if (flag == 1 && a == b) {                                                                  \
             obj = SCENE_RECORD(arg0, arg1);                                                         \
@@ -6907,7 +6907,7 @@ void fn_2_28EA0(void *arg0, void *arg1) {
             int a;
             int b;
             flag = challengeState->_44B9[charID];
-            a = fn_8006CDC0(charID);
+            a = countStarMissionsCompleted(charID);
             b = countCharacterStarMissions(charID);
             if (flag == 1 && a != b) {
                 obj = SCENE_RECORD(arg0, arg1);
@@ -6938,7 +6938,7 @@ void fn_2_28EA0(void *arg0, void *arg1) {
             int a;
             int b;
             flag = challengeState->_44B9[charID];
-            a = fn_8006CDC0(charID);
+            a = countStarMissionsCompleted(charID);
             b = countCharacterStarMissions(charID);
             if (flag == 1 && a != b) {
                 obj = SCENE_RECORD(arg0, arg1);

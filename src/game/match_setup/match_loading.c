@@ -64,7 +64,7 @@ extern void relocateTextBank(TextBank* bank);
 extern int calledWhenStartingMatch(void);
 extern int fn_80020218(void);
 extern int loadSceneTransitionTexture(int);
-extern int fn_80069B68(void);
+extern int loadTitleScreenTextures(void);
 
 MatchFileDescriptor sequencedSongsFileDescriptor[1] = { { 0x0000040B, 0x400098A0, 0x0773D800, 0x00003C88 } };
 
@@ -233,7 +233,7 @@ void fn_3_5A28C(void) {
         break;
     case 13:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO) {
-            if (fn_80069B68() == 0) {
+            if (loadTitleScreenTextures() == 0) {
                 break;
             }
         }

@@ -56,7 +56,7 @@ extern void fn_80011BE4(int arg0);
 extern void fn_8004D0F0(void);
 extern void fn_80050F78(int arg0);
 extern void fn_80051D00(void);
-extern void fn_80053FE8(void);
+extern void initMenuHeaderScene(void);
 extern void matchTransitionFunction2(void);
 extern void practiceRelatedReset(void);
 extern void practice_loadCharacter(int arg0, int arg1, int arg2, int arg3);
@@ -209,7 +209,7 @@ void animationOrDrawingRelated(void) {
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
         if (animRelated[0xD9] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
             insertSceneTask(minigameHudBannerInit, 2);
-            insertSceneTask(fn_80053FE8, 2);
+            insertSceneTask(initMenuHeaderScene, 2);
             menuNumber[0] = 0x3C;
             menuNumber[9] = menuNumber[8];
             menuNumber[8] = *(u16*)&lbl_800FEF70[0x3C8];

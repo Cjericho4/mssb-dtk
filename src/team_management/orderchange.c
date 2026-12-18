@@ -138,7 +138,7 @@ static inline u32 nextRandSeed(void) {
 }
 
 /* Random integer in the inclusive range between a and b, in either order. */
-int randRange_FUN_80042bf0(int a, int b) {
+int randRangeInclusive(int a, int b) {
     int min;
 
     if (a == b) {
@@ -179,14 +179,14 @@ void sndFXRelated(u16 input) {
     }
 }
 
-void fn_80042D38(u16 screen) {
+void changeMenuScreen(u16 screen) {
     menuControlVariables->previousScreen = menuControlVariables->currentScreen;
     menuControlVariables->previousState = menuControlVariables->currentState;
     menuControlVariables->currentScreen = screen;
     menuControlVariables->currentState = 0;
 }
 
-BOOL fn_80042D68(MenuScene* scene, int handle, int frame) {
+BOOL checkUIRecordReachedFrame(MenuScene* scene, int handle, int frame) {
     UIRecord* record = SCENE_RECORD(scene, handle);
 
     if ((s32)(record->frame >> 16) >= frame) {

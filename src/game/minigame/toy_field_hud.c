@@ -51,7 +51,7 @@ extern void minigame_rankPlayers(u8 (*order)[2], int mode);
 extern u32 minigame_pointsAllTied(void);
 extern int minigame_displayedPointsAllTied(void);
 extern int minigame_getLeadingPlayer(void);
-extern void fn_80053FE8(void);
+extern void initMenuHeaderScene(void);
 extern void fn_80051D00(void);
 extern void fn_80050F78(int arg0);
 extern void fn_8004D0F0(void);
@@ -458,7 +458,7 @@ void fn_3_EDA3C(void) {
     if (g_GameLogic.gameStatus >= GAME_STATUS_MINIGAME_SELECT && g_GameLogic.gameStatus <= GAME_STATUS_0x20 &&
         animRelated[0xD9] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
         insertSceneTask(minigameHudBannerInit, 2);
-        insertSceneTask(fn_80053FE8, 2);
+        insertSceneTask(initMenuHeaderScene, 2);
         SET_MENU(0x2E);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {

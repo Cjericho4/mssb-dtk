@@ -177,8 +177,8 @@ void DrawText(s32 blockIndex);
 
 void somethingSetTexturePointer(void);
 
-void fn_8000F3E8(s32 arg0);
-void fn_8000F4B8(int a, int b, int c, int d);
+void setDiscErrorScreen(s32 arg0);
+void setTextSkipPorts(int a, int b, int c, int d);
 void fn_8000F8F4(void* scene);
 
 #endif // !__TEXT_TEXT_H_

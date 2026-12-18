@@ -451,7 +451,7 @@ void cssRandomFillRoster(u8 port) {
     }
     if (empty != 0) {
         do {
-            lbl_803CBD24[2] = randRange_FUN_80042bf0(0, 2);
+            lbl_803CBD24[2] = randRangeInclusive(0, 2);
         } while (lbl_803CBD24[3] == lbl_803CBD24[2]);
         cssSortCaptainChemistryOrder(port);
         switch (lbl_803CBD24[2]) {
@@ -596,7 +596,7 @@ void randCharacter1(u8 port) {
     for (i = 0; i < 9; i++) {
         if (cursorPositions.roster.rosterCharID[port][i] == CHAR_ID_NONE || cursorPositions.roster.rosterCharID[port][i] == NUM_CHOOSABLE_CHARACTERS) {
             do {
-                id = randRange_FUN_80042bf0(CHAR_ID_MIN, CHAR_ID_MAX);
+                id = randRangeInclusive(CHAR_ID_MIN, CHAR_ID_MAX);
             } while (Static_Stats_Tables.charOnCharacterGridSelected[id] != 0);
             addRemoveCharVariantRelated(port, id, TRUE);
             for (g = 0; g < 9; g++) {
@@ -698,7 +698,7 @@ void randCharBasedOnClass(u8 port) {
                 if (pool[0] == CHAR_ID_NONE) {
                     goto random;
                 }
-                id = pool[randRange_FUN_80042bf0(0, n)];
+                id = pool[randRangeInclusive(0, n)];
                 balancedCount++;
                 if (balancedCount >= 2) {
                     balancedFull = TRUE;
@@ -715,7 +715,7 @@ void randCharBasedOnClass(u8 port) {
                 if (pool[0] == CHAR_ID_NONE) {
                     goto random;
                 }
-                id = pool[randRange_FUN_80042bf0(0, n)];
+                id = pool[randRangeInclusive(0, n)];
                 powerCount++;
                 if (powerCount >= 2) {
                     powerFull = TRUE;
@@ -732,7 +732,7 @@ void randCharBasedOnClass(u8 port) {
                 if (pool[0] == CHAR_ID_NONE) {
                     goto random;
                 }
-                id = pool[randRange_FUN_80042bf0(0, n)];
+                id = pool[randRangeInclusive(0, n)];
                 speedCount++;
                 if (speedCount >= 2) {
                     speedFull = TRUE;
@@ -749,7 +749,7 @@ void randCharBasedOnClass(u8 port) {
                 if (pool[0] == CHAR_ID_NONE) {
                     goto random;
                 }
-                id = pool[randRange_FUN_80042bf0(0, n)];
+                id = pool[randRangeInclusive(0, n)];
                 techniqueCount++;
                 if (techniqueCount >= 2) {
                     techniqueFull = TRUE;
@@ -758,7 +758,7 @@ void randCharBasedOnClass(u8 port) {
             }
         random:
             do {
-                id = randRange_FUN_80042bf0(CHAR_ID_MIN, CHAR_ID_MAX);
+                id = randRangeInclusive(CHAR_ID_MIN, CHAR_ID_MAX);
             } while (Static_Stats_Tables.charOnCharacterGridSelected[id] != 0);
         found:
             addRemoveCharVariantRelated(port, id, TRUE);
@@ -2600,7 +2600,7 @@ void cssUnloadScreen(void) {
             }
         }
         cssWork.challengeMusicRestarted = TRUE;
-        if (cssWork.challengeFileLoadDone[0] == FALSE && fn_800697B0() != 0) {
+        if (cssWork.challengeFileLoadDone[0] == FALSE && loadTestTextFile() != 0) {
             return;
         }
         cssWork.challengeFileLoadDone[0] = TRUE;
@@ -2720,7 +2720,7 @@ void fn_2_6784(void) {
                 s32 k;
 
                 found = FALSE;
-                picked = lbl_80109038[(s16)randRange_FUN_80042bf0(0, 9)];
+                picked = lbl_80109038[(s16)randRangeInclusive(0, 9)];
                 for (k = 0; k < i; k++) {
                     if (cursorPositions.roster.rosterCharID[1][k] == picked) {
                         found = TRUE;

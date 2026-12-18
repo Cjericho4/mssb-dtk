@@ -4,9 +4,9 @@
 #include "ui/File_0x800363d8.h"
 #include "text/text.h"
 
-// 0x800531D0-0x800542C4: fn_800531D0, fn_80053810 and fn_80053FE8, with the
-// .data table that only fn_80053FE8 reads (docs/splits.md, round 4).
-// fn_80053FE8 builds the menu header scene (title banner, screen icon and a
+// 0x800531D0-0x800542C4: fn_800531D0, fn_80053810 and initMenuHeaderScene, with the
+// .data table that only initMenuHeaderScene reads (docs/splits.md, round 4).
+// initMenuHeaderScene builds the menu header scene (title banner, screen icon and a
 // ticker of up to ten text strings); fn_80053810 is its per-frame task and
 // fn_800531D0 steps the ticker.
 
@@ -333,7 +333,7 @@ static inline void clearTextBlocks(void) {
     }
 }
 
-void fn_80053FE8(void) {
+void initMenuHeaderScene(void) {
     DrawingSceneStruct *node = currentDrawingItem;
     s32 i;
 

@@ -71,7 +71,7 @@ void relocateTextBank(void *block);
 s32 diskReadRelated(void *desc, s32 arg1);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 s32 fn_8006C268(s16 *stats);
-void fn_80053FE8(void);
+void initMenuHeaderScene(void);
 void largeMenuTable_addEntries(void *arg0, int count);
 void addSceneElements(DrawingSceneStruct *item, void *data);
 void removeSceneElements(DrawingSceneStruct *item);
@@ -97,7 +97,7 @@ void fn_2_1FF14(int arg0);
 void fn_2_1FF0C(int arg0);
 void addMenuDrawCallback(void);
 void changeScene(u8 scene, u16 arg1);
-void fn_8000F4B8(int arg0, int arg1, int arg2, int arg3);
+void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
 void menuTables_reset(void);
 void fn_2_904A8(void);
 void fn_2_9257C(void);
@@ -2956,7 +2956,7 @@ void recordsScreen(void) {
         loadRankings();
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
         menuWork->activePort = stats->playerNumberByPort[0];
-        fn_8000F4B8(0, -1, -1, -1);
+        setTextSkipPorts(0, -1, -1, -1);
         WCH(0x32) = 0;
         break;
 
@@ -2976,7 +2976,7 @@ void recordsScreen(void) {
     case 3:
         WA(0x162992) = 0;
         menuNumber[0] = 0x53;
-        insertSceneTask(fn_80053FE8, 0);
+        insertSceneTask(initMenuHeaderScene, 0);
         d = insertSceneTask(fn_2_5AE54, 0);
         NODE_U16(d, 0x1C) = 0;
         NODE_U16(d, 0x1E) = 0;
@@ -4050,7 +4050,7 @@ void fn_2_5AF24(void) {
     DrawingSceneStruct *item;
 
     menuNumber[0] = 0x53;
-    insertSceneTask(fn_80053FE8, 0);
+    insertSceneTask(initMenuHeaderScene, 0);
     item = insertSceneTask(fn_2_5AE54, 0);
     NODE_U16(item, 0x1C) = 0;
     NODE_U16(item, 0x1E) = 0;

@@ -136,7 +136,7 @@ void fn_8006C2B4(s16* dst, u8* rec) {
 }
 
 // Clears a record to its defaults: stat ids 1-6 in order and level id 3.
-void fn_8006C398(u8* rec) {
+void clearStatRecord(u8* rec) {
     u32 i;
 
     memset(rec, 0, 0x16);

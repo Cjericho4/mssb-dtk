@@ -52,7 +52,7 @@ extern UIRecordDescriptor pauseControlsMenuRecords[];
 extern u16 lbl_3_data_E0D0[8];
 
 extern void toyFieldDrawRelated_miniMap(void);
-extern void fn_80053FE8(void);
+extern void initMenuHeaderScene(void);
 extern void fn_8004D0F0(void);
 extern void fn_8004CC4C(int, int, int, int, int);
 extern void createTeamManagementScreen_inGame(int, s8, u8);
@@ -90,7 +90,7 @@ void animatePauseMenu(void) {
     }
     if (pc->_1D1 == 0xC || pc->_1D1 == 5) {
         if (pauseControl.state == 1) {
-            insertSceneTask(fn_80053FE8, 0);
+            insertSceneTask(initMenuHeaderScene, 0);
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 SET_MENU(9);
             } else {
@@ -106,7 +106,7 @@ void pauseMenu_openTeamManagement(void) {
     PauseControl* pc = &pauseControl;
 
     if (pc->state == 2) {
-        insertSceneTask(fn_80053FE8, 2);
+        insertSceneTask(initMenuHeaderScene, 2);
         memset(menuNumber, 0, 0x28);
         switch (g_TeamManagement.teamMenuType[pauseControl.port]) {
         case TEAM_MENU_TYPE_FIELDER_SWAP:

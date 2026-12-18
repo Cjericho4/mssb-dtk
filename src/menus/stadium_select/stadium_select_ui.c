@@ -25,7 +25,7 @@ extern u8 lbl_800EFBA4[];
 extern CssWork cssWork;
 extern u8 lbl_803CBBC4[];
 
-void fn_80053FE8(void);
+void initMenuHeaderScene(void);
 void css_initTeamPanelsTask(void);
 void sndFXStartEx(s32 sfxId, u8 volume, u32 pan, s32 unk);
 BOOL maybeCheckAndResetGrapicsElement(void *scene, int handle, int frame);
@@ -610,7 +610,7 @@ void fn_2_83744(TextScene *scene) {
 // .text:0x000836A4 size:0xA0 mapped:0x806C2738
 void stadiumSelect_startUiTasks(void) {
     if (cardCheck[0x47] != 0) {
-        insertSceneTask(fn_80053FE8, 0);
+        insertSceneTask(initMenuHeaderScene, 0);
     }
     menuNumber[9] = menuNumber[8];
     menuNumber[0] = 0xC;

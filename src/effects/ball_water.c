@@ -251,7 +251,7 @@ extern DefaultResultEntry lbl_800E88C4[6][5];
 extern DefaultResultEntry lbl_800E8A2C[5];
 extern DefaultResultEntry lbl_800E8A68[5];
 extern E(u8, CHAR_ID) lbl_800E869C[32];
-extern void fn_8006C398(MiniGrandPrixScoreInput* input);
+extern void clearStatRecord(MiniGrandPrixScoreInput* input);
 
 void fn_80064534(void) {
     s32 i;
@@ -275,7 +275,7 @@ void fn_80064534(void) {
         lbl_803616CC.scores[7][j].charID = lbl_800E8A68[j].charID;
     }
     for (i = 0; i < 32; i++) {
-        fn_8006C398(&lbl_803616CC.grandPrixBest[i]);
+        clearStatRecord(&lbl_803616CC.grandPrixBest[i]);
         lbl_803616CC.grandPrixBest[i].charID = lbl_800E869C[i];
     }
 }

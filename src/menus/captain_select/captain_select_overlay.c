@@ -30,7 +30,7 @@ extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[6];
 extern u8 lbl_803CBCD8[8];
 extern u8 *menuControlVariables;
-extern void fn_80053FE8(void);
+extern void initMenuHeaderScene(void);
 extern void fn_8004E2EC(void);
 extern void fn_8004F964(void);
 
@@ -86,7 +86,7 @@ static inline BOOL selectionFlagIs(int index, u8 value) {
 // .text:0x000738C8 size:0xCC
 void captainSelect_exitOverlay(void) {
     if (*(u16 *)((u8 *)menuControlVariables + 6) == 5) {
-        insertSceneTask(fn_80053FE8, 0);
+        insertSceneTask(initMenuHeaderScene, 0);
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         menuNumber[0] = 0xD;

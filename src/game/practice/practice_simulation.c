@@ -47,7 +47,7 @@ extern void baseRunningPracticeControl(void);
 extern void freeFieldingPracticeControl(void);
 extern BOOL loadSomethingFromDiskAtBeginningOfAB1(int index);
 extern void relocateTextBank(void* arg);
-extern void fn_8000F4B8(int a, int b, int c, int d);
+extern void setTextSkipPorts(int a, int b, int c, int d);
 extern BOOL soundBank_loadCharacterStep(int arg);
 extern void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
 extern void SetGameStatus(int status);
@@ -180,7 +180,7 @@ void loadPracticeScreen(void) {
             relocateTextBank(screenTextArray.textBanks[5]);
             sound_crowd_EffectsStruct._2C = 0;
             g_GameLogic._125++;
-            fn_8000F4B8(g_Practice.homeAwayByte, -1, -1, -1);
+            setTextSkipPorts(g_Practice.homeAwayByte, -1, -1, -1);
         }
         break;
     case 3:

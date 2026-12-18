@@ -55,7 +55,7 @@ void fn_80057CAC(void) {
         }
         if (g_TeamManagement.scoutFlagMenuStepStarted) {
             done = 0;
-            done += fn_80042D68(scene, 0, 10) != FALSE;
+            done += checkUIRecordReachedFrame(scene, 0, 10) != FALSE;
             if (done == 1) {
                 g_TeamManagement.scoutFlagMenuStepStarted = FALSE;
                 g_TeamManagement.scoutFlagMenuState = SCOUT_FLAG_MENU_STATE_SHOW_FLAGS;

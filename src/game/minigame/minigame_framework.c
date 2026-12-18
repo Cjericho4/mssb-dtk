@@ -76,7 +76,7 @@
 
 extern u8 animRelated[0x124];
 extern int fn_8004FDE8(int, int);
-extern int fn_8004FD64(int);
+extern int getCursorCharacter(int);
 extern struct {
     u8 _00[3];
     u8 state;
@@ -94,7 +94,7 @@ extern u8 challenge_minigames_opponentCharIDs[];
 extern void cssLoadingRelated_1(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern s32 charGrid_moveCursor(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
 extern void css_initValues(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
-extern void fn_8004FDA0(int);
+extern void markCharacterUnavailable(int);
 extern void fn_80011B64(int);
 extern int fn_80016710(int charID, int arg1);
 extern u8 lbl_80366158[0x30];
@@ -152,7 +152,7 @@ typedef struct {
 } MinigameRecords;
 extern MinigameRecords lbl_803616CC;
 extern s16 lbl_80109410[];
-extern void fn_8006C398(MiniGrandPrixScoreInput* input);
+extern void clearStatRecord(MiniGrandPrixScoreInput* input);
 extern int fn_8006C13C(MiniGrandPrixScoreInput* input);
 
 E(u8, MINI_GAME_ID) minigameSelectMenuGameIDs[8] = {
@@ -1073,7 +1073,7 @@ void toyFieldCharSelectSwitcher(void) {
             css_initValues(1, 1, 1, 1, 1, 0);
             for (i = 0; i < 54; i++) {
                 if ((s8)g_Challenge.characters[i].recruitmentStatus != CHALLENGE_RECRUITMENT_CD_RECRUITED) {
-                    fn_8004FDA0(i);
+                    markCharacterUnavailable(i);
                 }
             }
             g_Minigame.selectSlots[scoutState.humanTeam].charID = g_d_GameSettings._36;
@@ -1354,7 +1354,7 @@ void minigameCharSelectUpdate(void) {
                         }
                         g_Minigame.selectSlots[i].onBottomControlInd = 0;
                     } else {
-                        g_Minigame.selectSlots[i].charID = fn_8004FD64(i);
+                        g_Minigame.selectSlots[i].charID = getCursorCharacter(i);
                         g_Minigame.selectSlots[i].onBottomControlInd = 1;
                         g_Minigame.selectSlots[i].charReadyInd = FALSE;
                     }
@@ -3604,7 +3604,7 @@ void minigameGrandPrixNextRound(void) {
 }
 
 void minigameFillGrandPrixScoreInput(MiniGrandPrixScoreInput* input) {
-    fn_8006C398(input);
+    clearStatRecord(input);
     if (g_Minigame.grandPrixInd != 0 && g_Minigame.soloPlayerSlot >= 0 && g_Minigame.soloPlayerSlot < 4) {
         u32 i;
         u8 order[4][2];

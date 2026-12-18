@@ -77,7 +77,7 @@ static inline s32 menuRows(DebugMenu* menu) {
 // Debug-menu input: the d-pad moves the cursor (up/down) or steps the selected
 // value (left/right, faster as speedInput rises), then the selected line's
 // func runs if its buttons are down. Returns func's result, else 0.
-s32 fn_80048820(DebugMenu* menu, u16 hold, u16 trg, u16 rep, u8 speedInput) {
+s32 debugMenuHandleInput(DebugMenu* menu, u16 hold, u16 trg, u16 rep, u8 speedInput) {
     s32 speed;
     s32 rows;
     DebugMenuItem* selected;
@@ -231,7 +231,7 @@ s32 fn_80048820(DebugMenu* menu, u16 hold, u16 trg, u16 rep, u8 speedInput) {
 }
 
 // Debug-menu draw pass; the per-row body is empty in this build.
-void fn_80048BEC(DebugMenu* menu, s32 x, s32 y) {
+void debugMenuDraw(DebugMenu* menu, s32 x, s32 y) {
     s32 rows = menuRows(menu);
 
     while (rows-- > 0) {

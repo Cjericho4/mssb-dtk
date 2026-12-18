@@ -12,7 +12,7 @@ typedef struct MenuLabel {
 extern u8 menuNumber[0x28];
 extern MenuLabel lbl_800FEF70[];
 
-void fn_80053FE8(void);
+void initMenuHeaderScene(void);
 
 #define SET_MENU(id)                   \
     menuNumber[0] = (id);              \
@@ -21,7 +21,7 @@ void fn_80053FE8(void);
 
 void updateMenuNumbers(void) {
     if (g_d_GameSettings._06 == 2) {
-        insertSceneTask(fn_80053FE8, 0);
+        insertSceneTask(initMenuHeaderScene, 0);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             SET_MENU(0x15);
         } else {

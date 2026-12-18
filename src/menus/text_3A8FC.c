@@ -44,7 +44,7 @@ extern struct {
     u16 label;
     u8 unkA[6];
 } lbl_800FEF70[];
-void fn_80053FE8(void);
+void initMenuHeaderScene(void);
 
 #define WORK(off) (menuWork + 0x190000 + (off))
 #define WORK_S16(off) (*(s16 *)WORK(off))
@@ -220,7 +220,7 @@ void fn_2_3AF08(void) {
         *UI(0x267B) = TRUE;
         *UI(0x267E) = TRUE;
         menuNumber[3] = challengeState->difficulty;
-        insertSceneTask(fn_80053FE8, 0);
+        insertSceneTask(initMenuHeaderScene, 0);
         menuNumber[0] = 14;
         setMenu(14);
         changeScene(1, 6);
@@ -505,7 +505,7 @@ void fn_2_399C0(void) {
         cur->timer = 40;
         if (*WORK(0x78F7) == 0) {
             menuNumber[3] = challengeState->difficulty;
-            insertSceneTask(fn_80053FE8, 0);
+            insertSceneTask(initMenuHeaderScene, 0);
             if (*WORK(0x78F8) == TRUE) {
                 if (*(s8 *)WORK(0x7843) == 0) {
                     if (settings->someChallengeModeFlag == TRUE) {
@@ -525,7 +525,7 @@ void fn_2_399C0(void) {
             *WORK(0x78F6) = FALSE;
         } else {
             menuNumber[3] = challengeState->difficulty;
-            insertSceneTask(fn_80053FE8, 0);
+            insertSceneTask(initMenuHeaderScene, 0);
             if (*WORK(0x78F9) == TRUE) {
                 setMenu(43);
                 playMenuSound(63);

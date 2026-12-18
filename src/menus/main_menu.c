@@ -36,7 +36,7 @@ void initializeUnknown(void);
 void requestMenuSoundGroupLoad(void *arg0);
 int updateFileLoadQueue(void);
 void fn_2_12988(void);
-int fn_800697B0(void);
+int loadTestTextFile(void);
 void startMemoryCardCheck(void);
 void startMenuMusic(void);
 void *insertSceneTask(void (*func)(void), u32 priority);
@@ -54,7 +54,7 @@ void fn_800670A0(u8 arg0);
 extern u8 unlockableCharacter_noDupeNoGapCharID[0x8];
 
 void fn_800684A4(void);
-void fn_800649BC(void);
+void setDemoMatchSettings(void);
 void copyInfoToInMemRoster(void);
 void teamLogoDetermination(int team);
 void unsure_FillRosterPositions(u8 team);
@@ -165,7 +165,7 @@ void loadDemoMatch(u8 mode, BOOL finish, BOOL rebuild) {
     case 0xC:
         selectRandomStadium();
         if (finish) {
-            fn_800649BC();
+            setDemoMatchSettings();
         }
         break;
     case 0xB:
@@ -293,7 +293,7 @@ void mainMenuScreen(void) {
         break;
 
     case 4:
-        if (fn_800697B0() == 0) {
+        if (loadTestTextFile() == 0) {
             lbl_2_bss_20[0]++;
         }
         break;

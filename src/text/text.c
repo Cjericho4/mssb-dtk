@@ -2003,7 +2003,7 @@ void fn_8000F150(TextRenderEntry* entry) {
 }
 
 // Shows the disc-error screen for a DVDGetDriveStatus result.
-void fn_8000F3E8(s32 driveStatus) {
+void setDiscErrorScreen(s32 driveStatus) {
     TextRenderEntry* entry = &lbl_800E9908[drawBufferIndex];
 
     switch (driveStatus) {
@@ -2032,7 +2032,7 @@ void somethingSetTexturePointer(void) {
 }
 
 // Lets up to four controller ports skip the typing effect; a negative port is unused.
-void fn_8000F4B8(int port1, int port2, int port3, int port4) {
+void setTextSkipPorts(int port1, int port2, int port3, int port4) {
     screenTextArray.skipFlags = 0;
     if (port1 >= 0) {
         screenTextArray.skipFlags = 1 << port1;
