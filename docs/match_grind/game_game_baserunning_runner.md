@@ -19,6 +19,8 @@ dead ends:
 - An `int`/`u8` base local for the index: no change.
 - Sweep, plain and `--perm` (all 120 orders of the leading locals): no gain.
 - Diagnosis: the swap does not move when the code after the block is removed (the force-out tail, the if/else after RandomInt_Game, the camera call), so it is decided inside the block. Removing the base-covered test or the held alternative does change the colouring, so the earlier `g_FieldingLogic` uses feed into it.
+- A fielder pointer stepped from g_Fielders or reassigned (99.64), the fielder weight read first into a local (same, or 99.55 with the stores moved up), the index local reassigned from the base (99.76).
+- The fielder index reusing framesToBase or frameDiff, and the probability reusing frameDiff, framesToBase, bodyCheckChance or direction (16 combinations): same code. The fielder index in `direction`: 99.37.
 next: The live-in values are base in r7 and g_FieldingLogic in r5 from the base-covered test. Try source shapes that change how the base-covered test and the held/thrown alternatives read `runner->baseRunningTowards` and `g_FieldingLogic` (for example a base local read once before the condition for the tests and the index; the target still reloads it for the bodyCheckBase store), measured together with the stores-first order.
 
 ## Open questions
