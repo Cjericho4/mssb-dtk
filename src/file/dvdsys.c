@@ -19,7 +19,7 @@ enum {
 
 extern u8 thread2Stack[0x1000];
 
-void fn_800A68D4(u32 ptrToRequest);
+void resumeDiskReadThread(u32 ptrToRequest);
 void fn_800A7A80(s32 result, DVDFileInfo* fileInfo);
 void* fn_800A77A0(void* param);
 void fn_800A6F94(s32 result, DVDFileInfo* fileInfo);
@@ -90,7 +90,7 @@ void manageFileReadingProcess(void) {
                     DCInvalidateRange(lbl_803C6CF8.readPtr, chunk);
                     ARQPostRequest(&lbl_803C6CF8.aramReq[lbl_803C6CF8.aramReqIndex], DVD_ARQ_OWNER, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
                                    lbl_803C6CF8.aramAddr, (u32)lbl_803C6CF8.readPtr, ALIGN_NEXT(lbl_803C6CF8.chunk, ARQ_DMA_ALIGNMENT),
-                                   (ARQCallback)fn_800A68D4);
+                                   (ARQCallback)resumeDiskReadThread);
                     lbl_803C6CF8.aramReqIndex = (lbl_803C6CF8.aramReqIndex + 1) % (s32)ARRAY_COUNT(lbl_803C6CF8.aramReq);
                     lbl_803C6CF8.aramAddr += ALIGN_NEXT(lbl_803C6CF8.chunk, ARQ_DMA_ALIGNMENT);
                 } else {
@@ -105,7 +105,7 @@ void manageFileReadingProcess(void) {
                 if (!gDataDecompressorValues.ShouldWriteDataFlag) {
                     DCFlushRangeNoSync(lbl_803C6CF8.bufEnd, gDataDecompressorValues.CachedBytesToRead);
                     if (lbl_803C6CF8.pendingBlock != NULL) {
-                        unkLoadingCleanupRelated(lbl_803C6CF8.pendingBlock);
+                        freeAlignedMemoryBlock(lbl_803C6CF8.pendingBlock);
                         lbl_803C6CF8.pendingBlock = NULL;
                     }
                     lbl_803C6CF8.cancel.cancelRequested = 1;
@@ -126,7 +126,7 @@ void manageFileReadingProcess(void) {
         case 3:
             lbl_803C6CF8.cancel.cancelRequested = 1;
             if (lbl_803C6CF8.pendingBlock != NULL) {
-                unkLoadingCleanupRelated(lbl_803C6CF8.pendingBlock);
+                freeAlignedMemoryBlock(lbl_803C6CF8.pendingBlock);
                 lbl_803C6CF8.pendingBlock = NULL;
             }
             break;
@@ -295,7 +295,7 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
         DCInvalidateRange(lbl_803C6CF8.readPtr, lbl_803C6CF8.chunk);
         ARQPostRequest(&lbl_803C6CF8.aramReq[lbl_803C6CF8.aramReqIndex], DVD_ARQ_OWNER, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
                        lbl_803C6CF8.aramAddr, (u32)lbl_803C6CF8.readPtr, ALIGN_NEXT(lbl_803C6CF8.chunk, ARQ_DMA_ALIGNMENT),
-                       (ARQCallback)fn_800A68D4);
+                       (ARQCallback)resumeDiskReadThread);
         lbl_803C6CF8.aramReqIndex = (lbl_803C6CF8.aramReqIndex + 1) % (s32)ARRAY_COUNT(lbl_803C6CF8.aramReq);
         lbl_803C6CF8.aramAddr += ALIGN_NEXT(lbl_803C6CF8.chunk, ARQ_DMA_ALIGNMENT);
     } else {
@@ -310,6 +310,6 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
 
 /* Opens the file whose entry number the caller has just stored in the loader
  * state; `path` is not read. */
-BOOL fn_800A750C(char** path, DVDFileInfo* fileInfo) {
+BOOL openFileByEntryNum(char** path, DVDFileInfo* fileInfo) {
     return DVDFastOpen(lbl_803C6CF8.entryNum, fileInfo) != FALSE;
 }

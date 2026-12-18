@@ -53,18 +53,18 @@ typedef struct {
 
 extern TextureBody nullTex;
 
-BOOL fn_80023D4C(VecRing* ring, Vec* out);
+BOOL vecRingPeekTail(VecRing* ring, Vec* out);
 BOOL fn_80023D98(VecRing* ring, Vec* out);
-BOOL fn_80023DFC(VecRing* ring, Vec* out);
+BOOL vecRingPeekHead(VecRing* ring, Vec* out);
 void fn_80023E48(VecRing* ring, Vec* point);
-void fn_80023EEC(VecRing* ring, Vec* buffer, s32 capacity);
+void vecRingInit(VecRing* ring, Vec* buffer, s32 capacity);
 
 void gOz_GXSetTexture(GXTevMode mode, int texCoordFrac, BOOL useNormals);
 void fn_80024390(Mtx44 mtx, f32* projection, GXProjectionType type);
 void SetDisplayStateTexture(TextureBody* texture, int texMap, int tlutName);
 void fn_800245EC(camera_803c639c_s* camera, Mtx view, Vec* src, f32* dst, int count, int flipY);
 void fn_800246D4(int (*compare)(const void*, const void*), void* src, void* dst, int size, int count);
-int fn_800247E4(int x, int y, int width, int bytesPerPixel);
+int getTiledTexelOffset(int x, int y, int width, int bytesPerPixel);
 BOOL challengeStarRelatedInd(int charID, int mission);
 u32 multBottomBits_asFloat(u32 value, u32 scale);
 u32 byteWiseMultiply(u32 scale, u32 color);

@@ -24,7 +24,7 @@ extern struct {
 
 extern MatchFileDescriptor StadiumFiles[];
 extern u8 g_SceneEffects[0x480];
-extern void fn_800229CC(void);
+extern void cancelStadiumFileLoad(void);
 
 void manageLoadingState(void) {
     DrawingSceneStruct* node = currentDrawingItem;
@@ -57,7 +57,7 @@ void manageLoadingState(void) {
         if (lbl_803C6CF8.cancel.bytes[1] == TRUE) {
             updateStadiumFileHeaders(*(void**)&node->unk_14);
             node->state = 2;
-            fn_800229CC();
+            cancelStadiumFileLoad();
         }
         break;
     case 2:

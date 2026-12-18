@@ -7,7 +7,7 @@
 OSThread* GXSetCurrentGXThread(void);
 s32 OSSignalSemaphore(OSSemaphore* sem);
 GXFifoObj* GXInit(void* base, u32 size);
-void fn_800AD054(int lo, int hi);
+void setMemoryStackRange(int lo, int hi);
 void graphicPreRetraceCallback(u32 retraceCount);
 static u8 lbl_802ED140[0x2000];
 
@@ -156,7 +156,7 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
     g_Graphic.xfbEnd = heapLo;
     g_Graphic.fifo = GXInit(heapLo, fifoSize);
     heapLo += fifoSize;
-    fn_800AD054((int)heapLo, (int)arenaHi);
+    setMemoryStackRange((int)heapLo, (int)arenaHi);
     g_Graphic.fifoEnd = heapLo;
     g_Graphic.arenaHi = arenaHi;
     g_Graphic.spareSize = (((u8*)arenaHi - heapLo) + 0x1F) & ~0x1F;

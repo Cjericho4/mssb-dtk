@@ -11,7 +11,7 @@ extern u8 lbl_2_data_3198[0x348];
 
 extern void fn_2_72054(s32 arg0, s32 arg1);
 extern void fn_2_92654(s32 arg0, s32 arg1);
-extern void fn_80062890(s32 arg0);
+extern void playMenuSound(s32 arg0);
 extern s32 fn_2_6AF9C(s32 arg0);
 extern void fn_2_6AF80(s32 arg0, s32 arg1);
 extern void fn_2_6AABC(s32 arg0, Vec *arg1);
@@ -47,7 +47,7 @@ void fn_2_3BD88(void) {
                 }
             }
             if (SCENE_TIMER(item)-- == 0) {
-                fn_80062890(0xb);
+                playMenuSound(0xb);
             }
             if (fn_2_6AF9C(0) == 1) {
                 fn_2_6AF80(0, 0);

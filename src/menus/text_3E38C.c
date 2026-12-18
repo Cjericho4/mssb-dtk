@@ -25,7 +25,7 @@ extern s16 lbl_2_data_3CE8[6][6];
 #define WORK_S8(off) (*(s8 *)(menuWork + 0x190000 + (off)))
 #define WORK_U32(off) (*(u32 *)(menuWork + 0x190000 + (off)))
 
-u32 fn_80062890(u32 id);
+u32 playMenuSound(u32 id);
 
 typedef struct TextSceneNode {
     /* 0x00 */ void (*func)(void);
@@ -80,7 +80,7 @@ void fn_2_405B4(void) {
         break;
     case 1:
         if (node->timer == 150) {
-            fn_80062890(65);
+            playMenuSound(65);
         }
         if (node->timer-- == 0) {
             node->phase = 2;
@@ -110,7 +110,7 @@ void fn_2_4041C(void) {
             MAP_FIELD(challengeState->_16C2, MAP_NODE_STATE) = 2;
             WORK_S8(0x7854) = MAP_FIELD(challengeState->_16C2, MAP_NODE_CAPTAIN);
             MENU_FLAG(6, 25) = TRUE;
-            fn_80062890(3);
+            playMenuSound(3);
             node->phase = 1;
         } else {
             node->phase = 2;
@@ -182,7 +182,7 @@ void fn_2_3FDE0(void) {
                 break;
             }
             MENU_FLAG(3, 15) = TRUE;
-            fn_80062890(4);
+            playMenuSound(4);
             node->phase = 1;
         } else {
             node->phase = 4;
@@ -249,7 +249,7 @@ void fn_2_3FA14(void) {
         WORK_S16(0x7736) += WORK_S16(0x773A);
         WORK_S16(0x773A)++;
         MENU_FLAG(6, 45) = TRUE;
-        WORK_U32(0x76A8) = fn_80062890(55);
+        WORK_U32(0x76A8) = playMenuSound(55);
         if (WORK_S16(0x7736) >= WORK_S16(0x7738) || WORK_S16(0x7736) >= WORK_S16(0x7734)) {
             if (WORK_S16(0x7736) >= WORK_S16(0x7734)) {
                 WORK_S16(0x7736) -= WORK_S16(0x773A);
@@ -272,7 +272,7 @@ void fn_2_3FA14(void) {
             WORK_S16(0x7736) += (WORK_S16(0x7734) - WORK_S16(0x7736)) / 20;
             WORK_S16(0x7736)++;
             MENU_FLAG(6, 45) = TRUE;
-            WORK_U32(0x76A8) = fn_80062890(55);
+            WORK_U32(0x76A8) = playMenuSound(55);
             if (g_PadInput[WORK_S8(MENU_WORK_ACTIVE_PORT)].trg & INPUT_BUTTON_A) {
                 WORK_S16(0x7736) = WORK_S16(0x7734);
                 node->phase = 4;
@@ -323,7 +323,7 @@ void fn_2_3F66C(void) {
         WORK_S16(0x7736) -= WORK_S16(0x773A);
         WORK_S16(0x773A)++;
         MENU_FLAG(7, 45) = TRUE;
-        WORK_U32(0x76A8) = fn_80062890(55);
+        WORK_U32(0x76A8) = playMenuSound(55);
         if (WORK_S16(0x7736) <= WORK_S16(0x7734)) {
             WORK_S16(0x7736) = WORK_S16(0x7734);
             node->phase = 4;
@@ -339,7 +339,7 @@ void fn_2_3F66C(void) {
     case 2:
         WORK_S16(0x7736) += (WORK_S16(0x7734) - WORK_S16(0x7736)) / 20;
         WORK_S16(0x7736)--;
-        WORK_U32(0x76A8) = fn_80062890(55);
+        WORK_U32(0x76A8) = playMenuSound(55);
         MENU_FLAG(7, 45) = TRUE;
         if (WORK_S16(0x7736) <= WORK_S16(0x7734)) {
             WORK_S16(0x7736) = WORK_S16(0x7734);
@@ -383,7 +383,7 @@ void fn_2_3F55C(void) {
         node->timer = 40;
         challenge = challengeState;
         if (challenge->_4416[0x4418 - 0x4416] < 5) {
-            fn_80062890(7);
+            playMenuSound(7);
             node->phase = 1;
         } else {
             node->phase = 2;
@@ -419,7 +419,7 @@ void fn_2_3F44C(void) {
         node->timer = 40;
         challenge = challengeState;
         if (challenge->_4416[0x4418 - 0x4416] != 0) {
-            fn_80062890(8);
+            playMenuSound(8);
             node->phase = 1;
         } else {
             node->phase = 2;
@@ -466,7 +466,7 @@ void fn_2_3F29C(void) {
             fn_2_46C2C(0, (Vec *)(lbl_2_data_3198 + 0xB4));
             challengeState->_4416[0x441A - 0x4416] = 0;
             MAP_FIELD(41, MAP_NODE_BYTE_6) = 0;
-            fn_80062890(5);
+            playMenuSound(5);
             node->timer = 80;
             node->phase = 2;
         }
@@ -903,7 +903,7 @@ void fn_2_3E38C(void) {
         fn_2_46C2C(0, (Vec *)(lbl_2_data_3198 + 0xB4));
         challengeState->_4416[0x441A - 0x4416] = 0;
         MAP_FIELD(41, MAP_NODE_BYTE_6) = 0;
-        fn_80062890(5);
+        playMenuSound(5);
         node->timer = 80;
         node->phase = 8;
         break;
@@ -948,15 +948,15 @@ void fn_2_3E38C(void) {
     }
     node->frame++;
     if (node->frame == 166) {
-        WORK_U32(0x76A8) = fn_80062890(58);
+        WORK_U32(0x76A8) = playMenuSound(58);
     } else if (node->frame == 246) {
-        WORK_U32(0x76A8) = fn_80062890(59);
+        WORK_U32(0x76A8) = playMenuSound(59);
     } else if (node->frame == 326) {
-        WORK_U32(0x76A8) = fn_80062890(62);
+        WORK_U32(0x76A8) = playMenuSound(62);
     } else if (node->frame == 336) {
     } else if (node->frame == 516) {
     } else if (node->frame == 316) {
-        WORK_U32(0x76A8) = fn_80062890(60);
+        WORK_U32(0x76A8) = playMenuSound(60);
     }
     if (WORK_U8(0x783F) == TRUE) {
         endMapSequence(node);
@@ -1039,15 +1039,15 @@ void fn_2_3E058(void) {
 
     node->frame++;
     if (node->frame == 166) {
-        WORK_U32(0x76A8) = fn_80062890(58);
+        WORK_U32(0x76A8) = playMenuSound(58);
     } else if (node->frame == 246) {
-        WORK_U32(0x76A8) = fn_80062890(59);
+        WORK_U32(0x76A8) = playMenuSound(59);
     } else if (node->frame == 326) {
         /* Empty in the original game; these frames were left without a cue. */
     } else if (node->frame == 266) {
     } else if (node->frame == 366) {
     } else if (node->frame == 316) {
-        WORK_U32(0x76A8) = fn_80062890(60);
+        WORK_U32(0x76A8) = playMenuSound(60);
     }
 
     if (WORK_U8(0x783F) == TRUE) {

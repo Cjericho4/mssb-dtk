@@ -16,11 +16,11 @@ extern u32 lbl_803CB750;
 extern u32 lbl_2_bss_B644;
 extern DrawingSceneStruct *stadiumLoadQueue;
 
-s32 fn_80022A24(u8 a, u8 b);
-void fn_800229CC(void);
-void fn_800216F8(s32 arg, void *fn);
-void fn_8004153C(void);
-void fn_800A97D0(s32 a, s32 b);
+s32 loadStadiumFileAsync(u8 a, u8 b);
+void cancelStadiumFileLoad(void);
+void startAudioFileLoaderTask(s32 arg, void *fn);
+void calcSaveFileSize(void);
+void setStickDeadZone(s32 a, s32 b);
 u32 OSGetTick(void);
 void sndVolume(u8 volume, u16 time, u8 volGroup);
 
@@ -111,8 +111,8 @@ void menuRel_init(void) {
     DrawingSceneStruct *node = currentDrawingItem;
 
     lbl_803CB750 += OSGetTick();
-    fn_8004153C();
-    fn_800A97D0(0x10, 0x1E);
+    calcSaveFileSize();
+    setStickDeadZone(0x10, 0x1E);
     menuControlVariables->unk00 = 0;
     NODE_U16(node, 0x14) = 0;
     insertSceneTask(menuInput_updatePortInputs, 0x1000);
@@ -144,7 +144,7 @@ void menuRel_bootStep(void) {
     switch (state) {
     case 0:
         lbl_2_bss_B644 = OSGetTick();
-        fn_800216F8(2, (void *)loadMenuAudioGroup);
+        startAudioFileLoaderTask(2, (void *)loadMenuAudioGroup);
         NODE_U16(node, 0x14) = 1;
         /* fall through */
     case 1:
@@ -204,7 +204,7 @@ void stadiumLoadQueue_update(void) {
         OBJ_U8(node, 0x14) = stadiumLoadQueue_pop(node);
         break;
     case 1:
-        if (fn_80022A24(g_d_GameSettings.StadiumID, g_d_GameSettings.miniGameStadiumIndicator) == 0) {
+        if (loadStadiumFileAsync(g_d_GameSettings.StadiumID, g_d_GameSettings.miniGameStadiumIndicator) == 0) {
             break;
         }
         next = stadiumLoadQueue_pop(node);
@@ -214,7 +214,7 @@ void stadiumLoadQueue_update(void) {
         }
         /* fall through */
     case 2:
-        fn_800229CC();
+        cancelStadiumFileLoad();
         OBJ_U8(node, 0x14) = stadiumLoadQueue_pop(node);
         break;
     default:

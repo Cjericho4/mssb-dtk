@@ -10,18 +10,18 @@
 
 // 0x80008E00-0x800096DC: one translation unit by its .sbss (docs/splits.md,
 // 2026-11-21): main, the former File_0x80008fd0.c (PostRetraceCallback) and
-// the unowned setBlackScreenCallback ... fn_80009144, which have no C yet.
+// the unowned setBlackScreenCallback ... registerBaseSceneTasks, which have no C yet.
 
 extern void fn_800BEC30(s32 a);
 extern void somethingSetTexturePointer(void);
 extern void fn_800A7AD8(void);
 extern void initializeDVDSystem(void);
-extern void fn_800A6870(s32 a, s32 b);
+extern void setDiskReadTimeout(s32 a, s32 b);
 extern void StartThreadForReadingFromDisk(void);
 extern void f_initSound(void);
 extern void initInputDevices(void);
 extern void resetAllDrawingStructs_tonop(void);
-extern void fn_80021AA0(void);
+extern void initMemoryCards(void);
 extern void fn_80036A3C(void);
 extern void fn_800356B8(void);
 extern void VIFlush(void);
@@ -54,14 +54,14 @@ extern void captureBlurFrame(void);
 extern u8 GetDrawShadows(void);
 extern void DrawShadows(u8 enable);
 extern void waitRetraceAndCopyDisp(void);
-extern s32 fn_80023D3C(void);
+extern s32 getProgressiveMode(void);
 extern void DVDDumpWaitingQueue(void);
 extern s32 rand(void);
 extern void AIRegisterStreamCallback(s32 cb);
 extern void AIResetStreamSampleCount(void);
 extern void AISetStreamPlayState(u32 state);
 extern void soundQuit(void);
-extern void fn_800A94C4(void);
+extern void recalibrateControllers(void);
 extern void PADControlMotor(s32 chan, u32 command);
 extern void OSResetSystem(s32 reset, u32 code, s32 doForceMenu);
 extern s32 DVDCheckDisk(void);
@@ -87,7 +87,7 @@ u8 resetComboReleasedFrames;
 s32 resetComboHeldFrames;
 s32 resetEnabled;
 s32 lbl_803CBBA8;
-u8 lbl_803CBBA4;
+u8 g_SceneMode;
 s32 lbl_803CBBA0;
 
 /* All-zero clear colour (black) used when shadows are drawn. */
@@ -99,11 +99,11 @@ void setBlackScreenCallback(void (*callback)(void)) {
     blackScreenCallback = callback;
 }
 
-// Latches the selected-scene mode (lbl_803CBBA0/lbl_803CBBA4) from the scene id.
+// Latches the selected-scene mode (lbl_803CBBA0/g_SceneMode) from the scene id.
 static inline void updateSceneMode(void) {
     switch (lbl_803C6CF8[0x722]) {
     case 0:
-        lbl_803CBBA4 = 0;
+        g_SceneMode = 0;
         break;
     case -1:
     case 4:
@@ -111,7 +111,7 @@ static inline void updateSceneMode(void) {
     case 6:
     case 11:
         lbl_803CBBA0 = lbl_803C6CF8[0x722];
-        lbl_803CBBA4 = 1;
+        g_SceneMode = 1;
         break;
     }
 }
@@ -156,7 +156,7 @@ static inline s32 resetRequested(u8 cur) {
 
 s32 checkResetRequested(void) {
     updateSceneMode();
-    return resetRequested(lbl_803CBBA4);
+    return resetRequested(g_SceneMode);
 }
 
 
@@ -177,25 +177,25 @@ void* setActiveDecoder(void* p) {
     return old;
 }
 
-u8 fn_80009028(void) {
+u8 getSceneMode(void) {
     updateSceneMode();
-    return lbl_803CBBA4;
+    return g_SceneMode;
 }
 
-void fn_80009094(void) {
+void uiDrawTask(void) {
     maybeProcessUIUpdates();
 }
 
-void fn_800090B4(void) {
+void modelAnimationTask(void) {
     updateSceneMode();
-    if (lbl_803CBBA4 != 1) {
+    if (g_SceneMode != 1) {
         updateModelAnimations();
     }
 }
 
-void fn_80009144(void) {
-    insertSceneTask(fn_800090B4, 0x6000);
-    insertSceneTask(fn_80009094, 0x7000);
+void registerBaseSceneTasks(void) {
+    insertSceneTask(modelAnimationTask, 0x6000);
+    insertSceneTask(uiDrawTask, 0x7000);
 }
 
 void main(void) {
@@ -211,13 +211,13 @@ void main(void) {
     somethingSetTexturePointer();
     fn_800A7AD8();
     initializeDVDSystem();
-    fn_800A6870(1, 0x438);
+    setDiskReadTimeout(1, 0x438);
     StartThreadForReadingFromDisk();
     f_initSound();
     initInputDevices();
     resetAllDrawingStructs_tonop();
     initDrawCallbackList((DrawCallbackNode *)(drawCallbackLists + (drawBufferIndex << 6)), 0x10);
-    fn_80021AA0();
+    initMemoryCards();
     DrawShadows(0);
     fn_80036A3C();
     fn_800356B8();
@@ -254,7 +254,7 @@ void main(void) {
 
         updateSceneMode();
 
-        cur = lbl_803CBBA4;
+        cur = g_SceneMode;
         if (mode != cur) {
             if (cur == 0) {
                 ret = fn_80021188((void (*)(void))checkResetRequested);
@@ -302,7 +302,7 @@ void main(void) {
             VISetBlack(1);
             VIFlush();
             VIWaitForRetrace();
-            fn_80023D3C();
+            getProgressiveMode();
             blackScreenCallback();
             VISetBlack(0);
             VIFlush();
@@ -326,7 +326,7 @@ void main(void) {
     VISetBlack(1);
     VIFlush();
     VIWaitForRetrace();
-    fn_800A94C4();
+    recalibrateControllers();
 
     if (lbl_80366158[0x21] != 0) {
         PADControlMotor(0, 2);
@@ -344,6 +344,6 @@ void main(void) {
         PADControlMotor(1, 2);
         PADControlMotor(2, 2);
         PADControlMotor(3, 2);
-        OSResetSystem(mode, (fn_80023D3C() ? 2 : 0) | 1, 0);
+        OSResetSystem(mode, (getProgressiveMode() ? 2 : 0) | 1, 0);
     }
 }

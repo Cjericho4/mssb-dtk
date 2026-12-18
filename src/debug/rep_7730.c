@@ -35,7 +35,7 @@ extern void fn_1_272DC(void *arg0, s32 arg1);
 extern void fn_1_AF4(s32 arg0, s32 arg1, f32 arg2);
 extern void fn_80048C14(s32 arg0);
 extern void fn_80048E00(s32 arg0, s32 arg1);
-extern void fn_800AD038(void *arg0);
+extern void setMemoryStackLo(void *arg0);
 extern s32 fn_800B24D4(s32 arg0);
 extern void fn_800B1188(void);
 extern void addDrawCallback(s32 arg0, void *arg1);
@@ -77,7 +77,7 @@ extern void fn_800BDA24(void *arg0);
 extern void fn_800BD670(void *arg0, void *arg1);
 extern void fn_1_121D4(void *arg0);
 extern void *_OSAllocFromHeap(s32 arg0, s32 arg1);
-extern void fn_80023F0C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
+extern void copyTextureRect(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
 extern void fn_1_F2C(GXTevMode mode, s32 texFrac, BOOL hasNormals);
 
 typedef struct {
@@ -404,7 +404,7 @@ void fn_1_26928(void) {
         *((u8 *)item + 0x1e) = 0;
         currentDrawingItem->func = fn_1_267F4;
     } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        fn_800AD038(*(void **)(lbl_80366158 + 0x8));
+        setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
     } else if (g_PadInput[0].trg & INPUT_BUTTON_START) {
@@ -2020,7 +2020,7 @@ BOOL fn_1_22874(DrawingSceneStruct *arg0) {
 void fn_1_22644(void) {
     DrawingSceneStruct *item = currentDrawingItem;
 
-    fn_800AD038(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
     *((u8 *)item + 0x25) = 0;
 
     fn_1_22DF4(currentDrawingItem);
@@ -2680,7 +2680,7 @@ void fn_1_2040C(void) {
     fn_80048C14(3);
     fn_80048E00(0, 0x20);
     fn_80048E00(1, 0);
-    fn_800AD038(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
     currentDrawingItem->func = fn_1_2004C;
 }
 
@@ -3689,7 +3689,7 @@ void fn_1_1DA54(void) {
                 size = (((*(u16 *)(INFO + 0xa) + 7) / 8) * 8) * (((*(u16 *)(INFO + 0x8) + 3) / 4) * 4);
                 break;
             default:
-                fn_800AD038(*(void **)(lbl_80366158 + 0x8));
+                setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
                 currentDrawingItem->currentDrawingItem->state = 1;
                 removeCurrentDrawingItem();
                 return;
@@ -3700,7 +3700,7 @@ void fn_1_1DA54(void) {
                 size = (((*(u16 *)(INFO + 0xa) + 7) / 8) * 8) * (((*(u16 *)(INFO + 0x8) + 7) / 8) * 8);
                 break;
             default:
-                fn_800AD038(*(void **)(lbl_80366158 + 0x8));
+                setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
                 currentDrawingItem->currentDrawingItem->state = 1;
                 removeCurrentDrawingItem();
                 return;
@@ -3723,7 +3723,7 @@ void fn_1_1D944(void) {
     u16 mod;
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        fn_800AD038(*(void **)(lbl_80366158 + 0x8));
+        setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
         return;
@@ -3803,7 +3803,7 @@ void fn_1_1D590(void *src, u8 *tex, u8 *map, s32 w, s32 h) {
     for (i = 0; i < cols; i++) {
         for (j = 0; j < rows; j++) {
             if (j & drawBufferIndex) {
-                fn_80023F0C(src, tex, w * (map[i * rows + j] % rows), h * (map[i * rows + j] / rows), w, h, j * w, i * h);
+                copyTextureRect(src, tex, w * (map[i * rows + j] % rows), h * (map[i * rows + j] / rows), w, h, j * w, i * h);
             }
         }
     }

@@ -17,7 +17,7 @@ static inline void resumeMovie(MovieDecoder* self, u8 flag) {
     }
     if (self->flags == 0 || self->flags == 4) {
         self->mode = flag;
-        OSSendMessage(&lbl_802FB870, (OSMessage)1, OS_MESSAGE_NOBLOCK);
+        OSSendMessage(&movieMessageQueue, (OSMessage)1, OS_MESSAGE_NOBLOCK);
     } else if (self->flags & 2) {
         self->flags = 1;
         self->elapsed += OSGetTime() - self->startTime;
@@ -205,7 +205,7 @@ BOOL fn_800AD780(MovieDecoder* player) {
 
 void fn_800AD830(MovieDecoder* player) {
     if (!fn_800AD780(player)) {
-        OSSendMessage(&lbl_802FB870, (OSMessage)2, OS_MESSAGE_NOBLOCK);
+        OSSendMessage(&movieMessageQueue, (OSMessage)2, OS_MESSAGE_NOBLOCK);
     }
 }
 
@@ -221,10 +221,10 @@ void fn_800AD9F4(MovieDecoder* player) {
     if (player != NULL) {
         if (player->flags & 3) {
             if (!fn_800AD780(player)) {
-                OSSendMessage(&lbl_802FB870, (OSMessage)2, OS_MESSAGE_NOBLOCK);
+                OSSendMessage(&movieMessageQueue, (OSMessage)2, OS_MESSAGE_NOBLOCK);
             }
         }
-        OSSendMessage(&lbl_802FB870, (OSMessage)3, OS_MESSAGE_NOBLOCK);
+        OSSendMessage(&movieMessageQueue, (OSMessage)3, OS_MESSAGE_NOBLOCK);
     }
 }
 
@@ -245,7 +245,7 @@ BOOL fn_800ADB04(AssetLoadInstructions* source, MovieDecoder* player, u8 format,
     if (lbl_803CC181 != 0) {
         lbl_803CC1AC = lbl_803CC1A4;
         if (lbl_803C7A00.block != NULL) {
-            fn_800ACFB0(lbl_803C7A00.block);
+            freeMemoryBlock(lbl_803C7A00.block);
         }
     }
     for (i = 0; i < 6; i++) {
@@ -255,14 +255,14 @@ BOOL fn_800ADB04(AssetLoadInstructions* source, MovieDecoder* player, u8 format,
     if (lbl_803CC17E == 0) {
         OSResumeThread(&lbl_802FB220);
     }
-    OSSendMessage(&lbl_802FB870, (OSMessage)0, OS_MESSAGE_NOBLOCK);
+    OSSendMessage(&movieMessageQueue, (OSMessage)0, OS_MESSAGE_NOBLOCK);
     return TRUE;
 }
 
 void fn_800ADBFC(void) {
     if (lbl_803CC17F != 0) {
         lbl_803CC17C = TRUE;
-        OSSendMessage(&lbl_802FB870, (OSMessage)4, OS_MESSAGE_NOBLOCK);
+        OSSendMessage(&movieMessageQueue, (OSMessage)4, OS_MESSAGE_NOBLOCK);
     }
 }
 
@@ -591,12 +591,12 @@ void* fn_800AE8B8(void* argument) {
     s32 i;
 
     for (;;) {
-        OSReceiveMessage(&lbl_802FB870, &message, OS_MESSAGE_BLOCK);
+        OSReceiveMessage(&movieMessageQueue, &message, OS_MESSAGE_BLOCK);
         movie = lbl_803CC170;
         switch ((s32)message) {
         case 0:
             if (!MovStreamThread(movie)) {
-                OSSendMessage(&lbl_802FB870, NULL, OS_MESSAGE_BLOCK);
+                OSSendMessage(&movieMessageQueue, NULL, OS_MESSAGE_BLOCK);
             } else {
                 lbl_803CC17D = 1;
             }
@@ -647,7 +647,7 @@ BOOL MovStreamThread(MovieDecoder* movie) {
     lbl_803CC1A0 = 0;
     fn_800A6E24(movie->source, lbl_803CC174, lbl_803CC178);
     if (lbl_803CC181 != 0) {
-        fn_800B05E4(-1, 0x10000);
+        initMovieStream(-1, 0x10000);
         lbl_803CC174 = lbl_803C7A00.block;
         lbl_803CC178 = lbl_803C7A00.size;
     }
@@ -743,7 +743,7 @@ void* MovDecodeThread(void* arg) {
                 if (!lbl_803CC181) {
                     fn_800A6E24(movie->source, lbl_803CC174, lbl_803CC178);
                 } else {
-                    fn_800AFC10();
+                    primeMovieBuffer();
                     lbl_803CC174 = lbl_803C7A00.block;
                 }
                 if (!startMovieBlock(movie, TRUE)) {
@@ -1018,7 +1018,7 @@ BOOL fn_800AF9B4(void* destination, u32 bytes) {
         return FALSE;
     }
     while (*lbl_803CBAF8[lbl_803CC181] < bytes) {
-        if (!fn_800AFFB0() && lbl_803CC181) {
+        if (!isMovieStreamReady() && lbl_803CC181) {
             fn_800AFD4C();
         } else if (!lbl_803CC181) {
             OSSleepThread(&g_Graphic.retraceQueue);
@@ -1053,7 +1053,7 @@ BOOL fn_800AF9B4(void* destination, u32 bytes) {
     size = ((lbl_803CC1A0 + bytes) & ~31) - (lbl_803CC1A0 & ~31);
     if (size != 0) {
         if (lbl_803CC181) {
-            fn_800AFFC0(size);
+            consumeMovieBuffer(size);
         } else {
             fn_800A6D10(size);
         }
@@ -1081,7 +1081,7 @@ BOOL fn_800AF9B4(void* destination, u32 bytes) {
  * their stacks. fn_800ADC40 reaches them through MovieThreadWork. */
 u8 lbl_802FC8A0[0x2000];
 u8 lbl_802FB8A0[0x1000] ATTRIBUTE_ALIGN(32);
-OSMessageQueue lbl_802FB870;
+OSMessageQueue movieMessageQueue;
 OSMessage lbl_802FB850[8];
 OSThread lbl_802FB538;
 OSThread lbl_802FB220;

@@ -150,7 +150,7 @@ static inline void sdUpdatePulseTexture(void) {
 
     sD_pulseFrame += !PauseSimulation;
     if ((sD_pulseFrame & 1) == 0) {
-        value = sD_pulseTexData[fn_800247E4(0, 0, 4, 4)];
+        value = sD_pulseTexData[getTiledTexelOffset(0, 0, 4, 4)];
         value += sD_pulseStep * 2;
         if (value > 255) {
             value = 255;
@@ -2608,7 +2608,7 @@ void sD_UpdateAI(void) {
         }
         state->ai[i].angle = SD_AI_ANGLE(character);
     } while (++i < SD_PLAYER_COUNT);
-    fn_800ACFB0(coins);
+    freeMemoryBlock(coins);
 }
 
 // .text:0x00133320 size:0x2C mapped:0x807723B4
@@ -2628,7 +2628,7 @@ void sD_InitPulseTexture(void) {
 
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 4; j++) {
-            offset = fn_800247E4(j, i, 4, 4);
+            offset = getTiledTexelOffset(j, i, 4, 4);
             if (offset < 32) {
                 sD_pulseTexData[offset + 2] = 0xFF;
                 sD_pulseTexData[offset] = 0xFF;

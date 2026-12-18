@@ -8,7 +8,7 @@
 u8 menuMusicStartVolume = 0x69;
 u8 lbl_803CB889 = 0x7D;
 
-void fn_8006295C(void) {
+void menuMusicTask(void) {
     if (audioFileDescriptors.enableMusic) {
         if (!menuMusic.playing2) {
             menuMusic.handle2 = sndFXStartEx(0, lbl_803CB889, 0x3F, SND_STUDIO_DEFAULT);
@@ -39,7 +39,7 @@ void initializeUnknown(void) {
     menuMusic.playing = 0;
 }
 
-void fn_80062A74(void) {
+void stopMenuMusic(void) {
     menuMusic.stopping = 1;
     Static_Stats_Tables.unk48B3 = 1;
 }

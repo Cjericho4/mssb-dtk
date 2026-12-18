@@ -173,7 +173,7 @@ void fn_800BEC30(u8 count) {
     drawShadows.camera = (ShadowCamera*)camBase;
     tlutEnd = (u8*)(((u32)camBase + count * 0xE0 + 0x1F) & ~0x1F);
 
-    fn_800AD054((int)tlutEnd, (int)hi);
+    setMemoryStackRange((int)tlutEnd, (int)hi);
     *(u32*)(g_Graphic + 0x50) = (u32)tlutEnd;
     *(u32*)(g_Graphic + 0x54) = (u32)hi;
     *(u32*)(g_Graphic + 0x58) = (((u32)hi - (u32)tlutEnd) + 0x1F) & ~0x1F;

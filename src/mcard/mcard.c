@@ -1049,7 +1049,7 @@ void mcardSaveTask(void) {
         }
         break;
     case 9:
-        fn_800ACFB0(mcardSaveImage);
+        freeMemoryBlock(mcardSaveImage);
         mcardEndTask(1);
         break;
     }
@@ -1579,7 +1579,7 @@ void processBannerImage(const char* fileName, void* banner, s32 bannerSize, void
             OSPanic("mcard.c", 0x32E, "Unsupported banner texture format.");
             break;
         }
-        fn_800ACFB0(pal);
+        freeMemoryBlock(pal);
         mcardState.hasBanner = TRUE;
     }
     if (icon != NULL) {
@@ -1619,10 +1619,10 @@ void processBannerImage(const char* fileName, void* banner, s32 bannerSize, void
             dst += 256 * 2;
         }
         mcardStat.bannerFormat |= (u8)(animType & CARD_STAT_ANIM_MASK);
-        fn_800ACFB0(pal);
+        freeMemoryBlock(pal);
     }
     if (openingBnr != NULL) {
-        fn_800ACFB0(openingBnr);
+        freeMemoryBlock(openingBnr);
     }
     lbl_803CC164 = dst;
     mcardStat.commentAddr = dst - (u8*)mcardSaveImage;

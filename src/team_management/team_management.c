@@ -762,7 +762,7 @@ void pauseMenuSelection(void) {
             g_TeamManagement.waitingForOtherTeam[0] = 0;
             g_TeamManagement.teamConfirmed[1] = 0;
             g_TeamManagement.teamConfirmed[0] = 0;
-            fn_80062A74();
+            stopMenuMusic();
             maybeLoadsGameSoundFiles();
             unregisterObjectByID(0xF);
             unregisterObjectByID(0x12);

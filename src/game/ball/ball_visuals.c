@@ -845,7 +845,7 @@ s32 ballTrail_buildRibbon(VecRing* list, s32 capacity, Vec* positions, u32* colo
     PSMTXCopy(returnFloatFromModeIndex(0)->view, m);
     cur = 1;
     n = 0;
-    fn_80023DFC(list, &pts[0]);
+    vecRingPeekHead(list, &pts[0]);
     PSMTXMultVec(m, &pts[0], &pts[0]);
     while (fn_80023D98(list, &pts[cur])) {
         PSMTXMultVec(m, &pts[cur], &pts[cur]);
@@ -1032,7 +1032,7 @@ void ballAnimationSubFun4(void) {
                 cur.z = g_Ball.AtBat_Contact_BallPos.z;
             }
             if (ballTrailPositions.count != 0) {
-                fn_80023D4C(&ballTrailPositions, &last);
+                vecRingPeekTail(&ballTrailPositions, &last);
                 if (memcmp(&cur, &last, sizeof(Vec)) == 0) {
                     push = FALSE;
                 }
@@ -1153,7 +1153,7 @@ void setupBallTrailEffect(int type, u16 duration) {
         ballTrailFadeStep = 255.0f / lbl_3_bss_208;
     }
     ballTrailTexture = (TextureBody*)ballTrailStyles[type].texture;
-    fn_80023EEC(&ballTrailPositions, lbl_3_bss_1360, ballTrailStyles[type].length);
+    vecRingInit(&ballTrailPositions, lbl_3_bss_1360, ballTrailStyles[type].length);
 
     buildTrailStrip();
     src = lbl_3_bss_11E0;

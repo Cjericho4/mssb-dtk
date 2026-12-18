@@ -53,7 +53,7 @@ void menuCamera_setSpringPreset(s32 arg);
 void menuCamera_setPreset(u8 value);
 void fn_2_42490(void);
 void fn_2_72054(s32 index, u8 state);
-s32 fn_80062890(s32 arg);
+s32 playMenuSound(s32 arg);
 void fn_2_44504(void);
 void fn_2_45354(void);
 void fn_2_450E4(void);
@@ -163,7 +163,7 @@ void fn_2_3DDC4(void) {
     case 0:
         FLAGS[0x264C] = 1;
         item->timer = 0x10;
-        fn_80062890(0x38);
+        playMenuSound(0x38);
         item->phase = 1;
         break;
     case 1:
@@ -196,7 +196,7 @@ void fn_2_3DC60(void) {
     case 0:
         FLAGS[0x264B] = 1;
         item->timer = 0x10;
-        fn_80062890(0x38);
+        playMenuSound(0x38);
         item->phase = 1;
         break;
     case 1:
@@ -234,7 +234,7 @@ void fn_2_3DAB8(void) {
             *flag = 1;
             FLAGS[0x264D] = 1;
             item->timer = 0x10;
-            fn_80062890(0x38);
+            playMenuSound(0x38);
             item->phase = 1;
         } else {
             item->phase = 3;
@@ -276,7 +276,7 @@ void fn_2_3D878(void) {
         break;
     case 1:
         if (item->timer == 0x118) {
-            fn_80062890(0x44);
+            playMenuSound(0x44);
         }
         if (item->timer-- == 0) {
             item->timer = 0x64;
@@ -293,7 +293,7 @@ void fn_2_3D878(void) {
         break;
     case 3:
         if (item->timer == 0x32) {
-            fn_80062890(lbl_2_data_3C40[challengeState[0x441C]]);
+            playMenuSound(lbl_2_data_3C40[challengeState[0x441C]]);
         }
         if (item->timer == 0x32) {
             playStream(0xC);
@@ -351,7 +351,7 @@ void fn_2_3D5C4(void) {
             FLAGS[0x2674] = 1;
         }
         item->timer = 0xC;
-        fn_80062890(0x38);
+        playMenuSound(0x38);
         item->phase = 3;
         break;
     case 3:
@@ -476,7 +476,7 @@ void fn_2_3CD34(void) {
             }
             WORK[0x78F4] = 1;
             WORK[0x78F5] = menuWork->selected;
-            *(s32 *)(WORK + 0x76A8) = fn_80062890(0xC);
+            *(s32 *)(WORK + 0x76A8) = playMenuSound(0xC);
             item->timer = 0x10;
             item->phase = 4;
         } else if (item->state == 1 && WORK_S16(0x72B0) == 1) {
@@ -647,7 +647,7 @@ void fn_2_3C53C(void) {
         break;
     case 2:
         FLAGS[0x2686] = 1;
-        fn_80062890(0x38);
+        playMenuSound(0x38);
         item->timer = 0xA;
         item->phase = 3;
         break;

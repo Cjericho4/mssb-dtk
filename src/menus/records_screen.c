@@ -61,12 +61,12 @@ extern s32 lbl_2_data_35A0[];
 extern s16 lbl_2_data_296B8[];
 
 s16 fn_2_53BC8(void *arg0);
-SND_VOICEID fn_80062890(int index);
+SND_VOICEID playMenuSound(int index);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
 u8 fn_8006C100(s16 value);
 void resetGameStadiumStateOnExit(void);
 void fn_80035B50(s32 arg0);
-void fn_800ACFB0(void *block);
+void freeMemoryBlock(void *block);
 void fn_800111B4(void *block);
 s32 diskReadRelated(void *desc, s32 arg1);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
@@ -282,9 +282,9 @@ void fn_2_68260(CssSlot *slot) {
     if (slot->index == 0 && (player = hugeAnimStruct.pool[0]) != NULL) {
         if (*(s16 *)(player + 0x68) == first || *(s16 *)(player + 0x68) == second) {
             if (kind == 5) {
-                fn_80062890(1);
+                playMenuSound(1);
             } else {
-                fn_80062890(0);
+                playMenuSound(0);
             }
         }
     }
@@ -2723,7 +2723,7 @@ void fn_2_5EE34(void) {
     resetGameStadiumStateOnExit();
     fn_80035B50(10);
     if (screenTextArray.textBanks[2] != NULL) {
-        fn_800ACFB0(screenTextArray.textBanks[2]);
+        freeMemoryBlock(screenTextArray.textBanks[2]);
         screenTextArray.textBanks[2] = NULL;
     }
     lbl_2_bss_1A823C[0x34] = 0;
@@ -3037,7 +3037,7 @@ void recordsScreen(void) {
         resetGameStadiumStateOnExit();
         fn_80035B50(10);
         if (screenTextArray.textBanks[2] != NULL) {
-            fn_800ACFB0(screenTextArray.textBanks[2]);
+            freeMemoryBlock(screenTextArray.textBanks[2]);
             screenTextArray.textBanks[2] = NULL;
         }
         lbl_2_bss_1A823C[0x34] = 0;

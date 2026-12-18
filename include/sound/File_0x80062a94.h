@@ -18,7 +18,7 @@ typedef struct MenuMusicState {
     /* 0x05 */ u8 stopping;
     /* 0x06 */ u8 fade;         // set to fade out and stop (0x803C671A)
     /* 0x07 */ u8 fadeStep;
-    /* 0x08 */ u32 handle2;     // second looping voice (sfx 0), run by fn_8006295C
+    /* 0x08 */ u32 handle2;     // second looping voice (sfx 0), run by menuMusicTask
     /* 0x0C */ u8 playing2;
     /* 0x0D */ u8 stopping2;
     /* 0x0E */ u8 unkE[0x2];

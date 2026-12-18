@@ -8,7 +8,7 @@
 extern Text00110Ctl *menuControlVariables;
 void fn_8004CA08(s32 frames);
 void fn_8004C9FC(void);
-void fn_80023CF4(s32 flag);
+void setProgressiveMode(s32 flag);
 
 char lbl_2_data_2E328[2][0x20] = { "BAT FIRST", "BAT LAST" };
 char lbl_2_data_2E368[2][0x20] = { "FL", "PC" };
@@ -42,7 +42,7 @@ void memoryCardCheckScreen(void) {
             s32 next;
 
             fn_8004C9FC();
-            fn_80023CF4(cardCheck.result == 2);
+            setProgressiveMode(cardCheck.result == 2);
             next = 4;
             if (cardCheck.result == 2) {
                 next = 3;

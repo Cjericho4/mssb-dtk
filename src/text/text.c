@@ -53,7 +53,7 @@ typedef struct TextScreenLayout {
 
 extern u16 glyphRemapTable[];
 
-extern void fn_80062890(s32);
+extern void playMenuSound(s32);
 
 extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void* arg1);
@@ -2691,7 +2691,7 @@ void DrawText(s32 blockIndex) {
             if (code >= TEXT_CODE_SOUND && code <= TEXT_CODE_SOUND_LAST) {
                 if (!text->unk35) {
                     if (settings->GameModeSelected == GAME_TYPE_CHALLENGE) {
-                        fn_80062890(code - TEXT_CODE_SOUND + 0x12);
+                        playMenuSound(code - TEXT_CODE_SOUND + 0x12);
                     }
                     text->unk35 = TRUE;
                 }
@@ -2936,7 +2936,7 @@ void DrawText(s32 blockIndex) {
             }
             if (drewLetter) {
                 if (settings->GameModeSelected == GAME_TYPE_CHALLENGE && text->maxLettersToDraw > 2) {
-                    fn_80062890(2);
+                    playMenuSound(2);
                 }
             }
         } else {

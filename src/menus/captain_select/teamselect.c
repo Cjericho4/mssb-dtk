@@ -200,7 +200,7 @@ void captainSelectScreen_manager(void) {
             gameSetUpStep.screen = 0;
             memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
             Static_Stats_Tables._4744[0x11] = 3;
-            fn_80062A74();
+            stopMenuMusic();
             maybeLoadsGameSoundFiles();
             unregisterObjectByID(15);
             unregisterObjectByID(18);
@@ -218,7 +218,7 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._4744[0x11] = 3;
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 Static_Stats_Tables.sceneAlive = 0;
-                fn_800AD038(Static_Stats_Tables._46E8[0]);
+                setMemoryStackLo(Static_Stats_Tables._46E8[0]);
                 settingValuesTo0();
                 for (team = 0; team < 2; team++) {
                     for (player = 0; player < 9; player++) {
@@ -244,16 +244,16 @@ void captainSelectScreen_manager(void) {
                 menuNumber[0x26] = 1;
                 Static_Stats_Tables._48AF[3] = 1;
                 Static_Stats_Tables._48AF[0] = 1;
-                fn_800AD038(Static_Stats_Tables._46E8[0]);
+                setMemoryStackLo(Static_Stats_Tables._46E8[0]);
                 settingValuesTo0();
-                fn_80062A74();
+                stopMenuMusic();
                 fn_80035B50(15);
                 fn_80035B50(18);
                 fn_80035B50(9);
                 fn_80035B50(6);
-                fn_800AD054((s32)Static_Stats_Tables._46E8[2], (s32)Static_Stats_Tables._46E8[3]);
+                setMemoryStackRange((s32)Static_Stats_Tables._46E8[2], (s32)Static_Stats_Tables._46E8[3]);
                 maybeLoadsGameSoundFiles();
-                fn_800ACFB0(audioFileDescriptors.files[0x25]);
+                freeMemoryBlock(audioFileDescriptors.files[0x25]);
                 g_MenuControl.sceneMode = 0;
                 g_MenuControl.sceneState = 0;
                 changeScreenVariables(16);
@@ -285,7 +285,7 @@ void captainSelectScreen_manager(void) {
             }
             lbl_803CBCD8[5] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            fn_800AD038(Static_Stats_Tables._46E8[0]);
+            setMemoryStackLo(Static_Stats_Tables._46E8[0]);
             changeScreenVariables(12);
         } else {
             menuNumber[0x26] = 1;
@@ -300,7 +300,7 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._48AF[2] = 1;
             memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
             menuNumber[0x26] = 1;
-            fn_800AD038(Static_Stats_Tables._46E8[0]);
+            setMemoryStackLo(Static_Stats_Tables._46E8[0]);
             g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
             changeScreenVariables(5);
         }

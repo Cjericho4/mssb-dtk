@@ -52,7 +52,7 @@ RepLoadState lbl_1_bss_47058;
 void fn_1_2852C(void) {
     RepScene *scene = (RepScene *)currentDrawingItem;
 
-    fn_800AD038(lbl_80366158.hi);
+    setMemoryStackLo(lbl_80366158.hi);
     scene->step = 0;
     scene->index = 0;
     currentDrawingItem->func = fn_1_284A8;
@@ -110,7 +110,7 @@ void fn_1_282F4(void) {
         if (fn_800AD780(st->ctx) != 0) {
             fn_800AD9F4(st->ctx);
             fn_800ADBFC();
-            fn_800AD038(lbl_80366158.hi);
+            setMemoryStackLo(lbl_80366158.hi);
             scene->step = 0;
             currentDrawingItem->func = fn_1_284A8;
         } else {

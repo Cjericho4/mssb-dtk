@@ -4,6 +4,6 @@
 #include "mssbTypes.h"
 
 void initializeUnknown(void);
-void fn_80062A74(void);
+void stopMenuMusic(void);
 
 #endif // !__SOUND_FILE_0X80062A50_H_

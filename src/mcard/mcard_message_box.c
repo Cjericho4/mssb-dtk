@@ -44,7 +44,7 @@ void fn_8004A5B8(void);
 void fn_8004A7D0(void);
 void fn_8004A9E0(void);
 
-MessageBoxEntry lbl_800FB5C0[78] = {
+MessageBoxEntry mcardMessageBoxEntries[78] = {
     { 168, 3, 10, 0, 0 },
     { 169, 1, 5, 0, 1 },
     { 170, 1, 4, 1, 0 },
@@ -140,25 +140,25 @@ BOOL fn_8004A34C(MessageBoxOwner* owner, u8 arg1, u8 msgId, u8 arg3, u8 arg4) {
     owner->unk40 = arg1;
     owner->unk41 = arg3;
     owner->unk3E = 1;
-    if (lbl_800FB5C0[msgId].style == 10) {
+    if (mcardMessageBoxEntries[msgId].style == 10) {
         if (cardCheck.unk49 != 0) {
             if (cardCheck.unk48 != 0) {
                 fn_8004CC18();
                 cardCheck.unk48 = 0;
                 cardCheck.unk49 = 0;
-            } else if (cardCheck.unk4A != lbl_800FB5C0[msgId].textId) {
-                cardCheck.unk4A = lbl_800FB5C0[msgId].textId;
-                fn_8004CA14(0, lbl_800FB5C0[msgId].textId);
+            } else if (cardCheck.unk4A != mcardMessageBoxEntries[msgId].textId) {
+                cardCheck.unk4A = mcardMessageBoxEntries[msgId].textId;
+                fn_8004CA14(0, mcardMessageBoxEntries[msgId].textId);
             }
         } else {
-            fn_8004CC4C(lbl_800FB5C0[msgId].style, 1, lbl_800FB5C0[msgId].unk4, arg4, lbl_800FB5C0[msgId].textId);
-            if (lbl_800FB5C0[msgId].unk5 != 0) {
+            fn_8004CC4C(mcardMessageBoxEntries[msgId].style, 1, mcardMessageBoxEntries[msgId].unk4, arg4, mcardMessageBoxEntries[msgId].textId);
+            if (mcardMessageBoxEntries[msgId].unk5 != 0) {
                 lbl_803C5F74.unk1E = 1;
             }
             insertSceneTask(fn_8004D0F0, 0x3000);
             cardCheck.unk48 = 0;
             cardCheck.unk49 = 1;
-            cardCheck.unk4A = lbl_800FB5C0[msgId].textId;
+            cardCheck.unk4A = mcardMessageBoxEntries[msgId].textId;
         }
     } else {
         if (cardCheck.unk49 != 0) {
@@ -166,13 +166,13 @@ BOOL fn_8004A34C(MessageBoxOwner* owner, u8 arg1, u8 msgId, u8 arg3, u8 arg4) {
             cardCheck.unk49 = 0;
             cardCheck.unk48 = 0;
         }
-        cardCheck.style = lbl_800FB5C0[msgId].style;
-        cardCheck.textId = lbl_800FB5C0[msgId].textId;
-        cardCheck.unk4E = lbl_800FB5C0[msgId].unk4;
-        cardCheck.unk4F = lbl_800FB5C0[msgId].unk5;
+        cardCheck.style = mcardMessageBoxEntries[msgId].style;
+        cardCheck.textId = mcardMessageBoxEntries[msgId].textId;
+        cardCheck.unk4E = mcardMessageBoxEntries[msgId].unk4;
+        cardCheck.unk4F = mcardMessageBoxEntries[msgId].unk5;
         cardCheck.unk4D = arg4;
         cardCheck.result = 0;
-        switch (lbl_800FB5C0[msgId].type) {
+        switch (mcardMessageBoxEntries[msgId].type) {
         case 0:
             task = (MessageBoxTask*)insertSceneTask(fn_8004A9E0, 0x8000);
             task->unk1B = 1;

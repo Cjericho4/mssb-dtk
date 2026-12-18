@@ -1094,9 +1094,9 @@ void processPalaceObjectCollisions(Mtx view, struct _StadiumDrawOrder* order) {
             obj--;
         } while (i-- != 0);
         scratch = allocateAlignedMemoryBlock(0x20, (stadiumObjectCollision.objectCount - remaining) * sizeof(StadiumDrawOrder));
-        fn_800C07BC(&order[remaining], scratch, stadiumObjectCollision.objectCount - remaining, sizeof(StadiumDrawOrder),
+        mergeSort(&order[remaining], scratch, stadiumObjectCollision.objectCount - remaining, sizeof(StadiumDrawOrder),
                     (s32(*)(const f32*, const f32*))palace_compareF32);
-        unkLoadingCleanupRelated(scratch);
+        freeAlignedMemoryBlock(scratch);
         scratch = allocateAlignedMemoryBlock(0x20, (stadiumObjectCollision.objectCount - remaining) * sizeof(StadiumDrawOrder));
         for (i = 0; i < lbl_3_bss_A027; i++) {
             linked = (PalaceLinkedObj*)&stadiumObjectCollision.objects[lbl_3_bss_A026 + i];
@@ -1107,13 +1107,13 @@ void processPalaceObjectCollisions(Mtx view, struct _StadiumDrawOrder* order) {
                 sorted[0] = order[slots[0]];
                 sorted[1] = order[slots[1]];
                 sorted[2] = order[slots[2]];
-                fn_800C07BC(slots, scratch, 3, sizeof(s32), (s32(*)(const f32*, const f32*))palace_compareU32);
+                mergeSort(slots, scratch, 3, sizeof(s32), (s32(*)(const f32*, const f32*))palace_compareU32);
                 order[slots[0]] = sorted[0];
                 order[slots[1]] = sorted[1];
                 order[slots[2]] = sorted[2];
             }
         }
-        unkLoadingCleanupRelated(scratch);
+        freeAlignedMemoryBlock(scratch);
         fn_3_D5494(view);
     } else {
         obj = stadiumObjectCollision.objects;

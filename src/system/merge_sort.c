@@ -4,7 +4,7 @@
 // Stable merge sort of `count` elements of `size` bytes at `base`; `scratch`
 // must hold `count` elements. `cmp` returns > 0 when its first argument sorts
 // after its second.
-void fn_800C07BC(void* base, void* scratch, u32 count, u32 size, s32 (*cmp)(const void*, const void*)) {
+void mergeSort(void* base, void* scratch, u32 count, u32 size, s32 (*cmp)(const void*, const void*)) {
     u32 left;
     u32 right;
     u32 out;
@@ -20,8 +20,8 @@ void fn_800C07BC(void* base, void* scratch, u32 count, u32 size, s32 (*cmp)(cons
         upper += half * size;
         halfBytes = half * size;
         upperScratch = (u8*)scratch + halfBytes;
-        fn_800C07BC(base, scratch, half, size, cmp);
-        fn_800C07BC(upper, upperScratch, count - half, size, cmp);
+        mergeSort(base, scratch, half, size, cmp);
+        mergeSort(upper, upperScratch, count - half, size, cmp);
         memcpy(scratch, base, halfBytes);
         left = out = 0;
         right = half;

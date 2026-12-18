@@ -8,11 +8,11 @@ void cancelReadCallback1(s32 result, DVDCommandBlock* block) {
     StartThreadForReadingFromDisk();
     lbl_803C6CF8.cancel.cancelRequested = 1;
     if (gDataDecompressorValues.pendingBlock != NULL) {
-        unkLoadingCleanupRelated(gDataDecompressorValues.pendingBlock);
+        freeAlignedMemoryBlock(gDataDecompressorValues.pendingBlock);
         gDataDecompressorValues.pendingBlock = NULL;
     }
     if (lbl_803C6CF8.pendingBlock != NULL) {
-        unkLoadingCleanupRelated(lbl_803C6CF8.pendingBlock);
+        freeAlignedMemoryBlock(lbl_803C6CF8.pendingBlock);
         lbl_803C6CF8.pendingBlock = NULL;
     }
 }

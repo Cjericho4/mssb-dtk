@@ -56,7 +56,7 @@ void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void convertTextureHeader(void *tex);
 void fn_8004B1B8(void *p);
 void fn_80068720(u8 index);
-void fn_800ACFB0(void *block);
+void freeMemoryBlock(void *block);
 void resetGameStadiumStateOnExit(void);
 BOOL maybeLoadsGameSoundFiles(void);
 int fn_8006CDC0(int charID);
@@ -76,7 +76,7 @@ void fn_2_40A9C(void);
 void fn_2_379D0(void);
 void fn_800627F8(void);
 void challenge_boardMain(void);
-void fn_800216F8(s32 id, void (*func)(void));
+void startAudioFileLoaderTask(s32 id, void (*func)(void));
 void playStream(s32 id);
 void changeScene(s32 a, s32 b);
 void fn_2_8AEE0(void);
@@ -539,7 +539,7 @@ void fn_2_1BFD0(void) {
     }
     resetGameStadiumStateOnExit();
     maybeLoadsGameSoundFiles();
-    fn_800ACFB0(audioFileDescriptors.files[0x26]);
+    freeMemoryBlock(audioFileDescriptors.files[0x26]);
     if ((s8)CHALLENGE_BYTES[0x44F4] != 0) {
         fn_2_4E8BC();
         fn_2_4E904();
@@ -549,7 +549,7 @@ void fn_2_1BFD0(void) {
     }
     fn_2_4E94C();
     if (screenTextArray.textBanks[4] != NULL) {
-        fn_800ACFB0(screenTextArray.textBanks[4]);
+        freeMemoryBlock(screenTextArray.textBanks[4]);
         screenTextArray.textBanks[4] = NULL;
     }
     lbl_2_bss_1A823C[0x34] = 0;
@@ -697,7 +697,7 @@ void challengeModeScreen(void) {
         }
         break;
     case 14:
-        fn_800216F8(0x26, fn_800627F8);
+        startAudioFileLoaderTask(0x26, fn_800627F8);
         node->state = 0;
         SCENE_STATE = 15;
         break;

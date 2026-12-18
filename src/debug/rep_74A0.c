@@ -123,7 +123,7 @@ static u16 gIndex;
 
 // .text:0x0001D514 size:0x7C
 void fn_1_1D514(void) {
-    fn_800AD038(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
     currentDrawingItem->state = 0;
     currentDrawingItem->func = fn_1_1D470;
     gColor0 = 0xFF;
@@ -355,7 +355,7 @@ void fn_1_1B7DC(void) {
     u16 proc;
 
     if (PAD_NEW & INPUT_BUTTON_B) {
-        fn_800AD038(*(void **)(lbl_80366158 + 0x8));
+        setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
         SetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, fogOff);
         DBG_SCENE()->parent->state = 1;
         minigamesSetSomePointers();
@@ -1193,7 +1193,7 @@ Particle *sortParticlesByDepth(Particle *head, u32 count) {
         entry++;
     }
     entry->particle->next = NULL;
-    fn_800ACFB0(arr);
+    freeMemoryBlock(arr);
     return head;
 }
 

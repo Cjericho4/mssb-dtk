@@ -38,7 +38,7 @@ extern ChallengeState *challengeState;
 extern SceneChangeState lbl_8037169C;
 BOOL fn_8006862C(u32 frames, u32 target);
 extern u8 *menuWork;
-s32 fn_80062890(int sfx);
+s32 playMenuSound(int sfx);
 int initializeTextParameters(int, int, int, int, u8, int, int);
 extern u8 lbl_800EFBA4[];
 u32 sndFXStartEx(u16, u8, u8, u8);
@@ -264,7 +264,7 @@ void fn_2_38F48(void) {
         if (activate) {
             cur->timer = 18;
             BSS_1A8234_U8(0x264F) = TRUE;
-            fn_80062890(0x38);
+            playMenuSound(0x38);
             cur->state = 1;
         } else {
             cur->state = 4;
@@ -411,7 +411,7 @@ void fn_2_38A40(void) {
             BSS_1A8234_U8(0x2653) = TRUE;
         }
         if ((s8)BSS_1A824C_U8(0x78FA) == 0) {
-            *(s32 *)&menuWork[0x190000 + 0x76A8] = fn_80062890(0x11);
+            *(s32 *)&menuWork[0x190000 + 0x76A8] = playMenuSound(0x11);
         }
         BSS_1A824C_U8(0x78FA) = FALSE;
         cur->state = 1;
@@ -537,7 +537,7 @@ void fn_2_38538(void) {
                 break;
             }
         }
-        *(s32 *)&menuWork[0x190000 + 0x76A8] = fn_80062890(0x11);
+        *(s32 *)&menuWork[0x190000 + 0x76A8] = playMenuSound(0x11);
         cur->state = 1;
         break;
     case 1:
@@ -702,7 +702,7 @@ void fn_2_37F04(void) {
         break;
     case 1:
         if (cur->timer == 4) {
-            fn_80062890(0x43);
+            playMenuSound(0x43);
         }
         if (cur->timer-- == 0) {
             cur->state = 2;

@@ -4019,7 +4019,7 @@ extern u8 lbl_800EFBA4[];
 
 void *memcpy(void *destination, const void *source, u32 size);
 void *_OSAllocFromHeap(s32 alignment, s32 size);
-void fn_800ACFB0(void *block);
+void freeMemoryBlock(void *block);
 
 extern u8 *challengeState;
 extern u8 lbl_2_data_12EA8[];
@@ -4032,7 +4032,7 @@ extern u8 menuBarsFileDescriptor[];
 extern u32 memoryUsedOrStorage[];
 
 void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void fn_800AD054(s32 lo, s32 hi);
+void setMemoryStackRange(s32 lo, s32 hi);
 void fn_80035B50(s32 id);
 s32 diskReadRelated(void *arg0, s32 arg1);
 void removeGraphicsElementFromScene(void *node);
@@ -4733,7 +4733,7 @@ s16 menuMessage_step(void) {
             fn_2_50DB4(idx, -1, text);
             fn_2_50D40(idx);
             if (text != NULL) {
-                fn_800ACFB0(text);
+                freeMemoryBlock(text);
             }
             SCRIPT->pc += 4;
             continue;
@@ -4990,7 +4990,7 @@ void saveMenuHeapMarks(void) {
 
 // .text:0x0004E7EC size:0x38 mapped:0x8068D880
 void restoreMenuHeapMarks(void) {
-    fn_800AD054(SCRIPT->memoryLow, SCRIPT->memoryHigh);
+    setMemoryStackRange(SCRIPT->memoryLow, SCRIPT->memoryHigh);
 }
 
 // .text:0x0004E7A4 size:0x48 mapped:0x8068D838

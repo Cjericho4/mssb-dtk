@@ -533,7 +533,7 @@ void fn_80035B50(int id) {
 
     if (slot != -1) {
         textureContainerTags[slot] = -1;
-        fn_800ACFB0(textureContainerSlots[slot].buffer);
+        freeMemoryBlock(textureContainerSlots[slot].buffer);
         textureContainerSlots[slot].buffer = NULL;
         textureContainerSlots[slot].textures = NULL;
         textureContainerSlots[slot].layout = NULL;

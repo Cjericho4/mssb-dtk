@@ -7,7 +7,7 @@
 
 s32 lbl_803CBC60;
 
-void fn_80023CF4(BOOL enable) {
+void setProgressiveMode(BOOL enable) {
     if (enable) {
         OSSetProgressiveMode(TRUE);
         fn_800A7E00();
@@ -17,10 +17,10 @@ void fn_80023CF4(BOOL enable) {
     lbl_803CBC60 = enable;
 }
 
-s32 fn_80023D3C(void) {
+s32 getProgressiveMode(void) {
     return lbl_803CBC60;
 }
 
-void fn_80023D44(s32 value) {
+void setProgressiveModeFlag(s32 value) {
     lbl_803CBC60 = value;
 }

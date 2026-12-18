@@ -27,7 +27,7 @@ extern ChallengeState *challengeState;
 extern u8 *largeMenuTable;
 void fn_2_90428(s32 slot);
 void fn_2_92654(s32 slot, u8 value);
-s32 fn_80062890(s32 value);
+s32 playMenuSound(s32 value);
 void fn_2_4A6E8(void);
 extern s16 lbl_2_data_122A8[][2];
 extern u8 lbl_800EFBA4[];
@@ -140,7 +140,7 @@ void fn_2_3BC24(void) {
             fn_2_92654(0x1A, 1);
             fn_2_90428(0x1B);
             fn_2_92654(0x1B, 2);
-            fn_80062890(0x42);
+            playMenuSound(0x42);
             item->timer = 180;
             item->phase = 2;
         }
@@ -514,7 +514,7 @@ void fn_2_399C0(void) {
                         setMenu(39);
                     }
                 }
-                fn_80062890(57);
+                playMenuSound(57);
             } else if (*(s8 *)WORK(0x7843) == 0) {
                 setMenu(41);
             } else if (*(s8 *)WORK(0x7843) == 1) {
@@ -528,7 +528,7 @@ void fn_2_399C0(void) {
             insertSceneTask(fn_80053FE8, 0);
             if (*WORK(0x78F9) == TRUE) {
                 setMenu(43);
-                fn_80062890(63);
+                playMenuSound(63);
             } else {
                 setMenu(44);
             }
@@ -569,7 +569,7 @@ void fn_2_399C0(void) {
             *WORK(0x78F6) = TRUE;
             if (*WORK(0x78F9) == TRUE) {
                 setMenu(43);
-                fn_80062890(63);
+                playMenuSound(63);
             } else {
                 setMenu(44);
             }

@@ -11,11 +11,11 @@ void fn_800AFBF0(void) {
 }
 
 static inline BOOL fillMovieBuffer(MovieBuffer* buf, u32 aligned, u32 first, u32 second, u8* wrap) {
-    fn_800B0230((u8*)buf->write, first);
+    aramReadMovieData((u8*)buf->write, first);
     while (lbl_803C79D4.busy != 0) {
     }
     if (second != 0) {
-        fn_800B0230(wrap, second);
+        aramReadMovieData(wrap, second);
         while (lbl_803C79D4.busy != 0) {
         }
     }
@@ -60,7 +60,7 @@ static inline BOOL refillMovieBuffer(u32 size) {
     return fillMovieBuffer(buf, aligned, first, second, wrap);
 }
 
-void fn_800AFC10(void) {
+void primeMovieBuffer(void) {
     MovieBuffer* buf = &lbl_803C7A00;
     MovieRing* ring = &lbl_803C79D4;
 
@@ -76,12 +76,12 @@ void fn_800AFC10(void) {
 
 static inline BOOL sendMovieChunks(u32 size, u32 first, u32 second, u8* src, u8* wrap) {
     if (size >= first) {
-        fn_800B03F4(src, size);
+        aramWriteMovieData(src, size);
     } else {
-        fn_800B03F4(src, first);
+        aramWriteMovieData(src, first);
         while (lbl_803C79D4.busy != 0) {
         }
-        fn_800B03F4(wrap, second);
+        aramWriteMovieData(wrap, second);
     }
     while (lbl_803C79D4.busy != 0) {
     }
@@ -141,11 +141,11 @@ BOOL fn_800AFD4C(void) {
     return TRUE;
 }
 
-BOOL fn_800AFFB0(void) {
+BOOL isMovieStreamReady(void) {
     return lbl_803C79D4.ready;
 }
 
-void fn_800AFFC0(u32 n) {
+void consumeMovieBuffer(u32 n) {
     MovieBuffer* buf = &lbl_803C7A00;
 
     buf->pos += n;
@@ -195,7 +195,7 @@ BOOL fn_800B0134(u32 size) {
     return sendMovieChunks(size, first, second, src, wrap);
 }
 
-void fn_800B0230(u8* dest, u32 size) {
+void aramReadMovieData(u8* dest, u32 size) {
     MovieRing* ring = &lbl_803C79D4;
     u32 first;
     u32 second;
@@ -248,7 +248,7 @@ void fn_800B0390(u32 request) {
     lbl_803C79D4.busy = 0;
 }
 
-void fn_800B03F4(u8* src, u32 size) {
+void aramWriteMovieData(u8* src, u32 size) {
     MovieRing* ring = &lbl_803C79D4;
     u32 first;
     u32 second;
@@ -303,7 +303,7 @@ void fn_800B0580(u32 request) {
     lbl_803C79D4.busy = 0;
 }
 
-void fn_800B05E4(s32 aramSize, u32 size) {
+void initMovieStream(s32 aramSize, u32 size) {
     MovieRing* ring = &lbl_803C79D4;
     MovieBuffer* buf = &lbl_803C7A00;
 

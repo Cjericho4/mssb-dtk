@@ -79,7 +79,7 @@ extern void fn_2_8ABFC(void);
 extern void fn_80053FE8(void);
 extern void fn_2_460EC(s32 team);
 extern void fn_8003BF54(s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void fn_80041150(s32, s32);
+extern void applyLoadedSaveData(s32, s32);
 extern void fn_80035B50(int arg0);
 extern void set803c5f77(void);
 extern s32 exitMenu(u16 input);
@@ -386,14 +386,14 @@ void fn_2_52690(void) {
                 fn_80042D38(0xC);
                 break;
             case 1:
-                fn_80062A74();
+                stopMenuMusic();
                 fn_80035B50(0xF);
                 fn_80035B50(0x12);
                 fn_80035B50(9);
                 fn_80035B50(6);
-                fn_800AD054((u32)Static_Stats_Tables._46E8[2], (u32)Static_Stats_Tables._46E8[3]);
+                setMemoryStackRange((u32)Static_Stats_Tables._46E8[2], (u32)Static_Stats_Tables._46E8[3]);
                 maybeLoadsGameSoundFiles();
-                fn_800ACFB0(audioFileDescriptors.files[0x25]);
+                freeMemoryBlock(audioFileDescriptors.files[0x25]);
                 fn_80042D38(0x10);
                 break;
             case 2:
@@ -463,7 +463,7 @@ void fn_2_52690(void) {
         switch (cardCheck.result) {
         case 1:
         case 2:
-            fn_80041150(2, SELECTED_FILE);
+            applyLoadedSaveData(2, SELECTED_FILE);
             B33(0x17) = 0x4A;
             B33(0x22) = 0x52;
             B33(0xE) = 1;
@@ -648,7 +648,7 @@ void fn_2_51C58(void) {
             B33_U16(2) = 2;
             break;
         case 1:
-            fn_80041150(2, SELECTED_FILE);
+            applyLoadedSaveData(2, SELECTED_FILE);
             B33(0x17) = 0x4A;
             B33(0x22) = 0x52;
             menuNumber[0x26] = 1;

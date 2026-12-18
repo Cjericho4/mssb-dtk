@@ -1,5 +1,5 @@
 // 0x80040FE0-0x8004207C: the functions after mcard/mcard_scene, with the .sbss
-// word that only fn_8004157C/fn_800415A0 use (docs/splits.md, round 4).
+// word that only tickMemoryCardTimer/setMemoryCardTimer use (docs/splits.md, round 4).
 #include "sound/File_0x80021410.h"
 #include "challenge/unlocks.h"
 #include "team_management/File_0x80047ce0.h"
@@ -22,13 +22,13 @@ extern s8 lbl_80108FF8[10][5];
 
 u16 mcardCrc16(u8* data, s32 length);
 int mcardCalcBlocks(int bannerFormat, int iconSize, int dataSize);
-void fn_8002128C(u8 mode);
+void restoreSoundOutputMode(u8 mode);
 
 u16 lbl_803CBCC0;
 
 // Memory card write callback: stamps the CRC of the options block and of every
 // Challenge slot into the image before it is written.
-u32 fn_80040FE0(void* buffer, s32 size, u32 arg) {
+u32 stampSaveDataCrc(void* buffer, s32 size, u32 arg) {
     SaveImage* save = buffer;
     SaveOptions* options = &save->options;
     SaveChallengeSlot* slot;
@@ -48,7 +48,7 @@ u32 fn_80040FE0(void* buffer, s32 size, u32 arg) {
 // Memory card read callback: checks the CRC of each block selected in `arg`
 // (bit 0 options, bit n Challenge slot n - 1) and records the bad ones in
 // cardCheck. A bad options block ends the check.
-u32 fn_80041074(void* buffer, s32 size, u32 arg) {
+u32 checkSaveDataCrc(void* buffer, s32 size, u32 arg) {
     SaveImage* save = buffer;
     SaveOptions* options = &save->options;
     u32 bit;
@@ -84,8 +84,8 @@ u32 fn_80041074(void* buffer, s32 size, u32 arg) {
 // Copies the loaded save image into the live globals. `mode` bits 0 and 2 load
 // the options, bit 1 the Challenge slot `slotIdx` (SAVE_CHALLENGE_SLOTS loads
 // all three into the mirror without resuming one).
-void fn_80041150(u8 mode, u8 slotIdx) {
-    SaveImage* save = &lbl_802D4B00;
+void applyLoadedSaveData(u8 mode, u8 slotIdx) {
+    SaveImage* save = &g_SaveImage;
     SaveChallengeSlot* slot = save->challenge;
     u8* slotUsed = save->options.challengeSlotUsed;
     u8* table0 = save->options._000;
@@ -94,7 +94,7 @@ void fn_80041150(u8 mode, u8 slotIdx) {
     s32 i;
 
     if (mode & 5) {
-        fn_8002128C(save->options.soundMode);
+        restoreSoundOutputMode(save->options.soundMode);
         audioFileDescriptors.enableMusic = save->options.enableMusic;
         lbl_80366158[0x1F] = save->options.rumble;
         memcpy(superstarUnlocked, save->options.superstarUnlocked, sizeof(save->options.superstarUnlocked));
@@ -126,7 +126,7 @@ void fn_80041150(u8 mode, u8 slotIdx) {
 // Sanity check of the loaded Challenge state: no character twice in the saved
 // lineup, a valid difficulty, _43BC within 0..1000 and, in the second form, a
 // valid captain.
-BOOL fn_80041348(void) {
+BOOL validateChallengeSave(void) {
     BOOL ok = TRUE;
     s32 i;
     s32 j;
@@ -167,14 +167,14 @@ BOOL fn_80041348(void) {
 }
 
 // Icon and banner sizes of the save file, and the card blocks it needs.
-void fn_8004153C(void) {
+void calcSaveFileSize(void) {
     lbl_803CBC50 = 0x2380;
     lbl_803CBC4C = 0xE60;
     lbl_803CBC48 = mcardCalcBlocks(1, 0x2380, 0x10000);
 }
 
 // Frame countdown used by the memory card scene: TRUE while it is still running.
-BOOL fn_8004157C(void) {
+BOOL tickMemoryCardTimer(void) {
     if (lbl_803CBCC0 != 0) {
         lbl_803CBCC0--;
         return TRUE;
@@ -182,7 +182,7 @@ BOOL fn_8004157C(void) {
     return FALSE;
 }
 
-void fn_800415A0(u16 frames) {
+void setMemoryCardTimer(u16 frames) {
     lbl_803CBCC0 = frames;
 }
 

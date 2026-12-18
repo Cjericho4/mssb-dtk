@@ -1,5 +1,5 @@
 // 0x800A94C4-0x800A983C: controller reading and rumble, with its .data object
-// (docs/splits.md, 2026-12-04 round 3; fn_800A94C4 placed by default rule,
+// (docs/splits.md, 2026-12-04 round 3; recalibrateControllers placed by default rule,
 // 2026-12-10).
 #include "mssbTypes.h"
 #include "Dolphin/pad.h"
@@ -16,10 +16,10 @@ typedef struct {
     /* 0x9 */ s8 stickMax;      // stick value above which right/up is pressed
 } PadSettings;
 
-PadSettings lbl_80110080 = { 0, 12, 2, 0, 32, -50, 50 };
+PadSettings g_PadSettings = { 0, 12, 2, 0, 32, -50, 50 };
 PadInput g_PadInput[PAD_MAX_CONTROLLERS];
 
-void fn_800A94C4(void) {
+void recalibrateControllers(void) {
     PadInput* port = g_PadInput;
     u32 mask = 0;
     s32 chan = 0;
@@ -42,11 +42,11 @@ void readControllers(void) {
     PADStatus* in;
     PADStatus status[PAD_MAX_CONTROLLERS];
 
-    lbl_80110080.padBits = PADRead(status);
+    g_PadSettings.padBits = PADRead(status);
     PADClamp(status);
     in = status;
     port = g_PadInput;
-    cfg = &lbl_80110080;
+    cfg = &g_PadSettings;
     for (chan = 0; chan < PAD_MAX_CONTROLLERS; chan++, port++, in++) {
         port->err = in->err;
         if (port->err == PAD_ERR_NO_CONTROLLER) {
@@ -102,16 +102,16 @@ void readControllers(void) {
     }
 }
 
-void fn_800A97D0(s32 shift, s32 threshold) {
-    lbl_80110080.stickShift = shift;
-    lbl_80110080.stickMin = -threshold;
-    lbl_80110080.stickMax = threshold;
+void setStickDeadZone(s32 shift, s32 threshold) {
+    g_PadSettings.stickShift = shift;
+    g_PadSettings.stickMin = -threshold;
+    g_PadSettings.stickMax = threshold;
 }
 
-void fn_800A97EC(s32 chan, u32 frames, u32 stop) {
+void startRumble(s32 chan, u32 frames, u32 stop) {
     PadInput* port = &g_PadInput[chan];
 
-    if (lbl_80110080.rumbleDisable & (1 << chan)) {
+    if (g_PadSettings.rumbleDisable & (1 << chan)) {
         return;
     }
     port->rumbleTimer = frames;

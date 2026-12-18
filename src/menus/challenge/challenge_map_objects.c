@@ -43,7 +43,7 @@ extern u8 *menuWork;
 
 f32 lbl_2_bss_B640;
 
-extern void fn_80062890(s32 arg0);
+extern void playMenuSound(s32 arg0);
 void fn_2_3FA14(void);
 
 extern UnkRec14 lbl_2_data_369C[];
@@ -501,7 +501,7 @@ void fn_2_91058(UnkObjBC *obj) {
     obj->unk4 = 0.0f;
     obj->unk28 = 0.0f;
     obj->unk28 = 0.0f;
-    fn_80062890(0x40);
+    playMenuSound(0x40);
     a = base->unk1610.x - base->unk16E8.x;
     b = base->unk1610.z - base->unk16E8.z;
     obj->unk2C = atan2(-a, -b);

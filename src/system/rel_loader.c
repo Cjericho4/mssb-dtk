@@ -49,18 +49,18 @@ typedef struct {
     /* 0x1C */ u32 moduleSize;
 } LoaderNode;
 
-void fn_80009144(void);
+void registerBaseSceneTasks(void);
 void fn_80011000(void);
 void fn_800111B4(void* arg0);
 void fn_80021064(void);
-void fn_8002158C(void);
-void fn_800216F8(s32 arg0, void (*arg1)(void));
-void fn_80022D58(void);
-void fn_800227E4(void);
-void fn_80023CF4(u32 arg0);
-void fn_80023D44(s32 arg0);
+void pushCommonSoundGroup(void);
+void startAudioFileLoaderTask(s32 arg0, void (*arg1)(void));
+void resetFileLoadQueue(void);
+void initAramCharacterFileCache(void);
+void setProgressiveMode(u32 arg0);
+void setProgressiveModeFlag(s32 arg0);
 s32 fn_800A8518(s32 arg0);
-void fn_800A88C0(void);
+void jukeboxGetCurrent(void);
 void fn_800A8B78(void);
 
 static MatchFileDescriptor relFileTable[3] = {
@@ -140,8 +140,8 @@ static MatchFileDescriptor loaderFileTable[62] = {
     { 0x00000000, 0x00028240, 0x1AD09000, 0x00028240 },
 };
 
-FileEntry lbl_800E8EE8 = {(char*)lbl_800E6550};
-FileEntry lbl_800E8EF8 = {(char*)lbl_800E655C};
+FileEntry aaaaDatFileDescriptor = {(char*)lbl_800E6550};
+FileEntry zzzzDatFileDescriptor = {(char*)lbl_800E655C};
 
 void handleLoadingProcess(void) {
     BOOL result;
@@ -156,7 +156,7 @@ void handleLoadingProcess(void) {
     switch (node->loaderState) {
     case 0:
         g_d_GameSettings._06 = 0;
-        fn_800AD054((int)lbl_80366158.unk00, (int)lbl_80366158.unk04);
+        setMemoryStackRange((int)lbl_80366158.unk00, (int)lbl_80366158.unk04);
         soundOrMusicRelated();
         lbl_803C6CF8.entryNum = s32DataId;
         screenTextArray.unk780 = ARAMTransfer(&textFileTable[0], 0, 0, 0);
@@ -197,7 +197,7 @@ void handleLoadingProcess(void) {
     case 6:
         result = diskReadRelated(&loaderFileTable[15], 1);
         if (result) {
-            fn_800216F8(0, fn_8002158C);
+            startAudioFileLoaderTask(0, pushCommonSoundGroup);
             node->loaderFinished = 0;
             node->loaderState = 7;
         }
@@ -208,10 +208,10 @@ void handleLoadingProcess(void) {
         }
         lbl_80366158.unk00 = (u32)memoryUsedOrStorage.lo;
         if ((lbl_80366158.flags & 1) != 0 && (lbl_80366158.flags & 0x80000000) != 0) {
-            fn_80023CF4((lbl_80366158.flags >> 1) & 1);
+            setProgressiveMode((lbl_80366158.flags >> 1) & 1);
             result = FALSE;
         } else if (VIGetDTVStatus() == 0) {
-            fn_80023D44(0);
+            setProgressiveModeFlag(0);
             result = FALSE;
         } else {
             result = FALSE;
@@ -230,14 +230,14 @@ void handleLoadingProcess(void) {
         } else {
             lbl_80366158.unk29 = 0;
         }
-        fn_800AD01C((void*)lbl_80366158.unk04);
-        fn_80022D58();
-        fn_800227E4();
-        fn_80009144();
+        setMemoryStackHi((void*)lbl_80366158.unk04);
+        resetFileLoadQueue();
+        initAramCharacterFileCache();
+        registerBaseSceneTasks();
         /* fall through */
     case 8:
         g_d_GameSettings._06 = 1;
-        fn_800AD038((void*)lbl_80366158.unk00);
+        setMemoryStackLo((void*)lbl_80366158.unk00);
         lbl_803C6CF8.entryNum = s32ProgId;
         node->module = (OSModuleHeader*)ARAMTransfer(&relFileTable[0], 0, 0, 0);
         node->moduleSize = relFileTable[0]._4 & 0x0FFFFFFF;
@@ -261,7 +261,7 @@ void handleLoadingProcess(void) {
         if (node->loaderFinished != 0) {
             maybeLoadsGameSoundFiles();
             resetAllDrawingStructs();
-            fn_80009144();
+            registerBaseSceneTasks();
             module = node->module;
             ((void (*)(void))module->epilog)();
             OSUnlink(&module->info);
@@ -274,7 +274,7 @@ void handleLoadingProcess(void) {
         break;
     case 11:
         g_d_GameSettings._06 = 2;
-        fn_800AD038((void*)lbl_80366158.unk00);
+        setMemoryStackLo((void*)lbl_80366158.unk00);
         lbl_803C6CF8.entryNum = s32ProgId;
         entry = &relFileTable[1];
         node->module = (OSModuleHeader*)ARAMTransfer(entry, 0, 0, 0);
@@ -305,11 +305,11 @@ void handleLoadingProcess(void) {
         /* fall through */
     case 14:
         if (lbl_80366158.unk1C != 0 && fn_800A8518(3)) {
-            fn_800A88C0();
+            jukeboxGetCurrent();
             fn_800A8B78();
             maybeLoadsGameSoundFiles();
             resetAllDrawingStructs();
-            fn_80009144();
+            registerBaseSceneTasks();
             module = node->module;
             ((void (*)(void))module->epilog)();
             OSUnlink(&module->info);

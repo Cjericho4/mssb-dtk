@@ -21,7 +21,7 @@ extern struct {
     /* 0x1D */ u8 unk1D;
 } lbl_80366158;
 
-extern u8 lbl_80110080[0x10];
+extern u8 g_PadSettings[0x10];
 
 extern s32 s32ProgId;
 extern s32 s32DataId;
@@ -41,12 +41,12 @@ void PrepFilesToBeLoaded(void) {
     item = (LoaderNode*)currentDrawingItem;
     lbl_80366158.unk00.unk0 = g_Graphic.unk50.unk0;
     lbl_80366158.unk00.unk4 = g_Graphic.unk50.unk4;
-    s32ProgId = ConvertPathToEntryNum(&lbl_800E8EE8.path);
-    s32DataId = ConvertPathToEntryNum(&lbl_800E8EF8.path);
+    s32ProgId = ConvertPathToEntryNum(&aaaaDatFileDescriptor.path);
+    s32DataId = ConvertPathToEntryNum(&zzzzDatFileDescriptor.path);
     item->loaderState = 0;
     currentDrawingItem->func = handleLoadingProcess;
     OSReport("s32ProgId=%d\n", s32ProgId);
     OSReport("s32DataId=%d\n", s32DataId);
-    lbl_80110080[5] = 4;
+    g_PadSettings[5] = 4;
     lbl_80366158.unk1D = 1;
 }

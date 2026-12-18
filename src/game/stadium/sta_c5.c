@@ -762,9 +762,9 @@ void processJungleObjectCollisions(Mtx view, struct _StadiumDrawOrder* order) {
         } while (i-- != 0);
 
         sorted = allocateAlignedMemoryBlock(32, (stadiumObjectCollision.objectCount - remaining) * sizeof(StadiumDrawOrder));
-        fn_800C07BC(order + remaining, sorted, stadiumObjectCollision.objectCount - remaining, sizeof(StadiumDrawOrder),
+        mergeSort(order + remaining, sorted, stadiumObjectCollision.objectCount - remaining, sizeof(StadiumDrawOrder),
                     (s32(*)(const f32*, const f32*))dkJungle_compareF32);
-        unkLoadingCleanupRelated(sorted);
+        freeAlignedMemoryBlock(sorted);
 
         for (i = 0; i < nBarrelLaunchers; i++) {
             DKJungleCannon* cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[gFirstCannonPoolIndex + i];
@@ -2344,7 +2344,7 @@ void fn_3_EECF4(void) {
     }
     for (y = 0; y < 0x10; y++) {
         for (x = 0; x < 0x10; x++) {
-            offset = fn_800247E4(x, y, 0x10, 2);
+            offset = getTiledTexelOffset(x, y, 0x10, 2);
             jungleIndTexData[offset] = (u8)(rand() % 200) + 27;
             jungleIndTexData[offset + 1] = (u8)(rand() % 200) + 27;
         }
@@ -2363,7 +2363,7 @@ void fn_3_EEB94(void) {
 
     for (y = 0; y < 16; y++) {
         for (x = 0; x < 16; x++) {
-            idx = fn_800247E4(x, y, 16, 2);
+            idx = getTiledTexelOffset(x, y, 16, 2);
             dir = (s8*)lbl_3_bss_AF18;
             a = jungleIndTexData[idx];
             b = jungleIndTexData[idx + 1];

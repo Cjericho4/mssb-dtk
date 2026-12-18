@@ -39,7 +39,7 @@ void loadDemoMatch(s32 arg0, s32 arg1, s32 arg2);
 void cursorSndFx(s32 id);
 s32 randomRange(s32 min, s32 max);
 void moveCursorVertical(s32 *cursor, u8 port, s32 count);
-void fn_800216F8(s32 arg0, void (*func)(void));
+void startAudioFileLoaderTask(s32 arg0, void (*func)(void));
 void fn_8006285C(void);
 
 void css_startScreenTasks(void);
@@ -90,7 +90,7 @@ s32 noActiveProcessInd(void);
 s32 fn_80050F78(s32 arg0);
 void fn_80021AC0(s32 arg0, s32 arg1);
 void settingValuesTo0(void);
-void fn_80062A74(void);
+void stopMenuMusic(void);
 void css_startOverlayTask(void);
 void maybeLoadsGameSoundFiles(void);
 void unregisterObjectByID(s32 id);
@@ -2585,7 +2585,7 @@ void cssUnloadScreen(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_MatchInfo._06[0xB] == 0) {
         if (cssWork.challengeMusicRestarted == FALSE) {
             if (cssWork.challengeMusicStep == 0) {
-                fn_800216F8(0x25, fn_8006285C);
+                startAudioFileLoaderTask(0x25, fn_8006285C);
                 cssWork.challengeMusicStep = 1;
                 return;
             }
@@ -2857,7 +2857,7 @@ void cssChangeScreens(void) {
             gameSetUpStep.screen = 0;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
             Static_Stats_Tables._4744[0x11] = 3;
-            fn_80062A74();
+            stopMenuMusic();
             maybeLoadsGameSoundFiles();
             unregisterObjectByID(15);
             unregisterObjectByID(18);
@@ -2900,7 +2900,7 @@ void cssChangeScreens(void) {
         changeScreenVariables(9);
         menuControlVariables->previousState = 0;
     }
-    fn_800AD038(Static_Stats_Tables._46E8[0]);
+    setMemoryStackLo(Static_Stats_Tables._46E8[0]);
     Static_Stats_Tables._4744[0x11] = 3;
     Static_Stats_Tables.sceneAlive = 0;
     Static_Stats_Tables._48AD = 1;

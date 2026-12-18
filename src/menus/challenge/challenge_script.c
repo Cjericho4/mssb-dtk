@@ -23,7 +23,7 @@
 void fn_2_399C0(void);
 void fn_2_3BD88(void);
 void fn_2_72054(s32 index, u8 state);
-void fn_80062890(s32 arg);
+void playMenuSound(s32 arg);
 void fn_800111B4(void *bank);
 void fn_2_20218(void);
 void fn_2_1BF50(void);
@@ -1032,7 +1032,7 @@ void fn_2_408BC(void) {
         item->timer = 0x3C;
         *(u8 *)(WORK_BASE() + 0x782C) = 1;
         fn_2_72054(1, 0xD);
-        fn_80062890(9);
+        playMenuSound(9);
         item->state = 1;
         break;
     case 1:

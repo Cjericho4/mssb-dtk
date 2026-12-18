@@ -122,7 +122,7 @@ void gameSettingsControllerInputs(u8 port) {
         } else {
             ((u8 *)&Static_Stats_Tables)[0x48B0] = 1;
             lbl_803C5EE0[0x15] = 1;
-            fn_80062A74();
+            stopMenuMusic();
             maybeLoadsGameSoundFiles();
             GS[0x35] = 1;
         }

@@ -41,7 +41,7 @@ void (*pCurrentScreenControlFunction[])(void) = {
     memoryCardCheckScreen,
 };
 extern void *audioFileDescriptors[];
-extern int fn_80021518(int arg0, void *arg1);
+extern int pushSoundGroup(int arg0, void *arg1);
 
 // NOTE: -inline deferred makes MWCC emit functions in REVERSE source order,
 // so definitions below are written in reverse of their final .text addresses.
@@ -82,6 +82,6 @@ void endStepWithState(s16 state) {
 
 // .text:0x000010FC size:0x34 mapped:0x80640190
 int loadMenuAudioGroup(void) {
-    fn_80021518(0x1F, audioFileDescriptors[3]);
+    pushSoundGroup(0x1F, audioFileDescriptors[3]);
     return 0;
 }

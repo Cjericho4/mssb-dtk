@@ -18,7 +18,7 @@ extern void fn_8002F5F4(Vec *start, Vec *dir, void *header);
 extern void fn_80030470(Vec *start, Vec *dir, Vec *end, void *slot, int arg);
 extern void fn_80048BEC(void *arg0, s32 arg1, s32 arg2);
 extern void fn_80048820(void *arg0, u16 arg1, u16 arg2, u16 arg3, u8 arg4);
-extern void fn_800AD038(void *arg0);
+extern void setMemoryStackLo(void *arg0);
 extern void fn_8003414C(Mtx m);
 extern void fn_1_272DC(void *arg0, s32 arg1);
 extern void fn_1_AF4(s32 arg0, s32 arg1, f32 arg2);
@@ -208,7 +208,7 @@ void fn_1_28200(void) {
     DbgScene *item = DBG_SCENE();
 
     item->state = 0;
-    fn_800AD038(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
     item->mtx = _OSAllocFromHeap(0x20, 0xDC);
     fn_1_273D8(item->mtx);
     item->menu = _OSAllocFromHeap(0x20, 0x1C);
@@ -297,7 +297,7 @@ void fn_1_27E98(void) {
 
 // .text:0x00027E50 size:0x48
 void fn_1_27E50(void) {
-    fn_800AD038(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
     currentDrawingItem->currentDrawingItem->state = 1;
     removeCurrentDrawingItem();
 }
@@ -366,7 +366,7 @@ void fn_1_27AD4(void) {
         item->mode = item->field + 1;
         item->field = 0;
     } else if (PAD_NEW & INPUT_BUTTON_B) {
-        fn_800AD038(*(void **)(lbl_80366158 + 0x8));
+        setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
         currentDrawingItem->currentDrawingItem->state = 1;
         removeCurrentDrawingItem();
     }

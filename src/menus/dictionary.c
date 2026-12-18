@@ -30,7 +30,7 @@
 
 extern u8 lbl_803C6CF8[];
 void fn_800111B4(void *bank);
-void fn_800216F8(u8 fileIndex, void* callback);
+void startAudioFileLoaderTask(u8 fileIndex, void* callback);
 int pushDictionaryAudioGroup(void);
 
 extern u8 *smallMenuTable;
@@ -50,18 +50,18 @@ extern void fn_8000F4B8(int arg0, int arg1, int arg2, int arg3);
 extern void menuCamera_setFollowSlot(s16 slot);
 extern void menuCamera_setEyeFollowsSlot(u8 follows);
 extern void menuCamera_snapToPreset(void);
-extern void fn_8006295C(void);
+extern void menuMusicTask(void);
 extern void fn_2_71F60(void);
 extern void fn_2_72054(s32 arg0, s32 arg1);
 extern void fn_80053FE8(void);
 extern void menuList_moveCursor(s16 *arg0, s16 *arg1, s16 arg2, int arg3, int arg4);
-extern void fn_80062948(void);
+extern void stopMenuVoice2(void);
 extern void changeScene(u8 scene, u16 arg1);
 extern void fn_2_47FF8(void);
 extern void fn_2_47CFC(void);
 extern void restoreMenuHeapMarks(void);
 extern void resetGameStadiumStateOnExit(void);
-extern void fn_800ACFB0(void *arg0);
+extern void freeMemoryBlock(void *arg0);
 extern void fn_80035B50(int arg0);
 extern void changeScreenVariables(u16 screen);
 
@@ -949,10 +949,10 @@ void fn_2_55A40(void) {
     restoreMenuHeapMarks();
     resetGameStadiumStateOnExit();
     maybeLoadsGameSoundFiles();
-    fn_800ACFB0(audioFileDescriptors.files[4]);
+    freeMemoryBlock(audioFileDescriptors.files[4]);
     fn_80035B50(10);
     if (screenTextArray.textBanks[2] != NULL) {
-        fn_800ACFB0(screenTextArray.textBanks[2]);
+        freeMemoryBlock(screenTextArray.textBanks[2]);
         screenTextArray.textBanks[2] = NULL;
     }
     *(u8 *)(lbl_2_bss_1A823C + 0x34) = 0;
@@ -1049,7 +1049,7 @@ void dictionaryScreen(void) {
         break;
 
     case 2:
-        insertSceneTask(fn_8006295C, 2);
+        insertSceneTask(menuMusicTask, 2);
         changeScene(1, 6);
         fn_2_6ACF4();
         insertSceneTask(fn_2_71F60, 2);
@@ -1235,7 +1235,7 @@ void dictionaryScreen(void) {
 
     case 16:
         if (WAH(0x162600)-- == 0) {
-            fn_80062948();
+            stopMenuVoice2();
             changeScene(3, 6);
             menuControlVariables->currentState = 0x11;
         }
@@ -1255,10 +1255,10 @@ void dictionaryScreen(void) {
         restoreMenuHeapMarks();
         resetGameStadiumStateOnExit();
         maybeLoadsGameSoundFiles();
-        fn_800ACFB0(audioFileDescriptors.files[4]);
+        freeMemoryBlock(audioFileDescriptors.files[4]);
         fn_80035B50(10);
         if (screenTextArray.textBanks[2] != NULL) {
-            fn_800ACFB0(screenTextArray.textBanks[2]);
+            freeMemoryBlock(screenTextArray.textBanks[2]);
             screenTextArray.textBanks[2] = NULL;
         }
         lbl_2_bss_1A823C[0x34] = 0;
@@ -1314,7 +1314,7 @@ void dictionary_loadTask(void) {
         break;
     case 3:
         item->childState = 0;
-        fn_800216F8(4, (void*)pushDictionaryAudioGroup);
+        startAudioFileLoaderTask(4, (void*)pushDictionaryAudioGroup);
         item->phase = 4;
         break;
     case 4:

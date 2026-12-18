@@ -22,7 +22,7 @@ TextureBody nullTex = {
     nullTexImage, NULL, 4, 4, GX_CLAMP, GX_CLAMP, GX_LINEAR, GX_LINEAR, 0.0f, 0, 0, 0, GX_TF_RGB5A3, 0, 0, 0, 0, 0,
 };
 
-BOOL fn_80023D4C(VecRing* ring, Vec* out) {
+BOOL vecRingPeekTail(VecRing* ring, Vec* out) {
     if (ring->count != 0) {
         ring->cursor = ring->tail;
         *out = ring->buffer[ring->cursor];
@@ -40,7 +40,7 @@ BOOL fn_80023D98(VecRing* ring, Vec* out) {
     return TRUE;
 }
 
-BOOL fn_80023DFC(VecRing* ring, Vec* out) {
+BOOL vecRingPeekHead(VecRing* ring, Vec* out) {
     if (ring->count != 0) {
         ring->cursor = ring->head;
         *out = ring->buffer[ring->cursor];
@@ -59,7 +59,7 @@ void fn_80023E48(VecRing* ring, Vec* point) {
     ring->count += ring->count < ring->capacity;
 }
 
-void fn_80023EEC(VecRing* ring, Vec* buffer, s32 capacity) {
+void vecRingInit(VecRing* ring, Vec* buffer, s32 capacity) {
     ring->buffer = buffer;
     ring->capacity = capacity;
     ring->count = 0;
@@ -72,7 +72,7 @@ void fn_80023EEC(VecRing* ring, Vec* buffer, s32 capacity) {
  * format, a row of 32-byte GX tiles at a time (C4 and CMPR tiles are 8x8
  * texels, C8 tiles 8x4). Returns nonzero if the formats differ or the format
  * is not handled. */
-int fn_80023F0C(TextureBody* src, TextureBody* dst, int srcX, int srcY, int width, int height, int dstX, int dstY) {
+int copyTextureRect(TextureBody* src, TextureBody* dst, int srcX, int srcY, int width, int height, int dstX, int dstY) {
     int srcTilesW;
     int dstTilesW;
     int cols;
@@ -296,10 +296,10 @@ void fn_800246D4(int (*compare)(const void*, const void*), void* src, void* dst,
         i++;
     }
     memcpy(dst, buf, total);
-    unkLoadingCleanupRelated(buf);
+    freeAlignedMemoryBlock(buf);
 }
 
-int fn_800247E4(int x, int y, int width, int bytesPerPixel) {
+int getTiledTexelOffset(int x, int y, int width, int bytesPerPixel) {
     int fineY;
     int fineX;
     int rowBase;

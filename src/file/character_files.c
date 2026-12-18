@@ -11,10 +11,10 @@
 // 0x80021AC8-0x80022DAC: the character / stadium file-loading translation unit,
 // one unit by its .data order (docs/splits.md, 2026-11-21): the former
 // File_0x80021ca4.c and File_0x80022634.c plus unowned functions that have no
-// C yet. fn_80021AA0, fn_80021AC0 and fn_80021AC4 (0x80021AA0-0x80021AC8)
+// C yet. initMemoryCards, fn_80021AC0 and fn_80021AC4 (0x80021AA0-0x80021AC8)
 // were placed here by default rule (docs/splits.md, 2026-12-10).
 
-void fn_80021AA0(void) {
+void initMemoryCards(void) {
     mcardInit();
 }
 
@@ -60,8 +60,8 @@ extern void* fn_800A6418(u32 size);
 
 void fn_8002244C(void* src, void* dest, u32 key);
 void fn_8002254C(void* src, void* dest, u32 key);
-void fn_80022620(void* src, void* dest, u32 key);
-void fn_800227A0(void* src, void* dest, u32 key);
+void clearFileLoadBusy(void* src, void* dest, u32 key);
+void onAramCharacterFilesCached(void* src, void* dest, u32 key);
 void fn_80022B14(void);
 
 static inline u32 alignedSize(u32 word) {
@@ -2044,7 +2044,7 @@ void fn_80021AC8(void) {
     lbl_803716B8.unk55C = 0;
 }
 
-void* fn_80021ADC(s32 slot, void* dest) {
+void* loadHandPoseEventSetFile(s32 slot, void* dest) {
     if (slot < 0 || slot >= 0x1D) {
         return NULL;
     }
@@ -2158,7 +2158,7 @@ void* loadCharacterHandItem(s32 charSlot, s32 part, void* dest) {
                           fn_8002244C, (aramA << 16) | aramB);
     } else {
         charSlot = charSlot * 6 + part;
-        queueHandItemLoad(&CharacterHandFiles[charSlot], dest, 0, 0, fn_80022620, 0);
+        queueHandItemLoad(&CharacterHandFiles[charSlot], dest, 0, 0, clearFileLoadBusy, 0);
     }
 
     lbl_803716B8.unk1E8 = 1;
@@ -2185,12 +2185,12 @@ void* fn_8002204C(s32 index, void* dest) {
         a = lbl_800F73B8[index][0];
         b = lbl_800F73B8[index][1];
         if (b == -1) {
-            queueHandItemLoad(&AramCharacterFiles[a], dest, 3, q->tables[0][a], fn_80022620, 0);
+            queueHandItemLoad(&AramCharacterFiles[a], dest, 3, q->tables[0][a], clearFileLoadBusy, 0);
         } else {
             queueHandItemLoad(&AramCharacterFiles[a], dest, 3, q->tables[0][a], fn_8002254C, b);
         }
     } else {
-        queueHandItemLoad(&CharacterFiles[index * 0x13], dest, 0, 0, fn_80022620, 0);
+        queueHandItemLoad(&CharacterFiles[index * 0x13], dest, 0, 0, clearFileLoadBusy, 0);
     }
 
     lbl_803716B8.unk1E8 = 1;
@@ -2206,7 +2206,7 @@ void fn_8002244C(void* src, void* dest, u32 key) {
 
     ((u32*)dest)[3] = size;
     dest = (void*)(size + (u32)dest);
-    queueHandItemLoad(&AramCharacterFiles[idx + 0x36], dest, 3, lbl_803716B8.tables[1][idx], fn_80022620, 0);
+    queueHandItemLoad(&AramCharacterFiles[idx + 0x36], dest, 3, lbl_803716B8.tables[1][idx], clearFileLoadBusy, 0);
 }
 
 void fn_8002254C(void* src, void* dest, u32 key) {
@@ -2214,10 +2214,10 @@ void fn_8002254C(void* src, void* dest, u32 key) {
     void* second = (u8*)dest + *(u32*)dest;
 
     queueHandItemLoad(&AramCharacterFiles[key], second, 3, q->tables[0][key],
-                      fn_80022620, 0);
+                      clearFileLoadBusy, 0);
 }
 
-void fn_80022620(void* src, void* dest, u32 key) {
+void clearFileLoadBusy(void* src, void* dest, u32 key) {
     lbl_803716B8.unk1E8 = 0;
 }
 
@@ -2227,7 +2227,7 @@ void maybe_somethingAnimRelated(void) {
     }
 }
 
-void fn_800227A0(void* src, void* dest, u32 key) {
+void onAramCharacterFilesCached(void* src, void* dest, u32 key) {
     HandItemQueue* q = &lbl_803716B8;
     u8 flags = q->flags1EA;
 
@@ -2238,7 +2238,7 @@ void fn_800227A0(void* src, void* dest, u32 key) {
     q->flags1EA |= 8;
 }
 
-void fn_800227E4(void) {
+void initAramCharacterFileCache(void) {
     s32 n;
     s32 j;
     s32 k;
@@ -2255,10 +2255,10 @@ void fn_800227E4(void) {
             lbl_803716B8.tables[k][j] = (u32)lbl_803716B8.base + AramCharacterFiles[n]._8;
         }
     }
-    queueHandItemLoad(&lbl_800F1D68, lbl_803716B8.base, 2, 0, fn_800227A0, 0);
+    queueHandItemLoad(&lbl_800F1D68, lbl_803716B8.base, 2, 0, onAramCharacterFilesCached, 0);
 }
 
-void fn_800229CC(void) {
+void cancelStadiumFileLoad(void) {
     HandItemQueue* q = &lbl_803716B8;
 
     if (q->active != NULL) {
@@ -2271,7 +2271,7 @@ void fn_800229CC(void) {
     fn_800A6304();
 }
 
-s32 fn_80022A24(s32 file, s32 variant) {
+s32 loadStadiumFileAsync(s32 file, s32 variant) {
     HandItemQueue* q = &lbl_803716B8;
 
     if (q->active != NULL) {
@@ -2308,11 +2308,11 @@ void fn_80022B14(void) {
     }
 }
 
-BOOL fn_80022B68(void) {
+BOOL updateFileLoadQueue(void) {
     return advanceAramQueue();
 }
 
-BOOL fn_80022CB4(void* src, void* dest, s32 kind, u32 param, HandItemCallback callback, u32 key) {
+BOOL queueFileLoad(void* src, void* dest, s32 kind, u32 param, HandItemCallback callback, u32 key) {
     HandItemLoad* slot;
     s8 next = (lbl_803716B8.head + 1) % QUEUE_LEN;
 
@@ -2331,7 +2331,7 @@ BOOL fn_80022CB4(void* src, void* dest, s32 kind, u32 param, HandItemCallback ca
     return TRUE;
 }
 
-void fn_80022D58(void) {
+void resetFileLoadQueue(void) {
     HandItemQueue* q = &lbl_803716B8;
 
     q->tail = 0;

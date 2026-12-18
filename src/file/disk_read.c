@@ -222,7 +222,7 @@ u32 ReadBits(u32 bits)
 
 #define LS(type, off) (*(type*)((u8*)&lbl_803C6CF8 + (off)))
 
-s32 fn_800A6870(u8 enable, s32 count)
+s32 setDiskReadTimeout(u8 enable, s32 count)
 {
     s32 prev;
 
@@ -247,7 +247,7 @@ void fn_800A6890(u32 request)
     }
 }
 
-void fn_800A68D4(u32 request)
+void resumeDiskReadThread(u32 request)
 {
     OSResumeThread(&lbl_803C6CF8.thread2);
 }

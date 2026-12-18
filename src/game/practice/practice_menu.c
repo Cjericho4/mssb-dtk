@@ -41,7 +41,7 @@ extern void minigameCharLoadQueueUpdate(void);
 extern void addOrRemoveCharacterToTeam(int team, int charID, BOOL add);
 extern void playPlayerSelectedSound(int charID);
 extern int fn_8004FD64(int team);
-extern void fn_80062A74(void);
+extern void stopMenuMusic(void);
 extern void exitMenu_resetFrame(void);
 extern void endGame_resetSaveStage(void);
 extern int endGame_memoryCardSaveStep(int arg0);
@@ -211,7 +211,7 @@ void practice_mainMenu_stateHandling(void) {
                 g_Practice.progressNeedsSave = FALSE;
             }
         } else if (lbl_8037169C[0x13] != 0) {
-            fn_80062A74();
+            stopMenuMusic();
             fn_8004CC18();
             switchSecondaryGameMode(0x11);
             hugeAnimStruct._307A = FALSE;
@@ -332,7 +332,7 @@ void practice_subMenu_stateHandling(void) {
             break;
         }
         if (g_Practice.practiceType_2 != PRACTICE_TYPE_FREEPLAY) {
-            fn_80062A74();
+            stopMenuMusic();
         }
         setTutorialState(TUTORIAL_STATE_0);
         break;
@@ -476,7 +476,7 @@ void practiceRelatedMenu(void) {
         } else {
             switchSecondaryGameMode(0x10);
         }
-        fn_80062A74();
+        stopMenuMusic();
         setTutorialState(TUTORIAL_STATE_0);
         break;
     case PRACTICE_STATE_5:

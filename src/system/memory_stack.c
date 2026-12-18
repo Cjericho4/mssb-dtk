@@ -3,7 +3,7 @@
 #define HEADER(block) ((MemoryStackHeader*)(block) - 1)
 #define ROUND_UP4(n) (((n) + 3) & ~3)
 
-void unkLoadingCleanupRelated(void* block) {
+void freeAlignedMemoryBlock(void* block) {
     memoryUsedOrStorage.hi = HEADER(block)->prevEnd;
     memoryUsedOrStorage.freeSize = memoryUsedOrStorage.hi - memoryUsedOrStorage.lo;
 }
@@ -22,7 +22,7 @@ void* allocateAlignedMemoryBlock(int alignment, int size) {
     return block;
 }
 
-void fn_800ACF78(void* block, int size) {
+void resizeMemoryBlock(void* block, int size) {
     u8* prev = HEADER(block)->prevEnd;
     s32 blockSize;
 
@@ -35,7 +35,7 @@ void fn_800ACF78(void* block, int size) {
     HEADER(block)->size = blockSize;
 }
 
-void fn_800ACFB0(void* block) {
+void freeMemoryBlock(void* block) {
     memoryUsedOrStorage.lo = HEADER(block)->prevEnd;
     memoryUsedOrStorage.freeSize = memoryUsedOrStorage.hi - memoryUsedOrStorage.lo;
 }
@@ -58,17 +58,17 @@ void* _OSAllocFromHeap(s32 alignment, s32 size) {
     return block;
 }
 
-void fn_800AD01C(void* hi) {
+void setMemoryStackHi(void* hi) {
     memoryUsedOrStorage.hi = hi;
     memoryUsedOrStorage.freeSize = memoryUsedOrStorage.hi - memoryUsedOrStorage.lo;
 }
 
-void fn_800AD038(void* lo) {
+void setMemoryStackLo(void* lo) {
     memoryUsedOrStorage.lo = lo;
     memoryUsedOrStorage.freeSize = memoryUsedOrStorage.hi - memoryUsedOrStorage.lo;
 }
 
-void fn_800AD054(int lo, int hi) {
+void setMemoryStackRange(int lo, int hi) {
     memoryUsedOrStorage.lo = (u8*)lo;
     memoryUsedOrStorage.hi = (u8*)hi;
     memoryUsedOrStorage.freeSize = hi - lo;

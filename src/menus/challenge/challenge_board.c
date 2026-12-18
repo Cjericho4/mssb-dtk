@@ -84,7 +84,7 @@ extern u8 challengeCaptainCharIDs[];
 extern int determineIfMissionDescriptionIsShown(int charID);
 extern int fn_8006CDC0(int charID);
 extern int countCharacterStarMissions(int charIdx);
-extern s32 fn_80062890(s32 arg0);
+extern s32 playMenuSound(s32 arg0);
 extern s32 challenge_isCharRecruited(u8 arg0);
 
 void largeMenuTable_addEntries(void *arg0, int count);
@@ -2233,7 +2233,7 @@ void fn_2_4CEE0(void);
 void fn_2_4DEE8(void);
 void fn_2_4E1C0(void);
 void fn_2_42EB0(void);
-extern u8 fn_80062794(s32 arg0);
+extern u8 isSoundPlaying(s32 arg0);
 void unknownSettingTeamValues(void);
 void changeScreenVariables(u16 screen);
 void currentScreenFunctionChooser(void);
@@ -7879,7 +7879,7 @@ void fn_2_26C70(void *arg0, void *arg1) {
         TextGraphicsObject *obj;
         obj = SCENE_RECORD(arg0, arg1);
         if ((((UIRecord *)obj)->frame >> 16) == 0xDC) {
-            *(s32 *)&menuWork[0x190000 + 0x76A8] = fn_80062890(0xD);
+            *(s32 *)&menuWork[0x190000 + 0x76A8] = playMenuSound(0xD);
         }
         obj = SCENE_RECORD(arg0, arg1);
         if ((((UIRecord *)obj)->frame >> 16) >= 0x12C) {
@@ -9478,7 +9478,7 @@ void challenge_boardMain(void) {
         s16 v = item->state;
         if (v == 1 && WORK_S16(0x76DE) == 0) {
             PORTRAIT_OR_SCENE(0x441E, 0x4443)
-            WORK_S32(0x76A8) = fn_80062890(0xB);
+            WORK_S32(0x76A8) = playMenuSound(0xB);
             SCENE_STATE = 0x19;
         } else if (v == 1 && WORK_S16(0x76DE) == 1) {
             SCENE_STATE = 0x12;
@@ -9486,7 +9486,7 @@ void challenge_boardMain(void) {
         break;
     }
     case 25:
-        if (!(u8)fn_80062794(WORK_S32(0x76A8))) {
+        if (!(u8)isSoundPlaying(WORK_S32(0x76A8))) {
             SCENE_STATE = 0x1A;
         }
         break;
@@ -9531,12 +9531,12 @@ void challenge_boardMain(void) {
         break;
     case 34:
         if (item->state == 1) {
-            WORK_S32(0x76A8) = fn_80062890(0xB);
+            WORK_S32(0x76A8) = playMenuSound(0xB);
             SCENE_STATE = 0x23;
         }
         break;
     case 35:
-        if (!(u8)fn_80062794(WORK_S32(0x76A8))) {
+        if (!(u8)isSoundPlaying(WORK_S32(0x76A8))) {
             PORTRAIT_OR_SCENE(0x441C, 0x443E)
             SCENE_STATE = 0x24;
         }
@@ -9609,12 +9609,12 @@ void challenge_boardMain(void) {
         break;
     case 41:
         if (item->state == 1) {
-            WORK_S32(0x76A8) = fn_80062890(6);
+            WORK_S32(0x76A8) = playMenuSound(6);
             SCENE_STATE = 0x2B;
         }
         break;
     case 43:
-        if (!(u8)fn_80062794(WORK_S32(0x76A8))) {
+        if (!(u8)isSoundPlaying(WORK_S32(0x76A8))) {
             PORTRAIT_OR_SCENE(0x441C, 0x443C)
             SCENE_STATE = 0x2A;
         }
@@ -9665,11 +9665,11 @@ void challenge_boardMain(void) {
         SCENE_STATE = 0x30;
         break;
     case 48:
-        WORK_S32(0x76A8) = fn_80062890(0xB);
+        WORK_S32(0x76A8) = playMenuSound(0xB);
         SCENE_STATE = 0x31;
         break;
     case 49:
-        if (!(u8)fn_80062794(WORK_S32(0x76A8))) {
+        if (!(u8)isSoundPlaying(WORK_S32(0x76A8))) {
             PORTRAIT_OR_SCENE(0x441C, 0x4441)
             SCENE_STATE = 0x32;
         }
@@ -9890,7 +9890,7 @@ void challenge_boardMain(void) {
         challengeScript_load(0x30);
         NEW_CHILD(challengeScript_runTask)
         WORK_U8(0x78FA) = 1;
-        WORK_S32(0x76A8) = fn_80062890(0x10);
+        WORK_S32(0x76A8) = playMenuSound(0x10);
         SCENE_STATE = 0x61;
         break;
     case 97: {
@@ -10734,27 +10734,27 @@ void fn_2_1D440(void) {
                     u16 held = PAD_HELD();
                     if (held & INPUT_BUTTON_LEFT) {
                         if (CHALLENGE_S16(0x43BC) > 0) {
-                            fn_80062890(0x37);
+                            playMenuSound(0x37);
                             challenge_addStatCounter(-1);
                         } else {
-                            fn_80062890(0x37);
+                            playMenuSound(0x37);
                             CHALLENGE_S16(0x43BC) = 999;
                         }
                         largeMenuTable[0x160000 + 0x2933] = 1;
                     } else if (held & INPUT_BUTTON_RIGHT) {
                         if (CHALLENGE_S16(0x43BC) < 999) {
-                            fn_80062890(0x37);
+                            playMenuSound(0x37);
                             challenge_addStatCounter(1);
                         } else {
-                            fn_80062890(0x37);
+                            playMenuSound(0x37);
                             CHALLENGE_S16(0x43BC) = 0;
                         }
                         largeMenuTable[0x160000 + 0x2979] = 1;
                     } else if (held & INPUT_TRIGGER_L) {
-                        fn_80062890(0x37);
+                        playMenuSound(0x37);
                         CHALLENGE_S16(0x43BC) = 0;
                     } else if (held & INPUT_TRIGGER_R) {
-                        fn_80062890(0x37);
+                        playMenuSound(0x37);
                         CHALLENGE_S16(0x43BC) = 999;
                     }
                 }

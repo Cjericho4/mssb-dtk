@@ -34,10 +34,10 @@ struct {
     u8 _04[20];
 } lbl_3_bss_18;
 extern u8 drawBufferIndex;
-extern void* fn_80009028(void);
+extern void* getSceneMode(void);
 extern void GEOFreePaletteTextures(void* block);
 static const GXColor fogBlack = {0, 0, 0, 0};
-extern void fn_80023F0C(void* source, void* destination, s32 sourceX, s32 sourceY,
+extern void copyTextureRect(void* source, void* destination, s32 sourceX, s32 sourceY,
                        s32 width, s32 height, s32 destinationX, s32 destinationY);
 extern int checkObjectVisibility(int mode, void* box, MtxPtr matrix);
 extern u8 g_SceneEffects[];
@@ -379,7 +379,7 @@ void fn_3_5E60(void) {
     unregisterObjectByID(5);
     GEOFreePaletteTextures(block + *(u32*)(block + 0x10));
     GEOFreePaletteTextures(block + *(u32*)(block + 0xC));
-    fn_800ACFB0(hugeAnimStruct.stadiumFileHeader);
+    freeMemoryBlock(hugeAnimStruct.stadiumFileHeader);
 }
 
 static inline StadiumTileAnimation* getCrowdFan(StadiumCrowdAnim* animation, s32 index) {
@@ -422,7 +422,7 @@ void updateStadiumCrowdTextures(void* context) {
                     srcX = ((const u8(*)[4][2])animation->sequence)[getCrowdFan(animation, index)->id][frame][0] * 32;
                     srcY = ((const u8(*)[4][2])animation->sequence)[getCrowdFan(animation, index)->id][frame][1] * 64;
                 }
-                fn_80023F0C(animation->frames, animation->altFrames, srcX, srcY, 32, 64, dstX, dstY);
+                copyTextureRect(animation->frames, animation->altFrames, srcX, srcY, 32, 64, dstX, dstY);
                 getCrowdFan(animation, index)->timer = animation->phaseRange;
                 changed++;
             }
@@ -1097,7 +1097,7 @@ void CTRLBuildMatrixRelated(void* object) {
 }
 
 void fn_3_35F0(void) {
-    if (fn_80009028() == 0) {
+    if (getSceneMode() == 0) {
         GXColor clearColor = *(GXColor*)((u8*)&g_UNK_StadiumDetails + 0x76C);
         GXSetCopyClear(clearColor, 0xFFFFFF);
     }

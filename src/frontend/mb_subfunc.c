@@ -33,9 +33,9 @@ u8 lbl_803CBD19;
 u8 lbl_803CBD18;
 
 extern void fn_800A8B78(void* stream);
-extern u16 fn_800A8864(void);
-extern void fn_800A8878(u32 left, u32 right);
-extern void fn_800A8AB0(u32 mode);
+extern u16 jukeboxGetVolume(void);
+extern void jukeboxSetVolume(u32 left, u32 right);
+extern void jukeboxSetMode(u32 mode);
 extern void fn_800A8E30(StreamDescriptor* desc, void* work, u32 arg2, u32 arg3);
 extern void fn_800111B4(TextBank* bank);
 
@@ -171,10 +171,10 @@ u8 battingOrderPriorityPositions[2][4][5] = {
     },
 };
 
-extern void fn_80021518(s32 id, void* block);
+extern void pushSoundGroup(s32 id, void* block);
 
 void fn_80069A68(void) {
-    fn_80021518(0x35, audioFileDescriptors.files[0x2F]);
+    pushSoundGroup(0x35, audioFileDescriptors.files[0x2F]);
 }
 
 int findCharacterID(int charID) {
@@ -486,11 +486,11 @@ void playStream(u8 streamId) {
 
     if (audioFileDescriptors.enableMusic) {
         id = streamId;
-        fn_800A8878(lbl_800E88A4[id][0], lbl_800E88A4[id][0]);
+        jukeboxSetVolume(lbl_800E88A4[id][0], lbl_800E88A4[id][0]);
         if (id == 12) {
-            fn_800A8AB0(0);
+            jukeboxSetMode(0);
         } else {
-            fn_800A8AB0(2);
+            jukeboxSetMode(2);
         }
         fn_800A8E30(&streamDescriptors[id], jukeboxWork[id], 0, 0);
         jukeboxCmd(4);
@@ -506,7 +506,7 @@ void fn_80068720(u8 index) {
 }
 
 BOOL fn_8006862C(u32 frames, u32 target) {
-    u32 volume = (u8)(fn_800A8864() >> 8);
+    u32 volume = (u8)(jukeboxGetVolume() >> 8);
 
     if (lbl_803CBD18 == 0) {
         lbl_803CBD20 = volume / (frames / 60);
@@ -526,13 +526,13 @@ BOOL fn_8006862C(u32 frames, u32 target) {
         lbl_803CBD18 = 0;
         return FALSE;
     }
-    fn_800A8878(volume, volume);
+    jukeboxSetVolume(volume, volume);
     lbl_803CBD19++;
     return TRUE;
 }
 
 BOOL fn_80068514(u32 frames, u32 target) {
-    u8 volume = fn_800A8864() >> 8;
+    u8 volume = jukeboxGetVolume() >> 8;
 
     lbl_803CBD1F = volume;
     if (volume >= (u8)target) {
@@ -554,10 +554,10 @@ BOOL fn_80068514(u32 frames, u32 target) {
         lbl_803CBD1D = 0;
         lbl_803CBD1E = 0;
         lbl_803CBD1C = 0;
-        fn_800A8878(target, target);
+        jukeboxSetVolume(target, target);
         return FALSE;
     }
-    fn_800A8878(lbl_803CBD1F, lbl_803CBD1F);
+    jukeboxSetVolume(lbl_803CBD1F, lbl_803CBD1F);
     lbl_803CBD1D++;
     return TRUE;
 }

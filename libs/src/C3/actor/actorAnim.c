@@ -117,7 +117,7 @@ void ACTFreeAnimPipes(void* obj) {
 
     for (i = actor->totalBones - 1; i >= 0; i--) {
         if (actor->boneArray[i]->animPipe != NULL) {
-            fn_800ACFB0(actor->boneArray[i]->animPipe);
+            freeMemoryBlock(actor->boneArray[i]->animPipe);
             actor->boneArray[i]->animPipe = NULL;
         }
     }

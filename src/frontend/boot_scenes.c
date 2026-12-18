@@ -23,7 +23,7 @@
 extern u8 lbl_80366158[0x30];
 extern u8 lbl_803716B8[];
 
-/* Audio group load request (the layout fn_800215F8 takes). */
+/* Audio group load request (the layout requestAudioGroupLoad takes). */
 typedef struct BootAudioRequest {
     /* 0x0 */ s32 fileIndex;
     /* 0x4 */ void (*onLoaded)(struct BootAudioRequest*);
@@ -76,7 +76,7 @@ DrawingSceneStruct* lbl_803CBD30;
 
 void fn_80069B08(void);
 void fn_8006B230(void);
-void fn_80022B68(void);
+void updateFileLoadQueue(void);
 void enableReset(void);
 void setBlackScreenCallback(void (*func)(void));
 void fn_800A7F10(void);
@@ -100,17 +100,17 @@ void fn_800AD9F4(void* dec);
 void fn_800ADBFC(void);
 void fn_800AD830(void* dec);
 void fn_800AD070(void);
-void fn_800ACFB0(void* block);
+void freeMemoryBlock(void* block);
 void fn_8006B668(void);
 void fn_8006AF9C(void);
-void fn_800214D0(void);
-void fn_8002149C(s32 arg);
-void unkLoadingCleanupRelated(void* arg);
+void popSoundGroupChecked(void);
+void freeAudioFile(s32 arg);
+void freeAlignedMemoryBlock(void* arg);
 extern u8 lbl_8037169C[];
 extern u8 lbl_800EFBA4[];
 void* allocateAlignedMemoryBlock(s32 align, s32 size);
 void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
-void fn_800215F8(void* arg);
+void requestAudioGroupLoad(void* arg);
 void fn_80035750(void* buffer, void* textures, s32 id);
 void convertTextureHeader(void* tex);
 void fn_8006B78C(void);
@@ -467,9 +467,9 @@ void fn_8006AF9C(void) {
             setActiveDecoder(NULL);
             fn_800AD9F4(*(void**)(it + 0x1C));
             fn_800ADBFC();
-            fn_800ACFB0(*(void**)(it + 0x24));
-            fn_800ACFB0(*(void**)(it + 0x20));
-            fn_800ACFB0(*(void**)(it + 0x1C));
+            freeMemoryBlock(*(void**)(it + 0x24));
+            freeMemoryBlock(*(void**)(it + 0x20));
+            freeMemoryBlock(*(void**)(it + 0x1C));
             *(s16*)(it + 0x34) = 0;
             ((u8*)currentDrawingItem)[0x3B] = 0;
             currentDrawingItem->func = fn_8006B668;
@@ -572,26 +572,26 @@ void fn_8006B230(void) {
             removeGraphicsElementFromScene(item);
             switch (*(s16*)(parent + 0x34)) {
             case 4:
-                fn_800214D0();
-                fn_8002149C(0x2F);
-                unkLoadingCleanupRelated(*(void**)(parent + 0x14));
+                popSoundGroupChecked();
+                freeAudioFile(0x2F);
+                freeAlignedMemoryBlock(*(void**)(parent + 0x14));
                 unregisterObjectByID(0x16);
-                unkLoadingCleanupRelated(*(void**)(parent + 0x28));
-                unkLoadingCleanupRelated(*(void**)(parent + 0x18));
+                freeAlignedMemoryBlock(*(void**)(parent + 0x28));
+                freeAlignedMemoryBlock(*(void**)(parent + 0x18));
                 parent[0x3B] = 2;
                 break;
             case 5:
                 parent[0x3B] = 1;
                 break;
             case 6:
-                fn_800214D0();
-                fn_8002149C(0x2F);
-                fn_800214D0();
-                fn_8002149C(0x25);
-                unkLoadingCleanupRelated(*(void**)(parent + 0x14));
+                popSoundGroupChecked();
+                freeAudioFile(0x2F);
+                popSoundGroupChecked();
+                freeAudioFile(0x25);
+                freeAlignedMemoryBlock(*(void**)(parent + 0x14));
                 unregisterObjectByID(0x16);
-                unkLoadingCleanupRelated(*(void**)(parent + 0x28));
-                unkLoadingCleanupRelated(*(void**)(parent + 0x18));
+                freeAlignedMemoryBlock(*(void**)(parent + 0x28));
+                freeAlignedMemoryBlock(*(void**)(parent + 0x18));
                 parent[0x3B] = 3;
                 break;
             }
@@ -606,7 +606,7 @@ void fn_8006B668(void) {
     DrawingSceneStruct* node;
 
     if (lbl_803716B8[0x1E9] == 0 && *(s16*)((u8*)item + 0x34) != 6) {
-        fn_80022B68();
+        updateFileLoadQueue();
     }
 
     switch (*(s16*)((u8*)item + 0x34)) {
@@ -676,7 +676,7 @@ void fn_8006B78C(void) {
     }
 
     if (flag) {
-        fn_80022B68();
+        updateFileLoadQueue();
     }
     if (*(s16*)(it + 0x34) == 9) {
         *(s16*)(it + 0x36) = 0;
@@ -708,7 +708,7 @@ void fn_8006BB60(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* it = (u8*)item;
 
-    fn_80022B68();
+    updateFileLoadQueue();
     switch (*(s16*)(it + 0x34)) {
     case 0:
         if (++it[0x38] == 0x1E) {
@@ -797,7 +797,7 @@ void fn_8006BE00(void) {
             setBlackScreenCallback((void (*)(void))fn_8006C088);
         }
         lbl_801093B8.status = currentDrawingItem;
-        fn_800215F8(&lbl_801093B8);
+        requestAudioGroupLoad(&lbl_801093B8);
         p = *(u8**)(it + 0x14);
         *(u32*)p = *(u32*)p + (u32)p;
         convertTextureHeader(*(void**)*(u8**)(it + 0x14));

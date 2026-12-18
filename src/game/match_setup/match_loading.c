@@ -38,11 +38,11 @@ extern u8 audioFileDescriptors[0x39C];
 extern MatchFileDescriptor CharacterFiles[];
 
 extern void fn_80017D28(int);
-extern int fn_80022B68(void);
-extern void fn_80022CB4(void* file, u32 arg1, int arg2, int arg3, void (*callback)(), void* arg5);
+extern int updateFileLoadQueue(void);
+extern void queueFileLoad(void* file, u32 arg1, int arg2, int arg3, void (*callback)(), void* arg5);
 extern void fn_8001AAA4(void);
 extern void fn_3_6AEC0(void);
-extern void fn_800216F8(u8 id, void* callback);
+extern void startAudioFileLoaderTask(u8 id, void* callback);
 extern void fn_3_90764(void);
 extern void soundBank_pushStadiumGroup(void);
 extern void soundBank_pushCharacterGroup(void);
@@ -169,7 +169,7 @@ void fn_3_5A28C(void) {
         break;
     case 2:
         item->state = 0;
-        fn_800216F8(1, soundBank_pushMinigameGroups);
+        startAudioFileLoaderTask(1, soundBank_pushMinigameGroups);
         g_UnkSimulation_31AC0.step++;
         break;
     case 3:
@@ -180,7 +180,7 @@ void fn_3_5A28C(void) {
         break;
     case 4: {
         s16 charID = findCharacterID(getRosterSlotCharID(audioFileDescriptors[0x39A]));
-        fn_800216F8(charID + 5, soundBank_pushCharacterGroup);
+        startAudioFileLoaderTask(charID + 5, soundBank_pushCharacterGroup);
         g_UnkSimulation_31AC0.step++;
         break;
     }
@@ -197,7 +197,7 @@ void fn_3_5A28C(void) {
         }
         break;
     case 6:
-        fn_800216F8(g_d_GameSettings.StadiumID + 0x27, soundBank_pushStadiumGroup);
+        startAudioFileLoaderTask(g_d_GameSettings.StadiumID + 0x27, soundBank_pushStadiumGroup);
         g_UnkSimulation_31AC0.step++;
         break;
     case 7:
@@ -272,9 +272,9 @@ void fn_3_59F40(void) {
         break;
     case 1:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            fn_800216F8(0x2D, soundBank_pushStadiumGroup);
+            startAudioFileLoaderTask(0x2D, soundBank_pushStadiumGroup);
         } else {
-            fn_800216F8(0x2E, fn_3_90764);
+            startAudioFileLoaderTask(0x2E, fn_3_90764);
         }
         g_UnkSimulation_31AC0.step++;
         break;
@@ -377,7 +377,7 @@ void fn_3_59C2C(void) {
     switch (g_UnkSimulation_31AC0.step) {
     case 0:
         item->state = 0;
-        fn_800216F8(3, fn_3_91064);
+        startAudioFileLoaderTask(3, fn_3_91064);
         g_UnkSimulation_31AC0.step++;
         break;
     case 1:
@@ -387,7 +387,7 @@ void fn_3_59C2C(void) {
         }
         break;
     case 2:
-        fn_800216F8(g_d_GameSettings.StadiumID + 0x27, soundBank_pushStadiumGroup);
+        startAudioFileLoaderTask(g_d_GameSettings.StadiumID + 0x27, soundBank_pushStadiumGroup);
         g_UnkSimulation_31AC0.step++;
         break;
     case 3:
@@ -496,7 +496,7 @@ void loadToyFieldCharacterFiles(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         for (i = 0; i < 4; i++) {
             HugeAnimPlayer* player = ANIM_PLAYER(i);
-            fn_80022CB4(&CharacterFiles[player->charID * 0x13 + 1], (u32)player->_00C, 0, 0, (void (*)())fn_3_59AC0, player);
+            queueFileLoad(&CharacterFiles[player->charID * 0x13 + 1], (u32)player->_00C, 0, 0, (void (*)())fn_3_59AC0, player);
         }
     }
 }
@@ -504,7 +504,7 @@ void loadToyFieldCharacterFiles(void) {
 // .text:0x00059AE4 size:0x3C mapped:0x80698B78
 int fn_3_59AE4(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        return fn_80022B68();
+        return updateFileLoadQueue();
     }
     return 1;
 }

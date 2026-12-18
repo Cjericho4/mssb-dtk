@@ -9,8 +9,8 @@ typedef struct {
     /* 0x4 */ u32 unk4[3];
 } FileEntry;
 
-extern FileEntry lbl_800E8EE8;
-extern FileEntry lbl_800E8EF8;
+extern FileEntry aaaaDatFileDescriptor;
+extern FileEntry zzzzDatFileDescriptor;
 extern const char lbl_800E6550[];
 extern const char lbl_800E655C[];
 

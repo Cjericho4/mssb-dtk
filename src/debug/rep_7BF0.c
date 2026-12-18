@@ -15,8 +15,8 @@
 #include "static/UnknownHomes_Static.h"
 #include "stl/math.h"
 
-extern void fn_800AD038(void *arg0);
-extern void fn_800A97D0(s32 arg0, s32 arg1);
+extern void setMemoryStackLo(void *arg0);
+extern void setStickDeadZone(s32 arg0, s32 arg1);
 extern void fn_80037768(void *cam, s32 mode, f32 length, f32 center, f32 radius, f32 mass, s32 simNum);
 extern void fn_80037054(void *arg0, void *arg1);
 extern void fn_800383BC(void *arg0);
@@ -181,8 +181,8 @@ void fn_1_29A9C(void) {
 
 // .text:0x00029A48 size:0x54
 void fn_1_29A48(void) {
-    fn_800AD038(*(void **)(lbl_80366158 + 0x8));
-    fn_800A97D0(0x10, 0x1e);
+    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
+    setStickDeadZone(0x10, 0x1e);
     currentDrawingItem->currentDrawingItem->state = 1;
     removeCurrentDrawingItem();
 }
@@ -221,9 +221,9 @@ void fn_1_2948C(void *arg0) {
         u8 flag = *((u8 *)arg0 + 0x14) ^ 1;
         *((u8 *)arg0 + 0x14) = flag;
         if (*((u8 *)arg0 + 0x14) != 0) {
-            fn_800A97D0(0x20, 0);
+            setStickDeadZone(0x20, 0);
         } else {
-            fn_800A97D0(0x10, 0x1e);
+            setStickDeadZone(0x10, 0x1e);
         }
     } else if (*((u8 *)arg0 + 0x14) != 0) {
         menuInput(&gMenuState, g_PadInput[0].hold, g_PadInput[0].trg, rep);

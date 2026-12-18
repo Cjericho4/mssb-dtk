@@ -259,7 +259,7 @@ extern u8 g_PadInput[];
 extern f32 lbl_2_bss_A170;
 s32 fn_2_8CC88(s32 p);
 void fn_2_46C88(s32 a, s32 b);
-void fn_80062890(s32 flag);
+void playMenuSound(s32 flag);
 
 void fn_2_9033C(s32 idx, void *src, f32 f);
 int rand(void);
@@ -289,9 +289,9 @@ static inline void rep0B08CheckAnimCue(Rep0B08Slot *obj) {
         u8 *hp = hugeAnimStruct.pool[0];
         if (hp != NULL && (*(s16 *)(hp + 0x68) == a || *(s16 *)(hp + 0x68) == b)) {
             if (kind == 5) {
-                fn_80062890(1);
+                playMenuSound(1);
             } else {
-                fn_80062890(0);
+                playMenuSound(0);
             }
         }
     }
@@ -1130,9 +1130,9 @@ void fn_2_6D5D4(Rep0B08Slot *obj) {
     s32 n = obj->index;
     MENU->slots[n].unkC0 = 1;
     if (obj->unk84 == 0) {
-        fn_80062890(lbl_2_data_3C40[challengeState[0x441C]]);
+        playMenuSound(lbl_2_data_3C40[challengeState[0x441C]]);
     } else if (obj->unk84 == 1) {
-        fn_80062890(lbl_2_data_3C40[6]);
+        playMenuSound(lbl_2_data_3C40[6]);
     }
     obj->unk34 = 0.0f;
     obj->unk4C = 0.0f;
@@ -1164,9 +1164,9 @@ void fn_2_6D374(Rep0B08Slot *obj) {
     s32 n = obj->index;
     MENU->slots[n].unkC0 = 1;
     if (obj->unk84 == 0) {
-        fn_80062890(lbl_2_data_3C5C[challengeState[0x441C]]);
+        playMenuSound(lbl_2_data_3C5C[challengeState[0x441C]]);
     } else if (obj->unk84 == 1) {
-        fn_80062890(lbl_2_data_3C5C[6]);
+        playMenuSound(lbl_2_data_3C5C[6]);
     }
     obj->unk34 = 0.0f;
     obj->unk4C = 0.0f;

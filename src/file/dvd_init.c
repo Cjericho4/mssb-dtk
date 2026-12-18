@@ -9,12 +9,12 @@
 
 s32 OSWaitSemaphore(OSSemaphore* sem);
 void fn_800A6890(u32 request);
-void fn_800A68D4(u32 request);
+void resumeDiskReadThread(u32 request);
 void fn_800A7A80(s32 result, DVDFileInfo* fileInfo);
 void fn_800A7AD4(void);
 
 /* One handler per DVDGetDriveStatus() result, -1 through 11. */
-DriveStatusHandler lbl_8010F420[13] = {
+DriveStatusHandler driveStatusHandlers[13] = {
     fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4,
     fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4,
 };
@@ -30,7 +30,7 @@ void initializeDVDSystem(void) {
     gDataDecompressorValues.pendingBlock = NULL;
     lbl_803C6CF8.pendingBlock = NULL;
     lbl_803C6CF8.fileInfo = &loaderFileInfo;
-    lbl_803C6CF8.driveStatusHandlers = lbl_8010F420;
+    lbl_803C6CF8.driveStatusHandlers = driveStatusHandlers;
     OSCreateThread(&lbl_803C6CF8.readThread, (OSThreadStartFunction)manageFileReadingProcess, NULL,
                    readThreadStack + sizeof(readThreadStack), sizeof(readThreadStack), 14, OS_THREAD_ATTR_DETACH);
     OSResumeThread(&lbl_803C6CF8.readThread);
@@ -108,7 +108,7 @@ void* fn_800A77A0(void* param) {
             DCInvalidateRange(LS(void*, 0x708), chunk);
             idx = LS(u8, 0x6C8);
             ARQPostRequest((ARQRequest*)((u8*)&lbl_803C6CF8 + 0x63C + (idx << 5)), 0x7D0,
-                           ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW, LS(u32, 0x6C0), LS(u32, 0x708), (LS(u32, 0x6F4) + 0x1F) & ~0x1F, fn_800A68D4);
+                           ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW, LS(u32, 0x6C0), LS(u32, 0x708), (LS(u32, 0x6F4) + 0x1F) & ~0x1F, resumeDiskReadThread);
             LS(u8, 0x6C8) = (LS(u8, 0x6C8) + 1) % 4;
             LS(u32, 0x6C0) = LS(u32, 0x6C0) + ((LS(u32, 0x6F4) + 0x1F) & ~0x1F);
             break;

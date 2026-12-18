@@ -179,13 +179,13 @@ extern f32 lbl_803CCEF0;
 extern f32 lbl_803CCEF4;
 extern f32 lbl_803CCEF8;
 extern f32 lbl_803CCEFC;
-extern OSMessageQueue lbl_802FB870;
+extern OSMessageQueue movieMessageQueue;
 extern OSThread lbl_802FB220;
 
 void fn_800A63C8(void);
 void fn_800A6D10(s32 consumed);
 void fn_800A6E24(AssetLoadInstructions* instr, u8* buf, s32 size);
-void fn_800ACFB0(void* block);
+void freeMemoryBlock(void* block);
 u32 fn_800A6418(u32 size);
 void* _OSAllocFromHeap(s32 alignment, s32 size);
 void ARQSetChunkSize(u32 size);
@@ -218,16 +218,16 @@ s32 fn_800AF5FC(MovieDecoder* movie, s32 frameType, u32 frameOffset);
 BOOL fn_800AF9B4(void* destination, u32 bytes);
 
 void fn_800AFBF0(void);
-void fn_800AFC10(void);
+void primeMovieBuffer(void);
 BOOL fn_800AFD4C(void);
-BOOL fn_800AFFB0(void);
-void fn_800AFFC0(u32 n);
+BOOL isMovieStreamReady(void);
+void consumeMovieBuffer(u32 n);
 BOOL fn_800B0008(u32 size);
 BOOL fn_800B0134(u32 size);
-void fn_800B0230(u8* dest, u32 size);
+void aramReadMovieData(u8* dest, u32 size);
 void fn_800B0390(u32 request);
-void fn_800B03F4(u8* src, u32 size);
+void aramWriteMovieData(u8* src, u32 size);
 void fn_800B0580(u32 request);
-void fn_800B05E4(s32 aramSize, u32 size);
+void initMovieStream(s32 aramSize, u32 size);
 
 #endif // !__MOVIE_MOVIE_H_

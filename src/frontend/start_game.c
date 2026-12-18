@@ -33,7 +33,7 @@ void startGameRelated(void) {
         lbl_803C5EE0[0x15] = 1;
         Static_Stats_Tables._48AF[0] = 1;
         menuNumber[0x26] = 1;
-        fn_80062A74();
+        stopMenuMusic();
         maybeLoadsGameSoundFiles();
         GS[0x35]++;
         break;

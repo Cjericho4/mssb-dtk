@@ -39,9 +39,9 @@ void* fn_80031F34(void* head, s32 count);
 void fn_80030D88(s32 arg0, s32 arg1, u8* arg2, s32 id);
 void fn_800332B8(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2);
 void fn_800118AC(void* a, void* b);
-void fn_800C07BC(void* base, void* scratch, int count, int size, s32 (*cmp)(const f32*, const f32*));
+void mergeSort(void* base, void* scratch, int count, int size, s32 (*cmp)(const f32*, const f32*));
 void* _OSAllocFromHeap(s32 alignment, s32 size);
-void fn_800ACFB0(void* block);
+void freeMemoryBlock(void* block);
 void OSReport(const char* message, ...);
 s32 fn_80032038(const f32* a, const f32* b);
 u8 fn_8002AC68(u8* group, u8* item);
@@ -343,7 +343,7 @@ static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
             i++;
             node = *(u8**)node;
         }
-        fn_800C07BC(buf, buf + count * 8, count, 8, fn_80032038);
+        mergeSort(buf, buf + count * 8, count, 8, fn_80032038);
         head = *(void**)buf;
 
         p = buf;
@@ -352,7 +352,7 @@ static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
             p += 0x8;
         }
         *(void**)(*(u8**)p) = NULL;
-        fn_800ACFB0(buf);
+        freeMemoryBlock(buf);
     }
     return head;
 }
@@ -4025,7 +4025,7 @@ BOOL maybeTexOrSpriteRelated(u8* group) {
             i++;
             node = *(u8**)node;
         }
-        fn_800C07BC(buf, buf + count * 8, count, 8, fn_80032038);
+        mergeSort(buf, buf + count * 8, count, 8, fn_80032038);
         node = *(u8**)buf;
 
         p = buf;
@@ -4034,7 +4034,7 @@ BOOL maybeTexOrSpriteRelated(u8* group) {
             p += 0x8;
         }
         *(u8**)(*(u8**)p) = NULL;
-        fn_800ACFB0(buf);
+        freeMemoryBlock(buf);
     }
     *(u8**)(group + 0xC) = node;
     link = (u8**)(group + 0xC);

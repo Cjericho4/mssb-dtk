@@ -52,7 +52,7 @@ void spline2D_resampleRing(Vec* out, VecRing* list, int outCount) {
     n = list->count;
 
     i = 0;
-    fn_80023DFC(list, &p);
+    vecRingPeekHead(list, &p);
     do {
         xs[i] = p.x;
         ys[i] = p.y;

@@ -53,14 +53,14 @@ typedef struct SaveMirror {
     /* 0xCF61 */ u8 _CF61[3];
 } SaveMirror; // size: 0xCF64
 
-extern SaveImage lbl_802D4B00;
+extern SaveImage g_SaveImage;
 extern SaveMirror lbl_80354768;
 
-u32 fn_80040FE0(void* buffer, s32 size, u32 arg);
-u32 fn_80041074(void* buffer, s32 size, u32 arg);
-void fn_80041150(u8 mode, u8 slotIdx);
-BOOL fn_80041348(void);
-BOOL fn_8004157C(void);
-void fn_800415A0(u16 frames);
+u32 stampSaveDataCrc(void* buffer, s32 size, u32 arg);
+u32 checkSaveDataCrc(void* buffer, s32 size, u32 arg);
+void applyLoadedSaveData(u8 mode, u8 slotIdx);
+BOOL validateChallengeSave(void);
+BOOL tickMemoryCardTimer(void);
+void setMemoryCardTimer(u16 frames);
 
 #endif // !__MCARD_SAVE_H_

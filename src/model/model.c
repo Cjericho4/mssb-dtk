@@ -634,7 +634,7 @@ extern s32 lbl_803CBC28;
 int fn_80015468(int team);
 int fn_80014A18(int team);
 BOOL fn_80017098(int team, int player, int mode, int objIndex, int variant, CHAR_ID charId);
-void fn_80021ADC(int value, void *entry);
+void loadHandPoseEventSetFile(int value, void *entry);
 BOOL animateModelArmsGlovesBats(void *object);
 void actRelated(void *file, void *effect);
 static inline u8 loadPracticeEffect(u8 *obj, u8 typeId, u8 idxByte)
@@ -650,7 +650,7 @@ static inline u8 loadPracticeEffect(u8 *obj, u8 typeId, u8 idxByte)
         ret = TRUE;
     } else {
         if (lbl_803CBBFA == 0) {
-            fn_80021ADC(file, *(void **)(lbl_80118220 + n * 0x64));
+            loadHandPoseEventSetFile(file, *(void **)(lbl_80118220 + n * 0x64));
             lbl_803CBBFA = 1;
         }
         if ((s8)lbl_803C6CF8[0x715] == 1) {
@@ -3178,7 +3178,7 @@ static inline u8 loadSlotEffect(int charId, int slot, int index) {
 
     slotOffset = slot * MODEL_RECORD_SIZE;
     if (lbl_803CBBFA == 0) {
-        fn_80021ADC(fileIndex, ((ModelSlotBlock*)lbl_80118220)[index].loaded);
+        loadHandPoseEventSetFile(fileIndex, ((ModelSlotBlock*)lbl_80118220)[index].loaded);
         lbl_803CBBFA = 1;
     }
     if ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
@@ -4101,7 +4101,7 @@ void fn_800188C0(void) {
 }
 
 void fn_800189B8(void) {
-    fn_800ACFB0(*(void**)HA(0x2C88));
+    freeMemoryBlock(*(void**)HA(0x2C88));
 }
 
 void fn_800189E4(void) {
@@ -4137,7 +4137,7 @@ void fn_800189E4(void) {
 }
 
 void fn_80018B38(void) {
-    fn_800ACFB0(*(void**)HA(0x2C88));
+    freeMemoryBlock(*(void**)HA(0x2C88));
     *(s16*)HA(0x2D68) = -1;
 }
 

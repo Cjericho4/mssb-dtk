@@ -419,7 +419,7 @@ void sta_c0(void) {
     }
     for (y = 0; y < 64; y++) {
         for (x = 0; x < 128; x++) {
-            offset = fn_800247E4(x, y, 128, 2);
+            offset = getTiledTexelOffset(x, y, 128, 2);
             noiseTex[offset] = (u8)(rand() % 4) + 0x7E;
         }
     }
@@ -443,9 +443,9 @@ void fn_3_C9B5C(StadiumObject* obj) {
             for (x = 0; x < 128; x++) {
                 for (y = 0; y < 64; y++) {
                     if (y == 0) {
-                        prev = noiseTex[fn_800247E4(x, 63, 128, 2)];
+                        prev = noiseTex[getTiledTexelOffset(x, 63, 128, 2)];
                     }
-                    offset = fn_800247E4(x, y, 128, 2);
+                    offset = getTiledTexelOffset(x, y, 128, 2);
                     cur = noiseTex[offset];
                     noiseTex[offset] = prev;
                     prev = cur;

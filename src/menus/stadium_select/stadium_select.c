@@ -39,9 +39,9 @@ s32 exitMenu(u16 arg0);
 void set803c5f77(void);
 void unregisterObjectByID(s32 id);
 void fn_8004D0F0(void);
-void fn_80062A74(void);
+void stopMenuMusic(void);
 
-void fn_800AD038(void *arg0);
+void setMemoryStackLo(void *arg0);
 void fn_8004EEF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void stadiumLoadQueue_pushLoad(void);
@@ -133,7 +133,7 @@ void fn_2_120D0(void) {
     Static_Stats_Tables._48AF[2] = 1;
     memset(&gameSetUpStep.stepFlags[0][0], 0, 6);
     menuNumber[0x26] = 1;
-    fn_800AD038(Static_Stats_Tables._46E8[0]);
+    setMemoryStackLo(Static_Stats_Tables._46E8[0]);
     g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
 }
 
@@ -429,7 +429,7 @@ void selectStadiumScreen(void) {
     case 12:
         if (lbl_2_bss_758[0] != 0) {
             if (menuNumber[0x24] == 0) {
-                fn_80062A74();
+                stopMenuMusic();
                 lbl_2_bss_758[0] = 0;
                 changeScene(0xF, 6);
                 changeScreenVariables(4);

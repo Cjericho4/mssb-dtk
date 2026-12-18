@@ -1257,7 +1257,7 @@ extern BOOL marioHandOnFire_endFireAnimation(BOOL clear);
 extern void animatePitchersHandOnFire(void);
 extern s32 fn_8004ABE0(void);
 extern void* _OSAllocFromHeap(s32 heap, s32 size);
-extern void fn_800ACFB0(void* p);
+extern void freeMemoryBlock(void* p);
 extern void fn_800246D4(void* cmp, void* base, void* scratch, int size, int count);
 extern int sceneParticle_compareDepth(SceneSortEntry* a, SceneSortEntry* b);
 extern void fn_800B24D4(int a);
@@ -3066,7 +3066,7 @@ SceneParticle* sceneParticle_sortByDepth(SceneParticle* head, int count) {
         e++;
     }
     e->p->next = NULL;
-    fn_800ACFB0(sorted);
+    freeMemoryBlock(sorted);
     return head;
 }
 

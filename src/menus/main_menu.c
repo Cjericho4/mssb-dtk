@@ -33,8 +33,8 @@ extern u8 *currentDrawingItem;
 
 void settingValuesTo0(void);
 void initializeUnknown(void);
-void fn_80062764(void *arg0);
-int fn_80022B68(void);
+void requestMenuSoundGroupLoad(void *arg0);
+int updateFileLoadQueue(void);
 void fn_2_12988(void);
 int fn_800697B0(void);
 void startMemoryCardCheck(void);
@@ -44,7 +44,7 @@ void *insertSceneTask(void (*func)(void), u32 priority);
 void mainMenu_startButtonScene(void);
 void fn_80021AC8(void);
 void css_startScreenTasks(void);
-void fn_80062A74(void);
+void stopMenuMusic(void);
 void fn_80035B50(int arg0);
 void maybeLoadsGameSoundFiles(void);
 void changeScreenVariables(u16 screen);
@@ -272,7 +272,7 @@ void mainMenuScreen(void) {
         Static_Stats_Tables._4700[0] = 1;
 
         if (*(u16 *)(menuControlVariables + 6) != 1) {
-            fn_80062764(currentDrawingItem);
+            requestMenuSoundGroupLoad(currentDrawingItem);
         }
 
         lbl_2_bss_20[0]++;
@@ -282,7 +282,7 @@ void mainMenuScreen(void) {
         lbl_2_bss_20[0] = state + 1;
         /* fallthrough */
     case 2:
-        if (fn_80022B68() != 0) {
+        if (updateFileLoadQueue() != 0) {
             lbl_2_bss_20[0]++;
         }
         break;
@@ -529,12 +529,12 @@ void mainMenuRelated(void) {
     case 6:
         ((u8 *)&Static_Stats_Tables)[0x48B4] = 0;
         lbl_803CBCE0[0] = 0;
-        fn_80062A74();
+        stopMenuMusic();
         fn_80035B50(0xF);
         fn_80035B50(0x12);
         fn_80035B50(9);
         fn_80035B50(6);
-        fn_800AD054(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
+        setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
         changeScreenVariables(1);
         lbl_2_bss_20[0] = 0;
         break;
@@ -561,14 +561,14 @@ void mainMenuRelated(void) {
                 changeScreenVariables(0xF);
             }
         } else {
-            fn_80062A74();
+            stopMenuMusic();
             fn_80035B50(0xF);
             fn_80035B50(0x12);
             fn_80035B50(9);
             fn_80035B50(6);
-            fn_800AD054(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
+            setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
             maybeLoadsGameSoundFiles();
-            fn_800ACFB0(*(void **)&audioFileDescriptors[0x98]);
+            freeMemoryBlock(*(void **)&audioFileDescriptors[0x98]);
             changeScreenVariables(4);
         }
 
@@ -587,14 +587,14 @@ void mainMenuRelated(void) {
         break;
 
     case 9:
-        fn_80062A74();
+        stopMenuMusic();
         fn_80035B50(0xF);
         fn_80035B50(0x12);
         fn_80035B50(9);
         fn_80035B50(6);
-        fn_800AD054(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
+        setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
         maybeLoadsGameSoundFiles();
-        fn_800ACFB0(*(void **)&audioFileDescriptors[0x98]);
+        freeMemoryBlock(*(void **)&audioFileDescriptors[0x98]);
         changeScreenVariables(7);
         lbl_2_bss_20[0] = 0;
         break;
@@ -604,7 +604,7 @@ void mainMenuRelated(void) {
         fn_80035B50(0x12);
         fn_80035B50(9);
         fn_80035B50(6);
-        fn_800AD054(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
+        setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
         changeScreenVariables(8);
         lbl_2_bss_20[0] = 0;
         break;

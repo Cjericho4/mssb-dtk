@@ -102,10 +102,10 @@ char lbl_2_data_306EC[8][0x20] = {
 };
 
 void fn_8004A0FC(void);
-void fn_80062764(void *item);
+void requestMenuSoundGroupLoad(void *item);
 TitlePrompt *fn_8006C0D0(void);
 void startMemoryCardCheck(void);
-void fn_80021228(s32 mode);
+void setSoundOutputMode(s32 mode);
 void changeScene(u8 scene, u16 priority);
 
 // .text:0x0008EEC8 size:0x22C mapped:0x806CDF5C
@@ -114,7 +114,7 @@ void titleScreen(void) {
     switch (work->state) {
     case 0:
         if (menuControlVariables->previousScreen != 5) {
-            fn_80062764(currentDrawingItem);
+            requestMenuSoundGroupLoad(currentDrawingItem);
         }
         lbl_2_bss_B2C0 = fn_8006C0D0();
         work->state = 1;
@@ -161,7 +161,7 @@ void title_checkMemoryCard(void) {
             s16 state = currentDrawingItem->state;
             if (state == 1 || state == 0xB) {
                 if (state != 1) {
-                    fn_80021228((u8)OSGetSoundMode());
+                    setSoundOutputMode((u8)OSGetSoundMode());
                 }
                 cardCheck[0] = TRUE;
                 work->cardStep++;

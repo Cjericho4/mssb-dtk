@@ -88,10 +88,10 @@ extern MatchFileDescriptor CharacterFiles[];
 
 extern void haveActLayoutPointToGeoHeader(void *layout, void *geo);
 extern u8 drawBufferIndex;
-extern void fn_80009144(void);
+extern void registerBaseSceneTasks(void);
 extern void addDrawCallback(s32 arg0, void *arg1);
 extern BOOL fn_800A8518(u32 mode);
-extern u32 fn_800A88C8(void);
+extern u32 jukeboxGetState(void);
 extern void fn_800A8B78(void *stream);
 extern void fn_1_66C4(void);
 extern void fn_1_8B90(void);
@@ -321,8 +321,8 @@ void fn_1_1240(RepQuad *quad) {
 // .text:0x000011D0 size:0x70
 void fn_1_11D0(void) {
     resetAllDrawingStructs();
-    fn_80009144();
-    fn_800AD054((int)lbl_80366158.hi, (int)lbl_80366158.lo);
+    registerBaseSceneTasks();
+    setMemoryStackRange((int)lbl_80366158.hi, (int)lbl_80366158.lo);
     GXSetCopyClear(lbl_1_data_A8, 0xFFFFFF);
     currentDrawingItem->func = fn_1_16A0;
 }
@@ -334,8 +334,8 @@ void fn_1_1148(void) {
     scene->selection = 0;
     scene->unk14 = 0;
     resetAllDrawingStructs();
-    fn_80009144();
-    fn_800AD054((int)lbl_80366158.hi, (int)lbl_80366158.lo);
+    registerBaseSceneTasks();
+    setMemoryStackRange((int)lbl_80366158.hi, (int)lbl_80366158.lo);
     GXSetCopyClear(lbl_1_data_A8, 0xFFFFFF);
     currentDrawingItem->func = fn_1_16A0;
 }
@@ -343,7 +343,7 @@ void fn_1_1148(void) {
 // .text:0x0000110C size:0x3C
 void _prolog(void) {
     setDrawingListHeadFunctions(fn_1_1148);
-    fn_800AD054((int)lbl_80366158.hi, (int)lbl_80366158.lo);
+    setMemoryStackRange((int)lbl_80366158.hi, (int)lbl_80366158.lo);
 }
 
 // .text:0x00001108 size:0x4
@@ -583,7 +583,7 @@ void fn_1_1E0(void) {
                 ANIMGet((ANIMBank *)scene->file);
                 break;
             }
-            fn_800ACFB0(scene->file);
+            freeMemoryBlock(scene->file);
             if (g_PadInput[0].hold & INPUT_BUTTON_B) {
                 currentDrawingItem->state++;
             } else {
@@ -597,7 +597,7 @@ void fn_1_1E0(void) {
         }
         break;
     case 5:
-        if (fn_800A88C8() == 0) {
+        if (jukeboxGetState() == 0) {
             fn_800A8B78(lbl_1_bss_4);
             currentDrawingItem->state++;
         }

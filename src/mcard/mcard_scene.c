@@ -79,18 +79,18 @@ void fn_8003AE64(u32 task) {
     lbl_803CBCB8 = 0;
 }
 
-u8 fn_8003AE70(s32 which) {
+u8 getSavedOptionValue(s32 which) {
     u8 value = 0;
 
     switch (which) {
     case 0:
-        value = lbl_802D4B00.options.enableMusic;
+        value = g_SaveImage.options.enableMusic;
         break;
     case 1:
-        value = lbl_802D4B00.options.soundMode;
+        value = g_SaveImage.options.soundMode;
         break;
     case 2:
-        value = lbl_802D4B00.options.rumble;
+        value = g_SaveImage.options.rumble;
         break;
     }
     return value;
@@ -211,7 +211,7 @@ void fn_8003AECC(void) {
         break;
     case 3:
         fn_8004A34C(&cardCheck, task->slot, 1, 0, 0);
-        fn_800415A0(70);
+        setMemoryCardTimer(70);
         task->flag1D = 0;
         task->flag1E = 0;
         clearCardSerial(task->chan);
@@ -236,11 +236,11 @@ void fn_8003AECC(void) {
             return;
         }
         fn_8004A34C(&cardCheck, task->slot, 16, 0, 0);
-        fn_800415A0(180);
+        setMemoryCardTimer(180);
         task->step++;
         return;
     case 6:
-        if ((u16)fn_8004157C() == 0) {
+        if ((u16)tickMemoryCardTimer() == 0) {
             child = (SceneNode*)insertSceneTask(fn_80040C14, 0x8000);
             child->step = 0;
             child->slot = task->slot;
@@ -259,13 +259,13 @@ void fn_8003AECC(void) {
     case 7:
         switch (((SceneNode*)currentDrawingItem)->state) {
         case 1:
-            fn_80041150(task->mode1B, task->idx20);
+            applyLoadedSaveData(task->mode1B, task->idx20);
             task->result1C = 1;
             task->step = 12;
             return;
         case 9:
             fn_8004A34C(&cardCheck, task->slot, 33, 0, 0);
-            fn_800415A0(70);
+            setMemoryCardTimer(70);
             task->flag1D = 1;
             task->step = 8;
             clearCardSerial(task->chan);
@@ -273,19 +273,19 @@ void fn_8003AECC(void) {
         case 2:
         case 8:
             fn_8004A34C(&cardCheck, task->slot, 33, 0, 0);
-            fn_800415A0(70);
+            setMemoryCardTimer(70);
             task->step = 8;
             clearCardSerial(task->chan);
             return;
         case 4:
             fn_8004A34C(&cardCheck, task->slot, 37, 0, 0);
-            fn_800415A0(70);
+            setMemoryCardTimer(70);
             task->step = 8;
             return;
         }
         break;
     case 8:
-        if ((u16)fn_8004157C() == 0) {
+        if ((u16)tickMemoryCardTimer() == 0) {
             task->flag1E = 0;
             task->step++;
             return;
@@ -429,21 +429,21 @@ void fn_8003B5B0(void) {
             return;
         }
         fn_8004A34C(&cardCheck, task->slot, 12, 0, 0);
-        fn_800415A0(50);
+        setMemoryCardTimer(50);
         task->step++;
         return;
     case 6:
-        if ((u16)fn_8004157C() == 0) {
+        if ((u16)tickMemoryCardTimer() == 0) {
             OSTicksToCalendarTime(OSGetTime(), &time);
             processBannerImage(lbl_800E6910, sCardBanner, lbl_803CBC4C, sCardIcon, lbl_803CBC50, 3, 0,
                                &sCardTitle[32], &sCardComment[32], lbl_803CBC48);
             req.fileName = NULL;
-            req.buffer = &lbl_802D4B00;
-            req.size = sizeof(lbl_802D4B00);
+            req.buffer = &g_SaveImage;
+            req.size = sizeof(g_SaveImage);
             req.chan = task->chan;
             req.async = task->flag18;
             req.attr = 4;
-            req.callback = fn_80040FE0;
+            req.callback = stampSaveDataCrc;
             req.callbackArg = saveBlockMask(task->mode1B, task->idx20);
             req.flags = 1;
             serial = &lbl_802D4AE0[task->chan];
@@ -527,7 +527,7 @@ void fn_8003B5B0(void) {
     }
 }
 
-void fn_8003BB90(void) {
+void mcardFormatScene(void) {
     SceneNode* node = (SceneNode*)currentDrawingItem;
     s32 probe;
     s32 status;
@@ -564,11 +564,11 @@ void fn_8003BB90(void) {
     case 0:
         fn_8004A34C(&cardCheck, node->slot, 8, 0, 0);
         node->flag1D = 0;
-        fn_800415A0(0x32);
+        setMemoryCardTimer(0x32);
         node->step++;
         break;
     case 1:
-        if ((u16)fn_8004157C() != 0) {
+        if ((u16)tickMemoryCardTimer() != 0) {
             break;
         }
         if (node->flag1D) {
@@ -718,27 +718,27 @@ static inline void fillSaveHeader(SaveImage* save) {
 }
 
 static inline void initializeSaveFile(void) {
-    SaveImage* const save = &lbl_802D4B00;
+    SaveImage* const save = &g_SaveImage;
     s32 i;
 
     memset(save, 0, sizeof(SaveImage) - sizeof(save->padding));
-    memset(lbl_802D4B00.padding, 0xEE, sizeof(lbl_802D4B00.padding));
+    memset(g_SaveImage.padding, 0xEE, sizeof(g_SaveImage.padding));
     fillSaveHeader(save);
-    lbl_802D4B00.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
+    g_SaveImage.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
     i = SAVE_CHALLENGE_SLOTS - 1;
     do {
-        lbl_802D4B00.challenge[i].header.size = sizeof(SaveChallengeSlot);
+        g_SaveImage.challenge[i].header.size = sizeof(SaveChallengeSlot);
     } while (i-- != 0);
 }
 
 static inline void copySaveBlocks(u8 mask, u8 slot, SaveImage* save, u8* challengeSlotUsed) {
-    SaveChallengeSlot* block = lbl_802D4B00.challenge;
+    SaveChallengeSlot* block = g_SaveImage.challenge;
     s32 i;
 
     fillSaveHeader(save);
-    memcpy(lbl_802D4B00.options._000, lbl_80354768._CF18, sizeof(lbl_80354768._CF18));
-    memcpy(lbl_802D4B00.options._036, lbl_80354768._CF4E, sizeof(lbl_80354768._CF4E));
-    lbl_802D4B00.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
+    memcpy(g_SaveImage.options._000, lbl_80354768._CF18, sizeof(lbl_80354768._CF18));
+    memcpy(g_SaveImage.options._036, lbl_80354768._CF4E, sizeof(lbl_80354768._CF4E));
+    g_SaveImage.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
     for (i = 0; i < SAVE_CHALLENGE_SLOTS; i++) {
         if ((mask & 2) && i == slot) {
             memcpy(&lbl_80354768.challenge[i], &g_Challenge, sizeof(g_Challenge));
@@ -752,14 +752,14 @@ static inline void copySaveBlocks(u8 mask, u8 slot, SaveImage* save, u8* challen
 }
 
 static inline void storeSaveSlots(u8 mask, u8 slot) {
-    SaveImage* const save = &lbl_802D4B00;
-    u8* challengeSlotUsed = lbl_802D4B00.options.challengeSlotUsed;
+    SaveImage* const save = &g_SaveImage;
+    u8* challengeSlotUsed = g_SaveImage.options.challengeSlotUsed;
 
     copySaveBlocks(mask, slot, save, challengeSlotUsed);
 }
 
 static inline void createSave(SceneNode* task) {
-    SaveImage* const save = &lbl_802D4B00;
+    SaveImage* const save = &g_SaveImage;
     u8 slot;
     u8 mask;
     u8* challengeSlotUsed;
@@ -768,18 +768,18 @@ static inline void createSave(SceneNode* task) {
     lbl_80366158[0x20] = 0;
     slot = task->idx20;
     mask = task->mode1B;
-    challengeSlotUsed = lbl_802D4B00.options.challengeSlotUsed;
+    challengeSlotUsed = g_SaveImage.options.challengeSlotUsed;
     copySaveBlocks(mask, slot, save, challengeSlotUsed);
 }
 
 static inline void clearSaveBlock(u8 slot) {
     memset(&lbl_80354768.challenge[slot], 0, sizeof(lbl_80354768.challenge[slot]));
-    memcpy(&lbl_802D4B00.challenge[slot].state, &lbl_80354768.challenge[slot],
-           sizeof(lbl_802D4B00.challenge[slot].state));
+    memcpy(&g_SaveImage.challenge[slot].state, &lbl_80354768.challenge[slot],
+           sizeof(g_SaveImage.challenge[slot].state));
     lbl_80354768.challengeSlotUsed[slot] = 0;
-    lbl_802D4B00.options.challengeSlotUsed[slot] = 0;
-    lbl_802D4B00.challenge[slot].header.size = sizeof(SaveChallengeSlot);
-    lbl_802D4B00.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
+    g_SaveImage.options.challengeSlotUsed[slot] = 0;
+    g_SaveImage.challenge[slot].header.size = sizeof(SaveChallengeSlot);
+    g_SaveImage.header.size = sizeof(SaveBlockHeader) + sizeof(SaveOptions);
 }
 
 static inline void askCardRetry(SceneNode* task) {
@@ -1187,10 +1187,10 @@ void sceneDrawingLogic(void) {
         break;
     case 20:
         lbl_803CBCB8 = 1;
-        lbl_803CBCBC = fn_800A6418(sizeof(lbl_802D4B00));
-        DCFlushRange(&lbl_802D4B00, sizeof(lbl_802D4B00));
+        lbl_803CBCBC = fn_800A6418(sizeof(g_SaveImage));
+        DCFlushRange(&g_SaveImage, sizeof(g_SaveImage));
         ARQPostRequest(&lbl_802D4AC0, 0x4000, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW,
-                       (u32)&lbl_802D4B00, lbl_803CBCBC, sizeof(lbl_802D4B00), fn_8003AE64);
+                       (u32)&g_SaveImage, lbl_803CBCBC, sizeof(g_SaveImage), fn_8003AE64);
         task->step++;
     case 21:
         if (lbl_803CBCB8 == 0) {
@@ -1223,9 +1223,9 @@ void sceneDrawingLogic(void) {
     case 23:
         if (task->step == 23) {
             lbl_803CBCB8 = 2;
-            DCInvalidateRange(&lbl_802D4B00, sizeof(lbl_802D4B00));
+            DCInvalidateRange(&g_SaveImage, sizeof(g_SaveImage));
             ARQPostRequest(&lbl_802D4AC0, 0x4000, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
-                           lbl_803CBCBC, (u32)&lbl_802D4B00, sizeof(lbl_802D4B00), fn_8003AE64);
+                           lbl_803CBCBC, (u32)&g_SaveImage, sizeof(g_SaveImage), fn_8003AE64);
             task->step = 24;
         }
     case 24:
@@ -1233,7 +1233,7 @@ void sceneDrawingLogic(void) {
             break;
         }
         if (mcardState.status != 17) {
-            fn_80041150(7, 3);
+            applyLoadedSaveData(7, 3);
         }
         if (lbl_803CBCBC != 0) {
             fn_800A63C8();
@@ -1303,7 +1303,7 @@ void sceneDrawingLogic(void) {
         switch (((SceneNode*)currentDrawingItem)->state) {
         case 1:
             if (task->mode1B & 2) {
-                if (lbl_802D4B00.options.challengeSlotUsed[task->idx20] != 0) {
+                if (g_SaveImage.options.challengeSlotUsed[task->idx20] != 0) {
                     task->step = 29;
                     return;
                 }
@@ -1318,7 +1318,7 @@ void sceneDrawingLogic(void) {
             } else {
                 fn_8004A34C(&cardCheck, task->slot, 48, 0, 0);
             }
-            fn_800415A0(50);
+            setMemoryCardTimer(50);
             task->step = 37;
             clearCardSerial(task->chan);
             return;
@@ -1335,7 +1335,7 @@ void sceneDrawingLogic(void) {
             } else {
                 fn_8004A34C(&cardCheck, task->slot, 48, 0, 0);
             }
-            fn_800415A0(50);
+            setMemoryCardTimer(50);
             task->step = 37;
             return;
         case 4:
@@ -1383,7 +1383,7 @@ void sceneDrawingLogic(void) {
             } else {
                 fn_8004A34C(&cardCheck, task->slot, 48, 0, 0);
             }
-            fn_800415A0(50);
+            setMemoryCardTimer(50);
             clearCardSerial(task->chan);
             task->step = 37;
             return;
@@ -1404,18 +1404,18 @@ void sceneDrawingLogic(void) {
         } else {
             storeSaveSlots(7, 3);
         }
-        fn_800415A0(50);
+        setMemoryCardTimer(50);
         task->step++;
         return;
     case 32:
         lbl_803CBCB8 = 1;
-        lbl_803CBCBC = fn_800A6418(sizeof(lbl_802D4B00));
-        DCFlushRange(&lbl_802D4B00, sizeof(lbl_802D4B00));
+        lbl_803CBCBC = fn_800A6418(sizeof(g_SaveImage));
+        DCFlushRange(&g_SaveImage, sizeof(g_SaveImage));
         ARQPostRequest(&lbl_802D4AC0, 0x4000, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW,
-                       (u32)&lbl_802D4B00, lbl_803CBCBC, sizeof(lbl_802D4B00), fn_8003AE64);
+                       (u32)&g_SaveImage, lbl_803CBCBC, sizeof(g_SaveImage), fn_8003AE64);
         task->step++;
     case 33:
-        if (lbl_803CBCB8 == 0 && (u16)fn_8004157C() == 0) {
+        if (lbl_803CBCB8 == 0 && (u16)tickMemoryCardTimer() == 0) {
             if (task->flag1D) {
                 cardCheck.unk46 = 1;
                 task->step = 12;
@@ -1430,12 +1430,12 @@ void sceneDrawingLogic(void) {
             processBannerImage(lbl_800E6910, sCardBanner, lbl_803CBC4C, sCardIcon, lbl_803CBC50, 3, 0,
                                &sCardTitle[32], &sCardComment[32], lbl_803CBC48);
             req.fileName = NULL;
-            req.buffer = &lbl_802D4B00;
-            req.size = sizeof(lbl_802D4B00);
+            req.buffer = &g_SaveImage;
+            req.size = sizeof(g_SaveImage);
             req.chan = task->chan;
             req.async = task->flag18;
             req.attr = 4;
-            req.callback = fn_80040FE0;
+            req.callback = stampSaveDataCrc;
             req.callbackArg = saveBlockMask(task->mode1B, task->idx20);
             req.flags = 1;
             slot = &lbl_802D4AE0[task->chan];
@@ -1456,9 +1456,9 @@ void sceneDrawingLogic(void) {
     case 35:
         if (task->step == 35) {
             lbl_803CBCB8 = 2;
-            DCInvalidateRange(&lbl_802D4B00, sizeof(lbl_802D4B00));
+            DCInvalidateRange(&g_SaveImage, sizeof(g_SaveImage));
             ARQPostRequest(&lbl_802D4AC0, 0x4000, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
-                           lbl_803CBCBC, (u32)&lbl_802D4B00, sizeof(lbl_802D4B00), fn_8003AE64);
+                           lbl_803CBCBC, (u32)&g_SaveImage, sizeof(g_SaveImage), fn_8003AE64);
             task->step = 36;
         }
     case 36:
@@ -1466,7 +1466,7 @@ void sceneDrawingLogic(void) {
             break;
         }
         if (mcardState.status != 17) {
-            fn_80041150(7, 3);
+            applyLoadedSaveData(7, 3);
         }
         if (lbl_803CBCBC != 0) {
             fn_800A63C8();
@@ -1496,7 +1496,7 @@ void sceneDrawingLogic(void) {
             } else {
                 fn_8004A34C(&cardCheck, task->slot, 72, 0, 0);
             }
-            fn_800415A0(50);
+            setMemoryCardTimer(50);
             task->step = 37;
             return;
         default:
@@ -1508,7 +1508,7 @@ void sceneDrawingLogic(void) {
                 fn_8004A34C(&cardCheck, task->slot, 48, 0, 0);
             }
             task->step = 37;
-            fn_800415A0(50);
+            setMemoryCardTimer(50);
             return;
         }
         break;
@@ -1517,7 +1517,7 @@ void sceneDrawingLogic(void) {
         task->step++;
     case 38:
         lbl_80366158[0x20] = 1;
-        if ((u16)fn_8004157C() == 0) {
+        if ((u16)tickMemoryCardTimer() == 0) {
             retryOrQuit(task);
         }
         break;
@@ -1528,7 +1528,7 @@ void sceneDrawingLogic(void) {
         retryOrQuit(task);
         break;
     case 41:
-        if ((u8)fn_80041348() != 0) {
+        if ((u8)validateChallengeSave() != 0) {
             task->step = 27;
             return;
         }
@@ -1559,12 +1559,12 @@ void sceneDrawingLogic(void) {
             fn_8004A34C(&cardCheck, task->slot, 24, 0, 0);
             break;
         }
-        fn_800415A0(50);
+        setMemoryCardTimer(50);
         lbl_80366158[0x20] = 1;
         task->step++;
         return;
     case 44:
-        if ((u16)fn_8004157C() == 0 && cardCheck.result != 0) {
+        if ((u16)tickMemoryCardTimer() == 0 && cardCheck.result != 0) {
             task->step++;
             return;
         }
@@ -1695,11 +1695,11 @@ void fn_8003E8D8(void) {
             return;
         }
         fn_8004A34C(&cardCheck, task->slot, 34, 0, 0);
-        fn_800415A0(180);
+        setMemoryCardTimer(180);
         task->step++;
         return;
     case 9:
-        if ((u16)fn_8004157C() == 0) {
+        if ((u16)tickMemoryCardTimer() == 0) {
             child = (SceneNode*)insertSceneTask(fn_80040C14, 0x8000);
             child->step = 0;
             child->slot = task->slot;
@@ -1718,13 +1718,13 @@ void fn_8003E8D8(void) {
     case 10:
         switch (((SceneNode*)currentDrawingItem)->state) {
         case 1:
-            if ((task->mode1B & 2) && lbl_802D4B00.options.challengeSlotUsed[task->idx20] == 0) {
+            if ((task->mode1B & 2) && g_SaveImage.options.challengeSlotUsed[task->idx20] == 0) {
                 fn_8004A34C(&cardCheck, task->slot, 30, 0, 0);
                 task->step = 15;
                 task->result1C = 12;
                 return;
             }
-            fn_80041150(task->mode1B, task->idx20);
+            applyLoadedSaveData(task->mode1B, task->idx20);
             task->result1C = 1;
             task->step = 17;
             return;
@@ -1827,7 +1827,7 @@ void fn_8003E8D8(void) {
         }
         break;
     case 17:
-        if ((u16)fn_8004157C() == 0) {
+        if ((u16)tickMemoryCardTimer() == 0) {
             task->step = 18;
             return;
         }
@@ -1892,14 +1892,14 @@ static inline u8 isSlotFlagValid(u8 flag) {
 }
 
 static inline u8 isSaveImageValid(void) {
-    SaveImage* save = &lbl_802D4B00;
+    SaveImage* save = &g_SaveImage;
     SaveChallengeSlot* block = save->challenge;
     s32 slot;
     s32 i;
     s32 j;
 
     for (slot = 0; slot < SAVE_CHALLENGE_SLOTS; slot++) {
-        if ((isSlotFlagValid(lbl_802D4B00.options.challengeSlotUsed[slot]) & 1) == 0) {
+        if ((isSlotFlagValid(g_SaveImage.options.challengeSlotUsed[slot]) & 1) == 0) {
             return 0;
         }
         if ((block[slot].state._1606 != 0 && block[slot].state._441B == 0) || block[slot].state._441B != 0) {
@@ -2057,7 +2057,7 @@ void fn_8003F2B8(void) {
         break;
 
     case 7:
-        if ((fn_8004157C() & 0xFFFF) == 0) {
+        if ((tickMemoryCardTimer() & 0xFFFF) == 0) {
             mcardCheckSpace(node->chan, node->flag18, (s16)lbl_803CBC48, lbl_800E6910,
                             lbl_802D4AE0[node->chan]);
             node->step++;
@@ -2136,7 +2136,7 @@ void fn_8003F2B8(void) {
             case 2:
                 fn_8004A34C(&cardCheck, node->slot, 0, 0, 0);
                 node->step = 7;
-                fn_800415A0(0x32);
+                setMemoryCardTimer(0x32);
                 break;
             case 3:
             case 4:
@@ -2150,7 +2150,7 @@ void fn_8003F2B8(void) {
         break;
 
     case 13:
-        if ((fn_8004157C() & 0xFFFF) == 0) {
+        if ((tickMemoryCardTimer() & 0xFFFF) == 0) {
             lbl_80366158[0x20] = 0;
             initializeSaveFile();
             startCardSave(node->slot, node->arg16, node->chan, node->mode1A, node->mode1B);
@@ -2209,13 +2209,13 @@ void fn_8003F2B8(void) {
             node->step = 5;
         } else {
             fn_8004A34C(&cardCheck, node->slot, (u8)((node->mode1A == 0) ? 0x10 : 0x22), 0, 0);
-            fn_800415A0(0xB4);
+            setMemoryCardTimer(0xB4);
             node->step++;
         }
         break;
 
     case 17:
-        if ((fn_8004157C() & 0xFFFF) == 0) {
+        if ((tickMemoryCardTimer() & 0xFFFF) == 0) {
             newNode = (SceneNode*)insertSceneTask(fn_80040C14, 0x8000);
             newNode->step = 0;
             newNode->slot = node->slot;
@@ -2237,7 +2237,7 @@ void fn_8003F2B8(void) {
             if (!isSaveImageValid()) {
                 node->step = 0x14;
             } else {
-                fn_80041150(node->mode1B, 3);
+                applyLoadedSaveData(node->mode1B, 3);
                 node->step = 0x21;
                 node->result1C = 1;
             }
@@ -2315,7 +2315,7 @@ void fn_8003F2B8(void) {
             case 1:
             case 2:
                 node->step = 0x18;
-                fn_800415A0(0x32);
+                setMemoryCardTimer(0x32);
                 break;
             }
         }
@@ -2350,7 +2350,7 @@ void fn_8003F2B8(void) {
             case 1:
             case 2:
                 fn_8004A34C(&cardCheck, node->slot, 0x3A, 0, 0);
-                fn_800415A0(0x64);
+                setMemoryCardTimer(0x64);
                 node->step = 0x1C;
                 break;
             case 3:
@@ -2362,7 +2362,7 @@ void fn_8003F2B8(void) {
         break;
 
     case 28:
-        if ((fn_8004157C() & 0xFFFF) == 0) {
+        if ((tickMemoryCardTimer() & 0xFFFF) == 0) {
             newNode = (SceneNode*)insertSceneTask(sceneDrawingLogic, 0x8000);
             newNode->step = 0;
             newNode->slot = 0;
@@ -2506,11 +2506,11 @@ void fn_8004053C(void) {
     case 0:
         node->flag1D = 0;
         fn_8004A34C(&cardCheck, node->slot, 0, 0, 0);
-        fn_800415A0(0x64);
+        setMemoryCardTimer(0x64);
         node->step++;
         break;
     case 1:
-        if ((u16)fn_8004157C() == 0) {
+        if ((u16)tickMemoryCardTimer() == 0) {
             node->step++;
         }
         break;
@@ -2616,11 +2616,11 @@ void fn_8004053C(void) {
             break;
         }
         fn_8004A34C(&cardCheck, node->slot, msg, 0, 0);
-        fn_800415A0(0x64);
+        setMemoryCardTimer(0x64);
         node->step++;
         break;
     case 8:
-        if ((u16)fn_8004157C() != 0) {
+        if ((u16)tickMemoryCardTimer() != 0) {
             break;
         }
         if (node->flag1D) {
@@ -2696,7 +2696,7 @@ void fn_8004053C(void) {
         savedChan = node->chan;
         saved16 = node->arg16;
         savedSlot = node->slot;
-        newNode = (SceneNode*)insertSceneTask(fn_8003BB90, 0x8000);
+        newNode = (SceneNode*)insertSceneTask(mcardFormatScene, 0x8000);
         newNode->step = 0;
         newNode->slot = savedSlot;
         newNode->arg16 = saved16;
@@ -2782,11 +2782,11 @@ void fn_80040C14(void) {
         task->flag1D = 0;
         req.chan = task->chan;
         req.async = task->flag18;
-        req.buffer = &lbl_802D4B00;
-        req.size = sizeof(lbl_802D4B00);
+        req.buffer = &g_SaveImage;
+        req.size = sizeof(g_SaveImage);
         req.fileName = lbl_800E6910;
         req.attr = 0;
-        req.callback = fn_80041074;
+        req.callback = checkSaveDataCrc;
         req.callbackArg = saveBlockMask(task->mode1B, task->idx20);
         req.flags = 1;
         slot = &lbl_802D4AE0[task->chan];
@@ -2800,7 +2800,7 @@ void fn_80040C14(void) {
             } else {
                 switch (mcardState.status) {
                 case 17:
-                    if (saveSizeErrors(&lbl_802D4B00, task->mode1B, task->idx20) == 0) {
+                    if (saveSizeErrors(&g_SaveImage, task->mode1B, task->idx20) == 0) {
                         task->result1C = 1;
                     } else {
                         task->result1C = 4;
@@ -2835,6 +2835,6 @@ void fn_80040C14(void) {
     }
 }
 
-SaveImage lbl_802D4B00;
+SaveImage g_SaveImage;
 u64 lbl_802D4AE0[4];
 ARQRequest lbl_802D4AC0;

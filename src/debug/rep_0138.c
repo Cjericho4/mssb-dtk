@@ -165,7 +165,7 @@ extern void convertTextureHeader(void *arg0);
 extern void UpdateTexturePalettePointers(void *arg0, void *arg1);
 extern void haveActLayoutPointToGeoHeader(void *arg0, void *arg1);
 extern u8 lbl_80366158[0x30];
-extern void fn_800AD038(void *arg0);
+extern void setMemoryStackLo(void *arg0);
 extern void *_OSAllocFromHeap(s32 arg0, s32 arg1);
 extern void renderingRelated(void);
 extern s32 checkObjectVisibility(s32 arg0, void *box, MtxPtr mtx);
@@ -991,7 +991,7 @@ void fn_1_66C4(void) {
     s32 stadium;
     s32 variant;
 
-    fn_800AD038(*(void **)(lbl_80366158 + 0x8));
+    setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
     item->state = 0;
 
     state = &lbl_1_common_bss_472B4;

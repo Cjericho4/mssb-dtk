@@ -96,10 +96,10 @@ void GEOFreePaletteTextures(DODisplayDataPtr pal) {
 
     for (i = pal->numDescriptors - 1; i >= 0; i--) {
         if (((struct DODisplayObj*)pal->descriptorArray[i].layout)->textureData != NULL) {
-            fn_800ACFB0(((struct DODisplayObj*)pal->descriptorArray[i].layout)->textureData);
+            freeMemoryBlock(((struct DODisplayObj*)pal->descriptorArray[i].layout)->textureData);
         }
     }
-    fn_800ACFB0(pal->descriptorArray[0].layout);
+    freeMemoryBlock(pal->descriptorArray[0].layout);
 }
 
 void AdjustGEOPalettePointers(DODisplayDataPtr pal) {

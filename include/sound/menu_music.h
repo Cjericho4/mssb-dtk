@@ -5,6 +5,6 @@
 #include "sound/File_0x80062a50.h"
 #include "sound/File_0x80062a94.h"
 
-void fn_8006295C(void);
+void menuMusicTask(void);
 
 #endif // !__SOUND_MENU_MUSIC_H_

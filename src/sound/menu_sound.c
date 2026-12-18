@@ -23,7 +23,7 @@ u8 lbl_80108B18[0x24] = {
     0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x00, 0x00,
 };
 
-// Per-sound-effect volumes for fn_80062890.
+// Per-sound-effect volumes for playMenuSound.
 u8 lbl_80108B3C[0x48] = {
     0x4B, 0x7F, 0x46, 0x7F, 0x6B, 0x7F, 0x64, 0x6B, 0x75, 0x75, 0x7F, 0x5C,
     0x7F, 0x7F, 0x7F, 0x6B, 0x7F, 0x64, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F,
@@ -37,38 +37,38 @@ DrawItemRequest lbl_80108B84 = { 0x25, fn_8006282C, NULL };
 
 extern u16 lbl_80108DF4[0x22];
 extern u16 lbl_80108E38[];
-extern void fn_800215F8(void* request);
-extern void fn_80021518(s32 id, void* block);
+extern void requestAudioGroupLoad(void* request);
+extern void pushSoundGroup(s32 id, void* block);
 
-void fn_80062764(void* item) {
+void requestMenuSoundGroupLoad(void* item) {
     lbl_80108B84.item = item;
-    fn_800215F8(&lbl_80108B84);
+    requestAudioGroupLoad(&lbl_80108B84);
 }
 
-BOOL fn_80062794(SND_VOICEID voice) {
+BOOL isSoundPlaying(SND_VOICEID voice) {
     return sndFXCheck(voice) != SND_ID_ERROR;
 }
 
 int pushDictionaryAudioGroup(void) {
-    fn_80021518(0, audioFileDescriptors.files[4]);
+    pushSoundGroup(0, audioFileDescriptors.files[4]);
     return 0;
 }
 
 int fn_800627F8(void) {
-    fn_80021518(0x31, audioFileDescriptors.files[0x26]);
+    pushSoundGroup(0x31, audioFileDescriptors.files[0x26]);
     return 0;
 }
 
 void fn_8006282C(void) {
-    fn_80021518(0x20, audioFileDescriptors.files[0x25]);
+    pushSoundGroup(0x20, audioFileDescriptors.files[0x25]);
 }
 
 int fn_8006285C(void) {
-    fn_80021518(0x20, audioFileDescriptors.files[0x25]);
+    pushSoundGroup(0x20, audioFileDescriptors.files[0x25]);
     return 0;
 }
 
-SND_VOICEID fn_80062890(int index) {
+SND_VOICEID playMenuSound(int index) {
     return sndFXStartEx(lbl_80108E38[index], lbl_80108B3C[index], 0x3F, SND_STUDIO_DEFAULT);
 }
 
@@ -83,7 +83,7 @@ SND_VOICEID playPlayerSelectedSound(int charID) {
     return startMenuVoice(lbl_80108B18, lbl_80108DF4[findCharacterID(charID)]);
 }
 
-// Asks fn_8006295C to stop the second menu voice.
-void fn_80062948(void) {
+// Asks menuMusicTask to stop the second menu voice.
+void stopMenuVoice2(void) {
     menuMusic.stopping2 = TRUE;
 }

@@ -533,7 +533,7 @@ void fn_3_FB3D8(void* view) {
         GXColor1u32(0xFFFFFFFF);
         GXTexCoord2f32(ringUV[c * 2], ringUV[c * 2 + 1]);
     }
-    fn_800ACFB0(uv);
+    freeMemoryBlock(uv);
 }
 
 // .text:0x000FA58C size:0xE4C mapped:0x80739620
@@ -1196,7 +1196,7 @@ void fn_3_F8D00(void) {
     }
     for (y = 0; y < 128; y++) {
         for (x = 0; x < 128; x++) {
-            offset = fn_800247E4(x, y, 128, 2);
+            offset = getTiledTexelOffset(x, y, 128, 2);
             noiseTex[offset] = (u8)(rand() % 4) + 0x7E;
         }
     }
@@ -1224,9 +1224,9 @@ void fn_3_F8BA8(GardenBlockObj* obj) {
         for (x = 0; x < 128; x++) {
             for (y = 0; y < 128; y++) {
                 if (y == 0) {
-                    prev = noiseTex[fn_800247E4(x, 127, 128, 2)];
+                    prev = noiseTex[getTiledTexelOffset(x, 127, 128, 2)];
                 }
-                offset = fn_800247E4(x, y, 128, 2);
+                offset = getTiledTexelOffset(x, y, 128, 2);
                 cur = noiseTex[offset];
                 noiseTex[offset] = prev;
                 prev = cur;

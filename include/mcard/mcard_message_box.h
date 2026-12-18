@@ -13,7 +13,7 @@ typedef struct MessageBoxOwner {
     /* 0x09 */ u8 unk09;
     /* 0x0A */ u8 _0A[0x3E - 0x0A];
     /* 0x3E */ u8 unk3E;        // 1 while a box is open; fn_8004A328 sets 2 when it is 0
-    /* 0x3F */ u8 msgId;        // index into lbl_800FB5C0
+    /* 0x3F */ u8 msgId;        // index into mcardMessageBoxEntries
     /* 0x40 */ u8 unk40;
     /* 0x41 */ u8 unk41;
     /* 0x42 */ u8 _42[2];

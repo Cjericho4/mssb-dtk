@@ -5,7 +5,7 @@
 void cancelReadCallback2(s32 result, DVDCommandBlock* block) {
     lbl_803C6CF8.cancel.cancelRequested = 1;
     if (lbl_803C6CF8.pendingBlock != NULL) {
-        unkLoadingCleanupRelated(lbl_803C6CF8.pendingBlock);
+        freeAlignedMemoryBlock(lbl_803C6CF8.pendingBlock);
         lbl_803C6CF8.pendingBlock = NULL;
     }
 }

@@ -438,8 +438,8 @@ void mm_UnloadModels(void) {
         for (i = hugeAnimStruct.actorCount - 1; i >= 0; i--) {
             fn_800B4278(PM_MODEL(i)->model);
         }
-        fn_800ACFB0(PM_MODEL_TABLE);
-        fn_800ACFB0(PM_EFFECTS);
+        freeMemoryBlock(PM_MODEL_TABLE);
+        freeMemoryBlock(PM_EFFECTS);
     }
     DOClearTevSetupCallback();
     soundBank_unloadMinigamePlayers();

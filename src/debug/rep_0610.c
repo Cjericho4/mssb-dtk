@@ -2094,7 +2094,7 @@ static DbgRowTbl lbl_1_data_F4D4;
 
 // .text:0x00017D90 size:0x16C
 void fn_1_17D90(void) {
-    fn_800AD038(lbl_80366158.hi);
+    setMemoryStackLo(lbl_80366158.hi);
     currentDrawingItem->state = 0;
     currentDrawingItem->func = fn_1_17B5C;
     fn_1_D7A4(0);
@@ -3069,7 +3069,7 @@ void fn_1_151F8(void) {
 void fn_1_15170(void) {
     u16 b = BTN_REPEAT;
     if (b & INPUT_BUTTON_B) {
-        fn_800AD038(lbl_80366158.hi);
+        setMemoryStackLo(lbl_80366158.hi);
         currentDrawingItem->state = 0;
         currentDrawingItem->func = fn_1_176EC;
         lbl_1_bss_30B8 = TRUE;
@@ -3211,20 +3211,20 @@ void fn_1_1496C(void) {
     } else if (BTN_PRESSED & INPUT_BUTTON_B) {
         memset(&hugeAnimStruct, 0, 0x3154);
         lbl_1_bss_3070 = 0;
-        fn_800AD038(lbl_80366158.hi);
+        setMemoryStackLo(lbl_80366158.hi);
         currentDrawingItem->currentDrawingItem->state = 1;
     }
 }
 
 // .text:0x00014928 size:0x44
 void fn_1_14928(void) {
-    fn_800AD038(lbl_80366158.hi);
+    setMemoryStackLo(lbl_80366158.hi);
     currentDrawingItem->currentDrawingItem->state = 1;
 }
 
 // .text:0x000148CC size:0x5C
 void fn_1_148CC(void) {
-    fn_800AD038(lbl_80366158.hi);
+    setMemoryStackLo(lbl_80366158.hi);
     currentDrawingItem->state = 0;
     currentDrawingItem->func = fn_1_176EC;
     lbl_1_bss_30B8 = TRUE;

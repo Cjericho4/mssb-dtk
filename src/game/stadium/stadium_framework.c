@@ -508,34 +508,34 @@ void cleanupMinigameResources(void) {
     if (g_d_GameSettings.minigamesEnabled) {
         fn_8001B200();
         if (stadiumObjectCollision.objectScratch != NULL) {
-            fn_800ACFB0(stadiumObjectCollision.objectScratch);
+            freeMemoryBlock(stadiumObjectCollision.objectScratch);
         }
         if (stadiumObjectCollision.vertexDataArray != NULL) {
-            fn_800ACFB0(stadiumObjectCollision.vertexDataArray);
+            freeMemoryBlock(stadiumObjectCollision.vertexDataArray);
         }
         if (stadiumObjectCollision.objectsRelated != NULL) {
-            fn_800ACFB0(stadiumObjectCollision.objectsRelated);
+            freeMemoryBlock(stadiumObjectCollision.objectsRelated);
         }
         if (stadiumObjectCollision.objects != NULL) {
-            fn_800ACFB0(stadiumObjectCollision.objects);
+            freeMemoryBlock(stadiumObjectCollision.objects);
         }
         if (STADIUM_PROP_ENTRIES != NULL) {
             for (n = stadiumObjectCollision.propCount; n != 0; n--) {
                 fn_800B4278(STADIUM_PROP_ENTRIES[n - 1].handle);
             }
-            fn_800ACFB0(STADIUM_PROP_ENTRIES);
+            freeMemoryBlock(STADIUM_PROP_ENTRIES);
             STADIUM_PROP_ENTRIES = NULL;
         }
         if (stadiumObjectCollision._34 != NULL) {
-            fn_800ACFB0(stadiumObjectCollision._34);
+            freeMemoryBlock(stadiumObjectCollision._34);
         }
         for (n = 4; n != 0; n--) {
             if (stadiumObjectCollision.lights[n - 1] != NULL) {
-                fn_800ACFB0(stadiumObjectCollision.lights[n - 1]);
+                freeMemoryBlock(stadiumObjectCollision.lights[n - 1]);
             }
         }
         if (stadiumObjectCollision.stadiumData != NULL) {
-            fn_800ACFB0(stadiumObjectCollision.stadiumData);
+            freeMemoryBlock(stadiumObjectCollision.stadiumData);
         }
         hugeAnimStruct._3088 = 0;
         fn_3_C1964();
@@ -693,7 +693,7 @@ void fn_3_B902C(void) {
     if (stadiumObjBackup != NULL) {
         memcpy(stadiumObjectCollision.objects, stadiumObjBackup,
                stadiumObjectCollision.objectCount * sizeof(StadiumObject));
-        fn_800ACFB0(stadiumObjBackup);
+        freeMemoryBlock(stadiumObjBackup);
         stadiumObjBackup = NULL;
     }
 }
@@ -914,9 +914,9 @@ void stadium_sortObjectsByDepth(Mtx view, StadiumDrawOrder* order) {
         } while (i-- != 0);
 
         sorted = allocateAlignedMemoryBlock(32, (stadiumObjectCollision.objectCount - remaining) * sizeof(StadiumDrawOrder));
-        fn_800C07BC(order + remaining, sorted, stadiumObjectCollision.objectCount - remaining, sizeof(StadiumDrawOrder),
+        mergeSort(order + remaining, sorted, stadiumObjectCollision.objectCount - remaining, sizeof(StadiumDrawOrder),
                     stadium_compareDrawDepth);
-        unkLoadingCleanupRelated(sorted);
+        freeAlignedMemoryBlock(sorted);
     } else {
         p = order;
         for (i = 0; i < stadiumObjectCollision.objectCount; i++) {

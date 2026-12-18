@@ -60,7 +60,7 @@ extern Vec lbl_2_data_132F8;
 extern u8 lbl_2_data_12EA8[];
 extern u8 lbl_2_data_12EB4[];
 extern u8 *lbl_2_bss_1A823C;
-s32 fn_80062890(s32 arg);
+s32 playMenuSound(s32 arg);
 extern u8 *currentDrawingItem;
 extern u32 memoryUsedOrStorage[];
 s32 fn_80016710(s32 character, s32 item);
@@ -107,7 +107,7 @@ static inline void addStatCounter(s32 delta) {
     }
 }
 
-void fn_800ACFB0(void *obj);
+void freeMemoryBlock(void *obj);
 s32 fn_2_68690(s32 idx);
 void fn_2_68DAC(void *self, Vec *out);
 void fn_80031CA4(Vec *v, u32 *dst);
@@ -270,19 +270,19 @@ void fn_2_4A6E8(void) {
             TIMING_FIELD(0x7768) = TIMING_FIELD(0x777E);
             TIMING_FIELD(0x776A) = 10000;
             TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-            *(s32 *)(menuWork + 0x1976A8) = fn_80062890(14);
+            *(s32 *)(menuWork + 0x1976A8) = playMenuSound(14);
         } else if (*(s8 *)(menuWork + 0x197843) == 1) {
             TIMING_FIELD(0x7766) = TIMING_FIELD(0x7782);
             TIMING_FIELD(0x7768) = 10000;
             TIMING_FIELD(0x776A) = 10000;
             TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-            *(s32 *)(menuWork + 0x1976A8) = fn_80062890(15);
+            *(s32 *)(menuWork + 0x1976A8) = playMenuSound(15);
         } else {
             TIMING_FIELD(0x7766) = TIMING_FIELD(0x7796);
             TIMING_FIELD(0x7768) = 10000;
             TIMING_FIELD(0x776A) = 10000;
             TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-            *(s32 *)(menuWork + 0x1976A8) = fn_80062890(15);
+            *(s32 *)(menuWork + 0x1976A8) = playMenuSound(15);
         }
     } else if (kind == 4) {
         if (*(s8 *)(menuWork + 0x197843) == 0) {
@@ -307,19 +307,19 @@ void fn_2_4A6E8(void) {
             TIMING_FIELD(0x7768) = 10000;
             TIMING_FIELD(0x776A) = 10000;
             TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-            *(s32 *)(menuWork + 0x1976A8) = fn_80062890(14);
+            *(s32 *)(menuWork + 0x1976A8) = playMenuSound(14);
         } else if (*(s8 *)(menuWork + 0x197843) == 1) {
             TIMING_FIELD(0x7766) = TIMING_FIELD(0x7794);
             TIMING_FIELD(0x7768) = 10000;
             TIMING_FIELD(0x776A) = 10000;
             TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-            *(s32 *)(menuWork + 0x1976A8) = fn_80062890(15);
+            *(s32 *)(menuWork + 0x1976A8) = playMenuSound(15);
         } else {
             TIMING_FIELD(0x7766) = TIMING_FIELD(0x7796);
             TIMING_FIELD(0x7768) = 10000;
             TIMING_FIELD(0x776A) = 10000;
             TIMING_FIELD(0x776C) = TIMING_FIELD(0x7798);
-            *(s32 *)(menuWork + 0x1976A8) = fn_80062890(15);
+            *(s32 *)(menuWork + 0x1976A8) = playMenuSound(15);
         }
     }
 }
@@ -601,7 +601,7 @@ void fn_2_49E5C(s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8, 
     formatNumberGlyphs(tmp, p3, p4, p5, p6);
     fn_2_513E0(tmp, p1, p2, 0, p6, p7, p8, p9);
     if (tmp != NULL) {
-        fn_800ACFB0(tmp);
+        freeMemoryBlock(tmp);
     }
 }
 
@@ -611,7 +611,7 @@ void fn_2_49DB8(s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8, 
     formatNumberGlyphs(tmp, p3, p4, p6, p7);
     fn_2_513E0(tmp, p1, p2, p5, p7, p8, p9, p10);
     if (tmp != NULL) {
-        fn_800ACFB0(tmp);
+        freeMemoryBlock(tmp);
     }
 }
 
@@ -1236,7 +1236,7 @@ void fn_2_477C0(void) {
 void freeMenuModelData(void) {
     void *obj = hugeAnimStruct.modelData;
     if (obj != NULL) {
-        fn_800ACFB0(obj);
+        freeMemoryBlock(obj);
         hugeAnimStruct.modelData = NULL;
     }
 }
@@ -1300,7 +1300,7 @@ void fn_2_47540(void) {
 void freeMenuAnimBank(void) {
     void *obj = hugeAnimStruct.animBank;
     if (obj != NULL) {
-        fn_800ACFB0(obj);
+        freeMemoryBlock(obj);
         hugeAnimStruct.animBank = NULL;
     }
 }

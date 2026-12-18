@@ -19,8 +19,8 @@
 // File_0x80021410.c and File_0x800219b4.c plus unowned functions that have no
 // C yet.
 
-void* fn_800213F8(u32 size);
-void fn_800213F4(void* addr);
+void* sndHookMalloc(u32 size);
+void sndHookFree(void* addr);
 
 MatchFileDescriptor audioFileTable[48] = {
     {0, 0x2B060, 0x07742000, 0x2B060},
@@ -94,12 +94,12 @@ SndConfig lbl_800EFBB4 = {64, 48, 16, 1, 1, 0x800000};
 
 u32 lbl_800EFBC0[10] = {200000, 10000, 50000, 100000, 0, 80000, 127, 0, 120, 0};
 
-SND_HOOKS lbl_803CB7D8 = {fn_800213F8, fn_800213F4};
+SND_HOOKS sndHooks = {sndHookMalloc, sndHookFree};
 
 u8 lbl_8015C740[0x21BE0];
 u8 lbl_80158740[0x4000];
-u8 lbl_80118740[0x40000];
-void* lbl_803CBC40;
+u8 sndHeapBuffer[0x40000];
+void* sndHeapCursor;
 
 /* Header of a loaded audio group file: four offsets (relocated to pointers once loaded)
  * that sndPushGroup takes. */
@@ -113,7 +113,7 @@ typedef struct AudioGroupHeader {
     /* 0x18 */ void* samples;
 } AudioGroupHeader;
 
-/* Request handed to fn_80022CB4 (the ARAM load queue) for one audio group file. */
+/* Request handed to queueFileLoad (the ARAM load queue) for one audio group file. */
 typedef struct AudioGroupRequest {
     /* 0x00 */ u32 fileIndex;
     /* 0x04 */ void (*onLoaded)(struct AudioGroupRequest*);
@@ -121,7 +121,7 @@ typedef struct AudioGroupRequest {
 } AudioGroupRequest;
 
 extern u32 sndPushGroup(void* prjData, s32 groupId, void* samples, void* sdir, void* pool);
-extern BOOL fn_80022CB4(void* src, void* dest, s32 kind, u32 param, void (*callback)(void*, void*, void*), void* key);
+extern BOOL queueFileLoad(void* src, void* dest, s32 kind, u32 param, void (*callback)(void*, void*, void*), void* key);
 
 static inline void relocateAudioGroup(AudioGroupHeader* h) {
     h->projectData = (u8*)h->projectData + (u32)h;
@@ -134,19 +134,19 @@ u8 fn_800211F0(void) {
     return lbl_800EFBC0[6];
 }
 
-void fn_80021204(void) {
+void saveSoundSettings(void) {
     inningSetting._pad_23[0] = audioFileDescriptors.enableMusic;
     inningSetting._pad_23[1] = audioFileDescriptors.soundMode;
 }
 
-void fn_80021228(u8 mode) {
+void setSoundOutputMode(u8 mode) {
     audioFileDescriptors._397 = mode ? mode : 1;
     audioFileDescriptors.soundMode = mode;
     sndOutputMode(mode);
     OSSetSoundMode(audioFileDescriptors.soundMode != OS_SOUND_MODE_MONO);
 }
 
-void fn_8002128C(u8 mode) {
+void restoreSoundOutputMode(u8 mode) {
     audioFileDescriptors._397 = mode ? mode : 1;
     if (OSGetSoundMode() == OS_SOUND_MODE_MONO) {
         mode = SND_OUTPUTMODE_MONO;
@@ -158,8 +158,8 @@ void fn_8002128C(u8 mode) {
 }
 
 void soundOrMusicRelated(void) {
-    lbl_803CBC40 = lbl_80118740;
-    sndSetHooks(&lbl_803CB7D8);
+    sndHeapCursor = sndHeapBuffer;
+    sndSetHooks(&sndHooks);
     audioFileDescriptors.reverb.tempDisableFX = FALSE;
     audioFileDescriptors.reverb.time = 2.0f;
     audioFileDescriptors.reverb.preDelay = 0.1f;
@@ -176,13 +176,13 @@ void soundOrMusicRelated(void) {
                                  sndAuxCallbackChorus, &audioFileDescriptors.chorus, 0xFF, 0);
 }
 
-void fn_800213F4(void* addr) {
+void sndHookFree(void* addr) {
 }
 
-void* fn_800213F8(u32 size) {
-    void* block = lbl_803CBC40;
+void* sndHookMalloc(u32 size) {
+    void* block = sndHeapCursor;
 
-    lbl_803CBC40 = (u8*)block + ((size + 0x1F) & ~0x1F);
+    sndHeapCursor = (u8*)block + ((size + 0x1F) & ~0x1F);
     return block;
 }
 
@@ -205,15 +205,15 @@ BOOL maybeLoadsGameSoundFiles(void) {
     return TRUE;
 }
 
-void fn_8002149C(s32 index) {
-    fn_800ACFB0(audioFileDescriptors.files[index]);
+void freeAudioFile(s32 index) {
+    freeMemoryBlock(audioFileDescriptors.files[index]);
 }
 
-BOOL fn_800214D0(void) {
+BOOL popSoundGroupChecked(void) {
     return popSoundGroup();
 }
 
-BOOL fn_80021518(s32 groupId, AudioGroupHeader* header) {
+BOOL pushSoundGroup(s32 groupId, AudioGroupHeader* header) {
     if (!sndPushGroup(header->projectData, groupId, header->samples, header->sampleDir, header->pool)) {
         return FALSE;
     }
@@ -221,7 +221,7 @@ BOOL fn_80021518(s32 groupId, AudioGroupHeader* header) {
     return TRUE;
 }
 
-BOOL fn_8002158C(void) {
+BOOL pushCommonSoundGroup(void) {
     AudioGroupHeader* header = audioFileDescriptors.files[0];
 
     if (sndPushGroup(header->projectData, 0x1E, header->samples, header->sampleDir, header->pool)) {
@@ -230,26 +230,26 @@ BOOL fn_8002158C(void) {
     return FALSE;
 }
 
-void fn_80021650(void* src, void* dest, AudioGroupRequest* request);
+void onAudioGroupLoaded(void* src, void* dest, AudioGroupRequest* request);
 
-void fn_800215F8(AudioGroupRequest* request) {
+void requestAudioGroupLoad(AudioGroupRequest* request) {
     *(u16*)(request->status + 0x10) = 0;
-    fn_80022CB4(&audioFileTable[request->fileIndex], NULL, 1, 0, (void (*)(void*, void*, void*))fn_80021650, request);
+    queueFileLoad(&audioFileTable[request->fileIndex], NULL, 1, 0, (void (*)(void*, void*, void*))onAudioGroupLoaded, request);
 }
 
-void fn_80021650(void* src, void* dest, AudioGroupRequest* request) {
+void onAudioGroupLoaded(void* src, void* dest, AudioGroupRequest* request) {
     AudioGroupHeader** slot = (AudioGroupHeader**)audioFileDescriptors.files + request->fileIndex;
 
     *slot = dest;
     relocateAudioGroup(*slot);
     request->onLoaded(request);
-    fn_800ACF78(*slot, (u8*)(*slot)->samples - (u8*)*slot);
+    resizeMemoryBlock(*slot, (u8*)(*slot)->samples - (u8*)*slot);
     *(u16*)(request->status + 0x10) = 1;
 }
 
 void audioFileLoaderTask(void);
 
-void fn_800216F8(u8 fileIndex, void* callback) {
+void startAudioFileLoaderTask(u8 fileIndex, void* callback) {
     DrawingSceneStruct* item = insertSceneTask(audioFileLoaderTask, 1);
 
     ((u8*)item)[0x18] = 0;
@@ -292,7 +292,7 @@ void audioFileLoaderTask(void) {
     case 2:
         if ((*(s32 (**)(u8*))(it + 0x14))(it + 0x1A) == 0) {
             slot = (AudioGroupHeader**)&audioFileDescriptors.files[it[0x19]];
-            fn_800ACF78(*slot, (u8*)(*slot)->samples - (u8*)*slot);
+            resizeMemoryBlock(*slot, (u8*)(*slot)->samples - (u8*)*slot);
             *(u16*)((u8*)item->currentDrawingItem + 0x10) = 1;
             removeCurrentDrawingItem();
         }
@@ -300,11 +300,11 @@ void audioFileLoaderTask(void) {
     }
 }
 
-void fn_80021954(AudioGroupHeader** slot) {
-    fn_800ACF78(*slot, (u8*)(*slot)->samples - (u8*)*slot);
+void trimAudioGroupToSamples(AudioGroupHeader** slot) {
+    resizeMemoryBlock(*slot, (u8*)(*slot)->samples - (u8*)*slot);
 }
 
-void fn_80021980(AudioGroupHeader* header) {
+void relocateAudioGroupHeader(AudioGroupHeader* header) {
     relocateAudioGroup(header);
 }
 

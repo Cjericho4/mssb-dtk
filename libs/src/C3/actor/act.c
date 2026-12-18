@@ -677,21 +677,21 @@ void InitBone(sBone* parent, ActorBone* node, Actor* actor, u16* index, sBone* b
 
 static inline void ReleaseDisplayObj(struct DODisplayObj* dispObj) {
     if (dispObj->displayData != NULL) {
-        fn_800ACFB0(dispObj->displayData);
+        freeMemoryBlock(dispObj->displayData);
     }
     if (dispObj->lightingData != NULL) {
-        fn_800ACFB0(dispObj->lightingData);
+        freeMemoryBlock(dispObj->lightingData);
     }
     if (dispObj->textureData != NULL) {
-        fn_800ACFB0(dispObj->textureData);
+        freeMemoryBlock(dispObj->textureData);
     }
     if (dispObj->colorData != NULL) {
-        fn_800ACFB0(dispObj->colorData);
+        freeMemoryBlock(dispObj->colorData);
     }
     if (dispObj->positionData != NULL) {
-        fn_800ACFB0(dispObj->positionData);
+        freeMemoryBlock(dispObj->positionData);
     }
-    fn_800ACFB0(dispObj);
+    freeMemoryBlock(dispObj);
 }
 
 void fn_800B4278(void* obj) {
@@ -710,7 +710,7 @@ void fn_800B4278(void* obj) {
             ReleaseDisplayObj(dispObj);
         }
     }
-    fn_800ACFB0(actor);
+    freeMemoryBlock(actor);
     if (skin != NULL) {
         ReleaseDisplayObj(actor->skinObject);
     }

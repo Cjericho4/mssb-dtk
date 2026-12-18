@@ -997,7 +997,7 @@ void minigameSelectSwitcher(void) {
             changeScene(4, 6);
         }
         if (lbl_8037169C[0x13] != 0) {
-            fn_80062A74();
+            stopMenuMusic();
             g_Minigame.menuMusicStartedInd = FALSE;
             g_GameLogic._125++;
         }
@@ -2029,7 +2029,7 @@ void minigameReadySwitcher(void) {
     case TRANSITION_CALCULATION_TYPE_0:
         hugeAnimStruct._307E = 0;
         if ((g_Minigame.grandPrixInd == 0 || g_Minigame.grandPrixRound <= 1) && g_Minigame.retryInd == 0) {
-            fn_80062A74();
+            stopMenuMusic();
             fn_800189B8();
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
                 fn_80035B50(0x11);
@@ -3560,7 +3560,7 @@ void minigames_0x28(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_4:
-        fn_80062A74();
+        stopMenuMusic();
         g_Minigame.menuMusicStartedInd = FALSE;
         SetGameStatus(GAME_STATUS_0x29);
         break;

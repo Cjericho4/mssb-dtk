@@ -29,7 +29,7 @@ typedef struct DebugMenuScene {
 } DebugMenuScene;
 
 extern void fn_80035A00(void);
-extern void fn_800AD038(void *arg0);
+extern void setMemoryStackLo(void *arg0);
 extern void fn_800111B4(void *arg0);
 extern s32 diskReadRelated(void *arg0, s32 arg1);
 extern void fn_80035ED0(s32 arg0);
@@ -291,7 +291,7 @@ void fn_1_97E4(void) {
     case INPUT_BUTTON_B:
         removeGraphicsElementFromScene(lbl_1_bss_2FCC);
         fn_80035A00();
-        fn_800AD038(*(void **)(lbl_80366158 + 8));
+        setMemoryStackLo(*(void **)(lbl_80366158 + 8));
         item->parent->state = 1;
         break;
     case INPUT_BUTTON_Y:

@@ -58,5 +58,5 @@ BOOL fn_80020218(void) {
 }
 
 void fn_8002024C(void) {
-    unkLoadingCleanupRelated(lbl_8037169C.texture);
+    freeAlignedMemoryBlock(lbl_8037169C.texture);
 }

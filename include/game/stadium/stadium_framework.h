@@ -255,7 +255,7 @@ void CopyOutVecSrcDst(int idx, Vec* a, Vec* b);
 s32 stadium_compareDrawDepth(const f32* a, const f32* b);
 void stadium_sortObjectsByDepth(Mtx view, StadiumDrawOrder* order);
 void loadStadiumObjectVisuals(Mtx view, int flag, u32 pass);
-void fn_800C07BC(void* base, void* scratch, int count, int size, s32 (*cmp)(const f32*, const f32*));
+void mergeSort(void* base, void* scratch, int count, int size, s32 (*cmp)(const f32*, const f32*));
 void fn_3_B8C08(Mtx view);
 void fn_3_B902C(void);
 void initStadiumObjectData(void);

@@ -19,13 +19,13 @@ typedef struct MemoryStackHeader {
 
 extern MemoryStack memoryUsedOrStorage;
 
-void unkLoadingCleanupRelated(void* block);
+void freeAlignedMemoryBlock(void* block);
 void* allocateAlignedMemoryBlock(int alignment, int size);
-void fn_800ACF78(void* block, int size);
-void fn_800ACFB0(void* block);
+void resizeMemoryBlock(void* block, int size);
+void freeMemoryBlock(void* block);
 void* _OSAllocFromHeap(s32 alignment, s32 size);
-void fn_800AD01C(void* hi);
-void fn_800AD038(void* lo);
-void fn_800AD054(int lo, int hi);
+void setMemoryStackHi(void* hi);
+void setMemoryStackLo(void* lo);
+void setMemoryStackRange(int lo, int hi);
 
 #endif // !__SYSTEM_MEMORY_STACK_H_

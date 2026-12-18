@@ -54,15 +54,15 @@ bool32 sndSeqGetValid(s32 unk);
 
 extern u8 lbl_800E88A4[];
 extern u8 jukeboxWork[][0x50];
-extern u8* fn_800A88C0(void);
-extern u32 fn_800A88C8(void);
-extern u32 fn_800A88D0(void);
-extern void fn_800A8AB0(u32 mode);
+extern u8* jukeboxGetCurrent(void);
+extern u32 jukeboxGetState(void);
+extern u32 jukeboxGetMode(void);
+extern void jukeboxSetMode(u32 mode);
 extern void fn_800A8AB8(u32 mode);
 extern BOOL fn_800A8518(u32 mode);
 extern void fn_800A8B78(void);
-extern u16 fn_800A8864(void);
-extern void fn_800A8878(u8 arg1, u8 arg2);
+extern u16 jukeboxGetVolume(void);
+extern void jukeboxSetVolume(u8 arg1, u8 arg2);
 
 
 // Per-sound volume/reverb mix table, indexed by soundNumber - SOUND_EFFECT_MIX_FIRST_ID.
@@ -461,7 +461,7 @@ void sound_stopAllForExit(void) {
     u32* slot;
 
     jukeboxCmd(3);
-    fn_800A88C0();
+    jukeboxGetCurrent();
     fn_800A8B78();
     FADE_OUT_MUSIC(0);
 
@@ -1145,9 +1145,9 @@ void soundControl(void) {
                 track = -1;
                 goto pick;
             }
-            fn_800A8878(lbl_800E88A4[g_d_GameSettings.StadiumID * 2 + 1], lbl_800E88A4[g_d_GameSettings.StadiumID * 2 + 1]);
+            jukeboxSetVolume(lbl_800E88A4[g_d_GameSettings.StadiumID * 2 + 1], lbl_800E88A4[g_d_GameSettings.StadiumID * 2 + 1]);
         } else {
-            fn_800A8878(lbl_800E88A4[g_d_GameSettings.StadiumID * 2], lbl_800E88A4[g_d_GameSettings.StadiumID * 2]);
+            jukeboxSetVolume(lbl_800E88A4[g_d_GameSettings.StadiumID * 2], lbl_800E88A4[g_d_GameSettings.StadiumID * 2]);
         }
         goto pick;
     }
@@ -1156,12 +1156,12 @@ void soundControl(void) {
         if (status == GAME_STATUS_MINIGAME_POST_MENU || status == GAME_STATUS_PAUSED ||
             status == GAME_STATUS_HOW_TO_PLAY_SCREEN || g_Minigame.toyField_turnEndState != 0) {
             if (sound_crowd_EffectsStruct._22 != -1) {
-                fn_800A8878(lbl_800E88A4[0x13], lbl_800E88A4[0x13]);
+                jukeboxSetVolume(lbl_800E88A4[0x13], lbl_800E88A4[0x13]);
             }
             sound_crowd_EffectsStruct._20 = -1;
             return;
         }
-        fn_800A8878(lbl_800E88A4[0x12], lbl_800E88A4[0x12]);
+        jukeboxSetVolume(lbl_800E88A4[0x12], lbl_800E88A4[0x12]);
         if (g_GameLogic.gameStatus >= GAME_STATUS_0x1B) {
             return;
         }
@@ -1724,7 +1724,7 @@ BOOL fn_3_8C4F0(u32 arg1, u8 arg2) {
     u32 lo;
     int diff;
 
-    packed = fn_800A8864();
+    packed = jukeboxGetVolume();
     hi = (u8)(packed >> 8);
     lo = (u8)packed;
 
@@ -1740,17 +1740,17 @@ BOOL fn_3_8C4F0(u32 arg1, u8 arg2) {
 
     if ((s16)diff <= (s16)arg2 || arg1 == 1) {
         lbl_3_bss_1761 = 0;
-        fn_800A8878(arg2, arg2);
+        jukeboxSetVolume(arg2, arg2);
         return FALSE;
     }
 
-    fn_800A8878((u8)diff, (u8)(lo - lbl_3_bss_1770));
+    jukeboxSetVolume((u8)diff, (u8)(lo - lbl_3_bss_1770));
     return TRUE;
 }
 
 // .text:0x0008C2DC size:0x214 mapped:0x806CB370
 BOOL fn_3_8C2DC(u32 arg1, u8 arg2) {
-    u16 packed = fn_800A8864();
+    u16 packed = jukeboxGetVolume();
     f32 hi;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -1777,7 +1777,7 @@ BOOL fn_3_8C2DC(u32 arg1, u8 arg2) {
     }
 
     lbl_3_bss_1764 += lbl_3_bss_176C;
-    fn_800A8878(lbl_3_bss_1764, lbl_3_bss_1764);
+    jukeboxSetVolume(lbl_3_bss_1764, lbl_3_bss_1764);
 
     if (lbl_3_bss_1764 >= (f32)arg2) {
         sound_crowd_EffectsStruct._2F = FALSE;
@@ -1830,7 +1830,7 @@ void fn_3_8C104(int arg0) {
     ADD_TO_CIRCULAR_BUFFER(0, tag, value);
 
     if (value == 0) {
-        fn_800A8878(value, value);
+        jukeboxSetVolume(value, value);
     }
 }
 
@@ -2091,7 +2091,7 @@ void processSoundReplayQueue(void) {
     if (queue->head == queue->tail) {
         return;
     }
-    if (fn_800A88C8() == 3) {
+    if (jukeboxGetState() == 3) {
         return;
     }
     tail = queue->tail;
@@ -2100,8 +2100,8 @@ void processSoundReplayQueue(void) {
     streamId = queue->entries[tail].arg1;
     switch ((s8)bytes[cmdIdx = tail * 3 + 0x17]) {
     case 0:
-        fn_800A8878(vol, vol);
-        if (jukeboxWork[(s8)streamId] == fn_800A88C0()) {
+        jukeboxSetVolume(vol, vol);
+        if (jukeboxWork[(s8)streamId] == jukeboxGetCurrent()) {
             bytes[cmdIdx] = 2;
         } else {
             fn_800A8AB8(0);
@@ -2109,7 +2109,7 @@ void processSoundReplayQueue(void) {
         }
         return;
     case 1:
-        fn_800A8AB0(2);
+        jukeboxSetMode(2);
         LoadFile((char**)&streamDescriptors[(s8)streamId], (LoadFileNode*)jukeboxWork[(s8)streamId], 0, 0, 1);
         bytes[cmdIdx]++;
         /* fall through */
@@ -2119,7 +2119,7 @@ void processSoundReplayQueue(void) {
         }
         return;
     case 3:
-        if (fn_800A88D0() == 0 || fn_800A8518(2)) {
+        if (jukeboxGetMode() == 0 || fn_800A8518(2)) {
             queue->tail = nextTail;
         }
         return;

@@ -534,7 +534,7 @@ void kinoko_initPulseTextures(void) {
 
     for (i = 0; i < PULSE_TEX_DIM; i++) {
         for (j = 0; j < PULSE_TEX_DIM; j++) {
-            offset = fn_800247E4(j, i, PULSE_TEX_DIM, PULSE_TEX_DIM);
+            offset = getTiledTexelOffset(j, i, PULSE_TEX_DIM, PULSE_TEX_DIM);
             if (offset < 32) {
                 texA[offset + 2] = 0xFF;
                 texA[offset] = 0xFF;
@@ -550,7 +550,7 @@ void kinoko_initPulseTextures(void) {
     }
     for (y = 0; y < PULSE_TEX_DIM; y++) {
         for (x = 0; x < PULSE_TEX_DIM; x++) {
-            offset = fn_800247E4(x, y, PULSE_TEX_DIM, PULSE_TEX_DIM);
+            offset = getTiledTexelOffset(x, y, PULSE_TEX_DIM, PULSE_TEX_DIM);
             if (offset < 32) {
                 texB[offset + 2] = 0xFF;
                 texB[offset] = 0xFF;
@@ -596,7 +596,7 @@ void kinoko_updatePulseTexture(void) {
 
     pulseFrame += !PauseSimulation;
     if ((pulseFrame & 1) == 0) {
-        value = curTex[fn_800247E4(0, 0, PULSE_TEX_DIM, PULSE_TEX_DIM)];
+        value = curTex[getTiledTexelOffset(0, 0, PULSE_TEX_DIM, PULSE_TEX_DIM)];
         value += pulseStep * 2;
         if (value > 255) {
             value = 255;
