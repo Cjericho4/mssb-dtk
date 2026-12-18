@@ -69,7 +69,7 @@ static inline u32 alignedSize(u32 word) {
     return ((word & 0x0FFFFFFF) + 0x1F) & ~0x1F;
 }
 
-MatchFileDescriptor StadiumFiles[21] = {
+MatchFileDescriptor StadiumFiles[NUM_STADIUMS * 3] = {
     {ASSET_STADIUM_MARIO_STADIUM},
     {ASSET_STADIUM_MARIO_STADIUM_MINIGAME},
     {ASSET_STADIUM_MARIO_STADIUM_PRACTICE},
@@ -610,7 +610,7 @@ MatchFileDescriptor AramCharacterFiles[515] = {
     {ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28},
 };
 MatchFileDescriptor lbl_800F1D68 = {0x0, 0x4D6600, 0x1A15E800, 0x4D6600};
-MatchFileDescriptor CharacterFiles[1026] = {
+MatchFileDescriptor CharacterFiles[NUM_CHOOSABLE_CHARACTERS * 19] = {
     {ASSET_CHAR_MARIO_MODEL},
     {ASSET_CHAR_MARIO_MODEL_LOD},
     {ASSET_CHAR_MARIO_ANIM_BATTING},
@@ -1638,7 +1638,7 @@ MatchFileDescriptor CharacterFiles[1026] = {
     {ASSET_CHAR_HAMMER_BRO_ANIM_CUTSCENE_CHAMPIONSHIP},
     {ASSET_CHAR_HAMMER_BRO_ANIM_PITCHING_MINIGAME},
 };
-MatchFileDescriptor CharacterHandFiles[324] = {
+MatchFileDescriptor CharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * 6] = {
     {ASSET_CHAR_MARIO_HAND_L_BATTING},
     {ASSET_CHAR_MARIO_HAND_R_BATTING},
     {ASSET_CHAR_MARIO_GLOVE_L},

@@ -71,7 +71,7 @@ void (*callStadiumPointerFun[7])(void**) = {
     loadToyField,
 };
 
-u32 StadiumPropFiles[7][4] = {
+u32 StadiumPropFiles[NUM_STADIUMS][4] = {
     {ASSET_STADIUM_PROPS_MARIO_STADIUM},
     {ASSET_STADIUM_PROPS_BOWSERS_CASTLE},
     {ASSET_STADIUM_PROPS_WARIO_PALACE},

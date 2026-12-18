@@ -1321,7 +1321,7 @@ static u32 HandPoseEventSetFiles_debug[120] = {
     ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_29,
 };
 
-static u32 DebugCharacterHandFiles[216] = {
+static u32 DebugCharacterHandFiles[NUM_CHOOSABLE_CHARACTERS * 4] = {
     ASSET_HAND_DEBUG_VIEWER_MARIO,
     ASSET_HAND_DEBUG_VIEWER_LUIGI,
     ASSET_HAND_DEBUG_VIEWER_DONKEY_KONG,

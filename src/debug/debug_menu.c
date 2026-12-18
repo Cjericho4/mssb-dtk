@@ -105,7 +105,7 @@ extern void testMenu_init(void);
 extern void moviePlayer_init(void);
 extern void batSim_init(void);
 
-MatchFileDescriptor StadiumPropFiles_debug[7] = {
+MatchFileDescriptor StadiumPropFiles_debug[NUM_STADIUMS] = {
     {ASSET_STADIUM_PROPS_MARIO_STADIUM},
     {ASSET_STADIUM_PROPS_BOWSERS_CASTLE},
     {ASSET_STADIUM_PROPS_WARIO_PALACE},

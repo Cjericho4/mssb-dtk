@@ -202,7 +202,7 @@ u32 lbl_3_data_23C[360] = {
 
 static StadiumDrawCallback lbl_3_data_7DC[2] = {{2, fn_3_3818}, {2, fn_3_3818}};
 
-u8 StadiumFiles_game[21][16] = {
+u8 StadiumFiles_game[NUM_STADIUMS * 3][16] = {
     { ASSET_BYTES(ASSET_STADIUM_MARIO_STADIUM) },
     { ASSET_BYTES(ASSET_STADIUM_MARIO_STADIUM_MINIGAME) },
     { ASSET_BYTES(ASSET_STADIUM_MARIO_STADIUM_PRACTICE) },

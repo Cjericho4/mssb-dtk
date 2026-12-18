@@ -310,7 +310,7 @@ static CallbackRec lbl_1_data_8B4[2] = {{0, fn_1_7848}, {0, fn_1_7848}};
 static GXCullMode gStadiumCullMode = GX_CULL_BACK;
 static u8 lbl_1_data_8C8 = 1;
 static s32 gStadiumCount = 7;
-static MatchFileDescriptor StadiumFiles_stadiumViewer[21] = {
+static MatchFileDescriptor StadiumFiles_stadiumViewer[NUM_STADIUMS * 3] = {
     {ASSET_STADIUM_MARIO_STADIUM},
     {ASSET_STADIUM_MARIO_STADIUM_MINIGAME},
     {ASSET_STADIUM_MARIO_STADIUM_PRACTICE},

@@ -244,7 +244,7 @@ static u32 chainModelFileDescriptorDebug[4] = {ASSET_PROP_CHAIN};
 static char lbl_1_data_10504[2] = ">";
 static void (*lbl_1_data_10508[2])(DrawingSceneStruct *) = {(void (*)(DrawingSceneStruct *))fn_1_1FD78, (void (*)(DrawingSceneStruct *))fn_1_1F418};
 static void (*lbl_1_data_10510[2])(DrawingSceneStruct *) = {(void (*)(DrawingSceneStruct *))fn_1_1F900, (void (*)(DrawingSceneStruct *))fn_1_1F618};
-static u32 StadiumFiles_debug_10518[21][4] = {
+static u32 StadiumFiles_debug_10518[NUM_STADIUMS * 3][4] = {
     {ASSET_STADIUM_MARIO_STADIUM},
     {ASSET_STADIUM_MARIO_STADIUM_MINIGAME},
     {ASSET_STADIUM_MARIO_STADIUM_PRACTICE},
@@ -270,7 +270,7 @@ static u32 StadiumFiles_debug_10518[21][4] = {
 static s16 (*lbl_1_data_10668[1])(s16) = {(s16 (*)(s16))fn_1_1DE60};
 static void (*lbl_1_data_1066C[1])(s16) = {(void (*)(s16))fn_1_1DE5C};
 static s32 lbl_1_data_10670[1] = {4};
-static u32 StadiumFiles_debug_10674[21][4] = {
+static u32 StadiumFiles_debug_10674[NUM_STADIUMS * 3][4] = {
     {ASSET_STADIUM_MARIO_STADIUM},
     {ASSET_STADIUM_MARIO_STADIUM_MINIGAME},
     {ASSET_STADIUM_MARIO_STADIUM_PRACTICE},
