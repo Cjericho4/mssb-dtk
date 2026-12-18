@@ -2,7 +2,7 @@
 #include "Unknown/File_0x800b0a14.h"
 #include "Unknown/File_0x8004ca6c.h"
 #include "Unknown/File_0x8004cc18.h"
-#include "menus/text_00110.h"
+#include "menus/menu_boot.h"
 #include "musyx/musyx.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"

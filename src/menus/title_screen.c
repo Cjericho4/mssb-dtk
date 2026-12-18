@@ -1,0 +1,190 @@
+#include "menus/title_screen.h"
+#include "menus/main_menu.h"
+#include "menus/yd_step.h"
+#include "static/UnknownHomes_Static.h"
+#include "Unknown/File_0x8004a2bc.h"
+#include "Dolphin/os.h"
+#include "menus/debug_menu_text.h"
+#include "game/match_setup/match_loading.h"
+
+typedef struct TitleScreenWork {
+    u8 unk0[0x10];
+    u16 state;
+    u8 unk12[6];
+    u16 cardStep;
+} TitleScreenWork;
+
+typedef struct TitlePrompt {
+    u8 unk0[0x3B];
+    u8 result;
+} TitlePrompt;
+
+extern TitleScreenWork lbl_2_bss_340234;
+static u8 lbl_2_bss_B2C4[0x37C];
+TitlePrompt *lbl_2_bss_B2C0;
+extern menuControlStruct *menuControlVariables;
+extern u8 cardCheck[];
+extern u8 lbl_80366158[];
+
+DebugMenuText lbl_2_data_2FFF8 = {
+    { "BAT FIRST", "BAT LAST" },
+    "FL",
+    "PC",
+    { "RR", "RL", "LR", "LL" },
+    { "OFF", "ON" },
+    { "SELECT DEBUG MENU", "HIDE CHARA SET", "STAR PLAYER SET", "KOOPA STA FLAG SET", "CHALLE LEVEL FREE SET" },
+    { "1P >", "COM1>", "2P >", "COM2>", "3P >", "COM3>", "4P >", "COM4>" },
+    { 0x0000FF0F, 0x0000880F, 0x00000FFF, 0x0000088F, 0x0000F0FF, 0x0000808F, 0x0000F00F, 0x0000800F },
+    { 0, 4, 10, 6, 2, 9, 1, 5, 11, 17, 3, 19 },
+    { 0, 2, 6, 8, 4, 10, 1, 3, 7, 5, 9, 11 },
+    { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 },
+};
+
+static MatchFileDescriptor lbl_2_data_302BC[1] = {
+    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
+};
+static MatchFileDescriptor lbl_2_data_302CC[1] = {
+    { 0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 },
+};
+static MatchFileDescriptor lbl_2_data_302DC[1] = {
+    { 0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 },
+};
+static MatchFileDescriptor lbl_2_data_302EC[13] = {
+    { 0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC },
+    { 0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 },
+    { 0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 },
+    { 0x0000040B, 0x40016980, 0x0EA31000, 0x0000E700 },
+    { 0x0000040B, 0x40016980, 0x0EA3F800, 0x0000D64C },
+    { 0x0000040B, 0x40016980, 0x0EA4D000, 0x0000C900 },
+    { 0x0000040B, 0x40016980, 0x0EA5A000, 0x0000CFFC },
+    { 0x0000040B, 0x40016980, 0x0EA67000, 0x0000D720 },
+    { 0x0000040B, 0x40016980, 0x0EA74800, 0x0000D6CC },
+    { 0x0000040B, 0x40016980, 0x0EA82000, 0x0000D21C },
+    { 0x0000040B, 0x40016980, 0x0EA8F800, 0x0000D0BC },
+    { 0x0000040B, 0x40016980, 0x0EA9D000, 0x0000B544 },
+    { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 },
+};
+
+char lbl_2_data_303BC[8][0x20] = {
+    "BATTING", "DEFENCE", "RUN", "FALL", "BATTING_2", "DEFENCE_2", "RUN_2", "FALL_2",
+};
+
+char lbl_2_data_304BC[5][0x20] = {
+    "ONE   INNING", "THREE INNING", "FIVE  INNING", "SEVEN INNING", "NINE  INNING",
+};
+
+char lbl_2_data_3055C[2][0x20] = {
+    "OFF", "ON",
+};
+
+char lbl_2_data_3059C[2][0x20] = {
+    "MANUAL", "AUTO",
+};
+
+char lbl_2_data_305DC[2][0x20] = {
+    "NO", "YES",
+};
+
+char lbl_2_data_3061C[2][0x20] = {
+    "NORMAL", "EASY",
+};
+
+char lbl_2_data_3065C[2][0x8] = {
+    "FIRST", "LAST",
+};
+
+char lbl_2_data_3066C[4][0x20] = {
+    "EASY      MODE", "NORMAL    MODE", "HARD      MODE", "VERY HARD MODE",
+};
+
+char lbl_2_data_306EC[8][0x20] = {
+    "MUSIC", "SOUND", "VIBRATION", "MONAURAL", "STEREO", "SURROUND", "ON", "OFF",
+};
+
+void fn_8004A0FC(void);
+void fn_80062764(void *item);
+TitlePrompt *fn_8006C0D0(void);
+void startMemoryCardCheck(void);
+void fn_80021228(s32 mode);
+void changeScene(u8 scene, u16 priority);
+
+// .text:0x0008EEC8 size:0x22C mapped:0x806CDF5C
+void titleScreen(void) {
+    TitleScreenWork *work = &lbl_2_bss_340234;
+    switch (work->state) {
+    case 0:
+        if (menuControlVariables->previousScreen != 5) {
+            fn_80062764(currentDrawingItem);
+        }
+        lbl_2_bss_B2C0 = fn_8006C0D0();
+        work->state = 1;
+        break;
+    case 1:
+        switch (lbl_2_bss_B2C0->result) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+            lbl_2_bss_B2C0->result = 0;
+            work->state = 2;
+            break;
+        case 3:
+            lbl_2_bss_B2C0->result = 0;
+            work->state = 3;
+            break;
+        }
+        break;
+    case 2:
+        fn_2_8EDC4();
+        break;
+    case 3:
+        fn_2_8ED4C();
+        changeScene(4, 6);
+        changeScreenVariables(4);
+        break;
+    }
+}
+// .text:0x0008EDC4 size:0x104 mapped:0x806CDE58
+void fn_2_8EDC4(void) {
+    TitleScreenWork *work = &lbl_2_bss_340234;
+    switch (work->cardStep) {
+    case 0:
+        if (cardCheck[0] == 0) {
+            lbl_80366158[0x1F] = TRUE;
+            startMemoryCardCheck();
+            work->cardStep++;
+            break;
+        }
+        // Fall through.
+    case 1:
+        if (cardCheck[0] == 0) {
+            s16 state = currentDrawingItem->state;
+            if (state == 1 || state == 0xB) {
+                if (state != 1) {
+                    fn_80021228((u8)OSGetSoundMode());
+                }
+                cardCheck[0] = TRUE;
+                work->cardStep++;
+            }
+            break;
+        }
+        // Fall through.
+    case 2:
+        work->cardStep = 0;
+        lbl_2_bss_340234.state = 0;
+        changeScreenVariables(5);
+        break;
+    }
+}
+
+// .text:0x0008ED4C size:0x78 mapped:0x806CDDE0
+void fn_2_8ED4C(void) {
+    g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_CPU_VS_CPU;
+    g_d_GameSettings.home_AwaySetting = 0;
+    loadDemoMatch(9, FALSE, TRUE);
+    fn_8004A0FC();
+    gameSettings.unk33[0x3E - 0x33] = 0;
+    fn_8004A0FC();
+    inningSetting.inningCount = 3;
+    g_d_GameSettings.GameModeSelected = GAME_TYPE_DEMO;
+}

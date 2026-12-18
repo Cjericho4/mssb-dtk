@@ -20,7 +20,7 @@ seen: debug/debug/rep_7730, debug/debug/rep_7BF0, game/game/fielding/fielder, ga
 
 ### Same body already in the file or inlined elsewhere → write the small copy first, then paste it
 An equal-size neighbour that matches instruction for instruction can be pasted in one step: 0.62 to 99.29. A body that repeats an earlier one in the file hits 100% on the draft. Write an inlined helper as its own function first. Zero-caller copies done first turn the large functions into pastes. For a shared tail, copy the scoring sibling's expression forms, and check each branch polarity (`== 0` against `< 0`) against the target.
-seen: game/game/stadium/sta_c2, menus/menus/main_menu, menus/menus/text_0323C, game/game/batting/batter_ai and 4 more
+seen: game/game/stadium/sta_c2, menus/menus/main_menu, menus/menus/character_select/character_select, game/game/batting/batter_ai and 4 more
 
 ### Header prototype disagrees with the real function → audit every caller, then fix the header
 Check every caller before changing a header. `fn_800B21A8` is void in two .c files and `(int mode)` in the header. Changing `(void)` to `(MenuScene* scene)` moved a draft from 79.93 to 93.50. Local prototypes worked when the header could not compile, such as a stdarg.h redeclaration or stale include/Unknown prototypes. In pitcher, local externs conflicted with the corrected header, so the header was fixed instead. When one function is declared with different parameters in several headers, the definition uses `void*` parameters.
@@ -32,15 +32,15 @@ seen: main/Musyx/hw_dspctrl, main/Musyx/synthmacros, main/Unknown/particle_effec
 
 ### Caller's return type or callee visibility is wrong → declare the real return type and a visible prototype
 A callee with no prototype is read as int. An int-to-float sequence (`xoris`, `lis`, `lfd`, `fsubs`) right after a call means this. A callee defined later in the file is invisible, so add a file-scope forward declaration. An epilogue that sets r3 to 0 or 1 on some paths means the function returns a value, and MWCC emits those `li r3` only for a returning function. Read the callers' extern declarations before choosing int or void.
-seen: main/Unknown/model, main/Unknown/File_0x80020048, menus/menus/text_0323C, game/game/fielding/fielder
+seen: main/Unknown/model, main/Unknown/File_0x80020048, menus/menus/character_select/character_select, game/game/fielding/fielder
 
 ### Two functions look alike → diff the target operands and branch targets before cloning
 Same byte size does not mean same body. Fifteen 436-byte functions were identical, while five 380-byte functions were five different bodies. Mnemonic-only comparison gave a false match. A fuzzy body match can over-count, so check one branch target: two 0x1A0 functions differed only in whether a store sat inside the else arm. Also search the source for the first statements.
-seen: menus/menus/rep_0788, game/game/stadium/sta_c5, game/game/fielding/fielder, general
+seen: menus/menus/challenge/challenge_board, game/game/stadium/sta_c5, game/game/fielding/fielder, general
 
 ### Caller stuck low because a callee is still a stub → write callees first, leaves before callers
 MWCC inlines an empty stub and removes the `bl`, so the caller shows a bare `blr` against a full frame. `fn_2_CCBC` stayed at 11% until its two callees had bodies. A `return 0;` stub folds the caller's test and frame away, which capped `autoMovement19_foulBall` at 59.17%. Check this with a `dont_inline` bracket around the stub: that check read 23.25% with the stub inlined and 100% with the call kept, so the caller source was right.
-seen: game/game/fielding/fielder, menus/menus/text_0323C, game/game/baserunning/runner
+seen: game/game/fielding/fielder, menus/menus/character_select/character_select, game/game/baserunning/runner
 
 ### Ghidra names and types do not fit → check .ghidra_cache and the real headers, then re-map
 The cache gave a 6-entry struct array with a 0x14 stride that matched the asm, and it refuted a guessed field widening. The cache has no function bodies. `tools/ghidra_query.py decomp` runs one batch pass, but its output is a hint. Names with `fn_3_XXXXX` placeholders often return NOT FOUND, so read the .s for those. Rename a global that clashes with an SDK typedef.

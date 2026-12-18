@@ -1,8 +1,8 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_78F78.h"
 #include "menus/text_744C8.h"
-#include "menus/text_0323C.h"
-#include "menus/text_00110.h"
+#include "menus/character_select/character_select.h"
+#include "menus/menu_boot.h"
 #include "game/UnknownHomes_Game.h"
 #include "Unknown/File_0x800625a4.h"
 #include "static/UnknownHomes_Static.h"

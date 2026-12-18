@@ -55,7 +55,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
 In resetBatterAIBoxPosition, store the bounds at +0x10 and +0x14 before X and Z. This scored 100%. Storing X and Z first scored 82%.
-seen: game/game/batting/batter_ai, game/game/fielding/fielder, game/game/ball/ball_physics, game/game/minigame/chain_chomp_sprint, menus/menus/rep_1028 and 26 more
+seen: game/game/batting/batter_ai, game/game/fielding/fielder, game/game/ball/ball_physics, game/game/minigame/chain_chomp_sprint, menus/menus/challenge/challenge_map_objects and 26 more
 
 ### Same statements, different register numbers or stack slots → change local declaration order
 MWCC assigns registers greedily in declaration order. That order also sets callee-saved numbers. Named locals rank in forward declaration order. Try one reversal of the small locals first. A full sweep helped some functions (one of 119 orders gave 100 in fn_3_1045A8) and did nothing in others, so stop after a full sweep of a small set. Each unit can need its own sweep: the same cos/sin pattern differed between camera.c and camera_script.c. A `register` hint had no effect at -O4. Renames and type changes that keep live ranges unchanged gave byte-identical output.
@@ -75,11 +75,11 @@ seen: game/game/fielding/fielder, game/game/camera/camera_script, game/game/ball
 
 ### Saved-register list or frame size differs from target → compare the prologue, then move the local's scope
 The prologue lists the saved registers and frame size. An extra saved register means a value lives longer in the draft, such as a local kept for later use. A function-scope pointer added +3.16 to one function, while the same local at branch scope scored 0.25 lower. Copying a struct into a local and passing its address closed a 16-byte frame gap (0xB0 against 0xC0). Hoisting two locals turned a three-register save into five (stmw r27). A temp used in only one case kept a saved register for the whole function, and moving it into that case lost about 0.75. A base pointer and a walking copy that share one variable shifted the stmw start, so keep them separate. Count the saves before adding another hoist.
-seen: game/game/fielding/fielder, menus/menus/dictionary, menus/menus/stadium_select, main/Musyx/hw_dspctrl and 8 more
+seen: game/game/fielding/fielder, menus/menus/dictionary, menus/menus/stadium_select/stadium_select, main/Musyx/hw_dspctrl and 8 more
 
 ### Index or address sum has a constant in the displacement, or its terms in the wrong order → put the base or constant first
 MWCC folds a constant at the end of an index into the load displacement. Put the constant or the base first to keep the add and addi the target shows. `arr[CONST + a + b]` and `3 + scene->firstHandle + cursor` matched, and `arr[i + K]` folded. A macro of the form `[(base) + (scene)->firstHandle + ...]` gained about 6 points unit-wide. Adding the base first moved one table address from 76.48 to 96.70. Take a `%` term before the divide (86.1 to 100). An `s32` loop index in place of `int` kept addi plus lhax and sthx (94.83 to 100). Avoid `(fh + a) + C` and `fh + (port + C)`, since they fold the constant or swap the operands. For target `add rX, fh, port; addi C; slwi 3; lwzx`, a static inline returning `graphicsRelatedArray[index + scene->firstHandle + port]` matched; staged `handle += port; handle += index;` kept the order but coloured fh and fh + port in one register (97.8 to 100). For target `add rX, fh, i; addi C`, write `fh + C + i` (a `(scene)->firstHandle + (base) + (i)` macro): `fh + (i + C)` gave `add rX, i, fh` (99.58 to 99.91, and the twin unit to 100).
-seen: main/Unknown/File_0x80056f70, main/Unknown/File_0x800572c0, main/Unknown/team_management_screens, menus/menus/stadium_select, game/game/fielding/fielder, main/Unknown/File_0x80058394, main/Unknown/File_0x800576f0 and 11 more
+seen: main/Unknown/File_0x80056f70, main/Unknown/File_0x800572c0, main/Unknown/team_management_screens, menus/menus/stadium_select/stadium_select, game/game/fielding/fielder, main/Unknown/File_0x80058394, main/Unknown/File_0x800576f0 and 11 more
 
 ### Call argument loads through an extra copy → pass the expression straight into the argument list
 A value computed into a local, or in a separate statement before the call, adds a copy such as lwz plus mr or extsb. Passing the expression straight into the argument list reached 100, where a separate statement gave 91.6. A ternary passed as the last argument was closer than a precomputed local. `cb(n->flags & 8)` put the masked value in r3, where `if (cb && (n->flags & 8)) cb();` gave rlwinm. into r0.
@@ -91,7 +91,7 @@ seen: game/game/fielding/fielder, game/game/stadium/stadium_framework, menus/men
 
 ### Caller registers change, or an argument is in the wrong register → match the callee's prototype and argument order
 Check every callee prototype against its definition and the argument's real type. A `u8` prototype where the definition takes `s8` made the argument a separate value and changed colouring across the block. A `u16` parameter changed the caller's registers, so fix the callers in the same change. Declaring a missing third parameter and passing `&table[idx]` matched a function stuck at 93.11 for four passes. A swapped argument pair (texMap and 0) reached 100 once the order was fixed. Parameter order sets load order: moving a float parameter took one function from 90.88 to 99.25, and moving an int flag last took three functions to 100.
-seen: main/Unknown/File_0x8003a37c, game/game/ball/ball_visuals, game/game/batting/star_hit_sprites, menus/menus/text_0323C and 6 more
+seen: main/Unknown/File_0x8003a37c, game/game/ball/ball_visuals, game/game/batting/star_hit_sprites, menus/menus/character_select/character_select and 6 more
 
 ### Extra `li` for a constant argument the target takes from a store's register → the callee has fewer parameters
 fn_8001FE00 ended with `li r5, 0` shared by the `sth` zeros and the call, ours loaded the zero twice; every respelling stayed at 98.97. The body of DrawSprite_TexObj never reads its third parameter and two other DOL callers leave r5 unset, so the r5 was only the stores' zero. Calling it with two arguments gave 100. Check the callee's body and other call sites before chasing an argument's register.
@@ -99,7 +99,7 @@ seen: main/Unknown/File_0x8001fe00
 
 ### Local or address set before or after a call differs from target → move it to the side the target uses
 A local assigned before a call that clobbers registers can take a saved register. Declare it first, then assign it after the call (82 to 97). Address math placed before a call gave 416 bytes against the target's 464 (46.57%). Placed after the calls, it gave 464 bytes (58.30%). A store the target makes before a call goes above it (81.9 to 100). A saved base pointer must be set before the call, since a set after the call is copy-propagated away. Other addresses the target computes after the call, so test both sides.
-seen: menus/menus/rep_1028, main/C3/skinning/SKNControl, main/Unknown/File_0x8003ae64, game/game/stadium/sta_c5 and 4 more
+seen: menus/menus/challenge/challenge_map_objects, main/C3/skinning/SKNControl, main/Unknown/File_0x8003ae64, game/game/stadium/sta_c5 and 4 more
 
 ### One-use `p = a + b` set before a call is computed after it in ours (`mr r3, rN` missing) → `p = a; p += b;`
 MWCC forward-substitutes a local with one definition and one use into that use, even across a call, so `upper = base + off; f(...); g(upper, ...)` computes `add r3` after the call. The target's `add rN` before the call plus `mr r3, rN` after needs a second definition: `upper = base; upper += off;` (also `upper = base + (off = h * n)` with an embedded assignment). Locals, order, casts and types did not stop the substitution. fn_800C07BC went 93 to 99.3, then 100 with declaration order.
@@ -111,7 +111,7 @@ seen: debug/debug/rep_7730, debug/debug/rep_7978, game/game/stadium/sta_c2, game
 
 ### Commutative expression uses the same opcodes in other registers → swap the operands
 For `x = (x & MASK) | value`, the same opcodes landed in other registers. Writing `x = value | (x & MASK)` put the loaded value in an allocatable register. It fixed four functions, from 99.27 to 99.47 up to 100, and an adjacent block with them. Try operand swaps of commutative operators (`|`, `&`, `^`, `+`, `*`) before declaration sweeps. A swap inside a pointer-plus-int subscript made no difference. A common subexpression in a shared inputs block ranked last in the target. Check that block's commutative expressions before a declaration sweep.
-seen: menus/menus/rep_0788, menus/rep_0788, game/game/batting/batter
+seen: menus/menus/challenge/challenge_board, menus/challenge/challenge_board, game/game/batting/batter
 
 ### `add` operands swapped in `a + b - 1`, every term order and a split `-= 1` fail → group the constant: `a + (b - 1)`
 The target had `add rD, rLen, rShift` then `subi rD, rD, 1` for `(addr >> 1) + len - 1`. Source order gave the right registers with the add operands swapped. `len + (addr >> 1)` fixed the operand order but swapped r3 and r4, and `len + (addr >> 1) - 1` reassociated into `len + (shift - 1)`. `(addr >> 1) + (len - 1)` gave the target exactly: MWCC moves the `- 1` back out after the add. When a `+ k` or `- k` term is involved, try attaching the constant to each operand in parentheses.
@@ -124,7 +124,7 @@ seen: game/game/batting/charge_effects, game/game/batting/batter, main/Unknown/s
 
 ### Load or store order inside a condition or chained assignment differs → assign inside the expression
 `if (x <= (p = bound))` loads `x` first and keeps `p` in the same register. The embedded form gave 100 where the separate form gave 98.97. The same idea covers `switch (NODE_U16(item = cur, 0x1C))` (100 against 92.98 for a plain initialiser) and `if ((st = g.gameStatus) == X)` with the local declared last. Chained stores match a target that writes one value into two fields: `a->x = a->y = expr;` took one function from 92.74 to 99.28. `count = hugeAnimStruct.effectCount = 30;` kept `count` live and matched the target's `li`, while `count = 30; effectCount = count;` folded the constant away.
-seen: game/game/minigame/toy_field_hud, menus/menus/rep_0AB0, debug/debug/rep_7978, game/game/stadium/sta_c2 and 6 more
+seen: game/game/minigame/toy_field_hud, menus/menus/records_screen, debug/debug/rep_7978, game/game/stadium/sta_c2 and 6 more
 
 ### Stack offsets of locals or stack-passed arguments are reversed → declare locals in reverse of the target's stack order
 In this compiler the first declared local takes the highest stack offset. Declaring `f32 outZ;` before `f32 outX;` fixed two stack-passed rows, and the same swap on register locals changed nothing. Declaring `Mtx local;` before a temp fixed two swapped matrix slots (99.61 to 100). Declaring `toBall` before `fwd` moved one function from 99.82 to 100. For struct arrays, declare `VecXZ a[2]` before `b[2]` to match the pointer offsets.
@@ -133,7 +133,7 @@ seen: game/game/fielding/fielder, main/Unknown/File_0x8000ba3c, main/Unknown/mod
 ### Local used in one branch or case keeps a saved register for the whole function → declare it in that block, or measure both
 A local used only in one guard moved into it and gained 2.7 points (95.48 to 98.19). The opposite lost points: a `best` temp moved into case 0 of a stadium select lowered the match by about 0.75, so measure each placement. A pointer assigned inside a guard that only gates stores lost a register the target keeps across a call. Computing the pointer before the guard gained 20 points. Two arms that assign one variable from a call share one `mr` in the target. Use an intermediate local set in each arm and one assignment after the merge. When a guard proves a value, write the tested expression, not a literal.
 When two saved registers trade places in only one of several similar `case` blocks, one function-scope local is shared between the blocks. In streamHandle the byte offset and the new position were r30/r27 in two cases and r27/r30 in the third. No declaration order fixed it. Declaring the offset inside each `case` block did (99.6 to 100, with the loop index declared before the struct pointer).
-seen: game/game/fielding/fielder, menus/menus/stadium_select, menus/captain_select/captain_select and 3 more, main/Musyx/stream
+seen: game/game/fielding/fielder, menus/menus/stadium_select/stadium_select, menus/captain_select/captain_select and 3 more, main/Musyx/stream
 
 ### Zero initialisation emits a li the target lacks, or li order differs → declare at first use, or chain the zero
 An explicit `= 0` at block entry emitted a li the target lacks. Declaring the local at its first real use moved one function from 86.44 to 90.60, since the target reuses a register that an earlier value frees. A chained `node->stop = i = 0;` shares one zero register between the store and the index, where separate statements emit two li. `for (i = 0, nCand = 0; ...)` fixed a volatile order. Initialising in the declarations (`int total = 0; u32 i = 0;`) gave 100 on one function, while separate initialisers gave 95.26 to 96.58.
@@ -141,7 +141,7 @@ seen: game/game/fielding/fielder, game/pitching/pitcher_stamina.c, game/game/pit
 
 ### Return value register differs from target → return the variable that holds the value, or the new value
 If the target leaves a new value in r3 after a call, return it. Returning the updated global (`return (lbl[0] = lbl[0] * 0x5D588B65 + 1);`) moved one function from 98.89 to 100, where the void version used a dead r0. An argument register reused after a call with no reload means the callee returns that value (88.66 to 99.92). A literal `return -1;` emits li, while the target extends the live register, so return the variable (`return (s8)found;`).
-seen: menus/menus/main_menu, menus/menus/text_0323C, game/game/fielding/fielder, debug/debug/rep_7730 and 3 more
+seen: menus/menus/main_menu, menus/menus/character_select/character_select, game/game/fielding/fielder, debug/debug/rep_7730 and 3 more
 
 ### Float register numbers or float load order differ → load operands into float locals, hoist loop constants, sweep float declarations
 Comparing `*a < *b` inline gave f0 and f1 swapped (97.78). Loading each into an `f32` local first gave 100. The target keeps loop-invariant `.sdata2` constants in registers across the loop. Hoisting thirteen of them into locals moved one function from 39.20 to 91.48. Long-lived f32 locals take FPR numbers in declaration order, but the best order varies per function. Declaring `dz` before `dx` gave 99.36 to 99.74 on one function and cost another about 0.4, so sweep each function.
@@ -153,7 +153,7 @@ seen: main/Unknown/File_0x8004c9fc, game/game/fielding/fielder, twelve-small pas
 
 ### Global load or table access moves with a static inline helper boundary → move the boundary or pass the global straight in
 A static inline helper changes which CSE or LICM temp a struct global's load joins. Moving the boundary changed a base register and fixed every register number in one function. A global passed straight to a static inline loads with one lwz, while a local initialiser gives addi plus lwz. An accessor such as `sceneRecord(node, idx)` that returns `graphicsRelatedArray[firstHandle + idx]` gained 20 to 25 points on three callbacks. When the target computes a table address first, pass the table first to a static inline helper (86 to 100).
-seen: game/game/minigame/bobomb_derby, menus/menus/text_8782C, eleven-small pass (playPlayerSelectedSound), twelve-small-DOL-files pass (File_0x800bd8c4)
+seen: game/game/minigame/bobomb_derby, menus/menus/challenge/challenge_map_hud, eleven-small pass (playPlayerSelectedSound), twelve-small-DOL-files pass (File_0x800bd8c4)
 
 ### Call sits in the wrong place relative to locals or loads → move the call up to where the target has it
 The target runs a call before a read or a local that comes after it in source. Moving `getOverlay()` ahead of the locals took one routine from 90.3 to 97.0. Writing a random roll as its own statement before the jitter fields took a function from 93.62 to 97.15, because the target does not keep the jitter in a register once rand runs. Check the call order in the asm before changing locals.
@@ -231,7 +231,7 @@ seen: main/C3/actor/act
 ### Parameter is copied to a second saved register before a loop (`mr r31, r30`) → match its type to the callee's, `int` against `s32`
 fn_800B3C04 passed an `int slot` to `checkObjectVisibility(s32 slot, ...)`. `s32` is `long`, so MWCC makes a converted copy with its own register and hoists it out of the loop. Declaring the parameter `s32` removed the copy (98.69 to 99.77), and swapping two initialised declarations finished it.
 The same split shows on a `u8` parameter passed to several callees: its zero-extension is reused only between uses converted to the same type. In fn_2_8D270, prototyping setHandModelAttached and fn_80014990 with `int` (fn_80014990 is defined with `int index`) let one `clrlwi` serve the last three calls, 99.79 to 99.96.
-seen: main/C3/actor/act, menus/menus/rep_0F60
+seen: main/C3/actor/act, menus/menus/challenge/challenge_map_models
 
 ### Long sum adds its first term last → put the constant or pointer first in the sum
 MWCC holds back the first term of `a + b + c + ...` and adds it at the end. In the target's `a + b + ... + f + round + sizeof(Actor)`, `sizeof(Actor)` is the first term in the source. A pointer plus several sizes needs no parentheses: `(u8*)base + a + b + c` gives `(a + b + c) + base`. A rounded size computed in the middle of the sum went into its own local first (maybeProcessActLayout, 96.64 to 98.11; moving the pointer assignment above a store gave 100).

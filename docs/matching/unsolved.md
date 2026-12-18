@@ -33,15 +33,15 @@ seen: game/game/stadium/sta_c4, game/game/stadium/sta_c2, bowser, game/game/stad
 
 ### Only register numbers differ, instructions match → permutation search plateaus; stop after a few variants
 `_OSAllocFromHeap` plateaued at 93.68% under declaration, expression and statement permutations, and a 216-combination brute force. `fn_1_5544` stayed at 94.76% after four variants. The target hoists two `lis` high halves into callee-saved bases, and ours hoists one and rematerializes the other. Spill-slot offset comparison is untested.
-seen: main/Unknown/File_0x800acf14, debug/debug/rep_0138, menus/menus/rep_1028, game/game/stadium/sta_c1 and 4 more
+seen: main/Unknown/File_0x800acf14, debug/debug/rep_0138, menus/menus/challenge/challenge_map_objects, game/game/stadium/sta_c1 and 4 more
 
 ### Float constant register, load order or reuse differs → no lever yet
 The f0 zero constant `lbl_3_rodata_B20` sits in f0 at 27 of 31 sites in the target and at one site in ours. Ours gives it the highest free volatile FPR, the target the lowest. A named `f32 zero` local dropped `fn_3_3C270` from 99.74 to 92.26. The target reloads a float constant at each use in a loop (`fn_1_21040`), and ours keeps one copy. A `-1.0` constant swaps registers with `v.x` in `fn_2_6A708`, and `*=`, `-1*v` and comma forms did not fix it.
-seen: game/game/fielding/fielder, debug/debug/rep_7730, menus/menus/rep_0B08, debug/debug/rep_7920 and 3 more
+seen: game/game/fielding/fielder, debug/debug/rep_7730, menus/menus/challenge/challenge_map_actors, debug/debug/rep_7920 and 3 more
 
 ### Target reloads a global or field that ours forwards or CSEs → no lever yet; store-alias hypothesis untested
 In `processScoreChanges` the target reloads `g_BallsStrikesOuts.outs` for `outs + runnersOut >= 3`. Operand order, `+=` and casts did not change it, and inverting the `if` lost points (95.9). The target also reloads `g_TeamManagement` fields after stores to it. The untested hypothesis is that it treats those stores as aliasing everything. Deleting the final `charSel[port] = 0xFF` store moved `fn_8005CCE4` from 91.95 to 93.93, so that store drives the CSE.
-seen: game/game/match_setup/match_flow, main/Unknown/team_management_screens, game/game/practice/practice_model_load, menus/menus/rep_0788 and 3 more
+seen: game/game/match_setup/match_flow, main/Unknown/team_management_screens, game/game/practice/practice_model_load, menus/menus/challenge/challenge_board and 3 more
 
 ### Constant offset folded into a load, or kept as a separate add → no lever yet
 Usually ours folds the offset into `lhzu` or a relocation, and the target keeps base and offset apart for `lhzx` and `sthx`. Forms with a `count` pointer, a do/while or a `u16 *` cast scored 49 to 53 or lower. In `barrel_batter` ours folds `0x890` into a hoisted base, which costs one `addi`. In `m_sound` the target uses `lwz rD, sym@l(rB)` for a member at offset 0. In `main_menu` the reverse holds: the target folds `+0x10` into the relocation.
@@ -51,15 +51,15 @@ seen: menus/menus/text_50898, menus/menus/main_menu, game/game/minigame/barrel_b
 ### Dead load, compare or clamp kept by target, removed by ours → only volatile locals keep it, at a cost
 The target keeps a `lwz` from field `+0x34` that nothing reads, and keeps two dead score clamps (0..99). At `-O4` an unused local is deleted. Plain locals, static inline clamps and dead `if (debug)` calls are removed too. Volatile locals keep the clamps but add stack stores. A zero-trip `for` kept the compares with loop residue.
 particle_effects fn_800324EC keeps a dead camera-translation Vec copy and a 32-word colour fill (31 unrolled stores plus a one-iteration remainder that reloads `colors[0]`). A volatile array keeps the stores (85.62) but not the loop shape; `colors[0] = c; for (i = 1; ...) colors[i] = colors[0];` came closest in shape (85.07).
-seen: debug/debug/rep_7BF0, debug/debug/rep_7730, menus/menus/rep_08E8, menus/menus/text_0323C, main/Unknown/particle_effects and 1 more
+seen: debug/debug/rep_7BF0, debug/debug/rep_7730, menus/menus/rep_08E8, menus/menus/character_select/character_select, main/Unknown/particle_effects and 1 more
 
 ### Loop test or pointer walk form differs → no lever yet
 The target for `fn_2_7302C` is not a ctr loop. It branches to the test with `b`, then uses `cmpw` and `blt`. The `for`, `while`, `break` and inlined-bound forms all gave a ctr loop. In the 0xA8-element clear loop, a plain `i++` loop keeps the guard but pairs the store addresses wrong, and a hand-unrolled `i += 8` body drops the guard. In `File_0x80048eb8` the target walks the array with a ctr-driven pointer, and a `for` over `u8` pointers is untried. In DecompressDiskData the target runs a variable-count byte copy as a guardless, un-unrolled `mtctr`/`bdnz`, with r28-r30 saved but unused; every `for`/`while` unrolled 8x with a guard, every do/while kept `subic.`/`bne`, and compilers GC/1.3.2 to 3.0a3 agree, so the original loop may have been inline asm.
-seen: menus/menus/text_71EC4, menus/menus/text_50898, main/Unknown/File_0x80048eb8, main/Unknown/File_0x80020048 and 2 more
+seen: menus/menus/character_select/character_select_overlay, menus/menus/text_50898, main/Unknown/File_0x80048eb8, main/Unknown/File_0x80020048 and 2 more
 
 ### Float pool value or placement differs → no lever yet
 The 0x4330 bias is pooled as its own anonymous constant. Declaring it `extern const f32` forces an `fsub` and `frsp` path that scores lower. The f64 bias `lbl_2_rodata_10A0` is anonymous in ours and named in the target. In `fn_3_C1C18` the target pools 512 before 100, and folding `scale` in fixed that order but dropped the function from 93.72 to 93.14. A literal `1.4` pools one ulp low, and no tried form gives the target's value.
-seen: game/game/fielding/fielder_ai, menus/menus/rep_1028, game/game/stadium/sta_c1, game/game/stadium/sta_c3
+seen: game/game/fielding/fielder_ai, menus/menus/challenge/challenge_map_objects, game/game/stadium/sta_c1, game/game/stadium/sta_c3
 
 ### Extra or missing extsb, or a clrlwi mask, on a narrow type → no lever yet
 In `handleBodyCheck2` the target runs `extsb.` on the raw byte of `g_FieldingLogic.baseFielderIsOn` for the compare, and `extsb` again for the value. Ours does one extension and an `mr`. In `wallJumpSOmething3` the target masks a return with `clrlwi rN, r3, 25`. s8 scored 99.57 and u8 99.54, which hints at a 7-bit field or narrow enum on the callee's return type. This is unconfirmed.
@@ -82,8 +82,8 @@ Ours saves one more register than the target in `fn_1_25F98`, `fn_1_23B54` and `
 seen: debug/debug/rep_7730, game/game/stadium/sta_c2, main/Unknown/File_0x80058394
 
 ### Branchless select in ours, branch in target before a call → no lever yet; measure both
-Every ternary in `applyChargeAnimationEffect` and `charge_effects` compiled to a branchless select. The statement form `x = a; if (c) x = b;` before the call gives the target's branch, but scored about 2 points lower at that call site, so the ternary won there. Splitting the call into `if` and `else` duplicates the call and scored 86.36. In `rep_0788` the target sets the first four arguments before the ternary's compare, and every variant tried scored lower.
-seen: game/game/batting/charge_effects, applyChargeAnimationEffect, menus/menus/rep_0788
+Every ternary in `applyChargeAnimationEffect` and `charge_effects` compiled to a branchless select. The statement form `x = a; if (c) x = b;` before the call gives the target's branch, but scored about 2 points lower at that call site, so the ternary won there. Splitting the call into `if` and `else` duplicates the call and scored 86.36. In `challenge/challenge_board` the target sets the first four arguments before the ternary's compare, and every variant tried scored lower.
+seen: game/game/batting/charge_effects, applyChargeAnimationEffect, menus/menus/challenge/challenge_board
 
 ### Loop unroll shape differs → no lever yet
 The target unrolls a 13-trip attribute loop 6 times with `mtctr 2` and a peeled tail, and no tried loop shape unrolled it. A one-pass loop in `fn_80018DEC` is unrolled 8 times with a remainder in the target. An unrolled 16-byte option copy hoists every load before the stores.

@@ -11,7 +11,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "game/challenge/challenge_state.h"
 #include "Unknown/mb_subfunc.h"
-#include "menus/text_00110.h"
+#include "menus/menu_boot.h"
 #include "musyx/musyx.h"
 #include "menus/css_work.h"
 

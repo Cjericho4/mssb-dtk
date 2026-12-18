@@ -53,7 +53,7 @@ seen: main/Unknown/File_0x800dfdd4, game/game/fielding/fielder, game/game/baseru
 
 ### Hand-copied helper body scores low at its call sites → call the real helper
 A hand copy drifts from the real body and can carry a real bug. Calls scored higher in most logged cases. Writing the expression out at each site scored lower than the call. A `static inline` wrapper around other helper calls was not inlined (spline2D), so call those helpers directly. Exceptions are in the call versus copy entry.
-seen: game/game/baserunning/runner, game/game/stadium/sta_c5, menus/menus/rep_08E8, menus/menus/text_00110 and 8 more
+seen: game/game/baserunning/runner, game/game/stadium/sta_c5, menus/menus/rep_08E8, menus/menus/menu_boot and 8 more
 
 ### Empty stub callee is inlined away with its call → implement the callee
 An empty `return;` or `return 0;` callee loses its call and test in the caller, and the caller's score falls. MWCC removes a same-file stub as having no effect. A cross-file stub keeps the call. A partial body of about 1.5 KB kept the call and took two callers from 23% and 59% to 100%. Judge callers only after their callees have bodies.
@@ -156,7 +156,7 @@ seen: debug/debug/rep_0138, debug REL
 
 ### Argument setup before a bl differs from the prototype → match the prototype's type
 The target sets `li r3, 0x40` right before `bl`. An existing `s32` prototype from another unit matched that and took a function from 96.63 to 100. `LITInitColor` takes a pointer in the SDK header, but the target passed the colour by value. A `static inline setLightColor` that takes the struct by value matched, and fn_2_48DB4 reached 100%.
-seen: menus/menus/rep_1028, menus/menus/rep_08E8
+seen: menus/menus/challenge/challenge_map_objects, menus/menus/rep_08E8
 
 ### Unused call result looks redundant → keep the call
 The inlined roster-slot search in fn_2_7F714 has an unused result. The target keeps its otherwise dead comparisons, so removing the call cost points. Check the original assembly before removing such a call.

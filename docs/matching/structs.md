@@ -46,11 +46,11 @@ seen: game/game/fielding/fielder, game/game/minigame/barrel_batter, game/game/st
 
 ### Indexed load shape differs (addis/addi/lwzx vs folded lwz) → measure the typed index against the byte-offset form
 Typed indexing folds the offset into `add; lwz 8(rX)`, and a typed extern can fold a displacement into one lwz. Byte-offset forms (`*(T**)((u8*)base + ...)`) give `addi; lwzx` or `lbzx`. A 2-D table `table[a][b]` scored 42.26, a flat offset 84.35 and a byte view 92.90. A typed s16 index on a recruitment table gave 76.4 and the byte form stayed. Mixing the two forms in one function cost points. Pick per function from the target's instructions.
-seen: main/Unknown/model, menus/menus/rep_0B08, menus/menus/rep_0AB0, menus/menus/text_42BE8 and 4 more
+seen: main/Unknown/model, menus/menus/challenge/challenge_map_actors, menus/menus/records_screen, menus/menus/text_42BE8 and 4 more
 
 ### Global access through a cast gives base-in-r0 codegen → declare the global as an array of the struct
 `(PadInput *)&AtBat_ButtonInput1` scored 86.8. `extern PadInput AtBat_ButtonInput1[4]`, indexed directly, scored 97.4 and matched the target's addressing. An extern struct's fields (`lbl.field`) gave the target's lwz; sth; cmplwi order where a pointer local did not. A store through a cast (`((PadInput *)&g_PadInput)[port].rep |= ...`) also counts as an unknown store: MWCC forgets the values it forwarded from earlier pointer-global stores and reloads them, where the target keeps them in registers. Declaring `g_PadInput` as `PadInput[4]` in `UnknownHomes_Static.h` took fn_2_54BB0 from 88.03 to 95.33 and changed no other unit.
-seen: menus/menus/menu_camera, menus/menus/rep_0AB0, menus/menus/text_3C03C, Unknown/File_0x800a7670, menus/menus/dictionary
+seen: menus/menus/menu_camera, menus/menus/records_screen, menus/menus/text_3C03C, Unknown/File_0x800a7670, menus/menus/dictionary
 
 ### Pointer local for an array element vs plain indexing → measure both
 These levers conflict and each won somewhere. Constant indices into one global array: plain access gave 100 and a pointer local per element gave 92.43, because the pointer reloads lis/addi. One element used many times at a variable index: `Runner *r = &g_Runners[i];` was right. `scoutState.entries[i]` indexing took a function from 88.3 to 99.8. A `CharacterStats *` local into inMemRoster did not match, and direct `inMemRoster[team][player]` did.
@@ -100,7 +100,7 @@ seen: main/Unknown/File_0x80024d2c, main/Unknown/team_management_screens, main/U
 
 ### Struct passed or assigned by value gives a different copy or register → pass or assign by value
 A by-value Vec parameter is a private copy, so the compiler knows the source cannot alias the destination. `fn_3_C48D0(handle, Vec pos)` went from 98.80 to 100. A GXColor argument must be by value, as in `GXSetTevColor`. A local prototype with the wrong argument type gives the wrong ABI, since a struct argument passes its address.
-seen: game/game/stadium/sta_c1, stadium_draw, menus/text_1B1BC, game/game/stadium/sta_c4
+seen: game/game/stadium/sta_c1, stadium_draw, menus/challenge/challenge_screen, game/game/stadium/sta_c4
 
 ### Huge global object load moves past stores, or a just-stored field is forwarded where the target reloads it → file-local view under 0xFFFF bytes
 MWCC 2.6 schedules a load past stores into a .bss object only when its declared size is 0xFFFF bytes or more. With the full-size struct every shape hoisted the load (68%). Any size from 0xFFFE down gave 100%. In starMenuCursor, `prev = cur; cur -= n;` forwarded `cur` from a register, and the smaller view gave 87.1 to 99.95. The view also changes CSE: with the full g_TeamManagement, `zMenuPageLoaded[port]` came out as `lbzu` and the cursor read re-added the port; with the view both shared one `base + port` register (91.4 to 93.4, 95.6 to 97.6). The reverse symptom has the same cause: where the target stores a g_TeamManagement field and reloads it (`sth; lha` on one address) and ours forwards the register (`extsh`), the view gave the reload (drawStarProgressionMenu 83.56 to 96.02).
@@ -112,11 +112,11 @@ seen: main/Unknown/File_0x80034f50, main/Unknown/File_0x80069b68, game/game/stad
 
 ### Constant offset folds into the base the wrong way → keep the offset in the load
 `entry += 0xA0` with `+0x24` kept in the load matched. Folding the offset into the pointer advance added an extra addi. An int-parameter helper also blocks the fold the target does, so it stays only where it scores better.
-seen: menus/menus/text_0323C, menus/menus/text_71EC4
+seen: menus/menus/character_select/character_select, menus/menus/character_select/character_select_overlay
 
 ### Raw byte offset into a struct array reassociates → take the element address, add the field offset, then index
 `((s8 *)c)[idx*0x34 + 9 + row*2]` gave 98.3 because MWCC reassociated the sum. `(T *)((u8 *)&c->characters[idx] + 9)` then `[row]` reached 100 in three functions. A cast on an already typed pointer folds the member offset into the index, which helps only where the target shows that form.
-seen: menus/menus/rep_0788, debug/debug/rep_0610
+seen: menus/menus/challenge/challenge_board, debug/debug/rep_0610
 
 ### Second struct view of one block gives the wrong code → derive the second view from the first
 Writing ctxB as `ctxA + 0xD80`, with the stores in the target's order, took a function from 63.33 to 100. A byte-pointer stride store with the 0x120 store first gave 93.33, and a separate offset variable gave 61.67.
@@ -128,7 +128,7 @@ seen: game/game/fielding/fielder, game/game/baserunning/runner
 
 ### Source-local struct has missing or wrong fields → use the canonical type and the measured offsets
 A drawing node with correct comments but missing fields put timer, frame and phase at the wrong offsets. The measured fields lifted 85.91 to 89.62. The existing `ScreenTextPool.textBanks` and `TextBank.strings` made a pointer helper exact. A typed record hypothesis for fn_2_5853C lowered its score and was dropped.
-seen: menus/text_3E38C, menus/text_1B1BC, menus/text_50898
+seen: menus/text_3E38C, menus/challenge/challenge_screen, menus/text_50898
 
 ### Pointer chain into a byte array emits separate offset loads → index the byte array with the combined offset
 `*(s16 *)&source[off + field]` gives one source-plus-offset address and one field load. `*(s16 *)(source + off + field)` emitted separate offset loads. fn_2_5853C went from 88.2 to 99.66.
@@ -140,7 +140,7 @@ seen: main/Unknown/File_0x80037054
 
 ### Indexed byte store or chained element access gives immediate-offset form → flat byte-offset expression or named element local
 `((u8 *)base)[idx * 0xBC + 0x2294] = val;` gives the target's mulli, addi, stbx sequence, and two functions went from 30.71 to 100. For `elems[obj->index].field` in a call argument, a named `UnkElem90 *e` local gave the target's indexed load (91.06 to 100).
-seen: menus/menus/rep_1028
+seen: menus/menus/challenge/challenge_map_objects
 
 ### Ghidra array bound or layout does not match the code → size from the bytes the code touches
 Ghidra gave `controllerInputs` as `[2]`, but it is indexed by port with stride 6 over 4 ports, so it needs `[4]`. Ghidra's type cache can expand padding into named members with the same offsets and size. Re-diff after each expansion. Offsets and sizes held up. Array bounds did not.

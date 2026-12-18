@@ -7,7 +7,7 @@
 #include "Unknown/File_0x800204cc.h"
 #include "challenge/challenge_progress.h"
 #include "menus/text_44F14.h"
-#include "menus/text_71EC4.h"
+#include "menus/character_select/character_select_overlay.h"
 #include "menus/menu_work.h"
 
 typedef struct MenuFlowItem {

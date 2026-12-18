@@ -12,7 +12,7 @@
  *   models. Per-slot fields are indexed by model slot (port on captain
  *   select).
  * Each file declares its own extern. Most declare the struct types below.
- * text_0323C.c still declares both as u8 arrays, because the struct form
+ * character_select/character_select.c still declares both as u8 arrays, because the struct form
  * changes the codegen of several of its functions; it uses the byte-offset
  * #defines and accessor macros below (menu_camera.h style), and the
  * CSS_WORK_VIEW / CAP_SELECT_STATE_VIEW casts in functions where the typed
@@ -173,7 +173,7 @@ typedef struct CapSelectState {
     /* 0x52 */ u8 _52[2];
 } CapSelectState; // size: 0x54
 
-/* Typed views for files that declare the blocks as u8[] (text_0323C.c). */
+/* Typed views for files that declare the blocks as u8[] (character_select/character_select.c). */
 #define CSS_WORK_VIEW         (*(CssWork *)cssWork)
 #define CAP_SELECT_STATE_VIEW (*(CapSelectState *)capSelectState)
 

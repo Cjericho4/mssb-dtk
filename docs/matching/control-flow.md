@@ -52,7 +52,7 @@ seen: main/Unknown/movie, game/game/stadium/sta_c2, main/Unknown/File_0x8003ae64
 ### Dense case set expected as a jump table → plain switch with the same dense values
 A plain switch over dense enumerators emits the `cmplwi` bound check, `lwzx`, `mtctr` and `bctr` the target shows, with the table in `.data`. atBat_Pitcher went from 0% to 100% `.data` and to 100% overall this way. The same held in stadium_framework.
 Do not declare a `jumptable_*` symbol in C. A `.data` section that holds only that symbol needs only the switch.
-seen: game/game/pitching/pitcher, game/game/stadium/stadium_framework, debug/debug/rep_7730, menus/menus/rep_0788
+seen: game/game/pitching/pitcher, game/game/stadium/stadium_framework, debug/debug/rep_7730, menus/menus/challenge/challenge_board
 
 ### Early return guard has the wrong polarity → positive if with the body inside, else return
 When the target falls into the body, a negated early return gives the wrong branch sense or a separate exit block. `if (emitter == NULL) return;` written as `if (emitter != NULL) { ... } else { return; }` moved fn_3_16CC2C from 97.86 to 98.22. Writing `if (z > lo && z < hi) { action }` took one function from 70.52% to 98.03%. Building inside the if and returning in the else took fn_3_F6504 from 95.10% to 100%.
@@ -67,7 +67,7 @@ seen: game/game/fielding/fielder, game/game/fielding/fielder_ai, game/game/baser
 ### Several exits to one shared epilogue → one exit: goto end, do/while break, or one return variable
 Each textual return costs an 8-byte exit block, and the target branches to one epilogue. An if/else-if chain that ends in one `return 1;` moved fn_3_46688 from 93.09% to 96.58%. `ret = N; break;` with one `return ret;` matched the target's single r3 preload, while separate `return N` cases scored lower. Three source forms of the tail `if (bit & 2) return 3; return -1;` all gave the same `beqlr` shape, and the early-return form was the worst.
 When several conditions share one exit, `goto end; ... end: return result;` gave the target's branch layout for two functions. A `return width;` in the middle of a `while (1)` left an extra `blr`, and `case 0: goto done;` with `done: return width;` after the loop fixed a 112 B object against 108 B.
-seen: game/game/fielding/fielder, menus/menus/text_8782C, main/Unknown/model, menus/menus/main_menu, and 4 more
+seen: game/game/fielding/fielder, menus/menus/challenge/challenge_map_hud, main/Unknown/model, menus/menus/main_menu, and 4 more
 
 ### Shared exit reached from many sites → measure the goto against flag and structured forms
 Structured forms duplicate or misorder the shared exit block. Across 19 audited sites, 7 structured forms tied or won and 11 lost. skipPush went from 96.95% to 76.56% and ballLoose from 94.95% to 74.57% when structured. A goto out of nested loops scored 92.78%, a flag 89.73%, and an inline helper tail 17.74%, and the flag form also changed the stack frame size (1504 B vs 1492 B).
@@ -79,7 +79,7 @@ seen: main/Unknown/movie, game/game/fielding/fielder, game/game/baserunning/runn
 An empty `case N: break;` changes the compare tree. Empty labels for skipped values force a linear compare chain, while a sparse set (real cases plus the boundary) gives a jump table. Listing every intermediate value turned a jump table into a chain. Cases 0 to 7 with empty breaks for 1, 3, 4 and 0x25 matched a 15-function group.
 An extra leaf hurts: the target had 6 as the only label between 5 and 0x25, so an extra `case 7:` cost two functions. Removing it took both from 98.89% to 100%. An empty `case 0x25: break;` at the end of a switch is dropped, so group it with the other no-op labels. Root of a unit switch was wrong without empty `case 4`. A stray empty `case 3:` beside `case 1:` added one compare to the tree; dropping it took fn_2_34F6C from 95.62% to 100%.
 In `fn_2_978`, keep separate breaks for 2 and 8. Let 3 through 6 take the default. All six reach the same store. Grouping 2 through 6 generates a comparison tree. Check both ten-entry tables after the roster descriptor at `.data+0xC8`. The inlined copy in `fn_2_794` uses `0xD8` and `fn_2_978` uses `0x100`.
-seen: menus/menus/text_00110, menus/menus/rep_0788, menus/menus/rep_0AB0 (former text_5E84C and text_636A4), menus/text_35EC0, menus/text_33E70, and 4 more
+seen: menus/menus/menu_boot, menus/menus/challenge/challenge_board, menus/menus/records_screen (former text_5E84C and text_636A4), menus/text_35EC0, menus/text_33E70, and 4 more
 
 ### Target repeats a block in each arm → copy the block into each arm
 MWCC does not tail-merge duplicate blocks. A shared bool for two arms stayed at 67.78%. Copying the release block into each arm gave 73.04%, and nesting each guard around its copy gave 79.23%. Four record-block copies in the target, one per branch, moved from 39.06 to 69.14 with a macro per branch.
@@ -152,7 +152,7 @@ seen: game/game/fielding/fielder, game/game/fielding/fielder_ai, menus/menus/cap
 ### Field or call re-tested without reload in the target → flat if/else-if, or re-read the global
 Where the target re-tests a field with no reload (`cmplwi r3,0; bne`), nested if/else or a fresh reload gave spurious DELETE, REPLACE and INSERT rows. Flattening the first two arms moved fn_3_40D88 from 95.36% to 100%. Nested ifs where the target has an else-if chain scored 81.37%, plain `else if` 97.20%, and `else if` with explicit guards on the last arms 99.07%.
 Calls in one condition hoist badly. `fn_2_68670(0) == 1 && fn_2_68690(0) == idx` matched only after both values were read into locals inside the `if`.
-seen: game/game/fielding/fielder, game/game/baserunning/runner, menus/menus/rep_0B08, and 1 more
+seen: game/game/fielding/fielder, game/game/baserunning/runner, menus/menus/challenge/challenge_map_actors, and 1 more
 
 ### Success path or shared tail in the wrong place → move it to the target's position and goto into it
 The last textual block falls into the epilogue. Moving the success body behind `goto found;`, after `return 0;`, made `return 1;` last and took clamberCheckCatch from 91.01% to 97.30%. Put the success path last when the target does.
@@ -171,7 +171,7 @@ seen: main/Musyx/snd_midictrl
 
 ### Extra unreachable `b` after a switch → empty case above the highest handled label
 The target has an unreachable `b` after a switch dispatch. `default: break;` left it unchanged in two functions. Adding an empty `case 3: break;` after the highest handled case took one function to 100, after about 30 variants of the 0/1 bodies.
-seen: debug/debug/rep_0138, menus/menus/text_82CF0, and 1 more
+seen: debug/debug/rep_0138, menus/menus/stadium_select/stadium_select_ui, and 1 more
 
 ### Return value already in r3 gets an extra move before the epilogue → return the existing value
 When a function returns a pointer that is already in r3, the target gives an lr-first epilogue with no extra code (99.73% to 100%). `return src` or `return NULL` adds an `mr` or `li`.
@@ -201,4 +201,4 @@ seen: menus text_60F7C
 
 ### Return-only loop one blr too long, 4-byte blr symbol after it → the blr is its epilogue: delete the stub
 MWCC puts an unreachable `blr` after a `for (;;)` loop whose only exits are `return`s inside it. dtk split that byte off as its own 4-byte function, so the draft carried an empty stub for it and came out 4 bytes long per function (objdiff "extra trailing blr", 97-98%). Deleting the three stubs and adding 4 to each function's size in symbols.txt took fn_2_512C0, fn_2_513E8 and fn_2_51470 to 100% and the Matching link to `4 files OK`. First check that nothing references the stub symbol.
-seen: menus text_4D960
+seen: menus challenge/challenge_message

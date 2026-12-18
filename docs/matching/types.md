@@ -120,7 +120,7 @@ seen: debug/debug/rep_7730, game/game/fielding/fielder, game/game/stadium/sta_c1
 
 ### Pointer compared with cmplwi, pointer difference folded to a constant, or pointer declared with a cast → void *, u32 casts, or a typed pointer declaration
 A bss word compared with cmplwi needed `void *` (94.55% to 95.45%). A char pointer difference folds to `li 6`, so cast both sides to u32. A struct pointer declared `T *` gives slwi, add and lwz with displacement, where a cast gives slwi and addi.
-seen: debug/debug/rep_0610, main/Unknown/spani_default, menus/menus/captain_select/captain_select, menus/menus/text_00110, and 4 more
+seen: debug/debug/rep_0610, main/Unknown/spani_default, menus/menus/captain_select/captain_select, menus/menus/menu_boot, and 4 more
 
 ### Loop counter or index signedness changes the loop compare → u32 for cmplwi bounds, s32 for index forms; measure each
 A `u32` counter matched `cmplwi 0x64` in chain_chomp_sprint. A signed `%` kept a toggle loop exact (58.19% to 98.25%). An `(s32)` cast on a counter fixed a register but moved a later `li`. An `int` index gave `add` and `lhau` where `s32` gave the shared base with `lhax`.
@@ -192,11 +192,11 @@ seen: game/game/minigame/barrel_batter, main/Unknown/File_0x80008E00, main/Unkno
 
 ### Sentinel compare on an unsigned value (-1, 0xFF, 0xFFFF) → compare the target's immediate form, and return BOOL
 `val != -1` on an unsigned byte is a different compare from `val != 0xFF`. An int helper returning 0xFFFF on a miss matched cmplwi 0xffff (99.87%, against 98.96% for a u16 helper).
-seen: main/Unknown/File_0x80062be4, main/Unknown/File_0x80069b68, menus/menus/text_0323C, Unknown/File_0x80062764.c
+seen: main/Unknown/File_0x80062be4, main/Unknown/File_0x80069b68, menus/menus/character_select/character_select, Unknown/File_0x80062764.c
 
 ### Signed value compared with an unsigned frame, global or threshold → keep the threshold signed, or sign-extend the stored value
 The frame comparison promotes a signed threshold to unsigned, as the target does. Recruitment compares a sign-extended stored captain with an unsigned global. A u16 cast truncated negative limits, so the signed table load stayed.
-seen: main/Unknown/File_0x80058050, menus/text_44F14, menus/text_35EC0, rep_0788
+seen: main/Unknown/File_0x80058050, menus/text_44F14, menus/text_35EC0, challenge/challenge_board
 
 ### Inlined helper leaves a clrlwi, or changes parameter registers → return BOOL, E(u8, BOOL), or u32 from a u8 local
 A `u8` return from an inlined callee left a clrlwi after the call. E(u8, BOOL) removed it (98.04% to 99.25%). An int return from an inlined helper matched a 16-bit compare before truncation (85.04% to 99.93%).
@@ -226,7 +226,7 @@ seen: game/game/ball/ball_physics
 ### Same code, scheduling of address loads differs after an inlined `!= -1` test on a u32 → compare against 0xFFFFFFFF (the SDK sentinel)
 fn_2_E84 inlines stopMenuMusicSlot, which tests a u32 sequence ID. With `!= -1` every instruction matched but the lis/addi address chains were scheduled around the stmw differently (88.75%). Writing the musyx `SND_SEQ_ERROR_ID` (0xFFFFFFFF) gave 100%; the standalone helper scored the same both ways, and stores of -1 made no difference. The two literals have the same value but a different type (int vs unsigned), which moves the expression tree. Try the header's unsigned sentinel before reordering statements.
 The same kind of swap in inpSetMidiCtrl came from a masked byte compare: `table[i] != (value & 0x7f)` loaded the table address one or two instructions early (98.78), and `table[i] != (u8)(value & 0x7f)` gave 100.
-seen: menus/menus/rep_01A0, main/Musyx/snd_midictrl
+seen: menus/menus/menu_music, main/Musyx/snd_midictrl
 
 ### Target divides by 125000, or multiplies a 64-bit value by 1000000 → SDK time macros on an OSTime
 `lwz 0xF8(0x80000000); srwi 2; mulhwu 0x431BDE83; srwi 15; bl __div2i` is `ticks * 8 / (OS_TIMER_CLOCK / 125000)`, which is `OSTicksToMicroseconds(ticks)`. Write the macro on an OSTime local or expression. Two u32 fields that are added with a manual carry are one u64. Fixing both in movie.c took MovDecodeThread 30.87 to 53.73 and showed a term the draft had left out. `tools/match_divisors.py` finds these.

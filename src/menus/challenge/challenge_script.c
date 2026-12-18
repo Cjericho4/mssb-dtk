@@ -1,0 +1,1084 @@
+#define SQRT2_LINKAGE static
+#include "menus/challenge/challenge_script.h"
+#include "text/text.h"
+#include "game/match_setup/match_loading.h"
+#include "Unknown/graphic.h"
+#include "Dolphin/vec.h"
+#include "Unknown/File_0x800b0a14.h"
+#include "game/challenge/star_mission_data.h"
+#include "game/UnknownHomes_Game.h"
+#include "challenge/challenge_progress.h"
+#include "menus/text_3A8FC.h"
+#include "menus/text_3C03C.h"
+#include "menus/text_3E38C.h"
+#include "menus/text_37F04.h"
+#include "menus/text_42BE8.h"
+#include "menus/text_44F14.h"
+#include "menus/text_50898.h"
+#include "menus/menu_work.h"
+#include "HugeAnimStruct.h"
+#include "static/UnknownHomes_Static.h"
+
+// Local prototypes and externs for symbols owned by other units.
+void fn_2_399C0(void);
+void fn_2_3BD88(void);
+void fn_2_72054(s32 index, u8 state);
+void fn_80062890(s32 arg);
+void fn_800111B4(void *bank);
+void fn_2_20218(void);
+void fn_2_1BF50(void);
+void fn_2_1BFD0(void);
+void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
+void *memcpy(void *dest, const void *src, u32 n);
+
+typedef struct ChallengeScriptWork {
+    /* 0x000000 */ u8 _000000[0x197684];
+    /* 0x197684 */ s32 *script;
+    /* 0x197688 */ s32 savedOpcode;
+    /* 0x19768C */ s32 delay;
+    /* 0x197690 */ s32 _197690;
+    /* 0x197694 */ BOOL finished;
+    /* 0x197698 */ u8 _197698[0x1976E4 - 0x197698];
+    /* 0x1976E4 */ s16 _1976E4;
+    /* 0x1976E6 */ u8 _1976E6[0x197740 - 0x1976E6];
+    /* 0x197740 */ E(s16, BOOL) counterDone;
+    /* 0x197742 */ u8 _197742[0x19774C - 0x197742];
+    /* 0x19774C */ s16 _19774C;
+    /* 0x19774E */ s16 _19774E;
+    /* 0x197750 */ u8 _197750[0x19783D - 0x197750];
+    /* 0x19783D */ u8 _19783D;
+    /* 0x19783E */ E(u8, BOOL) confirmed;
+    /* 0x19783F */ E(u8, BOOL) skip;
+    /* 0x197840 */ u8 _197840[0x197844 - 0x197840];
+    /* 0x197844 */ u8 _197844;
+    /* 0x197845 */ u8 _197845[0x197857 - 0x197845];
+    /* 0x197857 */ s8 _197857;
+    /* 0x197858 */ u8 _197858;
+    /* 0x197859 */ u8 _197859;
+    /* 0x19785A */ u8 _19785A[0x197863 - 0x19785A];
+    /* 0x197863 */ s8 activePort;
+    /* 0x197864 */ u8 _197864[0x1978C7 - 0x197864];
+    /* 0x1978C7 */ s8 previousFlags[20];
+    /* 0x1978DB */ s8 newEntries[20];
+    /* 0x1978EF */ s8 newEntryCount;
+} ChallengeScriptWork;
+
+extern ChallengeScriptWork *lbl_2_bss_1A824C;
+extern ChallengeState *lbl_2_bss_1A8248;
+extern u8 *lbl_2_bss_1A8234;
+extern u8 *lbl_2_bss_1A8230;
+extern u8 lbl_803C6CF8[];
+extern u8 menuNumber[];
+extern u8 challengeDialogueTextFileDescriptor[];
+extern s16 lbl_2_data_36EC[];
+
+s32 lbl_2_data_124A8[44] = {
+    1, 66, 1, 67, 66, 2, 68, 100, 63, 926, 68, 330,
+    64, 68, 700, 63, 927, 67, 64, 69, 3, 80, 65, 928,
+    3, 80, 85, 3, 1, 65, 929, 3, 80, 85, 3, 1,
+    65, 930, 3, 120, 85, 3, 1, 2,
+};
+
+s32 lbl_2_data_12558[48] = {
+    1, 66, 1, 67, 66, 2, 68, 100, 63, 936, 68, 330,
+    64, 68, 700, 3, 80, 63, 937, 3, 80, 67, 64, 69,
+    3, 80, 65, 938, 3, 60, 85, 3, 1, 65, 939, 3,
+    60, 85, 3, 1, 65, 940, 3, 60, 85, 3, 1, 2,
+};
+
+s32 lbl_2_data_12618[4] = {
+    1, 27, 6, 2,
+};
+
+s32 lbl_2_data_12628[4] = {
+    1, 30, 6, 2,
+};
+
+s32 lbl_2_data_12638[2] = {
+    1, 2,
+};
+
+s32 lbl_2_data_12640[18] = {
+    1, 9, 10, 28, 6, 49, 50, 86, 87, 106, 104, 105,
+    88, 89, 108, 109, 74, 2,
+};
+
+s32 lbl_2_data_12688[18] = {
+    1, 9, 10, 28, 6, 49, 50, 96, 97, 106, 104, 105,
+    88, 89, 108, 109, 74, 2,
+};
+
+s32 lbl_2_data_126D0[14] = {
+    1, 29, 6, 51, 52, 106, 104, 105, 88, 89, 108, 109,
+    74, 2,
+};
+
+s32 lbl_2_data_12708[14] = {
+    1, 72, 6, 53, 54, 106, 104, 105, 88, 89, 108, 109,
+    74, 2,
+};
+
+s32 lbl_2_data_12740[17] = {
+    1, 31, 6, 19, 20, 107, 106, 104, 105, 88, 89, 108,
+    109, 21, 22, 75, 2,
+};
+
+s32 lbl_2_data_12784[16] = {
+    1, 32, 6, 19, 20, 106, 104, 105, 88, 89, 108, 109,
+    21, 22, 75, 2,
+};
+
+s32 lbl_2_data_127C4[16] = {
+    1, 73, 6, 19, 20, 106, 104, 105, 88, 89, 108, 109,
+    21, 22, 75, 2,
+};
+
+s32 lbl_2_data_12804[14] = {
+    1, 43, 44, 70, 71, 33, 34, 106, 104, 105, 88, 89,
+    76, 2,
+};
+
+s32 lbl_2_data_1283C[14] = {
+    1, 45, 46, 70, 71, 35, 36, 106, 104, 105, 88, 89,
+    76, 2,
+};
+
+s32 lbl_2_data_12874[12] = {
+    1, 47, 48, 70, 71, 106, 104, 105, 88, 89, 76, 2,
+};
+
+s32 lbl_2_data_128A4[14] = {
+    1, 49, 50, 70, 71, 33, 34, 106, 104, 105, 88, 89,
+    77, 2,
+};
+
+s32 lbl_2_data_128DC[14] = {
+    1, 51, 52, 70, 71, 35, 36, 106, 104, 105, 88, 89,
+    77, 2,
+};
+
+s32 lbl_2_data_12914[14] = {
+    1, 53, 54, 70, 71, 35, 36, 106, 104, 105, 88, 89,
+    77, 2,
+};
+
+s32 lbl_2_data_1294C[5] = {
+    1, 5, 563, 6, 2,
+};
+
+s32 lbl_2_data_12960[5] = {
+    1, 5, 576, 6, 2,
+};
+
+s32 lbl_2_data_12974[5] = {
+    1, 5, 577, 6, 2,
+};
+
+s32 lbl_2_data_12988[5] = {
+    1, 5, 578, 6, 2,
+};
+
+s32 lbl_2_data_1299C[5] = {
+    1, 5, 579, 6, 2,
+};
+
+s32 lbl_2_data_129B0[5] = {
+    1, 5, 580, 6, 2,
+};
+
+s32 lbl_2_data_129C4[5] = {
+    1, 5, 581, 6, 2,
+};
+
+s32 lbl_2_data_129D8[5] = {
+    1, 5, 582, 6, 2,
+};
+
+s32 lbl_2_data_129EC[5] = {
+    1, 5, 583, 6, 2,
+};
+
+s32 lbl_2_data_12A00[5] = {
+    1, 5, 584, 6, 2,
+};
+
+s32 lbl_2_data_12A14[5] = {
+    1, 5, 585, 6, 2,
+};
+
+s32 lbl_2_data_12A28[5] = {
+    1, 5, 586, 6, 2,
+};
+
+s32 lbl_2_data_12A3C[5] = {
+    1, 5, 587, 6, 2,
+};
+
+s32 lbl_2_data_12A50[5] = {
+    1, 5, 588, 6, 2,
+};
+
+s32 lbl_2_data_12A64[5] = {
+    1, 5, 589, 6, 2,
+};
+
+s32 lbl_2_data_12A78[5] = {
+    1, 5, 590, 6, 2,
+};
+
+s32 lbl_2_data_12A8C[5] = {
+    1, 5, 591, 6, 2,
+};
+
+s32 lbl_2_data_12AA0[5] = {
+    1, 5, 592, 6, 2,
+};
+
+s32 lbl_2_data_12AB4[5] = {
+    1, 5, 593, 6, 2,
+};
+
+s32 lbl_2_data_12AC8[5] = {
+    1, 5, 594, 6, 2,
+};
+
+s32 lbl_2_data_12ADC[5] = {
+    1, 5, 595, 6, 2,
+};
+
+s32 lbl_2_data_12AF0[5] = {
+    1, 5, 596, 6, 2,
+};
+
+s32 lbl_2_data_12B04[5] = {
+    1, 5, 597, 6, 2,
+};
+
+s32 lbl_2_data_12B18[5] = {
+    1, 5, 598, 6, 2,
+};
+
+s32 lbl_2_data_12B2C[5] = {
+    1, 5, 599, 6, 2,
+};
+
+s32 lbl_2_data_12B40[5] = {
+    1, 5, 600, 6, 2,
+};
+
+s32 lbl_2_data_12B54[5] = {
+    1, 5, 605, 6, 2,
+};
+
+s32 lbl_2_data_12B68[5] = {
+    1, 5, 607, 6, 2,
+};
+
+s32 lbl_2_data_12B7C[5] = {
+    1, 5, 608, 6, 2,
+};
+
+s32 lbl_2_data_12B90[4] = {
+    1, 41, 42, 2,
+};
+
+s32 lbl_2_data_12BA0[5] = {
+    1, 5, 609, 6, 2,
+};
+
+s32 lbl_2_data_12BB4[4] = {
+    1, 94, 95, 2,
+};
+
+s32 lbl_2_data_12BC4[2] = {
+    1, 2,
+};
+
+s32 lbl_2_data_12BCC[4] = {
+    1, 84, 6, 2,
+};
+
+s32 lbl_2_data_12BDC[4] = {
+    1, 98, 99, 2,
+};
+
+s32 lbl_2_data_12BEC[4] = {
+    1, 100, 101, 2,
+};
+
+s32 lbl_2_data_12BFC[4] = {
+    1, 102, 103, 2,
+};
+
+s32 *lbl_2_data_12C0C[55] = {
+    lbl_2_data_124A8, lbl_2_data_12558, lbl_2_data_12618, lbl_2_data_12628,
+    lbl_2_data_12638, lbl_2_data_12640, lbl_2_data_12688, lbl_2_data_126D0,
+    lbl_2_data_12708, lbl_2_data_12740, lbl_2_data_12784, lbl_2_data_127C4,
+    lbl_2_data_12804, lbl_2_data_1283C, lbl_2_data_12874, lbl_2_data_128A4,
+    lbl_2_data_128DC, lbl_2_data_12914, lbl_2_data_1294C, lbl_2_data_12960,
+    lbl_2_data_12974, lbl_2_data_12988, lbl_2_data_1299C, lbl_2_data_129B0,
+    lbl_2_data_129C4, lbl_2_data_129D8, lbl_2_data_129EC, lbl_2_data_12A00,
+    lbl_2_data_12A14, lbl_2_data_12A28, lbl_2_data_12A3C, lbl_2_data_12A50,
+    lbl_2_data_12A64, lbl_2_data_12A78, lbl_2_data_12A8C, lbl_2_data_12AA0,
+    lbl_2_data_12AB4, lbl_2_data_12AC8, lbl_2_data_12ADC, lbl_2_data_12AF0,
+    lbl_2_data_12B04, lbl_2_data_12B18, lbl_2_data_12B2C, lbl_2_data_12B40,
+    lbl_2_data_12B54, lbl_2_data_12B68, lbl_2_data_12B7C, lbl_2_data_12B90,
+    lbl_2_data_12BA0, lbl_2_data_12BB4, lbl_2_data_12BC4, lbl_2_data_12BCC,
+    lbl_2_data_12BDC, lbl_2_data_12BEC, lbl_2_data_12BFC,
+};
+
+s32 *lbl_2_data_12CE8[] = {lbl_2_data_12558};
+s32 lbl_2_bss_15B8[0x1000];
+
+void fn_2_38538(void);
+void fn_2_38A40(void);
+void fn_2_6AF80(s32 index, u8 value);
+s32 fn_2_6AFD4(s32 index);
+extern u8 *lbl_2_bss_1A823C;
+
+// Work area behind lbl_2_bss_1A824C (the 0x190000 window).
+#define WORK_BASE() ((u8 *)lbl_2_bss_1A824C + 0x190000)
+#define UI_1A8234() (lbl_2_bss_1A8234 + 0x160000)
+#define UI_1A8230() (lbl_2_bss_1A8230 + 0x30000)
+
+// Per-frame scene scratch: the linked parent is notified through its state;
+// this node owns the signed timer, child completion flag and phase byte.
+typedef struct MenuDrawItem {
+    /* 0x00 */ u8 unk00[0x0C];
+    /* 0x0C */ DrawingSceneStruct *node;
+    /* 0x10 */ E(s16, BOOL) childDone;
+    /* 0x12 */ u16 priority;
+    /* 0x14 */ s16 timer;
+    /* 0x16 */ s16 frame;
+    /* 0x18 */ u8 unk18[0x28 - 0x18];
+    /* 0x28 */ s8 state;
+} MenuDrawItem;
+
+#define SCRIPT() (lbl_2_bss_1A824C->script)
+
+static inline void advanceScript(s32 words) {
+    SCRIPT() += words;
+}
+
+static inline void startScriptChild(MenuDrawItem *item, void (*callback)(void)) {
+    MenuDrawItem *child = (MenuDrawItem *)insertSceneTask(callback, 2);
+    child->state = 0;
+    item->childDone = FALSE;
+}
+
+static inline void waitForScriptChild(MenuDrawItem *item) {
+    if (item->childDone == TRUE) {
+        advanceScript(1);
+    }
+}
+
+static inline void startScriptDialogue(MenuDrawItem *item, s16 line, s32 words) {
+    fn_2_50CC0(line);
+    item->childDone = FALSE;
+    advanceScript(words);
+}
+
+// .text:0x00042638 size:0xD0 mapped:0x806816CC
+void fn_2_42638(void) {
+    s32 i;
+
+    for (i = 0; i < (int)ARRAY_COUNT(lbl_2_bss_1A824C->previousFlags); i++) {
+        lbl_2_bss_1A824C->previousFlags[i] = lbl_2_bss_1A8248->_43C2[i];
+    }
+}
+
+// .text:0x00042490 size:0x1A8 mapped:0x80681524
+void fn_2_42490(void) {
+    s32 i;
+    s32 count;
+
+    for (i = 0; i < (int)ARRAY_COUNT(lbl_2_bss_1A824C->previousFlags); i++) {
+        lbl_2_bss_1A824C->newEntries[i] = 0;
+    }
+    count = 0;
+    for (i = 0; i < (int)ARRAY_COUNT(lbl_2_bss_1A824C->previousFlags); i++) {
+        if (lbl_2_bss_1A824C->previousFlags[i] == FALSE &&
+            lbl_2_bss_1A8248->_43C2[i] == TRUE && lbl_2_data_36EC[i] == TRUE) {
+            lbl_2_bss_1A824C->newEntries[count++] = i;
+        }
+    }
+    lbl_2_bss_1A824C->newEntryCount = count;
+}
+
+// .text:0x00042474 size:0x1C mapped:0x80681508
+void fn_2_42474(void) {
+    lbl_2_bss_1A824C->_1976E4 = 0x78;
+}
+
+// .text:0x00042388 size:0xEC mapped:0x8068141C
+void fn_2_42388(void) {
+    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
+
+    switch (item->state) {
+    case 0:
+        lbl_2_bss_1A824C->_1976E4 = 0x78;
+        item->state = 1;
+        break;
+    case 1:
+        if (fn_2_40CB8() != FALSE) {
+            item->state = 2;
+        }
+        break;
+    case 2:
+        item->node->state = 1;
+        removeCurrentDrawingItem();
+        item->state = 0;
+        break;
+    }
+
+    if (lbl_2_bss_1A824C->skip == TRUE) {
+        currentDrawingItem->currentDrawingItem->state = 1;
+        removeCurrentDrawingItem();
+        item->state = 0;
+    }
+}
+
+// .text:0x000422FC size:0x8C mapped:0x80681390
+void fn_2_422FC(s32 index) {
+    lbl_2_bss_1A824C->finished = FALSE;
+    lbl_2_bss_1A824C->delay = 0;
+    lbl_2_bss_1A824C->_197690 = 0;
+    memcpy(lbl_2_bss_15B8, lbl_2_data_12C0C[index], sizeof(lbl_2_bss_15B8));
+    SCRIPT() = lbl_2_bss_15B8;
+}
+
+// .text:0x00042270 size:0x8C mapped:0x80681304
+void fn_2_42270(s32 index) {
+    lbl_2_bss_1A824C->finished = FALSE;
+    lbl_2_bss_1A824C->delay = 0;
+    lbl_2_bss_1A824C->_197690 = 0;
+    memcpy(lbl_2_bss_15B8, lbl_2_data_12CE8[index], sizeof(lbl_2_bss_15B8));
+    SCRIPT() = lbl_2_bss_15B8;
+}
+
+// .text:0x00040CB8 size:0x15B8 mapped:0x8067FD4C
+s32 fn_2_40CB8(void) {
+    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
+    MenuDrawItem *child;
+    s32 line;
+
+    if (lbl_2_bss_1A824C->delay != 0) {
+        lbl_2_bss_1A824C->delay--;
+        return FALSE;
+    }
+    for (;;) {
+        switch (*SCRIPT()) {
+        case 1:
+            lbl_2_bss_1A824C->finished = FALSE;
+            advanceScript(1);
+            continue;
+        case 2:
+            lbl_2_bss_1A824C->finished = TRUE;
+            return TRUE;
+        case 3:
+            lbl_2_bss_1A824C->delay = SCRIPT()[1];
+            advanceScript(2);
+            break;
+        case 5:
+            startScriptDialogue(item, SCRIPT()[1], 2);
+            continue;
+        case 27:
+            if (lbl_2_bss_1A8248->_44EF == 0) {
+                E(int, CHALLENGE_CAPTAIN) opponent = lbl_2_bss_1A8248->opponentCaptain;
+                if (!(lbl_2_bss_1A8248->_4423[0x4427 - 0x4423] & (1 << opponent))) {
+                    line = opponent + lbl_2_bss_1A8248->captain * 6 + 75;
+                } else if (!(lbl_2_bss_1A8248->_4423[0x4426 - 0x4423] & (1 << opponent))) {
+                    line = opponent + lbl_2_bss_1A8248->captain * 6 + 147;
+                } else if ((s8)lbl_2_bss_1A8248->_44F3[0x44FE - 0x44F3 + opponent] == 0) {
+                    line = opponent + lbl_2_bss_1A8248->captain * 6 + 3;
+                } else {
+                    line = opponent + lbl_2_bss_1A8248->captain * 6 + 147;
+                }
+            } else if (lbl_2_bss_1A8248->_44F0 == 0) {
+                line = 556;
+            } else {
+                line = 557;
+            }
+            startScriptDialogue(item, line, 1);
+            continue;
+        case 28:
+            if (fn_2_45938(lbl_2_bss_1A8248->_16C2) == TRUE) {
+                line = lbl_2_bss_1A8248->opponentCaptain + lbl_2_bss_1A8248->captain * 6 + 292;
+            } else {
+                line = lbl_2_bss_1A8248->opponentCaptain + lbl_2_bss_1A8248->captain * 6 + 328;
+            }
+            startScriptDialogue(item, line, 1);
+            continue;
+        case 72:
+            if (lbl_2_bss_1A8248->_44EF == 0) {
+                line = lbl_2_bss_1A8248->opponentCaptain + lbl_2_bss_1A8248->captain * 6 + 400;
+            } else {
+                line = 562;
+            }
+            startScriptDialogue(item, line, 1);
+            continue;
+        case 29:
+            if (lbl_2_bss_1A8248->_44EF == 0) {
+                line = lbl_2_bss_1A8248->opponentCaptain + lbl_2_bss_1A8248->captain * 6 + 364;
+            } else {
+                line = 561;
+            }
+            startScriptDialogue(item, line, 1);
+            continue;
+        case 30:
+            if ((s8)lbl_2_bss_1A8248->_44F3[0x4504 - 0x44F3] == 0) {
+                line = lbl_2_bss_1A8248->captain + lbl_2_bss_1A8248->_4423[0x442C - 0x4423] * 6 + 436;
+            } else {
+                line = lbl_2_bss_1A8248->captain + lbl_2_bss_1A8248->_4423[0x442D - 0x4423] * 6 + 460;
+            }
+            startScriptDialogue(item, line, 1);
+            continue;
+        case 31:
+            startScriptDialogue(item, (lbl_2_bss_1A8248->captain + lbl_2_bss_1A8248->_4423[0x442C - 0x4423] * 6 + 484), 1);
+            continue;
+        case 32:
+            startScriptDialogue(item, (lbl_2_bss_1A8248->captain + lbl_2_bss_1A8248->_4423[0x442D - 0x4423] * 6 + 508), 1);
+            continue;
+        case 73:
+            startScriptDialogue(item, (lbl_2_bss_1A8248->captain + lbl_2_bss_1A8248->_4423[0x442E - 0x4423] * 6 + 532), 1);
+            continue;
+        case 6:
+            waitForScriptChild(item);
+            break;
+        case 7:
+            lbl_2_bss_1A824C->_19783D = 1;
+            if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 4) {
+                fn_2_72054(0, 0xC);
+                lbl_2_bss_1A8248->_16C0 = *(s16 *)&lbl_2_bss_1A8248->_1607[0x16BE - 0x1607];
+            } else {
+                fn_2_6AF80(0, 1);
+            }
+            advanceScript(1);
+            continue;
+        case 8:
+            if (fn_2_6AFD4(0) == TRUE) {
+                advanceScript(1);
+            }
+            break;
+        case 9:
+            startScriptChild(item, fn_2_405B4);
+            advanceScript(1);
+            continue;
+        case 10:
+            waitForScriptChild(item);
+            break;
+        case 15:
+            startScriptChild(item, fn_2_4041C);
+            advanceScript(1);
+            continue;
+        case 16:
+            waitForScriptChild(item);
+            break;
+        case 11:
+            advanceScript(1);
+            continue;
+        case 12:
+            advanceScript(1);
+            break;
+        case 13:
+            advanceScript(1);
+            continue;
+        case 14:
+            advanceScript(1);
+            break;
+        case 33:
+            if (*(s16 *)lbl_2_bss_1A8248->_43BE < 999) {
+                startScriptChild(item, fn_2_3FA14);
+            } else {
+                lbl_2_bss_1A824C->counterDone = TRUE;
+                item->childDone = TRUE;
+            }
+            advanceScript(1);
+            continue;
+        case 34:
+            waitForScriptChild(item);
+            break;
+        case 35:
+            if (*(s16 *)lbl_2_bss_1A8248->_43BE > 0) {
+                startScriptChild(item, fn_2_3F66C);
+            } else {
+                lbl_2_bss_1A824C->counterDone = TRUE;
+                item->childDone = TRUE;
+            }
+            advanceScript(1);
+            continue;
+        case 36:
+            waitForScriptChild(item);
+            break;
+        case 37:
+            startScriptChild(item, fn_2_3F55C);
+            advanceScript(1);
+            continue;
+        case 38:
+            waitForScriptChild(item);
+            break;
+        case 39:
+            startScriptChild(item, fn_2_3F44C);
+            advanceScript(1);
+            continue;
+        case 40:
+            waitForScriptChild(item);
+            break;
+        case 17:
+            startScriptChild(item, fn_2_3FDE0);
+            advanceScript(1);
+            continue;
+        case 18:
+            waitForScriptChild(item);
+            break;
+        case 19:
+            fn_2_72054(1, 0xE);
+            advanceScript(1);
+            continue;
+        case 20:
+            if (fn_2_6AFD4(1) == 1) {
+                advanceScript(1);
+            }
+            break;
+        case 107:
+            if (lbl_2_bss_1A824C->counterDone == TRUE) {
+                lbl_2_bss_1A824C->counterDone = FALSE;
+                advanceScript(1);
+            }
+            break;
+        case 21:
+            fn_2_72054(0, 2);
+            advanceScript(1);
+            continue;
+        case 22:
+            if (fn_2_6AFD4(0) == TRUE) {
+                advanceScript(1);
+            }
+            break;
+        case 23:
+            startScriptChild(item, fn_2_38A40);
+            lbl_2_bss_1A824C->savedOpcode = *SCRIPT();
+            *SCRIPT() = 0x18;
+            continue;
+        case 24:
+            if (item->childDone == TRUE) {
+                *SCRIPT() = lbl_2_bss_1A824C->savedOpcode;
+                advanceScript(1);
+            }
+            break;
+        case 25:
+            lbl_2_bss_1A824C->_197844 = 2;
+            UI_1A8234()[0x2871] = 1;
+            UI_1A8234()[0x2872] = 1;
+            startScriptChild(item, fn_2_38538);
+            lbl_2_bss_1A824C->savedOpcode = *SCRIPT();
+            *SCRIPT() = 0x1A;
+            continue;
+        case 26:
+            if (item->childDone == TRUE) {
+                *SCRIPT() = lbl_2_bss_1A824C->savedOpcode;
+                advanceScript(1);
+            }
+            break;
+        case 41:
+            startScriptChild(item, fn_2_3F29C);
+            lbl_2_bss_1A824C->savedOpcode = *SCRIPT();
+            advanceScript(1);
+            continue;
+        case 42:
+            if (item->childDone == TRUE) {
+                *SCRIPT() = lbl_2_bss_1A824C->savedOpcode;
+                advanceScript(1);
+            }
+            break;
+        case 43:
+            startScriptChild(item, fn_2_3EA44);
+            advanceScript(1);
+            continue;
+        case 44:
+            waitForScriptChild(item);
+            break;
+        case 45:
+            startScriptChild(item, fn_2_3E7EC);
+            advanceScript(1);
+            continue;
+        case 46:
+            waitForScriptChild(item);
+            break;
+        case 47:
+            startScriptChild(item, fn_2_3E918);
+            advanceScript(1);
+            continue;
+        case 48:
+            waitForScriptChild(item);
+            break;
+        case 49:
+            startScriptChild(item, fn_2_3F188);
+            advanceScript(1);
+            continue;
+        case 50:
+            waitForScriptChild(item);
+            break;
+        case 51:
+            startScriptChild(item, fn_2_3F004);
+            advanceScript(1);
+            continue;
+        case 52:
+            waitForScriptChild(item);
+            break;
+        case 53:
+            startScriptChild(item, fn_2_3EEF0);
+            advanceScript(1);
+            continue;
+        case 54:
+            waitForScriptChild(item);
+            break;
+        case 55:
+            startScriptChild(item, fn_2_3EDD8);
+            advanceScript(1);
+            continue;
+        case 56:
+            waitForScriptChild(item);
+            break;
+        case 57:
+            startScriptChild(item, fn_2_3ECC0);
+            advanceScript(1);
+            continue;
+        case 58:
+            waitForScriptChild(item);
+            break;
+        case 59:
+            startScriptChild(item, fn_2_3EBA8);
+            advanceScript(1);
+            continue;
+        case 60:
+            waitForScriptChild(item);
+            break;
+        case 61:
+            startScriptChild(item, fn_2_408BC);
+            advanceScript(1);
+            continue;
+        case 62:
+            waitForScriptChild(item);
+            break;
+        case 63:
+            lbl_2_bss_1A824C->_19774C = SCRIPT()[1];
+            UI_1A8234()[0x264E] = 1;
+            advanceScript(2);
+            continue;
+        case 65:
+            lbl_2_bss_1A824C->_19774C = SCRIPT()[1];
+            UI_1A8234()[0x264F] = 1;
+            advanceScript(2);
+            continue;
+        case 64:
+            UI_1A8234()[0x2838] = 1;
+            advanceScript(1);
+            continue;
+        case 85:
+            UI_1A8234()[0x2839] = 1;
+            advanceScript(1);
+            continue;
+        case 66:
+            lbl_2_bss_1A824C->_197859 = 0;
+            lbl_2_bss_1A824C->_197857 = SCRIPT()[1];
+            UI_1A8234()[0x264B] = 1;
+            item->childDone = FALSE;
+            advanceScript(2);
+            continue;
+        case 67:
+            if (lbl_2_bss_1A824C->_197859 == 1) {
+                advanceScript(1);
+            }
+            break;
+        case 68:
+            if (lbl_2_bss_1A824C->_19774E == SCRIPT()[1]) {
+                advanceScript(2);
+            }
+            break;
+        case 69:
+            UI_1A8234()[0x264D] = 1;
+            item->childDone = FALSE;
+            advanceScript(1);
+            continue;
+        case 70:
+            startScriptChild(item, fn_2_3BA40);
+            advanceScript(1);
+            continue;
+        case 71:
+            waitForScriptChild(item);
+            break;
+        case 74:
+            fn_2_72054(0, 3);
+            advanceScript(1);
+            continue;
+        case 75:
+            fn_2_72054(0, 3);
+            advanceScript(1);
+            continue;
+        case 76:
+            fn_2_72054(0, 3);
+            fn_2_72054(lbl_2_bss_1A8248->opponentCaptain, 7);
+            advanceScript(1);
+            continue;
+        case 77:
+            fn_2_72054(0, 3);
+            advanceScript(1);
+            continue;
+        case 78:
+            startScriptChild(item, fn_2_3C3EC);
+            advanceScript(1);
+            continue;
+        case 79:
+            waitForScriptChild(item);
+            break;
+        case 80:
+            startScriptChild(item, fn_2_3C168);
+            advanceScript(1);
+            continue;
+        case 81:
+            waitForScriptChild(item);
+            break;
+        case 82:
+            startScriptChild(item, fn_2_3C03C);
+            advanceScript(1);
+            continue;
+        case 83:
+            waitForScriptChild(item);
+            break;
+        case 84:
+            startScriptDialogue(item,  (lbl_2_bss_1A8248->captain + 0x23A), 1);
+            continue;
+        case 86:
+            child = (MenuDrawItem *)insertSceneTask(fn_2_3E38C, 2);
+            child->state = 0;
+            child->frame = 0;
+            item->childDone = FALSE;
+            advanceScript(1);
+            continue;
+        case 87:
+            waitForScriptChild(item);
+            break;
+        case 96:
+            child = (MenuDrawItem *)insertSceneTask(fn_2_3E058, 2);
+            child->state = 0;
+            child->frame = 0;
+            item->childDone = FALSE;
+            advanceScript(1);
+            continue;
+        case 97:
+            waitForScriptChild(item);
+            break;
+        case 88:
+            startScriptChild(item, fn_2_3D5C4);
+            advanceScript(1);
+            continue;
+        case 89:
+            waitForScriptChild(item);
+            break;
+        case 90:
+            startScriptChild(item, fn_2_3DF28);
+            advanceScript(1);
+            continue;
+        case 91:
+            waitForScriptChild(item);
+            break;
+        case 94:
+            startScriptChild(item, fn_2_3CD34);
+            advanceScript(1);
+            continue;
+        case 95:
+            waitForScriptChild(item);
+            break;
+        case 98:
+            startScriptChild(item, fn_2_3BD88);
+            advanceScript(1);
+            continue;
+        case 99:
+            waitForScriptChild(item);
+            break;
+        case 100:
+            startScriptChild(item, fn_2_3BD88);
+            advanceScript(1);
+            continue;
+        case 101:
+            waitForScriptChild(item);
+            break;
+        case 102:
+            startScriptChild(item, fn_2_3BC24);
+            advanceScript(1);
+            continue;
+        case 103:
+            waitForScriptChild(item);
+            break;
+        case 104:
+            startScriptChild(item, fn_2_399C0);
+            advanceScript(1);
+            continue;
+        case 105:
+            waitForScriptChild(item);
+            break;
+        case 106:
+            fn_2_43404();
+            fn_2_42708();
+            fn_2_432EC();
+            advanceScript(1);
+            continue;
+        case 108:
+            startScriptChild(item, fn_2_37F04);
+            advanceScript(1);
+            continue;
+        case 109:
+            waitForScriptChild(item);
+            break;
+        }
+        return FALSE;
+    }
+}
+
+// .text:0x00040B90 size:0x128 mapped:0x8067FC24
+void fn_2_40B90(void) {
+    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
+
+    switch (item->state) {
+    case 0:
+        *(u8 *)(WORK_BASE() + 0x78F3) = 0;
+        item->state = 1;
+        break;
+    case 1:
+        hugeAnimStruct._307A = 0;
+        fn_2_20218();
+        *(u8 *)(UI_1A8234() + 0x2992) = 1;
+        *(u8 *)(UI_1A8230() + 0x2A86) = 1;
+        item->state = 2;
+        break;
+    case 2:
+        item->state = 3;
+        break;
+    case 3:
+        fn_2_1BFD0();
+        item->state = 4;
+        break;
+    case 4:
+        menuNumber[0x26] = 1;
+        item->state = 5;
+        break;
+    case 5:
+        item->node->state = 1;
+        removeCurrentDrawingItem();
+        item->state = 0;
+        break;
+    }
+}
+
+// .text:0x00040A9C size:0xF4 mapped:0x8067FB30
+void fn_2_40A9C(void) {
+    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
+
+    switch (item->state) {
+    case 0:
+        *(u8 *)(WORK_BASE() + 0x78F3) = 0;
+        item->state = 1;
+        break;
+    case 1:
+        hugeAnimStruct._307A = 0;
+        fn_2_20218();
+        *(u8 *)(UI_1A8234() + 0x2992) = 1;
+        *(u8 *)(UI_1A8230() + 0x2A86) = 1;
+        item->state = 2;
+        break;
+    case 2:
+        fn_2_1BF50();
+        item->state = 3;
+        break;
+    case 3:
+        item->node->state = 1;
+        removeCurrentDrawingItem();
+        item->state = 0;
+        break;
+    }
+}
+
+// .text:0x000409CC size:0xD0 mapped:0x8067FA60
+void fn_2_409CC(void) {
+    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
+
+    switch (item->state) {
+    case 0:
+        screenTextArray.textBanks[4] =
+            (TextBank *)ARAMTransfer(challengeDialogueTextFileDescriptor, 0, 1, 0);
+        item->state = 1;
+        break;
+    case 1:
+        if ((s8)lbl_803C6CF8[0x715] == TRUE) {
+            fn_800111B4(screenTextArray.textBanks[4]);
+            item->state = 2;
+        }
+        break;
+    case 2:
+        item->node->state = 1;
+        removeCurrentDrawingItem();
+        item->state = 0;
+        break;
+    }
+}
+
+// .text:0x000408BC size:0x110 mapped:0x8067F950
+void fn_2_408BC(void) {
+    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
+
+    switch (item->state) {
+    case 0:
+        item->timer = 0x3C;
+        *(u8 *)(WORK_BASE() + 0x782C) = 1;
+        fn_2_72054(1, 0xD);
+        fn_80062890(9);
+        item->state = 1;
+        break;
+    case 1:
+        if (item->timer-- == 0) {
+            item->state = 2;
+        }
+        break;
+    case 2:
+        item->node->state = 1;
+        removeCurrentDrawingItem();
+        item->state = 0;
+        break;
+    }
+
+    if (lbl_2_bss_1A824C->skip == TRUE) {
+        currentDrawingItem->currentDrawingItem->state = 1;
+        removeCurrentDrawingItem();
+        item->state = 0;
+    }
+}
+
+// .text:0x0004078C size:0x130 mapped:0x8067F820
+void fn_2_4078C(void) {
+    MenuDrawItem *item = (MenuDrawItem *)currentDrawingItem;
+
+    switch (item->state) {
+    case 0:
+        lbl_2_bss_1A824C->confirmed = FALSE;
+        item->state = 1;
+        break;
+    case 1:
+        if (g_PadInput[lbl_2_bss_1A824C->activePort].trg & INPUT_BUTTON_A) {
+            item->state = 2;
+        }
+        break;
+    case 2:
+        lbl_2_bss_1A824C->confirmed = TRUE;
+        currentDrawingItem->currentDrawingItem->state = 1;
+        removeCurrentDrawingItem();
+        item->state = 0;
+        break;
+    }
+
+    if (lbl_2_bss_1A824C->skip == TRUE) {
+        currentDrawingItem->currentDrawingItem->state = 1;
+        removeCurrentDrawingItem();
+        item->state = 0;
+    }
+}

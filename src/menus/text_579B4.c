@@ -6,7 +6,7 @@
 #include "Unknown/File_0x800b0a14.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "menus/records_work.h"
-#include "menus/rep_0AB0.h"
+#include "menus/records_screen.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/match_setup/match_loading.h"
 

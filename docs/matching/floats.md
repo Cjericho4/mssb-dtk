@@ -64,7 +64,7 @@ seen: game/game/stadium/sta_c2, game/game/stadium/sta_c1, and 1 more
 
 ### Constant on the wrong side of a compare or fmul → write the constant first where the target shows it
 Constant-first compares are the file's dominant form (19 sites in one file). `CONST > x` in place of `x < CONST` moved a scan loop 99.438% to 99.532%. `5.0f >= PSVECMag(&d)` reproduces `fcmpo 5.0,mag; cror`. `CONST * field` matched a lighting function (99.4% to 100). Sweep both forms.
-seen: game/game/fielding/fielder, game/game/stadium/sta_c2, menus/menus/rep_1028
+seen: game/game/fielding/fielder, game/game/stadium/sta_c2, menus/menus/challenge/challenge_map_objects
 
 ### fcmpu operands reversed on a zero test → test the value for truthiness
 `mag != 0.0f` and `0.0f != mag` both put the literal first. `if (PSVECMag(&v))` or `!PSVECMag(&v)` gave the target's `fcmpu f1, f0` (93.06% to 93.24%, then 100). `if (mag)` reached 100 in one unit. Some sites need `!= 0.0f`, so try both. Assigning the call to `f32 mag` first also worked (99.80 to 100). A `!= 0.0` double adds a pool entry and scored lower.
@@ -72,15 +72,15 @@ seen: game/game/minigame/kinoko, game/game/pitching/pitcher_fire_effect, game/ga
 
 ### cror or plain branch differs after a float compare → negate the test or swap the arms
 `a <= b` gave `cror eq,lt,eq` plus bne, for NaN. `!(x > A)` removed it (98.125% to 100). `if (a > b) { Y } else { X }` matched (99.08% to 100). A plain De Morgan rewrite without the strictness change scored 88.86%. The mirror case, cror on the target and a plain branch on ours, wants non-strict `<=` (96.58% to 97.29%). `a >= b` gives fcmpo plus cror; `!(a < b)` gave a plain bge and blt. Read `fcmpo; cror eq,lt,eq; bne` as "body runs when x <= 0".
-seen: game/game/fielding/fielder, game/game/ball/ball_physics, menus/menus/rep_1028, and 2 more
+seen: game/game/fielding/fielder, game/game/ball/ball_physics, menus/menus/challenge/challenge_map_objects, and 2 more
 
 ### Target calls double libm and rounds with frsp → use the double call with a (f32) cast
 `bl sqrt` plus `frsp` matched `(f32)sqrt((f64)d)`. `sqrtf` did not. Same for acos, sin and cos (include stl/math.h). A product of cos and sin stays double until one store, so raw `cos()` and `sin()` gave 91.34% to 98.54%. `ATAN2F` adds an frsp; `atan2()` direct removed it (2076 B to 2072 B). Opposite case: `(f32)cos(...)` matched in setFielderVelocity (92.00% to 94.69%). Some sites fuse, so measure both.
-seen: debug/debug/rep_0138, game/game/fielding/fielder, game/game/stadium/sta_c1, menus/menus/rep_0B08
+seen: debug/debug/rep_0138, game/game/fielding/fielder, game/game/stadium/sta_c1, menus/menus/challenge/challenge_map_actors
 
 ### Int-to-float gives fsub plus frsp, or fsubs → plain cast or explicit double, measured per site
 The target's single `fsubs` after `lis 0x4330`, `xoris`, `lfd` matched a plain cast. An explicit `(f64)` bias added an fsub and frsp (86.09% explicit, 98.89% plain). The opposite held on fn_3_31678 (66.38% to 62.31% when plain). Threshold locals declared f64 matched a double chain (66.64% to 67.42%). One conversion on File_0x8000d164 is still unmatched.
-seen: game/game/fielding/fielder, menus/menus/rep_1028, main/text/text, and 1 more
+seen: game/game/fielding/fielder, menus/menus/challenge/challenge_map_objects, main/text/text, and 1 more
 
 ### Extra extsb before int-to-float → cast the byte through (s32)
 `(f32)(s8)` added an extsb the target lacks. Casting through `(s32)` kept the signed path (85.57% to 88.83%). `(f32)(u8)` took the unsigned path (64.7%).

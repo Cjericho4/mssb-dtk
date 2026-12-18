@@ -39,8 +39,8 @@ seen: main/Unknown (51 units), text/text_channel, Unknown/File_0x800b0cb8, main/
 seen: game/game/batting/batter, game/game/minigame/toy_field_hud, game/game/ball/foul_detection, at_bat_setup, and 1 more
 
 ### `REL unit with out-of-order functions or .rodata → write the definitions in reverse address order`
-With `-inline deferred`, MWCC emits functions in reverse source order, and the literal pool follows. objdiff can still score 100% while the linked REL is laid out backwards. Write the definitions highest .text offset first, and keep static inline helpers above their callers. In captain_select, reversing 17 definitions moved .rodata from 58.70% to 97.78% and .text from 91.64% to 92.10%. No function regressed. objdiff.json sets reverse_fn_order for rep_0788.
-seen: menus/captain_select/captain_select, menus/rep_0788, menus/yd_step, debug/rep_7A28, and 1 more
+With `-inline deferred`, MWCC emits functions in reverse source order, and the literal pool follows. objdiff can still score 100% while the linked REL is laid out backwards. Write the definitions highest .text offset first, and keep static inline helpers above their callers. In captain_select, reversing 17 definitions moved .rodata from 58.70% to 97.78% and .text from 91.64% to 92.10%. No function regressed. objdiff.json sets reverse_fn_order for challenge/challenge_board.
+seen: menus/captain_select/captain_select, menus/challenge/challenge_board, menus/yd_step, debug/rep_7A28, and 1 more
 
 ### `sha1 fails with .data 0x10 bytes short → end the .data split at the last real byte`
 MWCC does not emit trailing alignment padding, and our linker does not insert it. A split that covers the padding comes out 0x10 bytes short. End the split at the last real byte (0x273DC, not 0x273E0) and shrink dtk's gap symbol to match. After the flip, objdiff can stay near 99% because our relocations use `...data.0+off` and the target uses `lbl_3_data_*+off`. Trust the sha1 check.
@@ -84,8 +84,8 @@ Dolphin SDK code shows `mflr; stw r0,4(r1); stwu` prologues in the target. These
 seen: main/Unknown/File_0x800a1a70
 
 ### `unit at 100% with the linked build consuming the C object and all four hashes passing → flip to Object(Matching)`
-After three title-screen stubs matched, text_8ED4C went from 1.28% to 100%. The linked build consumed the C object, and all four hashes passed. The unit was flipped only after `dtk shasum -c` passed on all four files.
-seen: menus/text_8ED4C
+After three title-screen stubs matched, title_screen went from 1.28% to 100%. The linked build consumed the C object, and all four hashes passed. The unit was flipped only after `dtk shasum -c` passed on all four files.
+seen: menus/title_screen
 
 ### `link fails with multiply-defined globals from auto_NN_..._bss.o → the unit's .bss is missing from its split`
 synth.c defines 13 `.bss` globals (synthInfo, inpAuxA and others, 0x8030E388-0x8030F970), but its splits.txt entry has only .text, .sbss and .sdata2. dtk puts those globals in an auto bss object, so the flipped unit defines them a second time. objdiff still showed 100% because it does not score the missing section. The split needs a `.bss` range before the flip. Adding or trimming the flipping unit's own ranges is part of the flip and needs no approval, as long as no other unit's range moves and the sha1 check passes. Changing another unit's range still needs approval. Before 2026-12-10, a `.bss` range at or above `0x802E9F80` made dtk's link order cyclic. `common_start` in config.yml has fixed that, and synth, hw_aramdma and hw_dolphin now own their `.bss` (docs/splits.md, "the common `.bss` region"). A claim that ends exactly at `0x803297E0` still turns the big auto chunk common and breaks its layout.

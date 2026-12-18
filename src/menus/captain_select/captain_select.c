@@ -17,7 +17,7 @@
 #include "Dolphin/gx.h"
 #include "musyx/musyx.h"
 #include "Unknown/File_0x800625a4.h"
-#include "menus/text_0323C.h"
+#include "menus/character_select/character_select.h"
 #include "menus/css_work.h"
 #include "HugeAnimStruct.h"
 

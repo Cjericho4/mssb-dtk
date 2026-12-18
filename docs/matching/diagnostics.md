@@ -57,11 +57,11 @@ seen: game/game/fielding/fielder, game/pitching/pitcher, game/batting/batter_ai,
 
 ### Gap looks like registers but a store, constant or copy is wrong → check the target asm
 Compare each stored value, store target, copy argument order and branch constant with the target before tuning registers. The target stored `li 0` where the source stored a field (97.97 to 98.14). A `frame = 1` store should have been 0x10000. A copy had source and destination swapped. A branch checked frame 20 where the target checks frame 10, and the score did not separate them.
-seen: game/game/batting/batter, menus/menus/text_744C8, menus/menus/text_82CF0, debug/debug/rep_0610 and 2 more
+seen: game/game/batting/batter, menus/menus/text_744C8, menus/menus/stadium_select/stadium_select_ui, debug/debug/rep_0610 and 2 more
 
 ### Relocation name differences count against the score → check diff_kind
 fn_1_6050 and fn_1_5AC0 had identical instructions and differed only in names (@NNN vs lbl_*_rodata_*, ...bss.0 vs lbl_1_bss_C0). The diff CLI penalises these, and report fuzzy does not. If every remaining line is a name, code changes cannot raise the score. Try extern const labels on their own. The report scores a literal relocation as matched when the literal's value is right, whatever its pool offset, so `match_families` windows and `match_survey relocs` rows that differ only in `lbl_3_rodata_*` against `@N` do not explain a function below 100 in the report. Look past them for the real difference.
-seen: debug/debug/rep_0138, main/Unknown/model, game/game/stadium/stadium_framework, menus/menus/rep_0788 and 1 more
+seen: debug/debug/rep_0138, main/Unknown/model, game/game/stadium/stadium_framework, menus/menus/challenge/challenge_board and 1 more
 
 ### Flag sweep helps one function and regresses siblings → score every flag on the whole unit
 Most flag sets tied exactly or regressed other functions. `-opt nodeadstore` lowered two targets and regressed eight. `-schedule off` broke all four targets by 25 to 43 points. Score each flag against every function in the unit, and revert after each run. Flags are diagnosis only.
@@ -89,11 +89,11 @@ seen: game/game/stadium/sta_c1, game/game/minigame/bobomb_derby, debug/debug/rep
 
 ### Branch test or sign inverted → draft bug, diff the fcmpo and branch sequences
 A lone `beq`/`bne` swap at the same label is a draft bug, not a layout difference. knockoutRelated_subFn tested `> B68` where the target shows `< B68`; fixing both sites moved the score from 80.69 to 80.72. A scratch script that lists functions whose fcmpo sequence differs from the target finds these quickly.
-seen: minigame_framework, game/game/fielding/fielder, menus/menus/rep_0B08
+seen: minigame_framework, game/game/fielding/fielder, menus/menus/challenge/challenge_map_actors
 
 ### Disabling a pass drops many functions → the original needs that pass; diagnosis only
 `-nocse`, `-noschedule` or `-nopeephole` each dropped 8 or more siblings below 100 in at_bat_results. Turning the optimizer down made every function in team_management_screens worse. With `-use_lmw_stmw off`, fn_2_E84 fell from 88.75% to 72.23%, because the target batches its register saves. Look for a source shape that matches the pass, not a flag.
-seen: game/game/batting/at_bat_results, main/text/text, menus/menus/rep_01A0, main/Unknown/team_management_screens and 1 more
+seen: game/game/batting/at_bat_results, main/text/text, menus/menus/menu_music, main/Unknown/team_management_screens and 1 more
 
 ### Diff rows are all register-number mismatches → colour-only; stop tuning
 If insert and delete counts are zero and every row is a register-number mismatch, the gap is colour. In fielder, 23 of 59 functions in the 85 to 100 band were colour-only, and none moved under the source changes tried. A free-list offset (first free FPR at f0 in the target, f4 in ours) has the same signature.
@@ -125,7 +125,7 @@ seen: game/game/batting/batter, game/game/stadium/sta_c5, debug/debug/rep_00B0
 
 ### Source rewrites that give the same bytes → stop after two ties
 These gave identical output: integer `+` with parentheses or a named temp, `while` for `for`, compound assignment, loop variable renames and pointer stepping. `lbzx r0,r4,r3` and `lbzx r0,r3,r4` stayed the same under three spellings, because MWCC canonicalises operand order. Four guard spellings of one address expression gave one object. After two spellings tie, stop re-spelling.
-seen: game/game/fielding/fielder, menus/menus/text_01254, menus/menus/main_menu
+seen: game/game/fielding/fielder, menus/menus/menu_utils, menus/menus/main_menu
 
 ### Stuck function may have a twin → rank candidates by shared instruction runs
 Rank candidates by shared 8-instruction runs, or by a distinctive signature such as a hoisted `addi rN, r1, X` used as a call argument and as `0x0(rN)`. Port the twin's body. A TEV loop matched another body at 98.47 to 99.29 once the inlined copy re-read `entries[i]`. Equal byte size is not a twin: two 352 B functions shared nothing.
@@ -169,7 +169,7 @@ seen: menus/menus/main_menu
 
 ### Near-miss with odd branches or values → check asm logic before register work
 Near-miss passes found more than a dozen real bugs: inverted tests, swapped arms, wrong table indices, wrong fields, wrong loop bounds and a missing argument. Declaration walks on register-only near-misses gained once in 30 swaps.
-seen: fielder.c, menus/menus/rep_0B08
+seen: fielder.c, menus/menus/challenge/challenge_map_actors
 
 ### Whole-unit diff hides a missing block → outline one symbol by byte address
 A missing 428 B block appeared only when one symbol was outlined with `objdiff-cli diff -p . -u <unit> <symbol> -o - --format json`. Take byte offsets from the .s labels, not from row indexes.
@@ -177,7 +177,7 @@ seen: game/game/fielding/fielder
 
 ### Branchy code scores hide path differences → run both on the same inputs
 A bounded check ran target and candidate PPC on identical inputs: 1,539 cases covering terminators, control tags, odd widths, 16-bit wrap and mode branches. It covers the modelled inputs only, not full game runtime.
-seen: menus/text_50898, menus/text_1B1BC
+seen: menus/text_50898, menus/challenge/challenge_screen
 
 ### Float constant wrong or missing from symbols.txt → read .rodata bytes
 fn_3_C823C scored 100% while storing 0.002f where the target has -0.002f. Only the .rodata diff showed it, so a `~` row in match_pool can be a value bug. When symbols.txt does not list a constant, read its bytes from the target .o with a small ELF parser.

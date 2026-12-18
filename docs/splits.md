@@ -1953,19 +1953,19 @@ Not included, with the reason:
 Result: main-DOL code in `auto_*` units 87 functions / 27,512 bytes -> 77 /
 23,696. Ten functions moved, every function keeps its score.
 
-### Batch 2: the menus REL entry, `menus/text_00000.c`
+### Batch 2: the menus REL entry, `menus/menu_rel.c`
 
 `.text 0x0-0x110` of the menus REL (`fn_2_0`, `fn_2_3C`, `_epilog`, `_prolog`)
-was `auto_00_00000000_text`. It becomes `menus/text_00000.c` (`NonMatching`
-stub), with `.rodata 0x0-0x10` and `.data 0x0-0xC8`; `text_00110.c`'s `.data`
+was `auto_00_00000000_text`. It becomes `menus/menu_rel.c` (`NonMatching`
+stub), with `.rodata 0x0-0x10` and `.data 0x0-0xC8`; `menu_boot.c`'s `.data`
 now starts at `0xC8`.
 
 - **`.data`.** `lbl_2_data_0` (0xC0) is read only by `_prolog`, and
   `lbl_2_data_C0` only by `_prolog` and `fn_2_3C`. The next object,
   `rosterFileDescriptorMenus` (`0xC8`), is read only by `fn_2_554`
-  (`text_00110.c`), and is followed by `text_00110`'s two jump tables
+  (`menu_boot.c`), and is followed by `menu_boot`'s two jump tables
   (`0xD8`, `0x100`); a TU's jump tables come after its other data, so `0xC8`
-  is `text_00110`'s first object and the entry code's data ends there.
+  is `menu_boot`'s first object and the entry code's data ends there.
 - **`.rodata`.** `0x0-0x10` (`lbl_2_rodata_0`, unreferenced) sits before the
   first `repHeaderData` copy (`rep_0010.c`, `0x10-0x60`). The game REL has the
   same layout inside one unit: `game_rel_entry.c` owns `.rodata 0x0-0x60`, the
@@ -1975,10 +1975,10 @@ now starts at `0xC8`.
   separate unit because `rep_0010.c` is `Matching` and the four functions have
   no C; merging them is the next step once they do.
 - **Not claimed.** `.bss 0x0-0x4` (unreferenced) and `lbl_2_bss_4` (read by
-  `text_00110.c`'s `bPressOnStadSelectScreen`, `fn_2_328`, `fn_2_554`). Menus
+  `menu_boot.c`'s `bPressOnStadSelectScreen`, `fn_2_328`, `fn_2_554`). Menus
   `.data` units start at `4 mod 8` in many places (dtk warns about seventeen),
   so the 8-alignment rule of the main DOL does not apply in this REL, and
-  nothing says whether the word at `0x0` is the entry TU's or `text_00110`'s.
+  nothing says whether the word at `0x0` is the entry TU's or `menu_boot`'s.
 - **`0x13BA4-0x14574`** lacked a separate `.rodata` header. The six functions
   now link in `menus/captain_select/debug_unlocks.c`. See 2026-12-12 below.
 
@@ -2303,7 +2303,7 @@ unit stays `NonMatching` until `fn_2_54BB0` (86.64%) matches.
 ## The options / settings gap in the menus REL (2026-10-21)
 
 `.text` `0x194BC-0x1A4C8` (13 functions, `auto_00_000194BC_text`) sat between
-`captain_select/captain_model_load.c` (`.rodata 0x568-0x5F0`) and `rep_0730.c` (`.rodata 0x730-`).
+`captain_select/captain_model_load.c` (`.rodata 0x568-0x5F0`) and `menu_tables_init.c` (`.rodata 0x730-`).
 Between them are four header-only units, `rep_05F0`, `rep_0640`, `rep_0690` and `rep_06E0` (one 0x50
 `repHeaderData` table each, no `.text`), so by the method above the gap holds up to four TUs. The gap
 references no `.rodata` of its own (no float constants), so the test cannot place a boundary by
@@ -2334,7 +2334,7 @@ Evidence, in the order it carries weight:
   is read by units far later in the REL (`0x4C9E0`, `0x6826C`), so the new unit takes `0x2B78-0x2E40` only; the
   rest stays unowned.
 - **`settingValuesTo0` is a TU of its own (weak).** It is the only function in the gap that is called from other
-  units (`main_menu.c`, `teamselect.c`, `text_0323C.c`, always as a plain `bl`), uses no `.data` and shares no
+  units (`main_menu.c`, `teamselect.c`, `character_select/character_select.c`, always as a plain `bl`), uses no `.data` and shares no
   inlined helper with either neighbour. Merging it into `challenge_file_select.c` would leave two code-less tables
   instead of one; there is no evidence either way beyond that count.
 - **`challengeFileSelect`, `fn_2_1A2AC`, `fn_2_1A420`** share `changeScene(3, 6)`, `lbl_8037169C`,
@@ -2388,7 +2388,7 @@ of the three tables would be code-less.
 
 **`text_110B0.c` was two TUs.**
 
-- `teamSelectScreenMain` (`0x110B0-0x112F4`) belongs to the character-select TU (`text_0323C.c`). The evidence is
+- `teamSelectScreenMain` (`0x110B0-0x112F4`) belongs to the character-select TU (`character_select/character_select.c`). The evidence is
   high. *(a)* Its jump table `0xFDC` is the last of that TU's `.data` run. That run is the debug-menu table at
   `0x720`, `MenuCommonTexFiles_text0323C`, `lbl_2_data_E14`/`E64`/`E88`, then the jump tables of `fn_2_3624`
   (`EAC`-`F20`), `fn_2_57F0` (`F44`-`FB8`) and `teamSelectScreenMain` (`FDC`), ending at `0x1000`. A new TU's
@@ -2409,7 +2409,7 @@ of the three tables would be code-less.
 - **The other tables in this stretch.** `rep_0318` belongs to the css TU (high). Its 0x30 bytes after the table are
   ten short strings, and the only pointers to them are in `lbl_2_data_E14`, inside the css TU's `.data`. That fits:
   the menu REL builds with `-str readonly`, so string literals go to `.rodata`. It is not yet merged into
-  `text_0323C.c`, which would need that unit's whole `.data 0x720-0x1000` defined: `lbl_2_data_720` is read
+  `character_select/character_select.c`, which would need that unit's whole `.data 0x720-0x1000` defined: `lbl_2_data_720` is read
   through a pooled base, so its layout would have to be reproduced exactly. `rep_0398` is unexplained. It is either
   code-less or the table of a second TU inside `0x323C-0x112F4` that has neither a debug-menu table nor a `switch`.
 
@@ -2422,7 +2422,7 @@ It had only the jump table and scored 0%. It is now 95.44%; the rest is that tab
 out-of-line copy of the block that `fn_2_188EC` runs `if (STATE[0x19])`, and it contains inlined copies of `fn_2_18650`
 and `fn_2_16CE0`, both captain_model_load functions. Calling it from `fn_2_188EC` reproduces the target's inlining
 (99.44 -> 99.68). The four leaf accessors after it (`captainSelect_getShowModelOnLoad`, `captainSelect_setShowModelOnLoad`, `captainSelect_isModelVisible`, `captainSelect_setModelVisible`, 5-9
-instructions) are `bl`'d from `captain_select.c`, `teamselect.c` and `text_0323C.c`. By the leaf rule
+instructions) are `bl`'d from `captain_select.c`, `teamselect.c` and `character_select/character_select.c`. By the leaf rule
 (`-inline deferred` inlines such leaves within their own TU), that keeps them out of `captain_select`'s TU, so they
 stay with `fn_2_16870`. All five are drafted: four at 100%, `fn_2_16870` at 99.51%.
 
@@ -2641,12 +2641,12 @@ cannot establish the original filename.
 |---|---|---|
 | `main_menu.c` | `.data 0x180-0x71C` | The debug table, three single-file descriptors, a 13-entry group and menu names precede the jump tables at `0x624`. The compiler places the first jump table at the correct offset when all four descriptor arrays precede it. |
 | `text_35EC0.c` | `.text 0x35EC0-0x37460`, `.data 0x12040-0x12170` | The two `0x98`-byte jump tables end at the first movie descriptor. The movie code starts at `0x37460`. |
-| `rep_07F0.c` | `.text 0x37460-0x37D98`, `.rodata 0x7F0-0x840`, `.data 0x12170-0x12298`, `.bss 0x15A0-0x15B8` | The movie descriptors, cues and callback table precede the jump table at `0x12274`. The callbacks point into this code. The decoder uses `MovieWork` at `0x15A0`. The last four bytes of that structure and the meaning of the two identical constant rows remain unknown. |
+| `challenge/challenge_movie.c` | `.text 0x37460-0x37D98`, `.rodata 0x7F0-0x840`, `.data 0x12170-0x12298`, `.bss 0x15A0-0x15B8` | The movie descriptors, cues and callback table precede the jump table at `0x12274`. The callbacks point into this code. The decoder uses `MovieWork` at `0x15A0`. The last four bytes of that structure and the meaning of the two identical constant rows remain unknown. |
 | `text_37F04.c` | `.text 0x37D98-0x399C0` | The timer after the movie belongs with the Challenge screen tasks. The record grid table at `0x122B8-0x12304` moves to the next unit. This unit has no `.data`. |
 | `text_3A8FC.c` | `.text 0x399C0-0x3BD88`, `.data 0x122B8-0x12350` | The two record grids use consecutive `0x4C`-byte jump tables. Starting an eight-byte-aligned section at the second table would move it from `0x12304`. Keep both in the section that starts at `0x122B8`. |
-| `text_4D960.c` | `.text 0x4D960-0x512C0`, `.bss 0x55E8-0x9E08` | The script interpreter inlines the glyph loops when built with their helpers. All 37 functions match. The two pairs of `u16` lengths at `0x9600` and `0x9604` index the text buffers at `0x9608` and `0x9A08`, respectively. |
+| `challenge/challenge_message.c` | `.text 0x4D960-0x512C0`, `.bss 0x55E8-0x9E08` | The script interpreter inlines the glyph loops when built with their helpers. All 37 functions match. The two pairs of `u16` lengths at `0x9600` and `0x9604` index the text buffers at `0x9608` and `0x9A08`, respectively. |
 | `text_50898.c` | `.text 0x512C0-0x53408` | This is the remaining code after the glyph helpers. The unit is `NonMatching`. The link uses the extracted object, so `0x512C0` remains a provisional start for this unit. |
-| `rep_0B08.c` | `.data 0x2A340-0x2A3C0` | Selection code reads and writes the 12-byte vector at `0x2A340`. Its initial value is zero. The first jump table follows at `0x2A34C`. |
+| `challenge/challenge_map_actors.c` | `.data 0x2A340-0x2A3C0` | Selection code reads and writes the 12-byte vector at `0x2A340`. Its initial value is zero. The first jump table follows at `0x2A34C`. |
 
 The offsets in `text_37F04.c`, `text_3A8FC.c` and `text_50898.c` identify
 the earlier cuts. Keep these paths for the headers, build entries and
@@ -2720,19 +2720,19 @@ number of participants and the player slot. Both units remain `NonMatching`.
 
 | Unit in `menus/` | Ranges | Evidence |
 |---|---|---|
-| `text_0323C.c` | `.data 0x720-0x1000`, `.bss 0x3A0-0x758` | Leave the four alignment bytes at `0x71C` unassigned. The file lists start at `0xD14`. The ten position pointers at `0xE3C` refer to `rep_0318.c`. The eight bytes at `0x3A0` place `cssHandedness` at `0x3A8` and the two nine-slot rows of `cssRosterCharIDs` at `0x3E4`. A single byte shifts the arrays four bytes early. |
+| `character_select/character_select.c` | `.data 0x720-0x1000`, `.bss 0x3A0-0x758` | Leave the four alignment bytes at `0x71C` unassigned. The file lists start at `0xD14`. The ten position pointers at `0xE3C` refer to `rep_0318.c`. The eight bytes at `0x3A0` place `cssHandedness` at `0x3A8` and the two nine-slot rows of `cssRosterCharIDs` at `0x3E4`. A single byte shifts the arrays four bytes early. |
 | `text_3C03C.c` and `text_3E38C.c` | `.text` boundary `0x3E058`, `.data` boundary `0x12430` | The phase switch in `fn_2_3E058` uses the first of two consecutive `0x3C`-byte jump tables. The second starts at `0x1246C`. Both functions and tables now share the second unit. |
-| `text_4078C.c` | `.text 0x4078C-0x42708`, `.data 0x12CE8-0x12EA8`, `.bss 0x15B8-0x55B8` | `fn_2_42270` copies the script selected through `0x12CE8` to a `0x4000`-byte buffer. The script runner's jump table at `0x12CEC` ends at `0x12EA4`. Four padding bytes precede the next unit. |
+| `challenge/challenge_script.c` | `.text 0x4078C-0x42708`, `.data 0x12CE8-0x12EA8`, `.bss 0x15B8-0x55B8` | `fn_2_42270` copies the script selected through `0x12CE8` to a `0x4000`-byte buffer. The script runner's jump table at `0x12CEC` ends at `0x12EA4`. Four padding bytes precede the next unit. |
 | `text_42BE8.c` | `.text 0x42708-0x44F14`, `.data 0x12EA8-0x13460` | `fn_2_42708` checks Star Missions. Its switch uses the table at `0x13378`. Two vectors precede the descriptors at `0x12EC0`. |
 | `rep_08E8.c` | `.bss 0x55B8-0x55E8` | The two angles precede the number formatter's state. The 16 halfwords of `numberGlyphs` at `0x55C8` end at the next script buffer. |
 | `text_50898.c` | `.data 0x1F8A4-0x1F8F0` | The `0x48`-byte jump table ends at `0x1F8EC`. The last four bytes align the dictionary data. |
 | `text_53408.c` and `dictionary.c` | `.text` boundary `0x549B4`, dictionary `.data 0x1F8F0-0x20BEC` | `fn_2_54BB0` schedules `fn_2_549B4`. Keep this callback and its table at `0x20884` with the dictionary's debug labels and other tables. `text_53408.c` has no `.data`. |
-| `rep_0AB0.c` | `.text 0x5979C-0x6832C`, `.data 0x29768-0x2A1E4` | The records callbacks share a sequence of `0x98`-byte tables. The former cuts at `0x29994`, `0x29DBC` and `0x2A01C` would require padding at each separate eight-byte-aligned start. Merge the former `text_5E84C.c`, `text_60F7C.c`, `text_636A4.c` and `text_65E50.c` into this unit. All 89 functions link together. |
+| `records_screen.c` | `.text 0x5979C-0x6832C`, `.data 0x29768-0x2A1E4` | The records callbacks share a sequence of `0x98`-byte tables. The former cuts at `0x29994`, `0x29DBC` and `0x2A01C` would require padding at each separate eight-byte-aligned start. Merge the former `text_5E84C.c`, `text_60F7C.c`, `text_636A4.c` and `text_65E50.c` into this unit. All 89 functions link together. |
 | `text_744C8.c` | `.data 0x2B0F0-0x2D920` | The selection labels and file descriptors precede the icon tables and the first jump table at `0x2D79C`. |
-| `text_82CF0.c` | `.text 0x82CF0-0x854B0`, `.data 0x2D998-0x2E328`, `.bss 0xABC0-0xB298` | The stadium selection code uses the cursor bytes at `0x2E2EC` and `0x2E2ED`. The jump table at `0x2E2F0` ends before the next set of labels. A flag and alignment precede the `0x6D4`-byte work area at `0xABC4`. |
-| `rep_0CF0.c` | `.text 0x854B0-0x8563C`, `.rodata 0xCF0-0xD40`, `.data 0x2E328-0x2E608` | `fn_2_854B0` checks the memory card. Its jump table at `0x2E5EC` follows a separate set of debug labels. The next two header units, `rep_0D40.c` and `rep_0D90.c`, keep their original `.rodata` ranges. |
+| `stadium_select/stadium_select_ui.c` | `.text 0x82CF0-0x854B0`, `.data 0x2D998-0x2E328`, `.bss 0xABC0-0xB298` | The stadium selection code uses the cursor bytes at `0x2E2EC` and `0x2E2ED`. The jump table at `0x2E2F0` ends before the next set of labels. A flag and alignment precede the `0x6D4`-byte work area at `0xABC4`. |
+| `memory_card_check.c` | `.text 0x854B0-0x8563C`, `.rodata 0xCF0-0xD40`, `.data 0x2E328-0x2E608` | `fn_2_854B0` checks the memory card. Its jump table at `0x2E5EC` follows a separate set of debug labels. The next two header units, `rep_0D40.c` and `rep_0D90.c`, keep their original `.rodata` ranges. |
 
-`text_0323C.c`, `text_42BE8.c`, `rep_08E8.c` and `text_50898.c` remain
+`character_select/character_select.c`, `text_42BE8.c`, `rep_08E8.c` and `text_50898.c` remain
 `NonMatching`. Keep their data claims separate from the link evidence
 for the adjacent compiled units.
 
@@ -2754,10 +2754,10 @@ data from `0x200`; with the zeros first it addresses from `0x1F0`). Giving
 ## 2026-12-13: menus.rel `.data` owners
 
 Merged with PR 112's re-splits: its layout wins where the two overlap.
-`text_4078C` keeps PR 112's `0x12CE8-0x12EA8` (so `0x124A8-0x12CE8` is
+`challenge/challenge_script` keeps PR 112's `0x12CE8-0x12EA8` (so `0x124A8-0x12CE8` is
 unowned again), `text_53408`'s range went to `dictionary`, `text_744C8`
-starts at `0x2B0F0`, `text_82CF0` ends at `0x2E328` (`rep_0CF0` has the
-rest), `text_71EC4` has no `.data` (it is `Matching`, so `0x2A3C0-0x2B0F0`
+starts at `0x2B0F0`, `stadium_select/stadium_select_ui` ends at `0x2E328` (`memory_card_check` has the
+rest), `character_select/character_select_overlay` has no `.data` (it is `Matching`, so `0x2A3C0-0x2B0F0`
 stays unowned), and `text_50898` ends at `0x1F8F0`. The rows below are
 otherwise in effect.
 
@@ -2767,26 +2767,26 @@ the objects, plus link order:
 
 | Range | Owner | Evidence |
 |---|---|---|
-| `0x128-0x138`, `0x138-0x180` | `rep_01A0`, `yd_step` | song table and voice id read by `rep_01A0`; screen-function table read by `yd_step` |
-| `0x720-0x1000` | `text_0323C` | the 0x2C4 debug-menu table opens a TU at `0x720` (data not yet in C) |
-| `0x4B90-0x4C64` | `text_1B1BC` (start moved) | only it reads `4B90`/`4BA0`/`4BA8` |
-| `0x4C68-0x11F10` | `rep_0788` (start moved) | read almost only by `rep_0788` |
-| `0x124A8-0x133CC` | `text_4078C` (start moved) | reached only through `12C0C`/`12CE8` |
-| `0x13460-0x1F4D8` | `text_4D960` | 641 scripts reached only through its table `1E99C` |
+| `0x128-0x138`, `0x138-0x180` | `menu_music`, `yd_step` | song table and voice id read by `menu_music`; screen-function table read by `yd_step` |
+| `0x720-0x1000` | `character_select/character_select` | the 0x2C4 debug-menu table opens a TU at `0x720` (data not yet in C) |
+| `0x4B90-0x4C64` | `challenge/challenge_screen` (start moved) | only it reads `4B90`/`4BA0`/`4BA8` |
+| `0x4C68-0x11F10` | `challenge/challenge_board` (start moved) | read almost only by `challenge/challenge_board` |
+| `0x124A8-0x133CC` | `challenge/challenge_script` (start moved) | reached only through `12C0C`/`12CE8` |
+| `0x13460-0x1F4D8` | `challenge/challenge_message` | 641 scripts reached only through its table `1E99C` |
 | `0x1F4D8-0x1F8EC` | `text_50898` | debug-menu table opens a TU at `1F4D8` |
 | `0x1F8F0-0x208A0` | `text_53408` | debug-menu table opens a TU at `1F8F0`; `dictionary`'s `fn_2_54BB0` uses it as a pooled base, so the two are likely one TU |
 | `0x20BF0-0x29768` | `text_579B4` | the only unit in the slot |
-| `0x2A1E8-0x2A3C0` | `rep_0B08` | its state-function tables |
-| `0x2A3C0-0x2D33C` | `text_71EC4` | debug-menu table opens a TU (data not yet in C) |
+| `0x2A1E8-0x2A3C0` | `challenge/challenge_map_actors` | its state-function tables |
+| `0x2A3C0-0x2D33C` | `character_select/character_select_overlay` | debug-menu table opens a TU (data not yet in C) |
 | `0x2D33C-0x2D920` | `text_744C8` (start moved) | `2D33C` read only by it |
-| `0x2D998-0x2E608` | `text_82CF0` (start moved) | pooled base reaching `2DC84`/`2E2EC` (data not yet in C) |
-| `0x2F990-0x2FFF8` | `rep_0F60` (start moved) | every object read by it |
-| `0x2FFF8-0x307EC` | `text_8ED4C` | same layout as main_menu's header block; `rep_0FD8` would link the same (medium confidence) |
-| `0x307F0-0x30918` | `rep_1028` | its function tables; `text_92394`'s tables hold functions of both, so they are likely one TU |
-| `0x30918-0x312A4` | `text_94854` | debug-menu table opens a TU; only it reads `30D04`/`311E4` |
+| `0x2D998-0x2E608` | `stadium_select/stadium_select_ui` (start moved) | pooled base reaching `2DC84`/`2E2EC` (data not yet in C) |
+| `0x2F990-0x2FFF8` | `challenge/challenge_map_models` (start moved) | every object read by it |
+| `0x2FFF8-0x307EC` | `title_screen` | same layout as main_menu's header block; `rep_0FD8` would link the same (medium confidence) |
+| `0x307F0-0x30918` | `challenge/challenge_map_objects` | its function tables; `text_92394`'s tables hold functions of both, so they are likely one TU |
+| `0x30918-0x312A4` | `options/options_ui` | debug-menu table opens a TU; only it reads `30D04`/`311E4` |
 
 Left unassigned (low confidence, user decision): `0x2E40-0x4B90` (shared tables,
-no reader in the slot; `rep_06E0`, `rep_0730` or `challenge_file_select` all
+no reader in the slot; `rep_06E0`, `menu_tables_init` or `challenge_file_select` all
 link the same) and `0x12298-0x12350`'s first 0x10 (`text_37F04` or
 `text_3A8FC`). The 4-byte gaps at `0x71C`, `0x4C64`, `0x1F8EC`, `0x20BEC`,
 `0x2A1E4`, `0x2F98C` and `0x307EC` are alignment padding.
@@ -2803,23 +2803,23 @@ no unit, section or function score dropped).
 
 | Range | Owner | Evidence |
 |---|---|---|
-| `0x124A8-0x12CE8` | `text_4078C` (start moved to `0x124A8`) | 55 `s32` dialogue scripts and their pointer table `12C0C`, which `fn_2_422FC` copies into `lbl_2_bss_15B8`. `12CE8` points at the script `12558`. No other code reads any of them. `text_3E38C` (ends at `0x124A8`) reads none of them. |
-| `0x2A3C0-0x2AC5C` | `text_71EC4` | The debug-menu table opens a TU at `0x2A3C0`. After it come the settings labels, 16 file descriptors and the `0x28`-byte table (the same objects as in `text_0323C`), then the UI list `2AADC`, which `fn_2_72594` reads. `2AADC` is not 8-aligned, so `0x2A3C0-0x2AC5C` comes from one object. The list ends with its terminator at `0x2AC3C`, so `lbl_2_data_2AADC` is `0x180` bytes, not `0x42C`. |
+| `0x124A8-0x12CE8` | `challenge/challenge_script` (start moved to `0x124A8`) | 55 `s32` dialogue scripts and their pointer table `12C0C`, which `fn_2_422FC` copies into `lbl_2_bss_15B8`. `12CE8` points at the script `12558`. No other code reads any of them. `text_3E38C` (ends at `0x124A8`) reads none of them. |
+| `0x2A3C0-0x2AC5C` | `character_select/character_select_overlay` | The debug-menu table opens a TU at `0x2A3C0`. After it come the settings labels, 16 file descriptors and the `0x28`-byte table (the same objects as in `character_select/character_select`), then the UI list `2AADC`, which `fn_2_72594` reads. `2AADC` is not 8-aligned, so `0x2A3C0-0x2AC5C` comes from one object. The list ends with its terminator at `0x2AC3C`, so `lbl_2_data_2AADC` is `0x180` bytes, not `0x42C`. |
 
-`0x2AC60-0x2B0EC` is now `menus/text_72814.c` (`Matching`). The old
-`text_71EC4` `.text` held three TUs, split as follows:
+`0x2AC60-0x2B0EC` is now `menus/captain_select/captain_select_overlay.c` (`Matching`). The old
+`character_select/character_select_overlay` `.text` held three TUs, split as follows:
 
 | Unit | `.text` | `.data` |
 |---|---|---|
-| `text_71EC4` | `0x71EC4-0x72814` (was `-0x744C8`) | `0x2A3C0-0x2AC5C` (unchanged) |
-| `text_72814` (new) | `0x72814-0x73994` | `0x2AC60-0x2B0EC` |
+| `character_select/character_select_overlay` | `0x71EC4-0x72814` (was `-0x744C8`) | `0x2A3C0-0x2AC5C` (unchanged) |
+| `captain_select/captain_select_overlay` (new) | `0x72814-0x73994` | `0x2AC60-0x2B0EC` |
 | `text_744C8` | `0x73994-0x76874` (start moved from `0x744C8`) | `0x2B0F0-0x2D920` (unchanged) |
 
 Evidence:
 
 - `.data`: a copy of the debug-menu table opens each TU at `0x2A3C0`,
   `0x2AC60` and `0x2B0F0`. The 4 bytes at `0x2AC5C` and `0x2B0EC` are the
-  padding before an 8-aligned TU start. `text_72814`'s data is the table copy,
+  padding before an 8-aligned TU start. `captain_select/captain_select_overlay`'s data is the table copy,
   the unreferenced `0x28`-byte table `0x2AF24` and the 13-entry UI list
   `0x2AF4C`. dtk's `lbl_2_data_2AF08` (`0x44`) was the table's `u8[12]` at
   `+0x2A8` plus the next two arrays.
@@ -2827,24 +2827,24 @@ Evidence:
   screen. `fn_2_7308C` (dispatcher) calls `fn_2_72814` through `fn_2_72E54`,
   `fn_2_73758` (init) reads `0x2AF4C` and installs `fn_2_7308C`, and
   `fn_2_738C8` is the exit, and `teamselect` calls it. `fn_2_72A88`, `fn_2_72E54`
-  and `fn_2_7308C` read `0x2AF08`. `text_71EC4` has the same shape: its CSS-slot
+  and `fn_2_7308C` read `0x2AF08`. `character_select/character_select_overlay` has the same shape: its CSS-slot
   handlers, the dispatcher `fn_2_7207C`, the init `fn_2_72594` (reads `0x2AADC`),
   `fn_2_72630` (schedules the init) and the exit `cssCheckSomethingAboutCharacters`,
   then `0x72814`. `fn_2_72630` and `cssCheckSomethingAboutCharacters` are both
-  called from `text_0323C`. Neither reads data, so the link does not decide this:
+  called from `character_select/character_select`. Neither reads data, so the link does not decide this:
   a start at `0x7265C` also gave `4 files OK` with every score unchanged. The
   boundary went to `0x72814` because of the matching shape.
 - `0x73994` start: `fn_2_73994` reads `0x2B3A4`, the `+0x2B4` array of
   `text_744C8`'s own table copy, as `fn_2_760CC` and `fn_2_7630C` do. Each TU reads
-  its own copy, as `text_72814` reads `0x2AF08`. `fn_2_73CBC` and `fn_2_73EFC`
+  its own copy, as `captain_select/captain_select_overlay` reads `0x2AF08`. `fn_2_73CBC` and `fn_2_73EFC`
   are called only from `text_744C8`'s `fn_2_747FC`, and `fn_2_73CBC` and
   `fn_2_747FC` both write `.bss 0xA844`. `fn_2_73B54`, `fn_2_73B94` and
   `fn_2_73BF0` are called only by `fn_2_73CBC` and `fn_2_73EFC`. Nothing from
-  `fn_2_73994` on reads `text_72814`'s data.
+  `fn_2_73994` on reads `captain_select/captain_select_overlay`'s data.
 
 Source changes, needed to keep every function at 100%:
 
-- `text_72814` defines its table copy as separate `static` arrays, the same as
+- `captain_select/captain_select_overlay` defines its table copy as separate `static` arrays, the same as
   `text_744C8`, and its functions index `lbl_2_data_2AF08` directly. With a
   `DebugMenuText` at `0x2AC60`, the `.unk2A8[found]` reads dropped
   `fn_2_72E54` to 79.32%, `fn_2_72A88` to 90.07% and `fn_2_7308C` to 91.05%.
@@ -2852,7 +2852,7 @@ Source changes, needed to keep every function at 100%:
   `lbl_2_data_2AF08` (`0x44`).
 - `text_744C8.c` declared `extern int mainMenuCursorShown`. With that
   declaration, the moved `fn_2_73CBC` fell to 97.12% and `fn_2_73EFC` to 99.46%.
-  The `s32` (`long`) declaration from `text_71EC4.c` restores 100%. The type
+  The `s32` (`long`) declaration from `character_select/character_select_overlay.c` restores 100%. The type
   changes what MWCC assumes may alias. `menuCursors` can stay `int`.
 
 Result: `4 files OK`. All three units are `Matching`, at 100% `.text` and
@@ -2867,26 +2867,26 @@ like the rest of that copy, but this was not tested.
 | Unit | Range | Evidence |
 |---|---|---|
 | `rep_0DE0.c` | `.bss 0xB298-0xB2A8` | Its floats at `0xB29C`/`0xB2A0` and bytes at `0xB2A4`/`0xB2A5`. MWCC emits a REL `.bss` section 8-aligned, so the section starts at `0xB298` and the unreferenced word there is its first object. Starting the split at `0xB29C` linked the floats 4 bytes late. `lbl_2_bss_B2A5` is a `u8` (size `0x1`). The split ends at `0xB2A8`: dtk refuses an auto split at the 2-aligned `0xB2A6`. |
-| (unowned) | `0xB2A8-0xB2B8` | `lbl_2_bss_B2A8`, unreferenced. It is the tail of `rep_0DE0` or a section of `rep_0F10`/`text_8782C`; nothing decides. |
-| `rep_0F60.c` | `.bss 0xB2B8-0xB2C0` | One f32 (sized 4); the next word is alignment. |
-| `text_8ED4C.c` | `.bss 0xB2C0-0xB640` | The `TitlePrompt` pointer, then an unreferenced `0x37C` block (`static`, as `text_82CF0`'s `0x6D4` block). `text_744C8` (`mainMenuCursorShown` + `lbl_2_bss_A844`) and `main_menu` (`lbl_2_bss_20`) have the same `0x380` shape. |
-| `rep_1028.c` | `.bss 0xB640-0xB644` | One f32. |
+| (unowned) | `0xB2A8-0xB2B8` | `lbl_2_bss_B2A8`, unreferenced. It is the tail of `rep_0DE0` or a section of `rep_0F10`/`challenge/challenge_map_hud`; nothing decides. |
+| `challenge/challenge_map_models.c` | `.bss 0xB2B8-0xB2C0` | One f32 (sized 4); the next word is alignment. |
+| `title_screen.c` | `.bss 0xB2C0-0xB640` | The `TitlePrompt` pointer, then an unreferenced `0x37C` block (`static`, as `stadium_select/stadium_select_ui`'s `0x6D4` block). `text_744C8` (`mainMenuCursorShown` + `lbl_2_bss_A844`) and `main_menu` (`lbl_2_bss_20`) have the same `0x380` shape. |
+| `challenge/challenge_map_objects.c` | `.bss 0xB640-0xB644` | One f32. |
 
 With these flags MWCC orders `.bss` by reverse declaration order, referenced or
 not: an unreferenced global declared last is emitted first.
 
 ### `0xB644` to the end (`0x340DDC`) is common `.bss`
 
-`lbl_2_bss_B644` is read only by `text_00110` (early in link order) but sits
-after `rep_1028`'s `.bss` (late), so it cannot be regular `.bss`. From there on
-the readers rise in link order again (`text_00110`, `rep_01A0`, `text_0323C`,
-the captain units, `options_screen`, `text_1B1BC`, ..., `text_8782C`,
-`text_8ED4C`), which is how mwld lays out commons object by object. The
+`lbl_2_bss_B644` is read only by `menu_boot` (early in link order) but sits
+after `challenge/challenge_map_objects`'s `.bss` (late), so it cannot be regular `.bss`. From there on
+the readers rise in link order again (`menu_boot`, `menu_music`, `character_select/character_select`,
+the captain units, `options_screen`, `challenge/challenge_screen`, ..., `challenge/challenge_map_hud`,
+`title_screen`), which is how mwld lays out commons object by object. The
 GC/1.3.2 inflation bug (docs/common_bss.md) fits exactly:
 
 - `lbl_2_bss_DCE8` is `LineUpInfo[2][9]` (team stride `0x24`), `0x48` bytes,
   but takes `0xBE4` = `0x48` + `lbl_2_bss_E8CC` (`0xB44`) + `menuCursors`
-  (`0x58`). One object, `text_0323C`'s.
+  (`0x58`). One object, `character_select/character_select`'s.
 - `lbl_2_bss_1034C` takes `0x197E88` = `0x510` + `lbl_2_bss_1A81D4` (`0x5C`) +
   the eight words `0x1A8230-0x1A824C` + `lbl_2_bss_1A8250`. The code memsets
   `lbl_2_bss_1A8250` with `0x1978FC`, so it ends at `0x33FB4C`, where the next
@@ -2906,20 +2906,20 @@ of every common. So the whole area has to become common at once, with owners
 where the arithmetic proves them and one-symbol `common_bss_<addr>.s` objects
 for the rest (the game.rel method).
 
-## 2026-12-13: menus.rel `text_4D960` / `text_50898` boundary moved to `0x5163C`
+## 2026-12-13: menus.rel `challenge/challenge_message` / `text_50898` boundary moved to `0x5163C`
 
-The `.text` boundary between `menus/text_4D960.c` (`Matching`) and
+The `.text` boundary between `menus/challenge/challenge_message.c` (`Matching`) and
 `menus/text_50898.c` moved from `0x512C0` to `0x5163C`. `.data` and `.bss`
-are unchanged. `fn_2_512C0` through `fn_2_515DC` now link in `text_4D960`.
+are unchanged. `fn_2_512C0` through `fn_2_515DC` now link in `challenge/challenge_message`.
 
 Evidence:
 
 - `fn_2_5135C` stores to three `u32[2]` arrays at `.bss 0x55E8`, `+8` and
   `+0x10`. It reaches them from the `0x55E8` section base, the same base that
-  `fn_2_4EB9C` and `fn_2_50D40` use for `text_4D960`'s `.bss`. MWCC shares a
-  section base only inside one TU, so these are file statics of `text_4D960`.
+  `fn_2_4EB9C` and `fn_2_50D40` use for `challenge/challenge_message`'s `.bss`. MWCC shares a
+  section base only inside one TU, so these are file statics of `challenge/challenge_message`.
   Declared there as `static` arrays, the function matches (it was 55.78% before).
-- `fn_2_512C0` through `fn_2_515DC` read only `text_4D960`'s data (`.data
+- `fn_2_512C0` through `fn_2_515DC` read only `challenge/challenge_message`'s data (`.data
   0x1F3A0`, `0x1F3B0`, `0x1F3E0`, `0x1F3E8` and the script state's glyph
   counters and text bank). From `fn_2_51890` on, the code reads
   `text_50898`'s data (`.bss 0x9E08`, `.data` from `0x1F4D8`).
@@ -2941,7 +2941,7 @@ Evidence:
   statics above, and the split clears the linker's FORCEACTIVE warning for the
   old global.
 
-Result: `4 files OK`. `text_4D960` stays at 100% for every section. `text_50898`
+Result: `4 files OK`. `challenge/challenge_message` stays at 100% for every section. `text_50898`
 `.text` went from 99.19% to 100%. `fn_2_5135C` (55.78%), `fn_2_512C0`
 (97.37%), `fn_2_513E8` (96.97%) and `fn_2_51470` (98.39%) all reached 100%. No
 function dropped. The three removed stubs were already at 100%, and their

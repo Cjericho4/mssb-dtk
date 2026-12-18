@@ -902,7 +902,7 @@
  {
   "rule": "decl",
   "bucket": "SIZE_DIFF",
-  "unit": "menus/menus/stadium_select",
+  "unit": "menus/menus/stadium_select/stadium_select",
   "function": "stadiumSelectControls",
   "from": 95.023,
   "to": 95.117,
@@ -911,7 +911,7 @@
  {
   "rule": "loop",
   "bucket": "REG:gv",
-  "unit": "menus/menus/rep_0730",
+  "unit": "menus/menus/menu_tables_init",
   "function": "fn_2_1A4C8",
   "from": 99.083,
   "to": 99.107,
@@ -920,7 +920,7 @@
  {
   "rule": "invert",
   "bucket": "SIZE_DIFF",
-  "unit": "menus/menus/text_4D960",
+  "unit": "menus/menus/challenge/challenge_message",
   "function": "fn_2_4EB9C",
   "from": 92.575,
   "to": 92.591,
