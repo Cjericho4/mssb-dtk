@@ -16,6 +16,7 @@
 #include "Dolphin/GX/GXTransform.h"
 #include "Dolphin/GX/GXPixel.h"
 #include "main/file/dvd_cancel.h"
+#include "main/file/assets.h"
 
 // .text 0x80069B68-0x8006C0D0: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20). The title / boot-sequence scenes.
@@ -46,13 +47,13 @@ struct _GXRenderModeObj lbl_8010928C = {
 };
 
 MatchFileDescriptor BootSequenceFiles[1] = {
-    { 0, 0x05233458, 0x00012000, 0x05233458 },
+    { ASSET_MOVIE_MOVIE1 },
 };
 
 /* The logo texture file (loaded by fn_8006BE00). */
-MatchFileDescriptor lbl_801092D8 = { 0x40B, 0x40078660, 0x06C7B000, 0x0001AF54 };
+MatchFileDescriptor lbl_801092D8 = { ASSET_TEX_BOOT_SCREENS_HEALTH_WARNING_NINTENDO_LOGO };
 
-MatchFileDescriptor titleScreenTexturesFileDescriptor = { 0x40B, 0x4006C850, 0x06C96000, 0x0002C884 };
+MatchFileDescriptor titleScreenTexturesFileDescriptor = { ASSET_TEX_TITLE_SCREEN_LOGO_AND_ARTWORK };
 
 UIRecordDescriptor lbl_801092F8[4] = {
     { 0, 1, { 0 }, 0xFFFFFFFF, 2, 20, UI_NO_PARENT, 0x16, { 0 }, 1, 0 },

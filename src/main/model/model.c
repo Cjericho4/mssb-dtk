@@ -214,6 +214,7 @@ typedef struct ModelLoadObject {
 #define HUGE_ANIM_RECORD_T ModelOwner
 #define HUGE_ANIM_OBJECT_T ModelLoadObject
 #include "HugeAnimStruct.h"
+#include "main/file/assets.h"
 #undef HUGE_ANIM_OBJECT_T
 #undef HUGE_ANIM_RECORD_T
 
@@ -242,14 +243,14 @@ u8 lbl_800EE800[0x110] = {
 };
 
 MatchFileDescriptor BallModelFiles[2] = {
-    { 0x0000040B, 0x40093FF8, 0x0E581000, 0x0005F484 },
-    { 0x0000040B, 0x40095BB8, 0x0E5E0800, 0x0006053C },
+    { ASSET_PROP_BALL },
+    { ASSET_PROP_TOY_BALL },
 };
 
 MatchFileDescriptor MinigameCommonFiles[3] = {
-    { 0x0000040B, 0x40001640, 0x08EB4800, 0x00000C38 },
-    { 0x0000040B, 0x400B2D00, 0x08EB5800, 0x0006A948 },
-    { 0x00000000, 0x00000686, 0x08F20800, 0x00000688 },
+    { ASSET_PROP_COIN00 },
+    { ASSET_PROP_BALL_KAGE },
+    { ASSET_TEXT_TEXT_STRINGS_23 },
 };
 
 static u16 lbl_800EE960[][2] = {

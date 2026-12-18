@@ -10,6 +10,7 @@
 #include "main/file/dvdsys.h"
 #include "main/file/dvd_cancel.h"
 #include "main/text/text.h"
+#include "main/file/assets.h"
 
 /* Byte view of a 9-wide CharacterStats table; the chemistry row starts at byte 0x3B of each entry. */
 typedef u8 CharacterStatsBytes[9][sizeof(CharacterStats)];
@@ -154,7 +155,7 @@ E(u8, CHAR_ID) lbl_80109038[10] = {
     CHAR_ID_WARIO, CHAR_ID_WALUIGI, CHAR_ID_BIRDO, CHAR_ID_MARIO,
 };
 
-u32 testTextFileDescriptor[4] = { 0x00000000, 0x000000B4, 0x08E98000, 0x000000B4 };
+u32 testTextFileDescriptor[4] = { ASSET_TEXT_TEXT_STRINGS_11 };
 
 u8 battingOrderPriorityPositions[2][4][5] = {
     {
