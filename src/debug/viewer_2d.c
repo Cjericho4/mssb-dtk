@@ -53,7 +53,7 @@ typedef struct DebugMenuState {
     /*0x11*/ u8 pad11[0x13];
 } DebugMenuState;
 
-extern DebugMenuState lbl_1_common_bss_47674;
+extern DebugMenuState gViewer2D;
 
 #define SCENE_REC(scene, k) \
     ((UIRecord *)graphicsRelatedArray[((MenuScene *)(scene))->firstHandle + (k)].object)
@@ -70,7 +70,7 @@ u32 lbl_1_data_AB0[0x30] = {
 u32 skyPanoramaFileDescriptorDebug[4] = {0x40B, 0x4037CF5C, 0x18B3A800, 0x208AF0};
 
 u32 lbl_1_data_B80 = 0x10000;
-s32 lbl_1_data_B84 = 0xBB8;
+s32 gCountdownValue = 0xBB8;
 
 UIRecordDescriptor lbl_1_data_B88[2] = {
     {0, 0, {0}, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0, {0}, 1, 0},
@@ -96,7 +96,7 @@ UIRecordDescriptor lbl_1_data_CC8[3] = {
     {0, 9, {0}, 0xFFFFFFFF, 1, 5, UI_NO_PARENT, 0x0A, {0}, 1, 0},
     {UI_DESC_END},
 };
-char lbl_1_data_D28[12][0x20] = {
+char gViewer2DMenuText[12][0x20] = {
     "TEX_TEST1", "TEX_TEST2", "TEX_TEST3", "TEX_TEST4", "TEX_TEST5", "TEX_TEST6",
     "TEX_TEST7", "TEX_TEST8", "TEX_TEST9", "TEX_TEST10", "TEX_TEST11", "GAME_TD",
 };
@@ -155,7 +155,7 @@ static u8 gMode;
 static E(u8, BOOL) lbl_1_bss_2FAE;
 u16 lbl_1_bss_2FAC;
 static u8 lbl_1_bss_2FAB;
-s8 lbl_1_bss_2FAA;
+s8 gTexturePage;
 static u8 lbl_1_bss_2FA9;
 u8 lbl_1_bss_2FA8;
 
@@ -178,7 +178,7 @@ static inline void clearBytes(u8 *buf, s32 n) {
 }
 
 // .text:0x00009AB0 size:0x3F0
-void fn_1_9AB0(void) {
+void viewer2D_texViewer(void) {
     s32 value;
     DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
 
@@ -191,7 +191,7 @@ void fn_1_9AB0(void) {
         lbl_1_common_bss_47698[0xC] = 0;
         item->cursor = 0;
         gLoadIndex = 0;
-        lbl_1_bss_2FAA = 0;
+        gTexturePage = 0;
         gMode = 0;
         lbl_1_bss_2FB1 = 1;
         gPhase = 0;
@@ -208,19 +208,19 @@ void fn_1_9AB0(void) {
         }
         break;
     case 2:
-        fn_1_97E4();
-        switch (lbl_1_bss_2FAA) {
+        viewer2D_texViewerControls();
+        switch (gTexturePage) {
         case 0:
             if (gPhase == 0) {
                 gPhase = 1;
             } else {
                 if (gMode == 1) {
-                    if (--lbl_1_data_B84 < 0) {
-                        lbl_1_data_B84 = 3000;
+                    if (--gCountdownValue < 0) {
+                        gCountdownValue = 3000;
                     }
-                    value = lbl_1_data_B84;
+                    value = gCountdownValue;
                     if (value % 10 == 0) {
-                        fn_1_90E4(value);
+                        viewer2D_redrawCountdown(value);
                     }
                 }
                 gPhase = 2;
@@ -239,7 +239,7 @@ void fn_1_9AB0(void) {
                 gPhase = 1;
             } else {
                 if (gPhase == 1) {
-                    fn_1_97B8();
+                    viewer2D_startTexturePage();
                 }
                 gPhase = 2;
             }
@@ -271,7 +271,7 @@ void fn_1_9AB0(void) {
 }
 
 // .text:0x000097E4 size:0x2CC
-void fn_1_97E4(void) {
+void viewer2D_texViewerControls(void) {
     DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
 
     switch (*(u16 *)((u8 *)&g_PadInput + 4)) {
@@ -283,7 +283,7 @@ void fn_1_97E4(void) {
         if (gMode == 3) {
             gMode = 0;
         }
-        if (lbl_1_bss_2FAA != 11) {
+        if (gTexturePage != 11) {
             removeGraphicsElementFromScene(lbl_1_bss_2FCC);
         }
         lbl_1_bss_2FAE = FALSE;
@@ -327,9 +327,9 @@ void fn_1_97E4(void) {
         switch (item->cursor) {
         case 0:
             lbl_1_bss_2FB8 = 0;
-            lbl_1_bss_2FAA++;
-            if (lbl_1_bss_2FAA >= 12) {
-                lbl_1_bss_2FAA = 0;
+            gTexturePage++;
+            if (gTexturePage >= 12) {
+                gTexturePage = 0;
             }
             break;
         case 1:
@@ -345,9 +345,9 @@ void fn_1_97E4(void) {
         switch (item->cursor) {
         case 0:
             lbl_1_bss_2FB8 = 0;
-            lbl_1_bss_2FAA--;
-            if (lbl_1_bss_2FAA < 0) {
-                lbl_1_bss_2FAA = 11;
+            gTexturePage--;
+            if (gTexturePage < 0) {
+                gTexturePage = 11;
             }
             break;
         case 1:
@@ -363,22 +363,22 @@ void fn_1_97E4(void) {
 }
 
 // .text:0x000097B8 size:0x2C
-void fn_1_97B8(void) {
-    insertSceneTask(fn_1_973C, 2);
+void viewer2D_startTexturePage(void) {
+    insertSceneTask(viewer2D_initTexturePage, 2);
 }
 
 // .text:0x0000973C size:0x7C
-void fn_1_973C(void) {
+void viewer2D_initTexturePage(void) {
     DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
 
     addGraphicsElementToScene((DrawingSceneStruct *)item, lbl_1_data_B88);
-    SCENE_REC(item, 0)->textureSlot = lbl_1_bss_2FAA;
+    SCENE_REC(item, 0)->textureSlot = gTexturePage;
     item->timer = 0;
-    currentDrawingItem->func = fn_1_96D4;
+    currentDrawingItem->func = viewer2D_updateTexturePage;
 }
 
 // .text:0x000096D4 size:0x68
-void fn_1_96D4(void) {
+void viewer2D_updateTexturePage(void) {
     DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
     u16 buttons;
 
@@ -388,7 +388,7 @@ void fn_1_96D4(void) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)item);
         removeCurrentDrawingItem();
     }
-    lbl_1_bss_2FB9 = lbl_1_bss_2FAA;
+    lbl_1_bss_2FB9 = gTexturePage;
 }
 
 // .text:0x000096D0 size:0x4
@@ -417,7 +417,7 @@ void fn_1_9380(void) {
         fn_8003664C(tag, 1, 0x11, 3);
     } else if (gMode == 1) {
         addGraphicsElementToScene((DrawingSceneStruct *)item, lbl_1_data_BC8);
-        value = lbl_1_data_B84;
+        value = gCountdownValue;
         SCENE_REC(lbl_1_bss_2FCC, 0)->frame = 0x80000;
         fn_8003664C(tag, 0, value / 1000 + 10, 4);
         value %= 1000;
@@ -463,7 +463,7 @@ void fn_1_9290(void) {
         clearUIRecordFlags(2);
         clearUIRecordFlags(3);
     }
-    if (lbl_1_bss_2FB9 != lbl_1_bss_2FAA) {
+    if (lbl_1_bss_2FB9 != gTexturePage) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)item);
         removeCurrentDrawingItem();
     }
@@ -473,7 +473,7 @@ void fn_1_9290(void) {
 }
 
 // .text:0x000090E4 size:0x1AC
-void fn_1_90E4(s32 value) {
+void viewer2D_redrawCountdown(s32 value) {
     removeGraphicsElementFromScene(lbl_1_bss_2FCC);
     addGraphicsElementToScene(lbl_1_bss_2FCC, lbl_1_data_BC8);
     drawThreeDigits(value);
@@ -553,40 +553,40 @@ void fn_1_8CD4(void) {
 }
 
 // .text:0x00008C9C size:0x38
-void fn_1_8C9C(void) {
+void viewer2D_clearTextBuffer(void) {
     *(u16 *)lbl_1_common_bss_47698 = 0;
     clearBytes(lbl_1_common_bss_47698 + 2, 10);
     lbl_1_common_bss_47698[0xC] = 0;
 }
 
 // .text:0x00008B90 size:0x10C
-void fn_1_8B90(void) {
+void viewer2D_menu(void) {
     DebugMenuScene *item;
     u16 buttons;
 
-    switch (lbl_1_common_bss_47674.screen) {
+    switch (gViewer2D.screen) {
     case 0:
-        lbl_1_common_bss_47674.screen++;
+        gViewer2D.screen++;
         break;
     case 1:
         item = (DebugMenuScene *)currentDrawingItem;
         buttons = g_PadInput[0].trg;
         if (buttons & INPUT_BUTTON_UP) {
-            if (--lbl_1_common_bss_47674.menuCursor < 0) {
-                lbl_1_common_bss_47674.menuCursor = 1;
+            if (--gViewer2D.menuCursor < 0) {
+                gViewer2D.menuCursor = 1;
             }
         } else if (buttons & INPUT_BUTTON_DOWN) {
-            if (++lbl_1_common_bss_47674.menuCursor == 2) {
-                lbl_1_common_bss_47674.menuCursor = 0;
+            if (++gViewer2D.menuCursor == 2) {
+                gViewer2D.menuCursor = 0;
             }
         } else if (buttons & INPUT_BUTTON_A) {
-            if (lbl_1_common_bss_47674.menuCursor == 0) {
-                item->func = fn_1_9AB0;
+            if (gViewer2D.menuCursor == 0) {
+                item->func = viewer2D_texViewer;
             } else {
-                item->func = fn_1_88D0;
+                item->func = viewer2D_movieViewer;
             }
         } else if (buttons & INPUT_BUTTON_B) {
-            lbl_1_common_bss_47674.screen = 0;
+            gViewer2D.screen = 0;
             unregisterObjectByID(6);
             item->parent->state = 1;
         }
@@ -600,64 +600,64 @@ void fn_1_8B8C(void) {
 }
 
 // .text:0x00008A90 size:0xFC
-void fn_1_8A90(void) {
+void viewer2D_menuControls(void) {
     DebugMenuScene *item = (DebugMenuScene *)currentDrawingItem;
     u16 buttons = g_PadInput[0].trg;
 
     if (buttons & INPUT_BUTTON_UP) {
-        if (--lbl_1_common_bss_47674.menuCursor < 0) {
-            lbl_1_common_bss_47674.menuCursor = 1;
+        if (--gViewer2D.menuCursor < 0) {
+            gViewer2D.menuCursor = 1;
         }
     } else if (buttons & INPUT_BUTTON_DOWN) {
-        if (++lbl_1_common_bss_47674.menuCursor == 2) {
-            lbl_1_common_bss_47674.menuCursor = 0;
+        if (++gViewer2D.menuCursor == 2) {
+            gViewer2D.menuCursor = 0;
         }
     } else if (buttons & INPUT_BUTTON_A) {
-        if (lbl_1_common_bss_47674.menuCursor == 0) {
-            item->func = fn_1_9AB0;
+        if (gViewer2D.menuCursor == 0) {
+            item->func = viewer2D_texViewer;
         } else {
-            item->func = fn_1_88D0;
+            item->func = viewer2D_movieViewer;
         }
     } else if (buttons & INPUT_BUTTON_B) {
-        lbl_1_common_bss_47674.screen = 0;
+        gViewer2D.screen = 0;
         unregisterObjectByID(6);
         item->parent->state = 1;
     }
 }
 
 // .text:0x000088D0 size:0x1C0
-void fn_1_88D0(void) {
+void viewer2D_movieViewer(void) {
     u16 buttons;
 
-    switch (lbl_1_common_bss_47674.phase) {
+    switch (gViewer2D.phase) {
     case 0:
         if (diskReadRelated(skyPanoramaFileDescriptorDebug, 6)) {
-            lbl_1_common_bss_47674.pageDirty = 0;
-            lbl_1_common_bss_47674.prevPage = 3;
-            lbl_1_common_bss_47674.phase++;
+            gViewer2D.pageDirty = 0;
+            gViewer2D.prevPage = 3;
+            gViewer2D.phase++;
         }
         break;
     case 1:
         buttons = g_PadInput[0].trg;
         if (buttons & INPUT_BUTTON_UP) {
-            if (--lbl_1_common_bss_47674.pageCursor < 0) {
-                lbl_1_common_bss_47674.pageCursor = 2;
+            if (--gViewer2D.pageCursor < 0) {
+                gViewer2D.pageCursor = 2;
             }
         } else if (buttons & INPUT_BUTTON_DOWN) {
-            if (++lbl_1_common_bss_47674.pageCursor == 3) {
-                lbl_1_common_bss_47674.pageCursor = 0;
+            if (++gViewer2D.pageCursor == 3) {
+                gViewer2D.pageCursor = 0;
             }
         } else if (buttons & INPUT_BUTTON_A) {
-            if (lbl_1_common_bss_47674.pageShown == 0) {
-                lbl_1_common_bss_47674.pageDirty = 1;
-                lbl_1_common_bss_47674.pageShown = 1;
+            if (gViewer2D.pageShown == 0) {
+                gViewer2D.pageDirty = 1;
+                gViewer2D.pageShown = 1;
             } else {
-                lbl_1_common_bss_47674.pageDirty = 2;
+                gViewer2D.pageDirty = 2;
             }
-            fn_1_86E4();
+            viewer2D_selectMovie();
         } else if (buttons & INPUT_BUTTON_B) {
-            lbl_1_common_bss_47674.phase = 0;
-            currentDrawingItem->func = fn_1_8B90;
+            gViewer2D.phase = 0;
+            currentDrawingItem->func = viewer2D_menu;
         }
         break;
     }
@@ -669,54 +669,54 @@ void fn_1_88CC(void) {
 }
 
 // .text:0x00008770 size:0x15C
-void fn_1_8770(void) {
+void viewer2D_movieViewerControls(void) {
     u16 buttons = g_PadInput[0].trg;
 
     if (buttons & INPUT_BUTTON_UP) {
-        if (--lbl_1_common_bss_47674.pageCursor < 0) {
-            lbl_1_common_bss_47674.pageCursor = 2;
+        if (--gViewer2D.pageCursor < 0) {
+            gViewer2D.pageCursor = 2;
         }
     } else if (buttons & INPUT_BUTTON_DOWN) {
-        if (++lbl_1_common_bss_47674.pageCursor == 3) {
-            lbl_1_common_bss_47674.pageCursor = 0;
+        if (++gViewer2D.pageCursor == 3) {
+            gViewer2D.pageCursor = 0;
         }
     } else if (buttons & INPUT_BUTTON_A) {
-        if (lbl_1_common_bss_47674.pageShown == 0) {
-            lbl_1_common_bss_47674.pageDirty = 1;
-            lbl_1_common_bss_47674.pageShown = 1;
+        if (gViewer2D.pageShown == 0) {
+            gViewer2D.pageDirty = 1;
+            gViewer2D.pageShown = 1;
         } else {
-            lbl_1_common_bss_47674.pageDirty = 2;
+            gViewer2D.pageDirty = 2;
         }
-        fn_1_86E4();
+        viewer2D_selectMovie();
     } else if (buttons & INPUT_BUTTON_B) {
-        lbl_1_common_bss_47674.phase = 0;
-        currentDrawingItem->func = fn_1_8B90;
+        gViewer2D.phase = 0;
+        currentDrawingItem->func = viewer2D_menu;
     }
 }
 
 // .text:0x000086E4 size:0x8C
-void fn_1_86E4(void) {
-    if (lbl_1_common_bss_47674.pageDirty == 0) {
+void viewer2D_selectMovie(void) {
+    if (gViewer2D.pageDirty == 0) {
         return;
     }
-    switch (lbl_1_common_bss_47674.pageCursor) {
+    switch (gViewer2D.pageCursor) {
     case 0:
-        if (lbl_1_common_bss_47674.page == lbl_1_common_bss_47674.prevPage) {
+        if (gViewer2D.page == gViewer2D.prevPage) {
             return;
         }
-        lbl_1_common_bss_47674.prevPage = lbl_1_common_bss_47674.page;
-        lbl_1_common_bss_47674.page = 0;
+        gViewer2D.prevPage = gViewer2D.page;
+        gViewer2D.page = 0;
         break;
     case 1:
-        lbl_1_common_bss_47674.prevPage = lbl_1_common_bss_47674.page;
-        lbl_1_common_bss_47674.page = 1;
+        gViewer2D.prevPage = gViewer2D.page;
+        gViewer2D.page = 1;
         break;
     case 2:
-        lbl_1_common_bss_47674.prevPage = lbl_1_common_bss_47674.page;
-        lbl_1_common_bss_47674.page = 2;
+        gViewer2D.prevPage = gViewer2D.page;
+        gViewer2D.page = 2;
         break;
     }
-    lbl_1_common_bss_47674.pageDirty = 0;
+    gViewer2D.pageDirty = 0;
 }
 
 // .text:0x000086BC size:0x28
@@ -733,7 +733,7 @@ void fn_1_8624(void) {
         SCENE_REC(item, 0)->frame = 0;
         item->timer = 0;
     }
-    if (lbl_1_common_bss_47674.page != 0 || lbl_1_common_bss_47674.phase == 0) {
+    if (gViewer2D.page != 0 || gViewer2D.phase == 0) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)item);
         removeCurrentDrawingItem();
     }

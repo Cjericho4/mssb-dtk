@@ -94,12 +94,12 @@ extern BOOL fn_800A8518(u32 mode);
 extern u32 jukeboxGetState(void);
 extern void fn_800A8B78(void *stream);
 extern void stadiumView_init(void);
-extern void fn_1_8B90(void);
+extern void viewer2D_menu(void);
 extern void fn_1_17D90(void);
 extern void fn_1_28200(void);
 extern void fn_1_1D514(void);
 extern void fn_1_26AF8(void);
-extern void fn_1_A2E4(void);
+extern void sndTestStart(void);
 extern void fn_1_24778(void);
 extern void fn_1_2852C(void);
 extern void fn_1_29A9C(void);
@@ -189,7 +189,7 @@ void debugMenu_update(void) {
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 1:
-            insertSceneTask(fn_1_8B90, 10);
+            insertSceneTask(viewer2D_menu, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 2:
@@ -209,7 +209,7 @@ void debugMenu_update(void) {
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 6:
-            insertSceneTask(fn_1_A2E4, 10);
+            insertSceneTask(sndTestStart, 10);
             currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 7:
