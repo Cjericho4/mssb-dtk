@@ -147,15 +147,15 @@ typedef struct CallbackRec {
 } CallbackRec;
 
 
-extern void fn_80048C28(void);
+extern void readGXPerfMetrics(void);
 extern void fn_80048C1C(void);
-extern void fn_80048D4C(void);
+extern void selectGXPerfCounters(void);
 extern void SetFog(s32 type, GXColor color, f32 nearZ, f32 farZ, f32 arg4, f32 arg5);
 extern void SetFogNoneAgain(void);
 extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
-extern s32 fn_80048EA8(u8 arg0);
+extern s32 getGXPerfCounter(u8 arg0);
 extern void fn_80048E00(u8 arg0, s32 arg1);
-extern void fn_80048C14(s32 arg0);
+extern void setGXPerfOverlayEnabled(s32 arg0);
 extern DbgViewState lbl_1_common_bss_472B4;
 extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void *arg1);
@@ -171,7 +171,7 @@ extern void renderingRelated(void);
 extern s32 checkObjectVisibility(s32 arg0, void *box, MtxPtr mtx);
 extern void DOVARender(void *dispObj, MtxPtr camera, u8 numLights, va_list list);
 extern void makeLookAtMatrix(MtxPtr dst, Vec *eye, Vec *target, Vec *up);
-extern void fn_80011640(void *arg0, void *arg1);
+extern void applyYScale14Over15(void *arg0, void *arg1);
 extern void fn_800B9950(s32 arg0, f32 arg1, f32 arg2);
 extern void fn_1_196C(void);
 extern void DOSetTevStageCallback(void *arg0);
@@ -502,17 +502,17 @@ void fn_1_7EF8(void) {
             lbl_1_bss_C2 = !lbl_1_bss_C2;
             break;
         case 1:
-            fn_80048E00(lbl_1_bss_C2, fn_80048EA8(lbl_1_bss_C2) - 1);
+            fn_80048E00(lbl_1_bss_C2, getGXPerfCounter(lbl_1_bss_C2) - 1);
             break;
         case 2:
-            fn_80048E00(lbl_1_bss_C2, fn_80048EA8(lbl_1_bss_C2) + 1);
+            fn_80048E00(lbl_1_bss_C2, getGXPerfCounter(lbl_1_bss_C2) + 1);
             break;
         case 0x100:
             lbl_1_data_85C = !lbl_1_data_85C;
             if (lbl_1_data_85C) {
-                fn_80048C14(0x3f);
+                setGXPerfOverlayEnabled(0x3f);
             } else {
-                fn_80048C14(0);
+                setGXPerfOverlayEnabled(0);
             }
             break;
     }
@@ -579,7 +579,7 @@ void fn_1_7960(void) {
     fn_800B806C(0, -240.0f * inv, 240.0f * inv, -320.0f * inv, 320.0f * inv, -512.0f, -1.0f, 1280.0f);
 
     fn_1_54E0(&lbl_1_common_bss_472B4);
-    fn_80011640(&lbl_1_common_bss_472B4, &lbl_1_common_bss_472B4);
+    applyYScale14Over15(&lbl_1_common_bss_472B4, &lbl_1_common_bss_472B4);
 
     if (lbl_1_bss_C0) {
         fn_800B9950(3, (f32)(0xFFFF - lbl_1_common_bss_472B4.pitch) / 32768.0f,
@@ -603,14 +603,14 @@ void fn_1_78E4(void) {
 
 // .text:0x0000786C size:0x78
 void fn_1_786C(void) {
-    fn_80048D4C();
+    selectGXPerfCounters();
     GXSetCopyClear(lbl_1_data_858, 0xffffff);
     SetFog(lbl_1_bss_4E0->color.a, lbl_1_bss_4E0->color, lbl_1_bss_4E0->nearZ, lbl_1_bss_4E0->farZ, 1.0f, 512.0f);
 }
 
 // .text:0x00007848 size:0x24
 void fn_1_7848(void) {
-    fn_80048C28();
+    readGXPerfMetrics();
     fn_80048C1C();
 }
 

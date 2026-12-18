@@ -160,7 +160,7 @@ void fielderDust_spawn(Vec* pos, u8 source) {
     } else {
         count = 3;
     }
-    existing = fn_800339F0(0, 0x1A);
+    existing = findParticleGroup(0, 0x1A);
     if (existing != NULL) {
         added = (DustEmitter*)fn_800337CC(scratch, count, 1);
         if (added == NULL) {
@@ -309,7 +309,7 @@ BOOL fielderDust_draw(DustEmitter* emitter) {
             p->rotDir = 0;
             p = p->next;
         } while (p != NULL);
-        fn_80033794(deadHead);
+        freeParticleList(deadHead);
     }
     return alive == 0;
 }

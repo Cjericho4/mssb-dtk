@@ -50,9 +50,9 @@ typedef struct {
 } LoaderNode;
 
 void registerBaseSceneTasks(void);
-void fn_80011000(void);
-void fn_800111B4(void* arg0);
-void fn_80021064(void);
+void initFontTextureBanks(void);
+void relocateTextBank(void* arg0);
+void initSceneTransition(void);
 void pushCommonSoundGroup(void);
 void startAudioFileLoaderTask(s32 arg0, void (*arg1)(void));
 void resetFileLoadQueue(void);
@@ -170,14 +170,14 @@ void handleLoadingProcess(void) {
         break;
     case 2:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            fn_80011000();
+            initFontTextureBanks();
             screenTextArray.textBanks[0] = ARAMTransfer(&textFileTable[1], 0, 1, 0);
             node->loaderState = 3;
         }
         break;
     case 3:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            fn_800111B4(screenTextArray.textBanks[0]);
+            relocateTextBank(screenTextArray.textBanks[0]);
             initTextRendering();
             node->loaderState = 4;
         }
@@ -190,7 +190,7 @@ void handleLoadingProcess(void) {
     case 5:
         result = diskReadRelated(&loaderFileTable[37], 0);
         if (result) {
-            setDrawingListHeadFunctions(fn_80021064);
+            setDrawingListHeadFunctions(initSceneTransition);
             node->loaderState = 6;
         }
         break;

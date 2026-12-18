@@ -30,7 +30,7 @@ extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 extern s32 lbl_2_bss_A844[0x37C / sizeof(s32)];
-s32 fn_80036214(MenuScene *scene, s32 arg1, s32 arg2, s32 size);
+s32 getUIPartColor(MenuScene *scene, s32 arg1, s32 arg2, s32 size);
 s32 fn_2_8794(s32 arg0, s32 arg1);
 
 static char lbl_2_data_2B0F0[2][0x20] = { "BAT FIRST", "BAT LAST" };
@@ -651,7 +651,7 @@ void fn_2_74E14(MenuScene *scene, s32 channel, s32 rating, u8 bar) {
     CHANNEL_RECORD(scene, channel, 0x97)->frame = 0;
     CHANNEL_RECORD(scene, channel, 0x97)->playMode = UI_PLAY_FORWARD;
     STAT_RECORD(scene, 0x9B, bar, channel)->frame = (rating - 1) << 16;
-    rgba = fn_80036214(scene, 0xAB, 0, (rating + 1) / 2 - 1);
+    rgba = getUIPartColor(scene, 0xAB, 0, (rating + 1) / 2 - 1);
     STAT_RECORD(scene, 0xA3, bar, channel)->frame = (rating - 1) << 16;
     STAT_RECORD(scene, 0xA3, bar, channel)->rgba = rgba;
 }

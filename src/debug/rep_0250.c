@@ -30,10 +30,10 @@ typedef struct DebugMenuScene {
 
 extern void fn_80035A00(void);
 extern void setMemoryStackLo(void *arg0);
-extern void fn_800111B4(void *arg0);
+extern void relocateTextBank(void *arg0);
 extern s32 diskReadRelated(void *arg0, s32 arg1);
-extern void fn_80035ED0(s32 arg0);
-extern void fn_80035EEC(s32 arg0, s32 arg1);
+extern void clearUIRecordFlags(s32 arg0);
+extern void clampUIRecordFrame(s32 arg0, s32 arg1);
 extern UIPos16 *fn_80035F20(u8 arg0, s32 arg1, u16 arg2, s16 arg3);
 extern void fn_8003664C(u8 arg0, s32 arg1, u16 arg2, s32 arg3);
 extern u16 fn_80036824(u8 arg0, s32 arg1, s32 arg2);
@@ -184,7 +184,7 @@ void fn_1_9AB0(void) {
 
     switch (currentDrawingItem->state) {
     case 0:
-        fn_800111B4(lbl_1_data_EA8);
+        relocateTextBank(lbl_1_data_EA8);
         gTextBank = lbl_1_data_EA8 + 4;
         *(u16 *)lbl_1_common_bss_47698 = 0;
         clearBytes(lbl_1_common_bss_47698 + 2, 10);
@@ -431,7 +431,7 @@ void fn_1_9380(void) {
         pos = fn_80035F20(lbl_1_data_C68[0].tag, 1, gLoadFrame, -1);
         SCENE_REC(item, 0)->pos.x = pos->x / 2;
         SCENE_REC(item, 0)->pos.y = pos->y / 2;
-        fn_80035ED0(1);
+        clearUIRecordFlags(1);
         fn_8003664C(lbl_1_data_C68[0].tag, 0, lbl_1_data_FBE, 1);
         gLoadFrame++;
         if (gLoadFrame > 7) {
@@ -452,16 +452,16 @@ void fn_1_9290(void) {
 
     item->timer++;
     if (gMode == 0) {
-        fn_80035EEC(3, 0);
-        fn_80035EEC(7, 1);
-        fn_80035ED0(2);
+        clampUIRecordFrame(3, 0);
+        clampUIRecordFrame(7, 1);
+        clearUIRecordFlags(2);
     } else if (gMode == 1) {
-        fn_80035EEC(0xB, 0);
-        fn_80035EEC(0xF, 1);
-        fn_80035EEC(0x13, 2);
+        clampUIRecordFrame(0xB, 0);
+        clampUIRecordFrame(0xF, 1);
+        clampUIRecordFrame(0x13, 2);
     } else {
-        fn_80035ED0(2);
-        fn_80035ED0(3);
+        clearUIRecordFlags(2);
+        clearUIRecordFlags(3);
     }
     if (lbl_1_bss_2FB9 != lbl_1_bss_2FAA) {
         removeGraphicsElementFromScene((DrawingSceneStruct *)item);
@@ -500,16 +500,16 @@ void fn_1_8F34(void) {
 
         SCENE_REC(item, 0)->pos.x = pos->x;
         SCENE_REC(item, 0)->pos.y = pos->y;
-        fn_80035ED0(1);
+        clearUIRecordFlags(1);
         lbl_1_bss_2FAC++;
         if (lbl_1_bss_2FAC > 3) {
             lbl_1_bss_2FAC = 0;
         }
     } else {
         SCENE_REC(item, 0)->elementIndex = 7;
-        fn_80035ED0(1);
-        fn_80035ED0(2);
-        fn_80035ED0(3);
+        clearUIRecordFlags(1);
+        clearUIRecordFlags(2);
+        clearUIRecordFlags(3);
     }
     currentDrawingItem->func = fn_1_8DBC;
 }
@@ -529,8 +529,8 @@ void fn_1_8DBC(void) {
             }
             fn_1_8CD4();
         }
-        fn_80035ED0(2);
-        fn_80035ED0(3);
+        clearUIRecordFlags(2);
+        clearUIRecordFlags(3);
     }
     buttons = g_PadInput[0].trg;
     if ((buttons & INPUT_BUTTON_LEFT) || (buttons & INPUT_BUTTON_RIGHT)) {
@@ -545,7 +545,7 @@ void fn_1_8CD4(void) {
 
     SCENE_REC(lbl_1_bss_2FCC, 0)->pos.x = pos->x;
     SCENE_REC(lbl_1_bss_2FCC, 0)->pos.y = pos->y;
-    fn_80035ED0(1);
+    clearUIRecordFlags(1);
     lbl_1_bss_2FAC++;
     if (lbl_1_bss_2FAC > 3) {
         lbl_1_bss_2FAC = 0;

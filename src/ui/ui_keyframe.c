@@ -3,7 +3,7 @@
 #include "ui/ui_draw.h"
 #include "Dolphin/mtx.h"
 
-void fn_8000E764(f32 angle, f32* sinCos);
+void getSinCos(f32 angle, f32* sinCos);
 
 /* Blends two record values, with inv and t from the enclosing function. */
 #define BLEND(a, b) ((f32)(a) * inv + (f32)(b) * t)
@@ -31,7 +31,7 @@ static inline void getPathPoints(InterpPoint* pts, UIKeyframe* from, UIKeyframe*
 }
 
 /* The point a fraction t along the path from one keyframe to the next. */
-void fn_8000A0AC(Vec2f* out, f32 t, UIKeyframe* from, UIKeyframe* to) {
+void uiPathPointAt(Vec2f* out, f32 t, UIKeyframe* from, UIKeyframe* to) {
     InterpPoint pts[4];
 
     getPathPoints(pts, from, to);
@@ -73,7 +73,7 @@ static inline void blendColor(UIColor* out, UIColor* from, UIColor* to, f32 inv,
 }
 
 /* Blends two keyframes into a matrix and a draw block. Returns TRUE if the result is rotated. */
-u32 fn_8000A3EC(Mtx dest, UIDrawBlock* out, UIKeyframe* from, UIKeyframe* to, Vec2f* pathPos, f32 t, f32 z) {
+u32 blendUIKeyframes(Mtx dest, UIDrawBlock* out, UIKeyframe* from, UIKeyframe* to, Vec2f* pathPos, f32 t, f32 z) {
     Mtx trans;
     Mtx scale;
     Mtx rot;
@@ -197,8 +197,8 @@ u32 fn_8000A3EC(Mtx dest, UIDrawBlock* out, UIKeyframe* from, UIKeyframe* to, Ve
     return rotated;
 }
 
-/* fn_8000A3EC for the UIAnimRecord layouts. */
-u32 fn_8000AF1C(Mtx dest, UIDrawBlock* out, UIAnimRecord* from, UIAnimRecord* to, UIColorTable* colorTable, Vec2f* pathPos, f32 t) {
+/* blendUIKeyframes for the UIAnimRecord layouts. */
+u32 blendUIAnimKeyframes(Mtx dest, UIDrawBlock* out, UIAnimRecord* from, UIAnimRecord* to, UIColorTable* colorTable, Vec2f* pathPos, f32 t) {
     Mtx trans;
     Mtx scale;
     Mtx rot;
@@ -243,10 +243,10 @@ u32 fn_8000AF1C(Mtx dest, UIDrawBlock* out, UIAnimRecord* from, UIAnimRecord* to
         if (from->turnsAboutY != to->turnsAboutY) {
             // The axis turns between Y and Z as t goes from 0 to 1.
             angle *= 0.5f;
-            fn_8000E764(1.5707964f * t, sinCos);
+            getSinCos(1.5707964f * t, sinCos);
             fromAxis = sinCos[from->turnsAboutY];
             toAxis = sinCos[to->turnsAboutY];
-            fn_8000E764(MTXDegToRad(angle), sinCos);
+            getSinCos(MTXDegToRad(angle), sinCos);
             quat.x = 0.0f;
             quat.y = fromAxis * sinCos[0];
             quat.z = toAxis * sinCos[0];
@@ -329,7 +329,7 @@ u32 fn_8000AF1C(Mtx dest, UIDrawBlock* out, UIAnimRecord* from, UIAnimRecord* to
 /* Turns the file offsets in a loaded UI layout into pointers, in place: the
  * element table, the block at +0xC (when unk6 is 0), every element in the
  * table and every part of each element. */
-void fn_8000B9C8(UILayout *layout) {
+void relocateUILayout(UILayout *layout) {
     u32 *p;
     u32 *q;
     u32 n;

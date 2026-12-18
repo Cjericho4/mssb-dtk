@@ -37,7 +37,7 @@ extern u16 jukeboxGetVolume(void);
 extern void jukeboxSetVolume(u32 left, u32 right);
 extern void jukeboxSetMode(u32 mode);
 extern void fn_800A8E30(StreamDescriptor* desc, void* work, u32 arg2, u32 arg3);
-extern void fn_800111B4(TextBank* bank);
+extern void relocateTextBank(TextBank* bank);
 
 u8 lbl_803CB8D0[3] = { 3, 2, 1 };
 
@@ -269,7 +269,7 @@ BOOL fn_800697B0(void) {
         break;
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            fn_800111B4(screenTextArray.textBanks[1]);
+            relocateTextBank(screenTextArray.textBanks[1]);
             lbl_803CBD24[0] = 0;
             return FALSE;
         }

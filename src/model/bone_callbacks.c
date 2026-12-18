@@ -10,8 +10,8 @@
 // fn_80063718 reads (docs/splits.md, round 4).
 
 // model/bone_matrix.c; Control has the same layout as the BoneXform it takes there.
-extern void fn_80063028(Control* bone, Mtx out, u32 flipAxes);
-extern void fn_800633AC(Control* bone, Mtx out, u32 flipAxes);
+extern void buildBoneMtxSeparateTrans(Control* bone, Mtx out, u32 flipAxes);
+extern void buildBoneMtx(Control* bone, Mtx out, u32 flipAxes);
 extern void CTRLBuildMatrix_Flip(Control* control, Mtx m, u32 r5);
 
 // Flip axes for fn_80063718's bones: bit 0 = X, bit 1 = Y, bit 2 = Z.
@@ -21,11 +21,11 @@ s32 fn_80063718(sBone* bone, sBone* parentBone, MtxPtr local, f32 weight) {
     switch (bone->boneID) {
     case 'J':
         fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
-        fn_800633AC(&parentBone->animationCtrl, local, lbl_803CB890);
+        buildBoneMtx(&parentBone->animationCtrl, local, lbl_803CB890);
         return TRUE;
     case 'K':
         fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
-        fn_800633AC(&parentBone->animationCtrl, local, lbl_803CB890);
+        buildBoneMtx(&parentBone->animationCtrl, local, lbl_803CB890);
         return TRUE;
     }
     return FALSE;
@@ -48,7 +48,7 @@ s32 fn_800637DC(sBone* bone, sBone* parentBone, MtxPtr local, f32 weight) {
         return TRUE;
     case '@':
         fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);
-        fn_80063028(&parentBone->animationCtrl, local, 4);
+        buildBoneMtxSeparateTrans(&parentBone->animationCtrl, local, 4);
         return TRUE;
     case 'A':
         fn_800B84AC(&parentBone->animationCtrl, &parentBone->unkA4, &parentBone->animationCtrl, weight);

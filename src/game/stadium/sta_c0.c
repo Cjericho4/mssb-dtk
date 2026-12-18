@@ -164,7 +164,7 @@ void loadMarioStadium(void** files) {
     }
     animateBallRelated(MARIO_ANIM_TABLE, slot, slot, files[ids[6]], 0, 0);
     for (i = 0; i < stadiumObjectCollision.propCount; i++) {
-        fn_800BD548(MARIO_ANIM_TABLE + i * 0x90 + 0x34, 4, stadiumObjectCollision.lights[0],
+        storeActorDrawArgs(MARIO_ANIM_TABLE + i * 0x90 + 0x34, 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }

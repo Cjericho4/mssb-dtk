@@ -118,7 +118,7 @@ extern s8 minigameHelpPageIDs[8][3][5];
 extern void fn_80035B50(int arg0);
 extern void fn_3_908E8(void);
 extern void fn_800189B8(void);
-extern int fn_80020388(void);
+extern int loadStadiumUIFile(void);
 extern void fn_80018B74(void);
 extern void fn_80018B38(void);
 extern void soundBank_unloadStadium(void);
@@ -2111,7 +2111,7 @@ void minigameReadySwitcher(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_7:
-        if (fn_80020388()) {
+        if (loadStadiumUIFile()) {
             g_GameLogic._125++;
         }
         break;

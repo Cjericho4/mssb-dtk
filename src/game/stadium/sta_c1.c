@@ -217,7 +217,7 @@ typedef struct _CastleSmokeEmitter {
 
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern u8 drawBufferIndex;
-extern void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY);
+extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 extern void fn_800BDF70(StadiumModel* model);
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
@@ -598,7 +598,7 @@ void loadBowserCastle(void** files) {
     animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[5]], 0, 0);
     animateBallRelated(hugeAnimStruct.actorTables[3], idx + 1, idx + 1, files[ids[6]], 0, 0);
     for (i = 0; i < animCount; i++) {
-        fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
+        storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
@@ -848,7 +848,7 @@ void loadBowserCastle(void** files) {
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         initBowserCastleCollisionBoxes();
     }
-    fn_800528AC(thwomp_screenShake);
+    setCameraShakeCallback(thwomp_screenShake);
     for (i = 0; i < 6; i++) {
         emitter = allocParticleEffect(fn_3_C30F0, 0x80, 0, 0x15, TRUE, 0);
         if (emitter != NULL) {
@@ -942,7 +942,7 @@ void thwomp_slamControl(CastleThwompObj* thwomp) {
             thwomp->state = THWOMP_PERCHED;
             thwomp->checkForSlam = TRUE;
             CTRLSetTranslation((Control*)thwomp, thwomp->pos.x, thwomp->pos.y, thwomp->pos.z);
-            pitchingMachinePitching(thwomp->index + 0x3E);
+            freeParticleGroupsOfType(thwomp->index + 0x3E);
             thwomp->resetPending = TRUE;
         }
         if (g_GameLogic.gameStatus == GAME_STATUS_DEFAULT) {
@@ -994,7 +994,7 @@ void thwomp_slamControl(CastleThwompObj* thwomp) {
             thwomp->state = THWOMP_GROUNDED;
             thwomp->framesOnGround = 0;
             startScreenShake = TRUE;
-            fn_800528AC(thwomp_screenShake);
+            setCameraShakeCallback(thwomp_screenShake);
             initializeStadiumObjectEmitter(stadiumHazardSoundIDs[g_d_GameSettings.StadiumID] + 5, &soundPos,
                                            NULL, 9);
         }
@@ -1202,8 +1202,8 @@ void flameControl(CastleFireObj* fire) {
             fire->state = FLAME_IDLE;
             CTRLSetTranslation((Control*)fire, fire->pos.x, fire->pos.y, fire->pos.z);
             fire->visible = FALSE;
-            pitchingMachinePitching(fire->id + 0x2A);
-            pitchingMachinePitching(fire->id + 0x34);
+            freeParticleGroupsOfType(fire->id + 0x2A);
+            freeParticleGroupsOfType(fire->id + 0x34);
             fire->resetPending = TRUE;
         }
         return;
@@ -1262,7 +1262,7 @@ void flameControl(CastleFireObj* fire) {
             hit = 2;
         }
         if (hit) {
-            pitchingMachinePitching(fire->id + 0x2A);
+            freeParticleGroupsOfType(fire->id + 0x2A);
             if (hit == 1) {
                 handle = allocParticleEffect(fn_3_C4724, 0x80, 0, 0x18, TRUE, fire->id + 0x34);
                 if (handle != NULL) {
@@ -1377,7 +1377,7 @@ void fn_3_C597C(s32 objIndex) {
     StadiumObject* obj = &stadiumObjectCollision.objects[objIndex];
     CastleFireballEmitter* handle;
 
-    pitchingMachinePitching(((CastleHazardObj*)obj)->_A8 + 0x2A);
+    freeParticleGroupsOfType(((CastleHazardObj*)obj)->_A8 + 0x2A);
     handle = allocParticleEffect(fn_3_C4724, 0x80, 0, 0x18, TRUE, ((CastleHazardObj*)obj)->_A8 + 0x34);
     if (handle != NULL) {
         fn_3_C444C(handle, obj);
@@ -1398,7 +1398,7 @@ void preDrawCastleFireballParticles(StadiumObject* obj) {
 
     cam = returnFloatFromModeIndex(returnsCurrentMode());
     PSMTXMultVec(cam->view, &((CastleFireballTarget*)obj)->anchorPos, &anchorView);
-    handle = fn_800339F0(0, ((CastleHazardObj*)obj)->_A8 + 0x2A);
+    handle = findParticleGroup(0, ((CastleHazardObj*)obj)->_A8 + 0x2A);
     if (handle == NULL) {
         return;
     }
@@ -1420,7 +1420,7 @@ void preDrawCastleFireballParticles(StadiumObject* obj) {
 // .text:0x000C54D0 size:0x218 mapped:0x80704564
 void fn_3_C54D0(StadiumObject* obj) {
     CastleFlameEmitter* handle =
-        (CastleFlameEmitter*)fn_800339F0(0, ((CastleHazardObj*)obj)->_A8 + 0x2A);
+        (CastleFlameEmitter*)findParticleGroup(0, ((CastleHazardObj*)obj)->_A8 + 0x2A);
     CastleFlameParticle* p;
     camera_803c639c_s* cam;
 
@@ -1831,7 +1831,7 @@ void fn_3_C3E94(Vec* p, int idx) {
     s16 sx;
     s16 sy;
 
-    fn_800528C0(p->x, p->y, p->z, &sx, &sy);
+    worldToScreen(p->x, p->y, p->z, &sx, &sy);
     ((CastleGfxObject*)graphicsRelatedArray[castleGfxScene->firstHandle + idx].object)->pos.x = sx;
     ((CastleGfxObject*)graphicsRelatedArray[castleGfxScene->firstHandle + idx].object)->pos.y = sy;
     ((CastleGfxObject*)graphicsRelatedArray[castleGfxScene->firstHandle + idx].object)->pos.z = 0.0f;
@@ -1873,7 +1873,7 @@ void thwomp_screenShake(camera_803c639c_s* cam) {
     if (g_GameLogic.gameStatus != GAME_STATUS_LIVE_BALL || cam == NULL) {
         thwompScreenShakeTimeRemaining = 0;
         startScreenShake = FALSE;
-        fn_800528B4();
+        clearCameraShakeCallback();
         return;
     }
     if (startScreenShake) {
@@ -1886,7 +1886,7 @@ void thwomp_screenShake(camera_803c639c_s* cam) {
     offset.x = (f32)(rand() % 20 - 10) / 17.0f;
     offset.y = (f32)(rand() % 20 - 10) / 17.0f;
     offset.z = 0.0f;
-    PSMTXInverse(fn_80052768_getCamera(0)->view, invView);
+    PSMTXInverse(getCameraByMode(0)->view, invView);
     PSMTXMultVecSR(invView, &offset, &offset);
     cam->eye.x += offset.x;
     cam->eye.y += offset.y;
@@ -2200,7 +2200,7 @@ void fn_3_C23E0(void) {
     StadiumObject* obj;
     s32 i;
 
-    fn_800BF058(fn_3_B8184);
+    setShadowModelCallback(fn_3_B8184);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         obj = &stadiumObjectCollision.objects[i];
 
@@ -2252,7 +2252,7 @@ void fn_3_C2244(void) {
     }
     if (*((u8*)item + 0x2A) != 0) {
         addDrawCallback(1, &lbl_3_data_17804[drawBufferIndex]);
-        PSMTXCopy(fn_80052768_getCamera(0)->view, lbl_3_data_17804[drawBufferIndex].mtx);
+        PSMTXCopy(getCameraByMode(0)->view, lbl_3_data_17804[drawBufferIndex].mtx);
         lbl_3_data_17804[drawBufferIndex].item = item;
     }
 }

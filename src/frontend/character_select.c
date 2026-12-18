@@ -34,7 +34,7 @@
 extern Unk803C5F74 lbl_803C5F74;
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_800E854C[12];
-s32 fn_80036214(void *scene, s32 a, s32 b, s32 c);
+s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
 extern u8 lbl_80366158[0x30];
 
 UIRecordDescriptor lbl_800FCA60[160] = {
@@ -891,7 +891,7 @@ void fn_8004DB90(void) {
                 }
             } else if (charSelectStruct.slotTeam[i] >= 0) {
                 CSS_CAPTAIN_RECORD(r11)->playMode = UI_PLAY_FORWARD;
-                color = fn_80036214(item, 0, 0, charSelectStruct.activePort);
+                color = getUIPartColor(item, 0, 0, charSelectStruct.activePort);
                 CSS_SCENE_RECORD_AT(3, i)->rgba = (color & 0xFFFFFF00) | (CSS_SCENE_RECORD_AT(3, i)->rgba & 0xFF);
                 CSS_CAPTAIN_RECORD(r3)->playMode = UI_PLAY_FORWARD;
                 CSS_CAPTAIN_RECORD(r17)->flags |= UI_FLAG_VISIBLE;

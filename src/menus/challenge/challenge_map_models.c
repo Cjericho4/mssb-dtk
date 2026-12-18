@@ -284,11 +284,11 @@ void fn_80063010(void *rec, void *actor);
 void fn_8004B7B4(void *rec, void *actor);
 void fn_800637BC(void *rec, void *actor);
 void fn_800637D4(void *rec, void *actor);
-void fn_80052634(void *rec, void *actor);
+void startActorFadeTask(void *rec, void *actor);
 void fn_80062ED4(void *rec, void *actor);
 void initSpecialHandBones(void *rec, void *actor);
 void fn_80014204(s32 count);
-void *fn_80023AA4(void);
+void *initObjectBuffers(void);
 extern void *challengeState;
 void menuCamera_setPreset(s32 a);
 void menuCamera_setFollowSlot(s32 a);
@@ -298,7 +298,7 @@ void actorRelated(void *a, u32 b, u32 c);
 void fn_8001B5EC(int slot, BOOL alternate);
 void fn_8001B308(int slot, int attach);
 extern u8 lbl_2_bss_1A81D4[];
-u8 *fn_80052768_getCamera(s32 idx);
+u8 *getCameraByMode(s32 idx);
 void fn_2_190DC(void *a, void *b);
 ActorObjectEntry *getAnimObjectActor(void *obj);
 f32 getActorBoneAnimTime(void *actor, u16 bone);
@@ -314,7 +314,7 @@ extern Rep0F60AnimSet lbl_2_bss_3401C0;
 extern Rep0F60AnimSet *lbl_2_bss_3401BC;
 f32 lbl_2_bss_B2B8;
 void *memcpy(void *dst, const void *src, u32 size);
-void fn_800BD548(void *actor, int mode, ...);
+void storeActorDrawArgs(void *actor, int mode, ...);
 
 
 // .text:0x0008EA80 size:0x2CC mapped:0x806CDB14
@@ -555,7 +555,7 @@ void fn_2_8DCD8(void) {
 
     initActorArray(menuWork->modelCount);
     fn_80014204(menuWork->modelCount);
-    lbl_2_bss_340140->_13C = fn_80023AA4();
+    lbl_2_bss_340140->_13C = initObjectBuffers();
 
     for (i = 0; i < menuWork->modelCount; i++) {
         lbl_2_bss_340140->records[i].slotIndex = i;
@@ -717,7 +717,7 @@ void fn_2_8D270(u8 idx) {
     if (id != 0xFFFF) {
         fn_800B2B54((UnkB2B4C *)obj->actor, id, 0xD);
     }
-    fn_800BD548(entry, 4, lbl_2_bss_340140->lights[0], lbl_2_bss_340140->lights[1], lbl_2_bss_340140->lights[2],
+    storeActorDrawArgs(entry, 4, lbl_2_bss_340140->lights[0], lbl_2_bss_340140->lights[1], lbl_2_bss_340140->lights[2],
                 lbl_2_bss_340140->lights[3]);
     obj->rotation.x = obj->rotation.y = obj->rotation.z = 0.0f;
     CTRLSetTranslation(&entry->control, 0.0f, 0.0f, 0.0f);
@@ -871,7 +871,7 @@ void fn_2_8D270(u8 idx) {
         break;
     case CHAR_ID_BOO:
     case CHAR_ID_KINGBOO:
-        fn_80052634(obj, entry);
+        startActorFadeTask(obj, entry);
         break;
     case CHAR_ID_SHYGUY_RED:
     case CHAR_ID_SHYGUY_BLUE:
@@ -1112,7 +1112,7 @@ void fn_2_8C80C(s32 slot, s32 start, s32 count, int animA, int animB) {
         animateBallRelated(lbl_2_bss_340140->actorTable, (u16)i, (u16)i,
                            lbl_2_bss_340140->slots[slot].layout, animA, animB);
         lbl_2_bss_340140->actorTable->entries[i].actor->unk99 = 1;
-        fn_800BD548(&lbl_2_bss_340140->actorTable->entries[i], 4,
+        storeActorDrawArgs(&lbl_2_bss_340140->actorTable->entries[i], 4,
                     lbl_2_bss_340140->lights[0], lbl_2_bss_340140->lights[1],
                     lbl_2_bss_340140->lights[2], lbl_2_bss_340140->lights[3]);
         CTRLSetTranslation(&lbl_2_bss_340140->actorTable->entries[i].control, 0.0f, 0.0f, 0.0f);
@@ -1222,8 +1222,8 @@ void fn_2_8B118(f32 x) {
 // .text:0x0008AEE0 size:0x238 mapped:0x806C9F74
 void fn_2_8AEE0(void) {
     fn_2_8ACE0();
-    PSMTXCopy((MtxPtr)lbl_2_bss_1A81D4, (MtxPtr)(fn_80052768_getCamera(0) + 0x40));
-    fn_2_190DC(lbl_2_bss_340140->actorTable, fn_80052768_getCamera(0) + 0x40);
+    PSMTXCopy((MtxPtr)lbl_2_bss_1A81D4, (MtxPtr)(getCameraByMode(0) + 0x40));
+    fn_2_190DC(lbl_2_bss_340140->actorTable, getCameraByMode(0) + 0x40);
 }
 
 // .text:0x0008ACE0 size:0x200 mapped:0x806C9D74

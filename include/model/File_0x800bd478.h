@@ -4,6 +4,6 @@
 #include "mssbTypes.h"
 
 // Functions defined in model/actor_draw_table.c (0x800BD478-0x800BD8C4).
-void fn_800BD548(void* actor, int mode, ...);
+void storeActorDrawArgs(void* actor, int mode, ...);
 
 #endif // !__MODEL_FILE_0X800BD478_H_

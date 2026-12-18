@@ -84,7 +84,7 @@ typedef struct GraphicsArrayEntry {
 // A bank of glyph-string pointers (the game's text data); blocks can only
 // point at strings from these banks or at a channel's own graphics text.
 typedef struct TextBank {
-    /* 0x0 */ u16 count;           // number of strings; fn_800111B4 turns their file offsets into pointers
+    /* 0x0 */ u16 count;           // number of strings; relocateTextBank turns their file offsets into pointers
     /* 0x2 */ u16 unk2;
     /* 0x4 */ u16* strings[1];
 } TextBank;

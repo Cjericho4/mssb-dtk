@@ -33,8 +33,8 @@ extern f32 lbl_803CB7FC;
 extern s32 lbl_803CB7F8;
 extern f32 lbl_803CB804;
 extern f32 lbl_803CB80C;
-f32 fn_800335BC(s32 angle);
-f32 fn_800335EC(s32 angle);
+f32 particleSin(s32 angle);
+f32 particleCos(s32 angle);
 void* fn_80031F34(void* head, s32 count);
 void fn_80030D88(s32 arg0, s32 arg1, u8* arg2, s32 id);
 void fn_800332B8(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2);
@@ -43,7 +43,7 @@ void mergeSort(void* base, void* scratch, int count, int size, s32 (*cmp)(const 
 void* _OSAllocFromHeap(s32 alignment, s32 size);
 void freeMemoryBlock(void* block);
 void OSReport(const char* message, ...);
-s32 fn_80032038(const f32* a, const f32* b);
+s32 compareParticleZ(const f32* a, const f32* b);
 u8 fn_8002AC68(u8* group, u8* item);
 u8 fn_8002A85C(u8* group, u8* item);
 BOOL fn_8002F9FC(u8* group);
@@ -343,7 +343,7 @@ static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
             i++;
             node = *(u8**)node;
         }
-        mergeSort(buf, buf + count * 8, count, 8, fn_80032038);
+        mergeSort(buf, buf + count * 8, count, 8, compareParticleZ);
         head = *(void**)buf;
 
         p = buf;
@@ -429,7 +429,7 @@ static inline f32 easeCos(f32 t) {
     }
     n = lbl_803CB808;
     while (n--) {
-        fr = (1.0f - fn_800335BC((s32)(1024.0f * fr))) / 2.0f;
+        fr = (1.0f - particleSin((s32)(1024.0f * fr))) / 2.0f;
     }
     return whole + fr;
 }
@@ -494,29 +494,29 @@ void minigamesSetSomePointers2(void);
 void minigamesGXStuff(void);
 void minigamesSetSomePointers(void);
 void fn_8003414C(Mtx src);
-void fn_80034120(Mtx dest);
-void fn_800340F4(Mtx dest);
+void getParticleViewMtx(Mtx dest);
+void getParticleRotationMtx(Mtx dest);
 void fn_8003403C(f32 x, f32 y);
 void setParticleXform(f32 scaleX, f32 scaleY, f32 rot);
 void fn_80033CC8(void* particle, int texture);
 void fn_80033B58(void* file, int idx, int wrapS, int wrapT);
 void* allocParticleEffect(void* update, int priority, int kind, int count, int requireAll, u8 type);
-void* fn_800339F0(int arg0, u8 arg1);
+void* findParticleGroup(int arg0, u8 arg1);
 void freeParticleEffect(void* effect);
 BOOL particleGroupTypeExists(u8 id);
-void pitchingMachinePitching(u8 arg0);
+void freeParticleGroupsOfType(u8 arg0);
 ParticleGroup* fn_800337CC(void* buf, int count, int requireAll);
-void fn_80033794(void* particles);
+void freeParticleList(void* particles);
 void fn_80033620(ParticleGroup* group);
-f32 fn_800335EC(s32 angle);
-f32 fn_800335BC(s32 angle);
+f32 particleCos(s32 angle);
+f32 particleSin(s32 angle);
 void fn_800332B8(Vec* in, Vec* out, f32 lo1, f32 hi1, f32 lo2, f32 hi2);
 void fn_800330CC(s32 count, u32 color, Vec* start, Vec* direction, f32 speed, u32 spawnFrames, f32 size, s32 texture);
 BOOL fn_800328E0(u8* group);
 void fn_800324EC(u16 id, s32 player, s32 other, void* extra);
 void fn_80032284(Vec* pos);
 void fn_80032064(Vec* pos, u8* params);
-s32 fn_80032038(const f32* a, const f32* b);
+s32 compareParticleZ(const f32* a, const f32* b);
 void* fn_80031F34(void* head, s32 count);
 void fn_80031CA4(s32 arg0, u8* arg1);
 void fn_800317C4(ParticleGroup* g, Vec* pos, u8* cfg);
@@ -595,7 +595,7 @@ void minigamesGXStuff(void) {
                     found->next->prev = found->prev;
                 }
                 found->update = NULL;
-                fn_80033794(found->nodes);
+                freeParticleList(found->nodes);
                 found->prev = NULL;
                 found->next = lbl_803CBC80;
                 lbl_803CBC80 = found;
@@ -652,7 +652,7 @@ void minigamesGXStuff(void) {
                 found->next->prev = found->prev;
             }
             found->update = NULL;
-            fn_80033794(found->nodes);
+            freeParticleList(found->nodes);
             found->prev = NULL;
             found->next = lbl_803CBC80;
             lbl_803CBC80 = found;
@@ -682,11 +682,11 @@ void fn_8003414C(Mtx src) {
     fn_8003403C(1.0f, 1.0f);
 }
 
-void fn_80034120(Mtx dest) {
+void getParticleViewMtx(Mtx dest) {
     PSMTXCopy(particleView, dest);
 }
 
-void fn_800340F4(Mtx dest) {
+void getParticleRotationMtx(Mtx dest) {
     PSMTXCopy(particleRotation, dest);
 }
 
@@ -803,7 +803,7 @@ void* allocParticleEffect(void* update, int priority, int kind, int count, int r
     return g;
 }
 
-void* fn_800339F0(int arg0, u8 arg1) {
+void* findParticleGroup(int arg0, u8 arg1) {
     return findGroupAfter((ParticleGroup*)arg0, arg1);
 }
 
@@ -820,7 +820,7 @@ void freeParticleEffect(void* effect) {
         g->next->prev = g->prev;
     }
     g->update = NULL;
-    fn_80033794(g->nodes);
+    freeParticleList(g->nodes);
     g->prev = NULL;
     g->next = lbl_803CBC80;
     lbl_803CBC80 = g;
@@ -838,7 +838,7 @@ BOOL particleGroupTypeExists(u8 id) {
     return FALSE;
 }
 
-void pitchingMachinePitching(u8 arg0) {
+void freeParticleGroupsOfType(u8 arg0) {
     ParticleGroup* node = ((ParticleGroup*)lbl_803CBC84)->next;
     ParticleGroup* found;
 
@@ -853,7 +853,7 @@ void pitchingMachinePitching(u8 arg0) {
                 found->next->prev = found->prev;
             }
             found->update = NULL;
-            fn_80033794(found->nodes);
+            freeParticleList(found->nodes);
             found->prev = NULL;
             found->next = lbl_803CBC80;
             lbl_803CBC80 = found;
@@ -890,7 +890,7 @@ ParticleGroup* fn_800337CC(void* buf, int count, int requireAll) {
     return buf;
 }
 
-void fn_80033794(void* particles) {
+void freeParticleList(void* particles) {
     u8* tail = (u8*)particles;
 
     while (tail != NULL && *(u8**)tail != NULL) {
@@ -945,7 +945,7 @@ void fn_80033620(ParticleGroup* group) {
     }
 }
 
-f32 fn_800335EC(s32 angle) {
+f32 particleCos(s32 angle) {
     s32 idx = angle + 0x600;
 
     if (idx < 0) {
@@ -958,7 +958,7 @@ f32 fn_800335EC(s32 angle) {
     return particleCosine[idx];
 }
 
-f32 fn_800335BC(s32 angle) {
+f32 particleSin(s32 angle) {
     s32 idx;
 
     if (angle < 0) {
@@ -990,14 +990,14 @@ void fn_800332B8(Vec* in, Vec* out, f32 minElevation, f32 maxElevation, f32 minA
     elevation = (maxElevation != minElevation)
                     ? elevation + rand() % (s32)(2048.0f * ((maxElevation - minElevation) / 360.0f) + 0.5f)
                     : elevation;
-    out->x = fn_800335EC(elevation - 0x600);
-    out->y = fn_800335EC(elevation);
+    out->x = particleCos(elevation - 0x600);
+    out->y = particleCos(elevation);
 
     azimuth = (s32)(2048.0f * (minAzimuth / 360.0f) + 0.5f);
     if (maxAzimuth != minAzimuth) {
         azimuth += rand() % (s32)(2048.0f * ((maxAzimuth - minAzimuth) / 360.0f) + 0.5f);
     }
-    out->z = out->x * fn_800335EC(azimuth);
+    out->z = out->x * particleCos(azimuth);
     if ((s32)azimuth < 0) {
         azimuth = -azimuth;
     }
@@ -1154,7 +1154,7 @@ BOOL fn_800328E0(u8* group) {
             }
             velocity.x = speed * cosPitch * particleCosine[index];
             velocity.y = -speed * sinPitch;
-            velocity.z = speed * cosPitch * fn_800335EC(yaw);
+            velocity.z = speed * cosPitch * particleCos(yaw);
             velocity.y += 0.16344418f;
             PSMTXMultVec(rotation, &velocity, &velocity);
             p->vel.x = velocity.x;
@@ -1291,7 +1291,7 @@ void fn_80032064(Vec* pos, u8* params) {
     fn_8002A1CC(pos, params);
 }
 
-s32 fn_80032038(const f32* a, const f32* b) {
+s32 compareParticleZ(const f32* a, const f32* b) {
     const ParticleSortEntry* ea = (const ParticleSortEntry*)a;
     const ParticleSortEntry* eb = (const ParticleSortEntry*)b;
 
@@ -1355,7 +1355,7 @@ void fn_800317C4(ParticleGroup* g, Vec* pos, u8* cfg) {
             index = 0x800 - index;
         }
         sine = particleCosine[index];
-        cosine = fn_800335BC(angle);
+        cosine = particleSin(angle);
         node->pos.x = pos->x;
         node->pos.y = pos->y;
         node->pos.z = pos->z;
@@ -1514,7 +1514,7 @@ BOOL fn_80031034(u8* group) {
         p = *link;
     } while (p != NULL);
     if (dead != NULL) {
-        fn_80033794(dead);
+        freeParticleList(dead);
     }
     return alive == 0;
 }
@@ -1987,7 +1987,7 @@ BOOL fn_8002ECA0(u8* group) {
     } while (node != NULL);
 
     if (removedHead != NULL) {
-        fn_80033794(removedHead);
+        freeParticleList(removedHead);
     }
     return alive == 0;
 }
@@ -2103,7 +2103,7 @@ void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params) {
                     i = 0x800 - i;
                 }
                 w = size * particleCosine[i];
-                h = size * fn_800335EC(a);
+                h = size * particleCos(a);
                 p->w = w;
                 p->h = h;
                 p->texCoords = (rand() & 1) ? 0x1B : 0xE4;
@@ -2338,8 +2338,8 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
             val = spinLo + spinRange * (f32)rand() / 32767.0f;
             angle = (s32)(0.5f + 2048.0f * val / 360.0f);
             radius = 1.4142135f * ((radLo + radRange * (f32)rand() / 32767.0f) / 2.0f);
-            cs = fn_800335EC(angle - 0x600);
-            sn = fn_800335EC(angle);
+            cs = particleCos(angle - 0x600);
+            sn = particleCos(angle);
             *(f32*)(node + 0x1C) = radius * cs;
             *(f32*)(node + 0x20) = radius * sn;
             *(s32*)(node + 0x30) = -1;
@@ -2763,7 +2763,7 @@ BOOL fn_8002B014(u8* group) {
                 *(s16*)(node + 0x48) = 0;
                 node = *(u8**)node;
             } while (node != NULL);
-            fn_80033794(removedHead);
+            freeParticleList(removedHead);
         }
     }
 
@@ -2805,7 +2805,7 @@ BOOL fn_8002B014(u8* group) {
                 *(s16*)(node + 0x48) = 0;
                 node = *(u8**)node;
             } while (node != NULL);
-            fn_80033794(removedHead);
+            freeParticleList(removedHead);
         }
     }
     return alive == 0;
@@ -3298,8 +3298,8 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
             PSMTXMultVec(particleView, (Vec*)(node + 0x4), &pos);
             hc = *(f32*)(node + 0x30) / 2.0f;
             angle = 2048.0f * *(f32*)(node + 0x28);
-            hs = hc * fn_800335BC((s32)angle);
-            hc = hc * fn_800335EC((s32)angle);
+            hs = hc * particleSin((s32)angle);
+            hc = hc * particleCos((s32)angle);
 
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             GXPosition3f32(pos.x + hs, pos.y + hc, pos.z);
@@ -3333,7 +3333,7 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
     } while ((node = *link) != NULL);
 
     if (removedHead != NULL) {
-        fn_80033794(removedHead);
+        freeParticleList(removedHead);
     }
 
     GXLoadPosMtxImm(particleView, GX_PNMTX0);
@@ -4025,7 +4025,7 @@ BOOL maybeTexOrSpriteRelated(u8* group) {
             i++;
             node = *(u8**)node;
         }
-        mergeSort(buf, buf + count * 8, count, 8, fn_80032038);
+        mergeSort(buf, buf + count * 8, count, 8, compareParticleZ);
         node = *(u8**)buf;
 
         p = buf;
@@ -4089,7 +4089,7 @@ BOOL maybeTexOrSpriteRelated(u8* group) {
             *(s16*)(node + 0x48) = 0;
             node = *(u8**)node;
         } while (node != NULL);
-        fn_80033794(removedHead);
+        freeParticleList(removedHead);
     }
     return alive == 0;
 }

@@ -57,6 +57,6 @@ BOOL fn_80020218(void) {
     return FALSE;
 }
 
-void fn_8002024C(void) {
+void freeSceneTransitionTexture(void) {
     freeAlignedMemoryBlock(lbl_8037169C.texture);
 }

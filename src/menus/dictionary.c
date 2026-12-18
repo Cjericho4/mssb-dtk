@@ -29,7 +29,7 @@
 #include "model/File_0x8001f228.h"
 
 extern u8 lbl_803C6CF8[];
-void fn_800111B4(void *bank);
+void relocateTextBank(void *bank);
 void startAudioFileLoaderTask(u8 fileIndex, void* callback);
 int pushDictionaryAudioGroup(void);
 
@@ -73,7 +73,7 @@ extern void changeScreenVariables(u16 screen);
 // Local prototypes and externs for symbols owned by other units.
 void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 void load_Icon(void *scene, s32 handle, u32 part, u32 element, s32 frame);
-s32 fn_80036214(void *scene, s32 a, s32 b, s32 c);
+s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);
 
 DebugMenuText lbl_2_data_1F8F0 = {
     { "BAT FIRST", "BAT LAST" },
@@ -676,9 +676,9 @@ void fn_2_56688(TextScene *scene, TextHandleRec *rec) {
     }
 
     if (rec->unkA == workS16(0x76FA)) {
-        ret = fn_80036214(scene, 0x25, 0, 1);
+        ret = getUIPartColor(scene, 0x25, 0, 1);
     } else {
-        ret = fn_80036214(scene, 0x26, 0, 0);
+        ret = getUIPartColor(scene, 0x26, 0, 0);
     }
     nodeSetRGB(nodeOf(scene, rec), ret);
     screenTextArray.blocks[REC_S16(rec, 0x14)].justify = 0;
@@ -1303,7 +1303,7 @@ void dictionary_loadTask(void) {
         break;
     case 1:
         if ((s8)lbl_803C6CF8[0x715] == TRUE) {
-            fn_800111B4(screenTextArray.textBanks[2]);
+            relocateTextBank(screenTextArray.textBanks[2]);
             item->phase = 2;
         }
         break;

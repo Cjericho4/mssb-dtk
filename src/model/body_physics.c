@@ -37,7 +37,7 @@ typedef struct AnimObject {
 // a rope of point masses (RopeNode), and the body that takes over a tracked bone (TrackCapture).
 
 /*
- * A rigid rod (the inertia of a solid cylinder), set up by fn_80037768 or fn_800385F0. Vectors are in world
+ * A rigid rod (the inertia of a solid cylinder), set up by rodInit or rodInitY. Vectors are in world
  * space unless the name says `local`.
  */
 typedef struct RigidBody {
@@ -80,7 +80,7 @@ typedef enum RodContact {
     CONTACT_TOUCHING = 1,
 } RodContact;
 
-/* Tuning for fn_8003731C, in 1/100000ths. */
+/* Tuning for rodSumForcesGroundSpring, in 1/100000ths. */
 typedef struct RigidBodyTuning {
     /* 0x00 */ s32 groundSpring;
     /* 0x04 */ s32 groundDamping;
@@ -105,7 +105,7 @@ typedef struct RopeNode {
     /* 0x3C */ u32 pinned;
 } RopeNode; // size: 0x40
 
-/* Set by fn_80038E2C. */
+/* Set by ropeSetDefaults. */
 typedef struct RopeParams {
     /* 0x00 */ f32 restLength; // of one link
     /* 0x04 */ f32 floorPush;  // share of the depth below floorY undone per step
@@ -119,7 +119,7 @@ typedef struct RopeParams {
     /* 0x24 */ f32 velScale;   // 1 / (2 * timeStep)
 } RopeParams; // size: 0x28
 
-/* DrawingSceneStruct task that follows a bone and releases the body with its motion (fn_80037AA0). */
+/* DrawingSceneStruct task that follows a bone and releases the body with its motion (startBodyHoldTask). */
 typedef struct RigidBodyTask {
     /* 0x00 */ u8 _00[0x14];
     /* 0x14 */ void (*callback)(BOOL);
@@ -138,7 +138,7 @@ typedef enum TrackState {
     TRACK_STATE_RELEASED = 2, // first simulated frame
 } TrackState;
 
-/* Capture state of the tracked actor (fn_80038F08). */
+/* Capture state of the tracked actor (trackedBodyUpdate). */
 typedef struct TrackCapture {
     /* 0x00 */ Mtx mtx;
     /* 0x30 */ Vec spin;
@@ -177,14 +177,14 @@ u8 lbl_803CBCA2;
 u8 lbl_803CBCA1;
 u8 lbl_803CBCA0;
 
-s32 fn_8003731C(RigidBody* obj, RigidBodyTuning* tuning);
-void fn_8003819C(RigidBody* obj);
-void fn_80038418(RigidBody* obj, Vec* bonePos, Quaternion* boneQuat, Vec* prevPos, Quaternion* prevQuat);
-void fn_80038F08(AnimObject* anim, Actor* actor, u8 slot);
-void fn_80039310(TrackCapture* S, f32 ground, f32 restLimit);
+s32 rodSumForcesGroundSpring(RigidBody* obj, RigidBodyTuning* tuning);
+void rodSumForcesSampled(RigidBody* obj);
+void rodPlaceOnBone(RigidBody* obj, Vec* bonePos, Quaternion* boneQuat, Vec* prevPos, Quaternion* prevQuat);
+void trackedBodyUpdate(AnimObject* anim, Actor* actor, u8 slot);
+void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit);
 
-/* Advances a body one frame, with the ground as a spring (fn_8003731C). World y points up. */
-s32 fn_80037054(RigidBody* obj, RigidBodyTuning* tuning) {
+/* Advances a body one frame, with the ground as a spring (rodSumForcesGroundSpring). World y points up. */
+s32 rodStepGroundSpring(RigidBody* obj, RigidBodyTuning* tuning) {
     Vec move;
     f32 maxSpin;
     Vec accel;
@@ -198,7 +198,7 @@ s32 fn_80037054(RigidBody* obj, RigidBodyTuning* tuning) {
     timeLeft = FRAME_TIME;
     memcpy(&body, obj, sizeof(RigidBody));
     do {
-        fn_8003731C(&body, tuning);
+        rodSumForcesGroundSpring(&body, tuning);
         PSVECScale(&body.force, body.invMass * body.step, &accel);
         PSVECAdd(&body.vel, &accel, &body.vel);
         PSVECScale(&body.vel, body.step, &move);
@@ -236,7 +236,7 @@ s32 fn_80037054(RigidBody* obj, RigidBodyTuning* tuning) {
 }
 
 /* Sums the forces on a body: drag, gravity, and the ground at y = 0 under each end. */
-s32 fn_8003731C(RigidBody* obj, RigidBodyTuning* tuning) {
+s32 rodSumForcesGroundSpring(RigidBody* obj, RigidBodyTuning* tuning) {
     Vec worldPoints[2];
     Vec points[2];
     Vec pointVel;
@@ -317,7 +317,7 @@ s32 fn_8003731C(RigidBody* obj, RigidBodyTuning* tuning) {
 }
 
 /* Sets up a rod along one local axis. `center` is the share of the length on endB's side of the center of mass. */
-void fn_80037768(RigidBody* obj, s32 axis, s32 substeps, f32 length, f32 center, f32 radius, f32 mass) {
+void rodInit(RigidBody* obj, s32 axis, s32 substeps, f32 length, f32 center, f32 radius, f32 mass) {
     obj->axis = axis;
     obj->endB.x = 0.0f;
     obj->endB.y = 0.0f;
@@ -374,7 +374,7 @@ void fn_80037964(void) {
 }
 
 /* Follows the bone until the hand track releases the body, then hands it the bone's motion. */
-void fn_80037984(void) {
+void bodyHoldTask(void) {
     RigidBodyTask* task = (RigidBodyTask*)currentDrawingItem;
     AnimObject* obj;
     Actor* actor;
@@ -397,7 +397,7 @@ void fn_80037984(void) {
     C_QUATMtx(&quat, mtx);
     getAnimRelatedCoordinates(task->objectIndex, task->bone, (struct _VecXYZ*)&pos);
     if (getHandTrackFlags(task->handTrack) & HAND_TRACK_RELEASE) {
-        fn_80038418(task->body, &pos, &quat, &task->pos, &task->quat);
+        rodPlaceOnBone(task->body, &pos, &quat, &task->pos, &task->quat);
         currentDrawingItem->func = fn_80037964;
     } else {
         memcpy(&task->pos, &pos, sizeof(Vec));
@@ -406,11 +406,11 @@ void fn_80037984(void) {
 }
 
 /* Starts a task that holds a body at a bone until the hand track releases it. */
-void fn_80037AA0(RigidBody* body, int objectIndex, void (*callback)(BOOL), u16 bone, void* handTrack) {
+void startBodyHoldTask(RigidBody* body, int objectIndex, void (*callback)(BOOL), u16 bone, void* handTrack) {
     RigidBodyTask* task;
 
     if (hugeAnimStruct.objectPtrs[objectIndex] != NULL) {
-        task = (RigidBodyTask*)insertSceneTask(fn_80037984, 0x6001);
+        task = (RigidBodyTask*)insertSceneTask(bodyHoldTask, 0x6001);
         task->body = body;
         task->objectIndex = objectIndex;
         task->bone = bone;
@@ -420,7 +420,7 @@ void fn_80037AA0(RigidBody* body, int objectIndex, void (*callback)(BOOL), u16 b
 }
 
 /* Applies a world-space force at endA. Callers pass a third value, which is not used. */
-void fn_80037B18(RigidBody* obj, Vec* force, f32 unused) {
+void rodApplyForce(RigidBody* obj, Vec* force, f32 unused) {
     Vec localForce;
     Vec point;
     Vec torque;
@@ -435,7 +435,7 @@ void fn_80037B18(RigidBody* obj, Vec* force, f32 unused) {
 
 /* Advances a body one frame, bouncing its ends off the ground. A step that ends too deep in the
  * ground is retried at half the length. World y points down. */
-s32 fn_80037BAC(RigidBody* obj) {
+s32 rodStepBounce(RigidBody* obj) {
     RigidBody* saved = obj;
     RigidBody work; // obj points here from now on
     Vec worldEnds[2];
@@ -460,7 +460,7 @@ s32 fn_80037BAC(RigidBody* obj) {
     obj->step = obj->timeStep;
     do {
         PSMTXMultVec(obj->invRot, &obj->vel, &obj->localVel);
-        fn_8003819C(obj);
+        rodSumForcesSampled(obj);
         PSVECScale(&obj->localForce, obj->invMass * obj->step, &t);
         PSMTXMultVec(obj->rot, &t, &t);
         PSVECAdd(&obj->vel, &t, &obj->vel);
@@ -564,7 +564,7 @@ s32 fn_80037BAC(RigidBody* obj) {
 }
 
 /* Adds gravity, and drag and ground support sampled along the rod. World y points down. */
-void fn_8003819C(RigidBody* obj) {
+void rodSumForcesSampled(RigidBody* obj) {
     Vec point;
     Vec force;
     Vec pointVel;
@@ -615,7 +615,7 @@ f32 (*fn_800383BC(RigidBody* obj))[4] {
 
 /* Places endB of a body on a bone and derives its spin from the bone's last two poses. The
  * velocity is worked out the same way, then cleared. */
-void fn_80038418(RigidBody* obj, Vec* bonePos, Quaternion* boneQuat, Vec* prevPos, Quaternion* prevQuat) {
+void rodPlaceOnBone(RigidBody* obj, Vec* bonePos, Quaternion* boneQuat, Vec* prevPos, Quaternion* prevQuat) {
     Mtx mtx;
     Mtx prevRot;
     Vec center;
@@ -656,7 +656,7 @@ void fn_80038418(RigidBody* obj, Vec* bonePos, Quaternion* boneQuat, Vec* prevPo
 }
 
 /* Sets up a rod along the local y axis, with one substep per frame. */
-void fn_800385F0(RigidBody* obj, f32 length, f32 center, f32 radius, f32 mass) {
+void rodInitY(RigidBody* obj, f32 length, f32 center, f32 radius, f32 mass) {
     obj->endB.x = 0.0f;
     obj->endB.y = -length * center;
     obj->endB.z = 0.0f;
@@ -704,7 +704,7 @@ void fn_800385F0(RigidBody* obj, f32 length, f32 center, f32 radius, f32 mass) {
 }
 
 /* Sums the forces on each node: gravity, wind on the last node, the links' springs, drag and floor friction. */
-void fn_800387B0(RopeParams* rope, RopeNode* nodes, s32 count, Vec* wind) {
+void ropeSumForces(RopeParams* rope, RopeNode* nodes, s32 count, Vec* wind) {
     Vec vel;
     Vec v;
     Vec resist;
@@ -800,7 +800,7 @@ void fn_800387B0(RopeParams* rope, RopeNode* nodes, s32 count, Vec* wind) {
 }
 
 /* Advances a rope one frame (Verlet integration). */
-void fn_80038B48(RopeParams* rope, RopeNode* nodes, s32 count, Vec* wind) {
+void ropeStep(RopeParams* rope, RopeNode* nodes, s32 count, Vec* wind) {
     Vec accel;
     Vec windStep;
     Vec move;
@@ -813,7 +813,7 @@ void fn_80038B48(RopeParams* rope, RopeNode* nodes, s32 count, Vec* wind) {
 
     PSVECScale(wind, rope->timeStep, &windStep);
     for (step = 0; step < rope->substeps; step++) {
-        fn_800387B0(rope, nodes, count, &windStep);
+        ropeSumForces(rope, nodes, count, &windStep);
         node = nodes;
         for (i = 0; i < count; i++) {
             PSVECScale(&node->force, node->invMass, &accel);
@@ -841,7 +841,7 @@ void fn_80038B48(RopeParams* rope, RopeNode* nodes, s32 count, Vec* wind) {
 }
 
 /* Lays out a rope straight up from the floor, with the first node pinned. */
-RopeNode* fn_80038CD0(s32 count, RopeParams* rope, RopeNode* nodes, f32 floorY, f32 mass) {
+RopeNode* ropeInit(s32 count, RopeParams* rope, RopeNode* nodes, f32 floorY, f32 mass) {
     RopeNode* node;
     f32 innerMass;
     s32 i;
@@ -870,7 +870,7 @@ RopeNode* fn_80038CD0(s32 count, RopeParams* rope, RopeNode* nodes, f32 floorY, 
 }
 
 /* Default rope tuning. */
-void fn_80038E2C(RopeParams* rope) {
+void ropeSetDefaults(RopeParams* rope) {
     rope->restLength = 0.8f;
     rope->floorPush = 0.5f;
     rope->stiffness = 100.0f;
@@ -887,7 +887,7 @@ void fn_80038EC4(AnimObject* anim, ActorObjectEntry* entry, s32 slot) {
     if (lbl_800F79B8.state < TRACK_STATE_START) {
         lbl_800F79B8.state = TRACK_STATE_START;
     }
-    fn_80038F08(anim, entry->actor, (u8)slot);
+    trackedBodyUpdate(anim, entry->actor, (u8)slot);
 }
 
 #define TRACK_BODY_MASS 3.375f
@@ -907,7 +907,7 @@ static inline void writeTrackedBone(TrackCapture* S, AnimObject* anim, Actor* ac
 }
 
 /* Runs the tracked body: two frames that copy the bone and measure its motion, then the free simulation. */
-void fn_80038F08(AnimObject* anim, Actor* actor, u8 slot) {
+void trackedBodyUpdate(AnimObject* anim, Actor* actor, u8 slot) {
     TrackCapture* S = &lbl_800F79B8;
     sBone* srcBone;
     Vec pos;
@@ -967,7 +967,7 @@ void fn_80038F08(AnimObject* anim, Actor* actor, u8 slot) {
         PSMTXTrans(m, hugeAnimStruct.poolObjects[0].pos.x, hugeAnimStruct.poolObjects[0].pos.y,
                    hugeAnimStruct.poolObjects[0].pos.z);
         PSMTXInverse(m, m);
-        fn_80039310(S, -0.12675f, 1.8f);
+        releasedBodyStep(S, -0.12675f, 1.8f);
         writeTrackedBone(S, anim, actor, &pos);
         S->state += S->state == TRACK_STATE_RELEASED;
     }
@@ -975,7 +975,7 @@ void fn_80038F08(AnimObject* anim, Actor* actor, u8 slot) {
 
 /* Advances the released body: gravity, its spin, and bounces off the ground plane at `ground`. It is laid
  * flat on the ground once its energy drops to `restLimit`. World y points down. */
-void fn_80039310(TrackCapture* S, f32 ground, f32 restLimit) {
+void releasedBodyStep(TrackCapture* S, f32 ground, f32 restLimit) {
     Mtx rot;
     Mtx m;
     Quaternion turn;
@@ -1134,7 +1134,7 @@ void fn_80039310(TrackCapture* S, f32 ground, f32 restLimit) {
 }
 
 /* Stops tracking. */
-void fn_80039A4C(void) {
+void trackedBodyStop(void) {
     lbl_800F79B8.state = TRACK_STATE_IDLE;
     lbl_803CBCA2 = 0;
     memset(&lbl_800F79A0, 0, sizeof(Vec));

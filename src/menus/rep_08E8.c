@@ -76,7 +76,7 @@ void fn_2_4B2D0(void);
 void challenge_leftoverTeammatesJoinBowserJr(void);
 void sndFXStartEx(s32 fid, u8 vol, u8 pan, u8 studio);
 void fn_80014204(s32 arg);
-void *fn_80023AA4(void);
+void *initObjectBuffers(void);
 void *getAnimObjectActor(void *anim);
 void ACTSetAnimation(void *actor, void *animBank, char *sequenceName, u16 seqNum, f32 startFrame, f32 time);
 void setActorAnimFrame(void *actor, f32 frame);
@@ -112,7 +112,7 @@ s32 fn_2_68690(s32 idx);
 void fn_2_68DAC(void *self, Vec *out);
 void fn_80031CA4(Vec *v, u32 *dst);
 void fn_2_513E0(void *a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
-void fn_800BD670(void *model, void *arg);
+void drawActorObjectTable(void *model, void *arg);
 void addDrawCallback(s32 phase, void *node);
 void LITXForm(void *arg0, void *arg1);
 void *_OSAllocFromHeap(s32 alignment, s32 size);
@@ -879,7 +879,7 @@ void fn_2_48DB4(void) {
 void fn_2_48D54(void) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        LITXForm(hugeAnimStruct.lights[i], fn_80052768_getCamera(0)->view);
+        LITXForm(hugeAnimStruct.lights[i], getCameraByMode(0)->view);
     }
 }
 
@@ -951,7 +951,7 @@ void fn_2_487A0(void) {
     s32 i;
     f32 f;
 
-    GXLoadPosMtxImm(fn_80052768_getCamera(0)->view, GX_PNMTX0);
+    GXLoadPosMtxImm(getCameraByMode(0)->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
     GXSetColorUpdate(GX_TRUE);
     GXClearVtxDesc();
@@ -1023,7 +1023,7 @@ void fn_2_481F4(void) {
 
 // .text:0x000481B8 size:0x3C mapped:0x8068724C
 void fn_2_481B8(void) {
-    fn_800BD670(hugeAnimStruct.actorTables[0], fn_80052768_getCamera(0)->view);
+    drawActorObjectTable(hugeAnimStruct.actorTables[0], getCameraByMode(0)->view);
 }
 
 // .text:0x00047FF8 size:0x1C0 mapped:0x8068708C
@@ -1048,10 +1048,10 @@ void fn_2_47FF8(void) {
     } else {
         menuCamera_update(lbl_2_bss_1A81D4);
     }
-    memcpy((u8 *)fn_80052768_getCamera(0) + 0x70, lbl_2_bss_1A81D4 + 0x4C, 12);
-    memcpy((u8 *)fn_80052768_getCamera(0) + 0x7C, lbl_2_bss_1A81D4 + 0x40, 12);
-    *(f32 *)((u8 *)fn_80052768_getCamera(0) + 0xA4) = *(f32 *)(lbl_2_bss_1A81D4 + 0x3C);
-    PSMTXCopy((f32 (*)[4])lbl_2_bss_1A81D4, (f32 (*)[4])(fn_80052768_getCamera(0)->view));
+    memcpy((u8 *)getCameraByMode(0) + 0x70, lbl_2_bss_1A81D4 + 0x4C, 12);
+    memcpy((u8 *)getCameraByMode(0) + 0x7C, lbl_2_bss_1A81D4 + 0x40, 12);
+    *(f32 *)((u8 *)getCameraByMode(0) + 0xA4) = *(f32 *)(lbl_2_bss_1A81D4 + 0x3C);
+    PSMTXCopy((f32 (*)[4])lbl_2_bss_1A81D4, (f32 (*)[4])(getCameraByMode(0)->view));
     graphics_relatedToVsScreen();
 }
 
@@ -1192,7 +1192,7 @@ void fn_2_478F4(void) {
     fn_2_47540();
     initActorArray(HUGE_ANIM_OBJECT_COUNT);
     fn_80014204(4);
-    hugeAnimStruct._013C = fn_80023AA4();
+    hugeAnimStruct._013C = initObjectBuffers();
     for (i = 0; i < 4; i++) {
         hugeAnimStruct.poolObjects[i].index = i;
         hugeAnimStruct.objectPtrs[i] = NULL;

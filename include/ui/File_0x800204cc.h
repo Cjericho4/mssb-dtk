@@ -4,7 +4,7 @@
 #include "mssbTypes.h"
 
 typedef struct {
-    /*0x00*/ void* texture;       // loaded UI texture block (fn_80020278)
+    /*0x00*/ void* texture;       // loaded UI texture block (loadSceneTransitionTexture)
     /*0x04*/ void* textureEnd;
     /*0x08*/ u16 duration;        // frames of the running fade
     /*0x0A*/ u8 _0A[2];

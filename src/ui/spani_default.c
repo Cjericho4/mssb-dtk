@@ -23,7 +23,7 @@ typedef struct UIAnchorQuery {
 } UIAnchorQuery;
 
 /* A layout's element table lists its elements, and each element lists its parts, in the same form.
- * fn_8000B9C8 turns the entries from offsets into pointers. */
+ * relocateUILayout turns the entries from offsets into pointers. */
 typedef struct UIPointerTable {
     /* 0x0 */ u32 count;
     /* 0x4 */ u32 unk4;
@@ -81,7 +81,7 @@ void* lbl_803CBC94;
 u8 lbl_803CBC91;
 u8 diskReadState;
 
-int fn_80034BCC(UIAnchorQuery* query) {
+int attachUIChildren(UIAnchorQuery* query) {
     UIRecord* child;
 
     for (child = lbl_803CBC9C->firstChild; child != NULL; child = child->next) {
@@ -226,7 +226,7 @@ extern f32 lbl_803CBBE0;
 extern u8 lbl_803CBBE4;
 
 void fn_8000F534(UIRecord* rec, s32 arg);
-void fn_800B24D4(s32 arg);
+void selectSpriteRenderState(s32 arg);
 void fn_800B27DC(void* proj, s32 arg);
 
 void maybeProcessUIUpdates(void) {
@@ -267,7 +267,7 @@ void maybeProcessUIUpdates(void) {
         }
     }
 
-    fn_8000A094((u32)fn_80034BCC);
+    fn_8000A094((u32)attachUIChildren);
 
     rec = &menuGraphicsStructures[uiDrawLoopStart];
     i = (s32)uiDrawLoopStart;
@@ -289,7 +289,7 @@ void maybeProcessUIUpdates(void) {
             continue;
         }
 
-        fn_800B24D4(rec->layer);
+        selectSpriteRenderState(rec->layer);
 
         if (rec->unk69[7] != 0) {
             fn_800B27DC(lbl_801F8640, 0);
@@ -397,15 +397,15 @@ void maybeProcessUIUpdates(void) {
 
     k = 1;
     do {
-        fn_800B24D4(k);
+        selectSpriteRenderState(k);
         fn_800B21A8(0);
         DrawTextOnCondition(k);
         k++;
     } while (k < 9);
-    fn_800B24D4(2);
+    selectSpriteRenderState(2);
 }
 
-void fn_80011140(void);
+void resetScreenTextBlocks(void);
 extern Unk803C5F74 lbl_803C5F74;
 
 void fn_800356B8(void) {
@@ -420,7 +420,7 @@ void fn_800356B8(void) {
         graphicsRelatedArray[i].object = NULL;
         graphicsRelatedArray[i].unk4 = 0;
     }
-    fn_80011140();
+    resetScreenTextBlocks();
     lbl_803C5F74.unk00 = 0;
 }
 
@@ -451,7 +451,7 @@ void fn_80035750(void* buffer, TextureHeader* textures, s32 id) {
     textureContainerSlots[slot].textures = textures;
     textureContainerSlots[slot].layout = buffer;
     convertTextureHeader(textureContainerSlots[slot].textures);
-    fn_8000B9C8(textureContainerSlots[slot].layout);
+    relocateUILayout(textureContainerSlots[slot].layout);
 }
 
 s32 diskReadRelated(void *arg0, s32 arg1) {
@@ -488,7 +488,7 @@ s32 diskReadRelated(void *arg0, s32 arg1) {
             cur->textures = (TextureHeader *)(buf + *(u32 *)buf);
             *layout = buf + *((u32 *)buf + 1);
             convertTextureHeader(cur->textures);
-            fn_8000B9C8(*layout);
+            relocateUILayout(*layout);
             loaded = 1;
             diskReadState = diskReadState + 1;
         }
@@ -566,11 +566,11 @@ int fn_80035DD4(int id) {
     return -1;
 }
 
-void fn_80035ED0(int handle) {
+void clearUIRecordFlags(int handle) {
     menuGraphicsStructures[handle].flags = 0;
 }
 
-void fn_80035EEC(int frame, int handle) {
+void clampUIRecordFrame(int frame, int handle) {
     if (menuGraphicsStructures[handle].frame > (u32)(frame << 16)) {
         menuGraphicsStructures[handle].frame = frame << 16;
         menuGraphicsStructures[handle].playMode = UI_PLAY_STOP;
@@ -638,7 +638,7 @@ void fn_80036134(void* scene, int handle, u32 part, int handle2) {
     }
 }
 
-u32 fn_80036214(void* scene, int handle, u32 part, int frame) {
+u32 getUIPartColor(void* scene, int handle, u32 part, int frame) {
     LayoutFrameInfo info;
     UIRecord* rec = ICON_RECORD(scene, handle);
 
@@ -801,7 +801,7 @@ Mtx44 lbl_801F8680;
 u8 lbl_801F86C0[0x45000];
 s16 textureContainerTags[TEXTURE_TAG_COUNT];
 
-void fn_800369DC(f32 scale) {
+void setUIFrustumScale(f32 scale) {
     f32 inv;
 
     if (0.0f != scale) {
@@ -861,7 +861,7 @@ void fn_80036A3C(void) {
  * total 0x22800. Over budget: shrinks the smallest non-zero passes first, falling
  * back to 0x1800 per pass, and returns TRUE. Under budget: spreads the spare space
  * in multiples of 32, with the remainder going to pass 0. */
-BOOL fn_80036C88(s32* src, s32* dst) {
+BOOL rebalanceUIPassSizes(s32* src, s32* dst) {
     s32 i;
     s32 sum;
     s32 diff;

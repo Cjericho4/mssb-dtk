@@ -59,9 +59,9 @@ static u32 lbl_3_bss_0;
 void _prolog(void) {
     insertSceneTask(transferSomeValuesOnMatchLoad, 1);
     sceneFx_queueClearPaused();
-    fn_80036C88(lbl_3_data_118, &lbl_3_data_118[ARRAY_COUNT(lbl_3_data_118) / 2]);
+    rebalanceUIPassSizes(lbl_3_data_118, &lbl_3_data_118[ARRAY_COUNT(lbl_3_data_118) / 2]);
     fn_800B0D28(&lbl_3_data_118[ARRAY_COUNT(lbl_3_data_118) / 2]);
-    fn_8004B270();
+    resetEffectState();
 }
 
 void _epilog(void) {

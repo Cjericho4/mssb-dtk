@@ -30,28 +30,28 @@
     ((u8 *)graphicsRelatedArray[*(u16 *)(*(u8 **)((u8 *)(item) + 0x14) + 0x14)].object)
 
 extern void *ARAMTransfer(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void fn_80037B18(void *arg0, void *arg1, f32 arg2);
+extern void rodApplyForce(void *arg0, void *arg1, f32 arg2);
 extern void fn_1_272DC(void *arg0, s32 arg1);
 extern void fn_1_AF4(s32 arg0, s32 arg1, f32 arg2);
-extern void fn_80048C14(s32 arg0);
+extern void setGXPerfOverlayEnabled(s32 arg0);
 extern void fn_80048E00(s32 arg0, s32 arg1);
 extern void setMemoryStackLo(void *arg0);
-extern s32 fn_800B24D4(s32 arg0);
+extern s32 selectSpriteRenderState(s32 arg0);
 extern void fn_800B1188(void);
 extern void addDrawCallback(s32 arg0, void *arg1);
 extern s32 diskReadRelated(void *arg0, s32 arg1);
 extern s32 fn_80035DD4(s32 arg0);
-extern void fn_800385F0(void *buf, f32 a, f32 b, f32 c, f32 d);
+extern void rodInitY(void *buf, f32 a, f32 b, f32 c, f32 d);
 extern void fn_1_273D8(void *arg0);
 
 extern u8 lbl_80366158[0x30];
 extern u8 drawBufferIndex;
 extern void removeGraphicsElementFromScene(void *arg0);
 extern void fn_80035A00(void);
-extern void fn_80038E2C(void *arg0);
+extern void ropeSetDefaults(void *arg0);
 extern void fn_80048C1C(void);
-extern void fn_80048D4C(void);
-extern void fn_80048C28(void);
+extern void selectGXPerfCounters(void);
+extern void readGXPerfMetrics(void);
 
 extern void LITAlloc(void *slot);
 extern void LITInitAttn(void *light, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
@@ -63,18 +63,18 @@ extern void LoadActorLayout(void *arg0);
 extern void convertGeometryAndSknHeader(void *arg0, s32 arg1);
 extern void animateBallRelated(void *arg0, u16 arg1, u16 arg2, void *arg3, s32 arg4, s32 arg5);
 extern void fn_800B2C08(void *arg0, s32 arg1);
-extern void fn_800BD548(void *arg0, s32 arg1, ...);
+extern void storeActorDrawArgs(void *arg0, s32 arg1, ...);
 extern void haveActLayoutPointToGeoHeader(void *arg0, void *arg1);
 
 extern void fn_1_26D28(void *arg0, u16 arg1, u16 arg2, u16 arg3, void *arg4);
 extern void fn_1_27330(void *arg0);
-extern void fn_80037BAC(void *arg0);
-extern s32 fn_80048EA8(s32 arg0);
-extern void fn_80038B48(void *arg0, void *arg1, s32 arg2, void *arg3);
-extern void fn_80038CD0(u8 arg0, void *arg1, void *arg2, f32 arg3, f32 arg4);
+extern void rodStepBounce(void *arg0);
+extern s32 getGXPerfCounter(s32 arg0);
+extern void ropeStep(void *arg0, void *arg1, s32 arg2, void *arg3);
+extern void ropeInit(u8 arg0, void *arg1, void *arg2, f32 arg3, f32 arg4);
 extern void convertTextureHeader(void *arg0);
 extern void fn_800BDA24(void *arg0);
-extern void fn_800BD670(void *arg0, void *arg1);
+extern void drawActorObjectTable(void *arg0, void *arg1);
 extern void fn_1_121D4(void *arg0);
 extern void *_OSAllocFromHeap(s32 arg0, s32 arg1);
 extern void copyTextureRect(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
@@ -411,7 +411,7 @@ void fn_1_26928(void) {
         item->func = fn_1_25C68;
     }
 
-    fn_800B24D4(4);
+    selectSpriteRenderState(4);
     fn_800B1188();
 }
 
@@ -695,7 +695,7 @@ void fn_1_25C68(void) {
     *(s16 *)((u8 *)item + 0x28) = 0xa;
 
     cur = currentDrawingItem;
-    fn_80038E2C(lbl_1_bss_45868);
+    ropeSetDefaults(lbl_1_bss_45868);
 
     *(f32 *)(lbl_1_bss_45868 + 0x0) = (f32)*(u16 *)((u8 *)cur + 0x1a);
     *(f32 *)(lbl_1_bss_45868 + 0x4) = *(f32 *)((u8 *)cur + 0x14);
@@ -717,7 +717,7 @@ void fn_1_25C68(void) {
     }
 
     value24 = (f32)*(u16 *)((u8 *)cur + 0x24) / 64.0f;
-    fn_80038CD0(*((u8 *)cur + 0x2b), lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f,
+    ropeInit(*((u8 *)cur + 0x2b), lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f,
         value24);
 
     currentDrawingItem->func = fn_1_25064;
@@ -732,7 +732,7 @@ static inline void updateChainParams(void) {
     f32 invSigned;
     f32 value24;
 
-    fn_80038E2C(lbl_1_bss_45868);
+    ropeSetDefaults(lbl_1_bss_45868);
 
     *(f32 *)(lbl_1_bss_45868 + 0x0) = (f32)*(u16 *)((u8 *)item + 0x1a);
     *(f32 *)(lbl_1_bss_45868 + 0x4) = *(f32 *)((u8 *)item + 0x14);
@@ -754,7 +754,7 @@ static inline void updateChainParams(void) {
     }
 
     value24 = (f32)*(u16 *)((u8 *)item + 0x24) / 64.0f;
-    fn_80038CD0(*((u8 *)item + 0x2b), lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, value24);
+    ropeInit(*((u8 *)item + 0x2b), lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, value24);
 }
 
 static inline void drawMarkers(s32 count) {
@@ -1106,7 +1106,7 @@ void fn_1_24A8C(void) {
     f32 invSigned;
     f32 value24;
 
-    fn_80038E2C(lbl_1_bss_45868);
+    ropeSetDefaults(lbl_1_bss_45868);
 
     *(f32 *)(lbl_1_bss_45868 + 0x0) = (f32)*(u16 *)((u8 *)item + 0x1a);
     *(f32 *)(lbl_1_bss_45868 + 0x4) = *(f32 *)((u8 *)item + 0x14);
@@ -1129,7 +1129,7 @@ void fn_1_24A8C(void) {
 
     value24 = (f32)*(u16 *)((u8 *)item + 0x24);
     value24 /= 64.0f;
-    fn_80038CD0(*((u8 *)item + 0x2b), lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, value24);
+    ropeInit(*((u8 *)item + 0x2b), lbl_1_bss_45868, lbl_1_bss_43F68, 10.0f, value24);
 }
 
 
@@ -1195,7 +1195,7 @@ void fn_1_247A0(void) {
     buf[2] = (f32)*(u16 *)((u8 *)item + 0x22) *
              ((f32)*((s8 *)&g_PadInput + 0x11) * lbl_1_bss_43F68[*((u8 *)item + 0x2b) - 1]._00);
 
-    fn_80038B48(lbl_1_bss_45868, lbl_1_bss_43F68, *((u8 *)item + 0x2b), buf);
+    ropeStep(lbl_1_bss_45868, lbl_1_bss_43F68, *((u8 *)item + 0x2b), buf);
 }
 
 // .text:0x00024778 size:0x28
@@ -1830,7 +1830,7 @@ void fn_1_22DF4(DrawingSceneStruct *arg0) {
     *((u8 *)arg0 + 0x23) = 0;
     *((u8 *)arg0 + 0x24) = 0;
 
-    fn_80038E2C((lbl_1_bss_6FB8));
+    ropeSetDefaults((lbl_1_bss_6FB8));
 
     fn_1_21180(arg0);
 }
@@ -2115,7 +2115,7 @@ static inline void updateChainLinks(void *arg0, s32 arg1, Mtx arg2) {
         *((u8 *)(*(void **)rec) + 0x98) |= 3;
     }
 
-    fn_800BD670(lbl_1_bss_6BE0, arg2);
+    drawActorObjectTable(lbl_1_bss_6BE0, arg2);
 }
 
 // .text:0x00021CE8 size:0x8D0
@@ -2167,7 +2167,7 @@ void fn_1_21CE8(void) {
         windVec[2] = windDrag * ((f32)(s8)stickY * lbl_1_bss_6FE0[*((u8 *)item + 0x21) - 1]._00);
     }
 
-    fn_80038B48((lbl_1_bss_6FB8), (lbl_1_bss_6FE0), *((u8 *)item + 0x21), windVec);
+    ropeStep((lbl_1_bss_6FB8), (lbl_1_bss_6FE0), *((u8 *)item + 0x21), windVec);
 
     GXSetProjection(lbl_1_bss_47010, GX_PERSPECTIVE);
     GXClearVtxDesc();
@@ -2245,7 +2245,7 @@ void fn_1_21408(void) {
         windVec[2] = windDrag * ((f32)(s8)stickY * lbl_1_bss_6FE0[*((u8 *)item + 0x21) - 1]._00);
     }
 
-    fn_80038B48((lbl_1_bss_6FB8), (lbl_1_bss_6FE0), *((u8 *)item + 0x21), windVec);
+    ropeStep((lbl_1_bss_6FB8), (lbl_1_bss_6FE0), *((u8 *)item + 0x21), windVec);
 
     GXSetProjection(lbl_1_bss_47010, GX_PERSPECTIVE);
     GXClearVtxDesc();
@@ -2344,7 +2344,7 @@ void fn_1_21180(DrawingSceneStruct *arg0) {
     }
 
     idx = *((u8 *)arg0 + 0x21);
-    fn_80038CD0(idx, lbl_1_bss_6FB8, (lbl_1_bss_6FE0), 0.2f, *(f32 *)((u8 *)arg0 + 0x18));
+    ropeInit(idx, lbl_1_bss_6FB8, (lbl_1_bss_6FE0), 0.2f, *(f32 *)((u8 *)arg0 + 0x18));
 
     {
         s32 last = *((u8 *)arg0 + 0x21) - 1;
@@ -2451,7 +2451,7 @@ void fn_1_20E00(void *arg0) {
     for (j = 0; j < 20; j++) {
         animateBallRelated(lbl_1_bss_6BE0, j, j, layout, 0, 0);
         fn_800B2C08(*(void **)((u8 *)lbl_1_bss_6BE0 + j * 0x90 + 0x34), 0);
-        fn_800BD548((u8 *)lbl_1_bss_6BE0 + j * 0x90 + 0x34, 1, lbl_1_bss_6FA4);
+        storeActorDrawArgs((u8 *)lbl_1_bss_6BE0 + j * 0x90 + 0x34, 1, lbl_1_bss_6FA4);
     }
 }
 
@@ -2554,7 +2554,7 @@ void fn_1_20950(void *arg0, s32 arg1, Mtx arg2) {
         *((u8 *)(*(void **)rec) + 0x98) |= 3;
     }
 
-    fn_800BD670(lbl_1_bss_6BE0, arg2);
+    drawActorObjectTable(lbl_1_bss_6BE0, arg2);
 }
 
 // .text:0x00020890 size:0xC0
@@ -2574,7 +2574,7 @@ void fn_1_20890(void) {
         GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX2x4);
     }
 
-    fn_80048C14(3);
+    setGXPerfOverlayEnabled(3);
     fn_80048E00(0, 0x20);
     fn_80048E00(1, 0);
 }
@@ -2677,7 +2677,7 @@ void fn_1_2040C(void) {
         GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX2x4);
     }
 
-    fn_80048C14(3);
+    setGXPerfOverlayEnabled(3);
     fn_80048E00(0, 0x20);
     fn_80048E00(1, 0);
     setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
@@ -2699,7 +2699,7 @@ void fn_1_202A4(void) {
         removeCurrentDrawingItem();
     }
 
-    fn_80048D4C();
+    selectGXPerfCounters();
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
@@ -2713,7 +2713,7 @@ void fn_1_202A4(void) {
 
     lbl_1_data_10510[*((u8 *)item + 0x20)](item);
 
-    fn_80048C28();
+    readGXPerfMetrics();
 }
 
 // .text:0x0002004C size:0x258
@@ -2791,7 +2791,7 @@ void fn_1_1FD78(void *arg0) {
             }
             break;
         case 1: {
-            s32 delta = fn_80048EA8(0);
+            s32 delta = getGXPerfCounter(0);
 
             if (i == *(item + 0x21)) {
                 u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
@@ -2806,7 +2806,7 @@ void fn_1_1FD78(void *arg0) {
             break;
         }
         case 2: {
-            s32 delta = fn_80048EA8(1);
+            s32 delta = getGXPerfCounter(1);
 
             if (i == *(item + 0x21)) {
                 u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
@@ -3049,7 +3049,7 @@ void fn_1_1F418(void *arg0) {
             }
             break;
         case 1: {
-            s32 delta = fn_80048EA8(0);
+            s32 delta = getGXPerfCounter(0);
 
             if (i == *(item + 0x21)) {
                 u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
@@ -3064,7 +3064,7 @@ void fn_1_1F418(void *arg0) {
             break;
         }
         case 2: {
-            s32 delta = fn_80048EA8(1);
+            s32 delta = getGXPerfCounter(1);
 
             if (i == *(item + 0x21)) {
                 u16 btn = *(u16 *)((u8 *)&g_PadInput + 4);
@@ -3128,7 +3128,7 @@ void fn_1_1F2D8(void) {
     {
         DrawingSceneStruct *cur;
 
-        fn_800385F0(lbl_1_bss_6BF4, currentDrawingItem->unk_14, *(f32 *)((u8 *)currentDrawingItem + 0x18),
+        rodInitY(lbl_1_bss_6BF4, currentDrawingItem->unk_14, *(f32 *)((u8 *)currentDrawingItem + 0x18),
             *(f32 *)((u8 *)currentDrawingItem + 0x1c), *(f32 *)((u8 *)currentDrawingItem + 0x20));
         cur = currentDrawingItem;
         *(f32 *)(lbl_1_bss_6BF4 + 0x50) = -*(f32 *)((u8 *)cur + 0x24);
@@ -3148,7 +3148,7 @@ void fn_1_1F2D8(void) {
 void fn_1_1F23C(u8 *arg0) {
     DrawingSceneStruct *item = currentDrawingItem;
 
-    fn_800385F0(lbl_1_bss_6BF4, item->unk_14, *(f32 *)((u8 *)item + 0x18), *(f32 *)((u8 *)item + 0x1c),
+    rodInitY(lbl_1_bss_6BF4, item->unk_14, *(f32 *)((u8 *)item + 0x18), *(f32 *)((u8 *)item + 0x1c),
         *(f32 *)((u8 *)item + 0x20));
 
     *(f32 *)(arg0 + 0x50) = -*(f32 *)((u8 *)currentDrawingItem + 0x24);
@@ -3198,11 +3198,11 @@ void fn_1_1F05C(void) {
                 vec[0] = lbl_1_bss_6BE4[1];
                 vec[1] = lbl_1_bss_6BE4[2];
                 vec[2] = lbl_1_bss_6BE4[3];
-                fn_80037B18(lbl_1_bss_6BF4, vec, lbl_1_bss_6BE4[0]);
+                rodApplyForce(lbl_1_bss_6BF4, vec, lbl_1_bss_6BE4[0]);
             }
         }
 
-        fn_80037BAC(lbl_1_bss_6BF4);
+        rodStepBounce(lbl_1_bss_6BF4);
         break;
     }
 
@@ -3254,7 +3254,7 @@ s16 fn_1_1E90C(s16 arg0, u16 arg1, u16 arg2, u16 arg3) {
         case 1: {
             DrawingSceneStruct *cur;
 
-            fn_800385F0(lbl_1_bss_6BF4, currentDrawingItem->unk_14, *(f32 *)((u8 *)currentDrawingItem + 0x18),
+            rodInitY(lbl_1_bss_6BF4, currentDrawingItem->unk_14, *(f32 *)((u8 *)currentDrawingItem + 0x18),
                 *(f32 *)((u8 *)currentDrawingItem + 0x1c), *(f32 *)((u8 *)currentDrawingItem + 0x20));
             cur = currentDrawingItem;
             {
@@ -3604,7 +3604,7 @@ void fn_1_1DD94(void) {
     v[0] = lbl_1_bss_6BE4[1];
     v[1] = lbl_1_bss_6BE4[2];
     v[2] = lbl_1_bss_6BE4[3];
-    fn_80037B18(lbl_1_bss_6BF4, v, lbl_1_bss_6BE4[0]);
+    rodApplyForce(lbl_1_bss_6BF4, v, lbl_1_bss_6BE4[0]);
 }
 
 // .text:0x0001DD48 size:0x4C

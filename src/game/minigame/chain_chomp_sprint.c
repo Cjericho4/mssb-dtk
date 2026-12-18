@@ -1136,7 +1136,7 @@ void ccs_startCameraShake(u8 type) {
     default:
         return;
     }
-    fn_800528AC(ccs_cameraShakeCallback);
+    setCameraShakeCallback(ccs_cameraShakeCallback);
 }
 
 // .text:0x0013DFBC size:0x1B8 mapped:0x8077D050
@@ -1159,7 +1159,7 @@ void ccs_cameraShakeCallback(camera_803c639c_s* cam) {
     if (--ccs_cameraShakeFrames <= 0) {
         ccs_cameraShakeFrames = 0;
         ccs_cameraShakeMagnitude = 0.0f;
-        fn_800528B4();
+        clearCameraShakeCallback();
     }
 }
 

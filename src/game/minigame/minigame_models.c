@@ -173,9 +173,9 @@ static inline void pmSetupQuadState(void) {
 }
 
 static inline void pmSetupQuadCamera(int sub) {
-    GXLoadPosMtxImm(fn_80052768_getCamera(returnsCurrentMode())->view, GX_PNMTX0);
+    GXLoadPosMtxImm(getCameraByMode(returnsCurrentMode())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(fn_80052768_getCamera(returnsCurrentMode())->proj, GX_PERSPECTIVE);
+    GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
     fn_80033B58(*(void**)(animRelated + 0x6C), sub, 0, 0);
 }
 
@@ -376,7 +376,7 @@ void mm_LoadModelAsset(int asset, int start, int count, int animation, int skin)
 
     for (i = start; i < start + count; i++) {
         animateBallRelated(PM_MODEL_TABLE, i, i, hugeAnimStruct.sources[asset].layout, animation, skin);
-        fn_800BD548(&PM_ACTORS->entries[i], 4, hugeAnimStruct.lights[0], hugeAnimStruct.lights[1], hugeAnimStruct.lights[2],
+        storeActorDrawArgs(&PM_ACTORS->entries[i], 4, hugeAnimStruct.lights[0], hugeAnimStruct.lights[1], hugeAnimStruct.lights[2],
                     hugeAnimStruct.lights[3]);
         CTRLSetTranslation(&PM_ACTORS->entries[i].control, 0.0f, 0.0f, 0.0f);
         CTRLSetRotation(&PM_ACTORS->entries[i].control, 0.0f, 0.0f, 0.0f);

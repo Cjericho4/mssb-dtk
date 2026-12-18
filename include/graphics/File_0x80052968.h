@@ -10,8 +10,8 @@ extern f32 lbl_803CC8B8;
 extern f32 lbl_803CC8BC;
 extern f32 lbl_803CC8C0;
 
-void fn_80011640(void* arg0, void* arg1);
-void fn_800369DC(f32 arg0);
+void applyYScale14Over15(void* arg0, void* arg1);
+void setUIFrustumScale(f32 arg0);
 
 void graphics_relatedToVsScreen(void);
 

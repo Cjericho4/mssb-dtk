@@ -92,7 +92,7 @@ static inline void eulerToMatrix(Mtx m, Vec* euler, Mtx out) {
 
 /* Composes `out` from the bone, optionally pre-rotating by PI about the axes in `flipAxes`
  * (FLIP_X, FLIP_Y, FLIP_Z). The translation lives in a matrix of its own. */
-void fn_80063028(BoneXform* bone, Mtx out, u32 flipAxes) {
+void buildBoneMtxSeparateTrans(BoneXform* bone, Mtx out, u32 flipAxes) {
     Mtx transM;
     Mtx rotM;
     Mtx scaleM;
@@ -156,8 +156,8 @@ void fn_80063028(BoneXform* bone, Mtx out, u32 flipAxes) {
     PSMTXCopy(acc, out);
 }
 
-/* Same as fn_80063028, but the translation goes straight into the rotation matrix. */
-void fn_800633AC(BoneXform* bone, Mtx out, u32 flipAxes) {
+/* Same as buildBoneMtxSeparateTrans, but the translation goes straight into the rotation matrix. */
+void buildBoneMtx(BoneXform* bone, Mtx out, u32 flipAxes) {
     Mtx rotM;
     Mtx scaleM;
     Mtx scaleRotM;

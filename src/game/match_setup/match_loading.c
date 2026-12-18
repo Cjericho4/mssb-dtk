@@ -60,10 +60,10 @@ extern void loadSomeDataFile(void);
 extern void someAllocFunction(void);
 extern int maybeLoadHUDObjectFromMemory(void);
 extern int mm_LoadCommonArchiveStep(void);
-extern void fn_800111B4(TextBank* bank);
+extern void relocateTextBank(TextBank* bank);
 extern int calledWhenStartingMatch(void);
 extern int fn_80020218(void);
-extern int fn_80020278(int);
+extern int loadSceneTransitionTexture(int);
 extern int fn_80069B68(void);
 
 MatchFileDescriptor sequencedSongsFileDescriptor[1] = { { 0x0000040B, 0x400098A0, 0x0773D800, 0x00003C88 } };
@@ -159,7 +159,7 @@ void fn_3_5A28C(void) {
     case 1:
         animRelated[0xA4] = 0;
         if (fn_80020218()) {
-            if (fn_80020278(lbl_8037169C[0x1B])) {
+            if (loadSceneTransitionTexture(lbl_8037169C[0x1B])) {
                 animRelated[0xA4] = 1;
                 g_UnkSimulation_31AC0.step++;
             }
@@ -336,7 +336,7 @@ void fn_3_59F40(void) {
         break;
     case 13:
         if (lbl_803C6CF8[0x715] == 1) {
-            fn_800111B4(screenTextArray.textBanks[6]);
+            relocateTextBank(screenTextArray.textBanks[6]);
             g_UnkSimulation_31AC0.step++;
         }
         break;

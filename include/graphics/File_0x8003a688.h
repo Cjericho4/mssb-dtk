@@ -34,12 +34,12 @@ typedef struct TexSlotTable {
     /* 0xD38 */ u8 unkD38;
 } TexSlotTable; // size 0xD3C (0xD40 with the .bss alignment pad)
 
-extern TexSlotTable lbl_802D3D80;
+extern TexSlotTable g_ShadowBlobTable;
 
-void fn_8003A688(int slot, f32 scaleS, f32 scaleT);
+void setShadowBlobTexScale(int slot, f32 scaleS, f32 scaleT);
 void fn_8003A6B0(int slot, TextureBody* texture, f32 scaleS, f32 scaleT);
-void fn_8003A848(u8 r, u8 g, u8 b);
-void fn_8003A85C(u8 value);
+void setShadowBlobColor(u8 r, u8 g, u8 b);
+void resetShadowBlobs(u8 value);
 void fn_8003A8A0(struct DODisplayObj* dispObj, MtxPtr camera, int flag);
 void fn_8003AC90(void);
 void GXTexObjRelated(TextureRecord* texture);

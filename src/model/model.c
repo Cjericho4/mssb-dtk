@@ -796,8 +796,8 @@ static inline void enableStadiumShadows(void) {
     hugeAnimStruct._3086 = 1;
     DrawShadows(1);
     updateVectorInArray(0, dir);
-    fn_800BF048(fn_8001AAF0);
-    fn_800BF058(fn_8001AB10);
+    setShadowCallback(fn_8001AAF0);
+    setShadowModelCallback(fn_8001AB10);
     base = (u32)hugeAnimStruct.offsetTable;
     for (i = 0; i < 80; i++) {
         hugeAnimStruct.offsetTable[i] = base + ((u32*)base)[i];
@@ -1237,16 +1237,16 @@ extern void fn_80063010(void* obj, void* entry);
 extern void fn_8004B7B4(void* obj, void* entry);
 extern void fn_800637BC(void* obj, void* entry);
 extern void fn_800637D4(void* obj, void* entry);
-extern void fn_80052634(void* obj, void* entry);
+extern void startActorFadeTask(void* obj, void* entry);
 extern void fn_80062ED4(void* obj, void* entry);
 extern void initSpecialHandBones(void* obj, void* entry);
 extern void (*lbl_803CBBF4)(void);
-extern void fn_8003A4C8(void);
+extern void captureShadowTexture(void);
 extern void fn_800177B4(void);
 extern void* lbl_803CB794;
 extern void* lbl_803CBC30;
 extern void fn_800145F8(BOOL allCharacters);
-extern void* fn_80023AA4(void);
+extern void* initObjectBuffers(void);
 extern void fn_80018DEC(int mode);
 static inline void clearBankFlags(void) {
     s32 i;
@@ -1623,7 +1623,7 @@ u32 fn_80011570(void);
 void fn_80011578(void);
 void fn_800115C8(s8 index);
 void fn_80011604(s8 index, u32 value);
-void fn_80011640(void* a, void* b);
+void applyYScale14Over15(void* a, void* b);
 void fn_800116DC(StadiumModel* a, Mtx m, u16 index);
 void fn_800117CC(Mtx a, Mtx m, Mtx out);
 f32 (*fn_800118AC(Mtx a, Mtx out))[4];
@@ -1770,7 +1770,7 @@ static inline TextBank* fontTextureBank(FontTextureFile* file, int index) {
     return (TextBank*)((u8*)file + file->entries[index].index * sizeof(TextureRecord) + 4);
 }
 
-void fn_80011000(void) {
+void initFontTextureBanks(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -1788,7 +1788,7 @@ void fn_80011000(void) {
     screenTextArray.texCoordScaleY = 1;
 }
 
-void fn_80011140(void) {
+void resetScreenTextBlocks(void) {
     s32 i;
 
     for (i = 0; i < 30; i++) {
@@ -1798,7 +1798,7 @@ void fn_80011140(void) {
     screenTextArray.skipFlags = 0;
 }
 
-void fn_800111B4(TextBank* bank) {
+void relocateTextBank(TextBank* bank) {
     s32 count = bank->count;
     u32* p = (u32*)bank->strings;
 
@@ -1959,7 +1959,7 @@ void fn_80011604(s8 index, u32 value) {
     *(u32*)(obj + 0x5C) = value;
 }
 
-void fn_80011640(void* a, void* b) {
+void applyYScale14Over15(void* a, void* b) {
     MtxCopy tmp = *(MtxCopy*)yScale14Over15Mtx;
 
     PSMTXConcat(tmp.m, (f32(*)[4])a, (f32(*)[4])b);
@@ -3653,7 +3653,7 @@ void fn_80017814(u8* rec, s32 slot, s32 mode, void (*callback)(u8*)) {
     if (bone != 0xFFFF) {
         fn_800B2B54(*(UnkB2B4C**)rec, bone, 13);
     }
-    fn_800BD548(entry, 4, HA_U32(0xAC), HA_U32(0xB0), HA_U32(0xB4), HA_U32(0xB8));
+    storeActorDrawArgs(entry, 4, HA_U32(0xAC), HA_U32(0xB0), HA_U32(0xB4), HA_U32(0xB8));
     CTRLSetTranslation(&entry->control, lbl_803CC4B8, lbl_803CC4B8, lbl_803CC4B8);
     CTRLSetRotation(&entry->control, lbl_803CC4B8, lbl_803CC4B8, lbl_803CC4B8);
     entry->speed = 0.5f;
@@ -3755,7 +3755,7 @@ void fn_80017814(u8* rec, s32 slot, s32 mode, void (*callback)(u8*)) {
         break;
     case CHAR_ID_BOO:
     case CHAR_ID_KINGBOO:
-        fn_80052634(rec, entry);
+        startActorFadeTask(rec, entry);
         break;
     case CHAR_ID_SHYGUY_RED:
     case CHAR_ID_SHYGUY_BLUE:
@@ -3854,7 +3854,7 @@ void fn_80017DBC(ModelOffsetObject* obj, int slot) {
         break;
     case CHAR_ID_BOO:
     case CHAR_ID_KINGBOO:
-        fn_80052634(obj, entry);
+        startActorFadeTask(obj, entry);
         break;
     case CHAR_ID_SHYGUY_RED:
     case CHAR_ID_SHYGUY_BLUE:
@@ -4433,7 +4433,7 @@ void fn_80019A60(void) {
 
     if (hugeAnimStruct.propEntries != NULL) {
         for (i = 0; i < *(u16*)hugeAnimStruct.propEntries; i++) {
-            fn_800BD548((u8*)hugeAnimStruct.propEntries + i * 0x90 + 0x34, 4, hugeAnimStruct.lights[0],
+            storeActorDrawArgs((u8*)hugeAnimStruct.propEntries + i * 0x90 + 0x34, 4, hugeAnimStruct.lights[0],
                         hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
         }
     }
@@ -4482,7 +4482,7 @@ void fn_80019C00(void) {
         ((s8*)lbl_80118220)[0x18D] = -1;
         ((s8*)lbl_80118220)[0x18C] = -1;
         fn_80014204(4);
-        HA_U32(0x13C) = (u32)fn_80023AA4();
+        HA_U32(0x13C) = (u32)initObjectBuffers();
         for (k = 0; k < 4; k++) {
             resetActorSlot(k);
         }
@@ -4566,7 +4566,7 @@ void fn_8001A25C(void) {
 
     if (hugeAnimStruct.propEntries != NULL) {
         for (i = 0; i < *(u16*)hugeAnimStruct.propEntries; i++) {
-            fn_800BD548((u8*)hugeAnimStruct.propEntries + i * 0x90 + 0x34, 4, hugeAnimStruct.lights[0],
+            storeActorDrawArgs((u8*)hugeAnimStruct.propEntries + i * 0x90 + 0x34, 4, hugeAnimStruct.lights[0],
                         hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
         }
     }
@@ -4606,7 +4606,7 @@ void fn_8001A3FC(int mode) {
     animationInitializationRunnerRelated(mode);
     initHandPool();
     fn_800145F8(mode);
-    hugeAnimStruct.modelEntries = fn_80023AA4();
+    hugeAnimStruct.modelEntries = initObjectBuffers();
     fn_80018DEC(mode);
     initActorArray(STADIUM_POOL_COUNT);
     slot = 0;
@@ -4813,16 +4813,16 @@ void drawShadowMap(void) {
         ((Vec*)&cam)[2] = returnFloatFromModeIndex(0)->target;
         ((Vec*)&cam)[1] = returnFloatFromModeIndex(0)->Up;
         PSMTXCopy(returnFloatFromModeIndex(0)->view, cam.viewMtx);
-        fn_800BE09C(hugeAnimStruct.actorTables[0], &cam);
-        fn_800BF058(fn_8001AB10);
+        setShadowViewport(hugeAnimStruct.actorTables[0], &cam);
+        setShadowModelCallback(fn_8001AB10);
         fn_800BDFE0(hugeAnimStruct.actorTables[0]);
         if (*(void (**)(void))HA(0x308C) != NULL) {
             (*(void (**)(void))HA(0x308C))();
         }
         if (isToyField) {
-            fn_8003A4C8();
+            captureShadowTexture();
         } else {
-            fn_800BDEA0();
+            copyShadowTexture();
         }
     }
 
@@ -5598,7 +5598,7 @@ void stadiumSetupRelated(void) {
 
     if (hugeAnimStruct.propEntries != NULL) {
         for (i = 0; i < *(u16*)hugeAnimStruct.propEntries; i++) {
-            fn_800BD548((u8*)hugeAnimStruct.propEntries + i * 0x90 + 0x34, 4, hugeAnimStruct.lights[0],
+            storeActorDrawArgs((u8*)hugeAnimStruct.propEntries + i * 0x90 + 0x34, 4, hugeAnimStruct.lights[0],
                         hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
         }
     }
@@ -6157,7 +6157,7 @@ void setupStadiumLights(void) {
                 RUN_STADIUM_HOOK(mode, 0);
                 if (*HA(0x307C) != 0) {
                     fn_8001E0D8(hugeAnimStruct.actorTables[0], mode, CAMERA_VIEW(mode));
-                    fn_800BD670(hugeAnimStruct.actorTables[1], CAMERA_VIEW(mode));
+                    drawActorObjectTable(hugeAnimStruct.actorTables[1], CAMERA_VIEW(mode));
                     if (*(u16*)HA(0x3078) != 0) {
                         DRAW_OVERLAY_TABLE();
                     }
@@ -6319,7 +6319,7 @@ void somethingFileHandlingLoadingRelated(void) {
 
     for (i = 0; i < 30; i++) {
         animateBallRelated(hugeAnimStruct.modelTable, i, i, hugeAnimStruct.sources[0].data, 0, 0);
-        fn_800BD548(hugeAnimStruct.modelTable + i * 0x90 + 0x34, 4, hugeAnimStruct._AC[0], hugeAnimStruct._AC[1],
+        storeActorDrawArgs(hugeAnimStruct.modelTable + i * 0x90 + 0x34, 4, hugeAnimStruct._AC[0], hugeAnimStruct._AC[1],
                     hugeAnimStruct._AC[2], hugeAnimStruct._AC[3]);
         CTRLSetTranslation((Control*)(hugeAnimStruct.modelTable + i * 0x90 + 0x44), 0.0f, 0.0f, 0.0f);
         CTRLSetRotation((Control*)(hugeAnimStruct.modelTable + i * 0x90 + 0x44), 0.0f, 0.0f, 0.0f);
@@ -6399,10 +6399,10 @@ void fn_8001F8A4(void) {
         }
         set = lbl_800EEA58[i];
         if (set == 0 || set == 4 || (u8)(set - 7) <= 3 || (u8)(set - 12) <= 6 || set == 0x13) {
-            fn_800BD548(&((ActorObjectTable*)HA_U32(0x64))->entries[i], 4, HA_U32(0xAC), HA_U32(0xB0), HA_U32(0xB4),
+            storeActorDrawArgs(&((ActorObjectTable*)HA_U32(0x64))->entries[i], 4, HA_U32(0xAC), HA_U32(0xB0), HA_U32(0xB4),
                         HA_U32(0xB8));
         } else {
-            fn_800BD548(&((ActorObjectTable*)HA_U32(0x64))->entries[i], 0, 0, 0, 0);
+            storeActorDrawArgs(&((ActorObjectTable*)HA_U32(0x64))->entries[i], 0, 0, 0, 0);
         }
         CTRLSetTranslation(&((ActorObjectTable*)HA_U32(0x64))->entries[i].control, 0.0f, 0.0f,
                            0.0f);

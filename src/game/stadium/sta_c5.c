@@ -279,7 +279,7 @@ void loadDKJungle(void** files) {
     klaptrapAnimBanks[0] = (u32)files[ids[16]];
     klaptrapAnimBanks[1] = (u32)files[ids[17]];
     for (i = 0; i < (u8)(propCount + 4); i++) {
-        fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
+        storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
@@ -2402,7 +2402,7 @@ void fn_3_EE96C(Vec* pos) {
     s32 scaleT;
     f32 tilt;
 
-    camera = fn_80052768_getCamera(returnsCurrentMode());
+    camera = getCameraByMode(returnsCurrentMode());
     PSVECSubtract(&camera->eye, &camera->target, &dir);
     if (PSVECMag(&dir)) {
         PSVECNormalize(&dir, &dir);

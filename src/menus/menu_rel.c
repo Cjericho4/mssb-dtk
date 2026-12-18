@@ -8,7 +8,7 @@
 
 extern MenuControl *menuControlVariables;
 
-BOOL fn_80036C88(s32 *src, s32 *dst);
+BOOL rebalanceUIPassSizes(s32 *src, s32 *dst);
 void fn_800B0D28(s32 *sizes);
 void _prolog(void);
 void _epilog(void);
@@ -35,7 +35,7 @@ void _prolog(void) {
     insertSceneTask(menuRel_init, 0x8000);
     resetCursorFramesTillMovable();
     setNullPtrForStadiumObjs();
-    fn_80036C88(lbl_2_data_0.requested, lbl_2_data_0.allocated);
+    rebalanceUIPassSizes(lbl_2_data_0.requested, lbl_2_data_0.allocated);
     fn_800B0D28(lbl_2_data_0.allocated);
 }
 

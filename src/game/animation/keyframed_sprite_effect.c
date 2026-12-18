@@ -118,7 +118,7 @@ static f32 lbl_3_data_17B84[5] = { 4.0f, 2.0f, 1.0f, 0.9f, 0.0f };
 
 
 extern struct { void* base; void* texture; } g_SceneEffects;
-extern void fn_80034120(Mtx out);
+extern void getParticleViewMtx(Mtx out);
 
 // MWCC lays .bss out in reverse declaration order, so the phase byte (0x9F34) is declared first.
 static u8 lbl_3_bss_9F34;
@@ -187,7 +187,7 @@ BOOL keyframedSpriteEffect_draw(void) {
         }
         break;
     }
-    fn_80034120(view);
+    getParticleViewMtx(view);
     PSMTXConcat(view, local, view);
     s = lbl_3_data_17B84[state->index];
     PSMTXScale(scale, s, s, s);

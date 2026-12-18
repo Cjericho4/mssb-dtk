@@ -371,7 +371,7 @@ void kinoko_updateRibbons(void) {
 
 // .text:0x00169E70 size:0x20C mapped:0x807A8F04
 void kinoko_buildRibbonEdges(RibbonPoint* points) {
-    camera_803c639c_s* cam = fn_80052768_getCamera(0);
+    camera_803c639c_s* cam = getCameraByMode(0);
     RibbonPoint* p = points;
     Vec forward;
     Vec prevPos;
@@ -461,7 +461,7 @@ void kinoko_drawRibbons(void) {
     RibbonQuad* quad;
     int k;
 
-    PSMTXCopy(fn_80052768_getCamera(returnsCurrentMode())->view, view);
+    PSMTXCopy(getCameraByMode(returnsCurrentMode())->view, view);
     front = 0;
     back = RIBBON_QUADS - 1;
     for (i = 0; i < RIBBON_QUADS; i++) {
@@ -519,9 +519,9 @@ void kinoko_setupRibbonGX(void) {
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_DISABLE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_DISABLE, GX_TEVPREV);
-    GXLoadPosMtxImm(fn_80052768_getCamera(returnsCurrentMode())->view, GX_PNMTX0);
+    GXLoadPosMtxImm(getCameraByMode(returnsCurrentMode())->view, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    GXSetProjection(fn_80052768_getCamera(returnsCurrentMode())->proj, GX_PERSPECTIVE);
+    GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
 }
 
 // .text:0x00169600 size:0x204 mapped:0x807A8694

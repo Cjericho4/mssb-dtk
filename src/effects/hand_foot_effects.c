@@ -9,7 +9,7 @@
 
 // 0x8004ABD8-0x8004B284: one translation unit by its .sdata/.sbss/.sdata2/.data
 // (docs/splits.md, 2026-11-21): the former effects/hand_foot_effects.c, File_0x8004ac00.c
-// and File_0x8004ad54.c plus fn_8004ACC4 ... fn_8004B270.
+// and File_0x8004ad54.c plus fn_8004ACC4 ... resetEffectState.
 
 /* Effect-spawn parameters the foot / hand effects patch before spawning. */
 typedef struct HandEffectParams {
@@ -406,7 +406,7 @@ void fn_8004AFA8(s32 index) {
     }
 }
 
-void fn_8004B1B8(void* texture) {
+void setEffectTexture(void* texture) {
     lbl_803CBD0C = texture;
 }
 
@@ -427,7 +427,7 @@ void fn_8004B208(s32 a, s32 index, s32 c) {
     }
 }
 
-void fn_8004B270(void) {
+void resetEffectState(void) {
     lbl_803CBD0C = NULL;
     lbl_803CBD08 = 0;
     lbl_803CBD04 = 0;

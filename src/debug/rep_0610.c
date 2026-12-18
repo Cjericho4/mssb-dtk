@@ -49,11 +49,11 @@ extern void fn_800324EC(u16 id, s32 a, s32 b, void *params);
 extern void fn_8002955C(Vec *pos, s32 arg, void *emitter);
 extern void fn_80031CA4(Vec *pos, void *params);
 extern void fn_80030D88(Vec *start, Vec *dir, void *slot, s32 arg);
-extern void fn_80037AA0(void *buf, s32 a, void (*cb)(BOOL), u16 count, void *data);
-extern void fn_800385F0(void *buf, f32 a, f32 b, f32 c, f32 d);
+extern void startBodyHoldTask(void *buf, s32 a, void (*cb)(BOOL), u16 count, void *data);
+extern void rodInitY(void *buf, f32 a, f32 b, f32 c, f32 d);
 extern void fn_8004B208(s32 a, s32 b, s32 c, f32 v);
-extern void fn_800BD670(void *a, void *b);
-extern void fn_80026134(s32 a, Vec *v);
+extern void drawActorObjectTable(void *a, void *b);
+extern void aimBoneAtTarget(s32 a, Vec *v);
 extern void fn_80026130(s32 a, void *p, f32 f);
 extern void addDrawCallback(s32 arg0, void *arg1);
 extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
@@ -62,13 +62,13 @@ extern void fn_80052D70(void);
 extern void minigamesSetSomePointers(void);
 extern void fn_8002F258(Vec *pos, s32 id, void *params);
 extern void fn_8002F1AC(Vec *pos, s32 id);
-extern void fn_80039A4C(void);
+extern void trackedBodyStop(void);
 extern void ACTShareBoneDisplayObject(void *model, u16 a, void *model2, u16 i);
 extern u32 getHandTrackFlags(void *p);
 extern DbgFog lbl_803C5090;
-extern void fn_8003A2C0(void);
+extern void startScreenCaptureTask(void);
 extern void fn_800330CC(s32 a, u32 b, Vec *c, Vec *d, f32 e, u32 f, f32 g, s32 h);
-extern void fn_80011640(void *a, void *b);
+extern void applyYScale14Over15(void *a, void *b);
 extern int fn_800B3C04(int a, void *model, Mtx m);
 extern void fn_800BDA24(void *arg);
 extern s32 fn_80024DB0(void *state);
@@ -86,21 +86,21 @@ extern void LITXForm(void *arg0, void *arg1);
 extern void adjustLightingParams(u8 enable, GXColor color);
 extern void LITInitColor(void *light, GXColor color);
 extern void fn_1_26B7C(void *slot);
-extern void fn_8004B1B8(void *p);
+extern void setEffectTexture(void *p);
 extern void adjustInternalPointers(void *file);
 extern void ACTActorRelated(void *file, void *actor);
 extern void actRelated(void *file, void *effect);
 extern void actorRelated(void *effect, int a, int b);
 extern void initActorArray(int count);
 extern void characterAndBallDisplayRelated(void *entry, u16 buffer, u16 slot, void *layout, void *anim, int arg5);
-extern void fn_800BD548(void *actor, int mode, ...);
+extern void storeActorDrawArgs(void *actor, int mode, ...);
 extern void fn_800B2C08(void *a, int b);
 extern u32 fn_80063010(void *a, void *b);
 extern u32 fn_800638B4(void *a, void *b);
 extern u32 fn_8004B7B4(void *a, void *b);
 extern u32 fn_800637BC(void *a, void *b);
 extern u32 fn_800637D4(void *a, void *b);
-extern u32 fn_80052634(void *a, void *b);
+extern u32 startActorFadeTask(void *a, void *b);
 extern u32 fn_80062ED4(void *a, void *b);
 extern u8 lbl_800F787C[];
 
@@ -2224,7 +2224,7 @@ void fn_1_1770C(void) {
     lbl_803C5090.f8 = 0.0f;
     lbl_803C5090.fC = 0.0f;
     lbl_803C5090.h14 = 0x1C0;
-    fn_8003A2C0();
+    startScreenCaptureTask();
     addDrawCallback(0, &lbl_1_data_AC7C[drawBufferIndex]);
 }
 
@@ -2247,7 +2247,7 @@ void fn_1_16978(void) {
     }
     case 1:
         if (lbl_1_bss_3098 != 0) {
-            fn_8004B1B8((void *)lbl_1_bss_3098);
+            setEffectTexture((void *)lbl_1_bss_3098);
             currentDrawingItem->state++;
         }
         break;
@@ -3421,7 +3421,7 @@ void fn_1_135C0(void) {
             }
         }
     }
-    fn_800BD548((u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0], 3, ((DbgLight*)hugeAnimStruct.lights[0]), ((DbgLight*)hugeAnimStruct.lights[1]), ((DbgLight*)hugeAnimStruct.lights[2]), ((DbgLight*)hugeAnimStruct.lights[3]));
+    storeActorDrawArgs((u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0], 3, ((DbgLight*)hugeAnimStruct.lights[0]), ((DbgLight*)hugeAnimStruct.lights[1]), ((DbgLight*)hugeAnimStruct.lights[2]), ((DbgLight*)hugeAnimStruct.lights[3]));
     hugeAnimStruct.poolObjects[0].pos.x = hugeAnimStruct.poolObjects[0].pos.y = hugeAnimStruct.poolObjects[0].pos.z = 0.0f;
     hugeAnimStruct.poolObjects[0].rotX = hugeAnimStruct.poolObjects[0].rotY = hugeAnimStruct.poolObjects[0].rotZ = 0.0f;
     CTRLSetTranslation(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].control, 0.0f, 0.0f, 0.0f);
@@ -3504,7 +3504,7 @@ void fn_1_135C0(void) {
         break;
     case 14:
     case 37:
-        lbl_1_bss_60E8 = fn_80052634(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
+        lbl_1_bss_60E8 = startActorFadeTask(s0, (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[(s8) * ((u8 *)s0 + 0x255)]);
         break;
     case 16:
     case 44:
@@ -3594,7 +3594,7 @@ void fn_1_12F8C(DbgActorTbl *objs, Mtx cam) {
                     v.x = lbl_1_bss_67E0.f108 - hugeAnimStruct.poolObjects[i].pos.x;
                     v.y = lbl_1_bss_67E0.f10C - hugeAnimStruct.poolObjects[i].pos.y;
                     v.z = lbl_1_bss_67E0.f110 - hugeAnimStruct.poolObjects[i].pos.z;
-                    fn_80026134(0, &v);
+                    aimBoneAtTarget(0, &v);
                     fn_80026130(0, lbl_1_data_ADC4, lbl_1_data_ADC0);
                 }
                 if (lbl_1_bss_308C) {
@@ -3622,7 +3622,7 @@ void fn_1_12F8C(DbgActorTbl *objs, Mtx cam) {
 void fn_1_12F18(DbgBlob *s) {
     fn_1_12820((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]), s->mtx8);
     if (lbl_1_data_A978[lbl_1_bss_68FC.f40[0]] >= 0) {
-        fn_800BD670(lbl_1_bss_5F7C, s->mtx8);
+        drawActorObjectTable(lbl_1_bss_5F7C, s->mtx8);
     }
 }
 
@@ -3816,7 +3816,7 @@ void fn_1_121D4(DbgBuf67E0 *p) {
         fn_1_11D00(p);
         break;
     }
-    fn_80011640(p, p);
+    applyYScale14Over15(p, p);
     PSVECSubtract((Vec *)&p->f108, (Vec *)&p->fFC, (Vec *)&p->light30[0x58]);
     PSVECNormalize((Vec *)&p->light30[0x58], (Vec *)&p->light30[0x58]);
     graphics_relatedToVsScreen();
@@ -3857,7 +3857,7 @@ void fn_1_11F08(DbgBuf67E0 *p) {
     p->f100 = p->f100 + p->f10C;
     p->f104 = p->f104 + p->f110;
     makeLookAtMatrix((void *)p, (Vec *)&p->f108, (Vec *)lbl_1_data_AD18, (Vec *)&p->fFC);
-    cam = fn_80052768_getCamera(0);
+    cam = getCameraByMode(0);
     memcpy(&cam->eye, &p->f108, sizeof(Vec));
     memcpy(&cam->target, &p->fFC, sizeof(Vec));
 }
@@ -4220,7 +4220,7 @@ void fn_1_1073C(DbgActor *a) {
     v.x = lbl_1_bss_67E0.f108 - a->pos.x;
     v.y = lbl_1_bss_67E0.f10C - a->pos.y;
     v.z = lbl_1_bss_67E0.f110 - a->pos.z;
-    fn_80026134(0, &v);
+    aimBoneAtTarget(0, &v);
     fn_80026130(0, lbl_1_data_ADC4, lbl_1_data_ADC0);
 }
 
@@ -4997,7 +4997,7 @@ void fn_1_EA20(void) {
             }
         } else if (BTN_REPEAT & INPUT_BUTTON_A) {
             lbl_1_bss_5F68 = 0;
-            fn_80039A4C();
+            trackedBodyStop();
             hugeAnimStruct._3084 = lbl_1_bss_5F73;
             hugeAnimStruct.objectPtrs[lbl_1_bss_5F73] = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
             lbl_1_bss_30B0 = 2;
@@ -5013,7 +5013,7 @@ void fn_1_EA20(void) {
             hugeAnimStruct._3083 = 0;
         } else if (BTN_PRESSED & INPUT_BUTTON_A) {
             dbgSetFrame(&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73], 0.0f);
-            fn_80039A4C();
+            trackedBodyStop();
             hugeAnimStruct._3084 = lbl_1_bss_5F73;
             hugeAnimStruct.objectPtrs[lbl_1_bss_5F73] = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
             lbl_1_bss_30B0 = 2;
@@ -5631,12 +5631,12 @@ void fn_1_CCC8(void) {
     f32 *fp = s->data;
     if (fp != NULL && fp[0] < fp[1]) {
         if (lbl_1_bss_5F69 != 0) {
-            fn_800385F0(&lbl_1_bss_30C0, 1.0f, 0.5f, 0.1f, 1.0f);
+            rodInitY(&lbl_1_bss_30C0, 1.0f, 0.5f, 0.1f, 1.0f);
         } else {
-            fn_800385F0(&lbl_1_bss_30C0, -1.0f, 0.5f, 0.1f, 1.0f);
+            rodInitY(&lbl_1_bss_30C0, -1.0f, 0.5f, 0.1f, 1.0f);
         }
         lbl_1_bss_30C0.f50 = lbl_1_data_F568;
-        fn_80037AA0(&lbl_1_bss_30C0, 0, fn_1_CB9C, s->count, s->data);
+        startBodyHoldTask(&lbl_1_bss_30C0, 0, fn_1_CB9C, s->count, s->data);
         removeCurrentDrawingItem();
     }
 }

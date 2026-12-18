@@ -1,5 +1,5 @@
-// 0x800A7AD8-0x800A7C08: fn_800A7AD8 (debug font texture setup) with its own
-// .data, .bss and literal pool, then fn_800A7BAC (placed by default rule).
+// 0x800A7AD8-0x800A7C08: initDebugFontTexture (debug font texture setup) with its own
+// .data, .bss and literal pool, then wakeDrawThread (placed by default rule).
 #include "graphics/graphic_state.h"
 #include "Dolphin/PPCArch.h"
 
@@ -119,7 +119,7 @@ static GXTexObj texObj;
 /* Fills texCoords with the 17x7 corner grid of the 16x6 glyph cells (8-texel
  * steps, row-major, s first), flushes it for the GPU and sets up the font's
  * TLUT and texture objects. */
-void fn_800A7AD8(void) {
+void initDebugFontTexture(void) {
     u8* p = &texCoords[17 * 7 * 2];
     s32 s;
     s32 t = 7 * 8;
@@ -141,7 +141,7 @@ void fn_800A7AD8(void) {
     GXInitTexObjLOD(&texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
 }
 
-void fn_800A7BAC(u8 secondPhase) {
+void wakeDrawThread(u8 secondPhase) {
     if (secondPhase) {
         g_Graphic.drawPhase = 2;
     } else {

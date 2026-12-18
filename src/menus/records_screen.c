@@ -67,7 +67,7 @@ u8 fn_8006C100(s16 value);
 void resetGameStadiumStateOnExit(void);
 void fn_80035B50(s32 arg0);
 void freeMemoryBlock(void *block);
-void fn_800111B4(void *block);
+void relocateTextBank(void *block);
 s32 diskReadRelated(void *desc, s32 arg1);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 s32 fn_8006C268(s16 *stats);
@@ -2741,7 +2741,7 @@ void records_loadTextTask(void) {
         break;
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            fn_800111B4(screenTextArray.textBanks[2]);
+            relocateTextBank(screenTextArray.textBanks[2]);
             ITEM_STATE(item) = 2;
         }
         break;

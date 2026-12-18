@@ -17,8 +17,8 @@
 
 extern void setMemoryStackLo(void *arg0);
 extern void setStickDeadZone(s32 arg0, s32 arg1);
-extern void fn_80037768(void *cam, s32 mode, f32 length, f32 center, f32 radius, f32 mass, s32 simNum);
-extern void fn_80037054(void *arg0, void *arg1);
+extern void rodInit(void *cam, s32 mode, f32 length, f32 center, f32 radius, f32 mass, s32 simNum);
+extern void rodStepGroundSpring(void *arg0, void *arg1);
 extern void fn_800383BC(void *arg0);
 extern void fn_1_273D8(void *arg0);
 extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
@@ -250,7 +250,7 @@ void fn_1_29414(void *arg0) {
 
 // .text:0x0002935C size:0xB8
 void fn_1_2935C(void *cam) {
-    fn_80037768(cam, 2, (f32)gDebugMenu.val00 / 100000.0f, (f32)gDebugMenu.val04 / 100000.0f,
+    rodInit(cam, 2, (f32)gDebugMenu.val00 / 100000.0f, (f32)gDebugMenu.val04 / 100000.0f,
                 (f32)gDebugMenu.val08 / 100000.0f, (f32)gDebugMenu.val0C / 100000.0f, gDebugMenu.val34);
 }
 
@@ -263,7 +263,7 @@ void fn_1_2905C(void) {
         f32 v8 = (f32)gDebugMenu.val08 / 100000.0f;
         f32 vC = (f32)gDebugMenu.val0C / 100000.0f;
 
-        fn_80037768(gCamObj, 2, v0, v4, v8, vC, gDebugMenu.val34);
+        rodInit(gCamObj, 2, v0, v4, v8, vC, gDebugMenu.val34);
 
         ((Vec *)(gCamObj + 0xE8))->x = 0.0f;
         ((Vec *)(gCamObj + 0xE8))->y = (f32)gDebugMenu.val14 / 100000.0f;
@@ -292,7 +292,7 @@ void fn_1_2905C(void) {
         gDebugMenu.modeChanged = 0;
     case 2:
         *(f32 *)(gCamObj + 0x50) = (f32)gDebugMenu.val10 / 100000.0f;
-        fn_80037054(gCamObj, &gDebugEnv.val3C);
+        rodStepGroundSpring(gCamObj, &gDebugEnv.val3C);
         break;
     }
 }

@@ -102,8 +102,8 @@ typedef void (*fn_800528AC_parameter)(camera_803c639c_s*);
  * (0x803C64EC) is the projection the menus' 3D previews are drawn with. */
 extern camera_803c639c_s cameras[4];
 
-extern void fn_800528AC(fn_800528AC_parameter);
-extern camera_803c639c_s* fn_80052768_getCamera(int);
+extern void setCameraShakeCallback(fn_800528AC_parameter);
+extern camera_803c639c_s* getCameraByMode(int);
 extern int loadAndAnimateCharacter(int, int);
 extern f32 LinearInterpolateToNewRange(f32 value, f32 prevMin, f32 prevMax, f32 nextMin, f32 nextMax);
 

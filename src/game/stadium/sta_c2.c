@@ -432,7 +432,7 @@ void loadWarioPalace(void** files) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[12]], 0, 0);
     }
     for (i = 0; i < propCount; i++) {
-        fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
+        storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
@@ -2878,7 +2878,7 @@ void fn_3_CEBBC(Vec* p, int idx) {
     s16 sx;
     s16 sy;
 
-    fn_800528C0(p->x, p->y, p->z, &sx, &sy);
+    worldToScreen(p->x, p->y, p->z, &sx, &sy);
     ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.x = sx;
     ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.y = sy;
     ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + idx].object)->pos.z = 0.0f;
@@ -2896,7 +2896,7 @@ void fn_3_CE954(void) {
         case 1: {
             s16 sy;
             s16 sx;
-            fn_800528C0(v->x, v->y, v->z, &sx, &sy);
+            worldToScreen(v->x, v->y, v->z, &sx, &sy);
             ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + i].object)->pos.x = sx;
             ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + i].object)->pos.y = sy;
             ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + i].object)->pos.z = 0.0f;
@@ -2908,7 +2908,7 @@ void fn_3_CE954(void) {
         case 2: {
             s16 sy;
             s16 sx;
-            fn_800528C0(v->x, v->y, v->z, &sx, &sy);
+            worldToScreen(v->x, v->y, v->z, &sx, &sy);
             ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + i].object)->pos.x = sx;
             ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + i].object)->pos.y = sy;
             ((PalaceGfxObject*)graphicsRelatedArray[palaceGfxScene->firstHandle + i].object)->pos.z = 0.0f;
@@ -3159,7 +3159,7 @@ void palaceMinigameObjectLoading(void** files, u32* ids) {
         actorSetAnimBank((ACTActor*)&hugeAnimStruct.actorTables[3]->entries[idx], (u32)files[ids[8] + 2]);
     }
     for (i = 0; i < propCount; i++) {
-        fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
+        storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }

@@ -105,7 +105,7 @@ typedef struct {
 } CCSGemType;
 extern CCSGemType ccs_itemGemCounts[];
 
-extern void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY);
+extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 
 extern void fn_8004D0F0(void);
 extern void minigame_pointsTally(void);
@@ -3453,7 +3453,7 @@ void minigameHudPlayerMarkers(void) {
             if (g_Minigame.playerSlots.characterIndex[i] >= 0) {
                 switch (g_Minigame.GameMode_MiniGame) {
                 case MINI_GAME_ID_WALLBALL:
-                    fn_800528C0(g_Pitcher.pitcher.x, 0.0f, g_Pitcher.pitcher.z, &x, &y);
+                    worldToScreen(g_Pitcher.pitcher.x, 0.0f, g_Pitcher.pitcher.z, &x, &y);
                     if (i == (s8)g_Minigame.minigamePlayerSelectedOrder && g_Pitcher.pitcherActionState == 1) {
                         HUD_RECORD(scene, i)->flags |= UI_FLAG_VISIBLE;
                     } else {
@@ -3461,7 +3461,7 @@ void minigameHudPlayerMarkers(void) {
                     }
                     break;
                 case MINI_GAME_ID_CHAINCHOMP_SPRINT:
-                    fn_800528C0(g_Runners[i].position.x, g_Runners[i].position.y, g_Runners[i].position.z, &x, &y);
+                    worldToScreen(g_Runners[i].position.x, g_Runners[i].position.y, g_Runners[i].position.z, &x, &y);
                     if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING) {
                         HUD_RECORD(scene, i)->flags |= UI_FLAG_VISIBLE;
                     } else {
@@ -3470,7 +3470,7 @@ void minigameHudPlayerMarkers(void) {
                     break;
                 case MINI_GAME_ID_PIRANHA_PANIC:
                 case MINI_GAME_ID_STAR_DASH:
-                    fn_800528C0(g_Fielders[(s8)g_Minigame.minigameFielderIndex[i]].pos.x,
+                    worldToScreen(g_Fielders[(s8)g_Minigame.minigameFielderIndex[i]].pos.x,
                                 g_Fielders[(s8)g_Minigame.minigameFielderIndex[i]].pos.y,
                                 g_Fielders[(s8)g_Minigame.minigameFielderIndex[i]].pos.z, &x, &y);
                     if (g_GameLogic.gameStatus == GAME_STATUS_TRANSITION_MINIGAME_TO_BATTING) {
@@ -4798,7 +4798,7 @@ void minigameHudCcsTargetMarkers(void) {
                 for (i = 0; i < 4; i++) {
                     if (g_Minigame.ccs.targetInd[i] == 1) {
                         HUD_RECORD_AT(scene, 4, i)->playMode = UI_PLAY_FORWARD;
-                        fn_800528C0(g_Runners[i].position.x, g_Runners[i].position.y, g_Runners[i].position.z, &x, &y);
+                        worldToScreen(g_Runners[i].position.x, g_Runners[i].position.y, g_Runners[i].position.z, &x, &y);
                         if (x < 0x50) {
                             x = 0x50;
                         } else if (x > 0x230) {
@@ -4812,7 +4812,7 @@ void minigameHudCcsTargetMarkers(void) {
                 i = 0;
                 do {
                     HUD_RECORD(scene, i)->playMode = UI_PLAY_FORWARD;
-                    fn_800528C0(g_Runners[i].position.x, g_Runners[i].position.y, g_Runners[i].position.z, &x, &y);
+                    worldToScreen(g_Runners[i].position.x, g_Runners[i].position.y, g_Runners[i].position.z, &x, &y);
                     if (x < 0x50) {
                         x = 0x50;
                     } else if (x > 0x230) {

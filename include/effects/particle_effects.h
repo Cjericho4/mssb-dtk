@@ -84,12 +84,12 @@ void spawnPeachStarEffect(Vec* start, Vec* end, DriftParams* params);
 BOOL maybeTexOrSpriteRelated(u8* group);
 void fn_80026998(ParticleSpawnParams* src);
 
-void fn_80033794(void* particles);
+void freeParticleList(void* particles);
 ParticleGroup* fn_800337CC(void* buf, int count, int requireAll);
-void pitchingMachinePitching(u8 arg0);
+void freeParticleGroupsOfType(u8 arg0);
 BOOL particleGroupTypeExists(u8 id);
 void freeParticleEffect(void* effect);
-void* fn_800339F0(int arg0, u8 arg1);
+void* findParticleGroup(int arg0, u8 arg1);
 void* allocParticleEffect(void* update, int priority, int kind, int count, int requireAll, u8 type);
 
 void setParticleXform(f32 scaleX, f32 scaleY, f32 rot);

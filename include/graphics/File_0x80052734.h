@@ -5,7 +5,7 @@
 #include "static/UnknownHomes_Static.h"
 
 camera_803c639c_s* returnFloatFromModeIndex(int mode);
-camera_803c639c_s* fn_80052768_getCamera(int mode);
+camera_803c639c_s* getCameraByMode(int mode);
 void setScissorMode(int mode);
 int returnScissorMode(void);
 

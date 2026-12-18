@@ -10,7 +10,7 @@ void fn_800BDE8C(int arg0) {
     drawShadows._4C = (arg0 & 7) << 5;
 }
 
-void fn_800BDEA0(void) {
+void copyShadowTexture(void) {
     void** dst;
 
     if (drawShadows.enabled) {
@@ -56,7 +56,7 @@ void fn_800BDFE0(ActorObjectTable* table) {
     }
 }
 
-void fn_800BE09C(ActorObjectTable* table, ShadowCamera* cam) {
+void setShadowViewport(ActorObjectTable* table, ShadowCamera* cam) {
     if (drawShadows.enabled) {
         GXSetScissor(2, 2, 636, 476);
         GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
@@ -64,13 +64,13 @@ void fn_800BE09C(ActorObjectTable* table, ShadowCamera* cam) {
             drawShadows.callback18(&table, &drawShadows);
         }
         fn_800BE498(cam->viewMtx, 640.0f, 448.0f, 1.0f, 512.0f, 1280.0f);
-        fn_800BE158(drawShadows.camera, cam);
+        setupShadowProjection(drawShadows.camera, cam);
     }
 }
 
 f32 lbl_803CBB68 = 20.0f;
 
-void fn_800BE158(ShadowCamera* shadow, ShadowCamera* camera) {
+void setupShadowProjection(ShadowCamera* shadow, ShadowCamera* camera) {
     Vec v;
     f32 extent;
     f32 t;
@@ -332,7 +332,7 @@ void setVectors(Vec v) {
     drawShadows.pointCount++;
 }
 
-void fn_800BEB3C(void) {
+void resetShadowBounds(void) {
     drawShadows.pointCount = 0;
     drawShadows.bounds[0][0] = drawShadows.bounds[1][0] = drawShadows.bounds[2][0] = 100000000.0f;
     drawShadows.bounds[0][1] = drawShadows.bounds[1][1] = drawShadows.bounds[2][1] = -100000000.0f;
@@ -375,11 +375,11 @@ void maybeUpdateFunctionPointer(void (*func)(void)) {
     drawShadows.callback20 = func;
 }
 
-void fn_800BF048(ShadowCallback func) {
+void setShadowCallback(ShadowCallback func) {
     drawShadows.callback18 = func;
 }
 
-void fn_800BF058(void (*func)(StadiumModel* model, Mtx m)) {
+void setShadowModelCallback(void (*func)(StadiumModel* model, Mtx m)) {
     drawShadows.modelCallback = func;
 }
 

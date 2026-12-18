@@ -313,7 +313,7 @@ void fn_3_1674D0(void) {
                 PSVECAdd(&vel, &offset, &vel);
                 memcpy(&p, &starSparkTemplate, sizeof(p));
                 p.texture = lbl_803CBD0C;
-                PSMTXInverse(fn_80052768_getCamera(0)->view, mtx);
+                PSMTXInverse(getCameraByMode(0)->view, mtx);
                 for (i = 0; i < 5; i++) {
                     tmp.x = 0.5f * (2.0f * (rand() / 32767.0f - 0.5f));
                     tmp.y = 0.5f * (2.0f * (rand() / 32767.0f - 0.5f));
@@ -354,7 +354,7 @@ void fn_3_167178(void) {
         removeCurrentDrawingItem();
     } else {
         getAnimationCollisionOffset(item->obj->charIdx, 4, &offset);
-        PSMTXInverse(fn_80052768_getCamera(0)->view, mtx);
+        PSMTXInverse(getCameraByMode(0)->view, mtx);
         memcpy(&p, &starSparkTemplate, sizeof(p));
         memcpy(&p.pos, &offset, sizeof(Vec));
         p.texture = lbl_803CBD0C;
@@ -474,7 +474,7 @@ void applyStarRelatedTransformations(void) {
     p.texture = lbl_803CBD0C;
     offset.x = 2.0f * (((f32)rand() / 32767.0f) - 0.5f);
     offset.y = 0.5f * (2.0f * (((f32)rand() / 32767.0f) - 0.5f));
-    PSMTXInverse(fn_80052768_getCamera(0)->view, mtx);
+    PSMTXInverse(getCameraByMode(0)->view, mtx);
     PSMTXMultVecSR(mtx, &offset, &offset);
     switch (g_Ball.currentStarSwing) {
     case CAPTAIN_STAR_TYPE_DK:

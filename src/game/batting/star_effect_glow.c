@@ -44,7 +44,7 @@ extern struct {
     /*0x008*/ u8 _008[0x440 - 0x8];
     /*0x440*/ VecXYZ starEffectPos;
 } g_SceneEffects;
-extern void fn_800340F4(Mtx);
+extern void getParticleRotationMtx(Mtx);
 extern void addDrawCallback(s32, void*);
 
 // This unit's .data (0x271A8-0x273DC, symbols lbl_3_data_271A8/273CC/273D4).
@@ -89,7 +89,7 @@ void starEffectGlow_queue(void) {
     } else {
         scale = (f32)sSizeBeforeHit.size / 100000.0f / 2.0f;
     }
-    fn_800340F4(matrix);
+    getParticleRotationMtx(matrix);
     entry->corners[3].x = -scale;
     entry->corners[1].y = -scale;
     entry->corners[0].y = -scale;

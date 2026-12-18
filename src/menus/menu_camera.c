@@ -13,7 +13,7 @@ extern f32 menuCameraSpringParams[][6];
 extern f32 lbl_2_bss_1A81D4[];
 extern f32 wrapAngleRad(f32 arg0);
 void fn_2_68DE8(s32 idx, void *dst);
-extern void fn_80011640(void *arg0, void *arg1);
+extern void applyYScale14Over15(void *arg0, void *arg1);
 
 typedef struct PadInput {
     /* 0x00 */ E(u16, INPUT_BUTTON) hold;
@@ -261,7 +261,7 @@ void menuCamera_update(Mtx arg0) {
         menuCamera_updateDebugFreeLook(arg0);
         break;
     }
-    fn_80011640(arg0, arg0);
+    applyYScale14Over15(arg0, arg0);
 }
 
 // .text:0x000932DC size:0x91C mapped:0x806D2370

@@ -237,7 +237,7 @@ void fn_80024DB0(u8* state);
 void fn_80024FA4(StadiumModel* model, void* handle, u8* state, int arg);
 void fn_3_C1964(void);
 void fn_3_16E328(void);
-void fn_800528B4(void);
+void clearCameraShakeCallback(void);
 extern f32 lbl_3_data_11178[5];
 
 int randomizeAndLoadSoundEffect(int soundId, int arg);

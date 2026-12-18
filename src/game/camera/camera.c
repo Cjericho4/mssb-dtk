@@ -330,7 +330,7 @@ void fn_3_1CBCC(void) {
 
 // .text:0x0001CAC0 size:0x10C mapped:0x8065BB54
 void fn_3_1CAC0(void) {
-    camera_803c639c_s* p = fn_80052768_getCamera(g_pCamera->_28A8);
+    camera_803c639c_s* p = getCameraByMode(g_pCamera->_28A8);
     p->eye.x = g_pCamera->_2840.x;
     p->eye.y = -g_pCamera->_2840.y;
     p->eye.z = g_pCamera->_2840.z;
@@ -1654,11 +1654,11 @@ BOOL projectWorldToScreen(int* outX, int* outY, BOOL behindCameraOK, f32 pX, f32
     f32 viewport[6];
     Vec posInCam;
     f32 x, y, z;
-    f32 f28 = 1.f / fn_80052768_getCamera(0)->zoom;
+    f32 f28 = 1.f / getCameraByMode(0)->zoom;
     posInCam.x = pX;
     posInCam.y = pY;
     posInCam.z = pZ;
-    PSMTXMultVec(fn_80052768_getCamera(0)->view, &posInCam, &posInCam);
+    PSMTXMultVec(getCameraByMode(0)->view, &posInCam, &posInCam);
     if (posInCam.z >= 0.f && !behindCameraOK) {
         return FALSE;
     }
@@ -1672,7 +1672,7 @@ BOOL projectWorldToScreen(int* outX, int* outY, BOOL behindCameraOK, f32 pX, f32
     proj[5] = frust[2][2];
     proj[6] = frust[3][2];
     GXGetViewportv(viewport);
-    GXProject(pX, pY, pZ, fn_80052768_getCamera(0)->view, proj, viewport, &x, &y, &z);
+    GXProject(pX, pY, pZ, getCameraByMode(0)->view, proj, viewport, &x, &y, &z);
     *outX = x;
     *outY = y;
     return TRUE;
@@ -2070,14 +2070,14 @@ void camera_markBigPlayFrame(void) {
 void camera_startShake(void) {
     cameraShake.counter = 5;
     
-    fn_800528AC(&camera_shakeCallback);
+    setCameraShakeCallback(&camera_shakeCallback);
 }
 
 // .text:0x00014E1C size:0x34 mapped:0x80653EB0
 void camera_stopShake(void) {
     cameraShake.counter = 0;
 
-    fn_800528AC(NULL);
+    setCameraShakeCallback(NULL);
 }
 
 // .text:0x00014BB4 size:0x268 mapped:0x80653C48

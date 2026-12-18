@@ -148,7 +148,7 @@ typedef struct _ToyFieldObj {
  * prototype returning u8, which sta_c6 fn_3_E5A84 needs to match. */
 u8 fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 extern void fn_800BDA24(void* arg);
-extern void fn_800BD478(void* actor, void* file);
+extern void attachShadowDisplayObjects(void* actor, void* file);
 extern u8 lbl_80366158[0x30];
 #define PauseSimulation lbl_80366158[0x28]
 extern u16 stadiumHazardSoundIDs[16];
@@ -395,10 +395,10 @@ void loadToyField(void** files) {
     setActorAnimFrame(TOY_MODELS[29].actor, TOY_MODELS[29].frame);
     stadiumObjectCollision.propCount = 30;
     for (i = 0; i < stadiumObjectCollision.propCount; i++) {
-        fn_800BD478(&TOY_MODELS[i], files[ids[i + 1]]);
+        attachShadowDisplayObjects(&TOY_MODELS[i], files[ids[i + 1]]);
     }
     for (i = 0; i < 30; i++) {
-        fn_800BD548(&TOY_MODELS[i], 4, stadiumObjectCollision.lights[0],
+        storeActorDrawArgs(&TOY_MODELS[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
@@ -935,7 +935,7 @@ void fn_3_E6D90(StadiumObject* object) {
     fn_3_E5FEC(obj);
     fn_3_E6578(obj);
     if (obj->extraModel != NULL) {
-        sknRelated(obj->extraModel, fn_80052768_getCamera(returnsCurrentMode())->view);
+        sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
         obj->extraModel->root->nodes[2]->dispObj = obj->extraModel->root->nodes[2]->altDispObj;
     }
 }
@@ -948,7 +948,7 @@ void fn_3_E6A48(StadiumObject* object) {
     fn_3_E6578(obj);
     if (obj->extraModel != NULL) {
         fn_3_E5FEC(obj);
-        sknRelated(obj->extraModel, fn_80052768_getCamera(returnsCurrentMode())->view);
+        sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && g_Minigame.toyFieldBallStateResult != 0 &&
         g_Minigame.toyFieldBallStateResult == lbl_3_data_1972C[obj->state] && lbl_3_data_1963F == obj->slot &&
@@ -987,7 +987,7 @@ void fn_3_E68A8(StadiumObject* object) {
         fn_800BDA24(obj->extraModel);
         obj->extraModel->root->drawFlags =
             fn_800B3C04(0, (StadiumModelNode*)obj->extraModel->root, returnFloatFromModeIndex(returnsCurrentMode())->view);
-        sknRelated(obj->extraModel, fn_80052768_getCamera(returnsCurrentMode())->view);
+        sknRelated(obj->extraModel, getCameraByMode(returnsCurrentMode())->view);
     }
 }
 

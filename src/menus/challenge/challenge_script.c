@@ -24,7 +24,7 @@ void fn_2_399C0(void);
 void fn_2_3BD88(void);
 void fn_2_72054(s32 index, u8 state);
 void playMenuSound(s32 arg);
-void fn_800111B4(void *bank);
+void relocateTextBank(void *bank);
 void fn_2_20218(void);
 void fn_2_1BF50(void);
 void fn_2_1BFD0(void);
@@ -1011,7 +1011,7 @@ void challenge_loadDialogueTextTask(void) {
         break;
     case 1:
         if ((s8)lbl_803C6CF8[0x715] == TRUE) {
-            fn_800111B4(screenTextArray.textBanks[4]);
+            relocateTextBank(screenTextArray.textBanks[4]);
             item->state = 2;
         }
         break;

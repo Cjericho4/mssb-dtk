@@ -274,7 +274,7 @@ void fn_80014990(s32 idx, void *file0, void *file1);
 void fn_800638B4(void *slot, void *entry);
 void fn_8004B7B4(void *slot, void *entry);
 void fn_80014204(s32 count);
-void *fn_80023AA4(void);
+void *initObjectBuffers(void);
 
 void captainSelectLoad_drawPreviews(ActorObjectTable *table, Mtx cam);
 void fn_2_19224(ActorObjectTable *table);
@@ -667,7 +667,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
 void fn_2_17ED8(void) {
     fn_2_17C88();
     fn_80014204(capSelectState.modelSlotCount);
-    hugeAnimStruct._013C = fn_80023AA4();
+    hugeAnimStruct._013C = initObjectBuffers();
     initActorArray(4);
 }
 
@@ -821,7 +821,7 @@ void captainSelectLoad_setupModel(u8 idx) {
             slot->boneSlots[boneID] = k;
         }
     }
-    fn_800BD548(&hugeAnimStruct.actorTables[0]->entries[idx], 4, ((u32*)hugeAnimStruct.lights)[0], ((u32*)hugeAnimStruct.lights)[1],
+    storeActorDrawArgs(&hugeAnimStruct.actorTables[0]->entries[idx], 4, ((u32*)hugeAnimStruct.lights)[0], ((u32*)hugeAnimStruct.lights)[1],
                 ((u32*)hugeAnimStruct.lights)[2], ((u32*)hugeAnimStruct.lights)[3]);
     slot->_40 = slot->_44 = slot->_48 = 0.0f;
     CTRLSetTranslation(&hugeAnimStruct.actorTables[0]->entries[idx].control, 0.0f, 0.0f, 0.0f);
@@ -1086,6 +1086,6 @@ void fn_2_16870(void) {
     hugeAnimStruct._307A = 5;
     hugeAnimStruct._307C = 1;
     fn_2_16460();
-    PSMTXCopy((f32(*)[4])lbl_2_bss_1010C, fn_80052768_getCamera(0)->view);
+    PSMTXCopy((f32(*)[4])lbl_2_bss_1010C, getCameraByMode(0)->view);
     fn_2_16CE0();
 }

@@ -46,7 +46,7 @@ extern void practicePauseRelated(void);
 extern void baseRunningPracticeControl(void);
 extern void freeFieldingPracticeControl(void);
 extern BOOL loadSomethingFromDiskAtBeginningOfAB1(int index);
-extern void fn_800111B4(void* arg);
+extern void relocateTextBank(void* arg);
 extern void fn_8000F4B8(int a, int b, int c, int d);
 extern BOOL soundBank_loadCharacterStep(int arg);
 extern void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
@@ -177,7 +177,7 @@ void loadPracticeScreen(void) {
         break;
     case 2:
         if ((s8)lbl_803C6CF8[0x715] == 1) {
-            fn_800111B4(screenTextArray.textBanks[5]);
+            relocateTextBank(screenTextArray.textBanks[5]);
             sound_crowd_EffectsStruct._2C = 0;
             g_GameLogic._125++;
             fn_8000F4B8(g_Practice.homeAwayByte, -1, -1, -1);

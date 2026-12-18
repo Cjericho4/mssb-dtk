@@ -13,13 +13,13 @@
 #include "Dolphin/stl.h"
 #include "system/scene_task_list.h"
 
-void fn_800521B0(void);
+void actorFadeTask(void);
 
 /* Starts the drawing-item task that fades the actor's alpha from its animation
  * entry; the task stops itself once obj[0x252] no longer matches the value
  * stored here. */
-DrawingSceneStruct* fn_80052634(u8* obj, void* entry) {
-    DrawingSceneStruct* task = insertSceneTask(fn_800521B0, 4);
+DrawingSceneStruct* startActorFadeTask(u8* obj, void* entry) {
+    DrawingSceneStruct* task = insertSceneTask(actorFadeTask, 4);
 
     *(u8**)((u8*)task + 0x18) = obj;
     *(void**)((u8*)task + 0x14) = entry;
@@ -61,7 +61,7 @@ camera_803c639c_s* returnFloatFromModeIndex(int mode) {
     return &cameras[mode] + 2;
 }
 
-camera_803c639c_s* fn_80052768_getCamera(int mode) {
+camera_803c639c_s* getCameraByMode(int mode) {
     if (mode < 0) {
         mode = 0;
     } else if (mode >= 2) {
@@ -97,16 +97,16 @@ BOOL isWorldPosOnScreen(Vec* pos) {
     return !(v.x > 1.0f | v.x < -1.0f | v.y > 1.0f | v.y < -1.0f | v.z > 0.0f | v.z < -1.0f);
 }
 
-void fn_800528AC(fn_800528AC_parameter callback) {
+void setCameraShakeCallback(fn_800528AC_parameter callback) {
     lbl_803CBD10 = callback;
 }
 
-void fn_800528B4(void) {
+void clearCameraShakeCallback(void) {
     lbl_803CBD10 = NULL;
 }
 
 // Projects a world position through the main camera to 640x448 screen coordinates.
-void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY) {
+void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY) {
     Vec v;
 
     v.x = x;
@@ -135,7 +135,7 @@ static inline void beginRosterView(camera_803c639c_s* camera) {
     }
     makeLookAtMatrix(camera->view, &camera->eye, &camera->Up, &camera->target);
     projectRosterView(camera, 0, 0.25f, -0.25f, -320.0f, 320.0f);
-    fn_80011640(camera->view, camera->view);
+    applyYScale14Over15(camera->view, camera->view);
 }
 
 void graphics_relatedToVsScreen(void) {
@@ -149,7 +149,7 @@ void graphics_relatedToVsScreen(void) {
         projectRosterView(&cameras[0], 0, 0.125f, -0.375f, -160.0f, 160.0f);
     }
     memcpy(&cameras[2], &cameras[0], 2 * sizeof(camera_803c639c_s));
-    fn_800369DC(cameras[0].zoom);
+    setUIFrustumScale(cameras[0].zoom);
 }
 
 static inline void resetCameras(void) {

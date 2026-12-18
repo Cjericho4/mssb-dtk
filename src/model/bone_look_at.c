@@ -15,7 +15,7 @@ extern void fn_800B2DD0(Actor* actor, void* bone);
 
 // Turns the bone selected by the animation object's bone slot (+0x174) toward `target`,
 // first by up to 72 degrees about its own axis and then by up to 54 degrees in the parent's frame.
-void fn_80026134(s32 index, Vec* target) {
+void aimBoneAtTarget(s32 index, Vec* target) {
     Control saved;
     Mtx m;
     Vec ref = lbl_800E6768;

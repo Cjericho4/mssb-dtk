@@ -15,8 +15,8 @@
 
 // 0x80020278-0x80021188: one translation unit by its .sdata and .data order
 // (docs/splits.md, 2026-11-21): the former File_0x800203e0.c and
-// File_0x800204cc.c plus fn_80020278, fn_80020388, fn_8002059C, fn_80020624,
-// fn_800206FC and fn_80021064, which have no C yet.
+// File_0x800204cc.c plus loadSceneTransitionTexture, loadStadiumUIFile, fn_8002059C, fn_80020624,
+// fn_800206FC and initSceneTransition, which have no C yet.
 
 extern SceneChangeState lbl_8037169C;
 extern int rand(void);
@@ -115,7 +115,7 @@ void fn_80020624(void);
 
 void fn_80020624(void);
 
-BOOL fn_80020278(s32 file) {
+BOOL loadSceneTransitionTexture(s32 file) {
     MatchFileDescriptor* desc;
 
     if (lbl_8037169C.textureStage == 0) {
@@ -137,7 +137,7 @@ BOOL fn_80020278(s32 file) {
     return FALSE;
 }
 
-BOOL fn_80020388(void) {
+BOOL loadStadiumUIFile(void) {
     return diskReadRelated(&CommonUIFiles_main[lbl_803CB7CC[g_d_GameSettings.StadiumID] + 0x26], 0xD) != 0;
 }
 
@@ -471,7 +471,7 @@ void fn_800206FC(void) {
     lbl_8037169C.nextScene = 0;
 }
 
-void fn_80021064(void) {
+void initSceneTransition(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
     addGraphicsElementToScene(item, lbl_800EF3B0);
@@ -499,13 +499,13 @@ void fn_80021064(void) {
 }
 
 // Restores full master volume. The callback argument is unused.
-s32 fn_80021188(void (*callback)(void)) {
+s32 restoreMasterVolume(void (*callback)(void)) {
     sndMasterVolume(0x7F, 1, TRUE, TRUE);
     return 0;
 }
 
 // Mutes the master volume. The callback argument is unused.
-s32 fn_800211BC(void (*callback)(void)) {
+s32 muteMasterVolume(void (*callback)(void)) {
     sndMasterVolume(0, 1, TRUE, TRUE);
     return 0;
 }

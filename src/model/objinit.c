@@ -355,7 +355,7 @@ void characterAndBallDisplayRelated(ActorObjectEntry* entry, u16 buffer, u16 slo
     entry->callback = NULL;
 }
 
-void* fn_80023AA4(void) {
+void* initObjectBuffers(void) {
     u32 i;
 
     lbl_8017EB40[0] = _OSAllocFromHeap(0x20, ARRAY_COUNT(lbl_8017EB40) * OBJ_BUFFER_SIZE);

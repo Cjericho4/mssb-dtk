@@ -27,8 +27,8 @@ extern struct {
     u8 _28;
 } lbl_80366158;
 
-extern f32 fn_800335BC(s32 angle);
-extern f32 fn_800335EC(s32 angle);
+extern f32 particleSin(s32 angle);
+extern f32 particleCos(s32 angle);
 extern void fn_8002955C(Vec* pos, Vec* dir, void* params);
 extern void fn_80030D88(Vec* pos, Vec* vec, void* params, s32 count);
 
@@ -48,8 +48,8 @@ void fn_8004C5F8(u8* obj, int unused, u32 colorIndex) {
         return;
     }
 
-    dir.x = fn_800335EC(SLIDE_ANGLE(obj));
-    dir.z = fn_800335BC(SLIDE_ANGLE(obj));
+    dir.x = particleCos(SLIDE_ANGLE(obj));
+    dir.z = particleSin(SLIDE_ANGLE(obj));
     dir.y = 0.0f;
     side = obj[0x276] & 1;
 

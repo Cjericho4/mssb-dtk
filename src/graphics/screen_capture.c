@@ -58,7 +58,7 @@ typedef struct CaptureNode {
 
 extern int rand(void);
 extern OSThread* GXGetCurrentGXThread(void);
-extern void fn_800B24D4(int a);
+extern void selectSpriteRenderState(int a);
 extern void addDrawCallback(s32 phase, DrawCallbackNode* node);
 extern u8 drawBufferIndex;
 
@@ -114,7 +114,7 @@ void fn_80039AC0(void) {
     } else {
         color = 0xFFFFFF00;
     }
-    fn_800B24D4(0xB);
+    selectSpriteRenderState(0xB);
     fn_800B216C(1, 3, 0);
     mode = 1;
     if (lbl_803C5090.textMode != 0) {
@@ -270,7 +270,7 @@ void fn_8003A1D0(void) {
     removeCurrentDrawingItem();
 }
 
-void fn_8003A2C0(void) {
+void startScreenCaptureTask(void) {
     insertSceneTask(fn_8003A1D0, 0x6001);
 }
 

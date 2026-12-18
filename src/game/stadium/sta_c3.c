@@ -244,7 +244,7 @@ void loadYoshiPark(void** files) {
         plantAnimationPointers[i] = (u32)files[ids[i + 4]];
     }
     for (i = 0; i < animCount; i++) {
-        fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
+        storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
@@ -1053,7 +1053,7 @@ void drawParkPlants(void) {
     StadiumObject *obj;
     int i;
 
-    fn_800BF058(fn_3_B8184);
+    setShadowModelCallback(fn_3_B8184);
     updateFunctionPtr(parkPlantsTevSetup);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
         if (parkPlantData[i].usedFlag == 2) {

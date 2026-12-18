@@ -250,7 +250,7 @@ extern GardenCrowdSeat lbl_3_data_110A8[32];
 extern GardenCrowdSeat lbl_3_data_11138[16];
 extern void fn_80035750(void* a, void* b, int c);
 extern void fn_8003403C(f32 w, f32 h);
-extern void fn_800528C0(f32 x, f32 y, f32 z, s16* outX, s16* outY);
+extern void worldToScreen(f32 x, f32 y, f32 z, s16* outX, s16* outY);
 extern void fn_8003A144(void);
 extern void addDrawCallback(s32 arg0, void* arg1);
 extern u8 drawBufferIndex;
@@ -391,7 +391,7 @@ static inline BOOL gardenGfxFinished(GardenGfxObject* obj) {
 void fn_3_FBCD0(void) {
     updateGameStatusFlag();
     if (g_GameLogic.bOD_framesInLiveBallScene >= 0) {
-        PSMTXCopy(fn_80052768_getCamera(0)->view, lbl_3_data_1BE94[drawBufferIndex].mtx);
+        PSMTXCopy(getCameraByMode(0)->view, lbl_3_data_1BE94[drawBufferIndex].mtx);
         addDrawCallback(1, &lbl_3_data_1BE94[drawBufferIndex]);
     }
 }
@@ -453,10 +453,10 @@ void fn_3_FB3D8(void* view) {
         }
     }
 
-    camera = fn_80052768_getCamera(0);
+    camera = getCameraByMode(0);
     mtx = ((GardenView*)view)->mtx;
     fn_800245EC(camera, mtx, lbl_3_data_1BF6C, ringUV, 21, 1);
-    fn_800245EC(fn_80052768_getCamera(0), mtx, pos, uv, 400, 1);
+    fn_800245EC(getCameraByMode(0), mtx, pos, uv, 400, 1);
 
     minY = minX = 16777215.0f;
     maxY = maxX = -minX;
@@ -579,7 +579,7 @@ void loadPeachGarden(void** files) {
     animateBallRelated(hugeAnimStruct.actorTables[3], 15, 15, files[ids[8]], 0, 0);
     stadiumObjectCollision.propCount = 0x10;
     for (i = 0; i < 0x10; i++) {
-        fn_800BD548(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
+        storeActorDrawArgs(&hugeAnimStruct.actorTables[3]->entries[i], 4, stadiumObjectCollision.lights[0],
                     stadiumObjectCollision.lights[1], stadiumObjectCollision.lights[2],
                     stadiumObjectCollision.lights[3]);
     }
@@ -1125,7 +1125,7 @@ void fn_3_F9088(Vec* p, int idx) {
     s16 sx;
     s16 sy;
 
-    fn_800528C0(p->x, p->y, p->z, &sx, &sy);
+    worldToScreen(p->x, p->y, p->z, &sx, &sy);
     ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.x = sx;
     ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.y = sy;
     ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + idx].object)->pos.z = 0.0f;
@@ -1144,7 +1144,7 @@ void fn_3_F8E20(void) {
             s16 sy;
             s16 sx;
 
-            fn_800528C0(v->x, v->y, v->z, &sx, &sy);
+            worldToScreen(v->x, v->y, v->z, &sx, &sy);
             ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.x = sx;
             ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.y = sy;
             ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.z = 0.0f;
@@ -1157,7 +1157,7 @@ void fn_3_F8E20(void) {
             s16 sy;
             s16 sx;
 
-            fn_800528C0(v->x, v->y, v->z, &sx, &sy);
+            worldToScreen(v->x, v->y, v->z, &sx, &sy);
             ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.x = sx;
             ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.y = sy;
             ((GardenGfxObject*)graphicsRelatedArray[hitFxScene->firstHandle + i].object)->pos.z = 0.0f;

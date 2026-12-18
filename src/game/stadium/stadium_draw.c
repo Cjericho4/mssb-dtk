@@ -41,7 +41,7 @@ extern void copyTextureRect(void* source, void* destination, s32 sourceX, s32 so
                        s32 width, s32 height, s32 destinationX, s32 destinationY);
 extern int checkObjectVisibility(int mode, void* box, MtxPtr matrix);
 extern u8 g_SceneEffects[];
-extern void fn_8003A2C0(void);
+extern void startScreenCaptureTask(void);
 extern void fn_8003AE5C(u8 mode);
 extern u32 GXGetTexObjHeight(GXTexObj* texture);
 typedef struct {
@@ -483,9 +483,9 @@ void drawStadiumObjects(void) {
     }
     g_SceneEffects[0x3E0] = g_GameLogic.sceneID != SCENE_ID_AT_BAT;
     if (g_SceneEffects[0x3E0]) {
-        sunRelated(fn_80052768_getCamera(0)->view);
+        sunRelated(getCameraByMode(0)->view);
     }
-    fn_3_B8C08(fn_80052768_getCamera(0)->view);
+    fn_3_B8C08(getCameraByMode(0)->view);
     STADIUM_DRAW_STATE->rotation += STADIUM_DRAW_STATE->rotationSpeed;
     if (STADIUM_DRAW_STATE->rotation >= 6.2831855f) {
         STADIUM_DRAW_STATE->rotation -= 6.2831855f;
@@ -555,7 +555,7 @@ void drawStadiumObjects(void) {
     }
     lbl_803C5090[0x1D] = light->_0C;
     *(f32*)(lbl_803C5090 + 0) = light->_00;
-    *(f32*)(lbl_803C5090 + 4) = 1.0f / fn_80052768_getCamera(0)->zoom;
+    *(f32*)(lbl_803C5090 + 4) = 1.0f / getCameraByMode(0)->zoom;
     lbl_803C5090[0x17] = light->_0D;
     *(f32*)(lbl_803C5090 + 8) = light->_04;
     *(f32*)(lbl_803C5090 + 0xC) = light->_08;
@@ -564,7 +564,7 @@ void drawStadiumObjects(void) {
     lbl_803C5090[0x1A] = 0xFF;
     lbl_803C5090[0x1B] = 0xFF;
     lbl_803C5090[0x1C] = 0xFF;
-    fn_8003A2C0();
+    startScreenCaptureTask();
 }
 
 // .text:0x00005518 size:0x164 mapped:0x806445AC

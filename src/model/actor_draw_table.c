@@ -10,11 +10,11 @@
 
 // 0x800BD548-0x800BD8C4: one translation unit by its two packed jump tables (docs/splits.md,
 // 2026-11-21): storing and replaying the variadic draw arguments of an ActorObjectEntry.
-// fn_800BD478 sits in the gap before it and was placed here by default (docs/splits.md, 2026-12-10).
+// attachShadowDisplayObjects sits in the gap before it and was placed here by default (docs/splits.md, 2026-12-10).
 
 // For every shadow-flagged bone of the layout, points the matching bone's display object of the
 // entry's actor at the shadow state's buffer (compare ProcessActorBonesForShadows in act.c).
-void fn_800BD478(ActorObjectEntry* entry, ActorLayoutFile* layout) {
+void attachShadowDisplayObjects(ActorObjectEntry* entry, ActorLayoutFile* layout) {
     int j;
     int i;
 
@@ -40,7 +40,7 @@ void fn_800BD478(ActorObjectEntry* entry, ActorLayoutFile* layout) {
 }
 
 // Stores the `count` variadic arguments that sknRelated later forwards to ACTRender.
-void fn_800BD548(void* actor, int mode, ...) {
+void storeActorDrawArgs(void* actor, int mode, ...) {
     ActorObjectEntry* entry = (ActorObjectEntry*)actor;
     u8 count = (u8)mode;
     int i;
@@ -127,7 +127,7 @@ static inline void drawActorObject(ActorObjectEntry* entry, Mtx cam) {
 }
 
 // Draws every entry of the table that has an actor and applyControl set.
-void fn_800BD670(ActorObjectTable* table, Mtx cam) {
+void drawActorObjectTable(ActorObjectTable* table, Mtx cam) {
     u16 i;
     ActorObjectEntry* entry;
 

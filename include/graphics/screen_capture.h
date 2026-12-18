@@ -8,7 +8,7 @@ void* returnTexture(void);
 void fn_80039AC0(void);
 void captureBlurFrame(void);
 void fn_8003A144(void);
-void fn_8003A2C0(void);
+void startScreenCaptureTask(void);
 void fn_8003A2EC(void);
 
 #endif // !__GRAPHICS_SCREEN_CAPTURE_H_

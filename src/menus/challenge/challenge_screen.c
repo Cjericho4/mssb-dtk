@@ -54,7 +54,7 @@ extern u8 challengeCaptainCharIDs[];
 void *memset(void *dst, s32 c, u32 n);
 void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 void convertTextureHeader(void *tex);
-void fn_8004B1B8(void *p);
+void setEffectTexture(void *p);
 void fn_80068720(u8 index);
 void freeMemoryBlock(void *block);
 void resetGameStadiumStateOnExit(void);
@@ -988,7 +988,7 @@ void challenge_loadTeamStarModelTask(void) {
         }
         convertTextureHeader(texture);
         lbl_2_data_4BA0->texture = (void *)lbl_2_data_4BA0->file[0];
-        fn_8004B1B8(lbl_2_data_4BA0->texture);
+        setEffectTexture(lbl_2_data_4BA0->texture);
         DRAW_STATE(node) = 3;
         break;
     case 3:

@@ -41,7 +41,7 @@ typedef struct UIKeyframe {
     /* 0x08 */ u8 flag80 : 1;
     u8 flag40 : 1;
     u8 flag20 : 1;
-    u8 onPath : 1; // the position comes from fn_8000A0AC
+    u8 onPath : 1; // the position comes from uiPathPointAt
     u8 useCallback : 1;
     u8 cornerColors : 1; // one colour per corner, not one for all four
     u8 flag02 : 1;
@@ -127,9 +127,9 @@ typedef struct UIDrawBlock {
     /* 0x36 */ u8 discArcSegments; // drawn; 0 = the full circle
 } UIDrawBlock;
 
-void fn_8000A0AC(Vec2f* out, f32 t, UIKeyframe* from, UIKeyframe* to);
+void uiPathPointAt(Vec2f* out, f32 t, UIKeyframe* from, UIKeyframe* to);
 void interpolatePointsBezier_Vec2s(Vec2f* out, UIAnimRecord* p0, UIAnimRecord* p1, UIAnimRecord* p2, UIAnimRecord* p3, u32 mode, f32 t);
-u32 fn_8000A3EC(Mtx dest, UIDrawBlock* out, UIKeyframe* from, UIKeyframe* to, Vec2f* pathPos, f32 t, f32 z);
-u32 fn_8000AF1C(Mtx dest, UIDrawBlock* out, UIAnimRecord* from, UIAnimRecord* to, UIColorTable* colorTable, Vec2f* pathPos, f32 t);
+u32 blendUIKeyframes(Mtx dest, UIDrawBlock* out, UIKeyframe* from, UIKeyframe* to, Vec2f* pathPos, f32 t, f32 z);
+u32 blendUIAnimKeyframes(Mtx dest, UIDrawBlock* out, UIAnimRecord* from, UIAnimRecord* to, UIColorTable* colorTable, Vec2f* pathPos, f32 t);
 
 #endif // !__UI_UI_KEYFRAME_H_

@@ -217,7 +217,7 @@ void fn_2_87654(void *unused, s32 start, s32 count, int animation, int skin) {
         row = lbl_2_data_2E608[lbl_2_bss_33FBF5][i].row;
         animated = lbl_2_data_2E608[lbl_2_bss_33FBF5][i].animated;
         animateBallRelated(lbl_2_bss_340140->actorTables[2], i, i, lbl_2_bss_340140->sources[file].layout, animation, skin);
-        fn_800BD548(&lbl_2_bss_340140->actorTables[2]->entries[i], 4, lbl_2_bss_340140->lights[0], lbl_2_bss_340140->lights[1],
+        storeActorDrawArgs(&lbl_2_bss_340140->actorTables[2]->entries[i], 4, lbl_2_bss_340140->lights[0], lbl_2_bss_340140->lights[1],
                     lbl_2_bss_340140->lights[2], lbl_2_bss_340140->lights[3]);
         CTRLSetTranslation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, 0.0f, 0.0f, 0.0f);
         CTRLSetRotation(&lbl_2_bss_340140->actorTables[2]->entries[i].control, -90.0f, 0.0f, 0.0f);
@@ -283,10 +283,10 @@ void fn_2_86FEC(void) {
     fn_2_48D54();
     fn_2_86470();
     fn_2_85D6C(&lbl_2_bss_1A81D4);
-    cam = fn_80052768_getCamera(0);
+    cam = getCameraByMode(0);
     PSMTXCopy(lbl_2_bss_1A81D4.mtx, cam->view);
     addDrawCallback(0, &lbl_2_data_2E9B4[drawBufferIndex]);
-    cam = fn_80052768_getCamera(0);
+    cam = getCameraByMode(0);
     fn_2_190DC(lbl_2_bss_340140->actorTables[2], cam->view);
 }
 
@@ -303,7 +303,7 @@ void fn_2_86F40(void) {
             if (((Rep0DERec28 *)hugeAnimStruct.actorEntries)[i].unk0 != NULL) {
                 ((Rep0DERec28 *)hugeAnimStruct.actorEntries)[i].unk0(i);
             }
-            sknRelated(entry, fn_80052768_getCamera(0)->view);
+            sknRelated(entry, getCameraByMode(0)->view);
         }
     }
 }
@@ -368,7 +368,7 @@ void fn_2_86A0C(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        camera_803c639c_s *cam = fn_80052768_getCamera(0);
+        camera_803c639c_s *cam = getCameraByMode(0);
         LITXForm(lbl_2_bss_340140->lights[i], cam->view);
     }
 }
@@ -471,7 +471,7 @@ void fn_2_85D6C(Rep0DEMtxBlock *self) {
         fn_2_858A4(self);
         break;
     }
-    fn_80011640(self, self);
+    applyYScale14Over15(self, self);
 }
 
 // .text:0x00085AC0 size:0x2AC mapped:0x806C4B54

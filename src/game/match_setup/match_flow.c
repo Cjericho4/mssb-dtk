@@ -78,7 +78,7 @@ extern void pauseMenu_update(void);
 extern u8 lbl_3_data_60F0;
 extern void soundBank_unloadCharacter(int);
 extern int soundBank_loadCharacterStep(int);
-extern void fn_8002024C(void);
+extern void freeSceneTransitionTexture(void);
 extern void handleDVDCancelAndARQRemoval(void);
 extern int practice_checkForPause(void);
 extern void match_checkForPause(void);
@@ -325,7 +325,7 @@ void exhibitionGameTransitionCalculations(void) {
             g_GameLogic.framesInGameStatus_copy = 0;
             HUGE_ANIM_FLAG(0x2D77) = 0;
             if (animRelated[0xA4] != 0) {
-                fn_8002024C();
+                freeSceneTransitionTexture();
             }
         }
         break;

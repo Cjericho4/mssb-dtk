@@ -540,7 +540,7 @@ void cleanupMinigameResources(void) {
         hugeAnimStruct._3088 = 0;
         fn_3_C1964();
         fn_3_16E328();
-        fn_800528B4();
+        clearCameraShakeCallback();
         setNullPtrForStadiumObjs();
         lbl_3_bss_1902 = 0;
         memset(&stadiumObjectCollision, 0, sizeof(stadiumObjectCollision));
@@ -818,7 +818,7 @@ void loadStadiumObjectVisuals(Mtx view, int flag, u32 pass) {
                 }
             }
         }
-        GXSetProjection(fn_80052768_getCamera(returnsCurrentMode())->proj, GX_PERSPECTIVE);
+        GXSetProjection(getCameraByMode(returnsCurrentMode())->proj, GX_PERSPECTIVE);
         for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
             obj = &stadiumObjectCollision.objects[stadiumObjectCollision.objectScratch[i].index];
             if (obj->hasShadow && obj->model != NULL && pass == obj->drawPass) {

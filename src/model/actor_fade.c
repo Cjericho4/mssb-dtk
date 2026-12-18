@@ -4,7 +4,7 @@
 
 // .text 0x800521B0-0x80052634: one translation unit by its literal pool (docs/splits.md,
 // 2026-11-20): the actor fade-alpha updater (fn_8005240C) and the drawing-item task that
-// calls it (fn_800521B0).
+// calls it (actorFadeTask).
 
 /* Per-animation fade keyframes: four frame numbers each (-1 = unused). */
 s16 lbl_800FEB08[5][4] = {
@@ -87,7 +87,7 @@ done:
     obj[0x277] = alpha;
 }
 
-void fn_800521B0(void) {
+void actorFadeTask(void) {
     DrawingSceneStruct* item = currentDrawingItem;
     u8* obj = *(u8**)((u8*)item + 0x18);
     FadeEntry* entry = *(FadeEntry**)((u8*)item + 0x14);

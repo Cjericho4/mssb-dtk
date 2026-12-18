@@ -13,7 +13,7 @@
 extern u8 lbl_80366188[];
 extern u32 lbl_803CBBD8;
 
-void fn_800B1388(void* sprite);
+void drawSpriteQuad(void* sprite);
 
 /* Advances a record past itself for a frame that has not reached it yet.
  * The size class is the record's low 15 bits of the type word. */
@@ -226,9 +226,9 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
             t = (f32)num / (f32)den;
         }
         if (buf[0][8] & 0x10) {
-            fn_8000A0AC((Vec2f*)&vec, t, (UIKeyframe*)buf[0], (UIKeyframe*)cur);
+            uiPathPointAt((Vec2f*)&vec, t, (UIKeyframe*)buf[0], (UIKeyframe*)cur);
         }
-        arg4 |= fn_8000A3EC(m1, (UIDrawBlock*)m2, (UIKeyframe*)buf[0], (UIKeyframe*)cur, (Vec2f*)&vec, t,
+        arg4 |= blendUIKeyframes(m1, (UIDrawBlock*)m2, (UIKeyframe*)buf[0], (UIKeyframe*)cur, (Vec2f*)&vec, t,
                             (f32)((UIKeyframe*)cur)->z);
         PSMTXConcat(mtx, m1, m1);
 
@@ -503,10 +503,10 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                     t = (f32)diff / (f32)span;
                 }
                 if ((bufs[0][8] & 0x10) != 0) {
-                    fn_8000A0AC((Vec2f*)ctx, t, (UIKeyframe*)bufs[0], (UIKeyframe*)rec);
+                    uiPathPointAt((Vec2f*)ctx, t, (UIKeyframe*)bufs[0], (UIKeyframe*)rec);
                 }
 
-                flags |= fn_8000A3EC(mtxA, (UIDrawBlock*)mtxB, (UIKeyframe*)bufs[0], (UIKeyframe*)rec, (Vec2f*)ctx, t,
+                flags |= blendUIKeyframes(mtxA, (UIDrawBlock*)mtxB, (UIKeyframe*)bufs[0], (UIKeyframe*)rec, (Vec2f*)ctx, t,
                                      (f32)((UIKeyframe*)rec)->z);
                 PSMTXConcat(mtx, mtxA, mtxA);
 
@@ -596,7 +596,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                     local18 = spr->callback(spr);
                 }
                 if (local18 != 0) {
-                    fn_800B1388(spr);
+                    drawSpriteQuad(spr);
                 }
                 break;
             }
@@ -996,7 +996,7 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
                         }
                     }
 
-                    arg4 |= fn_8000AF1C(mtxA, &block, rec, last, colorTable, pathPos, t);
+                    arg4 |= blendUIAnimKeyframes(mtxA, &block, rec, last, colorTable, pathPos, t);
                     PSMTXConcat(mtx, mtxA, mtxA);
 
                     modulateColors(colors, arg5);
@@ -1018,7 +1018,7 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
                             drawRet = (*(SpriteCallback*)(sprite + 0x84))(sprite);
                         }
                         if (drawRet != 0) {
-                            fn_800B1388(sprite);
+                            drawSpriteQuad(sprite);
                         }
                     } else if (lo == 3) {
                         drawRet = 1;
@@ -1119,7 +1119,7 @@ static void SetVertexPos(SpriteVertex* vtx, const f32* corner) {
     vtx->pos[2] = corner[2];
 }
 
-void fn_800B12DC(void* vtx, s32 count);
+void drawSpriteFan(void* vtx, s32 count);
 void DrawNullSprite(void* vtx, s32 count);
 
 void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
@@ -1411,7 +1411,7 @@ void fn_8000E030(u8* rec, Mtx mtx, Mtx blockMtx) {
         verts[block->discSegments + 1].pos[2] = verts[1].pos[2];
         verts[block->discSegments + 1].color = block->colors[1].rgba;
     }
-    fn_800B12DC(verts, count);
+    drawSpriteFan(verts, count);
 }
 
 void fn_800B13C0(Vec* pts, u32* colors, s32 count);
@@ -1497,7 +1497,7 @@ void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
     fn_800B13C0(pts, colors, block[0x36] + 2);
 }
 
-void fn_8000E764(f32 angle, f32* out) {
+void getSinCos(f32 angle, f32* out) {
     out[0] = sin(angle);
     out[1] = cos(angle);
 }

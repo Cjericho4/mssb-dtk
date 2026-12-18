@@ -14,7 +14,7 @@
 
 extern void fn_800BEC30(s32 a);
 extern void somethingSetTexturePointer(void);
-extern void fn_800A7AD8(void);
+extern void initDebugFontTexture(void);
 extern void initializeDVDSystem(void);
 extern void setDiskReadTimeout(s32 a, s32 b);
 extern void StartThreadForReadingFromDisk(void);
@@ -29,7 +29,7 @@ extern void VIWaitForRetrace(void);
 extern u32 OSGetResetCode(void);
 extern void minigamesSetSomePointers2(void);
 extern void fn_8003A2EC(void);
-extern void fn_8004B270(void);
+extern void resetEffectState(void);
 extern void fn_80052188(void);
 extern void fn_80064534(void);
 extern s32 OSWaitSemaphore(void *sem);
@@ -37,13 +37,13 @@ extern void *GXSetCurrentGXThread(void);
 extern void GXFlush(void);
 extern void GXSetDrawSync(u16 token);
 extern u16 GXReadDrawSync(void);
-extern void fn_800A7BAC(s32 a);
+extern void wakeDrawThread(s32 a);
 extern void fn_8001F16C(void);
 extern void drawShadowMap(void);
 extern void setupStadiumLights(void);
 extern void readControllers(void);
-extern s32 fn_80021188(void (*fn)(void));
-extern s32 fn_800211BC(void (*fn)(void));
+extern s32 restoreMasterVolume(void (*fn)(void));
+extern s32 muteMasterVolume(void (*fn)(void));
 extern u32 fn_800AD490(void *p);
 extern void fn_800AD914(void *p);
 extern void fn_800AD95C(void *p, u8 b);
@@ -209,7 +209,7 @@ void main(void) {
     initRenderMode(NULL, 0x40000, 0x10);
     fn_800BEC30(1);
     somethingSetTexturePointer();
-    fn_800A7AD8();
+    initDebugFontTexture();
     initializeDVDSystem();
     setDiskReadTimeout(1, 0x438);
     StartThreadForReadingFromDisk();
@@ -230,7 +230,7 @@ void main(void) {
     *(u32 *)(lbl_80366158 + 0xC) = OSGetResetCode();
     minigamesSetSomePointers2();
     fn_8003A2EC();
-    fn_8004B270();
+    resetEffectState();
     lbl_80366158[0x28] = 0;
     fn_80052188();
     fn_80064534();
@@ -241,13 +241,13 @@ void main(void) {
             fn_8001F16C();
             drawShadowMap();
         }
-        fn_800A7BAC(1);
+        wakeDrawThread(1);
         OSWaitSemaphore(sem);
         GXSetCurrentGXThread();
         if (mode == 0) {
             setupStadiumLights();
         }
-        fn_800A7BAC(0);
+        wakeDrawThread(0);
         drawBufferIndex ^= 1;
         readControllers();
         initDrawCallbackList((DrawCallbackNode *)(drawCallbackLists + (drawBufferIndex << 6)), 0x10);
@@ -257,10 +257,10 @@ void main(void) {
         cur = g_SceneMode;
         if (mode != cur) {
             if (cur == 0) {
-                ret = fn_80021188((void (*)(void))checkResetRequested);
+                ret = restoreMasterVolume((void (*)(void))checkResetRequested);
                 lbl_803CBBA8 = 0;
             } else {
-                ret = fn_800211BC((void (*)(void))checkResetRequested);
+                ret = muteMasterVolume((void (*)(void))checkResetRequested);
                 lbl_803CBBA8 = 1;
             }
             if (ret != 0) {

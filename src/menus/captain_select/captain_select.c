@@ -229,7 +229,7 @@ void fn_2_16460(void) {
 
     fn_80052D70();
 
-    cam = fn_80052768_getCamera(0);
+    cam = getCameraByMode(0);
     cam->eye.x = captainSelect_cameraEye.x;
     cam->eye.y = captainSelect_cameraEye.y;
     cam->eye.z = captainSelect_cameraEye.z;

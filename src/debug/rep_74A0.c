@@ -46,7 +46,7 @@ typedef struct _StadiumLightInput {
 extern StadiumLightInput lbl_80367318[4];
 
 
-extern void fn_800BD670(ActorObjectTable *table, Mtx m);
+extern void drawActorObjectTable(ActorObjectTable *table, Mtx m);
 extern void fn_800B2D5C(void *obj);
 extern void fn_800B2C08(void *actor, int arg1);
 extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
@@ -171,7 +171,7 @@ void fn_1_1D110(void) {
         entry->speedPending = TRUE;
     }
     if (gFlag5 == 0) {
-        fn_800BD670(hugeAnimStruct.actorTables[0], gView.mtx);
+        drawActorObjectTable(hugeAnimStruct.actorTables[0], gView.mtx);
     } else {
         fn_1_1A290(hugeAnimStruct.actorTables[0], gView.mtx);
     }
@@ -299,7 +299,7 @@ void fn_1_1C8C0(void) {
         }
         slot = &hugeAnimStruct.poolObjects[i];
         animateBallRelated(hugeAnimStruct.actorTables[0], (u16)i, (u16)i, layout, anim, (int)skn);
-        fn_800BD548(&hugeAnimStruct.actorTables[0]->entries[i], 3, hugeAnimStruct.lights[0], hugeAnimStruct.lights[1], hugeAnimStruct.lights[2],
+        storeActorDrawArgs(&hugeAnimStruct.actorTables[0]->entries[i], 3, hugeAnimStruct.lights[0], hugeAnimStruct.lights[1], hugeAnimStruct.lights[2],
                     hugeAnimStruct.lights[3]);
         CTRLSetTranslation(&hugeAnimStruct.actorTables[0]->entries[i].control, 0.0f, 0.0f, 0.0f);
         CTRLSetRotation(&hugeAnimStruct.actorTables[0]->entries[i].control, 0.0f, 0.0f, 0.0f);
@@ -1165,9 +1165,9 @@ void fn_1_17FF0(void) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
-    GXLoadPosMtxImm(fn_80052768_getCamera(0)->view, 0);
+    GXLoadPosMtxImm(getCameraByMode(0)->view, 0);
     GXSetCurrentMtx(0);
-    GXSetProjection(fn_80052768_getCamera(0)->proj, GX_PERSPECTIVE);
+    GXSetProjection(getCameraByMode(0)->proj, GX_PERSPECTIVE);
 }
 
 // .text:0x00017F28 size:0xC8
