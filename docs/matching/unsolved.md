@@ -54,7 +54,7 @@ particle_effects fn_800324EC keeps a dead camera-translation Vec copy and a 32-w
 seen: debug/debug/rep_7BF0, debug/debug/rep_7730, menus/menus/rep_08E8, menus/menus/character_select/character_select, main/effects/particle_effects and 1 more
 
 ### Loop test or pointer walk form differs → no lever yet
-The target for `fn_2_7302C` is not a ctr loop. It branches to the test with `b`, then uses `cmpw` and `blt`. The `for`, `while`, `break` and inlined-bound forms all gave a ctr loop. In the 0xA8-element clear loop, a plain `i++` loop keeps the guard but pairs the store addresses wrong, and a hand-unrolled `i += 8` body drops the guard. In `File_0x80048eb8` the target walks the array with a ctr-driven pointer, and a `for` over `u8` pointers is untried. In DecompressDiskData the target runs a variable-count byte copy as a guardless, un-unrolled `mtctr`/`bdnz`, with r28-r30 saved but unused; every `for`/`while` unrolled 8x with a guard, every do/while kept `subic.`/`bne`, and compilers GC/1.3.2 to 3.0a3 agree, so the original loop may have been inline asm.
+The target for `fn_2_7302C` is not a ctr loop. It branches to the test with `b`, then uses `cmpw` and `blt`. The `for`, `while`, `break` and inlined-bound forms all gave a ctr loop. In the 0xA8-element clear loop, a plain `i++` loop keeps the guard but pairs the store addresses wrong, and a hand-unrolled `i += 8` body drops the guard. In `frontend/start_game` the target walks the array with a ctr-driven pointer, and a `for` over `u8` pointers is untried. In DecompressDiskData the target runs a variable-count byte copy as a guardless, un-unrolled `mtctr`/`bdnz`, with r28-r30 saved but unused; every `for`/`while` unrolled 8x with a guard, every do/while kept `subic.`/`bne`, and compilers GC/1.3.2 to 3.0a3 agree, so the original loop may have been inline asm.
 seen: menus/menus/character_select/character_select_overlay, menus/menus/text_50898, main/frontend/start_game, main/ui/match_transition and 2 more
 
 ### Float pool value or placement differs → no lever yet
@@ -78,7 +78,7 @@ The target's extab entry says Large Frame and lists saved GPRs r30 to r31. Ours 
 seen: main/frontend/set_menu_number, main/frontend/start_game, main/team_management/challenge_star_menu1
 
 ### Callee-saved register count or set differs by one → no lever yet
-Ours saves one more register than the target in `fn_1_25F98`, `fn_1_23B54` and `fn_1_1E90C`, and reordering locals did not move it. In `palaceMinigameObjectLoading` the target keeps `idx = 1` in a register, where ours folds it to an immediate, leaving `stmw r15` against `r16`. In `File_0x80058394` the target keeps 7 GPRs across the record stores, and ours keeps 5.
+Ours saves one more register than the target in `fn_1_25F98`, `fn_1_23B54` and `fn_1_1E90C`, and reordering locals did not move it. In `palaceMinigameObjectLoading` the target keeps `idx = 1` in a register, where ours folds it to an immediate, leaving `stmw r15` against `r16`. In `team_management/z_menu` the target keeps 7 GPRs across the record stores, and ours keeps 5.
 seen: debug/debug/rep_7730, game/game/stadium/sta_c2, main/team_management/z_menu
 
 ### Branchless select in ours, branch in target before a call → no lever yet; measure both

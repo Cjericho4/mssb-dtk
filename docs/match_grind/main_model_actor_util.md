@@ -22,5 +22,5 @@ next: the nibble (kind 3) path. Check the fmul/fmadds order and the stack-slot o
 
 ## Open questions
 - lbl_803CC5B0 (0), 5B4 (1), 5BC (2^24) and 5C0 (2^16) are still extern. lbl_803CC5B8 is 100.0f. Defining them as const f32 would fix .sdata2, but it changes the literal pool order of the compiler-made magic doubles.
-- fn_80024DB0, fn_80024FA4 and getHandTrackFlags are declared differently in other headers. stadium_framework.h has `void fn_80024DB0(u8*)` and `fn_80024FA4(StadiumModel*, void*, u8*, int)`. File_0x8004b7f4.h has getHandTrackFlags(void*). No prototypes were added to File_0x80024d2c.h, and the definitions use void* params.
+- fn_80024DB0, fn_80024FA4 and getHandTrackFlags are declared differently in other headers. stadium_framework.h has `void fn_80024DB0(u8*)` and `fn_80024FA4(StadiumModel*, void*, u8*, int)`. model/hand_items.h has getHandTrackFlags(void*). No prototypes were added to model/actor_util.h, and the definitions use void* params.
 - Low confidence: ActRelatedCtl s0A and s0C may be u16, since the asm uses lhz. ActRelatedKey.hold at 0x40 may be a "last key / hold" marker.

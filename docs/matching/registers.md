@@ -153,7 +153,7 @@ seen: main/frontend/character_select, game/game/fielding/fielder, twelve-small p
 
 ### Global load or table access moves with a static inline helper boundary → move the boundary or pass the global straight in
 A static inline helper changes which CSE or LICM temp a struct global's load joins. Moving the boundary changed a base register and fixed every register number in one function. A global passed straight to a static inline loads with one lwz, while a local initialiser gives addi plus lwz. An accessor such as `sceneRecord(node, idx)` that returns `graphicsRelatedArray[firstHandle + idx]` gained 20 to 25 points on three callbacks. When the target computes a table address first, pass the table first to a static inline helper (86 to 100).
-seen: game/game/minigame/bobomb_derby, menus/menus/challenge/challenge_map_hud, eleven-small pass (playPlayerSelectedSound), twelve-small-DOL-files pass (File_0x800bd8c4)
+seen: game/game/minigame/bobomb_derby, menus/menus/challenge/challenge_map_hud, eleven-small pass (playPlayerSelectedSound), twelve-small-DOL-files pass (model/actor_object)
 
 ### Call sits in the wrong place relative to locals or loads → move the call up to where the target has it
 The target runs a call before a read or a local that comes after it in source. Moving `getOverlay()` ahead of the locals took one routine from 90.3 to 97.0. Writing a random roll as its own statement before the jitter fields took a function from 93.62 to 97.15, because the target does not keep the jitter in a register once rand runs. Check the call order in the asm before changing locals.
@@ -173,7 +173,7 @@ seen: main/team_management/check_stars_menu, main/model/actor_object, main/Unkno
 
 ### Pointer cursor in a loop adds mr copies or changes colouring → index the array by the loop counter
 MWCC creates induction pointers after the declared locals, which changes colouring. In one setup, `counts[i]` instead of an `int* activeCount` cursor gained 1.7%. Pointers stepped in lockstep through a loop leave extra `mr` copies, while `InputStruct* c = &g_Controls[i]` inside the loop matched. Indexed and cursor loops were identical in one draw routine, and the indexed form was easier to read. A `ChallengeTrackingStruct* ch` cursor beside `i` in two loops of a 2.7 KB routine rotated every callee-saved register in both; `g_Challenge.characters[i].field` took it from 98.74 to 99.92, and the compiler still made the `+0x34` cursor.
-seen: rep_3CE0, near-miss pass (controller_input), File_0x80040fe0
+seen: rep_3CE0, near-miss pass (controller_input), mcard/save_data
 
 ### A global's first use sets a different base register → move the first use earlier in the source
 In waitingForPitch, moving one `controls = &g_Controls[...]` assignment ahead of a position copy took one function from 91.4 to 99.51. In initializeSounds, `lbl_3_bss_1780[0] = -1;` as the first statement gave r3 and r4 swapped (95.59), and as the second statement gave 100. The first-referenced global took the higher register there.
@@ -218,7 +218,7 @@ seen: main/system/sub
 
 ### Call result compared with a loaded field, cmplw operands reversed (`cmplw rLoad, rCall`) → assign the result to a narrow local first
 `if (mcardCrc16(p, n) != hdr->crc)` gave `cmplw r0, r3` whatever the operand order or casts; the target's `clrlwi r3; cmplw r3, r0` came from `u16 crc = mcardCrc16(p, n); if (crc != hdr->crc)` (99.64 to 100). Prototyping the callee as u32 made it worse (93.27).
-seen: File_0x80040fe0
+seen: mcard/save_data
 
 ### Saved product (`t = x * s`) gets the highest float register, target's the lowest → save the value (`t = x`) and multiply inline
 Instruction order identical, but a named product temp living across several statements gets f7 where the target has f1: MWCC colours named locals last. In a rotation `m11s = m[1][1] * s; ... m[0][1] = m[0][1] * c - m11s;`, saving the element instead (`f32 m11 = m[1][1]; ... - m11 * s`) keeps the same schedule and gives the products expression-temp registers (99.33 to 100 for two functions). Operand order still matters: `s * m11` gave 99.87. Declaration order and which variable holds the product changed nothing.

@@ -4,7 +4,7 @@
 
 // 0x800A1A70-0x800A2B5C: the Dolphin SDK GD (display-list) library as linked into
 // the game: GDBase plus the BP-register writers used by graphics/sprt.c
-// (docs/splits.md, 2026-11-21). The names in File_0x800a1a70.h map the SDK's onto this binary's symbols.
+// (docs/splits.md, 2026-11-21). The names in Dolphin/gd/GDTexture.h map the SDK's onto this binary's symbols.
 
 /* GX filter / wrap to hardware encoding, and the BP register ids of each texture map. */
 __declspec(section ".data") u8 lbl_8010F158[8] = {0, 4, 1, 5, 2, 6, 0, 0};

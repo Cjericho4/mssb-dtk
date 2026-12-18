@@ -16,7 +16,7 @@ next: merge dvdsys.c (0x800A6900) through this unit into one TU with .bss 0x802E
 
 ## Open questions
 - lbl_802EAF80 is this TU's static pool. manageFileReadingProcess (dvdsys.c, earlier in .text) also uses it. So the original TU spans at least 0x800A6900..0x800A7AD8. The .bss ownership cannot be settled by this split alone.
-- fn_800A77A0 and fn_800A7A80 belong with dvdsys.c: manageFileReadingProcess recreates the thread2 thread with fn_800A77A0 and passes fn_800A7A80 as its DVD read callback; all three use the same LoadState offsets (0x6C0..0x708) through the same `LS` macro. They also post ARQ requests with fn_800A6890/fn_800A68D4 (File_0x800a64e0 range) as callbacks. Supports merging the split, not a placement against it.
+- fn_800A77A0 and fn_800A7A80 belong with dvdsys.c: manageFileReadingProcess recreates the thread2 thread with fn_800A77A0 and passes fn_800A7A80 as its DVD read callback; all three use the same LoadState offsets (0x6C0..0x708) through the same `LS` macro. They also post ARQ requests with fn_800A6890/fn_800A68D4 (file/disk_read range) as callbacks. Supports merging the split, not a placement against it.
 - LoadState.loadType (0x717) values 0..4 select the transfer mode (0/3 decompress paths, 2 to ARAM, 3 from ARAM, 1/4 plain read); enum-shaped, no enum exists.
 - ARQ owner id 0x7D0 is a bare constant in dvdsys.c and here; no name exists.
 - LoadState fields 0x630 (OSSemaphore), 0x63C (ARQRequest[4]), 0x6BC..0x6C8 and 0x6E4..0x708 are still addressed by offset (`LS` macro); naming them means editing the shared header and re-diffing every includer.

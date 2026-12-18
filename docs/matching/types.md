@@ -84,7 +84,7 @@ seen: debug/debug/rep_02A8, debug/debug/rep_7730, debug/debug/rep_7BF0, game/gam
 ### Callee return width shows as extsh, extsb or clrlwi in callers → prototype the callee to match the target
 A callee returning int removed an extsh at its callers, where the shared header said s16. A local s16 prototype added extsh for an s32-returning function. Declare a file-local prototype when the header is too narrow, and say why in a comment. MWCC always re-extends a u8 call result, so a u8 result stored to a u16 field with no clrlwi means the caller saw an int return, even when the definition must stay u8 to match (translateStarSwing: 93.4 to 100 with `int translateStarSwing(u8)` declared in the caller).
 Check pointer types too. In `particle_effects.c`, the result of `fn_800337CC` points to a `ParticleGroup`. The typed return lets `allocParticleEffect` use one implementation for all callers. Compare the allocator and all inlined copies together.
-seen: File_0x80056ae4, debug/debug/rep_7730, main/frontend/character_select, main/model/model, main/team_management/z_menu, and 8 more
+seen: team_management/star_progression_menu, debug/debug/rep_7730, main/frontend/character_select, main/model/model, main/team_management/z_menu, and 8 more
 
 ### u8 or BOOL result tested in the caller → measure both; u8 keeps clrlwi, BOOL can drop it, and a flag tested later can need u8
 A `u8` return whose caller tests `old != new` got a clrlwi, and BOOL removed it. A BOOL flag tested later emitted `mfcr; extrwi`, where `u8` gave `clrlwi.`. The CLZ idiom needed an int BOOL for its first two tests, and u8 scored worse in bobomb_derby.
@@ -207,7 +207,7 @@ ABS of an int local gives srawi, and ABS of an s16 field gives the branch form. 
 seen: game/game/batting/at_bat_results, game/game/match_setup/versus_screens, game/game/ball/foul_detection
 
 ### Byte-offset read of a global, or raw byte reads → name the member, or read through a raw s8 pointer
-`*((u8 *)&g + 0x70)` aliases every store. Naming the member `g._70` let the scheduler order the loads. `((s8*)obj)[off]` loaded straight into the register, and File_0x8004beb0 reached 100%.
+`*((u8 *)&g + 0x70)` aliases every store. Naming the member `g._70` let the scheduler order the loads. `((s8*)obj)[off]` loaded straight into the register, and effects/dust_window_effect reached 100%.
 seen: main/effects/dust_window_effect, debug REL
 
 ### Prologue, address-load and loop-setup order all differ around one byte field the source reads as `(s8)p[off]` → declare the field s8

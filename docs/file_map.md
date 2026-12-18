@@ -704,7 +704,7 @@ completely disjoint, with nothing shared or common between them.
 
 | module | what it is | units | source tree | state |
 |---|---|---|---|---|
-| `main` | the DOL | 480 named + ~600 `auto_*` | `libs/src/Dolphin`, `libs/src/Musyx`, `libs/src/C3`, `src/Unknown` | SDK libraries decompiled; every DOL unit holding a hand-named function now has a source file (see below) |
+| `main` | the DOL | 480 named + ~600 `auto_*` | `libs/src/` (`Dolphin`, `Musyx`, `C3`, `HVQM4`) and the game's DOL folders under `src/` | SDK libraries decompiled; every DOL unit holding a hand-named function now has a source file (see below) |
 | `game` | match REL | 92 | `src/game/**` | all 92 units have a file, sorted into the 14 folders documented above |
 | `menus` | menu REL | 75 | `src/menus/**` | 55 units with code, 1,233 functions in total. The four `captain_select/` units include the debug unlock menu. |
 | `debug` | the game's unused developer debug menu | 13 | `src/debug/**` | stubs for all 13 units, 307 functions |
@@ -715,12 +715,12 @@ See [the loader split](splits.md#loader-descriptors-in-the-dol) and
 [the movie split](splits.md#movie-playback-and-streaming-in-the-dol)
 for the exception tables and common symbol layout.
 
-| File in `src/Unknown` | Ranges | Purpose and evidence | Confidence |
+| File in `src/` | Ranges | Purpose and evidence | Confidence |
 |---|---|---|---|
 | `system/loader_files.c` | `.text 0x800096DC-0x800097A0` | `PrepFilesToBeLoaded` resolves two paths. Their file entries now belong to the next unit. | high |
 | `system/rel_loader.c` | `.text 0x800097A0-0x80009E94`, `.data 0x800E8AA8-0x800E8F44` | `handleLoadingProcess` uses descriptor groups of 3, 3 and 62 entries. Two file entries and the jump table follow. | high |
-| `movie.c` | `.text 0x800AD070-0x800AFBF0`, common `.bss 0x803C78A4-0x803C78C4` | Movie decoding, colour conversion and playback. The texture object precedes four stream commons in a generated object at `0x803C78C4-0x803C7A24`. `NonMatching`. | med |
-| `movie_stream.c` | `.text 0x800AFBF0-0x800B0724`, `.sbss 0x803CC1A8-0x803CC1B0` | `fn_800AFC10` primes the circular buffer. `fn_800B0230` reads from ARAM and `fn_800B03F4` writes to ARAM. The name describes these 12 functions. The original filename is unknown. | inferred |
+| `movie/movie.c` | `.text 0x800AD070-0x800AFBF0`, common `.bss 0x803C78A4-0x803C78C4` | Movie decoding, colour conversion and playback. The texture object precedes four stream commons in a generated object at `0x803C78C4-0x803C7A24`. `NonMatching`. | med |
+| `movie/movie_stream.c` | `.text 0x800AFBF0-0x800B0724`, `.sbss 0x803CC1A8-0x803CC1B0` | `fn_800AFC10` primes the circular buffer. `fn_800B0230` reads from ARAM and `fn_800B03F4` writes to ARAM. The name describes these 12 functions. The original filename is unknown. | inferred |
 
 ### DOL roster and emitter buffers
 
@@ -854,7 +854,7 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 | `src/sound/sound.c` | 1 | the game's MusyX wrapper (`initSound`, `soundQuit`, `SndAlloc`, `SndFree`; main.dol `.text` `0x800B07FC-0x800B0A14`, `Matching`, `-inline deferred`); named by its own `OSPanic` file string. |
 | `src/model/model.c` | 1 | the character model / animation / stadium-load TU (`LoadModel`, the disk-load helpers, `practice_loadAllGraphics`, `QueueCharacterAnimation`/`AnimateCharacter`, `loadAndAnimateCharacter`, stadium lighting and scale setters, `initShortsHandleCompressedDiskReads`; main.dol `.text` `0x80011468-0x8001FE00`, 102 functions, `NonMatching`); named by its own `"model.c"` literal; replaces 27 `Unknown/File_0x800127f8 ... 1fc4c.c` units (docs/splits.md, 2026-11-20). |
 | `src/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `maybeProcessUIUpdates`, `diskReadRelated`, `unregisterObjectByID`, `load_Icon`, `setIndicatorSlotState`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
-| `src/Unknown` | 98 | DOL translation units named by address because their role is not yet identified (98 files as of 2026-11-21: the 2026-11-20 literal-pool merges, then the 2026-11-21 data-order pass in docs/splits.md, which folded 32 small units into larger ones and added gap-only units). Among them: `system/main.c` (`main`'s TU with `PostRetraceCallback`), `team_management/team_management.c` (team management / pause menu), `frontend/character_select.c` (character select, `0x8004C9FC-0x80052188`), `file/character_files.c` (character / stadium file loading), `sound/sound_setup.c` (sound setup), `sound/jukebox.c` (the DVD-stream jukebox), `Dolphin/gd/GDTexture.c` (a sprite/GX helper linked between the OdemuExi2 and exi SDK libraries) and `HVQM4/hvqm4dec.c` (the HVQM4 movie decoder, the last code in the DOL). Two were written by hand (`file/File_0x800a6304.c`, a small ring-buffer/accumulator with 3/5 functions matched, and `file/disk_read.c`); the rest were promoted from `auto_*` — see below. The text engine's 8 units moved to `src/text` (see above). |
+| `src/system`, `src/file`, `src/graphics`, `src/model`, `src/effects`, `src/ui`, `src/sound`, `src/movie`, `src/mcard`, `src/frontend`, `src/team_management` | 105 | the game's own DOL code, sorted by subsystem in the 2026-12-17 naming round (the table of renamed units above lists each file with its old `Unknown/` name): `system` (boot, main loop, REL loader, scene task list, memory stack, controllers), `file` (DVD/ARAM loading and file tables), `graphics` (render setup, sprites, shadows, screen capture, camera projection), `model` (models, actors, bones, lighting), `effects` (particles and effect spawners), `ui` (the 2D UI record pool, keyframes, scene transitions), `sound` (MusyX wrapper, sound setup, jukebox, menu sound and music), `movie` (movie playback), `mcard` (memory card and save data), `frontend` (DOL-side menu and set-up screens shared by the RELs; menus.rel itself is `src/menus`) and `team_management` (pause and team management screens with the Challenge star and scout menus). `challenge/cap_application.c` joined `src/challenge`. Two keep their address names because their purpose is unclear: `frontend/File_0x80049878.c` and `file/File_0x800a6304.c`. The SDK GD library and the HVQM4 decoder moved to `libs/src/Dolphin/gd/GDTexture.c` and `libs/src/HVQM4/hvqm4dec.c`. |
 | `src/executor.c` | 1 | REL glue: `_prolog`, `_epilog`, `_unresolved`. |
 
 ---

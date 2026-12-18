@@ -1,4 +1,4 @@
-// 0x80040FE0-0x8004207C: the functions after File_0x8003ae64, with the .sbss
+// 0x80040FE0-0x8004207C: the functions after mcard/mcard_scene, with the .sbss
 // word that only fn_8004157C/fn_800415A0 use (docs/splits.md, round 4).
 #include "sound/File_0x80021410.h"
 #include "challenge/unlocks.h"

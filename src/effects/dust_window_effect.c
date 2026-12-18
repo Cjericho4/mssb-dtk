@@ -6,7 +6,7 @@
 
 // 0x8004BEB0-0x8004C094: one translation unit by its literal pool and .data (docs/splits.md,
 // 2026-11-21): the stadium dust/impact effect fired in a per-character frame window; sibling of
-// File_0x8004b284.
+// effects/foot_effect.
 
 typedef struct EffectOffset {
     s32 x;

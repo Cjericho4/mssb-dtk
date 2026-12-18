@@ -53,6 +53,6 @@ dead ends:
 next: register order of the 3x matrix rows.
 
 ## Open questions
-- The record types (UIKeyframe, UIAnimRecord, UIDrawBlock) are now in `File_0x8000a0ac.h`. updateMenuOrBackgroundUI, updateHUDRelatedUI and the disc draw functions still read keyframes and draw blocks as raw bytes; typing them is untried.
+- The record types (UIKeyframe, UIAnimRecord, UIDrawBlock) are now in `ui/ui_keyframe.h`. updateMenuOrBackgroundUI, updateHUDRelatedUI and the disc draw functions still read keyframes and draw blocks as raw bytes; typing them is untried.
 - `fn_8000E2D4` reads two float locals (w0/w1) before any write. The draft keeps them uninitialised, as the original game does.
 - `.sdata2` pool order depends on function order and first use; compare again after the function bodies settle.

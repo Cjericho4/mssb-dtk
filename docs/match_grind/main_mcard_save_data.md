@@ -43,4 +43,4 @@ next: something before phase 5 that changes colouring order (phase-4 loop shape)
 - fn_80041150 `mode` bits (0/2 options, 1 Challenge slot) and fn_80041348 limits (difficulty >= 4, captain >= 6, _43BC 0..1000) have no enum or named count
 - SaveOptions _000 (0x36 bytes, per character), _036 (0x10), _148 (= lbl_803616CC, 0x454) have no known meaning
 - lbl_80108FF8 [10][5] s8 table: rows 0-6 map to a variant family base, rows 7-9 are characters used as-is
-- symbols.txt lbl_803CBCC0 shrunk 0x8 -> 0x2 (only sth/lhz access); .sbss split still ends 0x803CBCC8, so a flip to Matching must check the 6 tail bytes (alignment of File_0x8004617c's .sbss)
+- symbols.txt lbl_803CBCC0 shrunk 0x8 -> 0x2 (only sth/lhz access); .sbss split still ends 0x803CBCC8, so a flip to Matching must check the 6 tail bytes (alignment of team_management/team_management's .sbss)

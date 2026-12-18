@@ -2,7 +2,7 @@
 Status: complete
 
 ## Open questions
-- configure.py builds the unit as Matching with `-cpp_exceptions on` and `-common on`: the unit owns g_Graphic as a common symbol (the split's `.bss ... common` range is the evidence, as for File_0x800a9520).
+- configure.py builds the unit as Matching with `-cpp_exceptions on` and `-common on`: the unit owns g_Graphic as a common symbol (the split's `.bss ... common` range is the evidence, as for system/controller).
 - objdiff shows extab 92.31% and extabindex 0% (7 entries against the target's 6, all index rows shifted): the plain static `configureDisplayCopy` gets an out-of-line copy with its own extab entry, which mwld dead-strips from the DOL. The helper has to stay a plain static defined above drawThreadMain, because its int-to-float conversion is what puts the bias double first in .sdata2. Believed inherent (the original most likely had the same stripped copy). Measured without success:
   - MWCC gives an extab entry to every function with a stack frame (the target's two frameless leaves have none). Every int-to-float conversion stores through the stack, so any earlier function doing it gets a frame and an entry: a leaf `static f32` y-scale helper above drawThreadMain kept extab 92.31 / extabindex 0.
   - An unreferenced static with the conversion is still emitted, with an entry (same scores).

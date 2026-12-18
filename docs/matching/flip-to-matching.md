@@ -64,7 +64,7 @@ dtk names string literals `lbl_N_rodata_NNN` and FORCEACTIVEs every global. Our 
 seen: menus/yd_step (applies to all REL units), menus/menus/rep_0840
 
 ### `DOL link fails with undefined symbol from another unit's object → merge the symbols first`
-After the unit was set to Matching, the link failed with `undefined: 'lbl_802706FE'`, referenced from File_0x8003ae64.o. The flip succeeded after the symbols were merged.
+After the unit was set to Matching, the link failed with `undefined: 'lbl_802706FE'`, referenced from mcard/mcard_scene.o. The flip succeeded after the symbols were merged.
 seen: main/graphics/screen_capture
 
 ### `sha1 fails with a file-static outside the unit's split → check that all unit data falls inside its split`
@@ -97,5 +97,5 @@ objdiff scored 100%, but the DOL had `DSS_Head1` and all later common objects 4 
 seen: main/system/scene_task_list
 
 ### `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
-objdiff pairs functions by name, so it does not see their order. File_0x80021ac8 stayed unlinked with all 20 functions at 100% because `fn_80022B14` was defined above `fn_80022A24`. Compare the relocations: `objdump -r -j extabindex` on the target and our object lists the functions in order. Put the definitions in address order and declare the later one above its caller.
+objdiff pairs functions by name, so it does not see their order. file/character_files stayed unlinked with all 20 functions at 100% because `fn_80022B14` was defined above `fn_80022A24`. Compare the relocations: `objdump -r -j extabindex` on the target and our object lists the functions in order. Put the definitions in address order and declare the later one above its caller.
 seen: main/file/character_files
