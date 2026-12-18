@@ -148,8 +148,8 @@ void fn_800AD500(MovieDecoder* player, u8* data) {
     blockSize = blocks * 0x1C;
     texSize = pixels << (player->format + 1);
 
-    fn_800E4B90(&player->video, (HVQM4Work*)data);
-    player->textures[0] = data + ALIGN32(fn_800E4B1C(&player->video));
+    HVQM4SetBuffer(&player->video, (HVQM4Work*)data);
+    player->textures[0] = data + ALIGN32(HVQM4BuffSize(&player->video));
     player->textures[1] = player->textures[0] + ALIGN32(texSize);
     memset(player->textures[0], 0, ALIGN32(texSize) * 2);
     GXInitTexObj(&lbl_803C78A4, player->textures[0], width, height, lbl_803CBAD8[player->format], GX_CLAMP, GX_CLAMP,
@@ -187,7 +187,7 @@ u32 fn_800AD6BC(MovieDecoder* player) {
     size += audio;
     size += blocks * 0x1C;
     size += ALIGN32(pixels * (sample + 2) / sample) * 6;
-    size += ALIGN32(fn_800E4B1C(&player->video));
+    size += ALIGN32(HVQM4BuffSize(&player->video));
     return size;
 }
 
@@ -294,7 +294,7 @@ void fn_800ADC40(u8* buffer, u32 size) {
         lbl_803CBAE2 = 0xA0;
         lbl_803CBAE4 = 0x280;
     }
-    fn_800E4AC8();
+    HVQM4InitDecoder();
     lbl_803CC170 = NULL;
     lbl_803CC17C = 0;
     lbl_803CC190 = NULL;
@@ -680,8 +680,8 @@ BOOL MovStreamThread(MovieDecoder* movie) {
             return FALSE;
         }
     }
-    fn_800E4AE8(&movie->video, movie->videoHeader);
-    if (fn_800E4B1C(&movie->video) == 0) {
+    HVQM4InitSeqObj(&movie->video, movie->videoHeader);
+    if (HVQM4BuffSize(&movie->video) == 0) {
         OSPanic(lbl_803CCF00, 0x324, messages + 0x11C);
         return FALSE;
     }
@@ -960,12 +960,12 @@ s32 fn_800AF5FC(MovieDecoder* movie, s32 frameType, u32 frameOffset) {
             return 3;
         }
         if ((u32)frameType == 0x10) {
-            fn_800E4FF4(&movie->video, movie->videoData, movie->planePtrs[1]->data);
+            HVQM4DecodeIpic(&movie->video, movie->videoData, movie->planePtrs[1]->data);
         } else {
             if (!movie->planePtrs[0]->active) {
                 return 3;
             }
-            fn_800E591C(&movie->video, movie->videoData, movie->planePtrs[1]->data, movie->planePtrs[0]->data);
+            HVQM4DecodePpic(&movie->video, movie->videoData, movie->planePtrs[1]->data, movie->planePtrs[0]->data);
         }
         movie->planePtrs[1]->frame = frameOffset + movie->framePosition;
         if (movie->flags == 4) {
@@ -986,7 +986,7 @@ s32 fn_800AF5FC(MovieDecoder* movie, s32 frameType, u32 frameOffset) {
         for (i = 2; i < 6; i++) {
             if (movie->planePtrs[i]->active != 1 || current > movie->planePtrs[i]->frame) {
                 movie->planePtrs[i]->active = 0;
-                fn_800E5940(&movie->video, movie->videoData, movie->planePtrs[i]->data,
+                HVQM4DecodeBpic(&movie->video, movie->videoData, movie->planePtrs[i]->data,
                     movie->planePtrs[0]->data, movie->planePtrs[1]->data);
                 movie->planePtrs[i]->frame = frameOffset + movie->framePosition;
                 if (movie->flags == 4) {

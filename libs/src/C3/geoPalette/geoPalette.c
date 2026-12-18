@@ -91,7 +91,7 @@ void convertGeometryAndSknHeader(void* geo, void* skn) {
     *(void**)geo = pal;
 }
 
-void fn_800BCDBC(DODisplayDataPtr pal) {
+void GEOFreePaletteTextures(DODisplayDataPtr pal) {
     int i;
 
     for (i = pal->numDescriptors - 1; i >= 0; i--) {

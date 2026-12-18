@@ -228,7 +228,7 @@ extern void fn_80018B38(void);
 extern void soundBank_unloadStadium(void);
 extern void soundBank_unloadMinigame(void);
 extern void fn_80011B64(int player);
-extern void fn_800B993C(void);
+extern void DOClearTevSetupCallback(void);
 extern void soundBank_unloadMinigamePlayers(void);
 
 static inline void pmDisableWallBallEffects(void) {
@@ -432,7 +432,7 @@ void mm_UnloadModels(void) {
         PM_MODEL_TABLE[i * 0x90 + 0xA0] = 0;
     }
     for (i = hugeAnimStruct.actorCount - 1; i >= 0; i--) {
-        fn_800B4CDC(PM_MODEL(i)->model);
+        ACTFreeAnimPipes(PM_MODEL(i)->model);
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES) {
         for (i = hugeAnimStruct.actorCount - 1; i >= 0; i--) {
@@ -441,7 +441,7 @@ void mm_UnloadModels(void) {
         fn_800ACFB0(PM_MODEL_TABLE);
         fn_800ACFB0(PM_EFFECTS);
     }
-    fn_800B993C();
+    DOClearTevSetupCallback();
     soundBank_unloadMinigamePlayers();
     if (g_Minigame.retryInd == 0 || g_Minigame.grandPrixInd != 0) {
         mm_CleanupResources();

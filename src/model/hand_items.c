@@ -4,8 +4,8 @@
 #include "model/File_0x800bdd74.h"
 #include "C3/actor/act.h"
 
-extern struct DODisplayObj* fn_800B2BA8(Actor* actor, u16 bone, Actor* src, u16 srcBone);
-extern void fn_800B2BE4(Actor* actor, u16 bone);
+extern struct DODisplayObj* ACTShareBoneDisplayObject(Actor* actor, u16 bone, Actor* src, u16 srcBone);
+extern void ACTRestoreBoneDisplayObject(Actor* actor, u16 bone);
 
 u16 specialBatAttachSlots[4][2] = {{2, 3}, {6, 7}, {6, 7}, {4, 5}};
 
@@ -20,17 +20,17 @@ void fn_8004B6EC(CharacterStateActor* a, ActorObjectEntry* entry) {
 
     if (hidden) {
         if (a->partIdx[75] != 0xFFFF) {
-            fn_800B2BE4(entry->actor, a->partIdx[75]);
+            ACTRestoreBoneDisplayObject(entry->actor, a->partIdx[75]);
         }
         if (a->partIdx[76] != 0xFFFF) {
-            fn_800B2BA8(entry->actor, a->partIdx[76], NULL, 0);
+            ACTShareBoneDisplayObject(entry->actor, a->partIdx[76], NULL, 0);
         }
     } else {
         if (a->partIdx[75] != 0xFFFF) {
-            fn_800B2BA8(entry->actor, a->partIdx[75], NULL, 0);
+            ACTShareBoneDisplayObject(entry->actor, a->partIdx[75], NULL, 0);
         }
         if (a->partIdx[76] != 0xFFFF) {
-            fn_800B2BE4(entry->actor, a->partIdx[76]);
+            ACTRestoreBoneDisplayObject(entry->actor, a->partIdx[76]);
         }
     }
 }
@@ -39,7 +39,7 @@ BOOL fn_8004B7B4(CharacterStateActor* a, ActorObjectEntry* entry) {
     u16 bone = a->partIdx[76];
 
     if (bone != 0xFFFF) {
-        fn_800B2BA8(entry->actor, bone, NULL, 0);
+        ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
     }
     return FALSE;
 }

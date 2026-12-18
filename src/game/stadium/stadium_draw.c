@@ -35,7 +35,7 @@ struct {
 } lbl_3_bss_18;
 extern u8 drawBufferIndex;
 extern void* fn_80009028(void);
-extern void fn_800BCDBC(void* block);
+extern void GEOFreePaletteTextures(void* block);
 static const GXColor fogBlack = {0, 0, 0, 0};
 extern void fn_80023F0C(void* source, void* destination, s32 sourceX, s32 sourceY,
                        s32 width, s32 height, s32 destinationX, s32 destinationY);
@@ -377,8 +377,8 @@ void updateStadiumFileHeaders(void* file) {
 void fn_3_5E60(void) {
     u8* block = (u8*)hugeAnimStruct.stadiumFileHeader;
     unregisterObjectByID(5);
-    fn_800BCDBC(block + *(u32*)(block + 0x10));
-    fn_800BCDBC(block + *(u32*)(block + 0xC));
+    GEOFreePaletteTextures(block + *(u32*)(block + 0x10));
+    GEOFreePaletteTextures(block + *(u32*)(block + 0xC));
     fn_800ACFB0(hugeAnimStruct.stadiumFileHeader);
 }
 

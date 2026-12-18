@@ -819,7 +819,7 @@ typedef struct CollisionObject {
 typedef u8 hugeAnimStruct_view_8001b728[0x3154];
 
 #define hugeAnimStruct (*(hugeAnimStruct_view_8001b728*)&hugeAnimStruct)
-extern void fn_800B2C10(void* actor, u16 bone, Vec* vec);
+extern void ACTTransformByBoneMtx(void* actor, u16 bone, Vec* vec);
 
 #undef hugeAnimStruct
 #define NO_BONE 0xFFFF
@@ -961,7 +961,7 @@ static inline void applyStadiumLightParams(void) {
     dir.z = lbl_80367318[0].pos.z;
     PSVECNormalize(&dir, &dir);
     updateVectorInArray(0, dir);
-    fn_800BD2DC();
+    LITClearAmbientOverride();
 
     if (inputParams[g_d_GameSettings._54].ambient.a != 0) {
         adjustLightingParams(1, inputParams[g_d_GameSettings._54].ambient);
@@ -1229,7 +1229,7 @@ typedef struct hugeAnimStruct_view_8001a3fc {
     /* 0x2C84 */ u8 _2C84[0x2D6A - 0x2C84];
     /* 0x2D6A */ s8 flags[0x2D90 - 0x2D6A];
 } hugeAnimStruct_view_8001a3fc;
-extern void fn_800B2BA8(Actor* actor, u16 bone, Actor* src, u16 srcBone);
+extern void ACTShareBoneDisplayObject(Actor* actor, u16 bone, Actor* src, u16 srcBone);
 extern void fn_800B2C08(Actor* actor, u16 value);
 extern void fn_800B2B54(UnkB2B4C* obj, u16 index, u8 value);
 extern void fn_800638B4(void* obj, void* entry);
@@ -1442,7 +1442,7 @@ static inline void swapShortPairsNonEmpty(ShortsTableOwner* owner, u16 (*pairs)[
 }
 void advanceCharacterAnimations(u32* changedMask);
 extern int fn_80024C6C(void* obj, int which);
-extern void fn_800B2C88(Actor* actor, u16 bone, Mtx out);
+extern void ACTGetBoneMtx(Actor* actor, u16 bone, Mtx out);
 extern void GXSetCurrentGXThread(void);
 extern void fn_8003414C(MtxPtr camera);
 static inline void copyBankDesc(u8* dst, u8* src) {
@@ -1869,13 +1869,13 @@ void fn_80011358(s32 index, s32 hand) {
     }
     entry = &table->entries[(s8)obj[0x255]];
     if (hand == 4) {
-        fn_800B2BA8(entry->actor, bone, NULL, 0);
+        ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         return;
     }
     src = ballTable->entries[21 + hand].actor;
     for (i = 0; i < src->totalBones; i++) {
         if (src->boneArray[i]->dispObj != NULL) {
-            fn_800B2BA8(entry->actor, bone, src, i);
+            ACTShareBoneDisplayObject(entry->actor, bone, src, i);
             return;
         }
     }
@@ -3660,26 +3660,26 @@ void fn_80017814(u8* rec, s32 slot, s32 mode, void (*callback)(u8*)) {
     entry->speedPending = 1;
     bone = obj->partBones[3];
     if (bone != 0xFFFF) {
-        fn_800B2BA8(entry->actor, bone, NULL, 0);
+        ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = obj->partBones[2];
     if (bone != 0xFFFF) {
-        fn_800B2BA8(entry->actor, bone, NULL, 0);
+        ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = obj->partBones[1];
     if (bone != 0xFFFF) {
-        fn_800B2BA8(entry->actor, bone, NULL, 0);
+        ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = obj->partBones[36];
     if (bone != 0xFFFF) {
-        fn_800B2BA8(entry->actor, bone, NULL, 0);
+        ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
     }
     bone = obj->partBones[46];
     if (bone != 0xFFFF) {
-        fn_800B2BA8(entry->actor, bone, NULL, 0);
+        ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     fn_800B2C08(entry->actor, obj->partBones[4]);
@@ -3801,26 +3801,26 @@ void fn_80017DBC(ModelOffsetObject* obj, int slot) {
     }
     bone = *(u16*)((u8*)obj + 0x168);
     if (bone != 0xFFFF) {
-        fn_800B2BA8(entry->actor, bone, NULL, 0);
+        ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = *(u16*)((u8*)obj + 0x166);
     if (bone != 0xFFFF) {
-        fn_800B2BA8(entry->actor, bone, NULL, 0);
+        ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = *(u16*)((u8*)obj + 0x164);
     if (bone != 0xFFFF) {
-        fn_800B2BA8(entry->actor, bone, NULL, 0);
+        ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     bone = *(u16*)((u8*)obj + 0x1AA);
     if (bone != 0xFFFF) {
-        fn_800B2BA8(entry->actor, bone, NULL, 0);
+        ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
     }
     bone = *(u16*)((u8*)obj + 0x1BE);
     if (bone != 0xFFFF) {
-        fn_800B2BA8(entry->actor, bone, NULL, 0);
+        ACTShareBoneDisplayObject(entry->actor, bone, NULL, 0);
         MODEL_BONE_FLAGGED(entry->actor, (u16)bone) = 1;
     }
     fn_800B2C08(entry->actor, *(u16*)((u8*)obj + 0x16A));
@@ -4423,7 +4423,7 @@ void fn_80019A60(void) {
         characterLightingRelated(inputParams[g_d_GameSettings._54].lights[i], &lbl_80367318[i]);
     }
 
-    fn_800BD2DC();
+    LITClearAmbientOverride();
 
     if (inputParams[g_d_GameSettings._54].ambient.a != 0) {
         adjustLightingParams(1, inputParams[g_d_GameSettings._54].ambient);
@@ -4556,7 +4556,7 @@ void fn_8001A25C(void) {
         characterLightingRelated(inputParams[g_d_GameSettings._54].lights[i], &lbl_80367318[i]);
     }
 
-    fn_800BD2DC();
+    LITClearAmbientOverride();
 
     if (inputParams[g_d_GameSettings._54].ambient.a != 0) {
         adjustLightingParams(1, inputParams[g_d_GameSettings._54].ambient);
@@ -4997,7 +4997,7 @@ BOOL getAnimationCollisionOffset(int animIdx, int node, Vec* out) {
 
     trackBlock = *(u8**)(hugeAnimStruct + 0x60);
     actor = *(void**)(trackBlock + obj->slot * 0x90 + 0x34);
-    fn_800B2C10(actor, (u16)bone, out);
+    ACTTransformByBoneMtx(actor, (u16)bone, out);
 
     out->x = out->x + obj->offset.x;
     out->y = out->y + obj->offset.y;
@@ -5375,7 +5375,7 @@ void advanceCharacterAnimations(u32* changedMask) {
             }
             obj[0x25E] = 0;
         } else {
-            time = fn_800B4C40(*(Actor**)((u8*)hugeAnimStruct.actorTables[0] + (s8)obj[0x255] * 0x90 + 0x34));
+            time = ACTGetAnimTime(*(Actor**)((u8*)hugeAnimStruct.actorTables[0] + (s8)obj[0x255] * 0x90 + 0x34));
         }
         if (highLevelSimulationFlag[0] == 0) {
             fn_8004B208(obj, OBJ_S16(obj, 0x62), stadiumCollisionRelated(g_d_GameSettings.StadiumID, obj[0x275]), time);
@@ -5861,7 +5861,7 @@ void updateModelAnimations(void) {
             }
             if (actor != NULL) {
                 point.x = point.y = point.z = lbl_803CC4B8;
-                fn_800B2C88(actor, actor->unk84, mtx);
+                ACTGetBoneMtx(actor, actor->unk84, mtx);
                 PSMTXTransApply(mtx, mtx, obj->pos.x, obj->pos.y, obj->pos.z);
                 PSMTXMultVec(mtx, &point, &point);
                 transformed = point;
@@ -6051,11 +6051,11 @@ void fn_8001E0D8(ActorObjectTable* table, int group, MtxPtr camera) {
         }
         PSMTXTrans(trans, *(f32*)(obj + 0x34), *(f32*)(obj + 0x38), *(f32*)(obj + 0x3C));
         PSMTXConcat(camera, trans, trans);
-        fn_800B9948(*(DOTevSetupCallback*)(obj + 0x5C));
+        DOSetTevSetupCallback(*(DOTevSetupCallback*)(obj + 0x5C));
         lbl_803CBC18 = (u32)obj;
         fn_8001DEA4(entry, group, trans);
     }
-    fn_800B993C();
+    DOClearTevSetupCallback();
 }
 
 void fn_8001E460(void (*func)(Mtx view, int flag, u32 pass)) {

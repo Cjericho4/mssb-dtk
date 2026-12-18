@@ -27,12 +27,12 @@ typedef struct HVQM4AudioState {
 } HVQM4AudioState;
 
 void fn_800DFDD4(u8* src, s16* dst, s32 channels, u32 mode, u32 count, HVQM4AudioState* state);
-void fn_800E4AC8(void);
-void fn_800E4AE8(HVQM4Seq* seq, u8* header);
-u32 fn_800E4B1C(HVQM4Seq* seq);
-void fn_800E4B90(HVQM4Seq* seq, HVQM4Work* buf);
-void fn_800E4FF4(HVQM4Seq* seq, u8* data, u8* out);
-void fn_800E591C(HVQM4Seq* seq, u8* data, u8* ref, u8* out);
-void fn_800E5940(HVQM4Seq* seq, u8* data, u8* outY, u8* outU, u8* outV);
+void HVQM4InitDecoder(void);
+void HVQM4InitSeqObj(HVQM4Seq* seq, u8* header);
+u32 HVQM4BuffSize(HVQM4Seq* seq);
+void HVQM4SetBuffer(HVQM4Seq* seq, HVQM4Work* buf);
+void HVQM4DecodeIpic(HVQM4Seq* seq, u8* data, u8* out);
+void HVQM4DecodePpic(HVQM4Seq* seq, u8* data, u8* ref, u8* out);
+void HVQM4DecodeBpic(HVQM4Seq* seq, u8* data, u8* outY, u8* outU, u8* outV);
 
 #endif

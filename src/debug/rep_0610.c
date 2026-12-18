@@ -56,14 +56,14 @@ extern void fn_800BD670(void *a, void *b);
 extern void fn_80026134(s32 a, Vec *v);
 extern void fn_80026130(s32 a, void *p, f32 f);
 extern void addDrawCallback(s32 arg0, void *arg1);
-extern void fn_800B2C88(void *model, u16 idx, void *out);
+extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
 extern void fn_800B806C(s32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h);
 extern void fn_80052D70(void);
 extern void minigamesSetSomePointers(void);
 extern void fn_8002F258(Vec *pos, s32 id, void *params);
 extern void fn_8002F1AC(Vec *pos, s32 id);
 extern void fn_80039A4C(void);
-extern void fn_800B2BA8(void *model, u16 a, void *model2, u16 i);
+extern void ACTShareBoneDisplayObject(void *model, u16 a, void *model2, u16 i);
 extern u32 getHandTrackFlags(void *p);
 extern DbgFog lbl_803C5090;
 extern void fn_8003A2C0(void);
@@ -3020,11 +3020,11 @@ void fn_1_1540C(void) {
                 s32 j;
                 for (j = 0; j < m->count; j++) {
                     if (m->parts[j]->f14 != 0) {
-                        fn_800B2BA8((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, id, m, j);
+                        ACTShareBoneDisplayObject((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, id, m, j);
                     }
                 }
             } else {
-                fn_800B2BA8((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, id, 0, 0);
+                ACTShareBoneDisplayObject((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0].model, id, 0, 0);
             }
         }
     }
@@ -3431,26 +3431,26 @@ void fn_1_135C0(void) {
         id = s0->partIdx[3];
         entry0 = (u8 *)&(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[0];
         if (id != 0xFFFF) {
-            fn_800B2BA8(*(void **)entry0, id, 0, 0);
+            ACTShareBoneDisplayObject(*(void **)entry0, id, 0, 0);
             ((DbgModel *)*(void **)entry0)->parts[(u16)id]->fb136 = 1;
         }
         id = s0->partIdx[2];
         if (id != 0xFFFF) {
-            fn_800B2BA8(*(void **)entry0, id, 0, 0);
+            ACTShareBoneDisplayObject(*(void **)entry0, id, 0, 0);
             ((DbgModel *)*(void **)entry0)->parts[(u16)id]->fb136 = 1;
         }
         id = s0->partIdx[1];
         if (id != 0xFFFF) {
-            fn_800B2BA8(*(void **)entry0, id, 0, 0);
+            ACTShareBoneDisplayObject(*(void **)entry0, id, 0, 0);
             ((DbgModel *)*(void **)entry0)->parts[(u16)id]->fb136 = 1;
         }
         id = s0->partIdx[36];
         if (id != 0xFFFF) {
-            fn_800B2BA8(*(void **)entry0, id, 0, 0);
+            ACTShareBoneDisplayObject(*(void **)entry0, id, 0, 0);
         }
         id = s0->partIdx[46];
         if (id != 0xFFFF) {
-            fn_800B2BA8(*(void **)entry0, id, 0, 0);
+            ACTShareBoneDisplayObject(*(void **)entry0, id, 0, 0);
             ((DbgModel *)*(void **)entry0)->parts[(u16)id]->fb136 = 1;
         }
     }
@@ -4136,7 +4136,7 @@ void fn_1_10CEC(DbgBlob *blob) {
                     c2 = 0xFFFFFFFF;
                 }
             }
-            fn_800B2C88((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model, i, buf);
+            ACTGetBoneMtx((*(DbgActorTbl**)&hugeAnimStruct.actorTables[0])->e[lbl_1_bss_5F73].model, i, buf);
             fn_1_10E2C(buf, m, c0, c1, c2);
         }
     }
@@ -4942,7 +4942,7 @@ void fn_1_ECF8(s32 idx, s32 kind, s32 flag) {
         {
             for (i = 0; i < lbl_1_bss_5F7C->e[a - 1].model->count; i++) {
                 if (lbl_1_bss_5F7C->e[a - 1].model->parts[i]->f14 != 0) {
-                    fn_800B2BA8(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[idx].model, fa, lbl_1_bss_5F7C->e[a - 1].model, i);
+                    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[idx].model, fa, lbl_1_bss_5F7C->e[a - 1].model, i);
                     break;
                 }
             }
@@ -4950,7 +4950,7 @@ void fn_1_ECF8(s32 idx, s32 kind, s32 flag) {
         {
             for (i = 0; i < lbl_1_bss_5F7C->e[b - 1].model->count; i++) {
                 if (lbl_1_bss_5F7C->e[b - 1].model->parts[i]->f14 != 0) {
-                    fn_800B2BA8(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[idx].model, fb, lbl_1_bss_5F7C->e[b - 1].model, i);
+                    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[idx].model, fb, lbl_1_bss_5F7C->e[b - 1].model, i);
                     break;
                 }
             }
@@ -5554,8 +5554,8 @@ void fn_1_CDC8(void) {
     fb = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[25];
     fa = hugeAnimStruct.poolObjects[lbl_1_bss_5F73].partIdx[19];
     act = &hugeAnimStruct.poolObjects[lbl_1_bss_5F73];
-    fn_800B2BA8(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, fa, 0, 0);
-    fn_800B2BA8(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, fb, 0, 0);
+    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, fa, 0, 0);
+    ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, fb, 0, 0);
     switch (lbl_1_bss_68FC.f40[lbl_1_bss_5F73]) {
     case CHAR_ID_PETEY:
         i = 0;
@@ -5598,12 +5598,12 @@ void fn_1_CDC8(void) {
                 DbgModel *m = *(DbgModel **)ptrsB[i];
                 for (j = 0; j < m->count; j++) {
                     if (m->parts[j]->f14 != 0) {
-                        fn_800B2BA8(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, ids[i], m, j);
+                        ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, ids[i], m, j);
                         break;
                     }
                 }
             } else {
-                fn_800B2BA8(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, ids[i], 0, 0);
+                ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, ids[i], 0, 0);
             }
         }
         i++;
@@ -5618,7 +5618,7 @@ void fn_1_CDC8(void) {
         m = *(DbgModel **)ptrsB[0];
         for (j = 0; j < m->count; j++) {
             if ((*(DbgModel **)ptrsB[0])->parts[j]->f14 != 0) {
-                fn_800B2BA8(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, ids[i], m, j);
+                ACTShareBoneDisplayObject(((DbgActorTbl *)(*(DbgActorTbl**)&hugeAnimStruct.actorTables[0]))->e[lbl_1_bss_5F73].model, ids[i], m, j);
                 break;
             }
         }

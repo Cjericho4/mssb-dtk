@@ -7,7 +7,7 @@
 
 u8 lightingRelated(GXColor* color);
 void adjustLightingParams(u8 enable, GXColor color);
-void fn_800BD2DC(void);
+void LITClearAmbientOverride(void);
 
 void LITXForm(void* arg0, void* arg1);
 

@@ -960,7 +960,7 @@ void fn_3_E6A48(StadiumObject* object) {
 // .text:0x000E698C size:0xBC mapped:0x80725A20
 void fn_3_E698C(ToyFieldObj* obj) {
     void* actor = obj->model->root;
-    f32 frame = fn_800B4C40(obj->model->root);
+    f32 frame = ACTGetAnimTime(obj->model->root);
     u8 prop = obj->state - TOY_PROP_SLOT;
 
     if (!lbl_3_data_196B4[prop]) {
@@ -976,7 +976,7 @@ void fn_3_E698C(ToyFieldObj* obj) {
 void fn_3_E68A8(StadiumObject* object) {
     ToyFieldObj* obj = (ToyFieldObj*)object;
     ToyActorRoot* extraRoot = obj->extraModel->root;
-    f32 frame = fn_800B4C40(obj->model->root) - obj->model->animSpeed;
+    f32 frame = ACTGetAnimTime(obj->model->root) - obj->model->animSpeed;
 
     if (frame < 0.0f) {
         frame = 0.0f;
@@ -1315,7 +1315,7 @@ void fn_3_E5A84(ToyFieldObj* obj) {
 void fn_3_E5A1C(StadiumObject* obj) {
     ACTActor* act = ((ACTActor*)obj->model)->actor;
 
-    if (1.0f + fn_800B4C40(act) > 420.0f) {
+    if (1.0f + ACTGetAnimTime(act) > 420.0f) {
         setActorAnimFrame(act, 60.0f);
     }
     AnimateActorBones(act);
@@ -1325,7 +1325,7 @@ void fn_3_E5A1C(StadiumObject* obj) {
 void fn_3_E59B4(StadiumObject* obj) {
     ACTActor* act = ((ACTActor*)obj->model)->actor;
 
-    if (1.0f + fn_800B4C40(act) > 340.0f) {
+    if (1.0f + ACTGetAnimTime(act) > 340.0f) {
         setActorAnimFrame(act, 20.0f);
     }
     AnimateActorBones(act);

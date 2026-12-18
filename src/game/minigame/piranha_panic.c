@@ -64,8 +64,8 @@ extern void minigameQueueHudEvent(int a, int b);
 extern void minigameTrail_finish(void);
 extern void minigameTrail_alloc(int arg);
 extern void bobOmbFuseSpark_stopFollow(void);
-extern void fn_800B993C(void);
-extern void fn_800B9948(void* callback);
+extern void DOClearTevSetupCallback(void);
+extern void DOSetTevSetupCallback(void* callback);
 extern void minigameTrail_setPoint(int index, f32 x, f32 y, f32 z);
 extern void piranhaPanic_emitFielderHitFire(int arg);
 extern void piranhaPanic_spawnBombExplosion(VecXYZ* pos);
@@ -1596,7 +1596,7 @@ void pP_UpdateAI(void) {
 
 // .text:0x0014225C size:0x28 mapped:0x807812F0
 void pP_SetPulseTevCallback(void) {
-    fn_800B9948(pP_PulseTevCallback);
+    DOSetTevSetupCallback(pP_PulseTevCallback);
 }
 
 static inline s32 ppTexelByteOffset(s32 texel) {
@@ -1695,6 +1695,6 @@ void pP_CountPulseDraws(void) {
     lbl_3_bss_B7C1++;
     if (lbl_3_bss_B7C1 >= 6) {
         lbl_3_bss_B7C1 = 0;
-        fn_800B993C();
+        DOClearTevSetupCallback();
     }
 }

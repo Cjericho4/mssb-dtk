@@ -174,7 +174,7 @@ extern void makeLookAtMatrix(MtxPtr dst, Vec *eye, Vec *target, Vec *up);
 extern void fn_80011640(void *arg0, void *arg1);
 extern void fn_800B9950(s32 arg0, f32 arg1, f32 arg2);
 extern void fn_1_196C(void);
-extern void fn_800B996C(void *arg0);
+extern void DOSetTevStageCallback(void *arg0);
 extern void setLITLightPtr(s32 arg0);
 extern void LITAlloc(void **light);
 extern void LITInitAttn(void *light, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
@@ -897,9 +897,9 @@ void fn_1_6E14(void) {
     }
 
     if (lbl_1_bss_C0) {
-        fn_800B996C(fn_1_5544);
+        DOSetTevStageCallback(fn_1_5544);
     } else {
-        fn_800B996C(0);
+        DOSetTevStageCallback(0);
     }
 }
 
@@ -911,7 +911,7 @@ void fn_1_6848(void) {
         case 0:
             setLITLightPtr(0);
             fn_1_6578(&lbl_1_bss_4E4, lbl_1_bss_520, lbl_1_data_854, lbl_1_data_854);
-            fn_800B996C(fn_1_5544);
+            DOSetTevStageCallback(fn_1_5544);
 
             LITAlloc(&lbl_1_data_848[0]);
             LITAlloc(&lbl_1_data_848[1]);
@@ -959,7 +959,7 @@ void fn_1_6848(void) {
                     item->state = 2;
                     break;
                 case INPUT_BUTTON_START:
-                    fn_800B996C(NULL);
+                    DOSetTevStageCallback(NULL);
                     item->parent->state = 1;
                     break;
             }

@@ -52,7 +52,7 @@ void callDSInsertListObject(UnkB2B4C* obj, u16 index) {
     DSInsertListObject(&obj->drawPriorityList, obj->drawPriorityList.Tail, (Ptr)obj->entries[index]);
 }
 
-struct DODisplayObj* fn_800B2BA8(Actor* actor, u16 bone, Actor* src, u16 srcBone) {
+struct DODisplayObj* ACTShareBoneDisplayObject(Actor* actor, u16 bone, Actor* src, u16 srcBone) {
     sBone* dst = actor->boneArray[bone];
     struct DODisplayObj* prev = dst->dispObj;
 
@@ -64,7 +64,7 @@ struct DODisplayObj* fn_800B2BA8(Actor* actor, u16 bone, Actor* src, u16 srcBone
     return prev;
 }
 
-void fn_800B2BE4(Actor* actor, u16 bone) {
+void ACTRestoreBoneDisplayObject(Actor* actor, u16 bone) {
     sBone* b = actor->boneArray[bone];
 
     b->dispObj = b->unk18;
@@ -81,7 +81,7 @@ void fn_800B2C08(Actor* actor, u16 value) {
     actor->unk84 = value;
 }
 
-void fn_800B2C10(Actor* actor, u16 bone, Vec* vec) {
+void ACTTransformByBoneMtx(Actor* actor, u16 bone, Vec* vec) {
     PSMTXMultVec(((Mtx*)actor->forwardMtxArray)[bone], vec, vec);
 }
 
@@ -99,7 +99,7 @@ void maybeTransformVectorByAnimationMatrix(void* actor, u16 boneIndex, Vec* out)
     PSMTXMultVec(((ActorBoneMtxView*)actor)->forwardMtxArray[boneIndex], out, out);
 }
 
-void fn_800B2C88(Actor* actor, u16 bone, Mtx out) {
+void ACTGetBoneMtx(Actor* actor, u16 bone, Mtx out) {
     PSMTXCopy(((Mtx*)actor->forwardMtxArray)[bone], out);
 }
 
@@ -703,7 +703,7 @@ void fn_800B4278(void* obj) {
     actor = obj;
     skin = actor->skinObject;
 
-    fn_800B4CDC(actor);
+    ACTFreeAnimPipes(actor);
     for (i = actor->totalBones - 1; i >= 0; i--) {
         dispObj = actor->boneArray[i]->dispObj;
         if (dispObj != NULL) {
@@ -821,7 +821,7 @@ Actor* maybeProcessActLayout(ActorLayout* layout) {
     return actor;
 }
 
-void fn_800B4724(Actor* actor, int value) {
+void ACTSetSkinHeader(Actor* actor, int value) {
     actor->skHeader = (sHdr*)value;
 }
 

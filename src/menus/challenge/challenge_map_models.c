@@ -271,7 +271,7 @@ extern u8 highLevelSimulationFlag;
 void *memset(void *dst, s32 value, u32 size);
 void characterAndBallDisplayRelated(ActorObjectEntry *entry, u16 buffer, u16 slot, ActorLayout *layout, void *anim,
                                     int skin);
-void fn_800B2BA8(void *actor, u16 bone, s32 a, s32 b);
+void ACTShareBoneDisplayObject(void *actor, u16 bone, s32 a, s32 b);
 void setHandModelAttached(s32 idx, s32 hand, BOOL attach);
 void adjustInternalPointers(void *p);
 void fn_80014990(s32 idx, void *a, void *b);
@@ -726,26 +726,26 @@ void fn_2_8D270(u8 idx) {
     entry->speedPending = TRUE;
     id = obj->boneMap[3];
     if (id != 0xFFFF) {
-        fn_800B2BA8(entry->actor, id, 0, 0);
+        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
         entry->actor->boneArray[(u16)id]->unk136 = 1;
     }
     id = obj->boneMap[2];
     if (id != 0xFFFF) {
-        fn_800B2BA8(entry->actor, id, 0, 0);
+        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
         entry->actor->boneArray[(u16)id]->unk136 = 1;
     }
     id = obj->boneMap[1];
     if (id != 0xFFFF) {
-        fn_800B2BA8(entry->actor, id, 0, 0);
+        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
         entry->actor->boneArray[(u16)id]->unk136 = 1;
     }
     id = obj->boneMap[36];
     if (id != 0xFFFF) {
-        fn_800B2BA8(entry->actor, id, 0, 0);
+        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
     }
     id = obj->boneMap[46];
     if (id != 0xFFFF) {
-        fn_800B2BA8(entry->actor, id, 0, 0);
+        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
         entry->actor->boneArray[(u16)id]->unk136 = 1;
     }
     anim = &lbl_2_bss_340140->animStates[obj->slotIndex];

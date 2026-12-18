@@ -35,7 +35,7 @@ static inline void updateActorFade(u8* obj, FadeEntry* entry) {
     if (entry->hasFrame) {
         frame = entry->frame;
     } else {
-        frame = fn_800B4C40(entry->handle);
+        frame = ACTGetAnimTime(entry->handle);
     }
 
     switch (*(s16*)(obj + 0x62)) {
@@ -111,7 +111,7 @@ static inline void updateActorFadeU16(u8* obj, FadeEntry* entry) {
     if (entry->hasFrame) {
         frame = entry->frame;
     } else {
-        frame = fn_800B4C40(entry->handle);
+        frame = ACTGetAnimTime(entry->handle);
     }
 
     switch (*(s16*)(obj + 0x62)) {

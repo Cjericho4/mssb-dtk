@@ -268,7 +268,7 @@ extern GameSetUpStep gameSetUpStep;
 
 void *getAnimObjectActor(void *obj);
 void fn_800B2C08(void *actor, u16 arg1);
-void fn_800B2BA8(void *actor, u16 boneIdx, s32 arg2, s32 arg3);
+void ACTShareBoneDisplayObject(void *actor, u16 boneIdx, s32 arg2, s32 arg3);
 void fn_800126EC(void *buf, void *tex, s32 *arg);
 void fn_80014990(s32 idx, void *file0, void *file1);
 void fn_800638B4(void *slot, void *entry);
@@ -851,26 +851,26 @@ void captainSelectLoad_setupModel(u8 idx) {
     }
     id = slot->boneSlots[3];
     if (id != BONE_SLOT_NONE) {
-        fn_800B2BA8(entry->actor, id, 0, 0);
+        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
         entry->actor->boneArray[(u16)id]->unk136 = TRUE;
     }
     id = slot->boneSlots[2];
     if (id != BONE_SLOT_NONE) {
-        fn_800B2BA8(entry->actor, id, 0, 0);
+        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
         entry->actor->boneArray[(u16)id]->unk136 = TRUE;
     }
     id = slot->boneSlots[1];
     if (id != BONE_SLOT_NONE) {
-        fn_800B2BA8(entry->actor, id, 0, 0);
+        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
         entry->actor->boneArray[(u16)id]->unk136 = TRUE;
     }
     id = slot->boneSlots[36];
     if (id != BONE_SLOT_NONE) {
-        fn_800B2BA8(entry->actor, id, 0, 0);
+        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
     }
     id = slot->boneSlots[46];
     if (id != BONE_SLOT_NONE) {
-        fn_800B2BA8(entry->actor, id, 0, 0);
+        ACTShareBoneDisplayObject(entry->actor, id, 0, 0);
         entry->actor->boneArray[(u16)id]->unk136 = TRUE;
     }
 

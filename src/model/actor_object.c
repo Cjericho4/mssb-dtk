@@ -6,7 +6,7 @@
 #include "Dolphin/os.h"
 #include "string.h"
 
-void fn_800B4724(Actor* actor, int value);
+void ACTSetSkinHeader(Actor* actor, int value);
 int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 
 static inline void applyEntryControl(ActorObjectEntry* entry) {
@@ -112,7 +112,7 @@ void animateBallRelated(void* table, u16 index, u16 slot, void* data, int anim, 
     ActorObjectTable* t = table;
 
     maybeBallRelated(&t->entries[index].actor, data, (u16)index);
-    fn_800B4724(t->entries[index].actor, arg5);
+    ACTSetSkinHeader(t->entries[index].actor, arg5);
     t->entries[index].seqNum = 0;
     t->entries[index].speed = 1.0f;
     t->entries[index].unk64 = 0;

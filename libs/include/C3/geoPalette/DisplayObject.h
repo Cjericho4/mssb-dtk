@@ -23,13 +23,13 @@ extern struct Light* lbl_803CC1F0;
 typedef void (*DOTevStageCallback)(GXTevStageID stage, int arg1, int arg2, GXTexCoordID coord, GXTexMapID map);
 
 extern u32 lbl_803CBB58;
-extern DOTevStageCallback lbl_803CC1F4;
+extern DOTevStageCallback sTevStageCallback;
 extern f32 lbl_803CC1F8;
 extern f32 lbl_803CC1FC;
 typedef void (*DOTevSetupCallback)(struct DODisplayObj* dispObj, GXTevStageID* stage, GXTexCoordID* coord,
                                    GXTexMapID* map, u8* numTevStages, u8* numTexGens, MtxPtr camera);
 
-extern DOTevSetupCallback lbl_803CC200;
+extern DOTevSetupCallback sTevSetupCallback;
 extern Mtx* SkinForwardArray;
 extern Mtx* SkinInverseArray;
 extern GXTlutObj lbl_803CB49C[8];
@@ -39,10 +39,10 @@ extern u8 lbl_803CC210[8];
 extern f32 lbl_803CC218;
 extern void* lbl_803CC21C;
 
-void fn_800B993C(void);
-void fn_800B9948(DOTevSetupCallback callback);
+void DOClearTevSetupCallback(void);
+void DOSetTevSetupCallback(DOTevSetupCallback callback);
 void fn_800B9950(s32 mask, f32 arg1, f32 arg2);
-void fn_800B996C(DOTevStageCallback callback);
+void DOSetTevStageCallback(DOTevStageCallback callback);
 void SetFogNone(void);
 void SetFog(GXFogType type, f32 startZ, f32 endZ, f32 nearZ, f32 farZ, GXColor color);
 void SetFogNoneAgain(void);

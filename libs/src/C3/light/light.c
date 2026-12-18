@@ -17,7 +17,7 @@ void adjustLightingParams(u8 enable, GXColor color) {
     lightingDataArray = color;
 }
 
-void fn_800BD2DC(void) {
+void LITClearAmbientOverride(void) {
     maybeDoLighting = 0;
     lightingDataArray.r = 0;
     lightingDataArray.b = 0;

@@ -49,7 +49,7 @@ extern StadiumLightInput lbl_80367318[4];
 extern void fn_800BD670(ActorObjectTable *table, Mtx m);
 extern void fn_800B2D5C(void *obj);
 extern void fn_800B2C08(void *actor, int arg1);
-extern void fn_800B2C88(void *model, u16 idx, void *out);
+extern void ACTGetBoneMtx(void *model, u16 idx, void *out);
 extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern void LITInitAttn(void *light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2);
 extern void LITInitPos(void *light, f32 x, f32 y, f32 z);
@@ -759,7 +759,7 @@ void fn_1_1A774(void) {
                 b = 128;
                 a = 64;
             }
-            fn_800B2C88(hugeAnimStruct.actorTables[0]->entries[gSlot].actor, i, m);
+            ACTGetBoneMtx(hugeAnimStruct.actorTables[0]->entries[gSlot].actor, i, m);
             fn_1_1A850(m, gCamera.view, r, g, b, a);
         }
     }

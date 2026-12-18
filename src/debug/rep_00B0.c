@@ -1,8 +1,4 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep00B0
-#define __GDCurrentDL lbl_803CC0F0
-#define GDInitGDLObj fn_800A1A70
-#define GDPadCurr32 fn_800A1A88
-#define GDOverflowed fn_800A1B80
 #include "debug/rep_00B0.h"
 #include "header_rep_data.h"
 #include "Dolphin/gx.h"

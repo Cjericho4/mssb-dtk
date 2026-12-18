@@ -88,7 +88,7 @@ void ACTSetSpeed(Actor* actor, f32 speed) {
     }
 }
 
-f32 fn_800B4C40(void* obj) {
+f32 ACTGetAnimTime(void* obj) {
     Actor* actor = obj;
     u32 i;
 
@@ -111,7 +111,7 @@ void setActorAnimFrame(void* obj, f32 frame) {
     }
 }
 
-void fn_800B4CDC(void* obj) {
+void ACTFreeAnimPipes(void* obj) {
     Actor* actor = obj;
     int i;
 

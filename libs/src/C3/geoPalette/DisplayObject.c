@@ -16,12 +16,12 @@ static const GXColor lbl_803CCFF8 = {0, 0, 0, 0x80};
 
 FogSettings fogSettings = {GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, {0, 0, 0, 0}};
 
-void fn_800B993C(void) {
-    lbl_803CC200 = NULL;
+void DOClearTevSetupCallback(void) {
+    sTevSetupCallback = NULL;
 }
 
-void fn_800B9948(DOTevSetupCallback callback) {
-    lbl_803CC200 = callback;
+void DOSetTevSetupCallback(DOTevSetupCallback callback) {
+    sTevSetupCallback = callback;
 }
 
 void fn_800B9950(s32 mask, f32 arg1, f32 arg2) {
@@ -33,8 +33,8 @@ void fn_800B9950(s32 mask, f32 arg1, f32 arg2) {
     }
 }
 
-void fn_800B996C(DOTevStageCallback callback) {
-    lbl_803CC1F4 = callback;
+void DOSetTevStageCallback(DOTevStageCallback callback) {
+    sTevStageCallback = callback;
 }
 
 void SetFogNone(void) {
@@ -148,14 +148,14 @@ int fn_800B9AB0(u32 mode, struct DODisplayObj* dispObj, DisplayStateList* state,
     GXSetTevAlphaIn(*stage, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, alphaD);
     GXSetTevAlphaOp(*stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
 
-    if (lbl_803CC1F4 != NULL) {
+    if (sTevStageCallback != NULL) {
         (*coord)++;
         GXLoadTexMtxImm(nrmMtx, GX_TEXMTX0 + (*map + 1) * 3, GX_MTX3x4);
         GXLoadTexMtxImm(shiftMtx, GX_PTTEXMTX0 + (*map + 1) * 3, GX_MTX3x4);
         GXSetTexCoordGen2(*coord, GX_TG_MTX3X4, src, GX_TEXMTX0 + (*map + 1) * 3, GX_TRUE,
                           GX_PTTEXMTX0 + (*map + 1) * 3);
         (*map)++;
-        lbl_803CC1F4(*stage, 0, 1, *coord, *map);
+        sTevStageCallback(*stage, 0, 1, *coord, *map);
     }
 
     (*stage)++;
@@ -639,7 +639,7 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
         if (fn_800B9AB0(mode, dispObj, state, &stage, &coord, &map, &chan, m) == 0) {
             numTexGens++;
             numStages++;
-            if (lbl_803CC1F4 != NULL) {
+            if (sTevStageCallback != NULL) {
                 numTexGens++;
             }
         }
@@ -729,8 +729,8 @@ void Custom_SetState(struct DODisplayObj* dispObj, DisplayStateList* state, MtxP
                  fogSettings.color);
     }
 
-    if (lbl_803CC200 != NULL) {
-        lbl_803CC200(dispObj, &stage, &coord, &map, &numStages, &numTexGens, m);
+    if (sTevSetupCallback != NULL) {
+        sTevSetupCallback(dispObj, &stage, &coord, &map, &numStages, &numTexGens, m);
     }
 
     GXSetNumTexGens(numTexGens);
@@ -1173,8 +1173,8 @@ u8 lbl_803CC210[8];
 UnkShadowCallback lbl_803CC20C;
 Mtx* SkinInverseArray;
 Mtx* SkinForwardArray;
-DOTevSetupCallback lbl_803CC200;
+DOTevSetupCallback sTevSetupCallback;
 f32 lbl_803CC1FC;
 f32 lbl_803CC1F8;
-DOTevStageCallback lbl_803CC1F4;
+DOTevStageCallback sTevStageCallback;
 struct Light* lbl_803CC1F0;

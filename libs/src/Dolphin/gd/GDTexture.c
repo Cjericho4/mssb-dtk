@@ -4,15 +4,15 @@
 
 // 0x800A1A70-0x800A2B5C: the Dolphin SDK GD (display-list) library as linked into
 // the game: GDBase plus the BP-register writers used by graphics/sprt.c
-// (docs/splits.md, 2026-11-21). The names in Dolphin/gd/GDTexture.h map the SDK's onto this binary's symbols.
+// (docs/splits.md, 2026-11-21). The functions and data use the SDK names.
 
 /* GX filter / wrap to hardware encoding, and the BP register ids of each texture map. */
-__declspec(section ".data") u8 lbl_8010F158[8] = {0, 4, 1, 5, 2, 6, 0, 0};
-u8 lbl_803CBA98[8] = {0x80, 0x81, 0x82, 0x83, 0xA0, 0xA1, 0xA2, 0xA3};
-u8 lbl_803CBAA0[8] = {0x84, 0x85, 0x86, 0x87, 0xA4, 0xA5, 0xA6, 0xA7};
-u8 lbl_803CBAA8[8] = {0x88, 0x89, 0x8A, 0x8B, 0xA8, 0xA9, 0xAA, 0xAB};
-u8 lbl_803CBAB0[8] = {0x94, 0x95, 0x96, 0x97, 0xB4, 0xB5, 0xB6, 0xB7};
-u8 lbl_803CBAB8[8] = {0x98, 0x99, 0x9A, 0x9B, 0xB8, 0xB9, 0xBA, 0xBB};
+__declspec(section ".data") u8 GD2HWFiltConv[8] = {0, 4, 1, 5, 2, 6, 0, 0};
+u8 GDTexMode0Ids[8] = {0x80, 0x81, 0x82, 0x83, 0xA0, 0xA1, 0xA2, 0xA3};
+u8 GDTexMode1Ids[8] = {0x84, 0x85, 0x86, 0x87, 0xA4, 0xA5, 0xA6, 0xA7};
+u8 GDTexImage0Ids[8] = {0x88, 0x89, 0x8A, 0x8B, 0xA8, 0xA9, 0xAA, 0xAB};
+u8 GDTexImage3Ids[8] = {0x94, 0x95, 0x96, 0x97, 0xB4, 0xB5, 0xB6, 0xB7};
+u8 GDTexTlutIds[8] = {0x98, 0x99, 0x9A, 0x9B, 0xB8, 0xB9, 0xBA, 0xBB};
 
 GDOverflowCallback overflowcb;
 GDCurrentDL* __GDCurrentDL;
@@ -63,26 +63,26 @@ void GDSetAlphaCompare(u32 comp0, u8 ref0, u32 op, u32 comp1, u8 ref1) {
 
 void GDSetTexLookupMode(s32 id, u32 wrapS, u32 wrapT, u32 minFilt, u32 magFilt, f32 minLod, f32 maxLod, f32 lodBias,
                         u8 biasClamp, u8 edgeLod, u32 maxAniso) {
-    GDWriteBPCmd((u32)wrapS << 0 | (u32)wrapT << 2 | (u32)(magFilt == GX_LINEAR) << 4 | (u32)lbl_8010F158[minFilt] << 5 |
+    GDWriteBPCmd((u32)wrapS << 0 | (u32)wrapT << 2 | (u32)(magFilt == GX_LINEAR) << 4 | (u32)GD2HWFiltConv[minFilt] << 5 |
                  (u32)!edgeLod << 8 | (u32)(u8)(s8)(lodBias * 32.0f) << 9 | (u32)maxAniso << 19 | (u32)biasClamp << 21 |
-                 (u32)lbl_803CBA98[id] << 24);
-    GDWriteBPCmd((u32)(u8)(minLod * 16.0f) << 0 | (u32)(u8)(maxLod * 16.0f) << 8 | (u32)lbl_803CBAA0[id] << 24);
+                 (u32)GDTexMode0Ids[id] << 24);
+    GDWriteBPCmd((u32)(u8)(minLod * 16.0f) << 0 | (u32)(u8)(maxLod * 16.0f) << 8 | (u32)GDTexMode1Ids[id] << 24);
 }
 
 void GDSetTexImgAttr(s32 id, u16 width, u16 height, u32 format) {
-    u32 reg = (lbl_803CBAA8[id] << 24) | ((format << 20) | ((width - 1) | ((height - 1) << 10)));
+    u32 reg = (GDTexImage0Ids[id] << 24) | ((format << 20) | ((width - 1) | ((height - 1) << 10)));
 
     GDWriteBPCmd(reg);
 }
 
 void GDSetTexImgPtr(s32 id, u32 imagePtr) {
-    u32 reg = ((imagePtr - 0x80000000) >> 5) | (lbl_803CBAB0[id] << 24);
+    u32 reg = ((imagePtr - 0x80000000) >> 5) | (GDTexImage3Ids[id] << 24);
 
     GDWriteBPCmd(reg);
 }
 
 void GDSetTexTlut(s32 id, u32 tmemAddr, u32 format) {
-    u32 reg = (lbl_803CBAB8[id] << 24) | (((tmemAddr - 0x80000) >> 9) | (format << 10));
+    u32 reg = (GDTexTlutIds[id] << 24) | (((tmemAddr - 0x80000) >> 9) | (format << 10));
 
     GDWriteBPCmd(reg);
 }

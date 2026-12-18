@@ -879,7 +879,7 @@ void advancePlantInteractionPhase(YoshiPlantObj* plant) {
         }
     }
     AnimateActorBones(act->actor);
-    plant->animFrame = fn_800B4C40(act->actor);
+    plant->animFrame = ACTGetAnimTime(act->actor);
 }
 
 // .text:0x000E25D0 size:0x9C mapped:0x80721664

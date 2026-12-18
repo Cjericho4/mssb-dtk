@@ -15,7 +15,7 @@ u8* lbl_8017EB40[28];
 u32 actorSize;
 u32 lbl_803CBC58;
 
-void fn_800B4724(Actor* actor, int value);
+void ACTSetSkinHeader(Actor* actor, int value);
 u8* fn_80023078(struct DODisplayObj* dispObj, DODisplayLayout* layout, u8* cursor);
 
 #define OBJ_ALIGN32(size) (((size) + 0x1F) & ~0x1F)
@@ -325,7 +325,7 @@ void characterAndBallDisplayRelated(ActorObjectEntry* entry, u16 buffer, u16 slo
     memset(lbl_8017EBB0[buffer], 0, actorSize);
     layout->actorID = slot;
     entry->actor = f_InitActorWithLayout(layout, lbl_8017EBB0[(u16)buffer]);
-    fn_800B4724(entry->actor, arg5);
+    ACTSetSkinHeader(entry->actor, arg5);
     entry->seqNum = 0;
     entry->speed = 1.0f;
     entry->unk64 = 0;
