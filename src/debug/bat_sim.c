@@ -24,7 +24,7 @@ extern void fn_1_273D8(void *arg0);
 extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7);
 extern void debugMenuDraw(void *arg0, s32 arg1, s32 arg2);
 extern void fn_1_272DC(void *arg0, s32 arg1);
-extern void fn_1_AF4(s32 arg0, s32 arg1, f32 arg2);
+extern void debugDrawGrid(s32 arg0, s32 arg1, f32 arg2);
 extern void debugMenuHandleInput(void *arg0, u16 arg1, u16 arg2, u16 arg3, u8 arg4);
 extern void fn_1_26D28(void *arg0, u16 arg1, u16 arg2, u16 arg3, void *arg4);
 extern void fn_1_27330(void *arg0);
@@ -244,7 +244,7 @@ void fn_1_29414(void *arg0) {
         debugMenuDraw(&gMenuState, 0, 0);
     }
     fn_1_272DC(gBssC, 0);
-    fn_1_AF4(10, 10, 1.0f);
+    debugDrawGrid(10, 10, 1.0f);
     fn_1_28CE8(arg0);
 }
 

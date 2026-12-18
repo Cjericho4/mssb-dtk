@@ -32,7 +32,7 @@
 extern void *ARAMTransfer(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void rodApplyForce(void *arg0, void *arg1, f32 arg2);
 extern void fn_1_272DC(void *arg0, s32 arg1);
-extern void fn_1_AF4(s32 arg0, s32 arg1, f32 arg2);
+extern void debugDrawGrid(s32 arg0, s32 arg1, f32 arg2);
 extern void setGXPerfOverlayEnabled(s32 arg0);
 extern void fn_80048E00(s32 arg0, s32 arg1);
 extern void setMemoryStackLo(void *arg0);
@@ -78,7 +78,7 @@ extern void drawActorObjectTable(void *arg0, void *arg1);
 extern void fn_1_121D4(void *arg0);
 extern void *_OSAllocFromHeap(s32 arg0, s32 arg1);
 extern void copyTextureRect(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
-extern void fn_1_F2C(GXTevMode mode, s32 texFrac, BOOL hasNormals);
+extern void debugSetupVtxFormat(GXTevMode mode, s32 texFrac, BOOL hasNormals);
 
 typedef struct {
     u32 files[0x40][4];
@@ -985,7 +985,7 @@ void fn_1_25064(void) {
     GXLoadPosMtxImm(lbl_1_bss_43F38, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
 
-    fn_1_AF4(0xb, 0xb, 50.0f);
+    debugDrawGrid(0xb, 0xb, 50.0f);
 
     drawMarkers(*((u8 *)item + 0x2b));
 }
@@ -3215,7 +3215,7 @@ void fn_1_1F05C(void) {
     }
 
     fn_1_272DC((lbl_1_bss_6D48), 0);
-    fn_1_AF4(0x14, 0x14, 1.0f);
+    debugDrawGrid(0x14, 0x14, 1.0f);
     item = currentDrawingItem;
 
     if (*(u32 *)((u8 *)item + 0x2c) & 2) {
@@ -3226,7 +3226,7 @@ void fn_1_1F05C(void) {
 // .text:0x0001EFF4 size:0x68
 void fn_1_1EFF4(void) {
     fn_1_272DC(lbl_1_bss_6D48, 0);
-    fn_1_AF4(0x14, 0x14, 1.0f);
+    debugDrawGrid(0x14, 0x14, 1.0f);
 
     if (*(u32 *)((u8 *)currentDrawingItem + 0x2c) & 0x2) {
         fn_1_1E5D0(lbl_1_bss_6BF4);
@@ -3347,7 +3347,7 @@ void fn_1_1E5D0(u8 *base) {
     Vec v1;
     Vec *pv2;
 
-    fn_1_F2C(GX_PASSCLR, 0, FALSE);
+    debugSetupVtxFormat(GX_PASSCLR, 0, FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
 
     PSMTXMultVec((f32(*)[4])(base + 0x58), (Vec *)(base + 0xc), &v1);

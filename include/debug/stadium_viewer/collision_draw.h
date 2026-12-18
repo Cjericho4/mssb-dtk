@@ -47,15 +47,15 @@ typedef struct PickState {
     /*0x74*/ u16 hit;
 } PickState;
 
-void fn_1_196C(void);
-void fn_1_19AC(void);
-void fn_1_1BF8(f32 *boxes, s32 idx);
-void fn_1_1DBC(s32 a, s32 b, s32 c, s32 d, s32 e);
-void fn_1_25BC(DlPrim *p);
-void fn_1_3E38(Vec *p, u32 key);
-void fn_1_4074(Vec *p);
-void fn_1_4290(f32 *box);
-u32 fn_1_4728(Vec *ray, Vec *out);
-void fn_1_4A24(PickState *st, DlPrim *p);
+void collisionView_queueDraw(void);
+void collisionView_draw(void);
+void collisionView_drawBox(f32 *boxes, s32 idx);
+void collisionView_drawBoxFace(s32 a, s32 b, s32 c, s32 d, s32 e);
+void collisionView_drawPrims(DlPrim *p);
+void collisionView_writeKeyedVertex(Vec *p, u32 key);
+void collisionView_writeVertex(Vec *p);
+void collisionView_drawSegment(f32 *box);
+u32 collisionView_raycast(Vec *ray, Vec *out);
+void collisionView_raycastPrims(PickState *st, DlPrim *p);
 
 #endif // !__DEBUG_STADIUM_VIEWER_COLLISION_DRAW_H_

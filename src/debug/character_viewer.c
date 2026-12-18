@@ -5671,7 +5671,7 @@ void fn_1_CB9C(BOOL flag) {
 void fn_1_C9E0(DbgBlob *blob) {
     Mtx m;
     Vec v;
-    fn_1_F2C(4, 0, 0);
+    debugSetupVtxFormat(4, 0, 0);
     PSMTXConcat(lbl_1_bss_68FC.mtx10, blob->mtx8, m);
     GXLoadPosMtxImm(m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
@@ -5702,7 +5702,7 @@ void fn_1_C5AC(void) {
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm(ident, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
-    fn_1_F2C(4, 0, 0);
+    debugSetupVtxFormat(4, 0, 0);
     GXSetColorUpdate(GX_FALSE);
     GXSetAlphaUpdate(GX_FALSE);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);

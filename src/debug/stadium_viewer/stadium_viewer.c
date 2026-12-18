@@ -156,7 +156,7 @@ extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 ar
 extern s32 getGXPerfCounter(u8 arg0);
 extern void fn_80048E00(u8 arg0, s32 arg1);
 extern void setGXPerfOverlayEnabled(s32 arg0);
-extern DbgViewState lbl_1_common_bss_472B4;
+extern DbgViewState gStadiumView;
 extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void *arg1);
 extern void AdjustActorPointers(void *arg0);
@@ -173,7 +173,7 @@ extern void DOVARender(void *dispObj, MtxPtr camera, u8 numLights, va_list list)
 extern void makeLookAtMatrix(MtxPtr dst, Vec *eye, Vec *target, Vec *up);
 extern void applyYScale14Over15(void *arg0, void *arg1);
 extern void fn_800B9950(s32 arg0, f32 arg1, f32 arg2);
-extern void fn_1_196C(void);
+extern void collisionView_queueDraw(void);
 extern void DOSetTevStageCallback(void *arg0);
 extern void setLITLightPtr(s32 arg0);
 extern void LITAlloc(void **light);
@@ -187,11 +187,11 @@ extern void LITInitColor(void *light, GXColor color);
 extern void *ARAMTransfer(void *file, s32 arg1, s32 arg2, s32 arg3);
 extern void DCFlushRangeNoSync(void *addr, u32 numBytes);
 extern u8 lbl_803C6CF8[0x708];
-extern f32 lbl_1_data_200[6];
+extern f32 gCollisionRay[6];
 
-static u8 lbl_1_bss_520[0x2A88] ATTRIBUTE_ALIGN(32);
-static GXTexObj lbl_1_bss_4E4;
-static FogParams1_4E0 *lbl_1_bss_4E0;
+static u8 gEnvMapTexture[0x2A88] ATTRIBUTE_ALIGN(32);
+static GXTexObj gEnvMapTexObj;
+static FogParams1_4E0 *gStadiumFog;
 static u8 lbl_1_bss_2E0[0x200];
 static u8 lbl_1_bss_E0[0x200];
 static u8 lbl_1_bss_DC;
@@ -203,9 +203,9 @@ static u32 lbl_1_bss_C8[2];
 static s32 lbl_1_bss_C4;
 static u8 lbl_1_bss_C2;
 static u8 lbl_1_bss_C1;
-static u8 lbl_1_bss_C0;
+static u8 gEnvMapEnabled;
 
-static u32 lbl_1_data_2A8[15][24] = {
+static u32 gStadiumFogParams[15][24] = {
     {
         0xAABED200, 0x42A00000, 0x43E10000, 0xAABED200, 0x42A00000, 0x43E10000,
         0xAABED200, 0x42A00000, 0x43E10000, 0x42200000, 0x3F800000, 0x3F800000,
@@ -297,18 +297,18 @@ static u32 lbl_1_data_2A8[15][24] = {
         0x3F800000, 0x3F800000, 0x004001C0, 0x37F403C5, 0x00000000, 0x08800000,
     },
 };
-static void *lbl_1_data_848[3] = {NULL, NULL, NULL};
+static void *gStadiumViewLights[3] = {NULL, NULL, NULL};
 static s32 lbl_1_data_854 = 0x40;
-static GXColor lbl_1_data_858 = {0xFF, 0x80, 0x80, 0x00};
+static GXColor gStadiumViewClearColor = {0xFF, 0x80, 0x80, 0x00};
 static u8 lbl_1_data_85C = 1;
-static void (*lbl_1_data_860[7])(void) = {fn_1_85A8, fn_1_8368, fn_1_7FF8, fn_1_85A8, NULL, fn_1_7EF8, NULL};
+static void (*gStadiumViewTools[7])(void) = {stadiumView_selectActor, stadiumView_editCollisionRay, stadiumView_editFog, stadiumView_selectActor, NULL, fn_1_7EF8, NULL};
 static f32 lbl_1_data_87C[4] = {0.0f, 1.0f, 0.0f, 0.0f};
-static CallbackRec lbl_1_data_88C[3] = {{0, fn_1_78E4}, {0, fn_1_78E4}, {0, (void (*)(void))0xFFFFFF0A}};
-static CallbackRec lbl_1_data_8A4[2] = {{0, fn_1_786C}, {0, fn_1_786C}};
+static CallbackRec gStadiumFogResetDraw[3] = {{0, stadiumView_resetFog}, {0, stadiumView_resetFog}, {0, (void (*)(void))0xFFFFFF0A}};
+static CallbackRec gStadiumFogDraw[2] = {{0, stadiumView_applyFog}, {0, stadiumView_applyFog}};
 static CallbackRec lbl_1_data_8B4[2] = {{0, fn_1_7848}, {0, fn_1_7848}};
-static GXCullMode lbl_1_data_8C4 = GX_CULL_BACK;
+static GXCullMode gStadiumCullMode = GX_CULL_BACK;
 static u8 lbl_1_data_8C8 = 1;
-static s32 lbl_1_data_8CC = 7;
+static s32 gStadiumCount = 7;
 static MatchFileDescriptor lbl_1_data_8D0[21] = {
     {0x0000040B, 0x40168A6C, 0x06CFD000, 0x000C69A8},
     {0x0000040B, 0x401331E0, 0x06DC4000, 0x000B67C4},
@@ -346,145 +346,145 @@ static f32 lbl_1_data_A74[2][3] = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f}};
 
 
 // .text:0x000085A8 size:0x7C
-void fn_1_85A8(void) {
+void stadiumView_selectActor(void) {
     u16 buttons = INPUT1_FIELD(u16, 4);
 
     if (buttons & INPUT_BUTTON_LEFT) {
-        lbl_1_common_bss_472B4.selected--;
-        if (lbl_1_common_bss_472B4.selected < -1) {
-            lbl_1_common_bss_472B4.selected = lbl_1_common_bss_472B4.actorCount - 1;
+        gStadiumView.selected--;
+        if (gStadiumView.selected < -1) {
+            gStadiumView.selected = gStadiumView.actorCount - 1;
         }
     } else if (buttons & INPUT_BUTTON_RIGHT) {
-        lbl_1_common_bss_472B4.selected++;
-        if (lbl_1_common_bss_472B4.selected >= lbl_1_common_bss_472B4.actorCount) {
-            lbl_1_common_bss_472B4.selected = -1;
+        gStadiumView.selected++;
+        if (gStadiumView.selected >= gStadiumView.actorCount) {
+            gStadiumView.selected = -1;
         }
     }
 }
 
 // .text:0x00008368 size:0x240
-void fn_1_8368(void) {
+void stadiumView_editCollisionRay(void) {
     u16 buttons = INPUT1_FIELD(u16, 4);
     u16 pressed;
 
     if (buttons & INPUT_BUTTON_LEFT) {
-        lbl_1_common_bss_472B4.selected--;
-        if (lbl_1_common_bss_472B4.selected < -1) {
-            lbl_1_common_bss_472B4.selected = lbl_1_common_bss_472B4.count - 1;
+        gStadiumView.selected--;
+        if (gStadiumView.selected < -1) {
+            gStadiumView.selected = gStadiumView.count - 1;
         }
     } else if (buttons & INPUT_BUTTON_RIGHT) {
-        lbl_1_common_bss_472B4.selected++;
-        if (lbl_1_common_bss_472B4.selected >= lbl_1_common_bss_472B4.count) {
-            lbl_1_common_bss_472B4.selected = -1;
+        gStadiumView.selected++;
+        if (gStadiumView.selected >= gStadiumView.count) {
+            gStadiumView.selected = -1;
         }
     } else {
         pressed = g_PadInput[0].trg;
         if (pressed & INPUT_BUTTON_X) {
-            lbl_1_common_bss_472B4.showBoxes ^= 1;
+            gStadiumView.showBoxes ^= 1;
         } else if (pressed & INPUT_BUTTON_A) {
-            lbl_1_common_bss_472B4.flag238 ^= 1;
+            gStadiumView.flag238 ^= 1;
         }
     }
 
-    lbl_1_data_200[0] += (f32)INPUT1_FIELD(s8, 0x10) / 128.0f;
-    lbl_1_data_200[2] += (f32)INPUT1_FIELD(s8, 0x11) / 128.0f;
-    lbl_1_data_200[3] += (f32)INPUT1_FIELD(s8, 0x12) / 128.0f;
-    lbl_1_data_200[5] += (f32)INPUT1_FIELD(s8, 0x13) / 128.0f;
+    gCollisionRay[0] += (f32)INPUT1_FIELD(s8, 0x10) / 128.0f;
+    gCollisionRay[2] += (f32)INPUT1_FIELD(s8, 0x11) / 128.0f;
+    gCollisionRay[3] += (f32)INPUT1_FIELD(s8, 0x12) / 128.0f;
+    gCollisionRay[5] += (f32)INPUT1_FIELD(s8, 0x13) / 128.0f;
 
     if (!(g_PadInput[0].hold & INPUT_BUTTON_A)) {
-        lbl_1_data_200[1] -= (f32)INPUT1_FIELD(u8, 0x15) / 1024.0f;
-        lbl_1_data_200[1] += (f32)INPUT1_FIELD(u8, 0x14) / 1024.0f;
+        gCollisionRay[1] -= (f32)INPUT1_FIELD(u8, 0x15) / 1024.0f;
+        gCollisionRay[1] += (f32)INPUT1_FIELD(u8, 0x14) / 1024.0f;
     } else {
-        lbl_1_data_200[4] -= (f32)INPUT1_FIELD(u8, 0x15) / 1024.0f;
-        lbl_1_data_200[4] += (f32)INPUT1_FIELD(u8, 0x14) / 1024.0f;
+        gCollisionRay[4] -= (f32)INPUT1_FIELD(u8, 0x15) / 1024.0f;
+        gCollisionRay[4] += (f32)INPUT1_FIELD(u8, 0x14) / 1024.0f;
     }
 }
 
 // .text:0x00007FF8 size:0x370
-void fn_1_7FF8(void) {
+void stadiumView_editFog(void) {
     switch (*(u16 *)((u8 *)&g_PadInput + 4)) {
         case INPUT_BUTTON_UP:
-            if (--lbl_1_common_bss_472B4.fogSel < 0) {
-                lbl_1_common_bss_472B4.fogSel = 5;
+            if (--gStadiumView.fogSel < 0) {
+                gStadiumView.fogSel = 5;
             }
             break;
         case INPUT_BUTTON_DOWN:
-            if (++lbl_1_common_bss_472B4.fogSel >= 6) {
-                lbl_1_common_bss_472B4.fogSel = 0;
+            if (++gStadiumView.fogSel >= 6) {
+                gStadiumView.fogSel = 0;
             }
             break;
         case INPUT_BUTTON_LEFT:
-            switch (lbl_1_common_bss_472B4.fogSel) {
+            switch (gStadiumView.fogSel) {
                 case 0: {
-                    u8 v = --lbl_1_bss_4E0->color.a;
+                    u8 v = --gStadiumFog->color.a;
                     switch (v) {
                         case 0xff:
-                            lbl_1_bss_4E0->color.a = 7;
+                            gStadiumFog->color.a = 7;
                             break;
                         case 3:
-                            lbl_1_bss_4E0->color.a = 2;
+                            gStadiumFog->color.a = 2;
                             break;
                         case 1:
-                            lbl_1_bss_4E0->color.a = 0;
+                            gStadiumFog->color.a = 0;
                             break;
                     }
                     break;
                 }
                 case 1:
-                    lbl_1_bss_4E0->color.r--;
+                    gStadiumFog->color.r--;
                     break;
                 case 2:
-                    lbl_1_bss_4E0->color.g--;
+                    gStadiumFog->color.g--;
                     break;
                 case 3:
-                    lbl_1_bss_4E0->color.b--;
+                    gStadiumFog->color.b--;
                     break;
                 case 4:
-                    if (--lbl_1_bss_4E0->nearZ < 0.0f) {
-                        lbl_1_bss_4E0->nearZ = 0.0f;
+                    if (--gStadiumFog->nearZ < 0.0f) {
+                        gStadiumFog->nearZ = 0.0f;
                     }
                     break;
                 case 5:
-                    if (--lbl_1_bss_4E0->farZ < 0.0f) {
-                        lbl_1_bss_4E0->farZ = 0.0f;
+                    if (--gStadiumFog->farZ < 0.0f) {
+                        gStadiumFog->farZ = 0.0f;
                     }
                     break;
             }
             break;
         case INPUT_BUTTON_RIGHT:
-            switch (lbl_1_common_bss_472B4.fogSel) {
+            switch (gStadiumView.fogSel) {
                 case 0: {
-                    u8 v = ++lbl_1_bss_4E0->color.a;
+                    u8 v = ++gStadiumFog->color.a;
                     switch (v) {
                         case 1:
-                            lbl_1_bss_4E0->color.a = 2;
+                            gStadiumFog->color.a = 2;
                             break;
                         case 3:
-                            lbl_1_bss_4E0->color.a = 4;
+                            gStadiumFog->color.a = 4;
                             break;
                         case 8:
-                            lbl_1_bss_4E0->color.a = 0;
+                            gStadiumFog->color.a = 0;
                             break;
                     }
                     break;
                 }
                 case 1:
-                    lbl_1_bss_4E0->color.r++;
+                    gStadiumFog->color.r++;
                     break;
                 case 2:
-                    lbl_1_bss_4E0->color.g++;
+                    gStadiumFog->color.g++;
                     break;
                 case 3:
-                    lbl_1_bss_4E0->color.b++;
+                    gStadiumFog->color.b++;
                     break;
                 case 4:
-                    if (++lbl_1_bss_4E0->nearZ > 512.0f) {
-                        lbl_1_bss_4E0->nearZ = 512.0f;
+                    if (++gStadiumFog->nearZ > 512.0f) {
+                        gStadiumFog->nearZ = 512.0f;
                     }
                     break;
                 case 5:
-                    if (++lbl_1_bss_4E0->farZ > 512.0f) {
-                        lbl_1_bss_4E0->farZ = 512.0f;
+                    if (++gStadiumFog->farZ > 512.0f) {
+                        gStadiumFog->farZ = 512.0f;
                     }
                     break;
             }
@@ -519,7 +519,7 @@ void fn_1_7EF8(void) {
 }
 
 // .text:0x00007E04 size:0xF4
-void fn_1_7E04(f32 arg0) {
+void stadiumView_setProjection(f32 arg0) {
     Mtx44 frustum;
     f32 inv = 1.0f / arg0;
 
@@ -529,7 +529,7 @@ void fn_1_7E04(f32 arg0) {
 }
 
 // .text:0x00007960 size:0x4A4
-void fn_1_7960(void) {
+void stadiumView_updateCamera(void) {
     Mtx rotX;
     Mtx rotY;
     Mtx combined;
@@ -540,21 +540,21 @@ void fn_1_7960(void) {
     f32 inv;
     f32 sinY;
 
-    lbl_1_common_bss_472B4.yaw -= INPUT1_FIELD(s8, 0x13) * 2;
-    lbl_1_common_bss_472B4.pitch += INPUT1_FIELD(s8, 0x12) * 2;
-    lbl_1_common_bss_472B4.strafe = (f32)INPUT1_FIELD(s8, 0x10) / -128.0f;
-    lbl_1_common_bss_472B4.forward = (f32)INPUT1_FIELD(s8, 0x11) / 128.0f;
+    gStadiumView.yaw -= INPUT1_FIELD(s8, 0x13) * 2;
+    gStadiumView.pitch += INPUT1_FIELD(s8, 0x12) * 2;
+    gStadiumView.strafe = (f32)INPUT1_FIELD(s8, 0x10) / -128.0f;
+    gStadiumView.forward = (f32)INPUT1_FIELD(s8, 0x11) / 128.0f;
 
     if (g_PadInput[0].hold & INPUT_TRIGGER_Z) {
-        lbl_1_common_bss_472B4.zoom -= (f32)INPUT1_FIELD(u8, 0x14) / 4096.0f;
-        lbl_1_common_bss_472B4.zoom += (f32)INPUT1_FIELD(u8, 0x15) / 4096.0f;
+        gStadiumView.zoom -= (f32)INPUT1_FIELD(u8, 0x14) / 4096.0f;
+        gStadiumView.zoom += (f32)INPUT1_FIELD(u8, 0x15) / 4096.0f;
     } else {
-        lbl_1_common_bss_472B4.eye.y -= (f32)INPUT1_FIELD(u8, 0x15) / 1024.0f;
-        lbl_1_common_bss_472B4.eye.y += (f32)INPUT1_FIELD(u8, 0x14) / 1024.0f;
+        gStadiumView.eye.y -= (f32)INPUT1_FIELD(u8, 0x15) / 1024.0f;
+        gStadiumView.eye.y += (f32)INPUT1_FIELD(u8, 0x14) / 1024.0f;
     }
 
-    vec.x = (f32)lbl_1_common_bss_472B4.yaw;
-    vec.y = (f32)lbl_1_common_bss_472B4.pitch;
+    vec.x = (f32)gStadiumView.yaw;
+    vec.y = (f32)gStadiumView.pitch;
     vec.z = 0.0f;
     PSVECScale(&vec, 0.0000958738f, &vec);
     PSMTXRotRad(rotX, 'X', vec.x);
@@ -562,36 +562,36 @@ void fn_1_7960(void) {
     sinY = rotY[0][2];
     cosY = rotY[0][0];
     PSMTXConcat(rotY, rotX, combined);
-    PSMTXMultVec(combined, &templatePt, &lbl_1_common_bss_472B4.target);
+    PSMTXMultVec(combined, &templatePt, &gStadiumView.target);
 
-    lbl_1_common_bss_472B4.eye.x += lbl_1_common_bss_472B4.forward * sinY - lbl_1_common_bss_472B4.strafe * cosY;
-    lbl_1_common_bss_472B4.eye.z += lbl_1_common_bss_472B4.forward * cosY + lbl_1_common_bss_472B4.strafe * sinY;
-    lbl_1_common_bss_472B4.target.x += lbl_1_common_bss_472B4.eye.x;
-    lbl_1_common_bss_472B4.target.y += lbl_1_common_bss_472B4.eye.y;
-    lbl_1_common_bss_472B4.target.z += lbl_1_common_bss_472B4.eye.z;
-    makeLookAtMatrix(lbl_1_common_bss_472B4.view, &lbl_1_common_bss_472B4.eye, (Vec *)lbl_1_data_87C,
-                     &lbl_1_common_bss_472B4.target);
+    gStadiumView.eye.x += gStadiumView.forward * sinY - gStadiumView.strafe * cosY;
+    gStadiumView.eye.z += gStadiumView.forward * cosY + gStadiumView.strafe * sinY;
+    gStadiumView.target.x += gStadiumView.eye.x;
+    gStadiumView.target.y += gStadiumView.eye.y;
+    gStadiumView.target.z += gStadiumView.eye.z;
+    makeLookAtMatrix(gStadiumView.view, &gStadiumView.eye, (Vec *)lbl_1_data_87C,
+                     &gStadiumView.target);
 
-    inv = lbl_1_common_bss_472B4.zoom;
+    inv = gStadiumView.zoom;
     inv = 1.0f / inv;
     C_MTXFrustum(frustum, -0.175f * inv, 0.175f * inv, 0.25f * inv, -0.25f * inv, 1.0f, 512.0f);
     GXSetProjection(frustum, GX_PERSPECTIVE);
     fn_800B806C(0, -240.0f * inv, 240.0f * inv, -320.0f * inv, 320.0f * inv, -512.0f, -1.0f, 1280.0f);
 
-    fn_1_54E0(&lbl_1_common_bss_472B4);
-    applyYScale14Over15(&lbl_1_common_bss_472B4, &lbl_1_common_bss_472B4);
+    stadiumView_transformLights(&gStadiumView);
+    applyYScale14Over15(&gStadiumView, &gStadiumView);
 
-    if (lbl_1_bss_C0) {
-        fn_800B9950(3, (f32)(0xFFFF - lbl_1_common_bss_472B4.pitch) / 32768.0f,
-                    (f32)(s16)lbl_1_common_bss_472B4.yaw / 32768.0f);
+    if (gEnvMapEnabled) {
+        fn_800B9950(3, (f32)(0xFFFF - gStadiumView.pitch) / 32768.0f,
+                    (f32)(s16)gStadiumView.yaw / 32768.0f);
     } else {
         fn_800B9950(3, 0.0f, 0.0f);
     }
 }
 
 // .text:0x000078E4 size:0x7C
-void fn_1_78E4(void) {
-    GXSetCopyClear(lbl_1_data_858, 0xffffff);
+void stadiumView_resetFog(void) {
+    GXSetCopyClear(gStadiumViewClearColor, 0xffffff);
     if (lbl_1_bss_C4) {
         GXSetCullMode(0);
     } else {
@@ -602,10 +602,10 @@ void fn_1_78E4(void) {
 }
 
 // .text:0x0000786C size:0x78
-void fn_1_786C(void) {
+void stadiumView_applyFog(void) {
     selectGXPerfCounters();
-    GXSetCopyClear(lbl_1_data_858, 0xffffff);
-    SetFog(lbl_1_bss_4E0->color.a, lbl_1_bss_4E0->color, lbl_1_bss_4E0->nearZ, lbl_1_bss_4E0->farZ, 1.0f, 512.0f);
+    GXSetCopyClear(gStadiumViewClearColor, 0xffffff);
+    SetFog(gStadiumFog->color.a, gStadiumFog->color, gStadiumFog->nearZ, gStadiumFog->farZ, 1.0f, 512.0f);
 }
 
 // .text:0x00007848 size:0x24
@@ -615,13 +615,13 @@ void fn_1_7848(void) {
 }
 
 // .text:0x000077EC size:0x5C
-void fn_1_77EC(void *arg0) {
-    GXSetCullMode(lbl_1_data_8C4);
-    fn_1_73B8(arg0, 3, lbl_1_data_848[0], lbl_1_data_848[1], lbl_1_data_848[2]);
+void stadiumView_drawStadium(void *arg0) {
+    GXSetCullMode(gStadiumCullMode);
+    stadiumView_drawActors(arg0, 3, gStadiumViewLights[0], gStadiumViewLights[1], gStadiumViewLights[2]);
 }
 
 // .text:0x000073B8 size:0x434
-void fn_1_73B8(void *arg0, u8 count, ...) {
+void stadiumView_drawActors(void *arg0, u8 count, ...) {
     Mtx concat;
     f32 box[24];
     s32 i;
@@ -643,8 +643,8 @@ void fn_1_73B8(void *arg0, u8 count, ...) {
     }
 
     end = set->count;
-    sel = lbl_1_common_bss_472B4.selected;
-    lbl_1_common_bss_472B4.visibleCount = 0;
+    sel = gStadiumView.selected;
+    gStadiumView.visibleCount = 0;
     if (sel < 0) {
         i = 0;
     } else {
@@ -710,14 +710,14 @@ void fn_1_73B8(void *arg0, u8 count, ...) {
 
         if (checkObjectVisibility(0, box, concat)) {
             va_list args;
-            lbl_1_common_bss_472B4.visibleCount++;
+            gStadiumView.visibleCount++;
             va_start(args, count);
             DOVARender(geo, ((DbgDrawNode *)arg0)->world, count, args);
         }
     }
 
     if (lbl_1_bss_C1 != 0) {
-        sel = lbl_1_common_bss_472B4.selected;
+        sel = gStadiumView.selected;
         end = set->count;
         if (sel < 0) {
             i = 0;
@@ -773,24 +773,24 @@ void fn_1_73B8(void *arg0, u8 count, ...) {
 }
 
 // .text:0x00007280 size:0x138
-void fn_1_7280(void) {
-    DbgDrawNode *node = &lbl_1_common_bss_472B4.nodes[drawBufferIndex];
+void stadiumView_queueDraw(void) {
+    DbgDrawNode *node = &gStadiumView.nodes[drawBufferIndex];
     DbgDrawNode *node2;
 
-    PSMTXCopy(lbl_1_common_bss_472B4.view, node->world);
+    PSMTXCopy(gStadiumView.view, node->world);
     addDrawCallback(0, &lbl_1_data_8B4[drawBufferIndex]);
     addDrawCallback(0, node);
-    addDrawCallback(0, &lbl_1_data_8A4[drawBufferIndex]);
+    addDrawCallback(0, &gStadiumFogDraw[drawBufferIndex]);
 
-    node2 = &lbl_1_common_bss_472B4.nodes2[drawBufferIndex];
-    PSMTXRotRad(node2->local, 'Y', 0.0000958738f * (f32)lbl_1_common_bss_472B4.angle);
-    PSMTXCopy(lbl_1_common_bss_472B4.view, node2->world);
+    node2 = &gStadiumView.nodes2[drawBufferIndex];
+    PSMTXRotRad(node2->local, 'Y', 0.0000958738f * (f32)gStadiumView.angle);
+    PSMTXCopy(gStadiumView.view, node2->world);
     addDrawCallback(0, node2);
-    addDrawCallback(0, &lbl_1_data_88C[drawBufferIndex]);
+    addDrawCallback(0, &gStadiumFogResetDraw[drawBufferIndex]);
 }
 
 // .text:0x0000717C size:0x104
-void fn_1_717C(u8 *arg0) {
+void stadiumView_relocateStadium(u8 *arg0) {
     void *geo;
     u8 *tex;
     DbgActorSet *set;
@@ -799,16 +799,16 @@ void fn_1_717C(u8 *arg0) {
     geo = arg0 + *(s32 *)(arg0 + 0xc);
     tex = arg0 + *(s32 *)(arg0 + 0x14);
 
-    fn_1_4DD8(arg0 + *(s32 *)(arg0 + 0x8));
+    stadiumView_relocateCollision(arg0 + *(s32 *)(arg0 + 0x8));
     AdjustActorPointers(set);
     AdjustGEOPalettePointers(geo);
     convertTextureHeader(tex);
-    lbl_1_common_bss_472B4.texHeader = tex + 4;
+    gStadiumView.texHeader = tex + 4;
     UpdateTexturePalettePointers(geo, tex);
     haveActLayoutPointToGeoHeader(set, geo);
-    lbl_1_common_bss_472B4.actorCount = set->count;
-    lbl_1_common_bss_472B4.nodes[1].model = set;
-    lbl_1_common_bss_472B4.nodes[0].model = set;
+    gStadiumView.actorCount = set->count;
+    gStadiumView.nodes[1].model = set;
+    gStadiumView.nodes[0].model = set;
 
     set = (DbgActorSet *)(arg0 + *(s32 *)(arg0 + 0x4));
     geo = arg0 + *(s32 *)(arg0 + 0x10);
@@ -816,73 +816,73 @@ void fn_1_717C(u8 *arg0) {
     AdjustGEOPalettePointers(geo);
     UpdateTexturePalettePointers(geo, tex);
     haveActLayoutPointToGeoHeader(set, geo);
-    lbl_1_common_bss_472B4.nodes2[1].model = set;
-    lbl_1_common_bss_472B4.nodes2[0].model = set;
+    gStadiumView.nodes2[1].model = set;
+    gStadiumView.nodes2[0].model = set;
 }
 
 // .text:0x00006E14 size:0x368
-void fn_1_6E14(void) {
+void stadiumView_update(void) {
     u16 buttons;
 
-    fn_1_7960();
+    stadiumView_updateCamera();
 
-    if (lbl_1_common_bss_472B4.flag238 == 0) {
-        fn_1_7280();
+    if (gStadiumView.flag238 == 0) {
+        stadiumView_queueDraw();
     } else {
-        fn_1_196C();
+        collisionView_queueDraw();
     }
 
     buttons = g_PadInput[0].trg;
     if (buttons & INPUT_BUTTON_MENU) {
         SetFogNoneAgain();
-        currentDrawingItem->func = fn_1_66C4;
+        currentDrawingItem->func = stadiumView_init;
     } else if (buttons & INPUT_BUTTON_B) {
-        lbl_1_common_bss_472B4.runHandler = 0;
-        lbl_1_common_bss_472B4.flag238 = 0;
-        lbl_1_common_bss_472B4.menuOpen ^= 1;
-        lbl_1_common_bss_472B4.selected = -1;
+        gStadiumView.runHandler = 0;
+        gStadiumView.flag238 = 0;
+        gStadiumView.menuOpen ^= 1;
+        gStadiumView.selected = -1;
     }
 
-    if (lbl_1_common_bss_472B4.menuOpen != 0) {
+    if (gStadiumView.menuOpen != 0) {
         switch (*(u16 *)((u8 *)&g_PadInput + 4)) {
             case INPUT_BUTTON_UP:
-                if (--lbl_1_common_bss_472B4.menuSel < 0) {
-                    lbl_1_common_bss_472B4.menuSel = 7;
+                if (--gStadiumView.menuSel < 0) {
+                    gStadiumView.menuSel = 7;
                 }
                 break;
             case INPUT_BUTTON_DOWN:
-                if (++lbl_1_common_bss_472B4.menuSel >= 8) {
-                    lbl_1_common_bss_472B4.menuSel = 0;
+                if (++gStadiumView.menuSel >= 8) {
+                    gStadiumView.menuSel = 0;
                 }
                 break;
             case INPUT_BUTTON_A:
-                switch (lbl_1_common_bss_472B4.menuSel) {
+                switch (gStadiumView.menuSel) {
                     case 0:
-                        lbl_1_common_bss_472B4.runHandler = 1;
-                        lbl_1_common_bss_472B4.menuOpen = 0;
+                        gStadiumView.runHandler = 1;
+                        gStadiumView.menuOpen = 0;
                         break;
                     case 1:
-                        lbl_1_common_bss_472B4.selected = -1;
-                        lbl_1_common_bss_472B4.runHandler = 1;
-                        lbl_1_common_bss_472B4.menuOpen = 0;
+                        gStadiumView.selected = -1;
+                        gStadiumView.runHandler = 1;
+                        gStadiumView.menuOpen = 0;
                         break;
                     case 2:
-                        lbl_1_common_bss_472B4.runHandler = 1;
-                        lbl_1_common_bss_472B4.menuOpen = 0;
+                        gStadiumView.runHandler = 1;
+                        gStadiumView.menuOpen = 0;
                         break;
                     case 3:
-                        lbl_1_common_bss_472B4.runHandler = 1;
-                        lbl_1_common_bss_472B4.menuOpen = 0;
+                        gStadiumView.runHandler = 1;
+                        gStadiumView.menuOpen = 0;
                         break;
                     case 4:
-                        lbl_1_common_bss_472B4.flag234 ^= 1;
+                        gStadiumView.flag234 ^= 1;
                         break;
                     case 5:
-                        lbl_1_common_bss_472B4.runHandler = 1;
-                        lbl_1_common_bss_472B4.menuOpen = 0;
+                        gStadiumView.runHandler = 1;
+                        gStadiumView.menuOpen = 0;
                         break;
                     case 6:
-                        lbl_1_bss_C0 ^= 1;
+                        gEnvMapEnabled ^= 1;
                         break;
                     case 7:
                         lbl_1_bss_C1 ^= 1;
@@ -892,48 +892,48 @@ void fn_1_6E14(void) {
         }
     }
 
-    if (lbl_1_common_bss_472B4.runHandler != 0) {
-        lbl_1_data_860[lbl_1_common_bss_472B4.menuSel]();
+    if (gStadiumView.runHandler != 0) {
+        gStadiumViewTools[gStadiumView.menuSel]();
     }
 
-    if (lbl_1_bss_C0) {
-        DOSetTevStageCallback(fn_1_5544);
+    if (gEnvMapEnabled) {
+        DOSetTevStageCallback(stadiumView_setupEnvMapTev);
     } else {
         DOSetTevStageCallback(0);
     }
 }
 
 // .text:0x00006848 size:0x5CC
-void fn_1_6848(void) {
+void stadiumView_selectStadium(void) {
     StadiumViewScene *item = (StadiumViewScene *)currentDrawingItem;
 
     switch (item->state) {
         case 0:
             setLITLightPtr(0);
-            fn_1_6578(&lbl_1_bss_4E4, lbl_1_bss_520, lbl_1_data_854, lbl_1_data_854);
-            DOSetTevStageCallback(fn_1_5544);
+            stadiumView_initEnvMapTexture(&gEnvMapTexObj, gEnvMapTexture, lbl_1_data_854, lbl_1_data_854);
+            DOSetTevStageCallback(stadiumView_setupEnvMapTev);
 
-            LITAlloc(&lbl_1_data_848[0]);
-            LITAlloc(&lbl_1_data_848[1]);
-            LITAlloc(&lbl_1_data_848[2]);
+            LITAlloc(&gStadiumViewLights[0]);
+            LITAlloc(&gStadiumViewLights[1]);
+            LITAlloc(&gStadiumViewLights[2]);
 
             {
                 GXColor colors[3] = {{0xFF, 0x00, 0x00, 0xFF}, {0x00, 0x00, 0xFF, 0xFF}, {0x00, 0xFF, 0x00, 0xFF}};
 
-                LITInitAttn(lbl_1_data_848[0], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-                LITInitPos(lbl_1_data_848[0], 10000.0f, -200.0f, 0.0f);
-                LITInitDir(lbl_1_data_848[0], 0.0f, 0.0f, 0.0f);
-                LITInitColor(lbl_1_data_848[0], colors[0]);
+                LITInitAttn(gStadiumViewLights[0], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+                LITInitPos(gStadiumViewLights[0], 10000.0f, -200.0f, 0.0f);
+                LITInitDir(gStadiumViewLights[0], 0.0f, 0.0f, 0.0f);
+                LITInitColor(gStadiumViewLights[0], colors[0]);
 
-                LITInitAttn(lbl_1_data_848[1], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-                LITInitPos(lbl_1_data_848[1], 0.0f, -200.0f, 10000.0f);
-                LITInitDir(lbl_1_data_848[1], 0.0f, 0.0f, 0.0f);
-                LITInitColor(lbl_1_data_848[1], colors[1]);
+                LITInitAttn(gStadiumViewLights[1], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+                LITInitPos(gStadiumViewLights[1], 0.0f, -200.0f, 10000.0f);
+                LITInitDir(gStadiumViewLights[1], 0.0f, 0.0f, 0.0f);
+                LITInitColor(gStadiumViewLights[1], colors[1]);
 
-                LITInitAttn(lbl_1_data_848[2], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-                LITInitPos(lbl_1_data_848[2], 10000.0f, -200.0f, 10000.0f);
-                LITInitDir(lbl_1_data_848[2], 0.0f, 0.0f, 0.0f);
-                LITInitColor(lbl_1_data_848[2], colors[2]);
+                LITInitAttn(gStadiumViewLights[2], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+                LITInitPos(gStadiumViewLights[2], 10000.0f, -200.0f, 10000.0f);
+                LITInitDir(gStadiumViewLights[2], 0.0f, 0.0f, 0.0f);
+                LITInitColor(gStadiumViewLights[2], colors[2]);
             }
 
             item->state = 1;
@@ -941,18 +941,18 @@ void fn_1_6848(void) {
         case 1:
             switch (*(u16 *)((u8 *)&g_PadInput + 4)) {
                 case INPUT_BUTTON_UP:
-                    if (--lbl_1_common_bss_472B4.stadium < 0) {
-                        lbl_1_common_bss_472B4.stadium = lbl_1_data_8CC - 1;
+                    if (--gStadiumView.stadium < 0) {
+                        gStadiumView.stadium = gStadiumCount - 1;
                     }
                     break;
                 case INPUT_BUTTON_DOWN:
-                    if (++lbl_1_common_bss_472B4.stadium >= lbl_1_data_8CC) {
-                        lbl_1_common_bss_472B4.stadium = 0;
+                    if (++gStadiumView.stadium >= gStadiumCount) {
+                        gStadiumView.stadium = 0;
                     }
                     break;
                 case INPUT_BUTTON_B:
-                    if (++lbl_1_common_bss_472B4.variant > 2) {
-                        lbl_1_common_bss_472B4.variant = 0;
+                    if (++gStadiumView.variant > 2) {
+                        gStadiumView.variant = 0;
                     }
                     break;
                 case INPUT_BUTTON_A:
@@ -966,26 +966,26 @@ void fn_1_6848(void) {
             break;
 
         case 2:
-            item->index = lbl_1_common_bss_472B4.stadium * 3 + lbl_1_common_bss_472B4.variant;
+            item->index = gStadiumView.stadium * 3 + gStadiumView.variant;
             item->model = ARAMTransfer(&lbl_1_data_8D0[item->index], 0, 0, 0);
             item->state = 3;
-            lbl_1_bss_4E0 = (FogParams1_4E0 *)((u8 *)lbl_1_data_2A8 + lbl_1_common_bss_472B4.stadium * 0x60 +
-                                               lbl_1_common_bss_472B4.variant * 0xc);
+            gStadiumFog = (FogParams1_4E0 *)((u8 *)gStadiumFogParams + gStadiumView.stadium * 0x60 +
+                                               gStadiumView.variant * 0xc);
             break;
 
         case 3:
             if ((s8)lbl_803C6CF8[0x715] != 1) {
                 break;
             }
-            fn_1_717C(item->model);
+            stadiumView_relocateStadium(item->model);
             DCFlushRangeNoSync(item->model, ((u32 *)&lbl_1_data_8D0[item->index])[1] & 0x0FFFFFFF);
-            currentDrawingItem->func = fn_1_6E14;
+            currentDrawingItem->func = stadiumView_update;
             break;
     }
 }
 
 // .text:0x000066C4 size:0x184
-void fn_1_66C4(void) {
+void stadiumView_init(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     DbgViewState *state;
     s32 stadium;
@@ -994,32 +994,32 @@ void fn_1_66C4(void) {
     setMemoryStackLo(*(void **)(lbl_80366158 + 0x8));
     item->state = 0;
 
-    state = &lbl_1_common_bss_472B4;
+    state = &gStadiumView;
     stadium = state->stadium;
     variant = state->variant;
     memset(state, 0, 0x240);
     state->stadium = stadium;
     state->variant = variant;
 
-    lbl_1_common_bss_472B4.dlBuf = _OSAllocFromHeap(0x20, 0x80000);
-    lbl_1_common_bss_472B4.eye.y = -6.0f;
-    lbl_1_common_bss_472B4.eye.z = -10.666667f;
-    lbl_1_common_bss_472B4.yaw = -0xc94;
-    lbl_1_common_bss_472B4.zoom = 0.63f;
-    lbl_1_common_bss_472B4.selected = -1;
-    lbl_1_common_bss_472B4.flag234 = 0;
-    PSMTXIdentity(lbl_1_common_bss_472B4.nodes[0].local);
+    gStadiumView.dlBuf = _OSAllocFromHeap(0x20, 0x80000);
+    gStadiumView.eye.y = -6.0f;
+    gStadiumView.eye.z = -10.666667f;
+    gStadiumView.yaw = -0xc94;
+    gStadiumView.zoom = 0.63f;
+    gStadiumView.selected = -1;
+    gStadiumView.flag234 = 0;
+    PSMTXIdentity(gStadiumView.nodes[0].local);
 
-    lbl_1_common_bss_472B4.nodes[0].draw = fn_1_77EC;
-    lbl_1_common_bss_472B4.nodes[1] = lbl_1_common_bss_472B4.nodes[0];
-    lbl_1_common_bss_472B4.nodes2[0].draw = (void (*)(void *))renderingRelated;
-    lbl_1_common_bss_472B4.nodes2[1] = lbl_1_common_bss_472B4.nodes2[0];
+    gStadiumView.nodes[0].draw = stadiumView_drawStadium;
+    gStadiumView.nodes[1] = gStadiumView.nodes[0];
+    gStadiumView.nodes2[0].draw = (void (*)(void *))renderingRelated;
+    gStadiumView.nodes2[1] = gStadiumView.nodes2[0];
 
-    currentDrawingItem->func = fn_1_6848;
+    currentDrawingItem->func = stadiumView_selectStadium;
 }
 
 // .text:0x00006578 size:0x14C
-void fn_1_6578(GXTexObj *arg0, void *arg1, s32 arg2, s32 arg3) {
+void stadiumView_initEnvMapTexture(GXTexObj *arg0, void *arg1, s32 arg2, s32 arg3) {
     s32 minFilter;
     s32 levelW = arg2;
     s32 levelH = arg3;
@@ -1290,7 +1290,7 @@ void fn_1_5AC0(void *arg0, s32 arg1, s32 arg2, f32 arg3) {
 // Live-range splitting off: each case's reassigned w must stay in w's own register.
 #pragma push
 #pragma opt_lifetimes off
-s32 fn_1_5924(s32 w, s32 x, s32 y, s32 bpp, s32 flag) {
+s32 debugGetTiledTexelOffset(s32 w, s32 x, s32 y, s32 bpp, s32 flag) {
     switch (bpp) {
         case 4: {
             s32 row;
@@ -1345,7 +1345,7 @@ s32 fn_1_5924(s32 w, s32 x, s32 y, s32 bpp, s32 flag) {
 #pragma pop
 
 // .text:0x00005698 size:0x28C
-void fn_1_5698(void) {
+void stadiumView_drawEnvMapPreview(void) {
     Mtx44 ortho;
     Mtx posMtx;
 
@@ -1371,7 +1371,7 @@ void fn_1_5698(void) {
     GXSetTevAlphaIn(0, 7, 7, 7, 4);
     GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
     GXSetTevOrder(0, 0, 0, 0xff);
-    GXLoadTexObj(&lbl_1_bss_4E4, 0);
+    GXLoadTexObj(&gEnvMapTexObj, 0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(0.0f, 100.0f, 0.0f);
     GXTexCoord2u16(0, 0);
@@ -1386,10 +1386,10 @@ void fn_1_5698(void) {
 }
 
 // .text:0x00005544 size:0x154
-void fn_1_5544(int stage, int indStage, int indMtx, int coord, int map) {
+void stadiumView_setupEnvMapTev(int stage, int indStage, int indMtx, int coord, int map) {
     u8 mode;
 
-    GXLoadTexObj(&lbl_1_bss_4E4, map);
+    GXLoadTexObj(&gEnvMapTexObj, map);
     mode = lbl_1_bss_DC;
     if (mode != 0) {
         if (mode & 2) {
@@ -1418,10 +1418,10 @@ void fn_1_5540(void) {
 }
 
 // .text:0x000054E0 size:0x60
-void fn_1_54E0(void *arg0) {
+void stadiumView_transformLights(void *arg0) {
     s32 i;
     for (i = 0; i < 3; i++) {
-        LITXForm(lbl_1_data_848[i], arg0);
+        LITXForm(gStadiumViewLights[i], arg0);
     }
 }
 
@@ -1640,13 +1640,13 @@ void fn_1_4E98(void *arg0, void *arg1) {
 
 // .text:0x00004DD8 size:0xC0
 #pragma dont_inline on
-void fn_1_4DD8(void *arg0) {
+void stadiumView_relocateCollision(void *arg0) {
     DbgOffsetTable *table = arg0;
     u32 *p;
     s32 i;
 
-    lbl_1_common_bss_472B4.count = table->count;
-    lbl_1_common_bss_472B4.list = table->offsets;
+    gStadiumView.count = table->count;
+    gStadiumView.list = table->offsets;
     p = table->offsets;
     for (i = (s16)table->count; i >= 0; i--) {
         *p++ += (u32)table;

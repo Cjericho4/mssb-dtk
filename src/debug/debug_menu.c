@@ -93,7 +93,7 @@ extern void addDrawCallback(s32 arg0, void *arg1);
 extern BOOL fn_800A8518(u32 mode);
 extern u32 jukeboxGetState(void);
 extern void fn_800A8B78(void *stream);
-extern void fn_1_66C4(void);
+extern void stadiumView_init(void);
 extern void fn_1_8B90(void);
 extern void fn_1_17D90(void);
 extern void fn_1_28200(void);
@@ -114,16 +114,16 @@ MatchFileDescriptor StadiumPropFiles_debug[7] = {
     {0x0000040B, 0x400397CC, 0x07719800, 0x00023FF4},
 };
 
-static RepQuad lbl_1_data_70[2] = {
-    {0, fn_1_1240, NULL, 0, 0, {0}},
-    {0, fn_1_1240, NULL, 0, 0, {0}},
+static RepQuad gTextureQuadDraw[2] = {
+    {0, debugDrawTextureQuad, NULL, 0, 0, {0}},
+    {0, debugDrawTextureQuad, NULL, 0, 0, {0}},
 };
 static u32 lbl_1_data_A0 = 2;
 static GXColor lbl_1_data_A4 = {0xFF, 0xFF, 0xFF, 0xFF};
 
-GXColor lbl_1_data_A8 = {0x11, 0x77, 0x55, 0x00};
+GXColor gDebugMenuClearColor = {0x11, 0x77, 0x55, 0x00};
 
-MatchFileDescriptor lbl_1_data_AC[15] = {
+MatchFileDescriptor CharacterPreloadFiles_debug[15] = {
     {0x00000000, 0x01070000, 0x00000000, 0x01070000},
     {0x00000000, 0x01040000, 0x01070000, 0x01040000},
     {0x00000000, 0x01020000, 0x020B0000, 0x01020000},
@@ -142,7 +142,7 @@ MatchFileDescriptor lbl_1_data_AC[15] = {
 };
 
 /* MWCC lays .bss out in reverse declaration order: lbl_1_bss_0 must be declared last. */
-static u8 lbl_1_bss_4[0x5C];
+static u8 gCharacterPreloadNode[0x5C];
 static u32 lbl_1_bss_0;
 
 static inline void loadPackedFile(RepPackedFile *file) {
@@ -163,14 +163,14 @@ static inline void loadPackedFile(RepPackedFile *file) {
 }
 
 // .text:0x00001948 size:0x24
-void fn_1_1948(void) {
+void debugMenu_waitForTool(void) {
     if (currentDrawingItem->state != 0) {
-        currentDrawingItem->func = fn_1_11D0;
+        currentDrawingItem->func = debugMenu_reinit;
     }
 }
 
 // .text:0x000016A0 size:0x2A8
-void fn_1_16A0(void) {
+void debugMenu_update(void) {
     RepScene *scene = (RepScene *)currentDrawingItem;
     u16 input = INPUT1_FIELD(u16, 4);
 
@@ -185,44 +185,44 @@ void fn_1_16A0(void) {
     } else if (g_PadInput[0].trg == INPUT_BUTTON_A) {
         switch ((u8)scene->selection) {
         case 0:
-            insertSceneTask(fn_1_66C4, 10);
-            currentDrawingItem->func = fn_1_1948;
+            insertSceneTask(stadiumView_init, 10);
+            currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 1:
             insertSceneTask(fn_1_8B90, 10);
-            currentDrawingItem->func = fn_1_1948;
+            currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 2:
             insertSceneTask(fn_1_17D90, 10);
-            currentDrawingItem->func = fn_1_1948;
+            currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 3:
             insertSceneTask(fn_1_28200, 10);
-            currentDrawingItem->func = fn_1_1948;
+            currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 4:
             insertSceneTask(fn_1_1D514, 10);
-            currentDrawingItem->func = fn_1_1948;
+            currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 5:
             insertSceneTask(fn_1_26AF8, 10);
-            currentDrawingItem->func = fn_1_1948;
+            currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 6:
             insertSceneTask(fn_1_A2E4, 10);
-            currentDrawingItem->func = fn_1_1948;
+            currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 7:
             insertSceneTask(fn_1_24778, 10);
-            currentDrawingItem->func = fn_1_1948;
+            currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 8:
             insertSceneTask(fn_1_2852C, 10);
-            currentDrawingItem->func = fn_1_1948;
+            currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 9:
             insertSceneTask(fn_1_29A9C, 10);
-            currentDrawingItem->func = fn_1_1948;
+            currentDrawingItem->func = debugMenu_waitForTool;
             break;
         case 10:
         case 11:
@@ -233,42 +233,42 @@ void fn_1_16A0(void) {
     } else if (g_PadInput[0].trg == INPUT_BUTTON_START) {
         scene->parent->state = 1;
     } else if ((g_PadInput[0].hold & (INPUT_BUTTON_B | INPUT_BUTTON_Y)) == (INPUT_BUTTON_B | INPUT_BUTTON_Y)) {
-        scene->func = fn_1_58C;
+        scene->func = debugMenu_startCharacterPreload;
     }
 }
 
 // .text:0x00001634 size:0x6C
-void fn_1_1634(void) {
+void debugLoadPropTexture(void) {
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         ((RepFileScene *)currentDrawingItem)->file = ARAMTransfer(&StadiumPropFiles_debug[3], 0, 0, 0);
-        currentDrawingItem->func = fn_1_15CC;
+        currentDrawingItem->func = debugWaitPropTexture;
     }
 }
 
 // .text:0x000015CC size:0x68
-void fn_1_15CC(void) {
+void debugWaitPropTexture(void) {
     RepFileScene *scene = (RepFileScene *)currentDrawingItem;
 
     if (lbl_803C6CF8.cancel.bytes[1] == 1) {
         scene->u.tex = (u8 *)scene->file + *scene->file;
         convertTextureHeader(scene->u.tex);
-        currentDrawingItem->func = fn_1_1538;
+        currentDrawingItem->func = debugQueueTextureQuad;
     }
 }
 
 // .text:0x00001538 size:0x94
-void fn_1_1538(void) {
+void debugQueueTextureQuad(void) {
     RepFileScene *scene = (RepFileScene *)currentDrawingItem;
 
-    addDrawCallback(0, &lbl_1_data_70[drawBufferIndex]);
-    lbl_1_data_70[drawBufferIndex].texBase = scene->u.tex;
-    lbl_1_data_70[drawBufferIndex].texIndex = lbl_1_bss_0;
-    lbl_1_data_70[drawBufferIndex].mode = lbl_1_data_A0;
-    lbl_1_data_70[drawBufferIndex].color = lbl_1_data_A4;
+    addDrawCallback(0, &gTextureQuadDraw[drawBufferIndex]);
+    gTextureQuadDraw[drawBufferIndex].texBase = scene->u.tex;
+    gTextureQuadDraw[drawBufferIndex].texIndex = lbl_1_bss_0;
+    gTextureQuadDraw[drawBufferIndex].mode = lbl_1_data_A0;
+    gTextureQuadDraw[drawBufferIndex].color = lbl_1_data_A4;
 }
 
 // .text:0x00001240 size:0x2F8
-void fn_1_1240(RepQuad *quad) {
+void debugDrawTextureQuad(RepQuad *quad) {
     Mtx44 proj;
     Mtx mtx;
     GXColor color;
@@ -319,16 +319,16 @@ void fn_1_1240(RepQuad *quad) {
 }
 
 // .text:0x000011D0 size:0x70
-void fn_1_11D0(void) {
+void debugMenu_reinit(void) {
     resetAllDrawingStructs();
     registerBaseSceneTasks();
     setMemoryStackRange((int)lbl_80366158.hi, (int)lbl_80366158.lo);
-    GXSetCopyClear(lbl_1_data_A8, 0xFFFFFF);
-    currentDrawingItem->func = fn_1_16A0;
+    GXSetCopyClear(gDebugMenuClearColor, 0xFFFFFF);
+    currentDrawingItem->func = debugMenu_update;
 }
 
 // .text:0x00001148 size:0x88
-void fn_1_1148(void) {
+void debugMenu_init(void) {
     RepScene *scene = (RepScene *)currentDrawingItem;
 
     scene->selection = 0;
@@ -336,13 +336,13 @@ void fn_1_1148(void) {
     resetAllDrawingStructs();
     registerBaseSceneTasks();
     setMemoryStackRange((int)lbl_80366158.hi, (int)lbl_80366158.lo);
-    GXSetCopyClear(lbl_1_data_A8, 0xFFFFFF);
-    currentDrawingItem->func = fn_1_16A0;
+    GXSetCopyClear(gDebugMenuClearColor, 0xFFFFFF);
+    currentDrawingItem->func = debugMenu_update;
 }
 
 // .text:0x0000110C size:0x3C
 void _prolog(void) {
-    setDrawingListHeadFunctions(fn_1_1148);
+    setDrawingListHeadFunctions(debugMenu_init);
     setMemoryStackRange((int)lbl_80366158.hi, (int)lbl_80366158.lo);
 }
 
@@ -357,7 +357,7 @@ void _epilog(void) {
 }
 
 // .text:0x00000F2C size:0x1D8
-void fn_1_F2C(GXTevMode mode, s32 texFrac, BOOL hasNormals) {
+void debugSetupVtxFormat(GXTevMode mode, s32 texFrac, BOOL hasNormals) {
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
@@ -393,7 +393,7 @@ void fn_1_F2C(GXTevMode mode, s32 texFrac, BOOL hasNormals) {
 }
 
 // .text:0x00000AF4 size:0x438
-void fn_1_AF4(s32 zCells, s32 xCells, f32 scale) {
+void debugDrawGrid(s32 zCells, s32 xCells, f32 scale) {
     f32 x;
     f32 z0;
     f32 z1;
@@ -441,7 +441,7 @@ void fn_1_AF4(s32 zCells, s32 xCells, f32 scale) {
 }
 
 // .text:0x000005EC size:0x508
-void fn_1_5EC(void) {
+void debugDrawTestQuads(void) {
     Mtx44 proj;
     Mtx mtx;
 
@@ -522,26 +522,26 @@ void fn_1_5E8(void) {
 }
 
 // .text:0x0000058C size:0x5C
-void fn_1_58C(void) {
-    insertSceneTask(fn_1_1E0, 0)->state = 0;
-    currentDrawingItem->func = fn_1_568;
+void debugMenu_startCharacterPreload(void) {
+    insertSceneTask(debugMenu_preloadCharacterFiles, 0)->state = 0;
+    currentDrawingItem->func = debugMenu_waitCharacterPreload;
     currentDrawingItem->state = 0;
 }
 
 // .text:0x00000568 size:0x24
-void fn_1_568(void) {
+void debugMenu_waitCharacterPreload(void) {
     if (currentDrawingItem->state == 1) {
-        currentDrawingItem->func = fn_1_16A0;
+        currentDrawingItem->func = debugMenu_update;
     }
 }
 
 // .text:0x000001E0 size:0x388
-void fn_1_1E0(void) {
+void debugMenu_preloadCharacterFiles(void) {
     RepFileScene *scene = (RepFileScene *)currentDrawingItem;
 
     switch (scene->state) {
     case 0:
-        LoadFile((char **)lbl_1_data_AC, (LoadFileNode *)lbl_1_bss_4, 0, NULL, TRUE);
+        LoadFile((char **)CharacterPreloadFiles_debug, (LoadFileNode *)gCharacterPreloadNode, 0, NULL, TRUE);
         currentDrawingItem->state++;
     case 1:
         if (fn_800A8518(1)) {
@@ -598,7 +598,7 @@ void fn_1_1E0(void) {
         break;
     case 5:
         if (jukeboxGetState() == 0) {
-            fn_800A8B78(lbl_1_bss_4);
+            fn_800A8B78(gCharacterPreloadNode);
             currentDrawingItem->state++;
         }
         break;
@@ -610,7 +610,7 @@ void fn_1_1E0(void) {
 }
 
 // .text:0x000001B0 size:0x30
-void fn_1_1B0(u32 *table, s32 count) {
+void relocatePointerTable(u32 *table, s32 count) {
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -626,7 +626,7 @@ void fn_1_E8(RepPackedFile *file) {
 }
 
 // .text:0x00000020 size:0xC8
-void fn_1_20(RepPackedFile *file) {
+void relocatePackedModel(RepPackedFile *file) {
     loadPackedFile(file);
 }
 
