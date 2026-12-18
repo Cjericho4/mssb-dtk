@@ -34,7 +34,7 @@ void spline3D_resample(Vec* out, Vec* points, int count, int outCount) {
 }
 
 // .text:0x00002D6C size:0x3A0 mapped:0x80641E00
-void fn_3_2D6C(Vec* out, VecRing* list, int outCount) {
+void spline2D_resampleRing(Vec* out, VecRing* list, int outCount) {
     int i;
     int n;
     f32 timings[2][17];

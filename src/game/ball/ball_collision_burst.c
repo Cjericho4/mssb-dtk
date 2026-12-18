@@ -37,10 +37,10 @@ static Rep3C80Burst sBurst1 = {0, {4, 10, 80000, 90000, 50000, 30, 10, 104000, 1
 static Rep3C80Emitter sEmitter1 = {0, {29, 15, 20, 30, 13000, 15000, -3000000, 3000000, 50000, 60000, 0, -1, 5, 10, 0, 0, 0, 0, 0, 1}};
 static s32 sSpeedThresholds[3] = {30000, 30000, 24000};
 
-void fn_3_15F648(int collisionType, int animByte, VecXYZ* position, VecXYZ* velocity);
+void ballCollisionBurst_spawn(int collisionType, int animByte, VecXYZ* position, VecXYZ* velocity);
 
 // .text:0x0015F648 size:0x22C mapped:0x8079E6DC
-void fn_3_15F648(int collisionType, int animByte, VecXYZ* position, VecXYZ* velocity) {
+void ballCollisionBurst_spawn(int collisionType, int animByte, VecXYZ* position, VecXYZ* velocity) {
     int burstType;
     f32 speed;
 

@@ -49,7 +49,7 @@ extern struct {
 } g_SceneEffects;
 
 // One entry of the ball trail table, indexed by trail type. `texture` holds a
-// record index into the game texture container until fn_3_6750C resolves it.
+// record index into the game texture container until ballTrail_initTextures resolves it.
 typedef struct TrailDef {
     /*0x0*/ TextureRecord* texture;
     /*0x4*/ f32 width;
@@ -91,8 +91,8 @@ typedef struct BallModel {
 #define BALL_MODELS ((BallModel*)hugeAnimStruct.starAnimRelated)
 #define BOMB_MODELS ((BallModel*)hugeAnimStruct.actorEntries)
 
-void fn_3_67C34(void* arg);
-s32 fn_3_67EF0(VecRing* list, s32 capacity, Vec* positions, u32* colors, u32 color, f32 width,
+void ballTrail_draw(void* arg);
+s32 ballTrail_buildRibbon(VecRing* list, s32 capacity, Vec* positions, u32* colors, u32 color, f32 width,
                Vec* capPositions, u32* capColors, Vec* direction);
 
 static u8 starBallOffsets[16] = { 0x00, 0x00, 0x00, 0x0C, 0x0D, 0x07, 0x07, 0x0A, 0x0B, 0x08, 0x09 };
@@ -104,7 +104,7 @@ static u16 lbl_3_data_6860[8][2] ATTRIBUTE_ALIGN(32) = {
     { 0x0000, 0x4000 }, { 0x4000, 0x4000 }, { 0x0000, 0x2000 }, { 0x4000, 0x2000 },
     { 0x0000, 0x1000 }, { 0x4000, 0x1000 }, { 0x0000, 0x0800 }, { 0x4000, 0x0800 },
 };
-static TrailDef lbl_3_data_6880[12] = {
+static TrailDef ballTrailStyles[12] = {
     { (TextureRecord*)0x00, 0.1f, 0.1f, 60 },  { (TextureRecord*)0x0A, 0.2f, 0.2f, 30 },
     { (TextureRecord*)0x0B, 0.4f, 0.4f, 60 },  { (TextureRecord*)0x0A, 0.3f, 0.3f, 50 },
     { (TextureRecord*)0x0B, 0.5f, 0.5f, 100 }, { (TextureRecord*)0x0B, 1.0f, 1.0f, 100 },
@@ -130,17 +130,17 @@ static u8 lbl_3_data_6980[32] ATTRIBUTE_ALIGN(32) = {
     0x04, 0x02, 0x00,
 };
 static TrailDrawRecord lbl_3_data_69A0[2] = {
-    { 0, fn_3_67C34 },
-    { 0, fn_3_67C34 },
+    { 0, ballTrail_draw },
+    { 0, ballTrail_draw },
 };
 
 static u8 lbl_3_bss_16AC[0x7C]; // Unreferenced end of the local trail storage.
-static f32 lbl_3_bss_16A8;
-static f32 lbl_3_bss_16A4;
+static f32 ballTrailAlpha;
+static f32 ballTrailFadeStep;
 static s32 lbl_3_bss_16A0;
 static s32 lbl_3_bss_169C;
 static TrailMesh lbl_3_bss_164C[2][2];
-static VecRing lbl_3_bss_1630;
+static VecRing ballTrailPositions;
 static Vec lbl_3_bss_1360[60] ATTRIBUTE_ALIGN(32);
 static u8 lbl_3_bss_11E0[0x180] ATTRIBUTE_ALIGN(32);
 static u8 lbl_3_bss_1060[0x180] ATTRIBUTE_ALIGN(32);
@@ -148,14 +148,14 @@ static Vec lbl_3_bss_520[2][120] ATTRIBUTE_ALIGN(32);
 static u32 lbl_3_bss_320[2][64] ATTRIBUTE_ALIGN(32);
 static Vec lbl_3_bss_260[2][8] ATTRIBUTE_ALIGN(32);
 static u32 lbl_3_bss_220[2][8] ATTRIBUTE_ALIGN(32);
-static s32 lbl_3_bss_20C;
+static s32 ballTrailFadeFrames;
 static s32 lbl_3_bss_208;
-static TextureBody* lbl_3_bss_204;
+static TextureBody* ballTrailTexture;
 static s32 lbl_3_bss_200;
 
 static inline void stopBallTrail(void) {
     animRelated[0xCC] = 0;
-    lbl_3_bss_16A8 = 0.0f;
+    ballTrailAlpha = 0.0f;
 }
 
 #define BALL_SPIN g_Ball.matchFramesAndBallAngle.ballSpinAngle
@@ -184,7 +184,7 @@ void AnimBlr(void) {
 }
 
 // .text:0x0006A160 size:0xF0
-void fn_3_6A160(void) {
+void spawnContactWordSprite(void) {
     int type;
 
     if (g_Ball.framesSinceHit == 0 && (g_SceneEffects.flags & 3) == 0) {
@@ -823,7 +823,7 @@ void displayBallTrail(void) {
 }
 
 // .text:0x00067EF0 size:0x700 mapped:0x806A6F84
-s32 fn_3_67EF0(VecRing* list, s32 capacity, Vec* positions, u32* colors, u32 color, f32 width,
+s32 ballTrail_buildRibbon(VecRing* list, s32 capacity, Vec* positions, u32* colors, u32 color, f32 width,
                Vec* capPositions, u32* capColors, Vec* direction) {
     Mtx m;
     // [0..1]: the two most recent trail points (view space); [2..3]: the current segment's
@@ -961,7 +961,7 @@ s32 fn_3_67EF0(VecRing* list, s32 capacity, Vec* positions, u32* colors, u32 col
 }
 
 // .text:0x00067C34 size:0x2BC mapped:0x806A6CC8
-void fn_3_67C34(void* arg) {
+void ballTrail_draw(void* arg) {
     TrailDrawRecord* rec = arg;
     Mtx mtx = {
         { 1.0f, 0.0f, 0.0f, 0.0f },
@@ -991,11 +991,11 @@ void fn_3_67C34(void* arg) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2X4, GX_TG_TEXCOORD0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetNumIndStages(0);
     GXSetTevDirect(GX_TEVSTAGE0);
-    if (lbl_3_bss_204 != NULL) {
-        lbl_3_bss_204->wrapT = 0;
-        SetDisplayStateTexture(lbl_3_bss_204, 0, 0);
+    if (ballTrailTexture != NULL) {
+        ballTrailTexture->wrapT = 0;
+        SetDisplayStateTexture(ballTrailTexture, 0, 0);
     }
-    if (lbl_3_bss_204 != NULL) {
+    if (ballTrailTexture != NULL) {
         GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
     } else {
@@ -1019,7 +1019,7 @@ void ballAnimationSubFun4(void) {
     BOOL push;
     TrailDrawNode* node;
 
-    if (lbl_3_bss_16A8 > 0.0f) {
+    if (ballTrailAlpha > 0.0f) {
         if (lbl_80366158[0x28] == 0) {
             push = TRUE;
             if (g_Ball.fielderActionOccuring) {
@@ -1031,18 +1031,18 @@ void ballAnimationSubFun4(void) {
                 cur.y = -g_Ball.AtBat_Contact_BallPos.y;
                 cur.z = g_Ball.AtBat_Contact_BallPos.z;
             }
-            if (lbl_3_bss_1630.count != 0) {
-                fn_80023D4C(&lbl_3_bss_1630, &last);
+            if (ballTrailPositions.count != 0) {
+                fn_80023D4C(&ballTrailPositions, &last);
                 if (memcmp(&cur, &last, sizeof(Vec)) == 0) {
                     push = FALSE;
                 }
             }
             if (push) {
-                fn_80023E48(&lbl_3_bss_1630, &cur);
+                fn_80023E48(&ballTrailPositions, &cur);
             }
         }
-        if (lbl_3_bss_1630.count >= 2) {
-            node = (TrailDrawNode*)insertSceneTask(fn_3_678B8, 1000);
+        if (ballTrailPositions.count >= 2) {
+            node = (TrailDrawNode*)insertSceneTask(ballTrail_update, 1000);
             if (lbl_3_bss_16A0 == 6 || lbl_3_bss_16A0 == 7) {
                 node->direction = &node->directionStorage;
                 node->directionStorage.x = 1.0f;
@@ -1053,12 +1053,12 @@ void ballAnimationSubFun4(void) {
             }
             addDrawCallback(0, &lbl_3_data_69A0[drawBufferIndex]);
             if (lbl_80366158[0x28] == 0) {
-                if (lbl_3_bss_20C != 0) {
-                    lbl_3_bss_20C -= lbl_3_bss_20C > 0;
+                if (ballTrailFadeFrames != 0) {
+                    ballTrailFadeFrames -= ballTrailFadeFrames > 0;
                 } else if (--lbl_3_bss_208 != 0) {
-                    lbl_3_bss_16A8 -= lbl_3_bss_16A4;
+                    ballTrailAlpha -= ballTrailFadeStep;
                 } else {
-                    lbl_3_bss_16A8 = 0.0f;
+                    ballTrailAlpha = 0.0f;
                 }
             }
         }
@@ -1066,12 +1066,12 @@ void ballAnimationSubFun4(void) {
 }
 
 // .text:0x000678B8 size:0x190 mapped:0x806A694C
-void fn_3_678B8(void) {
+void ballTrail_update(void) {
     s32 idx = drawBufferIndex;
     s32 dir;
 
-    dir = (fn_3_67EF0(&lbl_3_bss_1630, 60, lbl_3_bss_520[idx], lbl_3_bss_320[idx],
-                      (u32)lbl_3_bss_16A8 | 0xFFFFFF00, lbl_3_data_6880[lbl_3_bss_16A0].width,
+    dir = (ballTrail_buildRibbon(&ballTrailPositions, 60, lbl_3_bss_520[idx], lbl_3_bss_320[idx],
+                      (u32)ballTrailAlpha | 0xFFFFFF00, ballTrailStyles[lbl_3_bss_16A0].width,
                       lbl_3_bss_260[idx], lbl_3_bss_220[idx], ((TrailDrawNode*)currentDrawingItem)->direction) +
            1) >> 1;
     lbl_3_bss_164C[drawBufferIndex][0].positions = lbl_3_bss_520[drawBufferIndex];
@@ -1133,27 +1133,27 @@ void setupBallTrailEffect(int type, u16 duration) {
 
     lbl_3_bss_16A0 = type;
     if (type == 10) {
-        lbl_3_data_6880[type].texture =
+        ballTrailStyles[type].texture =
             &g_SceneEffects.textures->records[lbl_3_data_6940[g_Pitcher.charID] + 0x21];
     } else if (type == 11) {
-        lbl_3_data_6880[type].texture =
+        ballTrailStyles[type].texture =
             &g_SceneEffects.textures->records[lbl_3_data_6940[g_Batter.charID] + 0x21];
     }
-    lbl_3_bss_16A8 = 255.0f;
+    ballTrailAlpha = 255.0f;
     if (duration == 0) {
-        lbl_3_bss_20C = -1;
-        lbl_3_bss_16A4 = 0.0f;
-    } else if (lbl_3_data_6880[type].texture != NULL) {
-        lbl_3_bss_20C = duration - 8;
+        ballTrailFadeFrames = -1;
+        ballTrailFadeStep = 0.0f;
+    } else if (ballTrailStyles[type].texture != NULL) {
+        ballTrailFadeFrames = duration - 8;
         lbl_3_bss_208 = 8;
-        lbl_3_bss_16A4 = 31.875f;
+        ballTrailFadeStep = 31.875f;
     } else {
-        lbl_3_bss_20C = 0;
+        ballTrailFadeFrames = 0;
         lbl_3_bss_208 = duration;
-        lbl_3_bss_16A4 = 255.0f / lbl_3_bss_208;
+        ballTrailFadeStep = 255.0f / lbl_3_bss_208;
     }
-    lbl_3_bss_204 = (TextureBody*)lbl_3_data_6880[type].texture;
-    fn_80023EEC(&lbl_3_bss_1630, lbl_3_bss_1360, lbl_3_data_6880[type].length);
+    ballTrailTexture = (TextureBody*)ballTrailStyles[type].texture;
+    fn_80023EEC(&ballTrailPositions, lbl_3_bss_1360, ballTrailStyles[type].length);
 
     buildTrailStrip();
     src = lbl_3_bss_11E0;
@@ -1172,29 +1172,29 @@ void setupBallTrailEffect(int type, u16 duration) {
 }
 
 // .text:0x000675B8 size:0x68 mapped:0x806A664C
-void fn_3_675B8(u16 frames) {
+void ballTrail_startFade(u16 frames) {
     if (frames == 0) {
         stopBallTrail();
     } else {
-        lbl_3_bss_16A4 = lbl_3_bss_16A8 / frames;
-        lbl_3_bss_20C = frames;
+        ballTrailFadeStep = ballTrailAlpha / frames;
+        ballTrailFadeFrames = frames;
     }
 }
 
 // .text:0x0006750C size:0xAC mapped:0x806A65A0
-void fn_3_6750C(TextureHeader* textures) {
+void ballTrail_initTextures(TextureHeader* textures) {
     int i;
 
     for (i = 1; i < 12; i++) {
-        lbl_3_data_6880[i].texture = &textures->records[(s32)lbl_3_data_6880[i].texture];
-        if (0.0f == lbl_3_data_6880[i].widthRatio) {
-            lbl_3_data_6880[i].widthRatio = 1.0f;
+        ballTrailStyles[i].texture = &textures->records[(s32)ballTrailStyles[i].texture];
+        if (0.0f == ballTrailStyles[i].widthRatio) {
+            ballTrailStyles[i].widthRatio = 1.0f;
         } else {
-            lbl_3_data_6880[i].widthRatio = lbl_3_data_6880[i].widthRatio / lbl_3_data_6880[i].width;
+            ballTrailStyles[i].widthRatio = ballTrailStyles[i].widthRatio / ballTrailStyles[i].width;
         }
-        lbl_3_data_6880[i].length = lbl_3_data_6880[i].length * 60 / 100;
-        if (lbl_3_data_6880[i].length < 2) {
-            lbl_3_data_6880[i].length = 2;
+        ballTrailStyles[i].length = ballTrailStyles[i].length * 60 / 100;
+        if (ballTrailStyles[i].length < 2) {
+            ballTrailStyles[i].length = 2;
         }
     }
     lbl_3_bss_169C = 0;

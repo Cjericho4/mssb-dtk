@@ -188,7 +188,7 @@ void replaceGameStructs_postReplay(int arg) {
     sound_crowd_EffectsStruct._24 = 1;
     transitionToReplay();
     sound_crowd_EffectsStruct._33 = 2;
-    fn_3_675B8(0);
+    ballTrail_startFade(0);
     pauseAnimations();
     pauseStateOnStadiums();
     fn_3_B902C();

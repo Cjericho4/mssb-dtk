@@ -16,7 +16,7 @@ Vec lbl_3_data_21C = {0.f, 0.f, 0.f};
 #define SAME_SIDE(a, b, c, d) \
     ((((*(u32*)&(a)) & (*(u32*)&(b))) | ((*(u32*)&(c)) & (*(u32*)&(d)))) & 0x80000000)
 
-BALL_COLLISION_TYPE fn_3_8D4(VecSrcDst* inVec, CollisionStruct* outCollision);
+BALL_COLLISION_TYPE checkStadiumBoundingBoxCollision(VecSrcDst* inVec, CollisionStruct* outCollision);
 
 // .text:0x000010E0 size:0x3C4 mapped:0x80640174
 BOOL checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGroup* _triangleGroup) {
@@ -281,7 +281,7 @@ BALL_COLLISION_TYPE checkCollision(VecSrcDst* inVec, CollisionStruct* outCollisi
 }
 
 // .text:0x000008D4 size:0x40 mapped:0x8063F968
-BALL_COLLISION_TYPE fn_3_8D4(VecSrcDst* inVec, CollisionStruct* outCollision) {
+BALL_COLLISION_TYPE checkStadiumBoundingBoxCollision(VecSrcDst* inVec, CollisionStruct* outCollision) {
     if (g_UNK_StadiumDetails.pCollisionBoxes_778 != NULL) {
         return didCollideWithBoundingBoxes(inVec, outCollision, g_UNK_StadiumDetails.pCollisionBoxes_778,
                                            g_UNK_StadiumDetails.numCollisionBoxes_77C);

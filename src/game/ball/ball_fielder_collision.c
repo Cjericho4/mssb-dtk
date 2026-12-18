@@ -79,7 +79,7 @@ typedef struct _DustParams {
     /*0x3C*/ s32 _3C;
 } DustParams; // size: 0x40
 
-DustParams lbl_3_data_2A408 = {
+DustParams fielderDustParams = {
     41, 120, 240, 40, 10, 80000, 10000, 15000, 10000, 300, 10, 60, 200, 55, 26, 0,
 };
 extern void* lbl_803CBD0C;
@@ -115,7 +115,7 @@ void processBallFielderCollision(u8 source) {
         }
     }
     if (isWorldPosOnScreen(&pos)) {
-        fn_3_16CC2C(&pos, source);
+        fielderDust_spawn(&pos, source);
     }
 }
 
@@ -138,7 +138,7 @@ u8 checkFielderCollisionPotential(f32 height, u8 fielderIndex) {
 }
 
 // .text:0x0016CC2C size:0x8AC mapped:0x807ABCC0
-void fn_3_16CC2C(Vec* pos, u8 source) {
+void fielderDust_spawn(Vec* pos, u8 source) {
     u8 scratch[0x60];
     int count;
     int sfx;
@@ -166,7 +166,7 @@ void fn_3_16CC2C(Vec* pos, u8 source) {
         if (added == NULL) {
             return;
         }
-        fn_3_16C878(pos, added, count);
+        fielderDust_initParticles(pos, added, count);
         tail = existing->particles;
         while (tail->next != NULL) {
             tail = tail->next;
@@ -174,10 +174,10 @@ void fn_3_16CC2C(Vec* pos, u8 source) {
         tail->next = added->particles;
         existing->count += added->count;
     } else {
-        emitter = allocParticleEffect(fn_3_16C548, 0x80, 0, count, TRUE, 0x1A);
+        emitter = allocParticleEffect(fielderDust_draw, 0x80, 0, count, TRUE, 0x1A);
         if (emitter != NULL) {
             emitter->count = count;
-            fn_3_16C878(pos, emitter, count);
+            fielderDust_initParticles(pos, emitter, count);
         } else {
             return;
         }
@@ -208,7 +208,7 @@ void fn_3_16CC2C(Vec* pos, u8 source) {
 }
 
 // .text:0x0016C878 size:0x3B4 mapped:0x807AB90C
-void fn_3_16C878(Vec* pos, DustEmitter* emitter, int count) {
+void fielderDust_initParticles(Vec* pos, DustEmitter* emitter, int count) {
     DustParticle* p = emitter->particles;
     u32 i = 0;
     f32 angle;
@@ -218,31 +218,31 @@ void fn_3_16C878(Vec* pos, DustEmitter* emitter, int count) {
     emitter->texture = lbl_803CBD0C;
     for (; p != NULL; p = p->next) {
         p->rotDir = 0;
-        p->vel.y = lbl_3_data_2A408.speedY / 100000.0f + (rand() % 100 - 50) / 1000.0;
+        p->vel.y = fielderDustParams.speedY / 100000.0f + (rand() % 100 - 50) / 1000.0;
         angle = 0.017453292f * (360.0 / count * i);
-        speed = lbl_3_data_2A408.speedXZ / 100000.0f + (rand() % 100 - 50) / 1000.0;
+        speed = fielderDustParams.speedXZ / 100000.0f + (rand() % 100 - 50) / 1000.0;
         p->vel.x = speed * (f32)cos(angle);
         p->vel.z = speed * (f32)sin(angle);
-        p->scaleX = p->scaleY = lbl_3_data_2A408.scale / 100000.0f;
+        p->scaleX = p->scaleY = fielderDustParams.scale / 100000.0f;
         p->pos.x = pos->x;
         p->pos.y = -pos->y;
         p->pos.z = pos->z;
-        p->rotSpeed = lbl_3_data_2A408.rotSpeed - (rand() % 5 + 1);
+        p->rotSpeed = fielderDustParams.rotSpeed - (rand() % 5 + 1);
         p->rot = 0.0f;
-        p->rotLimit = lbl_3_data_2A408.rotLimit - (rand() % 30 + 1);
+        p->rotLimit = fielderDustParams.rotLimit - (rand() % 30 + 1);
         p->rotDir = rand() % 2 * -2 + 1;
-        shade = rand() % lbl_3_data_2A408.shadeRange + 1;
-        p->color[0] = p->color[1] = p->color[2] = lbl_3_data_2A408.shadeBase + shade;
+        shade = rand() % fielderDustParams.shadeRange + 1;
+        p->color[0] = p->color[1] = p->color[2] = fielderDustParams.shadeBase + shade;
         p->alpha = 0xFF;
-        p->lifetime = lbl_3_data_2A408.lifetime;
-        p->_4D = lbl_3_data_2A408._00;
+        p->lifetime = fielderDustParams.lifetime;
+        p->_4D = fielderDustParams._00;
         p->_4E = 0;
         i++;
     }
 }
 
 // .text:0x0016C548 size:0x330 mapped:0x807AB5DC
-BOOL fn_3_16C548(DustEmitter* emitter) {
+BOOL fielderDust_draw(DustEmitter* emitter) {
     DustParticle* p;
     DustParticle** link;
     DustParticle* deadHead;
@@ -262,8 +262,8 @@ BOOL fn_3_16C548(DustEmitter* emitter) {
         if (p->lifetime != 0) {
             setParticleXform(p->scaleX, p->scaleY, p->rot);
             fn_80033CC8(p, (int)emitter->texture);
-            if (p->lifetime < lbl_3_data_2A408.fadeFrames) {
-                alpha = (int)p->alpha - 255.0f / lbl_3_data_2A408.fadeFrames;
+            if (p->lifetime < fielderDustParams.fadeFrames) {
+                alpha = (int)p->alpha - 255.0f / fielderDustParams.fadeFrames;
                 if (alpha < 0) {
                     alpha = 0;
                 }
@@ -275,10 +275,10 @@ BOOL fn_3_16C548(DustEmitter* emitter) {
             if (p->pos.y > 0.0f) {
                 p->pos.y = 0.0f;
             }
-            p->vel.x -= p->vel.x * (lbl_3_data_2A408.drag / 100000.0f);
-            p->vel.y -= p->vel.y * (lbl_3_data_2A408.drag / 100000.0f);
-            p->vel.z -= p->vel.z * (lbl_3_data_2A408.drag / 100000.0f);
-            p->vel.y -= lbl_3_data_2A408.gravity / 100000.0f;
+            p->vel.x -= p->vel.x * (fielderDustParams.drag / 100000.0f);
+            p->vel.y -= p->vel.y * (fielderDustParams.drag / 100000.0f);
+            p->vel.z -= p->vel.z * (fielderDustParams.drag / 100000.0f);
+            p->vel.y -= fielderDustParams.gravity / 100000.0f;
             p->rot = p->rotSpeed * p->rotDir + p->rot;
             if (p->rotLimit < p->rot * p->rotDir) {
                 p->rot = p->rotLimit * p->rotDir;

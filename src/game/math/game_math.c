@@ -128,7 +128,7 @@ f32 shortAngleF32ToRad(f32 ang) {
 }
 
 // .text:0x0009FD6C size:0x6C mapped:0x806DEE00
-s16 fn_3_9FD6C(s16 ang) {
+s16 normalizeAndClampAngle90(s16 ang) {
     ang = normalizeAngle(ang);
 
     if (ang > SANG_ANG_180) {
@@ -235,7 +235,7 @@ f32 game_atan2(f32 x, f32 y) {
 }
 
 // .text:0x0009FAA4 size:0x9C mapped:0x806DEB38
-f32 fn_3_9FAA4(f32 x, f32 y) {
+f32 atan2ShortAngleF32(f32 x, f32 y) {
     f32 v;
     if (x == 0) {
         if (y >= 0.f) {

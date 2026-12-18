@@ -1230,7 +1230,7 @@ extern void pitchingMachinePitching(u8 arg);
 extern BOOL particleGroupTypeExists(u8 id);
 extern void* allocParticleEffect(void* func, int a, int b, int c, int d, u8 e);
 extern int rand(void);
-extern u8 fn_3_8D4(VecSrcDst* seg, CollisionStruct* hit);
+extern u8 checkStadiumBoundingBoxCollision(VecSrcDst* seg, CollisionStruct* hit);
 extern void fn_8003A550(int idx, Vec* pos, Vec* vel, int flag);
 extern void fn_8003A6B0(int idx, void* arg, f32 a, f32 b);
 extern void fn_8003A848(int a, int b, int c);
@@ -1243,7 +1243,7 @@ extern void fn_80033B58(void* tex, int sub, int a, int b);
 extern void processStadiumFileObjects(u8* types, int count, u8* base, u32* out);
 extern void fn_8004B1B8(void* tex);
 extern void fn_80035750(void* a, void* b, int c);
-extern void fn_3_6750C(void* textures);
+extern void ballTrail_initTextures(void* textures);
 extern void convertTextureHeader(void* tex);
 extern void LoadActorLayout(void* layout);
 extern void convertGeometryAndSknHeader(void* geo, void* skn);
@@ -1622,7 +1622,7 @@ void maybeHudRelated(void) {
                 fn_8003A6B0(i, hud + 4, lbl_3_data_111C8[0][0], lbl_3_data_111C8[0][1]);
             }
         }
-        fn_3_6750C((void*)g_SceneEffects.texture);
+        ballTrail_initTextures((void*)g_SceneEffects.texture);
         g_SceneEffects.contactWordFiles = ARAMTransfer(&contactWordModelsFileDescriptor, 0, 0, 0);
         currentDrawingItem->func = contactWord_loadModels;
     }
@@ -2433,11 +2433,11 @@ void sunRelated(Mtx view) {
             if (g_UNK_StadiumDetails.numCollisionBoxes_77C != 0) {
                 memcpy(&seg.src, &fn_80052768_getCamera(0)->eye, sizeof(Vec));
                 memcpy(&seg.dst, &g_SceneEffects.sunPos, sizeof(Vec));
-                g_SceneEffects.sunVisible = fn_3_8D4(&seg, &hit);
+                g_SceneEffects.sunVisible = checkStadiumBoundingBoxCollision(&seg, &hit);
                 if (g_SceneEffects.sunVisible == 0) {
                     memcpy(&seg.dst, &fn_80052768_getCamera(0)->eye, sizeof(Vec));
                     memcpy(&seg.src, &g_SceneEffects.sunPos, sizeof(Vec));
-                    g_SceneEffects.sunVisible = fn_3_8D4(&seg, &hit);
+                    g_SceneEffects.sunVisible = checkStadiumBoundingBoxCollision(&seg, &hit);
                 }
             }
         }
