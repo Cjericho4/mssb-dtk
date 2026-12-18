@@ -250,7 +250,7 @@ extern MinigameRecords lbl_803616CC;
 extern DefaultResultEntry lbl_800E88C4[6][5];
 extern DefaultResultEntry lbl_800E8A2C[5];
 extern DefaultResultEntry lbl_800E8A68[5];
-extern E(u8, CHAR_ID) lbl_800E869C[32];
+extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 extern void clearStatRecord(MiniGrandPrixScoreInput* input);
 
 void fn_80064534(void) {
@@ -276,6 +276,6 @@ void fn_80064534(void) {
     }
     for (i = 0; i < 32; i++) {
         clearStatRecord(&lbl_803616CC.grandPrixBest[i]);
-        lbl_803616CC.grandPrixBest[i].charID = lbl_800E869C[i];
+        lbl_803616CC.grandPrixBest[i].charID = recordsCharacterToCharID[i];
     }
 }

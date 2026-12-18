@@ -19,7 +19,7 @@ void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 void fn_8006C2B4(void *dst, void *src);
 
 extern s16 lbl_2_data_1FD84[];
-extern u8 lbl_800E869C[];
+extern u8 recordsCharacterToCharID[];
 
 typedef struct {
     /* 0x0 */ void (*func)(TextScene *scene, TextHandleRec *rec);
@@ -1685,7 +1685,7 @@ void fn_2_587F8(void) {
             case 7:
                 if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-                        idx = lbl_800E869C[i];
+                        idx = recordsCharacterToCharID[i];
                         superstarFlagsPtr->starUnlocked[idx] = (superstarFlagsPtr->starUnlocked[idx] + 1) % 2;
                     }
                 }

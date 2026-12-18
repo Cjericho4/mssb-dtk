@@ -30,7 +30,7 @@ typedef struct TextFadeRecord {
 } TextFadeRecord;
 
 extern u8 *challengeState;
-extern E(u8, CHAR_ID) lbl_800E869C[32];
+extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 extern s16 lbl_2_data_2E80[][3];
 extern s16 lbl_2_data_20C38[];
 extern s16 lbl_2_data_20C58[];
@@ -736,7 +736,7 @@ void fn_2_65E50(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2:
         load_Icon(scene, rec->handle, 1, 0x43, rec->unk10);
-        if ((s32)status->flags[lbl_800E869C[rec->unk10]] == 1) {
+        if ((s32)status->flags[recordsCharacterToCharID[rec->unk10]] == 1) {
             setRecFrame(scene, rec, 0);
         } else {
             setRecFrame(scene, rec, 1 << 16);
@@ -963,7 +963,7 @@ void fn_2_65C84(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 2:
-        if ((s32)status->flags[lbl_800E869C[rec->unk10]] == 1) {
+        if ((s32)status->flags[recordsCharacterToCharID[rec->unk10]] == 1) {
             setRecFlag2(scene, rec);
             setRecFrame(scene, rec, 3 << 16);
         } else {
@@ -1034,7 +1034,7 @@ void fn_2_65850(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 2:
-        if ((s32)status->flags[lbl_800E869C[rec->unk10]] != 0) {
+        if ((s32)status->flags[recordsCharacterToCharID[rec->unk10]] != 0) {
             clearRecFlag2(scene, rec);
         } else {
             setRecFlag2(scene, rec);
@@ -2031,7 +2031,7 @@ void fn_2_61468(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2:
         load_Icon(scene, rec->handle, 1, 0x43, rec->unk10);
-        if ((s32)superstarFlagsPtr->starUnlocked[lbl_800E869C[rec->unk10]] == 1) {
+        if ((s32)superstarFlagsPtr->starUnlocked[recordsCharacterToCharID[rec->unk10]] == 1) {
             nodeSetFrame(nodeOf(scene, rec), 0);
         } else {
             nodeSetFrame(nodeOf(scene, rec), 0x10000);
@@ -2071,7 +2071,7 @@ void fn_2_612A8(TextScene *scene, TextHandleRec *rec) {
     case 0x25:
         break;
     case 2:
-        if ((s32)superstarFlagsPtr->starUnlocked[lbl_800E869C[rec->unk10]] == 1) {
+        if ((s32)superstarFlagsPtr->starUnlocked[recordsCharacterToCharID[rec->unk10]] == 1) {
             nodeShow(nodeOf(scene, rec));
             nodeSetPlayMode(nodeOf(scene, rec), 1);
         } else {
@@ -2111,7 +2111,7 @@ void fn_2_61104(TextScene *scene, TextHandleRec *rec) {
     case 0x25:
         break;
     case 2:
-        if ((s32)superstarFlagsPtr->starUnlocked[lbl_800E869C[rec->unk10]] == 1) {
+        if ((s32)superstarFlagsPtr->starUnlocked[recordsCharacterToCharID[rec->unk10]] == 1) {
             nodeHide(nodeOf(scene, rec));
         } else {
             nodeShow(nodeOf(scene, rec));
@@ -4116,7 +4116,7 @@ void fn_2_5A224(void) {
         updateRecordGridCursor();
         pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
-            if (status->flags[lbl_800E869C[menuWork->selectedCharacter]] != 0) {
+            if (status->flags[recordsCharacterToCharID[menuWork->selectedCharacter]] != 0) {
                 WAH(0x162600) = 0x10;
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 WCH(0x32) = 13;

@@ -207,7 +207,7 @@ MatchFileDescriptor CharacterChallengeMapModelFiles[NUM_CHOOSABLE_CHARACTERS] = 
 /*
  * Records screen character (menuWork->selectedCharacter, 0..31: one per
  * character, colour variants left out) -> CHAR_ID. Same values as the DOL's
- * lbl_800E869C. fn_2_8E6A4 indexes CharacterChallengeMapModelFiles through it.
+ * recordsCharacterToCharID. fn_2_8E6A4 indexes CharacterChallengeMapModelFiles through it.
  */
 E(u32, CHAR_ID) recordsCharacterToCharID_menus[32] = {
     CHAR_ID_MARIO, CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
@@ -260,7 +260,7 @@ typedef struct {
 
 extern MapModelState *menuWork;
 extern u8 lbl_2_data_3CD0[];
-extern E(u8, CHAR_ID) lbl_800E869C[32];
+extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 
 void setLITLightPtr(void *light);
 void *_OSAllocFromHeap(s32 alignment, s32 size);
@@ -645,7 +645,7 @@ void fn_2_8D9DC(s32 mode) {
             lbl_2_bss_340140->objects[i]->character = CHAR_ID_TOADSWORTH;
             break;
         case 2:
-            lbl_2_bss_340140->objects[i]->character = lbl_800E869C[menuWork->selectedRow];
+            lbl_2_bss_340140->objects[i]->character = recordsCharacterToCharID[menuWork->selectedRow];
             break;
         }
         modelSlot = i;
