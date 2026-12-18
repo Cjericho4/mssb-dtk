@@ -27,6 +27,8 @@ worked:
 - Count texture palette blocks in powers of two. The loop at 0x800B1F8C reads +0x18 and doubles r5 until 16 times r5 covers the entry count. GDLoadTlut takes r5 as its third argument.
 dead ends:
 - Local copies of ID, width and height and an inline scale helper leave register differences.
+- An ID local declared before or after map, initialised or assigned: same code. `map - 1` for the first index 97.18. ID as u32, map as s32: same code. ID as u8/u16 96.4, s8/s16 98.11. Dimensions as s32 98.88, u16 97.46.
+- The body as a static inline with its parameters in four different orders: 99.26 for every order.
 next: The target keeps the ID in r30 and the dimensions in r28 and r29. Check the map argument in the caller.
 
 ## fn_800B251C
