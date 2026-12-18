@@ -7,6 +7,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/UnknownHomes_Game.h"
 #include "stl/mem.h"
+#include "main/file/assets.h"
 
 typedef struct RepLoadState {
     /* 0x00 */ u32 bufSize;
@@ -27,7 +28,7 @@ typedef struct RepScene {
 } RepScene;
 
 u32 movie1FileDescriptorDebug[][4] = {
-    {0, 0x05233458, 0x12000, 0x05233458},
+    {ASSET_MOVIE_MOVIE1},
 };
 // Zero-filled and never referenced by code; part of this file's .data.
 u32 lbl_1_data_112E8[6] = {0};

@@ -28,6 +28,7 @@
 #include "Dolphin/rand.h"
 #include "stl/math.h"
 #include "stl/mem.h"
+#include "main/file/assets.h"
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
@@ -74,30 +75,30 @@ extern void LITXForm(void *light, Mtx m);
 static char gSkinTestModeNames[7][0x20] = {"CAMERA", "MODEL", "OFF", "ON", "MIX", "BONE_ONLY", "MODEL_ONLY"};
 
 static u32 SkinTestModelFiles[24][4] = {
-    {0x40B, 0x40021A48, 0xE67B800, 0x18844},
-    {0x40B, 0x4001C1FC, 0xE694800, 0x16E90},
-    {0x40B, 0x4001E21C, 0xE6AB800, 0x146D0},
-    {0x40B, 0x4001ED7C, 0xE6C0000, 0x11D04},
-    {0x40B, 0x40011A3C, 0xE6D2000, 0xA890},
-    {0x40B, 0x4001F938, 0xE6DD000, 0x158FC},
-    {0x40B, 0x4001A89C, 0xE6F3000, 0x1275C},
-    {0x40B, 0x4001C1FC, 0xE705800, 0x16E90},
-    {0x40B, 0x400347F8, 0xE71C800, 0x1432C},
-    {0x40B, 0x4002511C, 0xE731000, 0x1304C},
-    {0x40B, 0x4001A9C4, 0xE744800, 0x160C0},
-    {0x40B, 0x400253B4, 0xE75B000, 0x1CEB0},
-    {0x40B, 0x40016040, 0xE778000, 0xDCBC},
-    {0x40B, 0x4001B060, 0xE786000, 0x1235C},
-    {0x40B, 0x4002573C, 0xE798800, 0x1D2B0},
-    {0x40B, 0x40021FCC, 0xE7B6000, 0x16FBC},
-    {0x40B, 0x4000FEAC, 0xE7CD000, 0xB05C},
-    {0x40B, 0x400B0ADC, 0xE7D8800, 0x52EB0},
-    {0x40B, 0x400B0A88, 0xE82B800, 0x52E98},
-    {0x40B, 0x400B0ABC, 0xE87E800, 0x52EAC},
-    {0x40B, 0x400B0D7C, 0xE8D1800, 0x52F34},
-    {0x40B, 0x400AA97C, 0xE924800, 0x50DF4},
-    {0x40B, 0x4000289C, 0xE975800, 0x1C28},
-    {0x40B, 0x40006588, 0xE977800, 0x2F60},
+    {ASSET_PROP_MARIO00},
+    {ASSET_PROP_KOOPA_T00},
+    {ASSET_PROP_PEACH_TEST00},
+    {ASSET_PROP_STA},
+    {ASSET_PROP_B_MARIO},
+    {ASSET_PROP_DAISY_T00},
+    {ASSET_PROP_DYDY_T00},
+    {ASSET_PROP_KOOPA_T00_2},
+    {ASSET_PROP_WARIO},
+    {ASSET_PROP_HEIHACHI},
+    {ASSET_PROP_YOSHI00},
+    {ASSET_PROP_KOOPA_SKINTEST00},
+    {ASSET_PROP_B_MARIO00},
+    {ASSET_PROP_B_LUIGI00},
+    {ASSET_PROP_LUIGI00},
+    {ASSET_PROP_DYDY_SKIN_T00},
+    {ASSET_PROP_YAKYUKUN00},
+    {ASSET_PROP_TEST},
+    {ASSET_PROP_TEST_2},
+    {ASSET_PROP_TEST_3},
+    {ASSET_PROP_TEST_4},
+    {ASSET_PROP_TEST_5},
+    {ASSET_PROP_TEST_6},
+    {ASSET_PROP_TEST_7},
 };
 
 static DbgDrawEntry gSkinTestGridDraw[2] = {{0, skinTest_drawFloorGrid}, {0, NULL}};
