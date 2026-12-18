@@ -83,6 +83,16 @@ int returnScissorMode(void) {
     return scissorMode;
 }
 
+/* Never called. The original unit keeps 0.0f and 0.25f at the head of its float
+ * constants, ahead of those of the first function below that uses floats, so
+ * a function that used them was compiled at this point and left out of the
+ * final image. Its real body is not known; this one only uses the two values
+ * in that order. */
+static void unusedProjectionHelper(f32* out) {
+    out[0] = 0.0f;
+    out[1] = 0.25f;
+}
+
 /* Defined with an int-width result, while every caller (via
  * graphics/File_0x800527c4.h) sees a u8 return and truncates it; the header is
  * deliberately not included here so both views can coexist. */
