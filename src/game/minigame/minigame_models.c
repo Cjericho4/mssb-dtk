@@ -56,7 +56,7 @@ extern VecXYZ lbl_3_data_21A48;
 extern s16 lbl_3_data_21A04[8];
 extern VecXYZ pP_fielderStartPositions[4];
 extern VecXYZ pP_spawnerPositions[][4];
-extern UIRecordDescriptor lbl_3_data_69D0[];
+extern UIRecordDescriptor flameSpriteRecords[];
 extern u8 animRelated[0x124];
 
 static u32 MinigameCommonFiles_game[12] = { 0x40B, 0x40001640, 0x08EB4800, 0xC38, 0x40B, 0x400B2D00,
@@ -225,11 +225,11 @@ static u32 lbl_3_bss_B6B8;
 extern void fn_80035B50(int arg);
 extern void fn_3_5E60(void);
 extern void fn_80018B38(void);
-extern void fn_3_909B0(void);
-extern void fn_3_9081C(void);
+extern void soundBank_unloadStadium(void);
+extern void soundBank_unloadMinigame(void);
 extern void fn_80011B64(int player);
 extern void fn_800B993C(void);
-extern void cleanupCharacters(void);
+extern void soundBank_unloadMinigamePlayers(void);
 
 static inline void pmDisableWallBallEffects(void) {
     FX(0xFB).visible = FALSE;
@@ -442,7 +442,7 @@ void mm_UnloadModels(void) {
         fn_800ACFB0(PM_EFFECTS);
     }
     fn_800B993C();
-    cleanupCharacters();
+    soundBank_unloadMinigamePlayers();
     if (g_Minigame.retryInd == 0 || g_Minigame.grandPrixInd != 0) {
         mm_CleanupResources();
     }
@@ -461,8 +461,8 @@ void mm_CleanupResources(void) {
     cleanupMinigameResources();
     fn_3_5E60();
     fn_80018B38();
-    fn_3_909B0();
-    fn_3_9081C();
+    soundBank_unloadStadium();
+    soundBank_unloadMinigame();
     fn_80035B50(0x11);
 }
 
@@ -1392,7 +1392,7 @@ void mm_AddFlameSprites(void) {
     DrawingSceneStruct* node = currentDrawingItem;
     int i;
 
-    addGraphicsElementToScene(node, lbl_3_data_69D0);
+    addGraphicsElementToScene(node, flameSpriteRecords);
     for (i = 0; i < (s32)ARRAY_SIZE(SD.fireBarFlame); i++) {
         ((UIRecord*)graphicsRelatedArray[((MenuScene*)node)->firstHandle + i].object)->frame = 0x20000;
     }

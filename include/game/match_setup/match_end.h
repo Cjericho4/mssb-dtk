@@ -25,11 +25,11 @@ typedef struct {
     u32 _C;
 } MatchEndFile;
 
-int fn_3_5B220(int arg0);
-void fn_3_5B368(void);
+int endGame_memoryCardSaveStep(int arg0);
+void endGame_resetSaveStage(void);
 int exitMenu_main(u16 buttons);
-void fn_3_5B408(void);
-void fn_3_5B41C(void);
+void exitMenu_resetFrame(void);
+void awardChallengeCoins(void);
 void startChallengeModeMatch(void);
 void endOfGame_menuControl(void);
 void matchEndGameScreenFunction(void);

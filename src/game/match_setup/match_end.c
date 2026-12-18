@@ -92,7 +92,7 @@ void matchEndGameScreenFunction(void) {
         g_GameLogic._118 = 0;
         g_GameLogic._11A = -1;
         if (!g_d_GameSettings.exhibitionMatchInd) {
-            fn_3_5B41C();
+            awardChallengeCoins();
         }
         g_GameLogic._125 = 1;
         break;
@@ -150,7 +150,7 @@ void matchEndGameScreenFunction(void) {
         }
         break;
     case 6:
-        if (fn_3_5B220(0) != 0) {
+        if (endGame_memoryCardSaveStep(0) != 0) {
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic._125 = 7;
         }
@@ -367,7 +367,7 @@ void startChallengeModeMatch(void) {
 }
 
 // .text:0x0005B41C size:0x184 mapped:0x8069A4B0
-void fn_3_5B41C(void) {
+void awardChallengeCoins(void) {
     int result = 2;
     int diff;
 
@@ -393,7 +393,7 @@ void fn_3_5B41C(void) {
 }
 
 // .text:0x0005B408 size:0x14 mapped:0x8069A49C
-void fn_3_5B408(void) {
+void exitMenu_resetFrame(void) {
     g_GameLogic.frame_exitMenuShowing = 0;
 }
 
@@ -418,13 +418,13 @@ int exitMenu_main(u16 buttons) {
 }
 
 // .text:0x0005B368 size:0x18 mapped:0x8069A3FC
-void fn_3_5B368(void) {
+void endGame_resetSaveStage(void) {
     g_GameLogic.frames_memoryCardWriteOnMVP = 0;
     g_GameLogic.endGameStage = 0;
 }
 
 // .text:0x0005B220 size:0x148 mapped:0x8069A2B4
-int fn_3_5B220(int arg0) {
+int endGame_memoryCardSaveStep(int arg0) {
     if (g_GameLogic.frames_memoryCardWriteOnMVP < 0x7FFE) {
         g_GameLogic.frames_memoryCardWriteOnMVP++;
     } else {

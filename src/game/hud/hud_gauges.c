@@ -42,7 +42,7 @@ extern u16 starGuageIconIDs[];
 extern u8 lbl_3_data_D250[];
 
 
-extern void fn_3_972A0(DrawingSceneStruct* node, int slot, int handle, int digit);
+extern void setHudRecordSlotState(DrawingSceneStruct* node, int slot, int handle, int digit);
 
 // The scene node's view of its record span in graphicsRelatedArray, and the
 // gauge-animation state the node's own func keeps between frames.
@@ -348,23 +348,23 @@ void scoreInningHud_update(void) {
 // .text:0x0009B108 size:0x218 mapped:0x806DA19C
 void scoreInningHud_setScoreDigits(DrawingSceneStruct* node) {
     if (g_Scores.scores[0].total >= 10) {
-        fn_3_972A0(node, 11, 4, g_Scores.scores[0].total % 10);
-        fn_3_972A0(node, 12, 3, g_Scores.scores[0].total / 10);
-        fn_3_972A0(node, 11, 10, g_Scores.scores[0].total % 10);
-        fn_3_972A0(node, 12, 9, g_Scores.scores[0].total / 10);
+        setHudRecordSlotState(node, 11, 4, g_Scores.scores[0].total % 10);
+        setHudRecordSlotState(node, 12, 3, g_Scores.scores[0].total / 10);
+        setHudRecordSlotState(node, 11, 10, g_Scores.scores[0].total % 10);
+        setHudRecordSlotState(node, 12, 9, g_Scores.scores[0].total / 10);
     } else {
-        fn_3_972A0(node, 10, 1, g_Scores.scores[0].total);
-        fn_3_972A0(node, 10, 7, g_Scores.scores[0].total);
+        setHudRecordSlotState(node, 10, 1, g_Scores.scores[0].total);
+        setHudRecordSlotState(node, 10, 7, g_Scores.scores[0].total);
     }
 
     if (g_Scores.scores[1].total >= 10) {
-        fn_3_972A0(node, 14, 6, g_Scores.scores[1].total % 10);
-        fn_3_972A0(node, 15, 5, g_Scores.scores[1].total / 10);
-        fn_3_972A0(node, 14, 12, g_Scores.scores[1].total % 10);
-        fn_3_972A0(node, 15, 11, g_Scores.scores[1].total / 10);
+        setHudRecordSlotState(node, 14, 6, g_Scores.scores[1].total % 10);
+        setHudRecordSlotState(node, 15, 5, g_Scores.scores[1].total / 10);
+        setHudRecordSlotState(node, 14, 12, g_Scores.scores[1].total % 10);
+        setHudRecordSlotState(node, 15, 11, g_Scores.scores[1].total / 10);
     } else {
-        fn_3_972A0(node, 13, 2, g_Scores.scores[1].total);
-        fn_3_972A0(node, 13, 8, g_Scores.scores[1].total);
+        setHudRecordSlotState(node, 13, 2, g_Scores.scores[1].total);
+        setHudRecordSlotState(node, 13, 8, g_Scores.scores[1].total);
     }
 }
 

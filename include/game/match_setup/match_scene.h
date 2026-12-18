@@ -5,7 +5,7 @@
 #include "Unknown/File_0x800b0a14.h"
 
 void manageEventStates(void);
-void fn_3_972A0(DrawingSceneStruct* node, int slot, int handle, int state);
+void setHudRecordSlotState(DrawingSceneStruct* node, int slot, int handle, int state);
 void unregisterMatchHudObjects(void);
 void animateMatchScene(void);
 void initAnimStruct(void);

@@ -40,7 +40,7 @@ extern u8 challengeTransitionPortraitIDs[];
 extern u8 lbl_8037169C[];
 void fn_3_AE900(void);
 void fn_3_ADEDC(void);
-void fn_3_5B408(void);
+void exitMenu_resetFrame(void);
 void initFielders(void);
 void setPitcherStatsToInMemPitcher(int arg0);
 void fn_80035B50(int arg0);
@@ -51,7 +51,7 @@ extern void fn_3_FBD58(void);
 
 void loadPauseMenu(void);
 void fn_3_AE334(void);
-void fn_3_ADA3C(void);
+void pauseMenu_resumeAfterLineupChange(void);
 void positionSwap(void);
 void controlOptionsMenu(void);
 void positionSwapScreenInputs(void);
@@ -95,7 +95,7 @@ void setPausedTo0AndOtherStateVars(void) {
     pauseControl._1D7 = 0;
 }
 
-void fn_3_AFD80(int arg0) {
+void pauseMenu_setScreen(int arg0) {
     pauseControl._1D1 = arg0;
     pauseControl.state = 0;
     pauseControl.counter = 0;
@@ -103,7 +103,7 @@ void fn_3_AFD80(int arg0) {
     pauseControl._010 = 0;
 }
 
-BOOL fn_3_AFD48(int arg0) {
+BOOL pauseMenu_simulateButton(int arg0) {
     if (pauseControl._206 <= 0) {
         pauseControl._004[0] = arg0;
         pauseControl._004[1] = arg0;
@@ -158,7 +158,7 @@ void match_checkForPause(void) {
         return;
     }
     pauseControl.isPaused = TRUE;
-    fn_3_AFD80(0);
+    pauseMenu_setScreen(0);
     QueueTextToDisplay(0xE, 0);
     sound_crowd_EffectsStruct._2A = TRUE;
     sound_crowd_EffectsStruct._24 = 0x3B;
@@ -200,7 +200,7 @@ void transitionToPauseScreen(void) {
     }
 }
 
-void fn_3_AF5A4(void) {
+void pauseMenu_update(void) {
     if (pauseControl.counter < 0x7FFE) {
         pauseControl.counter = pauseControl.counter + 1;
     } else {
@@ -237,7 +237,7 @@ void fn_3_AF5A4(void) {
         fn_3_AE334();
         break;
     case 3:
-        fn_3_ADA3C();
+        pauseMenu_resumeAfterLineupChange();
         break;
     case 4:
     case 7:
@@ -254,7 +254,7 @@ void fn_3_AF5A4(void) {
         fn_3_AEC50();
         break;
     case 10:
-        fn_3_AE770();
+        pauseMenu_resumeMatch();
         break;
     case 11:
     case 14:
@@ -271,7 +271,7 @@ void fn_3_AF5A4(void) {
 }
 
 // Pairs the next pitcher and fielder lineup entries with their actor loads.
-void fn_3_AF428(void) {
+void pauseMenu_loadChangedPitcherAndCatcher(void) {
     if (pauseControl.pendingPitcher >= 0) {
         if (pauseControl.loadedPitcher == pauseControl.pendingPitcher) {
             pauseControl.pendingPitcher = -1;
@@ -331,7 +331,7 @@ void loadPauseMenu(void) {
             }
         }
 
-        fn_3_AEFF8();
+        pauseMenu_initPitcherCatcherSlots();
 
         pauseControl.cursor = 0;
         pauseControl._206 = 0xD;
@@ -367,7 +367,7 @@ void loadPauseMenu(void) {
     }
 }
 
-void fn_3_AEFF8(void) {
+void pauseMenu_initPitcherCatcherSlots(void) {
     int i;
 
     pauseControl.pendingPitcher = -1;
@@ -424,7 +424,7 @@ void fn_3_AEC50(void) {
     case 4:
         switch (lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 9]) {
         case 0:
-            fn_3_AFD80(0xA);
+            pauseMenu_setScreen(0xA);
             break;
         }
         pauseControl._1D9 = 2;
@@ -438,20 +438,20 @@ void fn_3_AEC50(void) {
         result = lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 9];
         switch (result) {
         case 3:
-            fn_3_AFD80(0xB);
+            pauseMenu_setScreen(0xB);
             break;
         case 5:
             pauseControl._220 = 0;
-            fn_3_AFD80(0xD);
+            pauseMenu_setScreen(0xD);
             break;
         case 4:
-            fn_3_AFD80(0xC);
+            pauseMenu_setScreen(0xC);
             break;
         case 1:
-            fn_3_AFD80(0xE);
+            pauseMenu_setScreen(0xE);
             break;
         case 2:
-            fn_3_AFD80(0xF);
+            pauseMenu_setScreen(0xF);
             break;
         }
         break;
@@ -513,7 +513,7 @@ void fn_3_AE900(void) {
     if (pauseControl._004[1] & INPUT_BUTTON_A) {
         switch (lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 9]) {
         case 6:
-            fn_3_5B408();
+            exitMenu_resetFrame();
             pauseControl.state = 7;
             pauseMenu_playSound(0x1B8, 1);
             break;
@@ -582,7 +582,7 @@ void fn_3_AE900(void) {
     }
 }
 
-void fn_3_AE770(void) {
+void pauseMenu_resumeMatch(void) {
     int i;
 
     if (pauseControl.counter <= 1) {
@@ -646,7 +646,7 @@ void fn_3_AE334(void) {
     case 4:
         switch (lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 1]) {
         case 0:
-            fn_3_AFD80(3);
+            pauseMenu_setScreen(3);
             break;
         }
         pauseControl._1D9 = 2;
@@ -660,20 +660,20 @@ void fn_3_AE334(void) {
         result = lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 1];
         switch (result) {
         case 3:
-            fn_3_AFD80(4);
+            pauseMenu_setScreen(4);
             break;
         case 5:
             pauseControl._220 = TRUE;
-            fn_3_AFD80(6);
+            pauseMenu_setScreen(6);
             break;
         case 4:
-            fn_3_AFD80(5);
+            pauseMenu_setScreen(5);
             break;
         case 1:
-            fn_3_AFD80(7);
+            pauseMenu_setScreen(7);
             break;
         case 2:
-            fn_3_AFD80(8);
+            pauseMenu_setScreen(8);
             break;
         }
         break;
@@ -759,7 +759,7 @@ void fn_3_ADEDC(void) {
     if (pauseControl._004[1] & INPUT_BUTTON_A) {
         switch (lbl_3_data_F918[(flag << 4) + pauseControl.cursor + 1]) {
         case 6:
-            fn_3_5B408();
+            exitMenu_resetFrame();
             pauseControl.state = 7;
             break;
         case 1:
@@ -829,12 +829,12 @@ void fn_3_ADEDC(void) {
     }
 }
 
-void fn_3_ADA3C(void) {
+void pauseMenu_resumeAfterLineupChange(void) {
     int i;
 
     if (pauseControl.state == 0) {
         fn_80035B50(0x13);
-        fn_3_AD2A0();
+        pauseMenu_applyFieldingPositions();
         animRelated[0x9B] = 0;
         pauseControl.state = pauseControl.state + 1;
     } else if (pauseControl.state == 1) {
@@ -844,7 +844,7 @@ void fn_3_ADA3C(void) {
             pauseControl.state = pauseControl.state + 1;
         }
     } else if (pauseControl.state == 2) {
-        fn_3_AF428();
+        pauseMenu_loadChangedPitcherAndCatcher();
         if (pauseControl.pendingPitcher >= 0 || pauseControl.loadingPitcher >= 0 ||
             pauseControl.pendingCatcher >= 0 || pauseControl.loadingCatcher >= 0) {
             return;
@@ -903,9 +903,9 @@ void positionSwap(void) {
     case 6:
         if (pauseControl._12 > 0x14) {
             if (pauseControl._1D1 == 0xB || pauseControl._1D1 == 0xE || pauseControl._1D1 == 0xF) {
-                fn_3_AFD80(9);
+                pauseMenu_setScreen(9);
             } else {
-                fn_3_AFD80(2);
+                pauseMenu_setScreen(2);
             }
         }
         break;
@@ -1045,7 +1045,7 @@ void positionSwapScreenInputs(void) {
 }
 
 // Copy defensive assignments back to the lineup and update the pitcher slot.
-void fn_3_AD2A0(void) {
+void pauseMenu_applyFieldingPositions(void) {
     int pitcherId;
     int i;
     int j;
@@ -1108,9 +1108,9 @@ void pauseMenuControl(int side) {
         break;
     case 6:
         if (side == 0) {
-            fn_3_AFD80(2);
+            pauseMenu_setScreen(2);
         } else {
-            fn_3_AFD80(9);
+            pauseMenu_setScreen(9);
         }
         break;
     }
@@ -1240,7 +1240,7 @@ void howToPlayScreen(void) {
         }
         break;
     case 4:
-        fn_3_AC9F8();
+        howToPlay_handleInput();
         pauseControl._12 = 0;
         break;
     case 5:
@@ -1254,16 +1254,16 @@ void howToPlayScreen(void) {
             SetGameStatus(GAME_STATUS_PAUSED);
         } else {
             if (pauseControl._1D8 == FALSE) {
-                fn_3_AFD80(2);
+                pauseMenu_setScreen(2);
             } else {
-                fn_3_AFD80(9);
+                pauseMenu_setScreen(9);
             }
         }
         break;
     }
 }
 
-void fn_3_AC9F8(void) {
+void howToPlay_handleInput(void) {
     if (animRelated[0xC3] == FALSE) {
         if (pauseControl._004[1] & INPUT_BUTTON_B) {
             pauseControl.state = 5;

@@ -53,7 +53,7 @@ typedef struct {
     f32 rollingSpeedKept;
 } BallBounceConstants;
 extern BallBounceConstants ballBounceConstants[7];
-extern BallBounceConstants lbl_3_data_4414;
+extern BallBounceConstants toyFieldPadBounceConstants;
 extern f32 lbl_3_data_4604;
 extern u8 lbl_3_data_4608;
 extern f32 lbl_3_data_4428[7];
@@ -980,7 +980,7 @@ void estimateAndSetFutureCoords(int mode) {
                         kind = g_Ball.collisionCode & 0x7F;
                         gameMode = g_d_GameSettings.GameModeSelected;
                         if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
-                            yVel *= lbl_3_data_4414.y1stBounceSpeedKept;
+                            yVel *= toyFieldPadBounceConstants.y1stBounceSpeedKept;
                         } else {
                             yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
                         }
@@ -995,9 +995,9 @@ void estimateAndSetFutureCoords(int mode) {
                         gameMode = g_d_GameSettings.GameModeSelected;
                         if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                             if (framesOnGround == 0) {
-                                yVel *= lbl_3_data_4414.y1stBounceSpeedKept;
+                                yVel *= toyFieldPadBounceConstants.y1stBounceSpeedKept;
                             } else {
-                                yVel *= lbl_3_data_4414.yOtherBouncesSpeedKept;
+                                yVel *= toyFieldPadBounceConstants.yOtherBouncesSpeedKept;
                             }
                         } else if (framesOnGround == 0) {
                             yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
@@ -1012,11 +1012,11 @@ void estimateAndSetFutureCoords(int mode) {
                         }
                         if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                             if (notMoving) {
-                                xVel *= lbl_3_data_4414.rollingSpeedKept;
-                                zVel *= lbl_3_data_4414.rollingSpeedKept;
+                                xVel *= toyFieldPadBounceConstants.rollingSpeedKept;
+                                zVel *= toyFieldPadBounceConstants.rollingSpeedKept;
                             } else {
-                                xVel *= lbl_3_data_4414.xOtherBouncesSpeedKept;
-                                zVel *= lbl_3_data_4414.xOtherBouncesSpeedKept;
+                                xVel *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
+                                zVel *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
                             }
                         } else if (notMoving) {
                             xVel *= ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
@@ -1031,9 +1031,9 @@ void estimateAndSetFutureCoords(int mode) {
                     gameMode = g_d_GameSettings.GameModeSelected;
                     if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                         if (framesOnGround == 0) {
-                            yVel *= lbl_3_data_4414.y1stBounceSpeedKept;
+                            yVel *= toyFieldPadBounceConstants.y1stBounceSpeedKept;
                         } else {
-                            yVel *= lbl_3_data_4414.yOtherBouncesSpeedKept;
+                            yVel *= toyFieldPadBounceConstants.yOtherBouncesSpeedKept;
                         }
                     } else if (framesOnGround == 0) {
                         yVel *= ballBounceConstants[g_d_GameSettings.StadiumID].y1stBounceSpeedKept;
@@ -1048,11 +1048,11 @@ void estimateAndSetFutureCoords(int mode) {
                     }
                     if (gameMode == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                         if (notMoving) {
-                            xVel *= lbl_3_data_4414.rollingSpeedKept;
-                            zVel *= lbl_3_data_4414.rollingSpeedKept;
+                            xVel *= toyFieldPadBounceConstants.rollingSpeedKept;
+                            zVel *= toyFieldPadBounceConstants.rollingSpeedKept;
                         } else {
-                            xVel *= lbl_3_data_4414.xOtherBouncesSpeedKept;
-                            zVel *= lbl_3_data_4414.xOtherBouncesSpeedKept;
+                            xVel *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
+                            zVel *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
                         }
                     } else if (notMoving) {
                         xVel *= ballBounceConstants[g_d_GameSettings.StadiumID].rollingSpeedKept;
@@ -2186,9 +2186,9 @@ void processBallInAir_Landed(void) {
         g_Ball.physicsSubstruct.velocity.z = g_Ball.savedVelocity.z;
         g_Ball.knockoutProcessedFlag = 0;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && collisionKind >= 0x70 && collisionKind < 0x79) {
-        g_Ball.physicsSubstruct.velocity.x *= lbl_3_data_4414.x1stBounceSpeedKept;
+        g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.x1stBounceSpeedKept;
         g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy = 0;
-        g_Ball.physicsSubstruct.velocity.z *= lbl_3_data_4414.x1stBounceSpeedKept;
+        g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.x1stBounceSpeedKept;
     } else {
         g_Ball.physicsSubstruct.velocity.x *= ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
         g_Ball.physicsSubstruct.velocity.z *= ballBounceConstants[g_d_GameSettings.StadiumID].x1stBounceSpeedKept;
@@ -2235,11 +2235,11 @@ void processLandedBallBouncing(void) {
         g_Ball.knockoutProcessedFlag = 0;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && collisionKind >= 0x70 && collisionKind < 0x79) {
         if (isRolling != 0) {
-            g_Ball.physicsSubstruct.velocity.x *= lbl_3_data_4414.rollingSpeedKept;
-            g_Ball.physicsSubstruct.velocity.z *= lbl_3_data_4414.rollingSpeedKept;
+            g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.rollingSpeedKept;
+            g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.rollingSpeedKept;
         } else {
-            g_Ball.physicsSubstruct.velocity.x *= lbl_3_data_4414.xOtherBouncesSpeedKept;
-            g_Ball.physicsSubstruct.velocity.z *= lbl_3_data_4414.xOtherBouncesSpeedKept;
+            g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
+            g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
         }
     } else {
         if (isRolling != 0) {
@@ -2418,9 +2418,9 @@ void handleBallBounceAndRoll(f32* verticalVelocity, int bounceFrameCount, u8* ba
         processFielderAutoCatch();
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && collisionKind >= 0x70 && collisionKind < 0x79) {
         if (bounceFrameCount == 0) {
-            *verticalVelocity = *verticalVelocity * lbl_3_data_4414.y1stBounceSpeedKept;
+            *verticalVelocity = *verticalVelocity * toyFieldPadBounceConstants.y1stBounceSpeedKept;
         } else {
-            *verticalVelocity = *verticalVelocity * lbl_3_data_4414.yOtherBouncesSpeedKept;
+            *verticalVelocity = *verticalVelocity * toyFieldPadBounceConstants.yOtherBouncesSpeedKept;
         }
     } else {
         if (bounceFrameCount == 0) {
@@ -2638,11 +2638,11 @@ void ballCollisionLogic(void) {
                 g_Ball.knockoutProcessedFlag = 0;
             } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                 if (isRolling != 0) {
-                    g_Ball.physicsSubstruct.velocity.x *= lbl_3_data_4414.rollingSpeedKept;
-                    g_Ball.physicsSubstruct.velocity.z *= lbl_3_data_4414.rollingSpeedKept;
+                    g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.rollingSpeedKept;
+                    g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.rollingSpeedKept;
                 } else {
-                    g_Ball.physicsSubstruct.velocity.x *= lbl_3_data_4414.xOtherBouncesSpeedKept;
-                    g_Ball.physicsSubstruct.velocity.z *= lbl_3_data_4414.xOtherBouncesSpeedKept;
+                    g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
+                    g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
                 }
             } else {
                 if (isRolling != 0) {
@@ -2674,11 +2674,11 @@ void ballCollisionLogic(void) {
                     g_Ball.knockoutProcessedFlag = 0;
                 } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                     if (isRolling != 0) {
-                        g_Ball.physicsSubstruct.velocity.x *= lbl_3_data_4414.rollingSpeedKept;
-                        g_Ball.physicsSubstruct.velocity.z *= lbl_3_data_4414.rollingSpeedKept;
+                        g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.rollingSpeedKept;
+                        g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.rollingSpeedKept;
                     } else {
-                        g_Ball.physicsSubstruct.velocity.x *= lbl_3_data_4414.xOtherBouncesSpeedKept;
-                        g_Ball.physicsSubstruct.velocity.z *= lbl_3_data_4414.xOtherBouncesSpeedKept;
+                        g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
+                        g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
                     }
                 } else {
                     if (isRolling != 0) {
@@ -2703,11 +2703,11 @@ void ballCollisionLogic(void) {
                     g_Ball.knockoutProcessedFlag = 0;
                 } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && kind >= 0x70 && kind < 0x79) {
                     if (isRolling != 0) {
-                        g_Ball.physicsSubstruct.velocity.x *= lbl_3_data_4414.rollingSpeedKept;
-                        g_Ball.physicsSubstruct.velocity.z *= lbl_3_data_4414.rollingSpeedKept;
+                        g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.rollingSpeedKept;
+                        g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.rollingSpeedKept;
                     } else {
-                        g_Ball.physicsSubstruct.velocity.x *= lbl_3_data_4414.xOtherBouncesSpeedKept;
-                        g_Ball.physicsSubstruct.velocity.z *= lbl_3_data_4414.xOtherBouncesSpeedKept;
+                        g_Ball.physicsSubstruct.velocity.x *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
+                        g_Ball.physicsSubstruct.velocity.z *= toyFieldPadBounceConstants.xOtherBouncesSpeedKept;
                     }
                 } else {
                     if (isRolling != 0) {

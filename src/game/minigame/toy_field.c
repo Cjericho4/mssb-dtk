@@ -67,14 +67,14 @@ extern void howToPlayScreen(void);
 extern int fn_3_59AE4(void);
 extern void loadToyFieldCharacterFiles(void);
 extern int fn_80016F7C(void);
-extern int fn_3_90DD8(void);
+extern int soundBank_loadMinigamePlayersStep(void);
 extern int camScript_isFinished(void);
 extern u8 lbl_3_data_21270;
 extern u8 us80893314[8];
 extern u8 animRelated[0x124];
 extern void minigamePauseHelpUpdate(void);
 extern void minigame_rankPlayers(u8 (*order)[2], int mode);
-extern void fn_3_AFD80(int arg0);
+extern void pauseMenu_setScreen(int arg0);
 extern void fn_3_FBD58(void);
 extern void camScript_stop(void);
 
@@ -640,7 +640,7 @@ void toyFieldGameStartMovie(void) {
         sound_crowd_EffectsStruct._2C = 0;
         break;
     case 4:
-        if (fn_3_90DD8() != 0) {
+        if (soundBank_loadMinigamePlayersStep() != 0) {
             g_GameLogic._125 = 6;
         }
         break;
@@ -1310,7 +1310,7 @@ void toyFieldCheckForPause(void) {
             (g_Controls[port].newButtonInput & INPUT_BUTTON_START)) {
             pauseControl.isPaused = 1;
             pauseControl.port = g_Minigame.minigameControlStruct[0].characterIndex[i];
-            fn_3_AFD80(0);
+            pauseMenu_setScreen(0);
             QueueTextToDisplay(14, 0);
             break;
         }
@@ -1322,7 +1322,7 @@ void toyFieldWaitForPause(void) {
     SATURATING_INCREMENT(pauseControl.counter);
     highLevelSimulationFlag[0] = TRUE;
     if (pauseControl.counter > 60) {
-        fn_3_AFD80(1);
+        pauseMenu_setScreen(1);
         SetGameStatus(GAME_STATUS_PAUSED);
     } else {
         miniGameFielding();
@@ -1422,7 +1422,7 @@ void toyFieldPauseMenuInput(void) {
             pauseControl.state = 6;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         } else if (pauseControl.cursor == 3) {
-            fn_3_5B408();
+            exitMenu_resetFrame();
             pauseControl.state = 9;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
         }
@@ -1535,7 +1535,7 @@ void toyFieldPostMenuInput(void) {
     if (pressed) {
         pauseControl.port = pressed - 1;
         if (pauseControl.cursor == 2) {
-            fn_3_5B408();
+            exitMenu_resetFrame();
             pauseControl.state = 9;
         } else {
             pauseControl.state = 4;

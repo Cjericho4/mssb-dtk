@@ -44,11 +44,11 @@ extern void fn_8001AAA4(void);
 extern void fn_3_6AEC0(void);
 extern void fn_800216F8(u8 id, void* callback);
 extern void fn_3_90764(void);
-extern void fn_3_90798(void);
-extern void fn_3_90F48(void);
-extern void fn_3_910AC(void);
+extern void soundBank_pushStadiumGroup(void);
+extern void soundBank_pushCharacterGroup(void);
+extern void soundBank_pushMinigameGroups(void);
 extern void fn_3_91064(void);
-extern void fn_3_906FC(void);
+extern void sound_relocateSoundTables(void);
 extern int fn_3_90928(void);
 extern void stadiumSetupRelated(void);
 extern void practice_loadCharacterData(void);
@@ -169,7 +169,7 @@ void fn_3_5A28C(void) {
         break;
     case 2:
         item->state = 0;
-        fn_800216F8(1, fn_3_910AC);
+        fn_800216F8(1, soundBank_pushMinigameGroups);
         g_UnkSimulation_31AC0.step++;
         break;
     case 3:
@@ -180,7 +180,7 @@ void fn_3_5A28C(void) {
         break;
     case 4: {
         s16 charID = findCharacterID(getRosterSlotCharID(audioFileDescriptors[0x39A]));
-        fn_800216F8(charID + 5, fn_3_90F48);
+        fn_800216F8(charID + 5, soundBank_pushCharacterGroup);
         g_UnkSimulation_31AC0.step++;
         break;
     }
@@ -197,7 +197,7 @@ void fn_3_5A28C(void) {
         }
         break;
     case 6:
-        fn_800216F8(g_d_GameSettings.StadiumID + 0x27, fn_3_90798);
+        fn_800216F8(g_d_GameSettings.StadiumID + 0x27, soundBank_pushStadiumGroup);
         g_UnkSimulation_31AC0.step++;
         break;
     case 7:
@@ -250,12 +250,12 @@ void fn_3_5A28C(void) {
         break;
     case 18:
         if (lbl_803C6CF8[0x715] == 1) {
-            fn_3_906FC();
+            sound_relocateSoundTables();
             g_UnkSimulation_31AC0.step++;
         }
         break;
     default:
-        item->func = fn_3_5AE0C;
+        item->func = initMatchAndStartSimulation;
         break;
     }
 }
@@ -272,7 +272,7 @@ void fn_3_59F40(void) {
         break;
     case 1:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-            fn_800216F8(0x2D, fn_3_90798);
+            fn_800216F8(0x2D, soundBank_pushStadiumGroup);
         } else {
             fn_800216F8(0x2E, fn_3_90764);
         }
@@ -290,7 +290,7 @@ void fn_3_59F40(void) {
         break;
     case 4:
         if (lbl_803C6CF8[0x715] == 1) {
-            fn_3_906FC();
+            sound_relocateSoundTables();
             g_UnkSimulation_31AC0.step++;
         }
         break;
@@ -365,7 +365,7 @@ void fn_3_59F40(void) {
         }
         break;
     case 18:
-        item->func = fn_3_5AE0C;
+        item->func = initMatchAndStartSimulation;
         break;
     }
 }
@@ -387,7 +387,7 @@ void fn_3_59C2C(void) {
         }
         break;
     case 2:
-        fn_800216F8(g_d_GameSettings.StadiumID + 0x27, fn_3_90798);
+        fn_800216F8(g_d_GameSettings.StadiumID + 0x27, soundBank_pushStadiumGroup);
         g_UnkSimulation_31AC0.step++;
         break;
     case 3:
@@ -427,7 +427,7 @@ void fn_3_59C2C(void) {
         break;
     case 10:
         if (lbl_803C6CF8[0x715] == 1) {
-            fn_3_906FC();
+            sound_relocateSoundTables();
             sound_crowd_EffectsStruct._2C = 0;
             g_UnkSimulation_31AC0.step++;
         }
@@ -467,7 +467,7 @@ void fn_3_59C2C(void) {
         }
         break;
     default:
-        item->func = fn_3_5AE0C;
+        item->func = initMatchAndStartSimulation;
         break;
     }
 }

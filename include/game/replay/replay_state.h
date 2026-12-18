@@ -22,8 +22,8 @@ extern ReplayFrame g_ReplayLogic[REPLAY_MAX_FRAMES];
 
 void lastPlayStats(void);
 void initializeReplayState(void);
-void fn_3_7D2E0(void);
-void fn_3_7D39C(void);
+void recordReplayInputs_init(void);
+void recordReplayInputs(void);
 void ReplayRelatedCopying_storeDataBeforePlay(void);
 void initializeReplayVariables(void);
 

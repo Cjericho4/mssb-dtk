@@ -25,7 +25,7 @@ extern AnimVsRow vsSituations[VS_ROW_COUNT];
 extern AnimSetupEntry animSetupEntries[];
 extern AnimSetupEntry animSetupFielderEntries[];
 extern AnimSetupEntry lbl_3_data_1D28[];
-extern u8 *lbl_3_data_1F40[];
+extern u8 *animSetupScripts[];
 
 // Narrower than File_0x8001b918.h: every call here truncates the frame offset to
 // a halfword and the handedness flag to a byte, as these declarations do.
@@ -46,7 +46,7 @@ void initializeAnimations(void) {
 
 // .text:0x00024F24 size:0x1D8
 void animSetup_startScript(int scriptIndex) {
-    u8 *cursor = lbl_3_data_1F40[scriptIndex];
+    u8 *cursor = animSetupScripts[scriptIndex];
     s32 extraRoll = 0;
     s32 i;
 

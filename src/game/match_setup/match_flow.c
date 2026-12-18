@@ -74,10 +74,10 @@ extern void drawStadium(void);
 extern void possiblyTransitionBlackScreen(void);
 extern void initializeAIConstants(void);
 extern void initializeAnimations(void);
-extern void fn_3_AF5A4(void);
+extern void pauseMenu_update(void);
 extern u8 lbl_3_data_60F0;
-extern void fn_3_90AB0(int);
-extern int fn_3_90C14(int);
+extern void soundBank_unloadCharacter(int);
+extern int soundBank_loadCharacterStep(int);
 extern void fn_8002024C(void);
 extern void handleDVDCancelAndARQRemoval(void);
 extern int practice_checkForPause(void);
@@ -120,7 +120,7 @@ void baseballMatchSimulation(void) {
         freePracticeSomething();
         break;
     case GAME_STATUS_LOAD_GAME:
-        fn_3_5FE88();
+        matchStartFadeIn();
         break;
     case GAME_STATUS_GAME_START_MOVIE:
         exhibitionGameTransitionCalculations();
@@ -141,7 +141,7 @@ void baseballMatchSimulation(void) {
         fn_3_5CD24();
         break;
     case GAME_STATUS_PAUSED:
-        fn_3_AF5A4();
+        pauseMenu_update();
         break;
     case GAME_STATUS_HOMERUN_END:
         homeRunEnd();
@@ -258,7 +258,7 @@ void initializeGame(void) {
 }
 
 // .text:0x0005FE88 size:0x88 mapped:0x8069EF1C
-void fn_3_5FE88(void) {
+void matchStartFadeIn(void) {
     switch (g_GameLogic._125) {
     case 0:
         insertSceneTask(possiblyTransitionBlackScreen, 2);
@@ -477,13 +477,13 @@ void matchTransitionPrepareNextAB(void) {
     case 3:
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE && g_Practice.practiceLevel == 7) {
             if (g_GameLogic.framesInGameStatus_copy == 0) {
-                fn_3_90AB0(g_Practice.someCharID2);
+                soundBank_unloadCharacter(g_Practice.someCharID2);
                 g_Practice.someCharID2 =
                     inMemRoster[g_GameLogic.teamBatting][g_GameLogic.currentBatterPerTeam[g_GameLogic.homeTeamBattingInd_fieldingTeam] - 1]
                         .stats.CharID;
                 sound_crowd_EffectsStruct._2C = 0;
             }
-            if (fn_3_90C14(g_Practice.someCharID2) == 0) {
+            if (soundBank_loadCharacterStep(g_Practice.someCharID2) == 0) {
                 break;
             }
         }
@@ -1086,16 +1086,16 @@ void settingGameStatus(void) {
         (FrameCountOfEntireGame.frameCount >= 0x2A30 || g_UnkSimulation_31AC0._08 != 0)) {
         g_GameLogic.framesOfExitingToMenu = 1;
     } else if (g_GameLogic.EventTriggers_EndOfGame != 0) {
-        fn_3_5D9F8();
+        goToInningTransitionOrEndOfGame();
     } else if (g_BallsStrikesOuts.outs >= 3) {
-        fn_3_5D9F8();
+        goToInningTransitionOrEndOfGame();
     } else {
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     }
 }
 
 // .text:0x0005D9F8 size:0xA4 mapped:0x8069CA8C
-void fn_3_5D9F8(void) {
+void goToInningTransitionOrEndOfGame(void) {
     if (g_Stats.replayInd == 0) {
         g_Pitcher._15C = 0;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_DEMO && g_Scores.halfInning == 0) {

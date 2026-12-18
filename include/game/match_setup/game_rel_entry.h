@@ -5,7 +5,7 @@
 
 void _prolog(void);
 void _epilog(void);
-void fn_3_258(void);
+void debugStadiumPicker(void);
 void maybeProcessTeamData(void);
 
 void sceneFx_queueClearPaused(void);

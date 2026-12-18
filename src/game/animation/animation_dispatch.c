@@ -125,7 +125,7 @@ typedef struct AnimThrowState {
     /*0x10*/ u8 _10;
 } AnimThrowState;
 
-// Per-runner animation state (lbl_3_common_bss_321A0), 0x20 bytes each.
+// Per-runner animation state (g_RunnerAnimSlots), 0x20 bytes each.
 typedef struct RunnerAnimSlot {
     /*0x00*/ f32 speed;
     /*0x04*/ u8 _04[0x10 - 0x04];
@@ -144,7 +144,7 @@ typedef struct RunnerAnimSlot {
 #define ANIM_OBJ(i) ((AnimObject*)hugeAnimStruct.objects[i])
 #define ANIM_POOL(i) ((AnimObject*)hugeAnimStruct.pool[i])
 #define ANIM_TRACK_BLOCK ((AnimTrackBlock*)hugeAnimStruct.actorTables[0])
-extern RunnerAnimSlot lbl_3_common_bss_321A0[4];
+extern RunnerAnimSlot g_RunnerAnimSlots[4];
 extern s16 lbl_3_data_7870[][3];
 extern AnimSlot g_UnkAnimation_31EAC[9];
 extern AnimThrowState g_UnkThrowing_31ACC[4];
@@ -252,10 +252,10 @@ static inline void resetRunnerAnimSlots(void) {
     for (i = 0; i < 4; i++) {
         if (!g_d_GameSettings.minigamesEnabled || (i == 0 && g_Minigame.rosterID >= 0) ||
             g_Minigame.playerSlots.runnerPlayerIndex[i] >= 0) {
-            lbl_3_common_bss_321A0[i]._10 = -1;
-            lbl_3_common_bss_321A0[i]._18 = 0;
-            lbl_3_common_bss_321A0[i]._19 = 0;
-            lbl_3_common_bss_321A0[i]._16 = 0;
+            g_RunnerAnimSlots[i]._10 = -1;
+            g_RunnerAnimSlots[i]._18 = 0;
+            g_RunnerAnimSlots[i]._19 = 0;
+            g_RunnerAnimSlots[i]._16 = 0;
         }
     }
 }
@@ -1394,7 +1394,7 @@ void runnerAnimations(void) {
 
     for (i = 0; i < 4; i++) {
         InMemRunnerType* runner = &g_Runners[i];
-        RunnerAnimSlot* slot = &lbl_3_common_bss_321A0[i];
+        RunnerAnimSlot* slot = &g_RunnerAnimSlots[i];
 
         slot->prevState = slot->state;
         if (g_d_GameSettings.minigamesEnabled && (s8)g_Minigame.runnerPlayerIndexU8[i] < 0) {
@@ -1415,7 +1415,7 @@ void runnerAnimations(void) {
 // .text:0x00063874 size:0x1C4 mapped:0x806A2908
 void runnerAnimation_detailed(int runnerIdx) {
     InMemRunnerType* runner = &g_Runners[runnerIdx];
-    RunnerAnimSlot* slot = &lbl_3_common_bss_321A0[runnerIdx];
+    RunnerAnimSlot* slot = &g_RunnerAnimSlots[runnerIdx];
 
     if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT && g_Minigame.ccs.runnerChompHitState[runnerIdx] == 1) {
         slot->state = 0x11;
@@ -1463,7 +1463,7 @@ void runnerAnimation_detailed(int runnerIdx) {
 // .text:0x000631AC size:0x6C8 mapped:0x806A2240
 void runnerAnimation_general(int runnerIdx) {
     InMemRunnerType* runner = &g_Runners[runnerIdx];
-    RunnerAnimSlot* slot = &lbl_3_common_bss_321A0[runnerIdx];
+    RunnerAnimSlot* slot = &g_RunnerAnimSlots[runnerIdx];
     int idx = runnerIdx + 9;
     AnimObject* obj = ANIM_OBJ(idx);
     s16 animId;

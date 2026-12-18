@@ -783,7 +783,7 @@ void unregisterMatchHudObjects(void) {
 }
 
 // .text:0x000972A0 size:0x28 mapped:0x806D6334
-void fn_3_972A0(DrawingSceneStruct* node, int slot, int handle, int state) {
+void setHudRecordSlotState(DrawingSceneStruct* node, int slot, int handle, int state) {
     setIndicatorSlotState(node, slot, handle, 0x28, state);
 }
 

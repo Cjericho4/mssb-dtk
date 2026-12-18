@@ -69,15 +69,15 @@ typedef struct PauseControl {
 extern PauseControl pauseControl;
 
 void setPausedTo0AndOtherStateVars(void);
-void fn_3_AFD80(int arg0);
-BOOL fn_3_AFD48(int arg0);
-void fn_3_AF5A4(void);
-void fn_3_AF428(void);
-void fn_3_AEFF8(void);
-void fn_3_AE770(void);
-void fn_3_AD2A0(void);
+void pauseMenu_setScreen(int arg0);
+BOOL pauseMenu_simulateButton(int arg0);
+void pauseMenu_update(void);
+void pauseMenu_loadChangedPitcherAndCatcher(void);
+void pauseMenu_initPitcherCatcherSlots(void);
+void pauseMenu_resumeMatch(void);
+void pauseMenu_applyFieldingPositions(void);
 void pauseMenuControl(int side);
-void fn_3_AC9F8(void);
+void howToPlay_handleInput(void);
 void howToPlayScreen(void);
 void match_checkForPause(void);
 void transitionToPauseScreen(void);

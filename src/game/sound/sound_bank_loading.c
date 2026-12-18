@@ -11,7 +11,7 @@
 #include "Unknown/mb_subfunc.h"
 
 extern u8 unkCharacterArray[32];
-extern u8 lbl_3_data_81D4[8];
+extern u8 stadiumSoundGroupIds[8];
 
 void fn_800214D0(void);
 void fn_800216F8(u8 id, int (*callback)(void));
@@ -19,7 +19,7 @@ void fn_80021518(int id, void *block);
 void fn_8006285C(void);
 
 // .text:0x000910AC size:0x48
-int fn_3_910AC(void) {
+int soundBank_pushMinigameGroups(void) {
     fn_80021518(0x1C, audioFileDescriptors.files[1]);
     fn_80021518(0x1D, audioFileDescriptors.files[1]);
     return 0;
@@ -33,7 +33,7 @@ int fn_3_91064(void) {
 }
 
 // .text:0x00090F48 size:0x11C
-int fn_3_90F48(void) {
+int soundBank_pushCharacterGroup(void) {
     s32 charId;
     s32 id;
     s32 slot;
@@ -57,7 +57,7 @@ int fn_3_90F48(void) {
 }
 
 // .text:0x00090DD8 size:0x170
-BOOL fn_3_90DD8(void) {
+BOOL soundBank_loadMinigamePlayersStep(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
     s32 player = sound_crowd_EffectsStruct._2C >> 1;
     s32 target;
@@ -83,7 +83,7 @@ BOOL fn_3_90DD8(void) {
             }
         }
         target = findCharacterID(target);
-        fn_800216F8((u8)(target + 5), fn_3_90F48);
+        fn_800216F8((u8)(target + 5), soundBank_pushCharacterGroup);
         sound_crowd_EffectsStruct._2C++;
     } else if (cur->state != 0) {
         if (++sound_crowd_EffectsStruct._2C >= 8) {
@@ -95,7 +95,7 @@ BOOL fn_3_90DD8(void) {
 }
 
 // .text:0x00090CB0 size:0x128
-void cleanupCharacters(void) {
+void soundBank_unloadMinigamePlayers(void) {
     s32 slot;
     s32 player;
     s32 earlier;
@@ -133,7 +133,7 @@ void cleanupCharacters(void) {
 }
 
 // .text:0x00090C14 size:0x9C
-BOOL fn_3_90C14(int arg) {
+BOOL soundBank_loadCharacterStep(int arg) {
     DrawingSceneStruct *cur = currentDrawingItem;
     s32 id;
 
@@ -141,7 +141,7 @@ BOOL fn_3_90C14(int arg) {
         sound_crowd_EffectsStruct._2D = arg;
         id = findCharacterID(arg);
         cur->state = 0;
-        fn_800216F8((u8)(id + 5), fn_3_90F48);
+        fn_800216F8((u8)(id + 5), soundBank_pushCharacterGroup);
         sound_crowd_EffectsStruct._2C++;
     } else if (cur->state != 0) {
         sound_crowd_EffectsStruct._2C++;
@@ -151,7 +151,7 @@ BOOL fn_3_90C14(int arg) {
 }
 
 // .text:0x00090B14 size:0x100
-BOOL fn_3_90B14(int first, int second) {
+BOOL soundBank_loadTwoCharactersStep(int first, int second) {
     DrawingSceneStruct *cur = currentDrawingItem;
     s32 id;
 
@@ -169,7 +169,7 @@ BOOL fn_3_90B14(int first, int second) {
         }
         id = findCharacterID(sound_crowd_EffectsStruct._2D);
         cur->state = 0;
-        fn_800216F8((u8)(id + 5), fn_3_90F48);
+        fn_800216F8((u8)(id + 5), soundBank_pushCharacterGroup);
         sound_crowd_EffectsStruct._2C++;
     } else if (cur->state != 0) {
         if (++sound_crowd_EffectsStruct._2C == 5) {
@@ -180,7 +180,7 @@ BOOL fn_3_90B14(int first, int second) {
 }
 
 // .text:0x00090AB0 size:0x64
-void fn_3_90AB0(int charID) {
+void soundBank_unloadCharacter(int charID) {
     s32 slot;
 
     if (charID < 0) {
@@ -195,11 +195,11 @@ void fn_3_90AB0(int charID) {
 }
 
 // .text:0x00090A18 size:0x98
-BOOL fn_3_90A18(void) {
+BOOL soundBank_loadStadiumStep(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
     if (sound_crowd_EffectsStruct._2C == 0) {
-        fn_800216F8((u8)(g_d_GameSettings.StadiumID + 0x27), fn_3_90798);
+        fn_800216F8((u8)(g_d_GameSettings.StadiumID + 0x27), soundBank_pushStadiumGroup);
         cur->state = 0;
         sound_crowd_EffectsStruct._2C++;
     } else if (cur->state != 0) {
@@ -209,7 +209,7 @@ BOOL fn_3_90A18(void) {
 }
 
 // .text:0x000909B0 size:0x68
-void fn_3_909B0(void) {
+void soundBank_unloadStadium(void) {
     s32 stadiumID;
     s32 slot;
 
@@ -245,11 +245,11 @@ void fn_3_908E8(void) {
 }
 
 // .text:0x00090860 size:0x88
-BOOL fn_3_90860(void) {
+BOOL soundBank_loadMinigameStep(void) {
     DrawingSceneStruct *cur = currentDrawingItem;
 
     if (sound_crowd_EffectsStruct._2C == 0) {
-        fn_800216F8(1, fn_3_910AC);
+        fn_800216F8(1, soundBank_pushMinigameGroups);
         cur->state = 0;
         sound_crowd_EffectsStruct._2C++;
     } else if (cur->state != 0) {
@@ -259,7 +259,7 @@ BOOL fn_3_90860(void) {
 }
 
 // .text:0x0009081C size:0x44
-void fn_3_9081C(void) {
+void soundBank_unloadMinigame(void) {
     fn_800214D0();
     fn_800214D0();
     fn_800ACFB0(audioFileDescriptors.files[1]);
@@ -267,11 +267,11 @@ void fn_3_9081C(void) {
 }
 
 // .text:0x00090798 size:0x84
-int fn_3_90798(void) {
+int soundBank_pushStadiumGroup(void) {
     s32 idx = ((g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) ? STADIUM_ID_TOY_FIELD : g_d_GameSettings.StadiumID) + 0x27;
     s32 slot = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) ? STADIUM_ID_TOY_FIELD : g_d_GameSettings.StadiumID;
 
-    fn_80021518(lbl_3_data_81D4[slot], audioFileDescriptors.files[idx]);
+    fn_80021518(stadiumSoundGroupIds[slot], audioFileDescriptors.files[idx]);
     return 0;
 }
 

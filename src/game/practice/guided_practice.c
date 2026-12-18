@@ -664,7 +664,7 @@ void practiceLogicRelatedPause(void) {
         case 1:
             if (g_Practice.progressNeedsSave != 0) {
                 fn_8004CC18();
-                fn_3_5B368();
+                endGame_resetSaveStage();
             } else {
                 changeScene(3, 6);
             }
@@ -678,7 +678,7 @@ void practiceLogicRelatedPause(void) {
     }
     case 13:
         if (g_Practice.progressNeedsSave != 0) {
-            if (fn_3_5B220(3) != 0) {
+            if (endGame_memoryCardSaveStep(3) != 0) {
                 changeScene(3, 6);
                 g_Practice.progressNeedsSave = 0;
             }
@@ -715,7 +715,7 @@ void practiceMenuLogic(void) {
                 pauseControl.state = 6;
                 break;
             case 3:
-                fn_3_5B408();
+                exitMenu_resetFrame();
                 pauseControl.state = 0xC;
                 break;
             }
@@ -889,7 +889,7 @@ void practicePauseRelated(void) {
             pauseControl.state = 0xD;
             if (g_Practice.progressNeedsSave != 0) {
                 fn_8004CC18();
-                fn_3_5B368();
+                endGame_resetSaveStage();
             } else {
                 changeScene(4, 6);
             }
@@ -902,7 +902,7 @@ void practicePauseRelated(void) {
     }
     case 13:
         if (g_Practice.progressNeedsSave != 0) {
-            if (fn_3_5B220(3) != 0) {
+            if (endGame_memoryCardSaveStep(3) != 0) {
                 changeScene(3, 6);
                 g_Practice.progressNeedsSave = 0;
             }
@@ -947,7 +947,7 @@ void practicePauseMenuControl(void) {
                 pauseControl.state = 6;
                 break;
             case 4:
-                fn_3_5B408();
+                exitMenu_resetFrame();
                 pauseControl._12 = 0;
                 pauseControl.state = 0xC;
                 break;
@@ -965,7 +965,7 @@ void practicePauseMenuControl(void) {
                 pauseControl.state = 6;
                 break;
             case 3:
-                fn_3_5B408();
+                exitMenu_resetFrame();
                 pauseControl._12 = 0;
                 pauseControl.state = 0xC;
                 break;
@@ -986,7 +986,7 @@ void practicePauseMenuControl(void) {
                 pauseControl.state = 6;
                 break;
             case 4:
-                fn_3_5B408();
+                exitMenu_resetFrame();
                 pauseControl._12 = 0;
                 pauseControl.state = 0xC;
                 break;

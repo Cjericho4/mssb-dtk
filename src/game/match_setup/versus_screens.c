@@ -100,7 +100,7 @@ u8 lbl_3_data_1F30[8] = {18, 26, 12, 15, 17, 2, 9, 254};
 
 u8 lbl_3_data_1F38[8] = {18, 25, 13, 14, 17, 4, 10, 254};
 
-u8 *lbl_3_data_1F40[4] = {
+u8 *animSetupScripts[4] = {
     lbl_3_data_1F20, lbl_3_data_1F28, lbl_3_data_1F30, lbl_3_data_1F38,
 };
 
@@ -196,7 +196,7 @@ VsSituation vsSituations[VS_SITUATION_COUNT] = {
     { 4, -1, -1, -1, -1, -1, -1, -1, 1, 0, 1, 1, 100, 0, 0, 0 },
 };
 
-u8 lbl_3_data_2BD8[CHARACTER_COUNT][CHARACTER_COUNT] = {
+u8 vsMatchupTable[CHARACTER_COUNT][CHARACTER_COUNT] = {
     { 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -477,7 +477,7 @@ void fn_3_24708(void) {
 }
 
 // .text:0x00024630 size:0xD8 mapped:0x806636C4
-void fn_3_24630(void) {
+void vsScreen_finish(void) {
     s32 i;
 
     setScissorMode(1);
@@ -488,7 +488,7 @@ void fn_3_24630(void) {
 }
 
 // .text:0x00024598 size:0x98 mapped:0x8066362C
-void fn_3_24598(void) {
+void vsScreen_advanceAndFadeOut(void) {
     vsScreenAdvanceFrame();
     if (lbl_3_common_bss_1323C->frame == lbl_3_common_bss_1323C->endFrame - 7) {
         changeScene(3, 6);
@@ -554,7 +554,7 @@ void postReplayBatterCelebration(void) {
         }
         break;
     case 5:
-        fn_3_24630();
+        vsScreen_finish();
         camScript_stop();
         fn_3_FBD58();
         replaceGameStructs_postReplay(1);
@@ -615,7 +615,7 @@ void homeRunEnd(void) {
         }
         break;
     case 4:
-        fn_3_24630();
+        vsScreen_finish();
         camScript_stop();
         fn_3_FBD58();
         replaceGameStructs_postReplay(1);
@@ -692,7 +692,7 @@ void homeRunTrot(void) {
         break;
     case 5:
         lbl_3_common_bss_1323C->_27E = 0;
-        fn_3_24630();
+        vsScreen_finish();
         camScript_stop();
         fn_3_FBD58();
         g_GameLogic._125 = 6;
@@ -770,7 +770,7 @@ void starChanceVsScreenProcess(void) {
         }
         break;
     case 3:
-        fn_3_24630();
+        vsScreen_finish();
         camScript_stop();
         fn_3_FBD58();
         SetGameStatus(GAME_STATUS_DEFAULT);
@@ -787,7 +787,7 @@ void fn_3_230D4(void) {
     case 0:
         if (lbl_803C6CF8[0x715] == 1) {
             changeScene(1, 6);
-            fn_3_24630();
+            vsScreen_finish();
             camScript_stop();
             fn_3_FBD58();
             SetGameStatus(GAME_STATUS_DEFAULT);
@@ -816,7 +816,7 @@ void fn_3_230D4(void) {
             }
         }
         if (lbl_3_common_bss_1323C->frame == lbl_3_common_bss_1323C->endFrame) {
-            fn_3_24630();
+            vsScreen_finish();
             camScript_stop();
             fn_3_FBD58();
             SetGameStatus(GAME_STATUS_DEFAULT);
@@ -886,7 +886,7 @@ void championshipScreen(void) {
         break;
     case 4:
         if (lbl_8037169C[0x13] != 0) {
-            fn_3_24630();
+            vsScreen_finish();
             camScript_stop();
             fn_3_FBD58();
             g_GameLogic._125 = 5;
@@ -1138,13 +1138,13 @@ BOOL chooseVsScreenSituation(void) {
         }
 
         if (vsSituations[i].captainMatchup != -1) {
-            if (vsSituations[i].captainMatchup == 1 && lbl_3_data_2BD8[g_Batter.charID][g_Pitcher.charID] == 0) {
+            if (vsSituations[i].captainMatchup == 1 && vsMatchupTable[g_Batter.charID][g_Pitcher.charID] == 0) {
                 if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamBatting] != g_Batter.charID ||
                     g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] != g_Pitcher.charID) {
                     ok = FALSE;
                 }
             } else if (vsSituations[i].captainMatchup == 0 &&
-                       lbl_3_data_2BD8[g_Batter.charID][g_Pitcher.charID] == 1) {
+                       vsMatchupTable[g_Batter.charID][g_Pitcher.charID] == 1) {
                 ok = FALSE;
             }
         }
@@ -1153,7 +1153,7 @@ BOOL chooseVsScreenSituation(void) {
         }
         if (vsSituations[i]._28 != -1 && vsSituations[i]._28 != 0) {
             if (vsSituations[i]._38 != 0) {
-                if (vsSituations[i].captainMatchup == 1 && lbl_3_data_2BD8[g_Batter.charID][g_Pitcher.charID] == 1) {
+                if (vsSituations[i].captainMatchup == 1 && vsMatchupTable[g_Batter.charID][g_Pitcher.charID] == 1) {
                     if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamBatting] == g_Batter.charID &&
                         g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] == g_Pitcher.charID) {
                         if (vsSituations[i]._3C != 0) {
@@ -1186,7 +1186,7 @@ BOOL chooseVsScreenSituation(void) {
         if (vsSituations[state->situation]._28 == 1) {
             vsSituations[state->situation]._38 = 1;
             if (vsSituations[state->situation].captainMatchup == 1 &&
-                lbl_3_data_2BD8[g_Batter.charID][g_Pitcher.charID] == 1) {
+                vsMatchupTable[g_Batter.charID][g_Pitcher.charID] == 1) {
                 if (g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamBatting] == g_Batter.charID &&
                     g_GameLogic.Team_CaptainRosterLoc[g_GameLogic.teamFielding] == g_Pitcher.charID) {
                     vsSituations[state->situation]._3C = 1;

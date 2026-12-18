@@ -20,8 +20,8 @@ void starChanceVsScreenProcess(void);
 void homeRunTrot(void);
 void homeRunEnd(void);
 void postReplayBatterCelebration(void);
-void fn_3_24598(void);
-void fn_3_24630(void);
+void vsScreen_advanceAndFadeOut(void);
+void vsScreen_finish(void);
 void fn_3_24708(void);
 
 #endif // !__GAME_MATCH_SETUP_VERSUS_SCREENS_H_

@@ -27,7 +27,7 @@ extern u8 us80893310[];
 extern u8 lbl_3_common_bss_32220[];
 extern u8 g_UnkThrowing_31ACC[];
 extern u8 g_UnkAnimation_31EAC[];
-extern u8 lbl_3_common_bss_321A0[];
+extern u8 g_RunnerAnimSlots[];
 extern u8 animRelated[];
 
 // Common .bss owned by this TU (0x13748-0x31ACC). MWCC emits common symbols in
@@ -80,7 +80,7 @@ void CopyMoreStructs(int arg) {
     memcpy(lbl_3_common_bss_32220, STATS_AT(0x3DD6), 0xE);
     memcpy(g_UnkThrowing_31ACC, STATS_AT(0x3DE4), 0x14);
     memcpy(g_UnkAnimation_31EAC, STATS_AT(0x3DF8), 0x2F4);
-    memcpy(lbl_3_common_bss_321A0, STATS_AT(0x40EC), 0x80);
+    memcpy(g_RunnerAnimSlots, STATS_AT(0x40EC), 0x80);
     g_Stats.replayInd = 1;
     g_Stats.playFrameCounter = 0;
     useReplayInputs();
@@ -115,7 +115,7 @@ void structCopying(void) {
     memcpy(COPY_AT(0x3D92), lbl_3_common_bss_32220, 0xE);
     memcpy(COPY_AT(0x3DA0), g_UnkThrowing_31ACC, 0x14);
     memcpy(COPY_AT(0x3DB4), g_UnkAnimation_31EAC, 0x2F4);
-    memcpy(COPY_AT(0x40A8), lbl_3_common_bss_321A0, 0x80);
+    memcpy(COPY_AT(0x40A8), g_RunnerAnimSlots, 0x80);
 }
 
 // Must stay a real call: CopyMoreStructs would otherwise inline it.
@@ -175,7 +175,7 @@ void replaceGameStructs_postReplay(int arg) {
     memcpy(lbl_3_common_bss_32220, COPY_AT(0x3D92), 0xE);
     memcpy(g_UnkThrowing_31ACC, COPY_AT(0x3DA0), 0x14);
     memcpy(g_UnkAnimation_31EAC, COPY_AT(0x3DB4), 0x2F4);
-    memcpy(lbl_3_common_bss_321A0, COPY_AT(0x40A8), 0x80);
+    memcpy(g_RunnerAnimSlots, COPY_AT(0x40A8), 0x80);
     if (g_Stats.replayReason != 2 && stats->replayReason != 0xD) {
         camScript_stop();
         if (arg != 0) {

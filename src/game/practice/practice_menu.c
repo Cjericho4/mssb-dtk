@@ -42,9 +42,9 @@ extern void addOrRemoveCharacterToTeam(int team, int charID, BOOL add);
 extern void playPlayerSelectedSound(int charID);
 extern int fn_8004FD64(int team);
 extern void fn_80062A74(void);
-extern void fn_3_5B408(void);
-extern void fn_3_5B368(void);
-extern int fn_3_5B220(int arg0);
+extern void exitMenu_resetFrame(void);
+extern void endGame_resetSaveStage(void);
+extern int endGame_memoryCardSaveStep(int arg0);
 extern int exitMenu_main(int buttons);
 extern void fn_8004CC18(void);
 
@@ -189,7 +189,7 @@ void practice_mainMenu_stateHandling(void) {
         case 1:
             if (g_Practice.progressNeedsSave != 0) {
                 fn_8004CC18();
-                fn_3_5B368();
+                endGame_resetSaveStage();
             } else {
                 changeScene(4, 6);
             }
@@ -206,7 +206,7 @@ void practice_mainMenu_stateHandling(void) {
             break;
         }
         if (g_Practice.progressNeedsSave != 0) {
-            if (fn_3_5B220(3) != 0) {
+            if (endGame_memoryCardSaveStep(3) != 0) {
                 changeScene(4, 6);
                 g_Practice.progressNeedsSave = FALSE;
             }
@@ -237,7 +237,7 @@ void notReferenced(void) {
             updatePracticeTransitionState(PRACTICE_STATE_5);
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->newButtonInput & INPUT_BUTTON_B) {
-            fn_3_5B408();
+            exitMenu_resetFrame();
             updatePracticeTransitionState(PRACTICE_STATE_7);
             sndFXStartEx(0x1B9, lbl_800EFBA4[2], 0x3F, SND_STUDIO_DEFAULT);
         } else if (input->_08 & INPUT_BUTTON_LEFT) {

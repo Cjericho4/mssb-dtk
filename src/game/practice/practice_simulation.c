@@ -35,8 +35,8 @@ extern u8 characterStaticIndexes[];
 extern u8 constantList[];
 extern u8 lineUpInfoStruct[2][9][4];
 extern void fn_3_6AEC0(void);
-extern void fn_3_90AB0(int character);
-extern BOOL fn_3_90B14(int first, int second);
+extern void soundBank_unloadCharacter(int character);
+extern BOOL soundBank_loadTwoCharactersStep(int first, int second);
 extern void resetInMemFielders(void);
 extern void possiblyTransitionBlackScreen(void);
 extern void drawStadium(void);
@@ -48,7 +48,7 @@ extern void freeFieldingPracticeControl(void);
 extern BOOL loadSomethingFromDiskAtBeginningOfAB1(int index);
 extern void fn_800111B4(void* arg);
 extern void fn_8000F4B8(int a, int b, int c, int d);
-extern BOOL fn_3_90C14(int arg);
+extern BOOL soundBank_loadCharacterStep(int arg);
 extern void* ARAMTransfer(void* file, s32 arg1, s32 arg2, s32 arg3);
 extern void SetGameStatus(int status);
 
@@ -184,7 +184,7 @@ void loadPracticeScreen(void) {
         }
         break;
     case 3:
-        if (fn_3_90C14(0)) {
+        if (soundBank_loadCharacterStep(0)) {
             sound_crowd_EffectsStruct._2C = 0;
             g_GameLogic._125++;
         }
@@ -328,7 +328,7 @@ BOOL practice_relatedToSettingCharacters(void) {
             }
             previous = g_Practice.someCharID2;
             if (previous >= 0) {
-                fn_3_90AB0(CHAR_STATIC_TRACKER_IDX(previous));
+                soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(previous));
                 g_Practice.someCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
             } else if (g_Practice.someCharID1 < 0) {
                 g_Practice.someCharID1 = CHAR_STATIC_TRACKER_IDX(primary);
@@ -343,8 +343,8 @@ BOOL practice_relatedToSettingCharacters(void) {
                     if (CHAR_STATIC_TRACKER_IDX(previous) == CHAR_STATIC_TRACKER_IDX(primary)) {
                         primary = secondary;
                     } else {
-                        fn_3_90AB0(CHAR_STATIC_TRACKER_IDX(previous));
-                        fn_3_90AB0(CHAR_STATIC_TRACKER_IDX(g_Practice.someCharID2));
+                        soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(previous));
+                        soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(g_Practice.someCharID2));
                         g_Practice.someCharID3 = CHAR_STATIC_TRACKER_IDX(primary);
                         g_Practice.someCharID4 = CHAR_STATIC_TRACKER_IDX(secondary);
                         g_Practice.someCharID1 = CHAR_STATIC_TRACKER_IDX(primary);
@@ -354,14 +354,14 @@ BOOL practice_relatedToSettingCharacters(void) {
                 }
                 previous = g_Practice.someCharID2;
                 if (CHAR_STATIC_TRACKER_IDX(previous) != CHAR_STATIC_TRACKER_IDX(primary)) {
-                    fn_3_90AB0(CHAR_STATIC_TRACKER_IDX(previous));
+                    soundBank_unloadCharacter(CHAR_STATIC_TRACKER_IDX(previous));
                     g_Practice.someCharID3 = CHAR_STATIC_TRACKER_IDX(primary);
                     g_Practice.someCharID2 = CHAR_STATIC_TRACKER_IDX(primary);
                 }
             } while (0);
         }
     }
-    if (g_Practice.someCharID3 >= 0 && !fn_3_90B14(g_Practice.someCharID3, g_Practice.someCharID4)) return FALSE;
+    if (g_Practice.someCharID3 >= 0 && !soundBank_loadTwoCharactersStep(g_Practice.someCharID3, g_Practice.someCharID4)) return FALSE;
     return TRUE;
 }
 
@@ -410,6 +410,6 @@ void practiceRelatedReset(void) {
     hugeAnimStruct._307E = TRUE;
     hugeAnimStruct._307A = TRUE;
     fn_3_6AEC0();
-    fn_3_8F1C8();
+    sound_initMatchSound();
     resetInMemFielders();
 }

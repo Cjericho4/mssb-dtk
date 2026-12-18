@@ -15,7 +15,7 @@ void endOfGameCheck(int arg0);
 void inningImportanceAI(void);
 void switchHalfInning(void);
 void inningChange(void);
-void fn_3_5D9F8(void);
+void goToInningTransitionOrEndOfGame(void);
 void settingGameStatus(void);
 int handleABEndEvent(void);
 void handleDeadBall(void);
@@ -30,7 +30,7 @@ void matchTransitionPrepareNextAB(void);
 void practiceNewBatter(void);
 void initNewInning(void);
 void exhibitionGameTransitionCalculations(void);
-void fn_3_5FE88(void);
+void matchStartFadeIn(void);
 void initializeGame(void);
 void baseballMatchSimulation(void);
 
