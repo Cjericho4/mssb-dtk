@@ -4,11 +4,31 @@ readability pass pending: not recorded per function; check each 100% function be
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_3_104B20 | pending | 98.29 | Scalar copy and argument order; no variant beat the current form |
-| fn_3_101CC4 | pending | 99.48 | No lead logged |
-| fn_3_1000D8 | pending | 99.43 | No lead logged |
-| fn_3_FDB30 | pending | 99.71 | No lead logged |
+| fn_3_101CC4 | pending | 99.48 | Inlined filter and rotation registers |
+| fn_3_1000D8 | pending | 99.43 | Inlined filter and rotation registers |
+| fn_3_FDB30 | pending | 99.71 | Initialisation and captain lookup registers |
 | fn_3_FCF24 | pending | 94.80 | ctx and the unkStructPtr address swap r3/r4; branch 2 loads -1.0f through addi and swaps the w1/w2 FPRs |
 | fn_3_FCE38 | pending | 98.33 | ctx/count register swap; second loop does not reuse the offset register |
+
+## fn_3_101CC4
+dead ends:
+- Splitting yaw and pitch into scalars, folding the trigonometry or offsets, and expanding position and view filters did not improve the pair.
+- The pitch sine declared before the cosines: under 0.01 higher. Not in the source.
+next: Compare the filter distance lifetime across the inlined calls. The target keeps it in f28.
+
+## fn_3_1000D8
+dead ends:
+- Splitting yaw and pitch into scalars, folding the trigonometry or offsets, and expanding position and view filters did not improve the pair.
+- The pitch sine declared before the cosines: under 0.01 higher. Not in the source.
+next: Compare the filter distance lifetime across the inlined calls. The target keeps it in f28.
+
+## fn_3_FDB30
+dead ends:
+- Reordering the captain helper locals and caching the captain slot or actor pointer did not fix the loop counters.
+- The interpreter's index and result shared across both captain lookups, and the index local used for the case 47 remainder and the case 72 roster slot: 99.79. Not in the source (a 0.08 gain). The lines below were measured on that form.
+- CAM_FIND_CAPTAIN initialisation: chained either way (95.80, 99.40), slot copied from result, result copied from slot (99.65), both in the `for` initialiser in either order, both before the loop in either order: none give the target's `li` for the result followed by a copy into the slot.
+- Case 73 with the slot and result in other function locals: (idx, found) 99.62, (i, idx) 99.60, (found, i) 99.76, (idx, i) 99.60, (found, idx) 99.62. Cases 88 and 89 already give `li` and `mr` from the same macro and the same locals, so the variable is not the lever here.
+next: In case 73 the target puts the result's `li r0, 0` before the team number's `slwi` (the team number then takes r3) and copies r0 into the slot counter; ours loads the slot's zero first and the result's last. What differs from cases 88 and 89 is the consumer: a halfword store after two zero byte stores, not a call argument. (Older note:) In case 73 the target loads zero for the result and copies that register into the slot counter. Ours loads zero twice, slot first. minigames_pickOpponentsAndLoadStats in minigame_framework has the same symptom.
 
 ## fn_3_104B20
 dead ends:
@@ -20,6 +40,7 @@ dead ends:
 - Double scalar locals: 96.71. Double scalar inline parameters: no change.
 - Vector-returning getter inlined: 0.0.
 - Quaternion-size scalar aggregate: 96.71.
+- Helper parameters declared and passed as (z, y, x) with stores in x, y, z order: 97.43 (loads y, z, x). The same with stores in z, y, x order: same as now. (x, y, z) parameters with stores reversed: 97.29. Locals declared z, y, x and assigned x, y, z: 97.43. A two-level helper with locals, or a statement macro with its own temporaries: 96.71. In every form the value stored first is loaded last, into f0; the target loads x first into f2 and stores it first.
 - Other inline argument orders: 97.43 or lower; current order kept.
 worked:
 - Scalar temporaries declared in reverse order, then x, y, z loaded (96.71 -> 97.43).
@@ -57,6 +78,7 @@ dead ends:
 - No ctx local (CTX direct): no change. No ctx and no count: 94.14.
 - for loops with empty bodies: no change. Loops with break: 0.0. `v >= t` or `v < t` compares: 93.97. `idx >= 1`: 94.28.
 - Helper variants: parameter orders, count as a parameter, ctx local in the wrapper (all no change). No count local 94.14. Separate forward and back helpers 89.31.
+- Written out in the function with a context local, a count local, both in either order, or neither: 97.67 to 98.00. Helper with the count assigned after its declaration, an s32 count, the context first or last in the parameters, the context read inside the helper, the count as a parameter, a result local in the wrapper: same code. A u32 count: 97.67.
 next: apply the symbols.txt merge, then work on registers. Target has ctx r5 and count r7, and both loops share the offset in r6. Ours has ctx r7 and count r5, and loop 2's offset is in r5.
 
 ## Open questions
