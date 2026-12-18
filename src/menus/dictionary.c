@@ -28,6 +28,7 @@
 #include "main/system/memory_stack.h"
 #include "main/model/File_0x8001f228.h"
 #include "menus/menu_screen.h"
+#include "main/ui/scene_transition.h"
 
 extern u8 lbl_803C6CF8[];
 void relocateTextBank(void *bank);
@@ -1051,7 +1052,7 @@ void dictionaryScreen(void) {
 
     case 2:
         insertSceneTask(menuMusicTask, 2);
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         fn_2_6ACF4();
         insertSceneTask(fn_2_71F60, 2);
         v.x = v.y = v.z = 0.0f;
@@ -1237,7 +1238,7 @@ void dictionaryScreen(void) {
     case 16:
         if (WAH(0x162600)-- == 0) {
             stopMenuVoice2();
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             menuControlVariables->currentState = 0x11;
         }
         break;

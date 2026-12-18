@@ -284,7 +284,7 @@ void pP_RoundIntro(void) {
     switch (g_GameLogic._125) {
         case TRANSITION_CALCULATION_TYPE_0:
             minigameQueueHudEvent(2, minigameIntroFrames[0]);
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
             break;
@@ -302,7 +302,7 @@ void pP_RoundIntro(void) {
 // .text:0x00146928 size:0xA4 mapped:0x807859BC
 void pP_StartPlay(void) {
     pP_InitAI();
-    changeScene(1, 6);
+    changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_LIVE_BALL);
 }
 
@@ -344,7 +344,7 @@ void pP_UpdateTimeUp(void) {
         }
         g_GameLogic.CountdownUntilFade--;
         if (g_GameLogic.CountdownUntilFade == 7) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (g_GameLogic.CountdownUntilFade <= 0) {
             pP_Postgame();

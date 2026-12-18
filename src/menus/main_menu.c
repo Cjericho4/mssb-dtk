@@ -429,19 +429,19 @@ void mainMenuRelated(void) {
             case 3:
                 Static_Stats_Tables.mainMenuOptionSelectedIndex = 3;
                 g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 break;
             case 2:
                 Static_Stats_Tables.mainMenuOptionSelectedIndex = 2;
                 g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 break;
             case 4:
                 Static_Stats_Tables.mainMenuOptionSelectedIndex = 4;
                 g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
                 g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
                 g_d_GameSettings.miniGameStadiumIndicator = 2;
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 break;
             case 6:
                 Static_Stats_Tables.mainMenuOptionSelectedIndex = 6;
@@ -495,7 +495,7 @@ void mainMenuRelated(void) {
         case 0:
             fn_80021AC8();
             css_startScreenTasks();
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             *(u16 *)(menuControlVariables + 4) = 3;
             break;
         case 2:
@@ -506,20 +506,20 @@ void mainMenuRelated(void) {
         case 6:
             ((u8 *)&Static_Stats_Tables)[0x48AF] = 1;
             ((u8 *)&Static_Stats_Tables)[0x48B1] = 1;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             *(u16 *)(menuControlVariables + 4) = 8;
             break;
         case 5:
             ((u8 *)&Static_Stats_Tables)[0x48AF] = 1;
             ((u8 *)&Static_Stats_Tables)[0x48B1] = 1;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             *(u16 *)(menuControlVariables + 4) = 0xA;
             break;
         case 1:
             Static_Stats_Tables._4744[0x12] = 0;
             ((u8 *)&Static_Stats_Tables)[0x48AF] = 1;
             ((u8 *)&Static_Stats_Tables)[0x48B1] = 1;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             *(u16 *)(menuControlVariables + 4) = 3;
             break;
         }
@@ -626,19 +626,19 @@ void mainMenu_selectMode(void) {
     case 3:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = 3;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
-        changeScene(4, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         break;
     case 2:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = 2;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-        changeScene(4, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         break;
     case 4:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = 4;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
         g_d_GameSettings.miniGameStadiumIndicator = 2;
-        changeScene(4, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         break;
     case 6:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = 6;
@@ -763,19 +763,19 @@ void fn_2_1800(void) {
         case 3:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 3;
             g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             break;
         case 2:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 2;
             g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             break;
         case 4:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 4;
             g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
             g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
             g_d_GameSettings.miniGameStadiumIndicator = 2;
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             break;
         case 6:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 6;
@@ -844,19 +844,19 @@ void mainMenu_handleInput(void) {
         case 3:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 3;
             g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             break;
         case 2:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 2;
             g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             break;
         case 4:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 4;
             g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
             g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
             g_d_GameSettings.miniGameStadiumIndicator = 2;
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             break;
         case 6:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 6;

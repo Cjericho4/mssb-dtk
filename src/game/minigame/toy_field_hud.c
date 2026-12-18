@@ -20,6 +20,7 @@
 #include "main/system/scene_task_list.h"
 #include "main/frontend/File_0x8004cc18.h"
 #include "game/match_setup/pause_menu.h"
+#include "main/ui/scene_transition.h"
 
 extern u16 lbl_3_data_81FC[];
 extern u8 animRelated[0x124];
@@ -1137,7 +1138,7 @@ void fn_3_EB6E0(void) {
             }
             break;
         case 1:
-            if (lbl_8037169C[0x10] == 0) {
+            if (lbl_8037169C[0x10] == SCENE_TRANSITION_NONE) {
                 OFFSCREEN_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
                 if (toyFieldRecordDone(OFFSCREEN_RECORD(scene, 0))) {
                     OFFSCREEN_RECORD(scene, 0)->playMode = UI_PLAY_STOP;

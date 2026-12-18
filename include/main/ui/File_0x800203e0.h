@@ -2,7 +2,8 @@
 #define __UI_FILE_0X800203E0_H_
 
 #include "mssbTypes.h"
+#include "main/ui/scene_transition.h"
 
-void challenge_setTransitionScreenCharacterPortrait(u8 scene, s8 charID);
+void challenge_setTransitionScreenCharacterPortrait(E(u8, SCENE_TRANSITION) scene, s8 charID);
 
 #endif // !__UI_FILE_0X800203E0_H_

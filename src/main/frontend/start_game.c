@@ -88,7 +88,7 @@ void startGameRelated(void) {
                 maybeLoadsGameSoundFiles();
                 g_TeamManagement.unkCF40 = 0;
                 ((u8 *)&g_MatchInfo)[0xF] = 0;
-                changeScene(0xF, 6);
+                changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
                 ((u8 *)&g_MatchInfo)[0x11] = 0;
                 Static_Stats_Tables._48AF[0] = 1;
                 menuNumber[0x26] = 1;

@@ -7,6 +7,7 @@
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "menus/menu_screen.h"
+#include "main/ui/scene_transition.h"
 
 typedef struct TitleScreenWork {
     u8 unk0[0x10];
@@ -140,7 +141,7 @@ void titleScreen(void) {
         break;
     case 3:
         title_setupDemoMatch();
-        changeScene(4, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         changeScreenVariables(MENU_SCREEN_EXIT);
         break;
     }

@@ -733,7 +733,7 @@ void pauseMenuSelection(void) {
                 characterSelectScreen(1);
                 selectRandomStadium();
                 menuNumber[0x26] = 1;
-                changeScene(0xF, 6);
+                changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
                 lbl_803CBD24[4] = 0;
                 lbl_803CBCC9 = 0;
                 g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_2;

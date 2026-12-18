@@ -138,7 +138,7 @@ void captainSelectScreen_manager(void) {
             (menuControlVariables->previousScreen == MENU_SCREEN_STADIUM_SELECT && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
             onlySetPort1ToActiveOnInitialCapSSLoad();
         }
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         break;
     case 2:
         fn_2_12B60();
@@ -160,7 +160,7 @@ void captainSelectScreen_manager(void) {
             lbl_2_bss_100B4 = TRUE;
             lbl_803CBCD8[5] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         menuControlVariables->currentState = 5;
         break;
@@ -241,7 +241,7 @@ void captainSelectScreen_manager(void) {
                     capSelectState.modelLoadRequested[0] = 1;
                 }
                 fn_2_11EA8();
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 menuNumber[0x26] = 1;
                 Static_Stats_Tables._48AF[3] = 1;
                 Static_Stats_Tables._48AF[0] = 1;
@@ -327,7 +327,7 @@ void captainSelectScreen_manager(void) {
             lbl_803CBD24[4] = 0;
             capSelectState.modelAnimSettled[1] = 1;
             capSelectState.modelAnimSettled[0] = 1;
-            changeScene(15, 6);
+            changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
             menuControlVariables->currentState = 5;
             break;
         case 2:

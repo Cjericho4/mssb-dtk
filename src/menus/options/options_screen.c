@@ -108,7 +108,7 @@ void optionsScreen(void) {
         }
         OPTIONS.screen = OPTIONS_SCREEN_SETUP;
     case OPTIONS_SCREEN_SETUP:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         menuCursors[2] = 0;
         menuCursors[3] = 0;
         fn_2_96D20();

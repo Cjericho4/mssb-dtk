@@ -614,7 +614,7 @@ void practiceLogicRelatedPause(void) {
         break;
     case 4:
     case 10:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         pauseControl.state++;
         break;
     case 5:
@@ -638,7 +638,7 @@ void practiceLogicRelatedPause(void) {
         }
         break;
     case 6:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         pauseControl.state = 7;
         break;
     case 7:
@@ -666,7 +666,7 @@ void practiceLogicRelatedPause(void) {
                 fn_8004CC18();
                 endGame_resetSaveStage();
             } else {
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
             pauseControl.state = 0xD;
             break;
@@ -679,7 +679,7 @@ void practiceLogicRelatedPause(void) {
     case 13:
         if (g_Practice.progressNeedsSave != 0) {
             if (endGame_memoryCardSaveStep(3) != 0) {
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 g_Practice.progressNeedsSave = 0;
             }
         } else if (lbl_8037169C[0x13] != 0) {
@@ -750,7 +750,7 @@ BOOL practice_checkForPause(void) {
     if (g_Practice.frames_sincePracticeCompleted != 0 || g_Practice.guidedPracticeCompletionRelated != 0) {
         return FALSE;
     }
-    if (g_GameLogic.framesInGameStatus < 0x1E || lbl_8037169C[0x10] != 0) {
+    if (g_GameLogic.framesInGameStatus < 0x1E || lbl_8037169C[0x10] != SCENE_TRANSITION_NONE) {
         return FALSE;
     }
     if (g_Practice.pauseMenuLoading != 0) {
@@ -827,7 +827,7 @@ void practicePauseRelated(void) {
         }
         break;
     case 6:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (lbl_8037169C[0x13] != 0) {
             pauseControl.state = 7;
         }
@@ -862,13 +862,13 @@ void practicePauseRelated(void) {
         break;
     }
     case 8:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (lbl_8037169C[0x13] != 0) {
             pauseControl.state = 9;
         }
         break;
     case 10:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (lbl_8037169C[0x13] != 0) {
             pauseControl.state = 0xB;
         }
@@ -891,7 +891,7 @@ void practicePauseRelated(void) {
                 fn_8004CC18();
                 endGame_resetSaveStage();
             } else {
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             }
             break;
         case 2:
@@ -903,7 +903,7 @@ void practicePauseRelated(void) {
     case 13:
         if (g_Practice.progressNeedsSave != 0) {
             if (endGame_memoryCardSaveStep(3) != 0) {
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 g_Practice.progressNeedsSave = 0;
             }
         } else if (lbl_8037169C[0x13] != 0) {
@@ -1165,7 +1165,7 @@ int setUpPlayerTryingSkill(void) {
         case PRACTICE_STATE_1:
             framesInTransition = *(u16*)&g_Practice.framesInCurrTransitionState;
             if (framesInTransition > 30) {
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 g_Practice.practiceState++;
             }
             break;

@@ -14,6 +14,7 @@
 #include "menus/menu_work.h"
 #include "HugeAnimStruct.h"
 #include "menus/menu_screen.h"
+#include "main/ui/scene_transition.h"
 
 // Local prototypes and externs for symbols owned by other units.
 extern u8 *menuControlVariables;
@@ -501,8 +502,8 @@ void challengeMap(void) {
                 *(u16 *)lbl_2_bss_33FBCC = 2;
             }
             if (g_MenuControl.sceneMode == 0xA && cardCheck[0x47] != 0) {
-                changeScene(6, 6);
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_IN, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 fn_80035B50(8);
                 g_MenuControl.sceneMode = 9;
                 g_MenuControl.sceneState = 0;

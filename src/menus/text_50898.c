@@ -163,7 +163,7 @@ void fn_2_52690(void) {
 
     switch (*(u16 *)&lbl_2_bss_9E08) {
     case 0:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         B33_S8(0xF) = -1;
         B33(0x1A) = 0;
         *(s32 *)(menuCursors + 0x54) = 0;

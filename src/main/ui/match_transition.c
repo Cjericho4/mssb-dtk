@@ -51,7 +51,8 @@ int calledWhenStartingMatch(void) {
 }
 
 BOOL fn_80020218(void) {
-    if (lbl_8037169C.currentScene == 13 || lbl_8037169C.currentScene == 14 || lbl_8037169C.currentScene == 15) {
+    if (lbl_8037169C.currentScene == SCENE_TRANSITION_LOADING_IN || lbl_8037169C.currentScene == SCENE_TRANSITION_LOADING_HOLD ||
+        lbl_8037169C.currentScene == SCENE_TRANSITION_LOADING_OUT) {
         return TRUE;
     }
     return FALSE;

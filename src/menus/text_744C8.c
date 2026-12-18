@@ -812,8 +812,8 @@ void fn_2_7463C(MenuScene *scene) {
                 CHANNEL_RECORD(scene, i, 3)->flags &= ~UI_FLAG_VISIBLE;
             }
         }
-        if (lbl_8037169C[0x10]) {
-            changeScene(1, 6);
+        if (lbl_8037169C[0x10] != SCENE_TRANSITION_NONE) {
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
         SCENE_RECORD(scene, 0x20)->frame = 0;
         SCENE_RECORD(scene, 0x20)->playMode = UI_PLAY_FORWARD;

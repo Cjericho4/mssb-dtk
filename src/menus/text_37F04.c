@@ -744,7 +744,7 @@ void fn_2_37D98(void) {
 
     switch (cur->state) {
     case 0:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         cur->timer = 0x26AE;
         cur->sub = 0;
         BSS_1A8234_U8(0x264B) = TRUE;
@@ -766,7 +766,7 @@ void fn_2_37D98(void) {
         }
         break;
     case 3:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         cur->state = 4;
         break;
     case 4:

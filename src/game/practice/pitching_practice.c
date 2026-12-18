@@ -61,7 +61,7 @@ void fn_3_B6E98(void) {
     g_GameLogic.minigameLastTurnSuccessInd = 0;
     g_Practice._1EC = 0;
     g_Practice._1ED = 0;
-    changeScene(1, 6);
+    changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_LIVE_BALL);
     setDefaultPlayTrackingVariables2();
 }
@@ -98,7 +98,7 @@ void practiceRunning_checkPlayEnd(void) {
     if (g_FieldingLogic.playOverCounter >= 0x3c) {
         practice_endPlay();
     } else if (g_FieldingLogic.playOverCounter == 0x36) {
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     }
 }
 
@@ -193,7 +193,7 @@ void pitchingPracticeRelated(void) {
             g_Practice.commandList = practice_instructions_pitchingPtrs[g_Practice.practiceLevel];
             setTutorialState(TUTORIAL_STATE_1);
         }
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         break;
     }
@@ -322,7 +322,7 @@ void fn_3_B60F0(void) {
     g_GameLogic.pre_PostMiniGameInd = 0;
     g_GameLogic.minigameLastTurnSuccessInd = 0;
     g_Practice.guidedPracticeCompletionRelated2 = 0;
-    changeScene(1, 6);
+    changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
     setDefaultPlayTrackingVariables2();
 }

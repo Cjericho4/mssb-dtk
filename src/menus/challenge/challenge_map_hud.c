@@ -737,7 +737,7 @@ void fn_2_88D90(DrawingSceneStruct *node) {
     if (isEqual(lbl_2_bss_33FBCC[0x19], 1)) {
         done = maybeCheckAndResetGrapicsElement((MenuScene *)node, 0, 0) != 0;
         if ((sceneRecord(node, 0, 0)->frame >> 16) == 3) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (done == TRUE) {
             *(u8 *)((u8 *)&Static_Stats_Tables + 0x48AF) = 1;

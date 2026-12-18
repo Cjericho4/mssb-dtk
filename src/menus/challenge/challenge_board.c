@@ -17,6 +17,7 @@
 #include "menus/text_33E70.h"
 #include "menus/text_35EC0.h"
 #include "menus/menu_screen.h"
+#include "main/ui/scene_transition.h"
 
 typedef struct ChallengeMenuRecord {
     u8 _00[4];
@@ -9082,9 +9083,9 @@ void fn_2_2416C(void) {
 #define SELECTED_FIELD(field) MAP_FIELD(challengeState->_16C2, field)
 #define PORTRAIT_OR_SCENE(captainOffset, flagOffset)                                               \
     if ((s32)CHALLENGE_BYTE(flagOffset) == 1) {                                                       \
-        changeScene(3, 6);                                                                         \
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);                                                                         \
     } else {                                                                                       \
-        challenge_setTransitionScreenCharacterPortrait(0xC, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(captainOffset)]); \
+        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(captainOffset)]); \
         WORK_S16(0x76F2) = 0x78;                                                                   \
     }
 
@@ -9155,35 +9156,35 @@ void challenge_boardMain(void) {
         case 2:
         case 7:
         case 8:
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
         case 3:
             if (CHALLENGE_S8(0x4443) == 1) {
-                changeScene(1, 6);
+                changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(0xA, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441E)]);
+                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441E)]);
             }
             break;
         case 4:
             if (CHALLENGE_S8(0x443E) == 1) {
-                changeScene(1, 6);
+                changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(0xA, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
+                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
             }
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
         case 5:
             if (CHALLENGE_S8(0x443C) == 1) {
-                changeScene(1, 6);
+                changeScene(SCENE_TRANSITION_FADE_IN, 6);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(0xA, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
+                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[CHALLENGE_BYTE(0x441C)]);
             }
             break;
         case 6:
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
         default:
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             break;
         }
         largeMenuTable[0x160000 + 0x264B] = 1;
@@ -9825,7 +9826,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 60:
-        changeScene(4, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         SCENE_STATE = 0x3D;
         break;
     case 61:
@@ -9929,7 +9930,7 @@ void challenge_boardMain(void) {
         settings->challengeShopItemActive[(s8)CHALLENGE_BYTE(0x444B)] = FALSE;
         CHALLENGE_S8(0x444C) = -1;
         CHALLENGE_S8(0x444B) = -1;
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         item->state = 1;
         SCENE_STATE = 0x66;
         break;
@@ -10116,7 +10117,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 70:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         SCENE_STATE = 0x7A;
         break;
     case 71:
@@ -10135,7 +10136,7 @@ void challenge_boardMain(void) {
     case 73: {
         s16 v = item->state;
         if (v == 1) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             SCENE_STATE = 0x7A;
         } else if (v == 2 || v == 3) {
             CHALLENGE_BYTE(0x44F2) = 0;
@@ -10164,7 +10165,7 @@ void challenge_boardMain(void) {
     case 77: {
         s16 v = item->state;
         if (v == 1) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             SCENE_STATE = 0x7E;
         } else if (v == 2 || v == 3) {
             CHALLENGE_BYTE(0x44F2) = 0;
@@ -10193,7 +10194,7 @@ void challenge_boardMain(void) {
     case 81: {
         s16 v = item->state;
         if (v == 1) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             SCENE_STATE = 0x7C;
         } else if (v == 2) {
             SCENE_STATE = 0x52;
@@ -10213,7 +10214,7 @@ void challenge_boardMain(void) {
     case 83: {
         s16 v = item->state;
         if (v == 1) {
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             SCENE_STATE = 0x7E;
         } else if (v == 2 || v == 3) {
             CHALLENGE_BYTE(0x44F2) = 0;

@@ -221,7 +221,7 @@ void selectStadiumScreen(void) {
             updateCharacterSelectProcessCode(0, 0x26);
             *(u16*)(menuControlVariables + 4) = 1;
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             stadiumSelect_startUiTasks();
             cssWork.challengeStadiumMaxCursor = 0;
 
@@ -297,7 +297,7 @@ void selectStadiumScreen(void) {
             cb[3] = 0;
             cb[4] = 0;
             menuCursors[0x11] = 0;
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_MatchInfo.unk36 = 1;
             g_MatchInfo.unk37 = g_MatchInfo.unk38;
             g_MatchInfo.unk38 = 4;
@@ -383,7 +383,7 @@ void selectStadiumScreen(void) {
             Static_Stats_Tables._48AF[0] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber[0x26] = 1;
-            changeScene(0xF, 6);
+            changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
             *(u16*)(menuControlVariables + 4) = 0xC;
             lbl_2_bss_758[0] = 1;
             break;
@@ -432,7 +432,7 @@ void selectStadiumScreen(void) {
             if (menuNumber[0x24] == 0) {
                 stopMenuMusic();
                 lbl_2_bss_758[0] = 0;
-                changeScene(0xF, 6);
+                changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
                 changeScreenVariables(MENU_SCREEN_EXIT);
             }
         } else if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {

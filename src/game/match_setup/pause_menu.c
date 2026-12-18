@@ -413,7 +413,7 @@ void fn_3_AEC50(void) {
         break;
     case 3:
         if (pauseControl._12 == 1) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             sound_crowd_EffectsStruct._2A = 1;
             sound_crowd_EffectsStruct._24 = 5;
         }
@@ -471,12 +471,12 @@ void fn_3_AEC50(void) {
         if (g_GameLogic.framesInGameStatus_copy > 0x2D) {
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
                 if (g_d_GameSettings.bJMatchInd == 1) {
-                    challenge_setTransitionScreenCharacterPortrait(0xC, challengeTransitionPortraitIDs[g_Challenge.captain]);
+                    challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.captain]);
                 } else {
-                    challenge_setTransitionScreenCharacterPortrait(0xC, challengeTransitionPortraitIDs[g_Challenge.opponentCaptain]);
+                    challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.opponentCaptain]);
                 }
             } else {
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             }
         }
         if (lbl_8037169C[0x13] != FALSE) {
@@ -598,7 +598,7 @@ void pauseMenu_resumeMatch(void) {
     fn_3_FBD58();
     hugeAnimStruct._307E = TRUE;
     g_GameLogic.pre_PostMiniGameInd = TRUE;
-    changeScene(1, 6);
+    changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_DEFAULT);
 }
 
@@ -635,7 +635,7 @@ void fn_3_AE334(void) {
         break;
     case 3:
         if (pauseControl._12 == 1) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             sound_crowd_EffectsStruct._2A = 1;
             sound_crowd_EffectsStruct._24 = 5;
         }
@@ -693,12 +693,12 @@ void fn_3_AE334(void) {
         if (g_GameLogic.framesInGameStatus_copy > 0x2D) {
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
                 if (g_d_GameSettings.bJMatchInd == 1) {
-                    challenge_setTransitionScreenCharacterPortrait(0xC, challengeTransitionPortraitIDs[g_Challenge.captain]);
+                    challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.captain]);
                 } else {
-                    challenge_setTransitionScreenCharacterPortrait(0xC, challengeTransitionPortraitIDs[g_Challenge.opponentCaptain]);
+                    challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.opponentCaptain]);
                 }
             } else {
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             }
         }
         if (lbl_8037169C[0x13] != FALSE) {
@@ -860,7 +860,7 @@ void pauseMenu_resumeAfterLineupChange(void) {
         for (i = 0; i < TEAMS_PER_GAME; i++) {
             pauseMenu_applyTeamControlOptions(i);
         }
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         if (g_GameLogic.playOverInd != FALSE) {
             SetGameStatus(GAME_STATUS_STAR_CHANCE_VS);
         } else {
@@ -1234,7 +1234,7 @@ void howToPlayScreen(void) {
         pauseControl.state = 3;
         break;
     case 3:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         if (pauseControl._12 > 0x14) {
             pauseControl.state = 4;
         }

@@ -601,7 +601,7 @@ void toyFieldGameStartMovie(void) {
     switch (g_GameLogic._125) {
     case 0:
         fn_3_E8AC8();
-        challenge_setTransitionScreenCharacterPortrait(7, 0);
+        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_OVERLAY_PLAY, 0);
         g_Minigame.toyField_selectedTurns = lbl_3_data_189A4[g_Minigame.toyField_inningOptions[0]];
         if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
             g_Minigame.toyField_selectedTurns = lbl_3_data_189A4[5];
@@ -654,7 +654,7 @@ void toyFieldGameStartMovie(void) {
         }
         break;
     case 7:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (lbl_8037169C[0x13] != 0) {
             camScript_stop();
             fn_3_FBD58();
@@ -713,7 +713,7 @@ void toyFieldTransitionToMinigameStart(void) {
             }
         }
     }
-    changeScene(1, 6);
+    changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_INNING_TRANSITION);
 }
 
@@ -940,7 +940,7 @@ void initializeToyFieldSomething(void) {
         g_GameLogic.minigameLastTurnSuccessInd = FALSE;
     }
     g_GameLogic.pre_PostMiniGameInd = FALSE;
-    changeScene(1, 6);
+    changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
 }
 
@@ -1086,7 +1086,7 @@ void toyFieldAtBatOutcome(void) {
         toyFieldQueueTurnEndText();
     }
     if (g_GameLogic.CountdownUntilFade == 7) {
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     }
     if (g_GameLogic.CountdownUntilFade <= 0) {
         toyFieldFinishTurn();
@@ -1179,7 +1179,7 @@ void toyFieldLiveBallOutcome(void) {
         SATURATING_INCREMENT(g_Minigame._19BC);
     }
     if (g_GameLogic.CountdownUntilFade == 7) {
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     }
     if (g_GameLogic.CountdownUntilFade <= 0) {
         toyFieldFinishTurn();
@@ -1224,7 +1224,7 @@ void toyFieldInningTransition(void) {
                 } while (attempts < 100 && g_Minigame.minigameControlStruct[0].battingHandedness[(s8)g_Minigame.rosterID] == 0);
             }
         }
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic._125 = 1;
         break;
@@ -1239,7 +1239,7 @@ void toyFieldInningTransition(void) {
         }
         if (done) {
             g_GameLogic._125 = 2;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         break;
     case 2:
@@ -1256,7 +1256,7 @@ void toyFieldInningTransition(void) {
 void toyFieldStateTransitionRelated(void) {
     switch (g_GameLogic._125) {
     case 0:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic._125 = 1;
         break;
     case 1:
@@ -1285,7 +1285,7 @@ void toyFieldStateTransitionRelated(void) {
         SetGameStatus(GAME_STATUS_MINIGAME_POST_MENU);
         break;
     case 4:
-        changeScene(4, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         if (lbl_8037169C[0x13] != 0) {
             g_GameLogic._125 = 10;
         }
@@ -1393,7 +1393,7 @@ void toyFieldPause(void) {
         break;
     case 10:
         if (g_GameLogic.framesInGameStatus_copy > 45) {
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (lbl_8037169C[0x13] != 0) {
             pauseControl._1D9 = 2;
@@ -1473,7 +1473,7 @@ void toyFieldPostMenu(void) {
         break;
     case 4:
         if (pauseControl._12 >= 20) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (lbl_8037169C[0x13] != 0) {
             pauseControl.state = 5;
@@ -1518,7 +1518,7 @@ void toyFieldPostMenu(void) {
         break;
     case 10:
         if (g_GameLogic.framesInGameStatus_copy > 45) {
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (lbl_8037169C[0x13] != 0) {
             pauseControl._1D9 = 2;

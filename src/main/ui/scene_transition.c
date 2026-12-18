@@ -141,27 +141,27 @@ BOOL loadStadiumUIFile(void) {
     return diskReadRelated(&CommonUIFiles_main[lbl_803CB7CC[g_d_GameSettings.StadiumID] + 0x26], 0xD) != 0;
 }
 
-void challenge_setTransitionScreenCharacterPortrait(u8 scene, s8 charID) {
+void challenge_setTransitionScreenCharacterPortrait(E(u8, SCENE_TRANSITION) scene, s8 charID) {
     if (charID >= 0) {
         lbl_8037169C.transitionPortraitCharID = charID;
     }
-    if (scene == 7) {
-        lbl_8037169C.currentScene = 7;
+    if (scene == SCENE_TRANSITION_OVERLAY_PLAY) {
+        lbl_8037169C.currentScene = SCENE_TRANSITION_OVERLAY_PLAY;
         lbl_8037169C.sceneArg = 1;
         insertSceneTask(fn_80020624, 2);
         return;
     }
-    if (scene == 1 || scene == 6 || scene == 13) {
+    if (scene == SCENE_TRANSITION_FADE_IN || scene == SCENE_TRANSITION_RANDOM_IN || scene == SCENE_TRANSITION_LOADING_IN) {
         u8 current = lbl_8037169C.currentScene;
 
-        if (current >= 4 && current <= 6) {
-            scene = 6;
-        } else if (current >= 10 && current <= 12) {
-            scene = 10;
-        } else if (current >= 13 && current <= 15) {
-            scene = 13;
+        if (current >= SCENE_TRANSITION_RANDOM_OUT && current <= SCENE_TRANSITION_RANDOM_IN) {
+            scene = SCENE_TRANSITION_RANDOM_IN;
+        } else if (current >= SCENE_TRANSITION_PORTRAIT_IN && current <= SCENE_TRANSITION_PORTRAIT_OUT) {
+            scene = SCENE_TRANSITION_PORTRAIT_IN;
+        } else if (current >= SCENE_TRANSITION_LOADING_IN && current <= SCENE_TRANSITION_LOADING_OUT) {
+            scene = SCENE_TRANSITION_LOADING_IN;
         } else {
-            scene = 1;
+            scene = SCENE_TRANSITION_FADE_IN;
         }
     }
     lbl_8037169C.nextScene = scene;
@@ -170,24 +170,24 @@ void challenge_setTransitionScreenCharacterPortrait(u8 scene, s8 charID) {
 
 void fn_80020624(void);
 
-void changeScene(u8 scene, u16 arg1) {
-    if (scene == 7) {
+void changeScene(E(u8, SCENE_TRANSITION) scene, u16 arg1) {
+    if (scene == SCENE_TRANSITION_OVERLAY_PLAY) {
         lbl_8037169C.sceneArg = arg1;
-        lbl_8037169C.currentScene = 7;
+        lbl_8037169C.currentScene = SCENE_TRANSITION_OVERLAY_PLAY;
         insertSceneTask(fn_80020624, 2);
         return;
     }
-    if (scene == 1 || scene == 6 || scene == 13) {
+    if (scene == SCENE_TRANSITION_FADE_IN || scene == SCENE_TRANSITION_RANDOM_IN || scene == SCENE_TRANSITION_LOADING_IN) {
         u8 current = lbl_8037169C.currentScene;
 
-        if (current >= 4 && current <= 6) {
-            scene = 6;
-        } else if (current >= 10 && current <= 12) {
-            scene = 10;
-        } else if (current >= 13 && current <= 15) {
-            scene = 13;
+        if (current >= SCENE_TRANSITION_RANDOM_OUT && current <= SCENE_TRANSITION_RANDOM_IN) {
+            scene = SCENE_TRANSITION_RANDOM_IN;
+        } else if (current >= SCENE_TRANSITION_PORTRAIT_IN && current <= SCENE_TRANSITION_PORTRAIT_OUT) {
+            scene = SCENE_TRANSITION_PORTRAIT_IN;
+        } else if (current >= SCENE_TRANSITION_LOADING_IN && current <= SCENE_TRANSITION_LOADING_OUT) {
+            scene = SCENE_TRANSITION_LOADING_IN;
         } else {
-            scene = 1;
+            scene = SCENE_TRANSITION_FADE_IN;
         }
     }
     lbl_8037169C.nextScene = scene;
@@ -197,9 +197,9 @@ void changeScene(u8 scene, u16 arg1) {
 void fn_8002059C(void) {
     DrawingSceneStruct* item = currentDrawingItem;
 
-    if (lbl_8037169C.currentScene == 7 && REC(item, 0)->unk69[0] == 2) {
+    if (lbl_8037169C.currentScene == SCENE_TRANSITION_OVERLAY_PLAY && REC(item, 0)->unk69[0] == 2) {
         lbl_8037169C.done = TRUE;
-        lbl_8037169C.currentScene = 0;
+        lbl_8037169C.currentScene = SCENE_TRANSITION_NONE;
     } else {
         lbl_8037169C.done = FALSE;
         return;
@@ -216,7 +216,7 @@ void fn_80020624(void) {
         removeCurrentDrawingItem();
     } else {
         addGraphicsElementToScene(item, lbl_800EF470);
-        if (lbl_8037169C.currentScene == 7) {
+        if (lbl_8037169C.currentScene == SCENE_TRANSITION_OVERLAY_PLAY) {
             REC(item, 0)->playMode = UI_PLAY_FORWARD;
             REC(item, 0)->frame = 0;
         }
@@ -232,70 +232,70 @@ void fn_800206FC(void) {
     s32 i;
 
     lbl_8037169C.covered = FALSE;
-    if (prev == 0) {
-        if (lbl_8037169C.nextScene == 3) {
+    if (prev == SCENE_TRANSITION_NONE) {
+        if (lbl_8037169C.nextScene == SCENE_TRANSITION_FADE_OUT) {
             if (lbl_8037169C.sceneArg == 0) {
-                lbl_8037169C.currentScene = 2;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_FADE_HOLD;
             } else {
                 lbl_8037169C.duration = lbl_8037169C.sceneArg;
-                lbl_8037169C.currentScene = 3;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_FADE_OUT;
                 ITEM_FRAME(item) = 0;
             }
-        } else if (lbl_8037169C.nextScene == 4) {
+        } else if (lbl_8037169C.nextScene == SCENE_TRANSITION_RANDOM_OUT) {
             if (lbl_8037169C.sceneArg == 0) {
-                lbl_8037169C.currentScene = 5;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_RANDOM_HOLD;
             } else {
                 lbl_8037169C.duration = lbl_8037169C.sceneArg;
-                lbl_8037169C.currentScene = 4;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_RANDOM_OUT;
                 ITEM_FRAME(item) = 0;
                 REC(item, 1)->elementIndex = lbl_803CB7C8[rand() % 2];
                 REC(item, 1)->frame = 0;
             }
-        } else if (lbl_8037169C.nextScene == 7) {
+        } else if (lbl_8037169C.nextScene == SCENE_TRANSITION_OVERLAY_PLAY) {
             if (lbl_8037169C.sceneArg == 0) {
-                lbl_8037169C.currentScene = 8;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_OVERLAY_SKIPPED;
             } else {
-                lbl_8037169C.currentScene = 7;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_OVERLAY_PLAY;
                 lbl_8037169C.duration = lbl_8037169C.sceneArg;
                 ITEM_FRAME(item) = 0;
                 insertSceneTask(fn_80020624, 2);
             }
-        } else if (lbl_8037169C.nextScene == 9) {
+        } else if (lbl_8037169C.nextScene == SCENE_TRANSITION_OVERLAY_SHOW) {
             if (lbl_8037169C.sceneArg == 0) {
-                lbl_8037169C.currentScene = 8;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_OVERLAY_SKIPPED;
             } else {
-                lbl_8037169C.currentScene = 9;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_OVERLAY_SHOW;
                 insertSceneTask(fn_80020624, 2);
             }
-        } else if (lbl_8037169C.nextScene == 10) {
+        } else if (lbl_8037169C.nextScene == SCENE_TRANSITION_PORTRAIT_IN) {
             if (lbl_8037169C.sceneArg == 0) {
-                lbl_8037169C.currentScene = 11;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_PORTRAIT_HOLD;
             } else {
                 lbl_8037169C.duration = lbl_8037169C.sceneArg;
-                lbl_8037169C.currentScene = 10;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_PORTRAIT_IN;
                 ITEM_FRAME(item) = 0;
             }
-        } else if (lbl_8037169C.nextScene == 12) {
+        } else if (lbl_8037169C.nextScene == SCENE_TRANSITION_PORTRAIT_OUT) {
             if (lbl_8037169C.sceneArg == 0) {
-                lbl_8037169C.currentScene = 11;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_PORTRAIT_HOLD;
             } else {
-                lbl_8037169C.currentScene = 12;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_PORTRAIT_OUT;
                 REC(item, 2)->frame = 0;
             }
-        } else if (lbl_8037169C.nextScene == 13) {
+        } else if (lbl_8037169C.nextScene == SCENE_TRANSITION_LOADING_IN) {
             if (lbl_8037169C.sceneArg == 0) {
-                lbl_8037169C.currentScene = 14;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_LOADING_HOLD;
             } else {
                 lbl_8037169C.duration = lbl_8037169C.sceneArg;
-                lbl_8037169C.currentScene = 13;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_LOADING_IN;
                 ITEM_FRAME(item) = 0;
             }
-        } else if (lbl_8037169C.nextScene == 15) {
+        } else if (lbl_8037169C.nextScene == SCENE_TRANSITION_LOADING_OUT) {
             if (lbl_8037169C.sceneArg == 0) {
-                lbl_8037169C.currentScene = 14;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_LOADING_HOLD;
             } else {
                 lbl_8037169C.duration = lbl_8037169C.sceneArg;
-                lbl_8037169C.currentScene = 15;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_LOADING_OUT;
             }
             ITEM_TEXT(item) = text_initializeNewChannel((UnkText988Arg*)item, 4, 0, 0, 0x92, 0);
             REC(item, 4)->flags |= UI_FLAG_VISIBLE;
@@ -306,75 +306,75 @@ void fn_800206FC(void) {
     }
 
     switch (lbl_8037169C.currentScene) {
-    case 3:
+    case SCENE_TRANSITION_FADE_OUT:
         ITEM_FRAME(item)++;
         if (lbl_8037169C.duration <= ITEM_FRAME(item)) {
-            lbl_8037169C.currentScene = 2;
+            lbl_8037169C.currentScene = SCENE_TRANSITION_FADE_HOLD;
             lbl_8037169C.fade = 0xFF;
         } else {
             lbl_8037169C.fade = ITEM_FRAME(item) * 0xFF / lbl_8037169C.duration;
         }
         break;
-    case 2:
+    case SCENE_TRANSITION_FADE_HOLD:
         lbl_8037169C.fade = 0xFF;
-        if (lbl_8037169C.nextScene == 1) {
+        if (lbl_8037169C.nextScene == SCENE_TRANSITION_FADE_IN) {
             if (lbl_8037169C.sceneArg == 0) {
-                lbl_8037169C.currentScene = 0;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_NONE;
             } else {
                 lbl_8037169C.duration = lbl_8037169C.sceneArg;
-                lbl_8037169C.currentScene = 1;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_FADE_IN;
                 ITEM_FRAME(item) = 0;
             }
         }
         lbl_8037169C.covered = TRUE;
         break;
-    case 1:
+    case SCENE_TRANSITION_FADE_IN:
         ITEM_FRAME(item)++;
         if (lbl_8037169C.duration <= ITEM_FRAME(item)) {
             lbl_8037169C.done = TRUE;
-            lbl_8037169C.currentScene = 0;
+            lbl_8037169C.currentScene = SCENE_TRANSITION_NONE;
         } else {
             lbl_8037169C.fade = 0xFF - ITEM_FRAME(item) * 0xFF / lbl_8037169C.duration;
         }
         break;
-    case 4:
+    case SCENE_TRANSITION_RANDOM_OUT:
         ITEM_FRAME(item)++;
         if (lbl_8037169C.duration <= ITEM_FRAME(item)) {
-            lbl_8037169C.currentScene = 5;
+            lbl_8037169C.currentScene = SCENE_TRANSITION_RANDOM_HOLD;
         } else {
             lbl_8037169C.fade = ITEM_FRAME(item) * 0xFF / lbl_8037169C.duration;
         }
         break;
-    case 5:
+    case SCENE_TRANSITION_RANDOM_HOLD:
         lbl_8037169C.fade = 0xFF;
-        if (lbl_8037169C.nextScene == 6) {
+        if (lbl_8037169C.nextScene == SCENE_TRANSITION_RANDOM_IN) {
             if (lbl_8037169C.sceneArg == 0) {
-                lbl_8037169C.currentScene = 0;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_NONE;
             } else {
                 lbl_8037169C.duration = lbl_8037169C.sceneArg;
-                lbl_8037169C.currentScene = 6;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_RANDOM_IN;
                 ITEM_FRAME(item) = 0;
             }
         }
         lbl_8037169C.covered = TRUE;
         break;
-    case 6:
+    case SCENE_TRANSITION_RANDOM_IN:
         ITEM_FRAME(item)++;
         if (lbl_8037169C.duration <= ITEM_FRAME(item)) {
             lbl_8037169C.done = TRUE;
-            lbl_8037169C.currentScene = 0;
+            lbl_8037169C.currentScene = SCENE_TRANSITION_NONE;
         } else {
             lbl_8037169C.fade = 0xFF - ITEM_FRAME(item) * 0xFF / lbl_8037169C.duration;
         }
         break;
-    case 12:
+    case SCENE_TRANSITION_PORTRAIT_OUT:
         REC(item, 2)->playMode = UI_PLAY_FORWARD;
-        lbl_8037169C.currentScene = 11;
+        lbl_8037169C.currentScene = SCENE_TRANSITION_PORTRAIT_HOLD;
         break;
-    case 11:
+    case SCENE_TRANSITION_PORTRAIT_HOLD:
         lbl_8037169C.fade = 0xFF;
-        if (lbl_8037169C.nextScene == 10) {
-            lbl_8037169C.currentScene = 10;
+        if (lbl_8037169C.nextScene == SCENE_TRANSITION_PORTRAIT_IN) {
+            lbl_8037169C.currentScene = SCENE_TRANSITION_PORTRAIT_IN;
             lbl_8037169C.duration = 6;
             ITEM_FRAME(item) = 0;
         }
@@ -382,41 +382,41 @@ void fn_800206FC(void) {
             lbl_8037169C.covered = TRUE;
         }
         break;
-    case 10:
+    case SCENE_TRANSITION_PORTRAIT_IN:
         ITEM_FRAME(item)++;
         if (lbl_8037169C.duration <= ITEM_FRAME(item)) {
             lbl_8037169C.done = TRUE;
-            lbl_8037169C.currentScene = 0;
+            lbl_8037169C.currentScene = SCENE_TRANSITION_NONE;
         } else {
             lbl_8037169C.fade = 0xFF - ITEM_FRAME(item) * 0xFF / lbl_8037169C.duration;
         }
         break;
-    case 15:
+    case SCENE_TRANSITION_LOADING_OUT:
         ITEM_FRAME(item)++;
         if (lbl_8037169C.duration <= ITEM_FRAME(item)) {
-            lbl_8037169C.currentScene = 14;
+            lbl_8037169C.currentScene = SCENE_TRANSITION_LOADING_HOLD;
         } else {
             lbl_8037169C.fade = ITEM_FRAME(item) * 0xFF / lbl_8037169C.duration;
         }
         break;
-    case 14:
+    case SCENE_TRANSITION_LOADING_HOLD:
         lbl_8037169C.fade = 0xFF;
-        if (lbl_8037169C.nextScene == 13) {
+        if (lbl_8037169C.nextScene == SCENE_TRANSITION_LOADING_IN) {
             if (lbl_8037169C.sceneArg == 0) {
-                lbl_8037169C.currentScene = 0;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_NONE;
             } else {
                 lbl_8037169C.duration = lbl_8037169C.sceneArg;
-                lbl_8037169C.currentScene = 13;
+                lbl_8037169C.currentScene = SCENE_TRANSITION_LOADING_IN;
                 ITEM_FRAME(item) = 0;
             }
         }
         lbl_8037169C.covered = TRUE;
         break;
-    case 13:
+    case SCENE_TRANSITION_LOADING_IN:
         ITEM_FRAME(item)++;
         if (lbl_8037169C.duration <= ITEM_FRAME(item)) {
             lbl_8037169C.done = TRUE;
-            lbl_8037169C.currentScene = 0;
+            lbl_8037169C.currentScene = SCENE_TRANSITION_NONE;
             lbl_8037169C.textureStage = 0;
             text_freeBlock(ITEM_TEXT(item));
             fn_8000F8F4(item);
@@ -426,21 +426,21 @@ void fn_800206FC(void) {
         break;
     }
 
-    if (lbl_8037169C.currentScene >= 1 && lbl_8037169C.currentScene <= 3) {
+    if (lbl_8037169C.currentScene >= SCENE_TRANSITION_FADE_IN && lbl_8037169C.currentScene <= SCENE_TRANSITION_FADE_OUT) {
         lbl_8037169C.done = FALSE;
         REC(item, 0)->flags |= UI_FLAG_VISIBLE;
         REC(item, 0)->rgba = (REC(item, 0)->rgba & ~0xFF) | lbl_8037169C.fade;
     } else {
         REC(item, 0)->flags &= ~UI_FLAG_VISIBLE;
     }
-    if (lbl_8037169C.currentScene >= 4 && lbl_8037169C.currentScene <= 6) {
+    if (lbl_8037169C.currentScene >= SCENE_TRANSITION_RANDOM_OUT && lbl_8037169C.currentScene <= SCENE_TRANSITION_RANDOM_IN) {
         lbl_8037169C.done = FALSE;
         REC(item, 1)->flags |= UI_FLAG_VISIBLE;
         REC(item, 1)->rgba = (REC(item, 1)->rgba & ~0xFF) | lbl_8037169C.fade;
     } else {
         REC(item, 1)->flags &= ~UI_FLAG_VISIBLE;
     }
-    if (lbl_8037169C.currentScene >= 10 && lbl_8037169C.currentScene <= 12) {
+    if (lbl_8037169C.currentScene >= SCENE_TRANSITION_PORTRAIT_IN && lbl_8037169C.currentScene <= SCENE_TRANSITION_PORTRAIT_OUT) {
         lbl_8037169C.done = FALSE;
         REC(item, 2)->flags |= UI_FLAG_VISIBLE;
         for (i = 2; i <= 13; i++) {
@@ -449,7 +449,7 @@ void fn_800206FC(void) {
     } else {
         REC(item, 2)->flags &= ~UI_FLAG_VISIBLE;
     }
-    if (lbl_8037169C.currentScene >= 13 && lbl_8037169C.currentScene <= 15) {
+    if (lbl_8037169C.currentScene >= SCENE_TRANSITION_LOADING_IN && lbl_8037169C.currentScene <= SCENE_TRANSITION_LOADING_OUT) {
         lbl_8037169C.done = FALSE;
         REC(item, 3)->flags |= UI_FLAG_VISIBLE;
         REC(item, 3)->rgba = (REC(item, 3)->rgba & ~0xFF) | lbl_8037169C.fade;
@@ -459,16 +459,16 @@ void fn_800206FC(void) {
         REC(item, 4)->flags &= ~UI_FLAG_VISIBLE;
     }
 
-    if (lbl_8037169C.nextScene == 1) {
-        if (lbl_8037169C.currentScene == 3 || prev == 3) {
+    if (lbl_8037169C.nextScene == SCENE_TRANSITION_FADE_IN) {
+        if (lbl_8037169C.currentScene == SCENE_TRANSITION_FADE_OUT || prev == SCENE_TRANSITION_FADE_OUT) {
             return;
         }
-    } else if (lbl_8037169C.nextScene == 3) {
-        if (lbl_8037169C.currentScene == 1 || prev == 1) {
+    } else if (lbl_8037169C.nextScene == SCENE_TRANSITION_FADE_OUT) {
+        if (lbl_8037169C.currentScene == SCENE_TRANSITION_FADE_IN || prev == SCENE_TRANSITION_FADE_IN) {
             return;
         }
     }
-    lbl_8037169C.nextScene = 0;
+    lbl_8037169C.nextScene = SCENE_TRANSITION_NONE;
 }
 
 void initSceneTransition(void) {
@@ -481,8 +481,8 @@ void initSceneTransition(void) {
     REC(item, 3)->flags &= ~UI_FLAG_VISIBLE;
     REC(item, 4)->flags &= ~UI_FLAG_VISIBLE;
     lbl_8037169C.fade = 0;
-    lbl_8037169C.currentScene = 0;
-    lbl_8037169C.nextScene = 0;
+    lbl_8037169C.currentScene = SCENE_TRANSITION_NONE;
+    lbl_8037169C.nextScene = SCENE_TRANSITION_NONE;
     lbl_8037169C.covered = FALSE;
     lbl_8037169C.done = FALSE;
     lbl_8037169C.overlayActive = FALSE;

@@ -91,7 +91,7 @@ void challengeFileSelect_drawTask(void) {
     switch (task->step) {
     case FILE_TASK_STEP_START:
         WB(0x19783E) = 0;
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         task->step = FILE_TASK_STEP_WAIT_SCENE;
         break;
     case FILE_TASK_STEP_WAIT_SCENE:
@@ -101,7 +101,7 @@ void challengeFileSelect_drawTask(void) {
         break;
     case FILE_TASK_STEP_WAIT_A:
         if (g_PadInput[(s8)WB(0x190000 + MENU_WORK_ACTIVE_PORT)].trg & INPUT_BUTTON_A) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             task->step = FILE_TASK_STEP_WAIT_EXIT;
         }
         break;
@@ -142,7 +142,7 @@ void challengeFileSelect(void) {
         lbl_2_bss_1598 = FILE_SELECT_STEP_DONE;
         break;
     case FILE_SELECT_STEP_DONE:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         } else {

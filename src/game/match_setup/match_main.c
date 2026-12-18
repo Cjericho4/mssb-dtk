@@ -119,7 +119,7 @@ graphics:
 
 // .text:0x0005AE9C size:0x228 mapped:0x80699F30
 void transferSomeValuesOnMatchLoad(void) {
-    changeScene(4, 0);
+    changeScene(SCENE_TRANSITION_RANDOM_OUT, 0);
     g_GameLogic.framesOfExitingToMenu = 0;
     g_UnkSimulation_31AC0._04 = 0;
     g_UnkSimulation_31AC0._09 = 0;

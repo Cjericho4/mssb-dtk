@@ -28,7 +28,7 @@ void fn_8001FE00(DrawingSceneStruct* item) {
         return;
     }
 
-    if (lbl_8037169C.currentScene == 13) {
+    if (lbl_8037169C.currentScene == SCENE_TRANSITION_LOADING_IN) {
         lbl_8037169C.textureAlpha = lbl_8037169C.fade;
     } else {
         s32 a = lbl_8037169C.textureAlpha + 16;
