@@ -42,6 +42,8 @@ def read_list(path):
             if len(parts) != 9:
                 sys.exit(f"{path}: bad line: {line}")
             name, offset, disc_size, flags_size, lookback, repeat, _slot, rel, original = parts
+            if (rel == "1") != name.startswith("aram/"):
+                sys.exit(f"{path}: {name}: files in the ARAM chunk (rel 1) go under aram/, and only they do")
             files.append(
                 {
                     "path": name,

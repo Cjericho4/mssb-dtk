@@ -786,36 +786,36 @@
 #define ASSET_PROP_TOY_BALL                                         0x0000040B, 0x40095BB8, 0x0E5E0800, 0x0006053C /* prop/toy_ball.dat, dev: toy_ball.gpc */
 #define ASSET_PROP_TEAMSTAR                                         0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 /* prop/teamstar.dat, dev: teamstar.gpc */
 #define ASSET_PROP_MAXTAME                                          0x0000040B, 0x4000D320, 0x0E666000, 0x00006364 /* prop/maxtame.dat, dev: maxtame.gpc */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_00_COPY                0x0000040B, 0x400004D8, 0x0E66C800, 0x00000340 /* char/shared/handpose_event_set_00_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_01_COPY                0x0000040B, 0x40000314, 0x0E66D000, 0x00000204 /* char/shared/handpose_event_set_01_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_02_COPY                0x0000040B, 0x40000280, 0x0E66D800, 0x000001C4 /* char/shared/handpose_event_set_02_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_03_COPY                0x0000040B, 0x4000026C, 0x0E66E000, 0x000001A0 /* char/shared/handpose_event_set_03_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_04_COPY                0x0000040B, 0x40000464, 0x0E66E800, 0x000002F0 /* char/shared/handpose_event_set_04_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_05_COPY                0x0000040B, 0x40000544, 0x0E66F000, 0x00000364 /* char/shared/handpose_event_set_05_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_06_COPY                0x0000040B, 0x400002E4, 0x0E66F800, 0x000001D4 /* char/shared/handpose_event_set_06_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_07_COPY                0x0000040B, 0x40000418, 0x0E670000, 0x000002C8 /* char/shared/handpose_event_set_07_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_08_COPY                0x0000040B, 0x40000444, 0x0E670800, 0x000002CC /* char/shared/handpose_event_set_08_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_09_COPY                0x0000040B, 0x400003D8, 0x0E671000, 0x00000278 /* char/shared/handpose_event_set_09_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_10_COPY                0x0000040B, 0x40000630, 0x0E671800, 0x0000040C /* char/shared/handpose_event_set_10_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_11_COPY                0x0000040B, 0x400001CC, 0x0E672000, 0x00000130 /* char/shared/handpose_event_set_11_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_12_COPY                0x0000040B, 0x40000448, 0x0E672800, 0x000002AC /* char/shared/handpose_event_set_12_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_13_COPY                0x0000040B, 0x40000390, 0x0E673000, 0x00000258 /* char/shared/handpose_event_set_13_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_14_COPY                0x0000040B, 0x40000394, 0x0E673800, 0x00000248 /* char/shared/handpose_event_set_14_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_15_COPY                0x0000040B, 0x400004F8, 0x0E674000, 0x00000304 /* char/shared/handpose_event_set_15_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_16_COPY                0x0000040B, 0x400003D8, 0x0E674800, 0x00000220 /* char/shared/handpose_event_set_16_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_17_COPY                0x0000040B, 0x4000033C, 0x0E675000, 0x00000238 /* char/shared/handpose_event_set_17_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_18_COPY                0x0000040B, 0x40000444, 0x0E675800, 0x000002AC /* char/shared/handpose_event_set_18_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_19_COPY                0x0000040B, 0x400001B0, 0x0E676000, 0x00000110 /* char/shared/handpose_event_set_19_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_20_COPY                0x0000040B, 0x400002C0, 0x0E676800, 0x000001D4 /* char/shared/handpose_event_set_20_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_21_COPY                0x0000040B, 0x40000168, 0x0E677000, 0x000000E4 /* char/shared/handpose_event_set_21_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_22_COPY                0x0000040B, 0x400000D8, 0x0E677800, 0x00000058 /* char/shared/handpose_event_set_22_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_23_COPY                0x0000040B, 0x40000284, 0x0E678000, 0x00000178 /* char/shared/handpose_event_set_23_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_24_COPY                0x0000040B, 0x400000C8, 0x0E678800, 0x00000050 /* char/shared/handpose_event_set_24_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_25_COPY                0x0000040B, 0x4000019C, 0x0E679000, 0x00000100 /* char/shared/handpose_event_set_25_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_26_COPY                0x0000040B, 0x40000278, 0x0E679800, 0x0000019C /* char/shared/handpose_event_set_26_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_27_COPY                0x0000040B, 0x4000021C, 0x0E67A000, 0x00000164 /* char/shared/handpose_event_set_27_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28_COPY                0x0000040B, 0x400000C8, 0x0E67A800, 0x0000004C /* char/shared/handpose_event_set_28_copy.dat */
-#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_29_COPY                0x0000040B, 0x40000145, 0x0E67B000, 0x000000A4 /* char/shared/handpose_event_set_29_copy.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_00                     0x0000040B, 0x400004D8, 0x0E66C800, 0x00000340 /* char/shared/handpose_event_set_00.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_01                     0x0000040B, 0x40000314, 0x0E66D000, 0x00000204 /* char/shared/handpose_event_set_01.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_02                     0x0000040B, 0x40000280, 0x0E66D800, 0x000001C4 /* char/shared/handpose_event_set_02.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_03                     0x0000040B, 0x4000026C, 0x0E66E000, 0x000001A0 /* char/shared/handpose_event_set_03.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_04                     0x0000040B, 0x40000464, 0x0E66E800, 0x000002F0 /* char/shared/handpose_event_set_04.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_05                     0x0000040B, 0x40000544, 0x0E66F000, 0x00000364 /* char/shared/handpose_event_set_05.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_06                     0x0000040B, 0x400002E4, 0x0E66F800, 0x000001D4 /* char/shared/handpose_event_set_06.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_07                     0x0000040B, 0x40000418, 0x0E670000, 0x000002C8 /* char/shared/handpose_event_set_07.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_08                     0x0000040B, 0x40000444, 0x0E670800, 0x000002CC /* char/shared/handpose_event_set_08.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_09                     0x0000040B, 0x400003D8, 0x0E671000, 0x00000278 /* char/shared/handpose_event_set_09.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_10                     0x0000040B, 0x40000630, 0x0E671800, 0x0000040C /* char/shared/handpose_event_set_10.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_11                     0x0000040B, 0x400001CC, 0x0E672000, 0x00000130 /* char/shared/handpose_event_set_11.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_12                     0x0000040B, 0x40000448, 0x0E672800, 0x000002AC /* char/shared/handpose_event_set_12.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_13                     0x0000040B, 0x40000390, 0x0E673000, 0x00000258 /* char/shared/handpose_event_set_13.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_14                     0x0000040B, 0x40000394, 0x0E673800, 0x00000248 /* char/shared/handpose_event_set_14.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_15                     0x0000040B, 0x400004F8, 0x0E674000, 0x00000304 /* char/shared/handpose_event_set_15.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_16                     0x0000040B, 0x400003D8, 0x0E674800, 0x00000220 /* char/shared/handpose_event_set_16.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_17                     0x0000040B, 0x4000033C, 0x0E675000, 0x00000238 /* char/shared/handpose_event_set_17.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_18                     0x0000040B, 0x40000444, 0x0E675800, 0x000002AC /* char/shared/handpose_event_set_18.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_19                     0x0000040B, 0x400001B0, 0x0E676000, 0x00000110 /* char/shared/handpose_event_set_19.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_20                     0x0000040B, 0x400002C0, 0x0E676800, 0x000001D4 /* char/shared/handpose_event_set_20.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_21                     0x0000040B, 0x40000168, 0x0E677000, 0x000000E4 /* char/shared/handpose_event_set_21.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_22                     0x0000040B, 0x400000D8, 0x0E677800, 0x00000058 /* char/shared/handpose_event_set_22.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_23                     0x0000040B, 0x40000284, 0x0E678000, 0x00000178 /* char/shared/handpose_event_set_23.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_24                     0x0000040B, 0x400000C8, 0x0E678800, 0x00000050 /* char/shared/handpose_event_set_24.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_25                     0x0000040B, 0x4000019C, 0x0E679000, 0x00000100 /* char/shared/handpose_event_set_25.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_26                     0x0000040B, 0x40000278, 0x0E679800, 0x0000019C /* char/shared/handpose_event_set_26.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_27                     0x0000040B, 0x4000021C, 0x0E67A000, 0x00000164 /* char/shared/handpose_event_set_27.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28                     0x0000040B, 0x400000C8, 0x0E67A800, 0x0000004C /* char/shared/handpose_event_set_28.dat */
+#define ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_29                     0x0000040B, 0x40000145, 0x0E67B000, 0x000000A4 /* char/shared/handpose_event_set_29.dat */
 #define ASSET_PROP_MARIO00                                          0x0000040B, 0x40021A48, 0x0E67B800, 0x00018844 /* prop/mario00.dat, dev: mario00.gpc */
 #define ASSET_PROP_KOOPA_T00                                        0x0000040B, 0x4001C1FC, 0x0E694800, 0x00016E90 /* prop/koopa_t00.dat, dev: koopa_t00.gpc */
 #define ASSET_PROP_PEACH_TEST00                                     0x0000040B, 0x4001E21C, 0x0E6AB800, 0x000146D0 /* prop/peach_test00.dat, dev: peach_test00.gpc */
@@ -1222,351 +1222,351 @@
 #define ASSET_PROP_KARON00_4                                        0x0000040B, 0x4002A408, 0x19A10800, 0x0001AB60 /* prop/karon00_4.dat, dev: Karon00.gpc */
 #define ASSET_PROP_HB00_2                                           0x0000040B, 0x4003AD18, 0x19A2B800, 0x00021DBC /* prop/hb00_2.dat, dev: HB00.gpc */
 #define ASSET_PROP_HB00_3                                           0x0000040B, 0x4003AD18, 0x19A4D800, 0x00021DBC /* prop/hb00_3.dat, dev: HB00.gpc */
-#define ARAM_ASSET_CHAR_MARIO_ARAM_MODEL                            0x0000040B, 0x4001E0CC, 0x00000000, 0x00012DE4 /* char/mario/aram_model.dat @ 0x1A15E800, dev: char/nin00/model0.dat */
-#define ARAM_ASSET_CHAR_LUIGI_ARAM_MODEL                            0x0000040B, 0x40025734, 0x00012E00, 0x0001803C /* char/luigi/aram_model.dat @ 0x1A171600, dev: char/nin01/model0.dat */
-#define ARAM_ASSET_CHAR_DONKEY_KONG_ARAM_MODEL                      0x0000040B, 0x4001D3B8, 0x0002AE40, 0x00015034 /* char/donkey_kong/aram_model.dat @ 0x1A189640, dev: char/nin02/model0.dat */
-#define ARAM_ASSET_CHAR_DIDDY_KONG_ARAM_MODEL                       0x0000040B, 0x40021A44, 0x0003FE80, 0x00015E08 /* char/diddy_kong/aram_model.dat @ 0x1A19E680, dev: char/nin03/model0.dat */
-#define ARAM_ASSET_CHAR_PEACH_ARAM_MODEL                            0x0000040B, 0x4001DA50, 0x00055CA0, 0x00014788 /* char/peach/aram_model.dat @ 0x1A1B44A0, dev: char/nin04/model0.dat */
-#define ARAM_ASSET_CHAR_DAISY_ARAM_MODEL                            0x0000040B, 0x40022118, 0x0006A440, 0x000187C0 /* char/daisy/aram_model.dat @ 0x1A1C8C40, dev: char/nin05/model0.dat */
-#define ARAM_ASSET_CHAR_YOSHI_ARAM_MODEL                            0x0000040B, 0x40018A20, 0x00082C00, 0x00012304 /* char/yoshi/aram_model.dat @ 0x1A1E1400, dev: char/nin06/model0.dat */
-#define ARAM_ASSET_CHAR_BABY_MARIO_ARAM_MODEL                       0x0000040B, 0x4001C328, 0x00094F20, 0x0001365C /* char/baby_mario/aram_model.dat @ 0x1A1F3720, dev: char/nin07/model0.dat */
-#define ARAM_ASSET_CHAR_BABY_LUIGI_ARAM_MODEL                       0x0000040B, 0x4001D77C, 0x000A8580, 0x00014104 /* char/baby_luigi/aram_model.dat @ 0x1A206D80, dev: char/nin08/model0.dat */
-#define ARAM_ASSET_CHAR_BOWSER_ARAM_MODEL                           0x0000040B, 0x40018B54, 0x000BC6A0, 0x00012A70 /* char/bowser/aram_model.dat @ 0x1A21AEA0, dev: char/nin09/model0.dat */
-#define ARAM_ASSET_CHAR_WARIO_ARAM_MODEL                            0x0000040B, 0x40020F10, 0x000CF120, 0x000147E0 /* char/wario/aram_model.dat @ 0x1A22D920, dev: char/nin10/model0.dat */
-#define ARAM_ASSET_CHAR_WALUIGI_ARAM_MODEL                          0x0000040B, 0x4001F64C, 0x000E3900, 0x00017088 /* char/waluigi/aram_model.dat @ 0x1A242100, dev: char/nin11/model0.dat */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_ARAM_MODEL                 0x0000040B, 0x40020FDC, 0x000FA9A0, 0x00017938 /* char/koopa_troopa_red/aram_model.dat @ 0x1A2591A0, dev: char/nin12/model0.dat */
-#define ARAM_ASSET_CHAR_TOAD_RED_ARAM_MODEL                         0x0000040B, 0x400195B0, 0x001122E0, 0x0000F888 /* char/toad_red/aram_model.dat @ 0x1A270AE0, dev: char/nin13/model0.dat */
-#define ARAM_ASSET_CHAR_BOO_ARAM_MODEL                              0x0000040B, 0x40015CE0, 0x00121B80, 0x0000E0D0 /* char/boo/aram_model.dat @ 0x1A280380, dev: char/nin14/model0.dat */
-#define ARAM_ASSET_CHAR_TOADETTE_ARAM_MODEL                         0x0000040B, 0x40019EF0, 0x0012FC60, 0x00010BDC /* char/toadette/aram_model.dat @ 0x1A28E460, dev: char/nin15/model0.dat */
-#define ARAM_ASSET_CHAR_SHY_GUY_RED_ARAM_MODEL                      0x0000040B, 0x40016320, 0x00140840, 0x0000E1B8 /* char/shy_guy_red/aram_model.dat @ 0x1A29F040, dev: char/nin16/model0.dat */
-#define ARAM_ASSET_CHAR_BIRDO_ARAM_MODEL                            0x0000040B, 0x4001D724, 0x0014EA00, 0x00012518 /* char/birdo/aram_model.dat @ 0x1A2AD200, dev: char/nin17/model0.dat */
-#define ARAM_ASSET_CHAR_MONTY_MOLE_ARAM_MODEL                       0x0000040B, 0x40017DE0, 0x00160F20, 0x00010298 /* char/monty_mole/aram_model.dat @ 0x1A2BF720, dev: char/nin18/model0.dat */
-#define ARAM_ASSET_CHAR_BOWSER_JR_ARAM_MODEL                        0x0000040B, 0x4001ABB8, 0x001711C0, 0x0001390C /* char/bowser_jr/aram_model.dat @ 0x1A2CF9C0, dev: char/nin19/model0.dat */
-#define ARAM_ASSET_CHAR_PARATROOPA_RED_ARAM_MODEL                   0x0000040B, 0x40022D3C, 0x00184AE0, 0x00019184 /* char/paratroopa_red/aram_model.dat @ 0x1A2E32E0, dev: char/nin20/model0.dat */
-#define ARAM_ASSET_CHAR_PIANTA_BLUE_ARAM_MODEL                      0x0000040B, 0x4001881C, 0x0019DC80, 0x00010B50 /* char/pianta_blue/aram_model.dat @ 0x1A2FC480, dev: char/nin21/model0.dat */
-#define ARAM_ASSET_CHAR_NOKI_BLUE_ARAM_MODEL                        0x0000040B, 0x40011810, 0x001AE7E0, 0x0000BAFC /* char/noki_blue/aram_model.dat @ 0x1A30CFE0, dev: char/nin24/model0.dat */
-#define ARAM_ASSET_CHAR_TOADSWORTH_ARAM_MODEL                       0x0000040B, 0x4001CE58, 0x001BA2E0, 0x000132DC /* char/toadsworth/aram_model.dat @ 0x1A318AE0, dev: char/nin28/model0.dat */
-#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_ARAM_MODEL                   0x0000040B, 0x400150EC, 0x001CD5C0, 0x0000DD9C /* char/magikoopa_blue/aram_model.dat @ 0x1A32BDC0, dev: char/nin33/model0.dat */
-#define ARAM_ASSET_CHAR_KING_BOO_ARAM_MODEL                         0x0000040B, 0x40017300, 0x001DB360, 0x0000F260 /* char/king_boo/aram_model.dat @ 0x1A339B60, dev: char/nin37/model0.dat */
-#define ARAM_ASSET_CHAR_PETEY_PIRANHA_ARAM_MODEL                    0x0000040B, 0x400196C0, 0x001EA5C0, 0x000126C0 /* char/petey_piranha/aram_model.dat @ 0x1A348DC0, dev: char/nin38/model0.dat */
-#define ARAM_ASSET_CHAR_DIXIE_KONG_ARAM_MODEL                       0x0000040B, 0x4001F27C, 0x001FCC80, 0x000154D0 /* char/dixie_kong/aram_model.dat @ 0x1A35B480, dev: char/nin39/model0.dat */
-#define ARAM_ASSET_CHAR_GOOMBA_ARAM_MODEL                           0x0000040B, 0x400118C8, 0x00212160, 0x0000D7B8 /* char/goomba/aram_model.dat @ 0x1A370960, dev: char/nin40/model0.dat */
-#define ARAM_ASSET_CHAR_PARAGOOMBA_ARAM_MODEL                       0x0000040B, 0x40018028, 0x0021F920, 0x00012FD0 /* char/paragoomba/aram_model.dat @ 0x1A37E120, dev: char/nin41/model0.dat */
-#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_ARAM_MODEL                   0x0000040B, 0x40012910, 0x00232900, 0x0000CF04 /* char/dry_bones_gray/aram_model.dat @ 0x1A391100, dev: char/nin48/model0.dat */
-#define ARAM_ASSET_CHAR_DRY_BONES_RED_ARAM_MODEL                    0x0000040B, 0x40013AD4, 0x0023F820, 0x0000DDC8 /* char/dry_bones_red/aram_model.dat @ 0x1A39E020, dev: char/nin50/model0.dat */
-#define ARAM_ASSET_CHAR_FIRE_BRO_ARAM_MODEL                         0x0000040B, 0x4001AE1C, 0x0024D600, 0x0001157C /* char/fire_bro/aram_model.dat @ 0x1A3ABE00, dev: char/nin52/model0.dat */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_ARAM_TEXTURES            0x0000040B, 0x40008740, 0x0025EB80, 0x00005084 /* char/koopa_troopa_green/aram_textures.dat @ 0x1A3BD380 */
-#define ARAM_ASSET_CHAR_TOAD_BLUE_ARAM_TEXTURES                     0x0000040B, 0x40007960, 0x00263C20, 0x00003E14 /* char/toad_blue/aram_textures.dat @ 0x1A3C2420 */
-#define ARAM_ASSET_CHAR_TOAD_YELLOW_ARAM_TEXTURES                   0x0000040B, 0x40007960, 0x00267A40, 0x00003DF4 /* char/toad_yellow/aram_textures.dat @ 0x1A3C6240 */
-#define ARAM_ASSET_CHAR_TOAD_GREEN_ARAM_TEXTURES                    0x0000040B, 0x40007960, 0x0026B840, 0x00003CEC /* char/toad_green/aram_textures.dat @ 0x1A3CA040 */
-#define ARAM_ASSET_CHAR_TOAD_PURPLE_ARAM_TEXTURES                   0x0000040B, 0x40007960, 0x0026F540, 0x00003CE8 /* char/toad_purple/aram_textures.dat @ 0x1A3CDD40 */
-#define ARAM_ASSET_CHAR_SHY_GUY_BLUE_ARAM_TEXTURES                  0x0000040B, 0x400066A0, 0x00273240, 0x00002FD4 /* char/shy_guy_blue/aram_textures.dat @ 0x1A3D1A40 */
-#define ARAM_ASSET_CHAR_SHY_GUY_YELLOW_ARAM_TEXTURES                0x0000040B, 0x400066A0, 0x00276220, 0x00002FB0 /* char/shy_guy_yellow/aram_textures.dat @ 0x1A3D4A20 */
-#define ARAM_ASSET_CHAR_SHY_GUY_GREEN_ARAM_TEXTURES                 0x0000040B, 0x400066A0, 0x002791E0, 0x00002FDC /* char/shy_guy_green/aram_textures.dat @ 0x1A3D79E0 */
-#define ARAM_ASSET_CHAR_SHY_GUY_BLACK_ARAM_TEXTURES                 0x0000040B, 0x400066A0, 0x0027C1C0, 0x00002F14 /* char/shy_guy_black/aram_textures.dat @ 0x1A3DA9C0 */
-#define ARAM_ASSET_CHAR_PARATROOPA_GREEN_ARAM_TEXTURES              0x0000040B, 0x40008F60, 0x0027F0E0, 0x000054F0 /* char/paratroopa_green/aram_textures.dat @ 0x1A3DD8E0 */
-#define ARAM_ASSET_CHAR_PIANTA_RED_ARAM_TEXTURES                    0x0000040B, 0x40005BE0, 0x002845E0, 0x00003AEC /* char/pianta_red/aram_textures.dat @ 0x1A3E2DE0 */
-#define ARAM_ASSET_CHAR_PIANTA_YELLOW_ARAM_TEXTURES                 0x0000040B, 0x40005BE0, 0x002880E0, 0x00003AEC /* char/pianta_yellow/aram_textures.dat @ 0x1A3E68E0 */
-#define ARAM_ASSET_CHAR_NOKI_RED_ARAM_TEXTURES                      0x0000040B, 0x400047A0, 0x0028BBE0, 0x000028F8 /* char/noki_red/aram_textures.dat @ 0x1A3EA3E0 */
-#define ARAM_ASSET_CHAR_NOKI_GREEN_ARAM_TEXTURES                    0x0000040B, 0x400047A0, 0x0028E4E0, 0x00002924 /* char/noki_green/aram_textures.dat @ 0x1A3ECCE0 */
-#define ARAM_ASSET_CHAR_HAMMER_BRO_ARAM_TEXTURES                    0x0000040B, 0x40006D00, 0x00290E20, 0x00003DF0 /* char/hammer_bro/aram_textures.dat @ 0x1A3EF620 */
-#define ARAM_ASSET_CHAR_BOOMERANG_BRO_ARAM_TEXTURES                 0x0000040B, 0x40006D00, 0x00294C20, 0x00003E2C /* char/boomerang_bro/aram_textures.dat @ 0x1A3F3420 */
-#define ARAM_ASSET_CHAR_MAGIKOOPA_RED_ARAM_TEXTURES                 0x0000040B, 0x40004240, 0x00298A60, 0x00002BC0 /* char/magikoopa_red/aram_textures.dat @ 0x1A3F7260 */
-#define ARAM_ASSET_CHAR_MAGIKOOPA_GREEN_ARAM_TEXTURES               0x0000040B, 0x40004240, 0x0029B620, 0x00002BA0 /* char/magikoopa_green/aram_textures.dat @ 0x1A3F9E20 */
-#define ARAM_ASSET_CHAR_MAGIKOOPA_YELLOW_ARAM_TEXTURES              0x0000040B, 0x40004240, 0x0029E1C0, 0x00002CD4 /* char/magikoopa_yellow/aram_textures.dat @ 0x1A3FC9C0 */
-#define ARAM_ASSET_CHAR_DRY_BONES_GREEN_ARAM_TEXTURES               0x0000040B, 0x40005FA0, 0x002A0EA0, 0x000039F0 /* char/dry_bones_green/aram_textures.dat @ 0x1A3FF6A0 */
-#define ARAM_ASSET_CHAR_DRY_BONES_BLUE_ARAM_TEXTURES                0x0000040B, 0x40005FA0, 0x002A48A0, 0x000039C8 /* char/dry_bones_blue/aram_textures.dat @ 0x1A4030A0 */
-#define ARAM_ASSET_CHAR_MARIO_HAND_L                                0x0000040B, 0x40008608, 0x002A8280, 0x00005578 /* char/mario/hand_l.dat @ 0x1A406A80 */
-#define ARAM_ASSET_CHAR_MARIO_HAND_R                                0x0000040B, 0x40008588, 0x002AD800, 0x00005584 /* char/mario/hand_r.dat @ 0x1A40C000 */
-#define ARAM_ASSET_CHAR_MARIO_GLOVE_L_2                             0x0000040B, 0x400019A4, 0x002B2DA0, 0x0000137C /* char/mario/glove_l_2.dat @ 0x1A4115A0 */
-#define ARAM_ASSET_CHAR_MARIO_GLOVE_R_2                             0x0000040B, 0x400019C4, 0x002B4120, 0x000013AC /* char/mario/glove_r_2.dat @ 0x1A412920 */
-#define ARAM_ASSET_CHAR_MARIO_HANDPOSE_BATTING                      0x0000040B, 0x400002E0, 0x002B54E0, 0x000001F0 /* char/mario/handpose_batting.dat @ 0x1A413CE0 */
-#define ARAM_ASSET_CHAR_MARIO_HANDPOSE_PITCHING                     0x0000040B, 0x40000344, 0x002B56E0, 0x0000023C /* char/mario/handpose_pitching.dat @ 0x1A413EE0 */
-#define ARAM_ASSET_CHAR_MARIO_HANDPOSE_CATCHING                     0x0000040B, 0x40000154, 0x002B5920, 0x000000CC /* char/mario/handpose_catching.dat @ 0x1A414120 */
-#define ARAM_ASSET_CHAR_LUIGI_HAND_L                                0x0000040B, 0x40007FA8, 0x002B5A00, 0x00005194 /* char/luigi/hand_l.dat @ 0x1A414200 */
-#define ARAM_ASSET_CHAR_LUIGI_HAND_R                                0x0000040B, 0x40007F48, 0x002BABA0, 0x0000510C /* char/luigi/hand_r.dat @ 0x1A4193A0 */
-#define ARAM_ASSET_CHAR_LUIGI_GLOVE_L_2                             0x0000040B, 0x400019A4, 0x002BFCC0, 0x0000137C /* char/luigi/glove_l_2.dat @ 0x1A41E4C0 */
-#define ARAM_ASSET_CHAR_LUIGI_GLOVE_R_2                             0x0000040B, 0x400019C4, 0x002C1040, 0x000013AC /* char/luigi/glove_r_2.dat @ 0x1A41F840 */
-#define ARAM_ASSET_CHAR_LUIGI_HANDPOSE_BATTING                      0x0000040B, 0x4000064C, 0x002C2400, 0x000003F8 /* char/luigi/handpose_batting.dat @ 0x1A420C00 */
-#define ARAM_ASSET_CHAR_LUIGI_HANDPOSE_PITCHING                     0x0000040B, 0x40000BF8, 0x002C2800, 0x000006B8 /* char/luigi/handpose_pitching.dat @ 0x1A421000 */
-#define ARAM_ASSET_CHAR_LUIGI_HANDPOSE_CATCHING                     0x0000040B, 0x40000628, 0x002C2EC0, 0x000002E4 /* char/luigi/handpose_catching.dat @ 0x1A4216C0 */
-#define ARAM_ASSET_CHAR_DONKEY_KONG_HAND_L                          0x0000040B, 0x4000972C, 0x002C31C0, 0x00006198 /* char/donkey_kong/hand_l.dat @ 0x1A4219C0 */
-#define ARAM_ASSET_CHAR_DONKEY_KONG_HAND_R                          0x0000040B, 0x4000972C, 0x002C9360, 0x000061C4 /* char/donkey_kong/hand_r.dat @ 0x1A427B60 */
-#define ARAM_ASSET_CHAR_DONKEY_KONG_GLOVE_L_2                       0x0000040B, 0x400019A4, 0x002CF540, 0x00001444 /* char/donkey_kong/glove_l_2.dat @ 0x1A42DD40 */
-#define ARAM_ASSET_CHAR_DONKEY_KONG_GLOVE_R_2                       0x0000040B, 0x400019A4, 0x002D09A0, 0x00001470 /* char/donkey_kong/glove_r_2.dat @ 0x1A42F1A0 */
-#define ARAM_ASSET_CHAR_DONKEY_KONG_HANDPOSE_BATTING                0x0000040B, 0x40000514, 0x002D1E20, 0x000002E0 /* char/donkey_kong/handpose_batting.dat @ 0x1A430620 */
-#define ARAM_ASSET_CHAR_DONKEY_KONG_HANDPOSE_PITCHING               0x0000040B, 0x40000C70, 0x002D2100, 0x00000698 /* char/donkey_kong/handpose_pitching.dat @ 0x1A430900 */
-#define ARAM_ASSET_CHAR_DONKEY_KONG_HANDPOSE_CATCHING               0x0000040B, 0x40000630, 0x002D27A0, 0x000002FC /* char/donkey_kong/handpose_catching.dat @ 0x1A430FA0 */
-#define ARAM_ASSET_CHAR_DIDDY_KONG_HAND_L                           0x0000040B, 0x400086A8, 0x002D2AA0, 0x0000574C /* char/diddy_kong/hand_l.dat @ 0x1A4312A0 */
-#define ARAM_ASSET_CHAR_DIDDY_KONG_HAND_R                           0x0000040B, 0x400086E8, 0x002D8200, 0x000057F0 /* char/diddy_kong/hand_r.dat @ 0x1A436A00 */
-#define ARAM_ASSET_CHAR_DIDDY_KONG_GLOVE_L_2                        0x0000040B, 0x400019A4, 0x002DDA00, 0x000013BC /* char/diddy_kong/glove_l_2.dat @ 0x1A43C200 */
-#define ARAM_ASSET_CHAR_DIDDY_KONG_GLOVE_R_2                        0x0000040B, 0x400019A4, 0x002DEDC0, 0x000013C4 /* char/diddy_kong/glove_r_2.dat @ 0x1A43D5C0 */
-#define ARAM_ASSET_CHAR_DIDDY_KONG_HANDPOSE_BATTING                 0x0000040B, 0x400005EC, 0x002E01A0, 0x000003DC /* char/diddy_kong/handpose_batting.dat @ 0x1A43E9A0 */
-#define ARAM_ASSET_CHAR_DIDDY_KONG_HANDPOSE_PITCHING                0x0000040B, 0x40000BD8, 0x002E0580, 0x000006CC /* char/diddy_kong/handpose_pitching.dat @ 0x1A43ED80 */
-#define ARAM_ASSET_CHAR_DIDDY_KONG_HANDPOSE_CATCHING                0x0000040B, 0x4000065C, 0x002E0C60, 0x00000318 /* char/diddy_kong/handpose_catching.dat @ 0x1A43F460 */
-#define ARAM_ASSET_CHAR_PEACH_HAND_L                                0x0000040B, 0x40007074, 0x002E0F80, 0x00003DF4 /* char/peach/hand_l.dat @ 0x1A43F780 */
-#define ARAM_ASSET_CHAR_PEACH_HAND_R                                0x0000040B, 0x40007154, 0x002E4D80, 0x00003E40 /* char/peach/hand_r.dat @ 0x1A443580 */
-#define ARAM_ASSET_CHAR_PEACH_GLOVE_L_2                             0x0000040B, 0x40001804, 0x002E8BC0, 0x000012EC /* char/peach/glove_l_2.dat @ 0x1A4473C0 */
-#define ARAM_ASSET_CHAR_PEACH_GLOVE_R_2                             0x0000040B, 0x40001804, 0x002E9EC0, 0x000012E4 /* char/peach/glove_r_2.dat @ 0x1A4486C0 */
-#define ARAM_ASSET_CHAR_PEACH_HANDPOSE_BATTING                      0x0000040B, 0x4000030C, 0x002EB1C0, 0x00000220 /* char/peach/handpose_batting.dat @ 0x1A4499C0 */
-#define ARAM_ASSET_CHAR_PEACH_HANDPOSE_PITCHING                     0x0000040B, 0x40000248, 0x002EB3E0, 0x000001A0 /* char/peach/handpose_pitching.dat @ 0x1A449BE0 */
-#define ARAM_ASSET_CHAR_PEACH_HANDPOSE_CATCHING                     0x0000040B, 0x4000012C, 0x002EB580, 0x0000009C /* char/peach/handpose_catching.dat @ 0x1A449D80 */
-#define ARAM_ASSET_CHAR_DAISY_HAND_L                                0x0000040B, 0x400070B4, 0x002EB620, 0x00003E24 /* char/daisy/hand_l.dat @ 0x1A449E20 */
-#define ARAM_ASSET_CHAR_DAISY_HAND_R                                0x0000040B, 0x40007174, 0x002EF460, 0x00003E58 /* char/daisy/hand_r.dat @ 0x1A44DC60 */
-#define ARAM_ASSET_CHAR_DAISY_GLOVE_L_2                             0x0000040B, 0x40001804, 0x002F32C0, 0x000012EC /* char/daisy/glove_l_2.dat @ 0x1A451AC0 */
-#define ARAM_ASSET_CHAR_DAISY_GLOVE_R_2                             0x0000040B, 0x40001804, 0x002F45C0, 0x000012F8 /* char/daisy/glove_r_2.dat @ 0x1A452DC0 */
-#define ARAM_ASSET_CHAR_DAISY_HANDPOSE_BATTING                      0x0000040B, 0x400003B8, 0x002F58C0, 0x00000290 /* char/daisy/handpose_batting.dat @ 0x1A4540C0 */
-#define ARAM_ASSET_CHAR_DAISY_HANDPOSE_PITCHING                     0x0000040B, 0x40000288, 0x002F5B60, 0x000001C4 /* char/daisy/handpose_pitching.dat @ 0x1A454360 */
-#define ARAM_ASSET_CHAR_DAISY_HANDPOSE_CATCHING                     0x0000040B, 0x400000D8, 0x002F5D40, 0x0000005C /* char/daisy/handpose_catching.dat @ 0x1A454540 */
-#define ARAM_ASSET_CHAR_YOSHI_HAND_L                                0x0000040B, 0x400078F0, 0x002F5DA0, 0x00004B18 /* char/yoshi/hand_l.dat @ 0x1A4545A0 */
-#define ARAM_ASSET_CHAR_YOSHI_HAND_R                                0x0000040B, 0x400078D0, 0x002FA8C0, 0x00004B34 /* char/yoshi/hand_r.dat @ 0x1A4590C0 */
-#define ARAM_ASSET_CHAR_YOSHI_GLOVE_L_2                             0x0000040B, 0x40001B24, 0x002FF400, 0x000013F8 /* char/yoshi/glove_l_2.dat @ 0x1A45DC00 */
-#define ARAM_ASSET_CHAR_YOSHI_GLOVE_R_2                             0x0000040B, 0x40001B24, 0x00300800, 0x00001438 /* char/yoshi/glove_r_2.dat @ 0x1A45F000 */
-#define ARAM_ASSET_CHAR_YOSHI_HANDPOSE_BATTING                      0x0000040B, 0x40000338, 0x00301C40, 0x00000224 /* char/yoshi/handpose_batting.dat @ 0x1A460440 */
-#define ARAM_ASSET_CHAR_YOSHI_HANDPOSE_PITCHING                     0x0000040B, 0x400003C4, 0x00301E80, 0x00000284 /* char/yoshi/handpose_pitching.dat @ 0x1A460680 */
-#define ARAM_ASSET_CHAR_YOSHI_HANDPOSE_CATCHING                     0x0000040B, 0x4000014C, 0x00302120, 0x000000C0 /* char/yoshi/handpose_catching.dat @ 0x1A460920 */
-#define ARAM_ASSET_CHAR_BABY_MARIO_HAND_L                           0x0000040B, 0x40008338, 0x003021E0, 0x00004AFC /* char/baby_mario/hand_l.dat @ 0x1A4609E0 */
-#define ARAM_ASSET_CHAR_BABY_MARIO_HAND_R                           0x0000040B, 0x40008318, 0x00306CE0, 0x00004B6C /* char/baby_mario/hand_r.dat @ 0x1A4654E0 */
-#define ARAM_ASSET_CHAR_BABY_MARIO_GLOVE_L_2                        0x0000040B, 0x40001804, 0x0030B860, 0x000012CC /* char/baby_mario/glove_l_2.dat @ 0x1A46A060 */
-#define ARAM_ASSET_CHAR_BABY_MARIO_GLOVE_R_2                        0x0000040B, 0x40001804, 0x0030CB40, 0x000012C8 /* char/baby_mario/glove_r_2.dat @ 0x1A46B340 */
-#define ARAM_ASSET_CHAR_BABY_MARIO_HANDPOSE_BATTING                 0x0000040B, 0x4000015C, 0x0030DE20, 0x000000E0 /* char/baby_mario/handpose_batting.dat @ 0x1A46C620 */
-#define ARAM_ASSET_CHAR_BABY_MARIO_HANDPOSE_PITCHING                0x0000040B, 0x40000138, 0x0030DF00, 0x000000B4 /* char/baby_mario/handpose_pitching.dat @ 0x1A46C700 */
-#define ARAM_ASSET_CHAR_BABY_MARIO_HANDPOSE_CATCHING                0x0000040B, 0x400000CC, 0x0030DFC0, 0x00000058 /* char/baby_mario/handpose_catching.dat @ 0x1A46C7C0 */
-#define ARAM_ASSET_CHAR_BABY_LUIGI_HAND_L                           0x0000040B, 0x40008338, 0x0030E020, 0x00004B04 /* char/baby_luigi/hand_l.dat @ 0x1A46C820 */
-#define ARAM_ASSET_CHAR_BABY_LUIGI_HAND_R                           0x0000040B, 0x40008318, 0x00312B40, 0x00004B40 /* char/baby_luigi/hand_r.dat @ 0x1A471340 */
-#define ARAM_ASSET_CHAR_BABY_LUIGI_GLOVE_L_2                        0x0000040B, 0x40001804, 0x00317680, 0x000012A8 /* char/baby_luigi/glove_l_2.dat @ 0x1A475E80 */
-#define ARAM_ASSET_CHAR_BABY_LUIGI_GLOVE_R_2                        0x0000040B, 0x40001804, 0x00318940, 0x000012C0 /* char/baby_luigi/glove_r_2.dat @ 0x1A477140 */
-#define ARAM_ASSET_CHAR_BABY_LUIGI_HANDPOSE_BATTING                 0x0000040B, 0x40000194, 0x00319C00, 0x00000110 /* char/baby_luigi/handpose_batting.dat @ 0x1A478400 */
-#define ARAM_ASSET_CHAR_BABY_LUIGI_HANDPOSE_PITCHING                0x0000040B, 0x40000138, 0x00319D20, 0x000000B0 /* char/baby_luigi/handpose_pitching.dat @ 0x1A478520 */
-#define ARAM_ASSET_CHAR_BABY_LUIGI_HANDPOSE_CATCHING                0x0000040B, 0x400000C8, 0x00319DE0, 0x00000058 /* char/baby_luigi/handpose_catching.dat @ 0x1A4785E0 */
-#define ARAM_ASSET_CHAR_BOWSER_HAND_L                               0x0000040B, 0x40009960, 0x00319E40, 0x00005AB8 /* char/bowser/hand_l.dat @ 0x1A478640 */
-#define ARAM_ASSET_CHAR_BOWSER_HAND_R                               0x0000040B, 0x400098E0, 0x0031F900, 0x00005A0C /* char/bowser/hand_r.dat @ 0x1A47E100 */
-#define ARAM_ASSET_CHAR_BOWSER_GLOVE_L_2                            0x0000040B, 0x40001A84, 0x00325320, 0x00001620 /* char/bowser/glove_l_2.dat @ 0x1A483B20 */
-#define ARAM_ASSET_CHAR_BOWSER_GLOVE_R_2                            0x0000040B, 0x40001A84, 0x00326940, 0x00001644 /* char/bowser/glove_r_2.dat @ 0x1A485140 */
-#define ARAM_ASSET_CHAR_BOWSER_HANDPOSE_BATTING                     0x0000040B, 0x40000414, 0x00327FA0, 0x0000029C /* char/bowser/handpose_batting.dat @ 0x1A4867A0 */
-#define ARAM_ASSET_CHAR_BOWSER_HANDPOSE_PITCHING                    0x0000040B, 0x40000318, 0x00328240, 0x000001E4 /* char/bowser/handpose_pitching.dat @ 0x1A486A40 */
-#define ARAM_ASSET_CHAR_BOWSER_HANDPOSE_CATCHING                    0x0000040B, 0x400000C8, 0x00328440, 0x00000050 /* char/bowser/handpose_catching.dat @ 0x1A486C40 */
-#define ARAM_ASSET_CHAR_WARIO_HAND_L                                0x0000040B, 0x40007870, 0x003284A0, 0x00004AC8 /* char/wario/hand_l.dat @ 0x1A486CA0 */
-#define ARAM_ASSET_CHAR_WARIO_HAND_R                                0x0000040B, 0x40007790, 0x0032CF80, 0x00004AE8 /* char/wario/hand_r.dat @ 0x1A48B780 */
-#define ARAM_ASSET_CHAR_WARIO_GLOVE_L_2                             0x0000040B, 0x400019A4, 0x00331A80, 0x00001388 /* char/wario/glove_l_2.dat @ 0x1A490280 */
-#define ARAM_ASSET_CHAR_WARIO_GLOVE_R_2                             0x0000040B, 0x400019A4, 0x00332E20, 0x000013B8 /* char/wario/glove_r_2.dat @ 0x1A491620 */
-#define ARAM_ASSET_CHAR_WARIO_HANDPOSE_BATTING                      0x0000040B, 0x400006DC, 0x003341E0, 0x000004A4 /* char/wario/handpose_batting.dat @ 0x1A4929E0 */
-#define ARAM_ASSET_CHAR_WARIO_HANDPOSE_PITCHING                     0x0000040B, 0x400005AC, 0x003346A0, 0x000003D0 /* char/wario/handpose_pitching.dat @ 0x1A492EA0 */
-#define ARAM_ASSET_CHAR_WARIO_HANDPOSE_CATCHING                     0x0000040B, 0x40000174, 0x00334A80, 0x000000D8 /* char/wario/handpose_catching.dat @ 0x1A493280 */
-#define ARAM_ASSET_CHAR_WALUIGI_HAND_L                              0x0000040B, 0x40007C10, 0x00334B60, 0x00004CAC /* char/waluigi/hand_l.dat @ 0x1A493360 */
-#define ARAM_ASSET_CHAR_WALUIGI_HAND_R                              0x0000040B, 0x40007AB0, 0x00339820, 0x00004C1C /* char/waluigi/hand_r.dat @ 0x1A498020 */
-#define ARAM_ASSET_CHAR_WALUIGI_GLOVE_L_2                           0x0000040B, 0x400019A4, 0x0033E440, 0x000013BC /* char/waluigi/glove_l_2.dat @ 0x1A49CC40 */
-#define ARAM_ASSET_CHAR_WALUIGI_GLOVE_R_2                           0x0000040B, 0x400019A4, 0x0033F800, 0x00001404 /* char/waluigi/glove_r_2.dat @ 0x1A49E000 */
-#define ARAM_ASSET_CHAR_WALUIGI_HANDPOSE_BATTING                    0x0000040B, 0x40000240, 0x00340C20, 0x00000184 /* char/waluigi/handpose_batting.dat @ 0x1A49F420 */
-#define ARAM_ASSET_CHAR_WALUIGI_HANDPOSE_PITCHING                   0x0000040B, 0x40000188, 0x00340DC0, 0x000000EC /* char/waluigi/handpose_pitching.dat @ 0x1A49F5C0 */
-#define ARAM_ASSET_CHAR_WALUIGI_HANDPOSE_CATCHING                   0x0000040B, 0x400000C8, 0x00340EC0, 0x00000050 /* char/waluigi/handpose_catching.dat @ 0x1A49F6C0 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HAND_L                     0x0000040B, 0x40006580, 0x00340F20, 0x00003EFC /* char/koopa_troopa_red/hand_l.dat @ 0x1A49F720 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HAND_R                     0x0000040B, 0x400065E0, 0x00344E20, 0x00003F14 /* char/koopa_troopa_red/hand_r.dat @ 0x1A4A3620 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_GLOVE_L_2                  0x0000040B, 0x40001AE4, 0x00348D40, 0x0000147C /* char/koopa_troopa_red/glove_l_2.dat @ 0x1A4A7540 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_GLOVE_R_2                  0x0000040B, 0x40001AE4, 0x0034A1C0, 0x000014A0 /* char/koopa_troopa_red/glove_r_2.dat @ 0x1A4A89C0 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HANDPOSE_BATTING           0x0000040B, 0x40000124, 0x0034B660, 0x0000009C /* char/koopa_troopa_red/handpose_batting.dat @ 0x1A4A9E60 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HANDPOSE_PITCHING          0x0000040B, 0x40000154, 0x0034B700, 0x000000C8 /* char/koopa_troopa_red/handpose_pitching.dat @ 0x1A4A9F00 */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HANDPOSE_CATCHING          0x0000040B, 0x400000DC, 0x0034B7E0, 0x00000064 /* char/koopa_troopa_red/handpose_catching.dat @ 0x1A4A9FE0 */
-#define ARAM_ASSET_CHAR_TOAD_RED_HAND_L                             0x0000040B, 0x40008070, 0x0034B860, 0x000047BC /* char/toad_red/hand_l.dat @ 0x1A4AA060 */
-#define ARAM_ASSET_CHAR_TOAD_RED_HAND_R                             0x0000040B, 0x40008030, 0x00350020, 0x00004870 /* char/toad_red/hand_r.dat @ 0x1A4AE820 */
-#define ARAM_ASSET_CHAR_TOAD_RED_GLOVE_L_2                          0x0000040B, 0x400019A4, 0x003548A0, 0x00001330 /* char/toad_red/glove_l_2.dat @ 0x1A4B30A0 */
-#define ARAM_ASSET_CHAR_TOAD_RED_GLOVE_R_2                          0x0000040B, 0x400019C4, 0x00355BE0, 0x00001324 /* char/toad_red/glove_r_2.dat @ 0x1A4B43E0 */
-#define ARAM_ASSET_CHAR_TOAD_RED_HANDPOSE_BATTING                   0x0000040B, 0x40000170, 0x00356F20, 0x000000EC /* char/toad_red/handpose_batting.dat @ 0x1A4B5720 */
-#define ARAM_ASSET_CHAR_TOAD_RED_HANDPOSE_PITCHING                  0x0000040B, 0x4000012C, 0x00357020, 0x000000AC /* char/toad_red/handpose_pitching.dat @ 0x1A4B5820 */
-#define ARAM_ASSET_CHAR_TOAD_RED_HANDPOSE_CATCHING                  0x0000040B, 0x400000C8, 0x003570E0, 0x00000050 /* char/toad_red/handpose_catching.dat @ 0x1A4B58E0 */
-#define ARAM_ASSET_CHAR_BOO_HAND_L                                  0x0000040B, 0x40002544, 0x00357140, 0x00001D2C /* char/boo/hand_l.dat @ 0x1A4B5940 */
-#define ARAM_ASSET_CHAR_BOO_HAND_R                                  0x0000040B, 0x40002544, 0x00358E80, 0x00001D24 /* char/boo/hand_r.dat @ 0x1A4B7680 */
-#define ARAM_ASSET_CHAR_BOO_GLOVE_L_2                               0x0000040B, 0x40001A04, 0x0035ABC0, 0x000014B8 /* char/boo/glove_l_2.dat @ 0x1A4B93C0 */
-#define ARAM_ASSET_CHAR_BOO_GLOVE_R_2                               0x0000040B, 0x40001A04, 0x0035C080, 0x000014DC /* char/boo/glove_r_2.dat @ 0x1A4BA880 */
-#define ARAM_ASSET_CHAR_BOO_HANDPOSE_BATTING                        0x0000040B, 0x400000F8, 0x0035D560, 0x00000064 /* char/boo/handpose_batting.dat @ 0x1A4BBD60 */
-#define ARAM_ASSET_CHAR_BOO_HANDPOSE_PITCHING                       0x0000040B, 0x400000E8, 0x0035D5E0, 0x0000005C /* char/boo/handpose_pitching.dat @ 0x1A4BBDE0 */
-#define ARAM_ASSET_CHAR_BOO_HANDPOSE_CATCHING                       0x0000040B, 0x400000CC, 0x0035D640, 0x00000060 /* char/boo/handpose_catching.dat @ 0x1A4BBE40 */
-#define ARAM_ASSET_CHAR_TOADETTE_HAND_L                             0x0000040B, 0x40008070, 0x0035D6A0, 0x000049CC /* char/toadette/hand_l.dat @ 0x1A4BBEA0 */
-#define ARAM_ASSET_CHAR_TOADETTE_HAND_R                             0x0000040B, 0x40008030, 0x00362080, 0x00004AC4 /* char/toadette/hand_r.dat @ 0x1A4C0880 */
-#define ARAM_ASSET_CHAR_TOADETTE_GLOVE_L_2                          0x0000040B, 0x400019A4, 0x00366B60, 0x00001394 /* char/toadette/glove_l_2.dat @ 0x1A4C5360 */
-#define ARAM_ASSET_CHAR_TOADETTE_GLOVE_R_2                          0x0000040B, 0x400019C4, 0x00367F00, 0x000013A0 /* char/toadette/glove_r_2.dat @ 0x1A4C6700 */
-#define ARAM_ASSET_CHAR_TOADETTE_HANDPOSE_BATTING                   0x0000040B, 0x400000DC, 0x003692A0, 0x00000064 /* char/toadette/handpose_batting.dat @ 0x1A4C7AA0 */
-#define ARAM_ASSET_CHAR_TOADETTE_HANDPOSE_PITCHING                  0x0000040B, 0x40000144, 0x00369320, 0x000000B0 /* char/toadette/handpose_pitching.dat @ 0x1A4C7B20 */
-#define ARAM_ASSET_CHAR_TOADETTE_HANDPOSE_CATCHING                  0x0000040B, 0x400000EC, 0x003693E0, 0x00000078 /* char/toadette/handpose_catching.dat @ 0x1A4C7BE0 */
-#define ARAM_ASSET_CHAR_SHY_GUY_RED_HAND_L                          0x0000040B, 0x40001B98, 0x00369460, 0x000011F4 /* char/shy_guy_red/hand_l.dat @ 0x1A4C7C60 */
-#define ARAM_ASSET_CHAR_SHY_GUY_RED_HAND_R                          0x0000040B, 0x40001B98, 0x0036A660, 0x00001200 /* char/shy_guy_red/hand_r.dat @ 0x1A4C8E60 */
-#define ARAM_ASSET_CHAR_SHY_GUY_RED_GLOVE_L_2                       0x0000040B, 0x400019A4, 0x0036B860, 0x00001398 /* char/shy_guy_red/glove_l_2.dat @ 0x1A4CA060 */
-#define ARAM_ASSET_CHAR_SHY_GUY_RED_GLOVE_R_2                       0x0000040B, 0x400019A4, 0x0036CC00, 0x000013A0 /* char/shy_guy_red/glove_r_2.dat @ 0x1A4CB400 */
-#define ARAM_ASSET_CHAR_SHY_GUY_RED_HANDPOSE_BATTING                0x0000040B, 0x400000E8, 0x0036DFA0, 0x00000064 /* char/shy_guy_red/handpose_batting.dat @ 0x1A4CC7A0 */
-#define ARAM_ASSET_CHAR_SHY_GUY_RED_HANDPOSE_PITCHING               0x0000040B, 0x40000174, 0x0036E020, 0x000000D0 /* char/shy_guy_red/handpose_pitching.dat @ 0x1A4CC820 */
-#define ARAM_ASSET_CHAR_SHY_GUY_RED_HANDPOSE_CATCHING               0x0000040B, 0x40000118, 0x0036E100, 0x000000A0 /* char/shy_guy_red/handpose_catching.dat @ 0x1A4CC900 */
-#define ARAM_ASSET_CHAR_BIRDO_HAND_L                                0x0000040B, 0x400090E4, 0x0036E1A0, 0x00005EC8 /* char/birdo/hand_l.dat @ 0x1A4CC9A0 */
-#define ARAM_ASSET_CHAR_BIRDO_HAND_R                                0x0000040B, 0x4000799C, 0x00374080, 0x00004B94 /* char/birdo/hand_r.dat @ 0x1A4D2880 */
-#define ARAM_ASSET_CHAR_BIRDO_GLOVE_L_2                             0x0000040B, 0x400019A4, 0x00378C20, 0x000013D8 /* char/birdo/glove_l_2.dat @ 0x1A4D7420 */
-#define ARAM_ASSET_CHAR_BIRDO_GLOVE_R_2                             0x0000040B, 0x400019A4, 0x0037A000, 0x00001448 /* char/birdo/glove_r_2.dat @ 0x1A4D8800 */
-#define ARAM_ASSET_CHAR_BIRDO_HANDPOSE_BATTING                      0x0000040B, 0x40000204, 0x0037B460, 0x00000150 /* char/birdo/handpose_batting.dat @ 0x1A4D9C60 */
-#define ARAM_ASSET_CHAR_BIRDO_HANDPOSE_PITCHING                     0x0000040B, 0x4000028C, 0x0037B5C0, 0x000001A4 /* char/birdo/handpose_pitching.dat @ 0x1A4D9DC0 */
-#define ARAM_ASSET_CHAR_BIRDO_HANDPOSE_CATCHING                     0x0000040B, 0x40000110, 0x0037B780, 0x0000009C /* char/birdo/handpose_catching.dat @ 0x1A4D9F80 */
-#define ARAM_ASSET_CHAR_MONTY_MOLE_HAND_L                           0x0000040B, 0x40001EE4, 0x0037B820, 0x00001734 /* char/monty_mole/hand_l.dat @ 0x1A4DA020 */
-#define ARAM_ASSET_CHAR_MONTY_MOLE_HAND_R                           0x0000040B, 0x40001F04, 0x0037CF60, 0x00001738 /* char/monty_mole/hand_r.dat @ 0x1A4DB760 */
-#define ARAM_ASSET_CHAR_MONTY_MOLE_GLOVE_R_2                        0x0000040B, 0x40000110, 0x0037E6A0, 0x00000080 /* char/monty_mole/glove_r_2.dat @ 0x1A4DCEA0 */
-#define ARAM_ASSET_CHAR_MONTY_MOLE_HANDPOSE_BATTING                 0x0000040B, 0x400000EC, 0x0037E720, 0x00000070 /* char/monty_mole/handpose_batting.dat @ 0x1A4DCF20 */
-#define ARAM_ASSET_CHAR_MONTY_MOLE_HANDPOSE_CATCHING                0x0000040B, 0x400000DC, 0x0037E7A0, 0x00000064 /* char/monty_mole/handpose_catching.dat @ 0x1A4DCFA0 */
-#define ARAM_ASSET_CHAR_BOWSER_JR_HAND_L                            0x0000040B, 0x40007F28, 0x0037E820, 0x000042C0 /* char/bowser_jr/hand_l.dat @ 0x1A4DD020 */
-#define ARAM_ASSET_CHAR_BOWSER_JR_HAND_R                            0x0000040B, 0x40007EE8, 0x00382AE0, 0x000042E0 /* char/bowser_jr/hand_r.dat @ 0x1A4E12E0 */
-#define ARAM_ASSET_CHAR_BOWSER_JR_GLOVE_L_2                         0x0000040B, 0x40001804, 0x00386DC0, 0x00001300 /* char/bowser_jr/glove_l_2.dat @ 0x1A4E55C0 */
-#define ARAM_ASSET_CHAR_BOWSER_JR_GLOVE_R_2                         0x0000040B, 0x40001804, 0x003880C0, 0x0000132C /* char/bowser_jr/glove_r_2.dat @ 0x1A4E68C0 */
-#define ARAM_ASSET_CHAR_BOWSER_JR_HANDPOSE_BATTING                  0x0000040B, 0x40000258, 0x00389400, 0x0000018C /* char/bowser_jr/handpose_batting.dat @ 0x1A4E7C00 */
-#define ARAM_ASSET_CHAR_BOWSER_JR_HANDPOSE_PITCHING                 0x0000040B, 0x400002A8, 0x003895A0, 0x000001D8 /* char/bowser_jr/handpose_pitching.dat @ 0x1A4E7DA0 */
-#define ARAM_ASSET_CHAR_BOWSER_JR_HANDPOSE_CATCHING                 0x0000040B, 0x40000138, 0x00389780, 0x000000C0 /* char/bowser_jr/handpose_catching.dat @ 0x1A4E7F80 */
-#define ARAM_ASSET_CHAR_PARATROOPA_RED_HAND_L                       0x0000040B, 0x40006580, 0x00389840, 0x00003EEC /* char/paratroopa_red/hand_l.dat @ 0x1A4E8040 */
-#define ARAM_ASSET_CHAR_PARATROOPA_RED_HAND_R                       0x0000040B, 0x400065C0, 0x0038D740, 0x00003F00 /* char/paratroopa_red/hand_r.dat @ 0x1A4EBF40 */
-#define ARAM_ASSET_CHAR_PARATROOPA_RED_GLOVE_L_2                    0x0000040B, 0x40001AE4, 0x00391640, 0x0000147C /* char/paratroopa_red/glove_l_2.dat @ 0x1A4EFE40 */
-#define ARAM_ASSET_CHAR_PARATROOPA_RED_GLOVE_R_2                    0x0000040B, 0x40001AE4, 0x00392AC0, 0x000014A0 /* char/paratroopa_red/glove_r_2.dat @ 0x1A4F12C0 */
-#define ARAM_ASSET_CHAR_PARATROOPA_RED_HANDPOSE_BATTING             0x0000040B, 0x40000108, 0x00393F60, 0x0000008C /* char/paratroopa_red/handpose_batting.dat @ 0x1A4F2760 */
-#define ARAM_ASSET_CHAR_PARATROOPA_RED_HANDPOSE_PITCHING            0x0000040B, 0x4000012C, 0x00394000, 0x000000A8 /* char/paratroopa_red/handpose_pitching.dat @ 0x1A4F2800 */
-#define ARAM_ASSET_CHAR_PARATROOPA_RED_HANDPOSE_CATCHING            0x0000040B, 0x400000CC, 0x003940C0, 0x00000058 /* char/paratroopa_red/handpose_catching.dat @ 0x1A4F28C0 */
-#define ARAM_ASSET_CHAR_PIANTA_BLUE_HAND_L                          0x0000040B, 0x40006AF4, 0x00394120, 0x00003E04 /* char/pianta_blue/hand_l.dat @ 0x1A4F2920 */
-#define ARAM_ASSET_CHAR_PIANTA_BLUE_HAND_R                          0x0000040B, 0x40006AD4, 0x00397F40, 0x00003E20 /* char/pianta_blue/hand_r.dat @ 0x1A4F6740 */
-#define ARAM_ASSET_CHAR_PIANTA_BLUE_GLOVE_L_2                       0x0000040B, 0x40001804, 0x0039BD60, 0x00001308 /* char/pianta_blue/glove_l_2.dat @ 0x1A4FA560 */
-#define ARAM_ASSET_CHAR_PIANTA_BLUE_GLOVE_R_2                       0x0000040B, 0x40001804, 0x0039D080, 0x00001324 /* char/pianta_blue/glove_r_2.dat @ 0x1A4FB880 */
-#define ARAM_ASSET_CHAR_PIANTA_BLUE_HANDPOSE_BATTING                0x0000040B, 0x40000140, 0x0039E3C0, 0x000000B8 /* char/pianta_blue/handpose_batting.dat @ 0x1A4FCBC0 */
-#define ARAM_ASSET_CHAR_PIANTA_BLUE_HANDPOSE_PITCHING               0x0000040B, 0x40000244, 0x0039E480, 0x00000164 /* char/pianta_blue/handpose_pitching.dat @ 0x1A4FCC80 */
-#define ARAM_ASSET_CHAR_PIANTA_BLUE_HANDPOSE_CATCHING               0x0000040B, 0x40000124, 0x0039E600, 0x000000AC /* char/pianta_blue/handpose_catching.dat @ 0x1A4FCE00 */
-#define ARAM_ASSET_CHAR_NOKI_BLUE_HAND_L                            0x0000040B, 0x40005B5C, 0x0039E6C0, 0x00003434 /* char/noki_blue/hand_l.dat @ 0x1A4FCEC0 */
-#define ARAM_ASSET_CHAR_NOKI_BLUE_HAND_R                            0x0000040B, 0x40005B1C, 0x003A1B00, 0x00003440 /* char/noki_blue/hand_r.dat @ 0x1A500300 */
-#define ARAM_ASSET_CHAR_NOKI_BLUE_GLOVE_L_2                         0x0000040B, 0x40001804, 0x003A4F40, 0x000012E4 /* char/noki_blue/glove_l_2.dat @ 0x1A503740 */
-#define ARAM_ASSET_CHAR_NOKI_BLUE_GLOVE_R_2                         0x0000040B, 0x40001804, 0x003A6240, 0x000012FC /* char/noki_blue/glove_r_2.dat @ 0x1A504A40 */
-#define ARAM_ASSET_CHAR_NOKI_BLUE_HANDPOSE_BATTING                  0x0000040B, 0x40000124, 0x003A7540, 0x000000AC /* char/noki_blue/handpose_batting.dat @ 0x1A505D40 */
-#define ARAM_ASSET_CHAR_NOKI_BLUE_HANDPOSE_PITCHING                 0x0000040B, 0x400001D8, 0x003A7600, 0x00000130 /* char/noki_blue/handpose_pitching.dat @ 0x1A505E00 */
-#define ARAM_ASSET_CHAR_NOKI_BLUE_HANDPOSE_CATCHING                 0x0000040B, 0x40000158, 0x003A7740, 0x000000C4 /* char/noki_blue/handpose_catching.dat @ 0x1A505F40 */
-#define ARAM_ASSET_CHAR_HAMMER_BRO_HAND_L                           0x0000040B, 0x400086AC, 0x003A7820, 0x00004D1C /* char/hammer_bro/hand_l.dat @ 0x1A506020 */
-#define ARAM_ASSET_CHAR_HAMMER_BRO_HAND_R                           0x0000040B, 0x400086AC, 0x003AC540, 0x00004D1C /* char/hammer_bro/hand_r.dat @ 0x1A50AD40 */
-#define ARAM_ASSET_CHAR_HAMMER_BRO_GLOVE_L_2                        0x0000040B, 0x40001864, 0x003B1260, 0x00001370 /* char/hammer_bro/glove_l_2.dat @ 0x1A50FA60 */
-#define ARAM_ASSET_CHAR_HAMMER_BRO_GLOVE_R_2                        0x0000040B, 0x40001844, 0x003B25E0, 0x0000139C /* char/hammer_bro/glove_r_2.dat @ 0x1A510DE0 */
-#define ARAM_ASSET_CHAR_HAMMER_BRO_HANDPOSE_BATTING                 0x0000040B, 0x40000124, 0x003B3980, 0x000000A4 /* char/hammer_bro/handpose_batting.dat @ 0x1A512180 */
-#define ARAM_ASSET_CHAR_HAMMER_BRO_HANDPOSE_PITCHING                0x0000040B, 0x400000FC, 0x003B3A40, 0x00000080 /* char/hammer_bro/handpose_pitching.dat @ 0x1A512240 */
-#define ARAM_ASSET_CHAR_HAMMER_BRO_HANDPOSE_CATCHING                0x0000040B, 0x400000C8, 0x003B3AC0, 0x00000058 /* char/hammer_bro/handpose_catching.dat @ 0x1A5122C0 */
-#define ARAM_ASSET_CHAR_TOADSWORTH_HAND_L                           0x0000040B, 0x40008E38, 0x003B3B20, 0x00005AD4 /* char/toadsworth/hand_l.dat @ 0x1A512320 */
-#define ARAM_ASSET_CHAR_TOADSWORTH_HAND_R                           0x0000040B, 0x40008BF8, 0x003B9600, 0x00005A74 /* char/toadsworth/hand_r.dat @ 0x1A517E00 */
-#define ARAM_ASSET_CHAR_TOADSWORTH_GLOVE_L_2                        0x0000040B, 0x400019A4, 0x003BF080, 0x0000140C /* char/toadsworth/glove_l_2.dat @ 0x1A51D880 */
-#define ARAM_ASSET_CHAR_TOADSWORTH_GLOVE_R_2                        0x0000040B, 0x400019C4, 0x003C04A0, 0x00001434 /* char/toadsworth/glove_r_2.dat @ 0x1A51ECA0 */
-#define ARAM_ASSET_CHAR_TOADSWORTH_HANDPOSE_BATTING                 0x0000040B, 0x40000108, 0x003C18E0, 0x00000094 /* char/toadsworth/handpose_batting.dat @ 0x1A5200E0 */
-#define ARAM_ASSET_CHAR_TOADSWORTH_HANDPOSE_PITCHING                0x0000040B, 0x40000120, 0x003C1980, 0x0000009C /* char/toadsworth/handpose_pitching.dat @ 0x1A520180 */
-#define ARAM_ASSET_CHAR_TOADSWORTH_HANDPOSE_CATCHING                0x0000040B, 0x400000E0, 0x003C1A20, 0x00000068 /* char/toadsworth/handpose_catching.dat @ 0x1A520220 */
-#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_HAND_L                       0x0000040B, 0x40008558, 0x003C1AA0, 0x000050B0 /* char/magikoopa_blue/hand_l.dat @ 0x1A5202A0 */
-#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_HAND_R                       0x0000040B, 0x40008658, 0x003C6B60, 0x00005168 /* char/magikoopa_blue/hand_r.dat @ 0x1A525360 */
-#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_HANDPOSE_BATTING             0x0000040B, 0x4000026C, 0x003CBCE0, 0x000001A4 /* char/magikoopa_blue/handpose_batting.dat @ 0x1A52A4E0 */
-#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_HANDPOSE_PITCHING            0x0000040B, 0x40000148, 0x003CBEA0, 0x000000BC /* char/magikoopa_blue/handpose_pitching.dat @ 0x1A52A6A0 */
-#define ARAM_ASSET_CHAR_KING_BOO_HAND_L                             0x0000040B, 0x40004020, 0x003CBF60, 0x00002354 /* char/king_boo/hand_l.dat @ 0x1A52A760 */
-#define ARAM_ASSET_CHAR_KING_BOO_HAND_R                             0x0000040B, 0x40004080, 0x003CE2C0, 0x00002318 /* char/king_boo/hand_r.dat @ 0x1A52CAC0 */
-#define ARAM_ASSET_CHAR_KING_BOO_GLOVE_L_2                          0x0000040B, 0x40001964, 0x003D05E0, 0x00001384 /* char/king_boo/glove_l_2.dat @ 0x1A52EDE0 */
-#define ARAM_ASSET_CHAR_KING_BOO_GLOVE_R_2                          0x0000040B, 0x40001964, 0x003D1980, 0x0000139C /* char/king_boo/glove_r_2.dat @ 0x1A530180 */
-#define ARAM_ASSET_CHAR_KING_BOO_HANDPOSE_BATTING                   0x0000040B, 0x400000D8, 0x003D2D20, 0x0000005C /* char/king_boo/handpose_batting.dat @ 0x1A531520 */
-#define ARAM_ASSET_CHAR_KING_BOO_HANDPOSE_PITCHING                  0x0000040B, 0x400000D8, 0x003D2D80, 0x0000005C /* char/king_boo/handpose_pitching.dat @ 0x1A531580 */
-#define ARAM_ASSET_CHAR_KING_BOO_HANDPOSE_CATCHING                  0x0000040B, 0x400000DC, 0x003D2DE0, 0x00000068 /* char/king_boo/handpose_catching.dat @ 0x1A5315E0 */
-#define ARAM_ASSET_CHAR_PETEY_PIRANHA_HAND_L                        0x0000040B, 0x40000514, 0x003D2E60, 0x0000041C /* char/petey_piranha/hand_l.dat @ 0x1A531660 */
-#define ARAM_ASSET_CHAR_PETEY_PIRANHA_HAND_R                        0x0000040B, 0x40000554, 0x003D3280, 0x00000440 /* char/petey_piranha/hand_r.dat @ 0x1A531A80 */
-#define ARAM_ASSET_CHAR_PETEY_PIRANHA_HANDPOSE_BATTING              0x0000040B, 0x400000D8, 0x003D36C0, 0x00000060 /* char/petey_piranha/handpose_batting.dat @ 0x1A531EC0 */
-#define ARAM_ASSET_CHAR_PETEY_PIRANHA_HANDPOSE_PITCHING             0x0000040B, 0x400000D8, 0x003D3720, 0x00000060 /* char/petey_piranha/handpose_pitching.dat @ 0x1A531F20 */
-#define ARAM_ASSET_CHAR_DIXIE_KONG_HAND_L                           0x0000040B, 0x400086A8, 0x003D3780, 0x0000574C /* char/dixie_kong/hand_l.dat @ 0x1A531F80 */
-#define ARAM_ASSET_CHAR_DIXIE_KONG_HAND_R                           0x0000040B, 0x400086E8, 0x003D8EE0, 0x000057F0 /* char/dixie_kong/hand_r.dat @ 0x1A5376E0 */
-#define ARAM_ASSET_CHAR_DIXIE_KONG_GLOVE_L_2                        0x0000040B, 0x400019A4, 0x003DE6E0, 0x000013BC /* char/dixie_kong/glove_l_2.dat @ 0x1A53CEE0 */
-#define ARAM_ASSET_CHAR_DIXIE_KONG_GLOVE_R_2                        0x0000040B, 0x400019A4, 0x003DFAA0, 0x000013C4 /* char/dixie_kong/glove_r_2.dat @ 0x1A53E2A0 */
-#define ARAM_ASSET_CHAR_DIXIE_KONG_HANDPOSE_BATTING                 0x0000040B, 0x40000260, 0x003E0E80, 0x000001A0 /* char/dixie_kong/handpose_batting.dat @ 0x1A53F680 */
-#define ARAM_ASSET_CHAR_DIXIE_KONG_HANDPOSE_PITCHING                0x0000040B, 0x40000214, 0x003E1020, 0x00000164 /* char/dixie_kong/handpose_pitching.dat @ 0x1A53F820 */
-#define ARAM_ASSET_CHAR_DIXIE_KONG_HANDPOSE_CATCHING                0x0000040B, 0x400000DC, 0x003E11A0, 0x00000068 /* char/dixie_kong/handpose_catching.dat @ 0x1A53F9A0 */
-#define ARAM_ASSET_CHAR_GOOMBA_HAND_L                               0x0000040B, 0x40000994, 0x003E1220, 0x00000824 /* char/goomba/hand_l.dat @ 0x1A53FA20 */
-#define ARAM_ASSET_CHAR_GOOMBA_HAND_R                               0x0000040B, 0x400009B4, 0x003E1A60, 0x00000830 /* char/goomba/hand_r.dat @ 0x1A540260 */
-#define ARAM_ASSET_CHAR_GOOMBA_GLOVE_L_2                            0x0000040B, 0x40001804, 0x003E22A0, 0x00001304 /* char/goomba/glove_l_2.dat @ 0x1A540AA0 */
-#define ARAM_ASSET_CHAR_GOOMBA_GLOVE_R_2                            0x0000040B, 0x40001804, 0x003E35C0, 0x00001330 /* char/goomba/glove_r_2.dat @ 0x1A541DC0 */
-#define ARAM_ASSET_CHAR_GOOMBA_HANDPOSE_BATTING                     0x0000040B, 0x400000D8, 0x003E4900, 0x00000060 /* char/goomba/handpose_batting.dat @ 0x1A543100 */
-#define ARAM_ASSET_CHAR_GOOMBA_HANDPOSE_PITCHING                    0x0000040B, 0x400000D8, 0x003E4960, 0x0000005C /* char/goomba/handpose_pitching.dat @ 0x1A543160 */
-#define ARAM_ASSET_CHAR_GOOMBA_HANDPOSE_CATCHING                    0x0000040B, 0x400000FC, 0x003E49C0, 0x0000008C /* char/goomba/handpose_catching.dat @ 0x1A5431C0 */
-#define ARAM_ASSET_CHAR_PARAGOOMBA_HAND_L                           0x0000040B, 0x40000994, 0x003E4A60, 0x00000824 /* char/paragoomba/hand_l.dat @ 0x1A543260 */
-#define ARAM_ASSET_CHAR_PARAGOOMBA_HAND_R                           0x0000040B, 0x400009B4, 0x003E52A0, 0x00000830 /* char/paragoomba/hand_r.dat @ 0x1A543AA0 */
-#define ARAM_ASSET_CHAR_PARAGOOMBA_GLOVE_L_2                        0x0000040B, 0x40001804, 0x003E5AE0, 0x00001304 /* char/paragoomba/glove_l_2.dat @ 0x1A5442E0 */
-#define ARAM_ASSET_CHAR_PARAGOOMBA_GLOVE_R_2                        0x0000040B, 0x40001804, 0x003E6E00, 0x00001330 /* char/paragoomba/glove_r_2.dat @ 0x1A545600 */
-#define ARAM_ASSET_CHAR_PARAGOOMBA_HANDPOSE_BATTING                 0x0000040B, 0x400000D8, 0x003E8140, 0x0000005C /* char/paragoomba/handpose_batting.dat @ 0x1A546940 */
-#define ARAM_ASSET_CHAR_PARAGOOMBA_HANDPOSE_PITCHING                0x0000040B, 0x400000D8, 0x003E81A0, 0x00000058 /* char/paragoomba/handpose_pitching.dat @ 0x1A5469A0 */
-#define ARAM_ASSET_CHAR_PARAGOOMBA_HANDPOSE_CATCHING                0x0000040B, 0x400000FC, 0x003E8200, 0x0000008C /* char/paragoomba/handpose_catching.dat @ 0x1A546A00 */
-#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HAND_L                       0x0000040B, 0x40006E6C, 0x003E82A0, 0x00004380 /* char/dry_bones_gray/hand_l.dat @ 0x1A546AA0 */
-#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HAND_R                       0x0000040B, 0x40006E4C, 0x003EC620, 0x00004308 /* char/dry_bones_gray/hand_r.dat @ 0x1A54AE20 */
-#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_GLOVE_L_2                    0x0000040B, 0x40001824, 0x003F0940, 0x000012B8 /* char/dry_bones_gray/glove_l_2.dat @ 0x1A54F140 */
-#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_GLOVE_R_2                    0x0000040B, 0x40001804, 0x003F1C00, 0x000012E8 /* char/dry_bones_gray/glove_r_2.dat @ 0x1A550400 */
-#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HANDPOSE_BATTING             0x0000040B, 0x40000148, 0x003F2F00, 0x000000C8 /* char/dry_bones_gray/handpose_batting.dat @ 0x1A551700 */
-#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HANDPOSE_PITCHING            0x0000040B, 0x400001A8, 0x003F2FE0, 0x000000FC /* char/dry_bones_gray/handpose_pitching.dat @ 0x1A5517E0 */
-#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HANDPOSE_CATCHING            0x0000040B, 0x40000110, 0x003F30E0, 0x0000009C /* char/dry_bones_gray/handpose_catching.dat @ 0x1A5518E0 */
-#define ARAM_ASSET_CHAR_FIRE_BRO_HAND_L                             0x0000040B, 0x40006960, 0x003F3180, 0x00003FB0 /* char/fire_bro/hand_l.dat @ 0x1A551980 */
-#define ARAM_ASSET_CHAR_FIRE_BRO_HAND_R                             0x0000040B, 0x40006980, 0x003F7140, 0x00003FAC /* char/fire_bro/hand_r.dat @ 0x1A555940 */
-#define ARAM_ASSET_CHAR_FIRE_BRO_GLOVE_L_2                          0x0000040B, 0x40001864, 0x003FB100, 0x00001370 /* char/fire_bro/glove_l_2.dat @ 0x1A559900 */
-#define ARAM_ASSET_CHAR_FIRE_BRO_GLOVE_R_2                          0x0000040B, 0x40001844, 0x003FC480, 0x0000139C /* char/fire_bro/glove_r_2.dat @ 0x1A55AC80 */
-#define ARAM_ASSET_CHAR_FIRE_BRO_HANDPOSE_BATTING                   0x0000040B, 0x40000124, 0x003FD820, 0x000000A4 /* char/fire_bro/handpose_batting.dat @ 0x1A55C020 */
-#define ARAM_ASSET_CHAR_FIRE_BRO_HANDPOSE_PITCHING                  0x0000040B, 0x400000FC, 0x003FD8E0, 0x00000080 /* char/fire_bro/handpose_pitching.dat @ 0x1A55C0E0 */
-#define ARAM_ASSET_CHAR_FIRE_BRO_HANDPOSE_CATCHING                  0x0000040B, 0x400000C8, 0x003FD960, 0x00000058 /* char/fire_bro/handpose_catching.dat @ 0x1A55C160 */
-#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HAND_L                        0x0000040B, 0x40005BE0, 0x003FD9C0, 0x0000397C /* char/boomerang_bro/hand_l.dat @ 0x1A55C1C0 */
-#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HAND_R                        0x0000040B, 0x40005BA0, 0x00401340, 0x0000398C /* char/boomerang_bro/hand_r.dat @ 0x1A55FB40 */
-#define ARAM_ASSET_CHAR_BOOMERANG_BRO_GLOVE_L_2                     0x0000040B, 0x40001864, 0x00404CE0, 0x00001370 /* char/boomerang_bro/glove_l_2.dat @ 0x1A5634E0 */
-#define ARAM_ASSET_CHAR_BOOMERANG_BRO_GLOVE_R_2                     0x0000040B, 0x40001844, 0x00406060, 0x0000139C /* char/boomerang_bro/glove_r_2.dat @ 0x1A564860 */
-#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HANDPOSE_BATTING              0x0000040B, 0x40000124, 0x00407400, 0x000000A4 /* char/boomerang_bro/handpose_batting.dat @ 0x1A565C00 */
-#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HANDPOSE_PITCHING             0x0000040B, 0x400000FC, 0x004074C0, 0x00000080 /* char/boomerang_bro/handpose_pitching.dat @ 0x1A565CC0 */
-#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HANDPOSE_CATCHING             0x0000040B, 0x400000C8, 0x00407540, 0x00000058 /* char/boomerang_bro/handpose_catching.dat @ 0x1A565D40 */
-#define ARAM_ASSET_CHAR_MARIO_ARAM_RIG                              0x0000040B, 0x4000EFCE, 0x004075A0, 0x00008CDC /* char/mario/aram_rig.dat @ 0x1A565DA0, dev: char/nin00/motes2.dat */
-#define ARAM_ASSET_CHAR_LUIGI_ARAM_RIG                              0x0000040B, 0x4000E896, 0x00410280, 0x00008ADC /* char/luigi/aram_rig.dat @ 0x1A56EA80, dev: char/nin01/motes2.dat */
-#define ARAM_ASSET_CHAR_DONKEY_KONG_ARAM_RIG                        0x0000040B, 0x4000A1B0, 0x00418D60, 0x00005930 /* char/donkey_kong/aram_rig.dat @ 0x1A577560, dev: char/nin02/motes2.dat */
-#define ARAM_ASSET_CHAR_DIDDY_KONG_ARAM_RIG                         0x0000040B, 0x4000D3E4, 0x0041E6A0, 0x00007AC8 /* char/diddy_kong/aram_rig.dat @ 0x1A57CEA0, dev: char/nin03/motes2.dat */
-#define ARAM_ASSET_CHAR_PEACH_ARAM_RIG                              0x0000040B, 0x4000C5B2, 0x00426180, 0x00006B28 /* char/peach/aram_rig.dat @ 0x1A584980, dev: char/nin04/motes2.dat */
-#define ARAM_ASSET_CHAR_DAISY_ARAM_RIG                              0x0000040B, 0x4000AEE6, 0x0042CCC0, 0x00006214 /* char/daisy/aram_rig.dat @ 0x1A58B4C0, dev: char/nin05/motes2.dat */
-#define ARAM_ASSET_CHAR_YOSHI_ARAM_RIG                              0x0000040B, 0x4000BDA2, 0x00432EE0, 0x00006620 /* char/yoshi/aram_rig.dat @ 0x1A5916E0, dev: char/nin06/motes2.dat */
-#define ARAM_ASSET_CHAR_BABY_MARIO_ARAM_RIG                         0x0000040B, 0x4000B8F8, 0x00439500, 0x00006478 /* char/baby_mario/aram_rig.dat @ 0x1A597D00, dev: char/nin07/motes2.dat */
-#define ARAM_ASSET_CHAR_BABY_LUIGI_ARAM_RIG                         0x0000040B, 0x400072FA, 0x0043F980, 0x00003440 /* char/baby_luigi/aram_rig.dat @ 0x1A59E180, dev: char/nin08/motes2.dat */
-#define ARAM_ASSET_CHAR_BOWSER_ARAM_RIG                             0x0000040B, 0x4000AC66, 0x00442DC0, 0x00005A5C /* char/bowser/aram_rig.dat @ 0x1A5A15C0, dev: char/nin09/motes2.dat */
-#define ARAM_ASSET_CHAR_WARIO_ARAM_RIG                              0x0000040B, 0x40012FA4, 0x00448820, 0x0000B900 /* char/wario/aram_rig.dat @ 0x1A5A7020, dev: char/nin10/motes2.dat */
-#define ARAM_ASSET_CHAR_WALUIGI_ARAM_RIG                            0x0000040B, 0x40014482, 0x00454120, 0x0000CC6C /* char/waluigi/aram_rig.dat @ 0x1A5B2920, dev: char/nin11/motes2.dat */
-#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_ARAM_RIG                   0x0000040B, 0x400094FC, 0x00460DA0, 0x00004898 /* char/koopa_troopa_red/aram_rig.dat @ 0x1A5BF5A0, dev: char/nin12/motes2.dat */
-#define ARAM_ASSET_CHAR_TOAD_RED_ARAM_RIG                           0x0000040B, 0x4000A956, 0x00465640, 0x000058FC /* char/toad_red/aram_rig.dat @ 0x1A5C3E40, dev: char/nin13/motes2.dat */
-#define ARAM_ASSET_CHAR_BOO_ARAM_RIG                                0x0000040B, 0x40007FCC, 0x0046AF40, 0x00003DD4 /* char/boo/aram_rig.dat @ 0x1A5C9740, dev: char/nin14/motes2.dat */
-#define ARAM_ASSET_CHAR_TOADETTE_ARAM_RIG                           0x0000040B, 0x4000CEF0, 0x0046ED20, 0x00007364 /* char/toadette/aram_rig.dat @ 0x1A5CD520, dev: char/nin15/motes2.dat */
-#define ARAM_ASSET_CHAR_SHY_GUY_RED_ARAM_RIG                        0x0000040B, 0x4000A4DC, 0x004760A0, 0x00005138 /* char/shy_guy_red/aram_rig.dat @ 0x1A5D48A0, dev: char/nin16/motes2.dat */
-#define ARAM_ASSET_CHAR_BIRDO_ARAM_RIG                              0x0000040B, 0x4000C0B2, 0x0047B1E0, 0x00006B48 /* char/birdo/aram_rig.dat @ 0x1A5D99E0, dev: char/nin17/motes2.dat */
-#define ARAM_ASSET_CHAR_MONTY_MOLE_ARAM_RIG                         0x0000040B, 0x4000BCBA, 0x00481D40, 0x00006588 /* char/monty_mole/aram_rig.dat @ 0x1A5E0540, dev: char/nin18/motes2.dat */
-#define ARAM_ASSET_CHAR_BOWSER_JR_ARAM_RIG                          0x0000040B, 0x4000A028, 0x004882E0, 0x00005460 /* char/bowser_jr/aram_rig.dat @ 0x1A5E6AE0, dev: char/nin19/motes2.dat */
-#define ARAM_ASSET_CHAR_PARATROOPA_RED_ARAM_RIG                     0x0000040B, 0x40007B86, 0x0048D740, 0x000039A8 /* char/paratroopa_red/aram_rig.dat @ 0x1A5EBF40, dev: char/nin20/motes2.dat */
-#define ARAM_ASSET_CHAR_PIANTA_BLUE_ARAM_RIG                        0x0000040B, 0x4000D3D6, 0x00491100, 0x00007510 /* char/pianta_blue/aram_rig.dat @ 0x1A5EF900, dev: char/nin21/motes2.dat */
-#define ARAM_ASSET_CHAR_NOKI_BLUE_ARAM_RIG                          0x0000040B, 0x400094DA, 0x00498620, 0x00004DC0 /* char/noki_blue/aram_rig.dat @ 0x1A5F6E20, dev: char/nin24/motes2.dat */
-#define ARAM_ASSET_CHAR_HAMMER_BRO_ARAM_RIG                         0x0000040B, 0x40008E8E, 0x0049D3E0, 0x00004890 /* char/hammer_bro/aram_rig.dat @ 0x1A5FBBE0, dev: char/nin27/motes2.dat */
-#define ARAM_ASSET_CHAR_TOADSWORTH_ARAM_RIG                         0x0000040B, 0x4000A3F8, 0x004A1C80, 0x000055E4 /* char/toadsworth/aram_rig.dat @ 0x1A600480, dev: char/nin28/motes2.dat */
-#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_ARAM_RIG                     0x0000040B, 0x4000B4A4, 0x004A7280, 0x000064C4 /* char/magikoopa_blue/aram_rig.dat @ 0x1A605A80, dev: char/nin33/motes2.dat */
-#define ARAM_ASSET_CHAR_KING_BOO_ARAM_RIG                           0x0000040B, 0x40007FCC, 0x004AD760, 0x00003DD4 /* char/king_boo/aram_rig.dat @ 0x1A60BF60, dev: char/nin37/motes2.dat */
-#define ARAM_ASSET_CHAR_PETEY_PIRANHA_ARAM_RIG                      0x0000040B, 0x4000DD92, 0x004B1540, 0x00007374 /* char/petey_piranha/aram_rig.dat @ 0x1A60FD40, dev: char/nin38/motes2.dat */
-#define ARAM_ASSET_CHAR_DIXIE_KONG_ARAM_RIG                         0x0000040B, 0x4000D5B0, 0x004B88C0, 0x00007A18 /* char/dixie_kong/aram_rig.dat @ 0x1A6170C0, dev: char/nin39/motes2.dat */
-#define ARAM_ASSET_CHAR_GOOMBA_ARAM_RIG                             0x0000040B, 0x4000AA9C, 0x004C02E0, 0x00005AE0 /* char/goomba/aram_rig.dat @ 0x1A61EAE0, dev: char/nin40/motes2.dat */
-#define ARAM_ASSET_CHAR_PARAGOOMBA_ARAM_RIG                         0x0000040B, 0x4000E134, 0x004C5DC0, 0x00007100 /* char/paragoomba/aram_rig.dat @ 0x1A6245C0, dev: char/nin41/motes2.dat */
-#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_ARAM_RIG                     0x0000040B, 0x4000B02E, 0x004CCEC0, 0x00005BDC /* char/dry_bones_gray/aram_rig.dat @ 0x1A62B6C0, dev: char/nin48/motes2.dat */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_00                0x0000040B, 0x400004D8, 0x004D2AA0, 0x00000340 /* char/shared/handpose_event_set_00.dat @ 0x1A6312A0 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_01                0x0000040B, 0x40000314, 0x004D2DE0, 0x00000204 /* char/shared/handpose_event_set_01.dat @ 0x1A6315E0 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_02                0x0000040B, 0x40000280, 0x004D3000, 0x000001C4 /* char/shared/handpose_event_set_02.dat @ 0x1A631800 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_03                0x0000040B, 0x4000026C, 0x004D31E0, 0x000001A0 /* char/shared/handpose_event_set_03.dat @ 0x1A6319E0 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_04                0x0000040B, 0x40000464, 0x004D3380, 0x000002F0 /* char/shared/handpose_event_set_04.dat @ 0x1A631B80 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_05                0x0000040B, 0x40000544, 0x004D3680, 0x00000364 /* char/shared/handpose_event_set_05.dat @ 0x1A631E80 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_06                0x0000040B, 0x400002E4, 0x004D3A00, 0x000001D4 /* char/shared/handpose_event_set_06.dat @ 0x1A632200 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_07                0x0000040B, 0x40000418, 0x004D3BE0, 0x000002C8 /* char/shared/handpose_event_set_07.dat @ 0x1A6323E0 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_08                0x0000040B, 0x40000444, 0x004D3EC0, 0x000002CC /* char/shared/handpose_event_set_08.dat @ 0x1A6326C0 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_09                0x0000040B, 0x400003D8, 0x004D41A0, 0x00000278 /* char/shared/handpose_event_set_09.dat @ 0x1A6329A0 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_10                0x0000040B, 0x40000630, 0x004D4420, 0x0000040C /* char/shared/handpose_event_set_10.dat @ 0x1A632C20 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_11                0x0000040B, 0x400001CC, 0x004D4840, 0x00000130 /* char/shared/handpose_event_set_11.dat @ 0x1A633040 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_12                0x0000040B, 0x40000448, 0x004D4980, 0x000002AC /* char/shared/handpose_event_set_12.dat @ 0x1A633180 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_13                0x0000040B, 0x40000390, 0x004D4C40, 0x00000258 /* char/shared/handpose_event_set_13.dat @ 0x1A633440 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_14                0x0000040B, 0x40000394, 0x004D4EA0, 0x00000248 /* char/shared/handpose_event_set_14.dat @ 0x1A6336A0 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_15                0x0000040B, 0x400004F8, 0x004D5100, 0x00000304 /* char/shared/handpose_event_set_15.dat @ 0x1A633900 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_16                0x0000040B, 0x400003D8, 0x004D5420, 0x00000220 /* char/shared/handpose_event_set_16.dat @ 0x1A633C20 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_17                0x0000040B, 0x4000033C, 0x004D5640, 0x00000238 /* char/shared/handpose_event_set_17.dat @ 0x1A633E40 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_18                0x0000040B, 0x40000444, 0x004D5880, 0x000002AC /* char/shared/handpose_event_set_18.dat @ 0x1A634080 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_19                0x0000040B, 0x400001B0, 0x004D5B40, 0x00000110 /* char/shared/handpose_event_set_19.dat @ 0x1A634340 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_20                0x0000040B, 0x400002C0, 0x004D5C60, 0x000001D4 /* char/shared/handpose_event_set_20.dat @ 0x1A634460 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_21                0x0000040B, 0x40000168, 0x004D5E40, 0x000000E4 /* char/shared/handpose_event_set_21.dat @ 0x1A634640 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_22                0x0000040B, 0x400000D8, 0x004D5F40, 0x00000058 /* char/shared/handpose_event_set_22.dat @ 0x1A634740 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_23                0x0000040B, 0x40000284, 0x004D5FA0, 0x00000178 /* char/shared/handpose_event_set_23.dat @ 0x1A6347A0 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_24                0x0000040B, 0x400000C8, 0x004D6120, 0x00000050 /* char/shared/handpose_event_set_24.dat @ 0x1A634920 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_25                0x0000040B, 0x4000019C, 0x004D6180, 0x00000100 /* char/shared/handpose_event_set_25.dat @ 0x1A634980 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_26                0x0000040B, 0x40000278, 0x004D6280, 0x0000019C /* char/shared/handpose_event_set_26.dat @ 0x1A634A80 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_27                0x0000040B, 0x4000021C, 0x004D6420, 0x00000164 /* char/shared/handpose_event_set_27.dat @ 0x1A634C20 */
-#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28                0x0000040B, 0x400000C8, 0x004D65A0, 0x0000004C /* char/shared/handpose_event_set_28.dat @ 0x1A634DA0 */
+#define ARAM_ASSET_CHAR_MARIO_MODEL                                 0x0000040B, 0x4001E0CC, 0x00000000, 0x00012DE4 /* aram/char/mario/model.dat @ 0x1A15E800, dev: char/nin00/model0.dat */
+#define ARAM_ASSET_CHAR_LUIGI_MODEL                                 0x0000040B, 0x40025734, 0x00012E00, 0x0001803C /* aram/char/luigi/model.dat @ 0x1A171600, dev: char/nin01/model0.dat */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_MODEL                           0x0000040B, 0x4001D3B8, 0x0002AE40, 0x00015034 /* aram/char/donkey_kong/model.dat @ 0x1A189640, dev: char/nin02/model0.dat */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_MODEL                            0x0000040B, 0x40021A44, 0x0003FE80, 0x00015E08 /* aram/char/diddy_kong/model.dat @ 0x1A19E680, dev: char/nin03/model0.dat */
+#define ARAM_ASSET_CHAR_PEACH_MODEL                                 0x0000040B, 0x4001DA50, 0x00055CA0, 0x00014788 /* aram/char/peach/model.dat @ 0x1A1B44A0, dev: char/nin04/model0.dat */
+#define ARAM_ASSET_CHAR_DAISY_MODEL                                 0x0000040B, 0x40022118, 0x0006A440, 0x000187C0 /* aram/char/daisy/model.dat @ 0x1A1C8C40, dev: char/nin05/model0.dat */
+#define ARAM_ASSET_CHAR_YOSHI_MODEL                                 0x0000040B, 0x40018A20, 0x00082C00, 0x00012304 /* aram/char/yoshi/model.dat @ 0x1A1E1400, dev: char/nin06/model0.dat */
+#define ARAM_ASSET_CHAR_BABY_MARIO_MODEL                            0x0000040B, 0x4001C328, 0x00094F20, 0x0001365C /* aram/char/baby_mario/model.dat @ 0x1A1F3720, dev: char/nin07/model0.dat */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_MODEL                            0x0000040B, 0x4001D77C, 0x000A8580, 0x00014104 /* aram/char/baby_luigi/model.dat @ 0x1A206D80, dev: char/nin08/model0.dat */
+#define ARAM_ASSET_CHAR_BOWSER_MODEL                                0x0000040B, 0x40018B54, 0x000BC6A0, 0x00012A70 /* aram/char/bowser/model.dat @ 0x1A21AEA0, dev: char/nin09/model0.dat */
+#define ARAM_ASSET_CHAR_WARIO_MODEL                                 0x0000040B, 0x40020F10, 0x000CF120, 0x000147E0 /* aram/char/wario/model.dat @ 0x1A22D920, dev: char/nin10/model0.dat */
+#define ARAM_ASSET_CHAR_WALUIGI_MODEL                               0x0000040B, 0x4001F64C, 0x000E3900, 0x00017088 /* aram/char/waluigi/model.dat @ 0x1A242100, dev: char/nin11/model0.dat */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_MODEL                      0x0000040B, 0x40020FDC, 0x000FA9A0, 0x00017938 /* aram/char/koopa_troopa_red/model.dat @ 0x1A2591A0, dev: char/nin12/model0.dat */
+#define ARAM_ASSET_CHAR_TOAD_RED_MODEL                              0x0000040B, 0x400195B0, 0x001122E0, 0x0000F888 /* aram/char/toad_red/model.dat @ 0x1A270AE0, dev: char/nin13/model0.dat */
+#define ARAM_ASSET_CHAR_BOO_MODEL                                   0x0000040B, 0x40015CE0, 0x00121B80, 0x0000E0D0 /* aram/char/boo/model.dat @ 0x1A280380, dev: char/nin14/model0.dat */
+#define ARAM_ASSET_CHAR_TOADETTE_MODEL                              0x0000040B, 0x40019EF0, 0x0012FC60, 0x00010BDC /* aram/char/toadette/model.dat @ 0x1A28E460, dev: char/nin15/model0.dat */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_MODEL                           0x0000040B, 0x40016320, 0x00140840, 0x0000E1B8 /* aram/char/shy_guy_red/model.dat @ 0x1A29F040, dev: char/nin16/model0.dat */
+#define ARAM_ASSET_CHAR_BIRDO_MODEL                                 0x0000040B, 0x4001D724, 0x0014EA00, 0x00012518 /* aram/char/birdo/model.dat @ 0x1A2AD200, dev: char/nin17/model0.dat */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_MODEL                            0x0000040B, 0x40017DE0, 0x00160F20, 0x00010298 /* aram/char/monty_mole/model.dat @ 0x1A2BF720, dev: char/nin18/model0.dat */
+#define ARAM_ASSET_CHAR_BOWSER_JR_MODEL                             0x0000040B, 0x4001ABB8, 0x001711C0, 0x0001390C /* aram/char/bowser_jr/model.dat @ 0x1A2CF9C0, dev: char/nin19/model0.dat */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_MODEL                        0x0000040B, 0x40022D3C, 0x00184AE0, 0x00019184 /* aram/char/paratroopa_red/model.dat @ 0x1A2E32E0, dev: char/nin20/model0.dat */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_MODEL                           0x0000040B, 0x4001881C, 0x0019DC80, 0x00010B50 /* aram/char/pianta_blue/model.dat @ 0x1A2FC480, dev: char/nin21/model0.dat */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_MODEL                             0x0000040B, 0x40011810, 0x001AE7E0, 0x0000BAFC /* aram/char/noki_blue/model.dat @ 0x1A30CFE0, dev: char/nin24/model0.dat */
+#define ARAM_ASSET_CHAR_TOADSWORTH_MODEL                            0x0000040B, 0x4001CE58, 0x001BA2E0, 0x000132DC /* aram/char/toadsworth/model.dat @ 0x1A318AE0, dev: char/nin28/model0.dat */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_MODEL                        0x0000040B, 0x400150EC, 0x001CD5C0, 0x0000DD9C /* aram/char/magikoopa_blue/model.dat @ 0x1A32BDC0, dev: char/nin33/model0.dat */
+#define ARAM_ASSET_CHAR_KING_BOO_MODEL                              0x0000040B, 0x40017300, 0x001DB360, 0x0000F260 /* aram/char/king_boo/model.dat @ 0x1A339B60, dev: char/nin37/model0.dat */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_MODEL                         0x0000040B, 0x400196C0, 0x001EA5C0, 0x000126C0 /* aram/char/petey_piranha/model.dat @ 0x1A348DC0, dev: char/nin38/model0.dat */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_MODEL                            0x0000040B, 0x4001F27C, 0x001FCC80, 0x000154D0 /* aram/char/dixie_kong/model.dat @ 0x1A35B480, dev: char/nin39/model0.dat */
+#define ARAM_ASSET_CHAR_GOOMBA_MODEL                                0x0000040B, 0x400118C8, 0x00212160, 0x0000D7B8 /* aram/char/goomba/model.dat @ 0x1A370960, dev: char/nin40/model0.dat */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_MODEL                            0x0000040B, 0x40018028, 0x0021F920, 0x00012FD0 /* aram/char/paragoomba/model.dat @ 0x1A37E120, dev: char/nin41/model0.dat */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_MODEL                        0x0000040B, 0x40012910, 0x00232900, 0x0000CF04 /* aram/char/dry_bones_gray/model.dat @ 0x1A391100, dev: char/nin48/model0.dat */
+#define ARAM_ASSET_CHAR_DRY_BONES_RED_MODEL                         0x0000040B, 0x40013AD4, 0x0023F820, 0x0000DDC8 /* aram/char/dry_bones_red/model.dat @ 0x1A39E020, dev: char/nin50/model0.dat */
+#define ARAM_ASSET_CHAR_FIRE_BRO_MODEL                              0x0000040B, 0x4001AE1C, 0x0024D600, 0x0001157C /* aram/char/fire_bro/model.dat @ 0x1A3ABE00, dev: char/nin52/model0.dat */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_GREEN_TEXTURES                 0x0000040B, 0x40008740, 0x0025EB80, 0x00005084 /* aram/char/koopa_troopa_green/textures.dat @ 0x1A3BD380 */
+#define ARAM_ASSET_CHAR_TOAD_BLUE_TEXTURES                          0x0000040B, 0x40007960, 0x00263C20, 0x00003E14 /* aram/char/toad_blue/textures.dat @ 0x1A3C2420 */
+#define ARAM_ASSET_CHAR_TOAD_YELLOW_TEXTURES                        0x0000040B, 0x40007960, 0x00267A40, 0x00003DF4 /* aram/char/toad_yellow/textures.dat @ 0x1A3C6240 */
+#define ARAM_ASSET_CHAR_TOAD_GREEN_TEXTURES                         0x0000040B, 0x40007960, 0x0026B840, 0x00003CEC /* aram/char/toad_green/textures.dat @ 0x1A3CA040 */
+#define ARAM_ASSET_CHAR_TOAD_PURPLE_TEXTURES                        0x0000040B, 0x40007960, 0x0026F540, 0x00003CE8 /* aram/char/toad_purple/textures.dat @ 0x1A3CDD40 */
+#define ARAM_ASSET_CHAR_SHY_GUY_BLUE_TEXTURES                       0x0000040B, 0x400066A0, 0x00273240, 0x00002FD4 /* aram/char/shy_guy_blue/textures.dat @ 0x1A3D1A40 */
+#define ARAM_ASSET_CHAR_SHY_GUY_YELLOW_TEXTURES                     0x0000040B, 0x400066A0, 0x00276220, 0x00002FB0 /* aram/char/shy_guy_yellow/textures.dat @ 0x1A3D4A20 */
+#define ARAM_ASSET_CHAR_SHY_GUY_GREEN_TEXTURES                      0x0000040B, 0x400066A0, 0x002791E0, 0x00002FDC /* aram/char/shy_guy_green/textures.dat @ 0x1A3D79E0 */
+#define ARAM_ASSET_CHAR_SHY_GUY_BLACK_TEXTURES                      0x0000040B, 0x400066A0, 0x0027C1C0, 0x00002F14 /* aram/char/shy_guy_black/textures.dat @ 0x1A3DA9C0 */
+#define ARAM_ASSET_CHAR_PARATROOPA_GREEN_TEXTURES                   0x0000040B, 0x40008F60, 0x0027F0E0, 0x000054F0 /* aram/char/paratroopa_green/textures.dat @ 0x1A3DD8E0 */
+#define ARAM_ASSET_CHAR_PIANTA_RED_TEXTURES                         0x0000040B, 0x40005BE0, 0x002845E0, 0x00003AEC /* aram/char/pianta_red/textures.dat @ 0x1A3E2DE0 */
+#define ARAM_ASSET_CHAR_PIANTA_YELLOW_TEXTURES                      0x0000040B, 0x40005BE0, 0x002880E0, 0x00003AEC /* aram/char/pianta_yellow/textures.dat @ 0x1A3E68E0 */
+#define ARAM_ASSET_CHAR_NOKI_RED_TEXTURES                           0x0000040B, 0x400047A0, 0x0028BBE0, 0x000028F8 /* aram/char/noki_red/textures.dat @ 0x1A3EA3E0 */
+#define ARAM_ASSET_CHAR_NOKI_GREEN_TEXTURES                         0x0000040B, 0x400047A0, 0x0028E4E0, 0x00002924 /* aram/char/noki_green/textures.dat @ 0x1A3ECCE0 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_TEXTURES                         0x0000040B, 0x40006D00, 0x00290E20, 0x00003DF0 /* aram/char/hammer_bro/textures.dat @ 0x1A3EF620 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_TEXTURES                      0x0000040B, 0x40006D00, 0x00294C20, 0x00003E2C /* aram/char/boomerang_bro/textures.dat @ 0x1A3F3420 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_RED_TEXTURES                      0x0000040B, 0x40004240, 0x00298A60, 0x00002BC0 /* aram/char/magikoopa_red/textures.dat @ 0x1A3F7260 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_GREEN_TEXTURES                    0x0000040B, 0x40004240, 0x0029B620, 0x00002BA0 /* aram/char/magikoopa_green/textures.dat @ 0x1A3F9E20 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_YELLOW_TEXTURES                   0x0000040B, 0x40004240, 0x0029E1C0, 0x00002CD4 /* aram/char/magikoopa_yellow/textures.dat @ 0x1A3FC9C0 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GREEN_TEXTURES                    0x0000040B, 0x40005FA0, 0x002A0EA0, 0x000039F0 /* aram/char/dry_bones_green/textures.dat @ 0x1A3FF6A0 */
+#define ARAM_ASSET_CHAR_DRY_BONES_BLUE_TEXTURES                     0x0000040B, 0x40005FA0, 0x002A48A0, 0x000039C8 /* aram/char/dry_bones_blue/textures.dat @ 0x1A4030A0 */
+#define ARAM_ASSET_CHAR_MARIO_HAND_L                                0x0000040B, 0x40008608, 0x002A8280, 0x00005578 /* aram/char/mario/hand_l.dat @ 0x1A406A80 */
+#define ARAM_ASSET_CHAR_MARIO_HAND_R                                0x0000040B, 0x40008588, 0x002AD800, 0x00005584 /* aram/char/mario/hand_r.dat @ 0x1A40C000 */
+#define ARAM_ASSET_CHAR_MARIO_GLOVE_L                               0x0000040B, 0x400019A4, 0x002B2DA0, 0x0000137C /* aram/char/mario/glove_l.dat @ 0x1A4115A0 */
+#define ARAM_ASSET_CHAR_MARIO_GLOVE_R                               0x0000040B, 0x400019C4, 0x002B4120, 0x000013AC /* aram/char/mario/glove_r.dat @ 0x1A412920 */
+#define ARAM_ASSET_CHAR_MARIO_HANDPOSE_BATTING                      0x0000040B, 0x400002E0, 0x002B54E0, 0x000001F0 /* aram/char/mario/handpose_batting.dat @ 0x1A413CE0 */
+#define ARAM_ASSET_CHAR_MARIO_HANDPOSE_PITCHING                     0x0000040B, 0x40000344, 0x002B56E0, 0x0000023C /* aram/char/mario/handpose_pitching.dat @ 0x1A413EE0 */
+#define ARAM_ASSET_CHAR_MARIO_HANDPOSE_CATCHING                     0x0000040B, 0x40000154, 0x002B5920, 0x000000CC /* aram/char/mario/handpose_catching.dat @ 0x1A414120 */
+#define ARAM_ASSET_CHAR_LUIGI_HAND_L                                0x0000040B, 0x40007FA8, 0x002B5A00, 0x00005194 /* aram/char/luigi/hand_l.dat @ 0x1A414200 */
+#define ARAM_ASSET_CHAR_LUIGI_HAND_R                                0x0000040B, 0x40007F48, 0x002BABA0, 0x0000510C /* aram/char/luigi/hand_r.dat @ 0x1A4193A0 */
+#define ARAM_ASSET_CHAR_LUIGI_GLOVE_L                               0x0000040B, 0x400019A4, 0x002BFCC0, 0x0000137C /* aram/char/luigi/glove_l.dat @ 0x1A41E4C0 */
+#define ARAM_ASSET_CHAR_LUIGI_GLOVE_R                               0x0000040B, 0x400019C4, 0x002C1040, 0x000013AC /* aram/char/luigi/glove_r.dat @ 0x1A41F840 */
+#define ARAM_ASSET_CHAR_LUIGI_HANDPOSE_BATTING                      0x0000040B, 0x4000064C, 0x002C2400, 0x000003F8 /* aram/char/luigi/handpose_batting.dat @ 0x1A420C00 */
+#define ARAM_ASSET_CHAR_LUIGI_HANDPOSE_PITCHING                     0x0000040B, 0x40000BF8, 0x002C2800, 0x000006B8 /* aram/char/luigi/handpose_pitching.dat @ 0x1A421000 */
+#define ARAM_ASSET_CHAR_LUIGI_HANDPOSE_CATCHING                     0x0000040B, 0x40000628, 0x002C2EC0, 0x000002E4 /* aram/char/luigi/handpose_catching.dat @ 0x1A4216C0 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_HAND_L                          0x0000040B, 0x4000972C, 0x002C31C0, 0x00006198 /* aram/char/donkey_kong/hand_l.dat @ 0x1A4219C0 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_HAND_R                          0x0000040B, 0x4000972C, 0x002C9360, 0x000061C4 /* aram/char/donkey_kong/hand_r.dat @ 0x1A427B60 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_GLOVE_L                         0x0000040B, 0x400019A4, 0x002CF540, 0x00001444 /* aram/char/donkey_kong/glove_l.dat @ 0x1A42DD40 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_GLOVE_R                         0x0000040B, 0x400019A4, 0x002D09A0, 0x00001470 /* aram/char/donkey_kong/glove_r.dat @ 0x1A42F1A0 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_HANDPOSE_BATTING                0x0000040B, 0x40000514, 0x002D1E20, 0x000002E0 /* aram/char/donkey_kong/handpose_batting.dat @ 0x1A430620 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_HANDPOSE_PITCHING               0x0000040B, 0x40000C70, 0x002D2100, 0x00000698 /* aram/char/donkey_kong/handpose_pitching.dat @ 0x1A430900 */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_HANDPOSE_CATCHING               0x0000040B, 0x40000630, 0x002D27A0, 0x000002FC /* aram/char/donkey_kong/handpose_catching.dat @ 0x1A430FA0 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_HAND_L                           0x0000040B, 0x400086A8, 0x002D2AA0, 0x0000574C /* aram/char/diddy_kong/hand_l.dat @ 0x1A4312A0 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_HAND_R                           0x0000040B, 0x400086E8, 0x002D8200, 0x000057F0 /* aram/char/diddy_kong/hand_r.dat @ 0x1A436A00 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_GLOVE_L                          0x0000040B, 0x400019A4, 0x002DDA00, 0x000013BC /* aram/char/diddy_kong/glove_l.dat @ 0x1A43C200 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_GLOVE_R                          0x0000040B, 0x400019A4, 0x002DEDC0, 0x000013C4 /* aram/char/diddy_kong/glove_r.dat @ 0x1A43D5C0 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_HANDPOSE_BATTING                 0x0000040B, 0x400005EC, 0x002E01A0, 0x000003DC /* aram/char/diddy_kong/handpose_batting.dat @ 0x1A43E9A0 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_HANDPOSE_PITCHING                0x0000040B, 0x40000BD8, 0x002E0580, 0x000006CC /* aram/char/diddy_kong/handpose_pitching.dat @ 0x1A43ED80 */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_HANDPOSE_CATCHING                0x0000040B, 0x4000065C, 0x002E0C60, 0x00000318 /* aram/char/diddy_kong/handpose_catching.dat @ 0x1A43F460 */
+#define ARAM_ASSET_CHAR_PEACH_HAND_L                                0x0000040B, 0x40007074, 0x002E0F80, 0x00003DF4 /* aram/char/peach/hand_l.dat @ 0x1A43F780 */
+#define ARAM_ASSET_CHAR_PEACH_HAND_R                                0x0000040B, 0x40007154, 0x002E4D80, 0x00003E40 /* aram/char/peach/hand_r.dat @ 0x1A443580 */
+#define ARAM_ASSET_CHAR_PEACH_GLOVE_L                               0x0000040B, 0x40001804, 0x002E8BC0, 0x000012EC /* aram/char/peach/glove_l.dat @ 0x1A4473C0 */
+#define ARAM_ASSET_CHAR_PEACH_GLOVE_R                               0x0000040B, 0x40001804, 0x002E9EC0, 0x000012E4 /* aram/char/peach/glove_r.dat @ 0x1A4486C0 */
+#define ARAM_ASSET_CHAR_PEACH_HANDPOSE_BATTING                      0x0000040B, 0x4000030C, 0x002EB1C0, 0x00000220 /* aram/char/peach/handpose_batting.dat @ 0x1A4499C0 */
+#define ARAM_ASSET_CHAR_PEACH_HANDPOSE_PITCHING                     0x0000040B, 0x40000248, 0x002EB3E0, 0x000001A0 /* aram/char/peach/handpose_pitching.dat @ 0x1A449BE0 */
+#define ARAM_ASSET_CHAR_PEACH_HANDPOSE_CATCHING                     0x0000040B, 0x4000012C, 0x002EB580, 0x0000009C /* aram/char/peach/handpose_catching.dat @ 0x1A449D80 */
+#define ARAM_ASSET_CHAR_DAISY_HAND_L                                0x0000040B, 0x400070B4, 0x002EB620, 0x00003E24 /* aram/char/daisy/hand_l.dat @ 0x1A449E20 */
+#define ARAM_ASSET_CHAR_DAISY_HAND_R                                0x0000040B, 0x40007174, 0x002EF460, 0x00003E58 /* aram/char/daisy/hand_r.dat @ 0x1A44DC60 */
+#define ARAM_ASSET_CHAR_DAISY_GLOVE_L                               0x0000040B, 0x40001804, 0x002F32C0, 0x000012EC /* aram/char/daisy/glove_l.dat @ 0x1A451AC0 */
+#define ARAM_ASSET_CHAR_DAISY_GLOVE_R                               0x0000040B, 0x40001804, 0x002F45C0, 0x000012F8 /* aram/char/daisy/glove_r.dat @ 0x1A452DC0 */
+#define ARAM_ASSET_CHAR_DAISY_HANDPOSE_BATTING                      0x0000040B, 0x400003B8, 0x002F58C0, 0x00000290 /* aram/char/daisy/handpose_batting.dat @ 0x1A4540C0 */
+#define ARAM_ASSET_CHAR_DAISY_HANDPOSE_PITCHING                     0x0000040B, 0x40000288, 0x002F5B60, 0x000001C4 /* aram/char/daisy/handpose_pitching.dat @ 0x1A454360 */
+#define ARAM_ASSET_CHAR_DAISY_HANDPOSE_CATCHING                     0x0000040B, 0x400000D8, 0x002F5D40, 0x0000005C /* aram/char/daisy/handpose_catching.dat @ 0x1A454540 */
+#define ARAM_ASSET_CHAR_YOSHI_HAND_L                                0x0000040B, 0x400078F0, 0x002F5DA0, 0x00004B18 /* aram/char/yoshi/hand_l.dat @ 0x1A4545A0 */
+#define ARAM_ASSET_CHAR_YOSHI_HAND_R                                0x0000040B, 0x400078D0, 0x002FA8C0, 0x00004B34 /* aram/char/yoshi/hand_r.dat @ 0x1A4590C0 */
+#define ARAM_ASSET_CHAR_YOSHI_GLOVE_L                               0x0000040B, 0x40001B24, 0x002FF400, 0x000013F8 /* aram/char/yoshi/glove_l.dat @ 0x1A45DC00 */
+#define ARAM_ASSET_CHAR_YOSHI_GLOVE_R                               0x0000040B, 0x40001B24, 0x00300800, 0x00001438 /* aram/char/yoshi/glove_r.dat @ 0x1A45F000 */
+#define ARAM_ASSET_CHAR_YOSHI_HANDPOSE_BATTING                      0x0000040B, 0x40000338, 0x00301C40, 0x00000224 /* aram/char/yoshi/handpose_batting.dat @ 0x1A460440 */
+#define ARAM_ASSET_CHAR_YOSHI_HANDPOSE_PITCHING                     0x0000040B, 0x400003C4, 0x00301E80, 0x00000284 /* aram/char/yoshi/handpose_pitching.dat @ 0x1A460680 */
+#define ARAM_ASSET_CHAR_YOSHI_HANDPOSE_CATCHING                     0x0000040B, 0x4000014C, 0x00302120, 0x000000C0 /* aram/char/yoshi/handpose_catching.dat @ 0x1A460920 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_HAND_L                           0x0000040B, 0x40008338, 0x003021E0, 0x00004AFC /* aram/char/baby_mario/hand_l.dat @ 0x1A4609E0 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_HAND_R                           0x0000040B, 0x40008318, 0x00306CE0, 0x00004B6C /* aram/char/baby_mario/hand_r.dat @ 0x1A4654E0 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_GLOVE_L                          0x0000040B, 0x40001804, 0x0030B860, 0x000012CC /* aram/char/baby_mario/glove_l.dat @ 0x1A46A060 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_GLOVE_R                          0x0000040B, 0x40001804, 0x0030CB40, 0x000012C8 /* aram/char/baby_mario/glove_r.dat @ 0x1A46B340 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_HANDPOSE_BATTING                 0x0000040B, 0x4000015C, 0x0030DE20, 0x000000E0 /* aram/char/baby_mario/handpose_batting.dat @ 0x1A46C620 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_HANDPOSE_PITCHING                0x0000040B, 0x40000138, 0x0030DF00, 0x000000B4 /* aram/char/baby_mario/handpose_pitching.dat @ 0x1A46C700 */
+#define ARAM_ASSET_CHAR_BABY_MARIO_HANDPOSE_CATCHING                0x0000040B, 0x400000CC, 0x0030DFC0, 0x00000058 /* aram/char/baby_mario/handpose_catching.dat @ 0x1A46C7C0 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_HAND_L                           0x0000040B, 0x40008338, 0x0030E020, 0x00004B04 /* aram/char/baby_luigi/hand_l.dat @ 0x1A46C820 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_HAND_R                           0x0000040B, 0x40008318, 0x00312B40, 0x00004B40 /* aram/char/baby_luigi/hand_r.dat @ 0x1A471340 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_GLOVE_L                          0x0000040B, 0x40001804, 0x00317680, 0x000012A8 /* aram/char/baby_luigi/glove_l.dat @ 0x1A475E80 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_GLOVE_R                          0x0000040B, 0x40001804, 0x00318940, 0x000012C0 /* aram/char/baby_luigi/glove_r.dat @ 0x1A477140 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_HANDPOSE_BATTING                 0x0000040B, 0x40000194, 0x00319C00, 0x00000110 /* aram/char/baby_luigi/handpose_batting.dat @ 0x1A478400 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_HANDPOSE_PITCHING                0x0000040B, 0x40000138, 0x00319D20, 0x000000B0 /* aram/char/baby_luigi/handpose_pitching.dat @ 0x1A478520 */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_HANDPOSE_CATCHING                0x0000040B, 0x400000C8, 0x00319DE0, 0x00000058 /* aram/char/baby_luigi/handpose_catching.dat @ 0x1A4785E0 */
+#define ARAM_ASSET_CHAR_BOWSER_HAND_L                               0x0000040B, 0x40009960, 0x00319E40, 0x00005AB8 /* aram/char/bowser/hand_l.dat @ 0x1A478640 */
+#define ARAM_ASSET_CHAR_BOWSER_HAND_R                               0x0000040B, 0x400098E0, 0x0031F900, 0x00005A0C /* aram/char/bowser/hand_r.dat @ 0x1A47E100 */
+#define ARAM_ASSET_CHAR_BOWSER_GLOVE_L                              0x0000040B, 0x40001A84, 0x00325320, 0x00001620 /* aram/char/bowser/glove_l.dat @ 0x1A483B20 */
+#define ARAM_ASSET_CHAR_BOWSER_GLOVE_R                              0x0000040B, 0x40001A84, 0x00326940, 0x00001644 /* aram/char/bowser/glove_r.dat @ 0x1A485140 */
+#define ARAM_ASSET_CHAR_BOWSER_HANDPOSE_BATTING                     0x0000040B, 0x40000414, 0x00327FA0, 0x0000029C /* aram/char/bowser/handpose_batting.dat @ 0x1A4867A0 */
+#define ARAM_ASSET_CHAR_BOWSER_HANDPOSE_PITCHING                    0x0000040B, 0x40000318, 0x00328240, 0x000001E4 /* aram/char/bowser/handpose_pitching.dat @ 0x1A486A40 */
+#define ARAM_ASSET_CHAR_BOWSER_HANDPOSE_CATCHING                    0x0000040B, 0x400000C8, 0x00328440, 0x00000050 /* aram/char/bowser/handpose_catching.dat @ 0x1A486C40 */
+#define ARAM_ASSET_CHAR_WARIO_HAND_L                                0x0000040B, 0x40007870, 0x003284A0, 0x00004AC8 /* aram/char/wario/hand_l.dat @ 0x1A486CA0 */
+#define ARAM_ASSET_CHAR_WARIO_HAND_R                                0x0000040B, 0x40007790, 0x0032CF80, 0x00004AE8 /* aram/char/wario/hand_r.dat @ 0x1A48B780 */
+#define ARAM_ASSET_CHAR_WARIO_GLOVE_L                               0x0000040B, 0x400019A4, 0x00331A80, 0x00001388 /* aram/char/wario/glove_l.dat @ 0x1A490280 */
+#define ARAM_ASSET_CHAR_WARIO_GLOVE_R                               0x0000040B, 0x400019A4, 0x00332E20, 0x000013B8 /* aram/char/wario/glove_r.dat @ 0x1A491620 */
+#define ARAM_ASSET_CHAR_WARIO_HANDPOSE_BATTING                      0x0000040B, 0x400006DC, 0x003341E0, 0x000004A4 /* aram/char/wario/handpose_batting.dat @ 0x1A4929E0 */
+#define ARAM_ASSET_CHAR_WARIO_HANDPOSE_PITCHING                     0x0000040B, 0x400005AC, 0x003346A0, 0x000003D0 /* aram/char/wario/handpose_pitching.dat @ 0x1A492EA0 */
+#define ARAM_ASSET_CHAR_WARIO_HANDPOSE_CATCHING                     0x0000040B, 0x40000174, 0x00334A80, 0x000000D8 /* aram/char/wario/handpose_catching.dat @ 0x1A493280 */
+#define ARAM_ASSET_CHAR_WALUIGI_HAND_L                              0x0000040B, 0x40007C10, 0x00334B60, 0x00004CAC /* aram/char/waluigi/hand_l.dat @ 0x1A493360 */
+#define ARAM_ASSET_CHAR_WALUIGI_HAND_R                              0x0000040B, 0x40007AB0, 0x00339820, 0x00004C1C /* aram/char/waluigi/hand_r.dat @ 0x1A498020 */
+#define ARAM_ASSET_CHAR_WALUIGI_GLOVE_L                             0x0000040B, 0x400019A4, 0x0033E440, 0x000013BC /* aram/char/waluigi/glove_l.dat @ 0x1A49CC40 */
+#define ARAM_ASSET_CHAR_WALUIGI_GLOVE_R                             0x0000040B, 0x400019A4, 0x0033F800, 0x00001404 /* aram/char/waluigi/glove_r.dat @ 0x1A49E000 */
+#define ARAM_ASSET_CHAR_WALUIGI_HANDPOSE_BATTING                    0x0000040B, 0x40000240, 0x00340C20, 0x00000184 /* aram/char/waluigi/handpose_batting.dat @ 0x1A49F420 */
+#define ARAM_ASSET_CHAR_WALUIGI_HANDPOSE_PITCHING                   0x0000040B, 0x40000188, 0x00340DC0, 0x000000EC /* aram/char/waluigi/handpose_pitching.dat @ 0x1A49F5C0 */
+#define ARAM_ASSET_CHAR_WALUIGI_HANDPOSE_CATCHING                   0x0000040B, 0x400000C8, 0x00340EC0, 0x00000050 /* aram/char/waluigi/handpose_catching.dat @ 0x1A49F6C0 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HAND_L                     0x0000040B, 0x40006580, 0x00340F20, 0x00003EFC /* aram/char/koopa_troopa_red/hand_l.dat @ 0x1A49F720 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HAND_R                     0x0000040B, 0x400065E0, 0x00344E20, 0x00003F14 /* aram/char/koopa_troopa_red/hand_r.dat @ 0x1A4A3620 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_GLOVE_L                    0x0000040B, 0x40001AE4, 0x00348D40, 0x0000147C /* aram/char/koopa_troopa_red/glove_l.dat @ 0x1A4A7540 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_GLOVE_R                    0x0000040B, 0x40001AE4, 0x0034A1C0, 0x000014A0 /* aram/char/koopa_troopa_red/glove_r.dat @ 0x1A4A89C0 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HANDPOSE_BATTING           0x0000040B, 0x40000124, 0x0034B660, 0x0000009C /* aram/char/koopa_troopa_red/handpose_batting.dat @ 0x1A4A9E60 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HANDPOSE_PITCHING          0x0000040B, 0x40000154, 0x0034B700, 0x000000C8 /* aram/char/koopa_troopa_red/handpose_pitching.dat @ 0x1A4A9F00 */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_HANDPOSE_CATCHING          0x0000040B, 0x400000DC, 0x0034B7E0, 0x00000064 /* aram/char/koopa_troopa_red/handpose_catching.dat @ 0x1A4A9FE0 */
+#define ARAM_ASSET_CHAR_TOAD_RED_HAND_L                             0x0000040B, 0x40008070, 0x0034B860, 0x000047BC /* aram/char/toad_red/hand_l.dat @ 0x1A4AA060 */
+#define ARAM_ASSET_CHAR_TOAD_RED_HAND_R                             0x0000040B, 0x40008030, 0x00350020, 0x00004870 /* aram/char/toad_red/hand_r.dat @ 0x1A4AE820 */
+#define ARAM_ASSET_CHAR_TOAD_RED_GLOVE_L                            0x0000040B, 0x400019A4, 0x003548A0, 0x00001330 /* aram/char/toad_red/glove_l.dat @ 0x1A4B30A0 */
+#define ARAM_ASSET_CHAR_TOAD_RED_GLOVE_R                            0x0000040B, 0x400019C4, 0x00355BE0, 0x00001324 /* aram/char/toad_red/glove_r.dat @ 0x1A4B43E0 */
+#define ARAM_ASSET_CHAR_TOAD_RED_HANDPOSE_BATTING                   0x0000040B, 0x40000170, 0x00356F20, 0x000000EC /* aram/char/toad_red/handpose_batting.dat @ 0x1A4B5720 */
+#define ARAM_ASSET_CHAR_TOAD_RED_HANDPOSE_PITCHING                  0x0000040B, 0x4000012C, 0x00357020, 0x000000AC /* aram/char/toad_red/handpose_pitching.dat @ 0x1A4B5820 */
+#define ARAM_ASSET_CHAR_TOAD_RED_HANDPOSE_CATCHING                  0x0000040B, 0x400000C8, 0x003570E0, 0x00000050 /* aram/char/toad_red/handpose_catching.dat @ 0x1A4B58E0 */
+#define ARAM_ASSET_CHAR_BOO_HAND_L                                  0x0000040B, 0x40002544, 0x00357140, 0x00001D2C /* aram/char/boo/hand_l.dat @ 0x1A4B5940 */
+#define ARAM_ASSET_CHAR_BOO_HAND_R                                  0x0000040B, 0x40002544, 0x00358E80, 0x00001D24 /* aram/char/boo/hand_r.dat @ 0x1A4B7680 */
+#define ARAM_ASSET_CHAR_BOO_GLOVE_L                                 0x0000040B, 0x40001A04, 0x0035ABC0, 0x000014B8 /* aram/char/boo/glove_l.dat @ 0x1A4B93C0 */
+#define ARAM_ASSET_CHAR_BOO_GLOVE_R                                 0x0000040B, 0x40001A04, 0x0035C080, 0x000014DC /* aram/char/boo/glove_r.dat @ 0x1A4BA880 */
+#define ARAM_ASSET_CHAR_BOO_HANDPOSE_BATTING                        0x0000040B, 0x400000F8, 0x0035D560, 0x00000064 /* aram/char/boo/handpose_batting.dat @ 0x1A4BBD60 */
+#define ARAM_ASSET_CHAR_BOO_HANDPOSE_PITCHING                       0x0000040B, 0x400000E8, 0x0035D5E0, 0x0000005C /* aram/char/boo/handpose_pitching.dat @ 0x1A4BBDE0 */
+#define ARAM_ASSET_CHAR_BOO_HANDPOSE_CATCHING                       0x0000040B, 0x400000CC, 0x0035D640, 0x00000060 /* aram/char/boo/handpose_catching.dat @ 0x1A4BBE40 */
+#define ARAM_ASSET_CHAR_TOADETTE_HAND_L                             0x0000040B, 0x40008070, 0x0035D6A0, 0x000049CC /* aram/char/toadette/hand_l.dat @ 0x1A4BBEA0 */
+#define ARAM_ASSET_CHAR_TOADETTE_HAND_R                             0x0000040B, 0x40008030, 0x00362080, 0x00004AC4 /* aram/char/toadette/hand_r.dat @ 0x1A4C0880 */
+#define ARAM_ASSET_CHAR_TOADETTE_GLOVE_L                            0x0000040B, 0x400019A4, 0x00366B60, 0x00001394 /* aram/char/toadette/glove_l.dat @ 0x1A4C5360 */
+#define ARAM_ASSET_CHAR_TOADETTE_GLOVE_R                            0x0000040B, 0x400019C4, 0x00367F00, 0x000013A0 /* aram/char/toadette/glove_r.dat @ 0x1A4C6700 */
+#define ARAM_ASSET_CHAR_TOADETTE_HANDPOSE_BATTING                   0x0000040B, 0x400000DC, 0x003692A0, 0x00000064 /* aram/char/toadette/handpose_batting.dat @ 0x1A4C7AA0 */
+#define ARAM_ASSET_CHAR_TOADETTE_HANDPOSE_PITCHING                  0x0000040B, 0x40000144, 0x00369320, 0x000000B0 /* aram/char/toadette/handpose_pitching.dat @ 0x1A4C7B20 */
+#define ARAM_ASSET_CHAR_TOADETTE_HANDPOSE_CATCHING                  0x0000040B, 0x400000EC, 0x003693E0, 0x00000078 /* aram/char/toadette/handpose_catching.dat @ 0x1A4C7BE0 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_HAND_L                          0x0000040B, 0x40001B98, 0x00369460, 0x000011F4 /* aram/char/shy_guy_red/hand_l.dat @ 0x1A4C7C60 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_HAND_R                          0x0000040B, 0x40001B98, 0x0036A660, 0x00001200 /* aram/char/shy_guy_red/hand_r.dat @ 0x1A4C8E60 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_GLOVE_L                         0x0000040B, 0x400019A4, 0x0036B860, 0x00001398 /* aram/char/shy_guy_red/glove_l.dat @ 0x1A4CA060 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_GLOVE_R                         0x0000040B, 0x400019A4, 0x0036CC00, 0x000013A0 /* aram/char/shy_guy_red/glove_r.dat @ 0x1A4CB400 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_HANDPOSE_BATTING                0x0000040B, 0x400000E8, 0x0036DFA0, 0x00000064 /* aram/char/shy_guy_red/handpose_batting.dat @ 0x1A4CC7A0 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_HANDPOSE_PITCHING               0x0000040B, 0x40000174, 0x0036E020, 0x000000D0 /* aram/char/shy_guy_red/handpose_pitching.dat @ 0x1A4CC820 */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_HANDPOSE_CATCHING               0x0000040B, 0x40000118, 0x0036E100, 0x000000A0 /* aram/char/shy_guy_red/handpose_catching.dat @ 0x1A4CC900 */
+#define ARAM_ASSET_CHAR_BIRDO_HAND_L                                0x0000040B, 0x400090E4, 0x0036E1A0, 0x00005EC8 /* aram/char/birdo/hand_l.dat @ 0x1A4CC9A0 */
+#define ARAM_ASSET_CHAR_BIRDO_HAND_R                                0x0000040B, 0x4000799C, 0x00374080, 0x00004B94 /* aram/char/birdo/hand_r.dat @ 0x1A4D2880 */
+#define ARAM_ASSET_CHAR_BIRDO_GLOVE_L                               0x0000040B, 0x400019A4, 0x00378C20, 0x000013D8 /* aram/char/birdo/glove_l.dat @ 0x1A4D7420 */
+#define ARAM_ASSET_CHAR_BIRDO_GLOVE_R                               0x0000040B, 0x400019A4, 0x0037A000, 0x00001448 /* aram/char/birdo/glove_r.dat @ 0x1A4D8800 */
+#define ARAM_ASSET_CHAR_BIRDO_HANDPOSE_BATTING                      0x0000040B, 0x40000204, 0x0037B460, 0x00000150 /* aram/char/birdo/handpose_batting.dat @ 0x1A4D9C60 */
+#define ARAM_ASSET_CHAR_BIRDO_HANDPOSE_PITCHING                     0x0000040B, 0x4000028C, 0x0037B5C0, 0x000001A4 /* aram/char/birdo/handpose_pitching.dat @ 0x1A4D9DC0 */
+#define ARAM_ASSET_CHAR_BIRDO_HANDPOSE_CATCHING                     0x0000040B, 0x40000110, 0x0037B780, 0x0000009C /* aram/char/birdo/handpose_catching.dat @ 0x1A4D9F80 */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_HAND_L                           0x0000040B, 0x40001EE4, 0x0037B820, 0x00001734 /* aram/char/monty_mole/hand_l.dat @ 0x1A4DA020 */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_HAND_R                           0x0000040B, 0x40001F04, 0x0037CF60, 0x00001738 /* aram/char/monty_mole/hand_r.dat @ 0x1A4DB760 */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_GLOVE_R                          0x0000040B, 0x40000110, 0x0037E6A0, 0x00000080 /* aram/char/monty_mole/glove_r.dat @ 0x1A4DCEA0 */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_HANDPOSE_BATTING                 0x0000040B, 0x400000EC, 0x0037E720, 0x00000070 /* aram/char/monty_mole/handpose_batting.dat @ 0x1A4DCF20 */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_HANDPOSE_CATCHING                0x0000040B, 0x400000DC, 0x0037E7A0, 0x00000064 /* aram/char/monty_mole/handpose_catching.dat @ 0x1A4DCFA0 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_HAND_L                            0x0000040B, 0x40007F28, 0x0037E820, 0x000042C0 /* aram/char/bowser_jr/hand_l.dat @ 0x1A4DD020 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_HAND_R                            0x0000040B, 0x40007EE8, 0x00382AE0, 0x000042E0 /* aram/char/bowser_jr/hand_r.dat @ 0x1A4E12E0 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_GLOVE_L                           0x0000040B, 0x40001804, 0x00386DC0, 0x00001300 /* aram/char/bowser_jr/glove_l.dat @ 0x1A4E55C0 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_GLOVE_R                           0x0000040B, 0x40001804, 0x003880C0, 0x0000132C /* aram/char/bowser_jr/glove_r.dat @ 0x1A4E68C0 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_HANDPOSE_BATTING                  0x0000040B, 0x40000258, 0x00389400, 0x0000018C /* aram/char/bowser_jr/handpose_batting.dat @ 0x1A4E7C00 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_HANDPOSE_PITCHING                 0x0000040B, 0x400002A8, 0x003895A0, 0x000001D8 /* aram/char/bowser_jr/handpose_pitching.dat @ 0x1A4E7DA0 */
+#define ARAM_ASSET_CHAR_BOWSER_JR_HANDPOSE_CATCHING                 0x0000040B, 0x40000138, 0x00389780, 0x000000C0 /* aram/char/bowser_jr/handpose_catching.dat @ 0x1A4E7F80 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_HAND_L                       0x0000040B, 0x40006580, 0x00389840, 0x00003EEC /* aram/char/paratroopa_red/hand_l.dat @ 0x1A4E8040 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_HAND_R                       0x0000040B, 0x400065C0, 0x0038D740, 0x00003F00 /* aram/char/paratroopa_red/hand_r.dat @ 0x1A4EBF40 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_GLOVE_L                      0x0000040B, 0x40001AE4, 0x00391640, 0x0000147C /* aram/char/paratroopa_red/glove_l.dat @ 0x1A4EFE40 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_GLOVE_R                      0x0000040B, 0x40001AE4, 0x00392AC0, 0x000014A0 /* aram/char/paratroopa_red/glove_r.dat @ 0x1A4F12C0 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_HANDPOSE_BATTING             0x0000040B, 0x40000108, 0x00393F60, 0x0000008C /* aram/char/paratroopa_red/handpose_batting.dat @ 0x1A4F2760 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_HANDPOSE_PITCHING            0x0000040B, 0x4000012C, 0x00394000, 0x000000A8 /* aram/char/paratroopa_red/handpose_pitching.dat @ 0x1A4F2800 */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_HANDPOSE_CATCHING            0x0000040B, 0x400000CC, 0x003940C0, 0x00000058 /* aram/char/paratroopa_red/handpose_catching.dat @ 0x1A4F28C0 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_HAND_L                          0x0000040B, 0x40006AF4, 0x00394120, 0x00003E04 /* aram/char/pianta_blue/hand_l.dat @ 0x1A4F2920 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_HAND_R                          0x0000040B, 0x40006AD4, 0x00397F40, 0x00003E20 /* aram/char/pianta_blue/hand_r.dat @ 0x1A4F6740 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_GLOVE_L                         0x0000040B, 0x40001804, 0x0039BD60, 0x00001308 /* aram/char/pianta_blue/glove_l.dat @ 0x1A4FA560 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_GLOVE_R                         0x0000040B, 0x40001804, 0x0039D080, 0x00001324 /* aram/char/pianta_blue/glove_r.dat @ 0x1A4FB880 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_HANDPOSE_BATTING                0x0000040B, 0x40000140, 0x0039E3C0, 0x000000B8 /* aram/char/pianta_blue/handpose_batting.dat @ 0x1A4FCBC0 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_HANDPOSE_PITCHING               0x0000040B, 0x40000244, 0x0039E480, 0x00000164 /* aram/char/pianta_blue/handpose_pitching.dat @ 0x1A4FCC80 */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_HANDPOSE_CATCHING               0x0000040B, 0x40000124, 0x0039E600, 0x000000AC /* aram/char/pianta_blue/handpose_catching.dat @ 0x1A4FCE00 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_HAND_L                            0x0000040B, 0x40005B5C, 0x0039E6C0, 0x00003434 /* aram/char/noki_blue/hand_l.dat @ 0x1A4FCEC0 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_HAND_R                            0x0000040B, 0x40005B1C, 0x003A1B00, 0x00003440 /* aram/char/noki_blue/hand_r.dat @ 0x1A500300 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_GLOVE_L                           0x0000040B, 0x40001804, 0x003A4F40, 0x000012E4 /* aram/char/noki_blue/glove_l.dat @ 0x1A503740 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_GLOVE_R                           0x0000040B, 0x40001804, 0x003A6240, 0x000012FC /* aram/char/noki_blue/glove_r.dat @ 0x1A504A40 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_HANDPOSE_BATTING                  0x0000040B, 0x40000124, 0x003A7540, 0x000000AC /* aram/char/noki_blue/handpose_batting.dat @ 0x1A505D40 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_HANDPOSE_PITCHING                 0x0000040B, 0x400001D8, 0x003A7600, 0x00000130 /* aram/char/noki_blue/handpose_pitching.dat @ 0x1A505E00 */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_HANDPOSE_CATCHING                 0x0000040B, 0x40000158, 0x003A7740, 0x000000C4 /* aram/char/noki_blue/handpose_catching.dat @ 0x1A505F40 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_HAND_L                           0x0000040B, 0x400086AC, 0x003A7820, 0x00004D1C /* aram/char/hammer_bro/hand_l.dat @ 0x1A506020 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_HAND_R                           0x0000040B, 0x400086AC, 0x003AC540, 0x00004D1C /* aram/char/hammer_bro/hand_r.dat @ 0x1A50AD40 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_GLOVE_L                          0x0000040B, 0x40001864, 0x003B1260, 0x00001370 /* aram/char/hammer_bro/glove_l.dat @ 0x1A50FA60 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_GLOVE_R                          0x0000040B, 0x40001844, 0x003B25E0, 0x0000139C /* aram/char/hammer_bro/glove_r.dat @ 0x1A510DE0 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_HANDPOSE_BATTING                 0x0000040B, 0x40000124, 0x003B3980, 0x000000A4 /* aram/char/hammer_bro/handpose_batting.dat @ 0x1A512180 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_HANDPOSE_PITCHING                0x0000040B, 0x400000FC, 0x003B3A40, 0x00000080 /* aram/char/hammer_bro/handpose_pitching.dat @ 0x1A512240 */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_HANDPOSE_CATCHING                0x0000040B, 0x400000C8, 0x003B3AC0, 0x00000058 /* aram/char/hammer_bro/handpose_catching.dat @ 0x1A5122C0 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_HAND_L                           0x0000040B, 0x40008E38, 0x003B3B20, 0x00005AD4 /* aram/char/toadsworth/hand_l.dat @ 0x1A512320 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_HAND_R                           0x0000040B, 0x40008BF8, 0x003B9600, 0x00005A74 /* aram/char/toadsworth/hand_r.dat @ 0x1A517E00 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_GLOVE_L                          0x0000040B, 0x400019A4, 0x003BF080, 0x0000140C /* aram/char/toadsworth/glove_l.dat @ 0x1A51D880 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_GLOVE_R                          0x0000040B, 0x400019C4, 0x003C04A0, 0x00001434 /* aram/char/toadsworth/glove_r.dat @ 0x1A51ECA0 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_HANDPOSE_BATTING                 0x0000040B, 0x40000108, 0x003C18E0, 0x00000094 /* aram/char/toadsworth/handpose_batting.dat @ 0x1A5200E0 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_HANDPOSE_PITCHING                0x0000040B, 0x40000120, 0x003C1980, 0x0000009C /* aram/char/toadsworth/handpose_pitching.dat @ 0x1A520180 */
+#define ARAM_ASSET_CHAR_TOADSWORTH_HANDPOSE_CATCHING                0x0000040B, 0x400000E0, 0x003C1A20, 0x00000068 /* aram/char/toadsworth/handpose_catching.dat @ 0x1A520220 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_HAND_L                       0x0000040B, 0x40008558, 0x003C1AA0, 0x000050B0 /* aram/char/magikoopa_blue/hand_l.dat @ 0x1A5202A0 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_HAND_R                       0x0000040B, 0x40008658, 0x003C6B60, 0x00005168 /* aram/char/magikoopa_blue/hand_r.dat @ 0x1A525360 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_HANDPOSE_BATTING             0x0000040B, 0x4000026C, 0x003CBCE0, 0x000001A4 /* aram/char/magikoopa_blue/handpose_batting.dat @ 0x1A52A4E0 */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_HANDPOSE_PITCHING            0x0000040B, 0x40000148, 0x003CBEA0, 0x000000BC /* aram/char/magikoopa_blue/handpose_pitching.dat @ 0x1A52A6A0 */
+#define ARAM_ASSET_CHAR_KING_BOO_HAND_L                             0x0000040B, 0x40004020, 0x003CBF60, 0x00002354 /* aram/char/king_boo/hand_l.dat @ 0x1A52A760 */
+#define ARAM_ASSET_CHAR_KING_BOO_HAND_R                             0x0000040B, 0x40004080, 0x003CE2C0, 0x00002318 /* aram/char/king_boo/hand_r.dat @ 0x1A52CAC0 */
+#define ARAM_ASSET_CHAR_KING_BOO_GLOVE_L                            0x0000040B, 0x40001964, 0x003D05E0, 0x00001384 /* aram/char/king_boo/glove_l.dat @ 0x1A52EDE0 */
+#define ARAM_ASSET_CHAR_KING_BOO_GLOVE_R                            0x0000040B, 0x40001964, 0x003D1980, 0x0000139C /* aram/char/king_boo/glove_r.dat @ 0x1A530180 */
+#define ARAM_ASSET_CHAR_KING_BOO_HANDPOSE_BATTING                   0x0000040B, 0x400000D8, 0x003D2D20, 0x0000005C /* aram/char/king_boo/handpose_batting.dat @ 0x1A531520 */
+#define ARAM_ASSET_CHAR_KING_BOO_HANDPOSE_PITCHING                  0x0000040B, 0x400000D8, 0x003D2D80, 0x0000005C /* aram/char/king_boo/handpose_pitching.dat @ 0x1A531580 */
+#define ARAM_ASSET_CHAR_KING_BOO_HANDPOSE_CATCHING                  0x0000040B, 0x400000DC, 0x003D2DE0, 0x00000068 /* aram/char/king_boo/handpose_catching.dat @ 0x1A5315E0 */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_HAND_L                        0x0000040B, 0x40000514, 0x003D2E60, 0x0000041C /* aram/char/petey_piranha/hand_l.dat @ 0x1A531660 */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_HAND_R                        0x0000040B, 0x40000554, 0x003D3280, 0x00000440 /* aram/char/petey_piranha/hand_r.dat @ 0x1A531A80 */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_HANDPOSE_BATTING              0x0000040B, 0x400000D8, 0x003D36C0, 0x00000060 /* aram/char/petey_piranha/handpose_batting.dat @ 0x1A531EC0 */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_HANDPOSE_PITCHING             0x0000040B, 0x400000D8, 0x003D3720, 0x00000060 /* aram/char/petey_piranha/handpose_pitching.dat @ 0x1A531F20 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_HAND_L                           0x0000040B, 0x400086A8, 0x003D3780, 0x0000574C /* aram/char/dixie_kong/hand_l.dat @ 0x1A531F80 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_HAND_R                           0x0000040B, 0x400086E8, 0x003D8EE0, 0x000057F0 /* aram/char/dixie_kong/hand_r.dat @ 0x1A5376E0 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_GLOVE_L                          0x0000040B, 0x400019A4, 0x003DE6E0, 0x000013BC /* aram/char/dixie_kong/glove_l.dat @ 0x1A53CEE0 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_GLOVE_R                          0x0000040B, 0x400019A4, 0x003DFAA0, 0x000013C4 /* aram/char/dixie_kong/glove_r.dat @ 0x1A53E2A0 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_HANDPOSE_BATTING                 0x0000040B, 0x40000260, 0x003E0E80, 0x000001A0 /* aram/char/dixie_kong/handpose_batting.dat @ 0x1A53F680 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_HANDPOSE_PITCHING                0x0000040B, 0x40000214, 0x003E1020, 0x00000164 /* aram/char/dixie_kong/handpose_pitching.dat @ 0x1A53F820 */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_HANDPOSE_CATCHING                0x0000040B, 0x400000DC, 0x003E11A0, 0x00000068 /* aram/char/dixie_kong/handpose_catching.dat @ 0x1A53F9A0 */
+#define ARAM_ASSET_CHAR_GOOMBA_HAND_L                               0x0000040B, 0x40000994, 0x003E1220, 0x00000824 /* aram/char/goomba/hand_l.dat @ 0x1A53FA20 */
+#define ARAM_ASSET_CHAR_GOOMBA_HAND_R                               0x0000040B, 0x400009B4, 0x003E1A60, 0x00000830 /* aram/char/goomba/hand_r.dat @ 0x1A540260 */
+#define ARAM_ASSET_CHAR_GOOMBA_GLOVE_L                              0x0000040B, 0x40001804, 0x003E22A0, 0x00001304 /* aram/char/goomba/glove_l.dat @ 0x1A540AA0 */
+#define ARAM_ASSET_CHAR_GOOMBA_GLOVE_R                              0x0000040B, 0x40001804, 0x003E35C0, 0x00001330 /* aram/char/goomba/glove_r.dat @ 0x1A541DC0 */
+#define ARAM_ASSET_CHAR_GOOMBA_HANDPOSE_BATTING                     0x0000040B, 0x400000D8, 0x003E4900, 0x00000060 /* aram/char/goomba/handpose_batting.dat @ 0x1A543100 */
+#define ARAM_ASSET_CHAR_GOOMBA_HANDPOSE_PITCHING                    0x0000040B, 0x400000D8, 0x003E4960, 0x0000005C /* aram/char/goomba/handpose_pitching.dat @ 0x1A543160 */
+#define ARAM_ASSET_CHAR_GOOMBA_HANDPOSE_CATCHING                    0x0000040B, 0x400000FC, 0x003E49C0, 0x0000008C /* aram/char/goomba/handpose_catching.dat @ 0x1A5431C0 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_HAND_L                           0x0000040B, 0x40000994, 0x003E4A60, 0x00000824 /* aram/char/paragoomba/hand_l.dat @ 0x1A543260 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_HAND_R                           0x0000040B, 0x400009B4, 0x003E52A0, 0x00000830 /* aram/char/paragoomba/hand_r.dat @ 0x1A543AA0 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_GLOVE_L                          0x0000040B, 0x40001804, 0x003E5AE0, 0x00001304 /* aram/char/paragoomba/glove_l.dat @ 0x1A5442E0 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_GLOVE_R                          0x0000040B, 0x40001804, 0x003E6E00, 0x00001330 /* aram/char/paragoomba/glove_r.dat @ 0x1A545600 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_HANDPOSE_BATTING                 0x0000040B, 0x400000D8, 0x003E8140, 0x0000005C /* aram/char/paragoomba/handpose_batting.dat @ 0x1A546940 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_HANDPOSE_PITCHING                0x0000040B, 0x400000D8, 0x003E81A0, 0x00000058 /* aram/char/paragoomba/handpose_pitching.dat @ 0x1A5469A0 */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_HANDPOSE_CATCHING                0x0000040B, 0x400000FC, 0x003E8200, 0x0000008C /* aram/char/paragoomba/handpose_catching.dat @ 0x1A546A00 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HAND_L                       0x0000040B, 0x40006E6C, 0x003E82A0, 0x00004380 /* aram/char/dry_bones_gray/hand_l.dat @ 0x1A546AA0 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HAND_R                       0x0000040B, 0x40006E4C, 0x003EC620, 0x00004308 /* aram/char/dry_bones_gray/hand_r.dat @ 0x1A54AE20 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_GLOVE_L                      0x0000040B, 0x40001824, 0x003F0940, 0x000012B8 /* aram/char/dry_bones_gray/glove_l.dat @ 0x1A54F140 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_GLOVE_R                      0x0000040B, 0x40001804, 0x003F1C00, 0x000012E8 /* aram/char/dry_bones_gray/glove_r.dat @ 0x1A550400 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HANDPOSE_BATTING             0x0000040B, 0x40000148, 0x003F2F00, 0x000000C8 /* aram/char/dry_bones_gray/handpose_batting.dat @ 0x1A551700 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HANDPOSE_PITCHING            0x0000040B, 0x400001A8, 0x003F2FE0, 0x000000FC /* aram/char/dry_bones_gray/handpose_pitching.dat @ 0x1A5517E0 */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_HANDPOSE_CATCHING            0x0000040B, 0x40000110, 0x003F30E0, 0x0000009C /* aram/char/dry_bones_gray/handpose_catching.dat @ 0x1A5518E0 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_HAND_L                             0x0000040B, 0x40006960, 0x003F3180, 0x00003FB0 /* aram/char/fire_bro/hand_l.dat @ 0x1A551980 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_HAND_R                             0x0000040B, 0x40006980, 0x003F7140, 0x00003FAC /* aram/char/fire_bro/hand_r.dat @ 0x1A555940 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_GLOVE_L                            0x0000040B, 0x40001864, 0x003FB100, 0x00001370 /* aram/char/fire_bro/glove_l.dat @ 0x1A559900 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_GLOVE_R                            0x0000040B, 0x40001844, 0x003FC480, 0x0000139C /* aram/char/fire_bro/glove_r.dat @ 0x1A55AC80 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_HANDPOSE_BATTING                   0x0000040B, 0x40000124, 0x003FD820, 0x000000A4 /* aram/char/fire_bro/handpose_batting.dat @ 0x1A55C020 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_HANDPOSE_PITCHING                  0x0000040B, 0x400000FC, 0x003FD8E0, 0x00000080 /* aram/char/fire_bro/handpose_pitching.dat @ 0x1A55C0E0 */
+#define ARAM_ASSET_CHAR_FIRE_BRO_HANDPOSE_CATCHING                  0x0000040B, 0x400000C8, 0x003FD960, 0x00000058 /* aram/char/fire_bro/handpose_catching.dat @ 0x1A55C160 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HAND_L                        0x0000040B, 0x40005BE0, 0x003FD9C0, 0x0000397C /* aram/char/boomerang_bro/hand_l.dat @ 0x1A55C1C0 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HAND_R                        0x0000040B, 0x40005BA0, 0x00401340, 0x0000398C /* aram/char/boomerang_bro/hand_r.dat @ 0x1A55FB40 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_GLOVE_L                       0x0000040B, 0x40001864, 0x00404CE0, 0x00001370 /* aram/char/boomerang_bro/glove_l.dat @ 0x1A5634E0 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_GLOVE_R                       0x0000040B, 0x40001844, 0x00406060, 0x0000139C /* aram/char/boomerang_bro/glove_r.dat @ 0x1A564860 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HANDPOSE_BATTING              0x0000040B, 0x40000124, 0x00407400, 0x000000A4 /* aram/char/boomerang_bro/handpose_batting.dat @ 0x1A565C00 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HANDPOSE_PITCHING             0x0000040B, 0x400000FC, 0x004074C0, 0x00000080 /* aram/char/boomerang_bro/handpose_pitching.dat @ 0x1A565CC0 */
+#define ARAM_ASSET_CHAR_BOOMERANG_BRO_HANDPOSE_CATCHING             0x0000040B, 0x400000C8, 0x00407540, 0x00000058 /* aram/char/boomerang_bro/handpose_catching.dat @ 0x1A565D40 */
+#define ARAM_ASSET_CHAR_MARIO_ANIM_CUTSCENE_SELECT                  0x0000040B, 0x4000EFCE, 0x004075A0, 0x00008CDC /* aram/char/mario/anim_cutscene_select.dat @ 0x1A565DA0, dev: char/nin00/motes2.dat */
+#define ARAM_ASSET_CHAR_LUIGI_ANIM_CUTSCENE_SELECT                  0x0000040B, 0x4000E896, 0x00410280, 0x00008ADC /* aram/char/luigi/anim_cutscene_select.dat @ 0x1A56EA80, dev: char/nin01/motes2.dat */
+#define ARAM_ASSET_CHAR_DONKEY_KONG_ANIM_CUTSCENE_SELECT            0x0000040B, 0x4000A1B0, 0x00418D60, 0x00005930 /* aram/char/donkey_kong/anim_cutscene_select.dat @ 0x1A577560, dev: char/nin02/motes2.dat */
+#define ARAM_ASSET_CHAR_DIDDY_KONG_ANIM_CUTSCENE_SELECT             0x0000040B, 0x4000D3E4, 0x0041E6A0, 0x00007AC8 /* aram/char/diddy_kong/anim_cutscene_select.dat @ 0x1A57CEA0, dev: char/nin03/motes2.dat */
+#define ARAM_ASSET_CHAR_PEACH_ANIM_CUTSCENE_SELECT                  0x0000040B, 0x4000C5B2, 0x00426180, 0x00006B28 /* aram/char/peach/anim_cutscene_select.dat @ 0x1A584980, dev: char/nin04/motes2.dat */
+#define ARAM_ASSET_CHAR_DAISY_ANIM_CUTSCENE_SELECT                  0x0000040B, 0x4000AEE6, 0x0042CCC0, 0x00006214 /* aram/char/daisy/anim_cutscene_select.dat @ 0x1A58B4C0, dev: char/nin05/motes2.dat */
+#define ARAM_ASSET_CHAR_YOSHI_ANIM_CUTSCENE_SELECT                  0x0000040B, 0x4000BDA2, 0x00432EE0, 0x00006620 /* aram/char/yoshi/anim_cutscene_select.dat @ 0x1A5916E0, dev: char/nin06/motes2.dat */
+#define ARAM_ASSET_CHAR_BABY_MARIO_ANIM_CUTSCENE_SELECT             0x0000040B, 0x4000B8F8, 0x00439500, 0x00006478 /* aram/char/baby_mario/anim_cutscene_select.dat @ 0x1A597D00, dev: char/nin07/motes2.dat */
+#define ARAM_ASSET_CHAR_BABY_LUIGI_ANIM_CUTSCENE_SELECT             0x0000040B, 0x400072FA, 0x0043F980, 0x00003440 /* aram/char/baby_luigi/anim_cutscene_select.dat @ 0x1A59E180, dev: char/nin08/motes2.dat */
+#define ARAM_ASSET_CHAR_BOWSER_ANIM_CUTSCENE_SELECT                 0x0000040B, 0x4000AC66, 0x00442DC0, 0x00005A5C /* aram/char/bowser/anim_cutscene_select.dat @ 0x1A5A15C0, dev: char/nin09/motes2.dat */
+#define ARAM_ASSET_CHAR_WARIO_ANIM_CUTSCENE_SELECT                  0x0000040B, 0x40012FA4, 0x00448820, 0x0000B900 /* aram/char/wario/anim_cutscene_select.dat @ 0x1A5A7020, dev: char/nin10/motes2.dat */
+#define ARAM_ASSET_CHAR_WALUIGI_ANIM_CUTSCENE_SELECT                0x0000040B, 0x40014482, 0x00454120, 0x0000CC6C /* aram/char/waluigi/anim_cutscene_select.dat @ 0x1A5B2920, dev: char/nin11/motes2.dat */
+#define ARAM_ASSET_CHAR_KOOPA_TROOPA_RED_ANIM_CUTSCENE_SELECT       0x0000040B, 0x400094FC, 0x00460DA0, 0x00004898 /* aram/char/koopa_troopa_red/anim_cutscene_select.dat @ 0x1A5BF5A0, dev: char/nin12/motes2.dat */
+#define ARAM_ASSET_CHAR_TOAD_RED_ANIM_CUTSCENE_SELECT               0x0000040B, 0x4000A956, 0x00465640, 0x000058FC /* aram/char/toad_red/anim_cutscene_select.dat @ 0x1A5C3E40, dev: char/nin13/motes2.dat */
+#define ARAM_ASSET_CHAR_BOO_ANIM_CUTSCENE_SELECT                    0x0000040B, 0x40007FCC, 0x0046AF40, 0x00003DD4 /* aram/char/boo/anim_cutscene_select.dat @ 0x1A5C9740, dev: char/nin14/motes2.dat */
+#define ARAM_ASSET_CHAR_TOADETTE_ANIM_CUTSCENE_SELECT               0x0000040B, 0x4000CEF0, 0x0046ED20, 0x00007364 /* aram/char/toadette/anim_cutscene_select.dat @ 0x1A5CD520, dev: char/nin15/motes2.dat */
+#define ARAM_ASSET_CHAR_SHY_GUY_RED_ANIM_CUTSCENE_SELECT            0x0000040B, 0x4000A4DC, 0x004760A0, 0x00005138 /* aram/char/shy_guy_red/anim_cutscene_select.dat @ 0x1A5D48A0, dev: char/nin16/motes2.dat */
+#define ARAM_ASSET_CHAR_BIRDO_ANIM_CUTSCENE_SELECT                  0x0000040B, 0x4000C0B2, 0x0047B1E0, 0x00006B48 /* aram/char/birdo/anim_cutscene_select.dat @ 0x1A5D99E0, dev: char/nin17/motes2.dat */
+#define ARAM_ASSET_CHAR_MONTY_MOLE_ANIM_CUTSCENE_SELECT             0x0000040B, 0x4000BCBA, 0x00481D40, 0x00006588 /* aram/char/monty_mole/anim_cutscene_select.dat @ 0x1A5E0540, dev: char/nin18/motes2.dat */
+#define ARAM_ASSET_CHAR_BOWSER_JR_ANIM_CUTSCENE_SELECT              0x0000040B, 0x4000A028, 0x004882E0, 0x00005460 /* aram/char/bowser_jr/anim_cutscene_select.dat @ 0x1A5E6AE0, dev: char/nin19/motes2.dat */
+#define ARAM_ASSET_CHAR_PARATROOPA_RED_ANIM_CUTSCENE_SELECT         0x0000040B, 0x40007B86, 0x0048D740, 0x000039A8 /* aram/char/paratroopa_red/anim_cutscene_select.dat @ 0x1A5EBF40, dev: char/nin20/motes2.dat */
+#define ARAM_ASSET_CHAR_PIANTA_BLUE_ANIM_CUTSCENE_SELECT            0x0000040B, 0x4000D3D6, 0x00491100, 0x00007510 /* aram/char/pianta_blue/anim_cutscene_select.dat @ 0x1A5EF900, dev: char/nin21/motes2.dat */
+#define ARAM_ASSET_CHAR_NOKI_BLUE_ANIM_CUTSCENE_SELECT              0x0000040B, 0x400094DA, 0x00498620, 0x00004DC0 /* aram/char/noki_blue/anim_cutscene_select.dat @ 0x1A5F6E20, dev: char/nin24/motes2.dat */
+#define ARAM_ASSET_CHAR_HAMMER_BRO_ANIM_CUTSCENE_SELECT             0x0000040B, 0x40008E8E, 0x0049D3E0, 0x00004890 /* aram/char/hammer_bro/anim_cutscene_select.dat @ 0x1A5FBBE0, dev: char/nin27/motes2.dat */
+#define ARAM_ASSET_CHAR_TOADSWORTH_ANIM_CUTSCENE_SELECT             0x0000040B, 0x4000A3F8, 0x004A1C80, 0x000055E4 /* aram/char/toadsworth/anim_cutscene_select.dat @ 0x1A600480, dev: char/nin28/motes2.dat */
+#define ARAM_ASSET_CHAR_MAGIKOOPA_BLUE_ANIM_CUTSCENE_SELECT         0x0000040B, 0x4000B4A4, 0x004A7280, 0x000064C4 /* aram/char/magikoopa_blue/anim_cutscene_select.dat @ 0x1A605A80, dev: char/nin33/motes2.dat */
+#define ARAM_ASSET_CHAR_KING_BOO_ANIM_CUTSCENE_SELECT               0x0000040B, 0x40007FCC, 0x004AD760, 0x00003DD4 /* aram/char/king_boo/anim_cutscene_select.dat @ 0x1A60BF60, dev: char/nin37/motes2.dat */
+#define ARAM_ASSET_CHAR_PETEY_PIRANHA_ANIM_CUTSCENE_SELECT          0x0000040B, 0x4000DD92, 0x004B1540, 0x00007374 /* aram/char/petey_piranha/anim_cutscene_select.dat @ 0x1A60FD40, dev: char/nin38/motes2.dat */
+#define ARAM_ASSET_CHAR_DIXIE_KONG_ANIM_CUTSCENE_SELECT             0x0000040B, 0x4000D5B0, 0x004B88C0, 0x00007A18 /* aram/char/dixie_kong/anim_cutscene_select.dat @ 0x1A6170C0, dev: char/nin39/motes2.dat */
+#define ARAM_ASSET_CHAR_GOOMBA_ANIM_CUTSCENE_SELECT                 0x0000040B, 0x4000AA9C, 0x004C02E0, 0x00005AE0 /* aram/char/goomba/anim_cutscene_select.dat @ 0x1A61EAE0, dev: char/nin40/motes2.dat */
+#define ARAM_ASSET_CHAR_PARAGOOMBA_ANIM_CUTSCENE_SELECT             0x0000040B, 0x4000E134, 0x004C5DC0, 0x00007100 /* aram/char/paragoomba/anim_cutscene_select.dat @ 0x1A6245C0, dev: char/nin41/motes2.dat */
+#define ARAM_ASSET_CHAR_DRY_BONES_GRAY_ANIM_CUTSCENE_SELECT         0x0000040B, 0x4000B02E, 0x004CCEC0, 0x00005BDC /* aram/char/dry_bones_gray/anim_cutscene_select.dat @ 0x1A62B6C0, dev: char/nin48/motes2.dat */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_00                0x0000040B, 0x400004D8, 0x004D2AA0, 0x00000340 /* aram/char/shared/handpose_event_set_00.dat @ 0x1A6312A0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_01                0x0000040B, 0x40000314, 0x004D2DE0, 0x00000204 /* aram/char/shared/handpose_event_set_01.dat @ 0x1A6315E0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_02                0x0000040B, 0x40000280, 0x004D3000, 0x000001C4 /* aram/char/shared/handpose_event_set_02.dat @ 0x1A631800 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_03                0x0000040B, 0x4000026C, 0x004D31E0, 0x000001A0 /* aram/char/shared/handpose_event_set_03.dat @ 0x1A6319E0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_04                0x0000040B, 0x40000464, 0x004D3380, 0x000002F0 /* aram/char/shared/handpose_event_set_04.dat @ 0x1A631B80 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_05                0x0000040B, 0x40000544, 0x004D3680, 0x00000364 /* aram/char/shared/handpose_event_set_05.dat @ 0x1A631E80 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_06                0x0000040B, 0x400002E4, 0x004D3A00, 0x000001D4 /* aram/char/shared/handpose_event_set_06.dat @ 0x1A632200 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_07                0x0000040B, 0x40000418, 0x004D3BE0, 0x000002C8 /* aram/char/shared/handpose_event_set_07.dat @ 0x1A6323E0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_08                0x0000040B, 0x40000444, 0x004D3EC0, 0x000002CC /* aram/char/shared/handpose_event_set_08.dat @ 0x1A6326C0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_09                0x0000040B, 0x400003D8, 0x004D41A0, 0x00000278 /* aram/char/shared/handpose_event_set_09.dat @ 0x1A6329A0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_10                0x0000040B, 0x40000630, 0x004D4420, 0x0000040C /* aram/char/shared/handpose_event_set_10.dat @ 0x1A632C20 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_11                0x0000040B, 0x400001CC, 0x004D4840, 0x00000130 /* aram/char/shared/handpose_event_set_11.dat @ 0x1A633040 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_12                0x0000040B, 0x40000448, 0x004D4980, 0x000002AC /* aram/char/shared/handpose_event_set_12.dat @ 0x1A633180 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_13                0x0000040B, 0x40000390, 0x004D4C40, 0x00000258 /* aram/char/shared/handpose_event_set_13.dat @ 0x1A633440 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_14                0x0000040B, 0x40000394, 0x004D4EA0, 0x00000248 /* aram/char/shared/handpose_event_set_14.dat @ 0x1A6336A0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_15                0x0000040B, 0x400004F8, 0x004D5100, 0x00000304 /* aram/char/shared/handpose_event_set_15.dat @ 0x1A633900 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_16                0x0000040B, 0x400003D8, 0x004D5420, 0x00000220 /* aram/char/shared/handpose_event_set_16.dat @ 0x1A633C20 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_17                0x0000040B, 0x4000033C, 0x004D5640, 0x00000238 /* aram/char/shared/handpose_event_set_17.dat @ 0x1A633E40 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_18                0x0000040B, 0x40000444, 0x004D5880, 0x000002AC /* aram/char/shared/handpose_event_set_18.dat @ 0x1A634080 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_19                0x0000040B, 0x400001B0, 0x004D5B40, 0x00000110 /* aram/char/shared/handpose_event_set_19.dat @ 0x1A634340 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_20                0x0000040B, 0x400002C0, 0x004D5C60, 0x000001D4 /* aram/char/shared/handpose_event_set_20.dat @ 0x1A634460 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_21                0x0000040B, 0x40000168, 0x004D5E40, 0x000000E4 /* aram/char/shared/handpose_event_set_21.dat @ 0x1A634640 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_22                0x0000040B, 0x400000D8, 0x004D5F40, 0x00000058 /* aram/char/shared/handpose_event_set_22.dat @ 0x1A634740 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_23                0x0000040B, 0x40000284, 0x004D5FA0, 0x00000178 /* aram/char/shared/handpose_event_set_23.dat @ 0x1A6347A0 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_24                0x0000040B, 0x400000C8, 0x004D6120, 0x00000050 /* aram/char/shared/handpose_event_set_24.dat @ 0x1A634920 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_25                0x0000040B, 0x4000019C, 0x004D6180, 0x00000100 /* aram/char/shared/handpose_event_set_25.dat @ 0x1A634980 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_26                0x0000040B, 0x40000278, 0x004D6280, 0x0000019C /* aram/char/shared/handpose_event_set_26.dat @ 0x1A634A80 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_27                0x0000040B, 0x4000021C, 0x004D6420, 0x00000164 /* aram/char/shared/handpose_event_set_27.dat @ 0x1A634C20 */
+#define ARAM_ASSET_CHAR_SHARED_HANDPOSE_EVENT_SET_28                0x0000040B, 0x400000C8, 0x004D65A0, 0x0000004C /* aram/char/shared/handpose_event_set_28.dat @ 0x1A634DA0 */
 #define ASSET_TEX_IN_GAME_HUD_TEXT_COUNTS_TEAM_NAMES_RESULTS        0x0000040B, 0x4013764C, 0x1A635000, 0x0007DB48 /* tex/in_game_hud_text_counts_team_names_results.dat */
 #define ASSET_TEX_HUD_FRAMES                                        0x0000040B, 0x4003E3DC, 0x1A6B3000, 0x00021420 /* tex/hud_frames.dat */
 #define ASSET_TEX_CONTROLS_SCREEN                                   0x0000040B, 0x4002EC10, 0x1A6D4800, 0x00013108 /* tex/controls_screen.dat */
