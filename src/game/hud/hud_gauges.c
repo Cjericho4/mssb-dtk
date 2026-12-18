@@ -15,12 +15,12 @@
 #include "game/match_setup/pause_menu.h"
 
 extern u8 animRelated[0x124];
-extern UIRecordDescriptor lbl_3_data_D378[];
-extern UIRecordDescriptor lbl_3_data_D258[];
-extern UIRecordDescriptor lbl_3_data_D4F8[];
-extern UIRecordDescriptor lbl_3_data_C22C[];
-extern UIRecordDescriptor lbl_3_data_C34C[];
-extern UIRecordDescriptor lbl_3_data_C56C[2][0x33];
+extern UIRecordDescriptor chargeGaugeHudRecords[];
+extern UIRecordDescriptor minigameGaugeHudRecords[];
+extern UIRecordDescriptor onBaseChemLinksRecords[];
+extern UIRecordDescriptor ballStrikeOutHudRecords[];
+extern UIRecordDescriptor scoreInningHudRecords[];
+extern UIRecordDescriptor starGaugeHudRecords[2][0x33];
 extern u8 lbl_3_data_F430[][2];
 u8 lbl_3_data_F4A8[0x28] = {
     0x02, 0x05, 0x04, 0x03,
@@ -147,7 +147,7 @@ void init_BallStrikeOutHud(void) {
     BallStrikeOutScene* scene = (BallStrikeOutScene*)currentDrawingItem;
     int i;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_C22C);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, ballStrikeOutHudRecords);
     scene->unk22 = 0;
 
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
@@ -259,7 +259,7 @@ void maybe_updateBallStrikeOutUI(DrawingSceneStruct* node) {
 void draw_ScoreInningHud(void) {
     ScoreHudScene* scene = (ScoreHudScene*)currentDrawingItem;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_C34C);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, scoreInningHudRecords);
     HUD_RECORD(scene, 5)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[0].captain][1];
     HUD_RECORD(scene, 6)->elementIndex = lbl_3_data_F430[g_GameLogic.logo[1].captain][1];
     HUD_RECORD(scene, 5)->frame = g_GameLogic.logo[0].variationID << 16;
@@ -310,16 +310,16 @@ void draw_ScoreInningHud(void) {
         HUD_RECORD(scene, 13)->frame = 1 << 16;
     }
 
-    fn_3_9B108((DrawingSceneStruct*)scene);
+    scoreInningHud_setScoreDigits((DrawingSceneStruct*)scene);
 
     scene->shownScores[0] = g_Scores.scores[0].total;
     scene->shownScores[1] = g_Scores.scores[1].total;
     scene->frameCount = 0;
-    currentDrawingItem->func = fn_3_9B320;
+    currentDrawingItem->func = scoreInningHud_update;
 }
 
 // .text:0x0009B320 size:0x4D4 mapped:0x806DA3B4
-void fn_3_9B320(void) {
+void scoreInningHud_update(void) {
     ScoreHudScene* scene = (ScoreHudScene*)currentDrawingItem;
     s32 i;
 
@@ -331,7 +331,7 @@ void fn_3_9B320(void) {
     }
 
     if (scene->shownScores[0] != g_Scores.scores[0].total || scene->shownScores[1] != g_Scores.scores[1].total) {
-        fn_3_9B108((DrawingSceneStruct*)scene);
+        scoreInningHud_setScoreDigits((DrawingSceneStruct*)scene);
     }
 
     if (animRelated[0xA7] < 0xFF) {
@@ -346,7 +346,7 @@ void fn_3_9B320(void) {
 }
 
 // .text:0x0009B108 size:0x218 mapped:0x806DA19C
-void fn_3_9B108(DrawingSceneStruct* node) {
+void scoreInningHud_setScoreDigits(DrawingSceneStruct* node) {
     if (g_Scores.scores[0].total >= 10) {
         fn_3_972A0(node, 11, 4, g_Scores.scores[0].total % 10);
         fn_3_972A0(node, 12, 3, g_Scores.scores[0].total / 10);
@@ -374,7 +374,7 @@ void draw_initStarGuageHud(void) {
     int next;
     s32 i;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_C56C[g_Batter.batterHand]);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, starGaugeHudRecords[g_Batter.batterHand]);
     HUD_RECORD(scene, 9)->frame = inMemRoster[g_GameLogic.teamFielding][g_Pitcher.rosterID].stats.CharID << 16;
     HUD_RECORD(scene, 10)->frame = inMemRoster[g_GameLogic.teamBatting][g_Batter.rosterID].stats.CharID << 16;
 
@@ -620,7 +620,7 @@ remove:
 void draw_OnBaseChemLinks(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    addGraphicsElementToScene(node, lbl_3_data_D4F8);
+    addGraphicsElementToScene(node, onBaseChemLinksRecords);
     if (!(g_Batter.runnersOnBase & 1)) {
         HUD_RECORD((HudGaugeScene*)node, 3)->flags &= ~UI_FLAG_VISIBLE;
     }
@@ -633,11 +633,11 @@ void draw_OnBaseChemLinks(void) {
     if (g_Pitcher.nPitchesThisAB == 0 && g_Pitcher.nPickoffAttempts == 0) {
         playSoundEffect(0x1ab);
     }
-    currentDrawingItem->func = fn_3_99C88;
+    currentDrawingItem->func = onBaseChemLinkHud_update;
 }
 
 // .text:0x00099C88 size:0x74 mapped:0x806D8D1C
-void fn_3_99C88(void) {
+void onBaseChemLinkHud_update(void) {
     HudGaugeScene* scene = (HudGaugeScene*)currentDrawingItem;
 
     if (animRelated[0x96] == 0 && animRelated[0xA7] != 0) {
@@ -649,10 +649,10 @@ void fn_3_99C88(void) {
 }
 
 // .text:0x00099BDC size:0xAC mapped:0x806D8C70
-void fn_3_99BDC(void) {
+void minigameGaugeHud_init(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    addGraphicsElementToScene(node, lbl_3_data_D258);
+    addGraphicsElementToScene(node, minigameGaugeHudRecords);
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_WALLBALL) {
         HUD_RECORD((HudGaugeScene*)node, 0)->frame = 3 << 16;
     } else {
@@ -747,21 +747,21 @@ remove:
 }
 
 // .text:0x0009976C size:0xAC mapped:0x806D8800
-void fn_3_9976C(void) {
+void chargeGaugeHud_init(void) {
     DrawingSceneStruct* node = currentDrawingItem;
 
-    addGraphicsElementToScene(node, lbl_3_data_D378);
+    addGraphicsElementToScene(node, chargeGaugeHudRecords);
     if (g_Batter.batterHand != BATTING_HAND_RIGHT) {
         HUD_RECORD((HudGaugeScene*)node, 0)->frame = 0;
     } else {
         HUD_RECORD((HudGaugeScene*)node, 0)->frame = 1 << 16;
     }
     ((HudGaugeScene*)node)->unk1C = 0;
-    currentDrawingItem->func = fn_3_993A8;
+    currentDrawingItem->func = chargeGaugeHud_update;
 }
 
 // .text:0x000993A8 size:0x3C4 mapped:0x806D843C
-void fn_3_993A8(void) {
+void chargeGaugeHud_update(void) {
     HudGaugeScene* scene = (HudGaugeScene*)currentDrawingItem;
     UIRecord* rec;
     int frame = 0;

@@ -16,7 +16,7 @@ void hud_ScoreUpdate_ToyFieldOffScreenPlayers(void) {
     if (g_GameLogic.gameStatus == GAME_STATUS_LIVE_BALL && animRelated[0x97] == 0) {
         animRelated[0x97] = 1;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_TOY_FIELD) {
-            insertSceneTask(fn_3_912B4, 2);
+            insertSceneTask(outsIndicator_init, 2);
         }
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
             insertSceneTask(toyfield_offScreenCharacterImage_loadFn, 2);

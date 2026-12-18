@@ -1183,7 +1183,7 @@ extern s32 lbl_3_data_3B4C[NUM_CHOOSABLE_CHARACTERS];
 void fn_3_21C90(void);
 void fn_3_21DE4(void);
 void fn_3_21C7C(int, int);
-void fn_3_219CC(void);
+void assignFielderRosterSlotsSkippingCaptain(void);
 void animSetup_applyFielderEntry(int);
 void animSetup_applyEntry(int, int);
 BOOL fn_3_2273C(int);
@@ -3605,7 +3605,7 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 1;
             continue;
         case 90:
-            fn_3_219CC();
+            assignFielderRosterSlotsSkippingCaptain();
             ctx->_0000 += 1;
             continue;
         case 91: {

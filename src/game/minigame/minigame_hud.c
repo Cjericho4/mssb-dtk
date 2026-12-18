@@ -1004,7 +1004,7 @@ void minigameHudSpawnWallBall(void) {
         animRelated[0xB7] = 0;
         animRelated[0xB6] = 0;
         insertSceneTask(minigameHudEventBannerInit, 2);
-        insertSceneTask(fn_3_99BDC, 2);
+        insertSceneTask(minigameGaugeHud_init, 2);
     }
 }
 

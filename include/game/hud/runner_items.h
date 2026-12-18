@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-void fn_3_219CC(void);
+void assignFielderRosterSlotsSkippingCaptain(void);
 void fn_3_21AA8(void);
 void fn_3_21BDC(void);
 void fn_3_21C7C(int slot, int value);

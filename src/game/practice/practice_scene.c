@@ -148,19 +148,19 @@ void practice_drawHud(void) {
         animRelated[0xA6] = 0;
         animRelated[0xA7] = 0xFF;
         if (level == 4) {
-            insertSceneTask(fn_3_9976C, 2);
+            insertSceneTask(chargeGaugeHud_init, 2);
         } else if (level == 5) {
-            insertSceneTask(fn_3_99BDC, 2);
+            insertSceneTask(minigameGaugeHud_init, 2);
         } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_FREEPLAY) {
             insertSceneTask(init_BallStrikeOutHud, 2);
             insertSceneTask(draw_initStarGuageHud, 2);
         } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_PITCHING) {
             if (level == 1) {
-                insertSceneTask(fn_3_99BDC, 2);
+                insertSceneTask(minigameGaugeHud_init, 2);
             }
         } else if (g_Practice.practiceType_2 == PRACTICE_TYPE_BATTING) {
             if (level == 1) {
-                insertSceneTask(fn_3_9976C, 2);
+                insertSceneTask(chargeGaugeHud_init, 2);
             }
         }
     }

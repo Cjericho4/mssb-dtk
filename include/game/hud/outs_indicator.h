@@ -4,8 +4,8 @@
 #include "mssbTypes.h"
 #include "Unknown/File_0x800b0a14.h"
 
-void fn_3_912B4(void);
-void fn_3_910F4(DrawingSceneStruct *node);
-void fn_3_911A8(void);
+void outsIndicator_init(void);
+void outsIndicator_setLamps(DrawingSceneStruct *node);
+void outsIndicator_update(void);
 
 #endif // !__GAME_HUD_OUTS_INDICATOR_H_

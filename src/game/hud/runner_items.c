@@ -88,7 +88,7 @@ void fn_3_21AA8(void) {
 }
 
 // .text:0x000219CC size:0xDC
-void fn_3_219CC(void) {
+void assignFielderRosterSlotsSkippingCaptain(void) {
     int i;
     int count = 0;
     GameInitVariables *settings = &g_d_GameSettings;

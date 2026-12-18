@@ -43,12 +43,12 @@ typedef struct MenuLabel {
 extern u8 animRelated[0x124];
 extern u8 menuNumber[0x28];
 extern MenuLabel lbl_800FEF70[];
-extern s16 lbl_3_data_BE50[][4];
-extern UIRecordDescriptor lbl_3_data_D648[];
-extern UIRecordDescriptor lbl_3_data_D7A8[];
-extern UIRecordDescriptor lbl_3_data_D9E4[];
+extern s16 hudEventTimings[][4];
+extern UIRecordDescriptor pauseOptionListRecords[];
+extern UIRecordDescriptor pauseSubPanelRecords[];
+extern UIRecordDescriptor pausePageIndicatorRecords[];
 extern u16 lbl_3_data_DA44[][3];
-extern UIRecordDescriptor lbl_3_data_DA50[];
+extern UIRecordDescriptor pauseControlsMenuRecords[];
 extern u16 lbl_3_data_E0D0[8];
 
 extern void toyFieldDrawRelated_miniMap(void);
@@ -133,7 +133,7 @@ void pauseMenu_openTeamManagement(void) {
 void pauseSubPanel_init(void) {
     PauseMenuScene* scene = (PauseMenuScene*)currentDrawingItem;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_D7A8);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, pauseSubPanelRecords);
     if (g_d_GameSettings.minigamesEnabled) {
         REC(scene, 0)->layer = 5;
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
@@ -205,7 +205,7 @@ void pauseOptionList_init(void) {
     int i;
     int rows;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_D648);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, pauseOptionListRecords);
     if ((!g_d_GameSettings.minigamesEnabled && g_GameLogic.gameStatus == GAME_STATUS_PAUSED) ||
         (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD && g_GameLogic.gameStatus == GAME_STATUS_PAUSED) ||
         (g_d_GameSettings.GameModeSelected == GAME_TYPE_MINIGAMES && g_Minigame.pauseInd != 0)) {
@@ -379,7 +379,7 @@ remove:
 void pausePageIndicator_init(void) {
     PauseMenuScene* scene = (PauseMenuScene*)currentDrawingItem;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_D9E4);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, pausePageIndicatorRecords);
     animRelated[0xC3] = 0;
     scene->state = 0;
     scene->rows = pauseControl._221;
@@ -474,7 +474,7 @@ void pauseMenu_ControlsMenu(void) {
     int base;
     PauseMenuScene* scene = (PauseMenuScene*)currentDrawingItem;
 
-    addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_3_data_DA50);
+    addGraphicsElementToScene((DrawingSceneStruct*)scene, pauseControlsMenuRecords);
     for (i = 0; i < 2; i++) {
         if (g_GameLogic.teamIsCPU[i]) {
             team = g_GameLogic.teams[i] + 4;
@@ -694,12 +694,12 @@ void animateMatchScene(void) {
             }
             if (g_GameLogic.gameStatus == GAME_STATUS_GAME_START_MOVIE) {
                 if (g_GameLogic._125 == 0) {
-                    insertSceneTask(fn_3_94760, 2);
+                    insertSceneTask(teamLogosHud_init, 2);
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_INNING_TRANSITION) {
                 if (g_GameLogic._125 == 0) {
                     insertSceneTask(manageScoreboardGraphic, 2);
-                    insertSceneTask(fn_3_91D1C, 2);
+                    insertSceneTask(upcomingBattersHud_init, 2);
                     animRelated[0xCF] = g_Scores.Inning;
                     animRelated[0xD0] = g_Scores.halfInning;
                 }
@@ -720,14 +720,14 @@ void animateMatchScene(void) {
                         insertSceneTask(scoutMissionIntro_init, 2);
                         insertSceneTask(scoutMissionProgress_init, 2);
                     } else {
-                        insertSceneTask(fn_3_9551C, 2);
+                        insertSceneTask(starChanceVsHud_init, 2);
                     }
                     playSoundEffect(0x1A7);
                     animRelated[0xAD] = 0;
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_CHAMPIONSHIP) {
                 if (g_GameLogic._125 == 2) {
-                    insertSceneTask(fn_3_94930, 2);
+                    insertSceneTask(championshipHud_init, 2);
                 }
             } else if (g_GameLogic.gameStatus == GAME_STATUS_HOMERUN_END) {
                 if (g_GameLogic._125 == 1 && animRelated[0xC5] == 0) {
@@ -823,7 +823,7 @@ void manageEventStates(void) {
                 g_UnkSound_32718._00 = 60;
             }
         }
-        if (lbl_3_data_BE50[g_UnkSound_32718._07][0] >= 0 && started) {
+        if (hudEventTimings[g_UnkSound_32718._07][0] >= 0 && started) {
             insertSceneTask(handleInGameEventsAndSoundEffects, 2);
         }
     }
