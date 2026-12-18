@@ -16,6 +16,7 @@ dead ends:
 - Incumbent: dropped for `pitchers[bestSlot].` (99.55); a block-local pointer (99.17).
 - `j != starter` compare order (99.57); starter declared first/last or in the block (same or 99.17 to 99.23).
 - Sweep, plain (56 variants) and `--perm` over starter, starterSlot, candidate, incumbent, j, pitcherAtLeadChange: no gain.
+- Writeback as a self-assignment of the slot (through the pointer or g_Scores, int or s8 starter): the store disappears (91.54 to 91.70). With an `(s8)` cast: same as now. A raw s8 local beside an s8 starter: same; beside an int starter 97.19; a u8 raw local 96.02.
 worked:
 - Reuse the best candidate and out count. Read +0xB3 directly in the winning pitcher assignment and walk the pitcher stats in the second loop.
 - `candidate++, j++` in the second loop puts the candidate step before the index step, as in the target. The report score stays 99.67 because the compiler's pitching-record step is now out of place instead. Not kept in the source (report unchanged).

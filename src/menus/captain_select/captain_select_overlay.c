@@ -14,6 +14,7 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/ui/File_0x80034cec.h"
 #include "game/match_setup/match_loading.h"
+#include "menus/menu_screen.h"
 
 extern u8 lbl_803CBBC4[8];
 extern u8 menuNumber[0x28];
@@ -85,7 +86,7 @@ static inline BOOL selectionFlagIs(int index, u8 value) {
 
 // .text:0x000738C8 size:0xCC
 void captainSelect_exitOverlay(void) {
-    if (*(u16 *)((u8 *)menuControlVariables + 6) == 5) {
+    if (*(u16 *)((u8 *)menuControlVariables + 6) == MENU_SCREEN_MAIN_MENU) {
         insertSceneTask(initMenuHeaderScene, 0);
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {

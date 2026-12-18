@@ -24,8 +24,12 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Stack offsets of locals or stack-passed arguments are reversed → declare locals in reverse of the target's stack order
 - Local used in one branch or case keeps a saved register for the whole function → declare it in that block, or measure both
 - Zero initialisation emits a li the target lacks, or li order differs → declare at first use, or chain the zero
+- Second zero is its own `li` where the target copies the first (`li; mr`) → count with a local that was already used
+- Saved float register order differs with the same instructions → move the value's first store or use earlier
+- One `frsp` on a negated float the target stores, then subtracts → read the stored field back instead of the local
 - Return value register differs from target → return the variable that holds the value, or the new value
 - Float register numbers or float load order differ → load operands into float locals, hoist loop constants, sweep float declarations
+- Stored `(f32)cos()` reused by an inlined helper takes the wrong float register → `static inline f32` cosine wrapper
 - Index or offset recomputed each iteration or each block → compute it once into a local, measure the inline form too
 - Global load or table access moves with a static inline helper boundary → move the boundary or pass the global straight in
 - Call sits in the wrong place relative to locals or loads → move the call up to where the target has it
@@ -139,6 +143,18 @@ seen: game/game/fielding/fielder, menus/menus/stadium_select/stadium_select, men
 An explicit `= 0` at block entry emitted a li the target lacks. Declaring the local at its first real use moved one function from 86.44 to 90.60, since the target reuses a register that an earlier value frees. A chained `node->stop = i = 0;` shares one zero register between the store and the index, where separate statements emit two li. `for (i = 0, nCand = 0; ...)` fixed a volatile order. Initialising in the declarations (`int total = 0; u32 i = 0;`) gave 100 on one function, while separate initialisers gave 95.26 to 96.58.
 seen: game/game/fielding/fielder, game/pitching/pitcher_stamina.c, game/game/pitching/perfect_pitch_gfx, main/main/frontend/stat_rating and 3 more
 
+### Second zero is its own `li` where the target copies the first (`li; mr`) → count with a local that was already used
+The target loads zero once and copies it (`li r5, 0; mr r6, r5`) into a second counter, or into a strength-reduced offset, where ours loads a second `li`. Give the second counter to a function-scope local that already had a real use earlier in the function (`idx`, `count`) instead of a fresh one: `i = 0; idx = 0;` gave the `mr` in `minigames_pickOpponentsAndLoadStats` (99.57 to 99.75). A fresh local keeps its own `li` at block or function scope, in any declaration order, and with an earlier dead `= 0`. The same reuse changes scheduling too: in `freeFieldingPracticeSwitcher` a nested index written as one expression computed `mulli team, 0x50` early; `batter = cur[team]; batter = map[team][batter][0];` with one reused local moved it after the first index's address (95.37 to 98.63), where a second local for the slot scored the same as one expression. In `palaceMinigameObjectLoading` a fresh counter for the last loop got its own `li` while the phase's running value reused the previous loop's zero register; counting that loop with the function's `i` gave the target's `mr` for the running value (98.29 to 98.48). In shadow_map `fn_800BEC30` the last loop's `i` got its own `li` after three strength-reduced offsets had copied each other's zero; using `i` for the earlier TLUT fill loop as well put `li` for `i` first with three `mr` (98.17 to 98.70). It did not carry to `fn_3_FDB30` case 73 (camera_script), where the same macro on the same locals already gives `li` and `mr` in cases 88 and 89, or to `loadDKJungle`.
+seen: game/game/minigame/minigame_framework, game/game/practice/free_fielding_practice, game/game/stadium/sta_c2, main/main/graphics/shadow_map
+
+### Saved float register order differs with the same instructions → move the value's first store or use earlier
+fn_800BE498 (shadow_map) had the right instructions with zero in f29 and two parameters in f31 and f30; the target has zero in f31. The values' first uses decided it: one zero store (`pts[0].y = 0.0f;`) written before the four products put zero in f31, and the products then had to be computed in the order near x, near y, far x, far y (24 orders tried, one gave 100). Declaration order and a named zero local changed nothing.
+seen: main/main/graphics/shadow_map
+
+### One `frsp` on a negated float the target stores, then subtracts → read the stored field back instead of the local
+The target stores `-d` into two points directly, then stores `frsp(-d)` into a third and subtracts that from another value. Writing the third point as a copy of the second (`pts[3].z = pts[2].z;`) and the difference as `c - pts[1].z` gave exactly one `frsp` (93.37 to 96.28). A double local, a cast or reading both operands back gave none or two.
+seen: main/main/graphics/shadow_map
+
 ### Return value register differs from target → return the variable that holds the value, or the new value
 If the target leaves a new value in r3 after a call, return it. Returning the updated global (`return (lbl[0] = lbl[0] * 0x5D588B65 + 1);`) moved one function from 98.89 to 100, where the void version used a dead r0. An argument register reused after a call with no reload means the callee returns that value (88.66 to 99.92). A literal `return -1;` emits li, while the target extends the live register, so return the variable (`return (s8)found;`).
 seen: menus/menus/main_menu, menus/menus/character_select/character_select, game/game/fielding/fielder, debug/debug/test_scenes and 3 more
@@ -146,6 +162,10 @@ seen: menus/menus/main_menu, menus/menus/character_select/character_select, game
 ### Float register numbers or float load order differ → load operands into float locals, hoist loop constants, sweep float declarations
 Comparing `*a < *b` inline gave f0 and f1 swapped (97.78). Loading each into an `f32` local first gave 100. The target keeps loop-invariant `.sdata2` constants in registers across the loop. Hoisting thirteen of them into locals moved one function from 39.20 to 91.48. Long-lived f32 locals take FPR numbers in declaration order, but the best order varies per function. Declaring `dz` before `dx` gave 99.36 to 99.74 on one function and cost another about 0.4, so sweep each function.
 seen: game/game/stadium/stadium_framework, game/game/fielding/fielder, game/game/batting/batter_ai, main/main/graphics/camera_projection and 3 more
+
+### Stored `(f32)cos()` reused by an inlined helper takes the wrong float register → `static inline f32` cosine wrapper
+`state->rotCos = cos(-angle);` followed by an inlined helper that reads `rotSin` and `rotCos` back: the target keeps the cosine in f4 and loads the sine into f5. With the plain call, a cast or the `COSF` macro the cosine takes f3 or f5 (99.96 to 99.97 over a local at seven positions, chained stores and a double local). `static inline f32 sD_Cosf(f32 x) { return cos(x); }` used for the store gave 100.00, with or without a matching sine wrapper. A helper that does both stores, or takes the angle, did not (98.84 to 99.96).
+seen: game/game/minigame/star_dash
 
 ### Index or offset recomputed each iteration or each block → compute it once into a local, measure the inline form too
 A per-iteration local for `i + const` moved a scene function from 83 to 87.5. A block-scope `int file = index * 0x13 + 1;` before the `if` gave 100, where the inline expression in the call left the work after the branch (69.6). `int fielderOffset = fielderIndex * sizeof(InMemFielder);` fixed a swapped base pair (89.18 to 89.55). An inline row base `(table + row * 6)[col]` scored higher than a pointer local for the same row (96.42 against 93.32). Measure both forms.
@@ -186,7 +206,8 @@ seen: main/C3/actor/act, main/Unknown/File_0x80025c58.c, twelve-small-DOL-files 
 ### One-use local or temp changes allocation across a routine → remove it and use the field or expression directly
 A one-use local in a long routine can decide which register holds a counter or base. Removing one fixed a function (98.94 to 100) by folding the counter into a post-increment in the loop condition. In practice_fieldingRelated, removing a one-use `state` local moved the routine from 93.925 to 100. Test the field directly.
 A u8 `captain` local read before byte stores through `(u8 *)&gameSettings` swapped three registers; reading `g_Challenge.captainCharID` in each compare matched (99.71 to 100), and MWCC still loaded it once.
-seen: game/game/stadium/sta_c1, practice_modes (practice_fieldingRelated), main/main/frontend/File_0x80049878
+A `bit = 1 << i` local used for the test and two `|=` in an inlined mask-check helper took a register ahead of the mask (mask r8 and bit r7, target r7 and r9); all 48 declaration and initialisation orders gave the same code. Writing `1 << i` at each use gave 100 (fn_80040C14, 99.38 to 100), and MWCC still computes the shift once per pass.
+seen: game/game/stadium/sta_c1, practice_modes (practice_fieldingRelated), main/main/frontend/File_0x80049878, main/main/mcard/mcard_scene
 
 ### Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
 The star-move code (`translateStarPitchHitIndex(star - 1)`, then `swing = star - 1; pitch = star - 1;`) keeps `star` live across the call and recomputes pitch from it, while swing reuses the argument's value. Ours CSE'd both to the argument. `pitch = (u8)star - 1` (or `star - 1U`) gives a different expression tree and the target's code (96.9 to 100 with other fixes). The same block appears in text_76874.
@@ -226,7 +247,8 @@ seen: main/main/model/bone_matrix
 
 ### Entry `mr` copies of parameters come after the first loads in the target → `void*` parameters with typed locals
 A typed parameter is copied to its saved register ahead of the first loads. A `void*` parameter assigned to a typed local (`sBone* bone = node;`) is copied as an ordinary statement, so the loads schedule first. actorBoneRelated went from 97.82 to 100 with all three parameters `void*`, the locals declared last in the order mtx, bone, actor. In fn_800B2DD0 only the second parameter is `void*`, and the first field read goes through the parameter itself (`flags = ((sBone*)node)->unk134;`), which put the `lhz` ahead of the `lfs` (99.04 to 100). Same-typed copies are folded and change nothing.
-seen: main/C3/actor/act
+The same lever fixes a parameter that takes a saved register below a loop counter when the target has it above (table r28 and counter r29, target r29 and r28, same instructions; about 90 declaration, loop and inline forms gave the same code). A typed local declared before the counter and initialised through a cast that is not a no-op (`ActorObjectTable* actorTable = (ActorObjectTable*)(void*)table; s32 i;`) is a new variable, so it is coloured in declaration order: fn_800BDFE0 95.00 to 100. Declared after the counter, or as `&table[0]`, `table + 0` or a plain copy, it changes nothing. It suggests the original parameter was `void*` or another type; where the prototype is in a shared header, the cast in the local keeps the header as it is.
+seen: main/C3/actor/act, main/main/graphics/shadow_map
 
 ### Parameter is copied to a second saved register before a loop (`mr r31, r30`) → match its type to the callee's, `int` against `s32`
 fn_800B3C04 passed an `int slot` to `checkObjectVisibility(s32 slot, ...)`. `s32` is `long`, so MWCC makes a converted copy with its own register and hoists it out of the loop. Declaring the parameter `s32` removed the copy (98.69 to 99.77), and swapping two initialised declarations finished it.

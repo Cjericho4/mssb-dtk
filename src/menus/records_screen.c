@@ -20,6 +20,8 @@
 #include "Dolphin/vec.h"
 #include "Dolphin/mtx.h"
 #include <string.h>
+#include "menus/menu_screen.h"
+#include "main/ui/scene_transition.h"
 
 typedef struct TextFadeRecord {
     TextHandleRec base;
@@ -96,7 +98,7 @@ void fn_2_1FF10(int arg0);
 void fn_2_1FF14(int arg0);
 void fn_2_1FF0C(int arg0);
 void addMenuDrawCallback(void);
-void changeScene(u8 scene, u16 arg1);
+void changeScene(u8 request, u16 duration);
 void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
 void menuTables_reset(void);
 void fn_2_904A8(void);
@@ -3012,7 +3014,7 @@ void recordsScreen(void) {
         break;
 
     case 5:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         menuControlVariables->currentState = 6;
         break;
 
@@ -3042,7 +3044,7 @@ void recordsScreen(void) {
         }
         lbl_2_bss_1A823C[0x34] = 0;
         menuControlVariables->currentState = 0;
-        changeScreenVariables(5);
+        changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         WCH(0x32) = 0;
         break;
     }
@@ -3135,7 +3137,7 @@ void fn_2_5DC5C(void) {
 
     case 7:
         if (WAH(0x162600)-- == 0) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             WCH(0x32) = 8;
         }
         break;
@@ -3373,7 +3375,7 @@ void fn_2_5D26C(void) {
         break;
 
     case 20:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
             fn_2_92654(i, 0);
         }
@@ -3556,7 +3558,7 @@ void fn_2_5CB5C(void) {
         break;
 
     case 15:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         WA(0x16283F) = 1;
         WA(0x162836) = 1;
         WA(0x162838) = 1;
@@ -3682,7 +3684,7 @@ void fn_2_5C5B8(void) {
         break;
 
     case 13:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         WA(0x16283A) = 1;
         WA(0x162836) = 1;
         WA(0x162838) = 1;
@@ -3851,7 +3853,7 @@ void fn_2_5B7DC(void) {
     case 16:
         break;
     case 17:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         WA(0x162839) = TRUE;
         WA(0x162836) = TRUE;
         WA(0x162838) = TRUE;
@@ -4024,7 +4026,7 @@ void fn_2_5AFB0(void) {
         break;
 
     case 15:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         WA(0x16283B) = 1;
         WA(0x16283C) = 1;
         WA(0x162836) = 1;
@@ -4250,7 +4252,7 @@ void fn_2_5A224(void) {
         WCH(0x32) = 2;
         break;
     case 22:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         WA(0x16283D) = 1;
         WA(0x162836) = 1;
         WA(0x162838) = 1;

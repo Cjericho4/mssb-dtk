@@ -12,6 +12,7 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/ui/File_0x800363d8.h"
 #include "menus/css_work.h"
+#include "menus/menu_screen.h"
 
 extern Text00110Ctl *menuControlVariables;
 extern u8 menuNumber[0x28];
@@ -337,7 +338,7 @@ void fn_2_845A8(void) {
     if (lbl_803CBCD8[4] == 0 && gameSetUpStep.currentCharacterSelectProcess[0] != 0x25 &&
         gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
         current = menuCursors[0x11];
-        if (menuControlVariables->currentScreen != 13 && cssWork.stadiumChosen == 0 && lbl_2_data_2E2EC == current &&
+        if (menuControlVariables->currentScreen != MENU_SCREEN_GAME_SETTINGS && cssWork.stadiumChosen == 0 && lbl_2_data_2E2EC == current &&
             lbl_2_data_2E2ED == -1) {
             if (superstarUnlocked[0xF5] == 0 && lbl_2_data_2DC84[current] == STADIUM_ID_BOWSERS_CASTLE) {
                 load_Icon(scene, 0, 1, 0x20, 0x12);
@@ -615,7 +616,7 @@ void stadiumSelect_startUiTasks(void) {
     menuNumber[9] = menuNumber[8];
     menuNumber[0] = 0xC;
     menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0xC8);
-    if (menuControlVariables->previousScreen != 9) {
+    if (menuControlVariables->previousScreen != MENU_SCREEN_CAPTAIN_SELECT) {
         insertSceneTask(fn_2_82DE8, 0x3000);
     }
     insertSceneTask(fn_2_834F0, 0x3000);
@@ -769,7 +770,7 @@ void fn_2_82EC0(void) {
 
 // .text:0x00082E58 size:0x68 mapped:0x806C1EEC
 void css_startScreenTasks(void) {
-    if (menuControlVariables->previousScreen != 0xB &&
+    if (menuControlVariables->previousScreen != MENU_SCREEN_TEAM_MANAGEMENT &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         insertSceneTask(fn_2_82DE8, 0x3000);
     }

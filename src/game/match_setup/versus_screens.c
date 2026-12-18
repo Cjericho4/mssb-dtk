@@ -491,7 +491,7 @@ void vsScreen_finish(void) {
 void vsScreen_advanceAndFadeOut(void) {
     vsScreenAdvanceFrame();
     if (lbl_3_common_bss_1323C->frame == lbl_3_common_bss_1323C->endFrame - 7) {
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     }
     if (lbl_3_common_bss_1323C->frame == lbl_3_common_bss_1323C->endFrame) {
         g_GameLogic._125 = g_GameLogic._125 + 1;
@@ -513,7 +513,7 @@ void postReplayBatterCelebration(void) {
         }
         break;
     case 1:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         vsScreenBegin(5);
         if (g_Runners[0].baseStandingOn == 1) {
             camera_switchScene(lbl_3_data_20D4[g_Runners[0].charID]);
@@ -537,10 +537,10 @@ void postReplayBatterCelebration(void) {
             if (g_GameLogic.framesInGameStatus_copy > 0x3C) {
                 lbl_3_common_bss_1323C->_27C = 1;
                 lbl_3_common_bss_1323C->frame = lbl_3_common_bss_1323C->endFrame - 8;
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
         } else if (lbl_3_common_bss_1323C->frame == lbl_3_common_bss_1323C->endFrame - 7) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (lbl_3_common_bss_1323C->frame == lbl_3_common_bss_1323C->endFrame) {
             g_GameLogic._125 = 5;
@@ -579,7 +579,7 @@ void homeRunEnd(void) {
     switch (g_GameLogic._125) {
     case 0:
         if (lbl_803C6CF8[0x715] == 1) {
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic._125 = 1;
             g_GameLogic.framesInGameStatus_copy = 0;
         }
@@ -598,10 +598,10 @@ void homeRunEnd(void) {
             if (g_GameLogic.framesInGameStatus_copy > 0x3C) {
                 lbl_3_common_bss_1323C->_27C = 1;
                 lbl_3_common_bss_1323C->frame = lbl_3_common_bss_1323C->endFrame - 8;
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
         } else if (lbl_3_common_bss_1323C->frame == lbl_3_common_bss_1323C->endFrame - 7) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (lbl_3_common_bss_1323C->frame == lbl_3_common_bss_1323C->endFrame) {
             g_GameLogic._125 = 4;
@@ -655,7 +655,7 @@ void homeRunTrot(void) {
     case 2: {
         VsFadeItem *item;
 
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         lbl_3_common_bss_1323C->_27E = 1;
         item = (VsFadeItem *)insertSceneTask(fn_3_21AA8, 4);
         cur->state = 0;
@@ -723,7 +723,7 @@ void starChanceVsScreenProcess(void) {
         if (lbl_803C6CF8[0x715] == 1) {
             if (g_GameLogic.playOverInd == 0 && chooseVsScreenSituation() == 0) {
                 lbl_3_common_bss_1323C->_25C = 0;
-                changeScene(1, 6);
+                changeScene(SCENE_TRANSITION_FADE_IN, 6);
                 fn_3_FBD58();
                 SetGameStatus(GAME_STATUS_DEFAULT);
             } else {
@@ -752,7 +752,7 @@ void starChanceVsScreenProcess(void) {
     case 2:
         fn_3_24708();
         if (lbl_3_common_bss_1323C->frame == 9) {
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
         vsScreenAdvanceFrame();
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
@@ -762,7 +762,7 @@ void starChanceVsScreenProcess(void) {
             if (lbl_3_common_bss_1323C->frame < lbl_3_common_bss_1323C->endFrame - 7 && settings->GameModeSelected != GAME_TYPE_DEMO &&
                 g_GameLogic.framesInGameStatus_copy > 0x3C) {
                 lbl_3_common_bss_1323C->frame = lbl_3_common_bss_1323C->endFrame - 8;
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
         }
         if (lbl_3_common_bss_1323C->frame == lbl_3_common_bss_1323C->endFrame) {
@@ -786,7 +786,7 @@ void fn_3_230D4(void) {
     switch (g_GameLogic._125) {
     case 0:
         if (lbl_803C6CF8[0x715] == 1) {
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             vsScreen_finish();
             camScript_stop();
             fn_3_FBD58();
@@ -794,7 +794,7 @@ void fn_3_230D4(void) {
         }
         break;
     case 1:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         vsScreenBegin(1);
         camera_switchScene(0x6B);
         g_GameLogic.framesInGameStatus_copy = 0;
@@ -802,7 +802,7 @@ void fn_3_230D4(void) {
         break;
     case 2:
         if (lbl_3_common_bss_1323C->frame == 9) {
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
         vsScreenAdvanceFrame();
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
@@ -812,7 +812,7 @@ void fn_3_230D4(void) {
             if (lbl_3_common_bss_1323C->frame < lbl_3_common_bss_1323C->endFrame - 7 && settings->GameModeSelected != GAME_TYPE_DEMO &&
                 g_GameLogic.framesInGameStatus_copy > 0x3C) {
                 lbl_3_common_bss_1323C->frame = lbl_3_common_bss_1323C->endFrame - 8;
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
         }
         if (lbl_3_common_bss_1323C->frame == lbl_3_common_bss_1323C->endFrame) {
@@ -861,7 +861,7 @@ void championshipScreen(void) {
         break;
     case 3:
         if (lbl_3_common_bss_1323C->frame == 9) {
-            changeScene(1, 0x5A);
+            changeScene(SCENE_TRANSITION_FADE_IN, 0x5A);
         }
         vsScreenAdvanceFrame();
         for (i = 0; i < VS_SCREEN_ENTRY_COUNT; i++) {
@@ -871,12 +871,12 @@ void championshipScreen(void) {
             settings->GameModeSelected != GAME_TYPE_DEMO) {
             if (lbl_3_common_bss_1323C->_280 == 1 && g_GameLogic.framesInGameStatus_copy > 0x3C) {
                 lbl_3_common_bss_1323C->frame = lbl_3_common_bss_1323C->endFrame - 0x5C;
-                changeScene(3, 0x5A);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 0x5A);
                 sound_crowd_EffectsStruct._2A = 1;
                 sound_crowd_EffectsStruct._24 = 0x5A;
             }
         } else if (lbl_3_common_bss_1323C->frame == lbl_3_common_bss_1323C->endFrame - 0x5B) {
-            changeScene(3, 0x5A);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 0x5A);
             sound_crowd_EffectsStruct._2A = 1;
             sound_crowd_EffectsStruct._24 = 0x5A;
         }

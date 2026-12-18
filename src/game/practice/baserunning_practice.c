@@ -62,7 +62,7 @@ void baseRunningPracticeControl(void) {
             practiceRelatedReset();
             practiceRelatedInit();
             g_Practice.commandList = practice_instructions_baserunningPtrs[g_Practice.practiceLevel];
-            changeScene(SCENE_ID_AT_BAT, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
             setTutorialState(TUTORIAL_STATE_1);
             break;
@@ -130,7 +130,7 @@ void practiceRel(void) {
         practiceRelatedReset();
         practiceRelatedInit();
         g_Practice.commandList = practice_instructions_baserunningPtrs[g_Practice.practiceLevel];
-        changeScene(SCENE_ID_AT_BAT, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         setTutorialState(TUTORIAL_STATE_1);
         break;
@@ -214,7 +214,7 @@ void baseRunningPracticeRelated(void) {
         g_GameLogic.minigameLastTurnSuccessInd = FALSE;
         g_Practice._1EC = 0;
         g_Practice._1ED = 0;
-        changeScene(SCENE_ID_AT_BAT, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_LIVE_BALL);
         setDefaultPlayTrackingVariables2();
         break;
@@ -246,7 +246,7 @@ void baseRunningPracticeRelated(void) {
             trackLastPitchInfo();
             SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         } else if (g_FieldingLogic.playOverCounter == 54) {
-            changeScene(SCENE_ID_REPLAY_AT_BAT, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         break;
     case GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY:
@@ -276,7 +276,7 @@ void baseRunningPracticeRelated(void) {
         g_GameLogic.minigameLastTurnSuccessInd = FALSE;
         g_Practice._1EC = 0;
         g_Practice._1ED = 0;
-        changeScene(SCENE_ID_AT_BAT, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_LIVE_BALL);
         setDefaultPlayTrackingVariables2();
         resetAndRunAnimations(0);

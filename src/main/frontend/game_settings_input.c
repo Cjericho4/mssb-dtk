@@ -126,7 +126,7 @@ void gameSettingsControllerInputs(u8 port) {
             maybeLoadsGameSoundFiles();
             GS[0x35] = 1;
         }
-        changeScene(0xF, 6);
+        changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
         gameSettings.step = 5;
         GS[0x34] = 1;
         sndFXRelated(0x100);

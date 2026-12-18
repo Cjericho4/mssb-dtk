@@ -47,14 +47,14 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
 
     if (stats->replayInd != 0) {
         if (stats->playFrameCounter == 9) {
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
         if (stats->playFrameCounter + 1 >= stats->_0028 && stats->_003A != 0) {
             stats->_003A = 2;
             stats->replayPending = 0xFF;
             CopyMoreStructs(0);
             stats->replayPending = 3;
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             return;
         }
         if (stats->replayPending == 4) {
@@ -65,7 +65,7 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
         } else if (stats->replayPending == 5) {
             stats->playFrameCounter = stats->_0028 - 7;
             stats->replayPending = 0;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         } else {
             BOOL skip;
             if (g_Stats.playFrameCounter < 0x5A) {
@@ -79,7 +79,7 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
             }
             if (skip && settings->GameModeSelected != GAME_TYPE_DEMO) {
                 stats->replayPending = 4;
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
         }
         useReplayInputs();
@@ -95,7 +95,7 @@ void ReplayRelatedCopying_storeDataBeforePlay(void) {
         fn_3_7C190();
     } else if (stats->replayPending == 2) {
         CopyMoreStructs(0);
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         stats->replayPending = 3;
         camera_requestReplay();
     } else if (stats->_0038[0] == 1) {

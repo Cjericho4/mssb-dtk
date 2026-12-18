@@ -8,6 +8,7 @@
 #include "menus/debug_menu_text.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
+#include "menus/menu_screen.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "C3/light/light.h"
@@ -339,7 +340,7 @@ commonTail:
         return;
     }
 
-    if (menuControlVariables->previousScreen == 0xA &&
+    if (menuControlVariables->previousScreen == MENU_SCREEN_CHARACTER_SELECT &&
         Static_Stats_Tables.captainSelectedID[(u8)port] != CHAR_ID_NONE &&
         g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
         add_or_RemoveCharToATeam(0, mapCaptainCursorPositionToCharID[menuCursors[4]], TRUE);
@@ -650,7 +651,7 @@ void captainSelect_BPress(u8 port) {
             }
             g_MatchInfo.player2Ind2 = 0;
             charSelectStruct.ports.choice[Static_Stats_Tables.playerNumberByPort[gameSetUpStep.portCaptainSlot[port]]] = -1;
-            if (menuControlVariables->previousScreen == 10 && capSelectState.captainLocked[0] == 0) {
+            if (menuControlVariables->previousScreen == MENU_SCREEN_CHARACTER_SELECT && capSelectState.captainLocked[0] == 0) {
                 Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[0]] = FALSE;
                 add_or_RemoveCharToATeam(0, Static_Stats_Tables.captainSelectedID[0], FALSE);
                 Static_Stats_Tables.captainSelectedID[0] = CHAR_ID_NONE;

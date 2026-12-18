@@ -507,7 +507,7 @@ void fn_8006B230(void) {
     case 1:
         if (*(u16*)(parent + 0x36) != 0) {
             *(u16*)(parent + 0x36) = 0;
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             BOOT_REC(0)->flags |= UI_FLAG_VISIBLE;
             BOOT_REC(1)->frame = 0;
             BOOT_REC(2)->frame = 0;
@@ -614,7 +614,7 @@ void fn_8006B668(void) {
         if (item->state != 0) {
             node = insertSceneTask(fn_8006B230, currentDrawingItem->priority);
             addGraphicsElementToScene(node, lbl_801092F8);
-            changeScene(3, 0);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 0);
             ((u8*)item)[0x38] = 0;
             *(s16*)((u8*)item + 0x36) = 1;
             *(s16*)((u8*)item + 0x34) = *(s16*)((u8*)item + 0x34) + 1;
@@ -762,7 +762,7 @@ void fn_8006BE00(void) {
     switch (*(s16*)(it + 0x34)) {
     case 0:
         if ((it[0x3A] = lbl_8037169C[0x13]) != 0) {
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
         GXSetCopyClear(lbl_803CB8DC, 0xFFFFFF);
         *(u16*)(it + 0x36) = 0;

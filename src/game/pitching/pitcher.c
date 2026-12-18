@@ -821,7 +821,7 @@ void endAtBatNonHit(void) {
     }
     if (frame == transitionFrames - 0xB) {
         if (animRelated[0xB1] == 0) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
     } else if (frame == transitionFrames - 0x1F) {
         if (lbl_3_common_bss_32220[3] > 0x1D) {

@@ -2744,21 +2744,19 @@ void fn_8004053C(void) {
 }
 
 static inline u32 saveSizeErrors(SaveImage* save, u32 flags, s32 block) {
-    u32 bit;
     s32 mask = saveBlockMask(flags, block);
     u32 bad = 0;
     s32 i;
 
     for (i = 0; i < 1 + SAVE_CHALLENGE_SLOTS; i++) {
-        bit = 1 << i;
-        if (mask & bit) {
+        if (mask & (1 << i)) {
             if (i == 0) {
                 if (save->header.size != sizeof(SaveBlockHeader) + sizeof(SaveOptions)) {
-                    bad |= bit;
+                    bad |= 1 << i;
                 }
             } else if (((SaveBlockHeader*)((u8*)save + 0x5F8 + (i - 1) * sizeof(SaveChallengeSlot)))->size !=
                        sizeof(SaveChallengeSlot)) {
-                bad |= bit;
+                bad |= 1 << i;
             }
         }
     }

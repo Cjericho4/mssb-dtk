@@ -205,7 +205,7 @@ void fn_2_3AF08(void) {
             if (challengeState->_43C2[i] == TRUE && lbl_2_data_373C[i] == 0)
                 *WORK(0x78B3 + count++) = TRUE;
         }
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         item->phase = 1;
         break;
     case 1:
@@ -223,7 +223,7 @@ void fn_2_3AF08(void) {
         insertSceneTask(initMenuHeaderScene, 0);
         menuNumber[0] = 14;
         setMenu(14);
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         item->phase = 3;
         break;
     case 3:
@@ -326,7 +326,7 @@ void fn_2_3AF08(void) {
         break;
     case 14:
         if (item->timer-- == 0) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             item->phase = 15;
         }
         break;
@@ -339,7 +339,7 @@ void fn_2_3AF08(void) {
         *UI(0x2865) = TRUE;
         *UI(0x2868) = TRUE;
         item->timer = 50;
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         item->phase = 17;
         break;
     case 17:
@@ -465,7 +465,7 @@ void fn_2_399C0(void) {
         if (*WORK(0x78F7) == 2) {
             cur->phase = 17;
         } else {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             cur->phase = 1;
         }
         break;
@@ -492,7 +492,7 @@ void fn_2_399C0(void) {
         } else {
             *WORK(0x78F6) = TRUE;
         }
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         cur->phase = 3;
         break;
     case 3:
@@ -692,7 +692,7 @@ void fn_2_399C0(void) {
         break;
     case 13:
         if (cur->timer-- == 0) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             cur->phase = 14;
         }
         break;
@@ -711,7 +711,7 @@ void fn_2_399C0(void) {
         } else {
             cur->timer = 1;
         }
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         fn_2_72054(0, 4);
         cur->phase = 16;
         break;

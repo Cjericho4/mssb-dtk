@@ -3622,7 +3622,7 @@ BOOL fn_3_FDB30(void) {
             }
             break;
         case 93:
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             ctx->_0000 += 1;
             continue;
         case 94:
@@ -3630,7 +3630,7 @@ BOOL fn_3_FDB30(void) {
             continue;
         case 95:
             camScript_advanceTime();
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             ctx->_0000 += 1;
             continue;
         case 96:

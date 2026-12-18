@@ -132,10 +132,10 @@ typedef struct {
 #define PM_MODEL_AT(i) (&((PMModelObj*)(PM_MODEL_TABLE + 0x34))[i])
 
 static inline Actor* pmGetActor(int idx) {
-    ActorObjectEntry* e = ((ActorObjectTable*)PM_MODEL_TABLE)->entries;
+    ActorObjectTable* table = (ActorObjectTable*)PM_MODEL_TABLE;
 
-    e += idx;
-    return e->actor;
+    table = (ActorObjectTable*)table->entries;
+    return ((ActorObjectEntry*)((u8*)(idx * sizeof(ActorObjectEntry)) + (u32)table))->actor;
 }
 
 static inline PMMeshC* pmGetFirstMesh(int idx) {
@@ -935,8 +935,11 @@ void mm_UpdateBarrels(void) {
 // .text:0x00119EE0 size:0x8C mapped:0x80758F74
 void mm_SetBarrelColour(int idx) {
     const u8* colour = &g_Minigame.barrels[idx].barrelColour;
-    PMMeshC* c = ((PMModel*)pmGetActor(idx))->parts[0]->b->c;
+    ActorObjectEntry* e = ((ActorObjectTable*)PM_MODEL_TABLE)->entries;
+    PMMeshC* c;
 
+    e += idx;
+    c = ((PMModel*)e->actor)->parts[0]->b->c;
     c->d[1].frame = lbl_3_data_22638[*colour] * 3;
     c->d[2].frame = lbl_3_data_22638[*colour] * 3 + 1;
     c->d[3].frame = lbl_3_data_22638[*colour] * 3 + 2;
@@ -1650,12 +1653,10 @@ void mm_DrawThwompShadow(int idx) {
     int i;
 
     scale = -fx->pos.y;
-    scale = 2.5f * (1.0f - (scale * 0.5f) / lbl_3_data_21A64[0]);
+    scale = 2.5f * (1.0f - (scale / 2.0f) / lbl_3_data_21A64[0]);
     pmSetupQuadState();
-    halfW = 2.8f * scale;
-    halfH = 2.5f * scale;
-    halfW = 0.5f * halfW;
-    halfH = 0.5f * halfH;
+    halfW = 2.8f * scale / 2.0f;
+    halfH = 2.5f * scale / 2.0f;
     v[0].x = v[3].x = -halfW + fx->pos.x;
     v[0].z = v[1].z = halfH + fx->pos.z;
     v[1].x = v[2].x = halfW + fx->pos.x;
@@ -1664,8 +1665,8 @@ void mm_DrawThwompShadow(int idx) {
     color.r = color.g = color.b = 0;
     color.a = 0x9B;
     pmSetupQuadCamera(0x13);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    for (i = 0; i < 4; i++) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, ARRAY_SIZE(v));
+    for (i = 0; i < (int)ARRAY_SIZE(v); i++) {
         GXPosition3f32(v[i].x, v[i].y, v[i].z);
         GXColor1u32(*(u32*)&color);
         GXTexCoord2f32(uv[i * 2], uv[i * 2 + 1]);

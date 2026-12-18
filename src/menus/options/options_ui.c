@@ -303,7 +303,7 @@ void fn_2_95FE0(MenuScene *scene) {
             }
         }
         if (done == count) {
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             for (i = 6; i < 9; i++) {
                 SCENE_RECORD(scene, i)->rgba = (SCENE_RECORD(scene, i)->rgba & ~0xFF) | 0xFF;
             }
@@ -336,7 +336,7 @@ void fn_2_95E80(MenuScene *scene) {
         count++;
         done += maybeCheckAndResetGrapicsElement(scene, 0, 0) != 0;
         if ((SCENE_RECORD(scene, 0)->frame >> 16) == 3) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (done == count) {
             optionsWork.closeMenu = TRUE;

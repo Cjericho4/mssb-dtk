@@ -6,6 +6,8 @@
 #include "Dolphin/os.h"
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
+#include "menus/menu_screen.h"
+#include "main/ui/scene_transition.h"
 
 typedef struct TitleScreenWork {
     u8 unk0[0x10];
@@ -106,14 +108,14 @@ void requestMenuSoundGroupLoad(void *item);
 TitlePrompt *fn_8006C0D0(void);
 void startMemoryCardCheck(void);
 void setSoundOutputMode(s32 mode);
-void changeScene(u8 scene, u16 priority);
+void changeScene(u8 request, u16 duration);
 
 // .text:0x0008EEC8 size:0x22C mapped:0x806CDF5C
 void titleScreen(void) {
     TitleScreenWork *work = &titleScreenWork;
     switch (work->state) {
     case 0:
-        if (menuControlVariables->previousScreen != 5) {
+        if (menuControlVariables->previousScreen != MENU_SCREEN_MAIN_MENU) {
             requestMenuSoundGroupLoad(currentDrawingItem);
         }
         lbl_2_bss_B2C0 = fn_8006C0D0();
@@ -139,8 +141,8 @@ void titleScreen(void) {
         break;
     case 3:
         title_setupDemoMatch();
-        changeScene(4, 6);
-        changeScreenVariables(4);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
+        changeScreenVariables(MENU_SCREEN_EXIT);
         break;
     }
 }
@@ -172,7 +174,7 @@ void title_checkMemoryCard(void) {
     case 2:
         work->cardStep = 0;
         titleScreenWork.state = 0;
-        changeScreenVariables(5);
+        changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         break;
     }
 }

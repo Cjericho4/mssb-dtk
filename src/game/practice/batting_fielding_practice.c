@@ -134,7 +134,7 @@ void fieldingPracticeRelated(void) {
         practiceRelatedReset();
         practiceRelatedInit();
         g_Practice.commandList = practice_instructions_fieldingPtrs[g_Practice.practiceLevel];
-        changeScene(SCENE_ID_AT_BAT, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         setTutorialState(TUTORIAL_STATE_1);
         break;
@@ -228,7 +228,7 @@ void fieldingPracticeInitialization(void) {
         g_Practice.fieldingSprintMaxed = FALSE;
         g_BallsStrikesOuts.outs = 0;
         g_Practice.frames_sincePlayStart = 0;
-        changeScene(SCENE_ID_AT_BAT, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_AT_BAT);
         setDefaultPlayTrackingVariables2();
         break;
@@ -297,7 +297,7 @@ void fieldingPracticeInitialization(void) {
         g_Practice.fieldingSprintMaxed = FALSE;
         g_BallsStrikesOuts.outs = 0;
         g_Practice.frames_sincePlayStart = 0;
-        changeScene(SCENE_ID_AT_BAT, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_AT_BAT);
         setDefaultPlayTrackingVariables2();
         resetAndRunAnimations(0);
@@ -376,7 +376,7 @@ void fieldingPracticePrepareNextPlay(void) {
         g_Practice.fieldingSprintMaxed = FALSE;
         g_BallsStrikesOuts.outs = 0;
         g_Practice.frames_sincePlayStart = 0;
-        changeScene(SCENE_ID_AT_BAT, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
     setDefaultPlayTrackingVariables2();
     resetAndRunAnimations(0);
@@ -409,7 +409,7 @@ void fieldingPracticeBeginPlay(void) {
         g_Practice.fieldingSprintMaxed = FALSE;
         g_BallsStrikesOuts.outs = 0;
         g_Practice.frames_sincePlayStart = 0;
-    changeScene(SCENE_ID_AT_BAT, 6);
+    changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
     setDefaultPlayTrackingVariables2();
 }
@@ -528,7 +528,7 @@ void practice_fieldingRelated(void) {
         trackLastPitchInfo();
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     } else if (g_FieldingLogic.playOverCounter == threshold - 6) {
-        changeScene(SCENE_ID_REPLAY_AT_BAT, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     }
 }
 
@@ -695,7 +695,7 @@ void battingPracticeSwitcher(void) {
             g_Practice.commandList = practice_instructions_battingPtrs[g_Practice.practiceLevel];
             setTutorialState(TUTORIAL_STATE_1);
         }
-        changeScene(SCENE_ID_AT_BAT, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
         break;
     }
@@ -886,7 +886,7 @@ void battingPracticeRelated(void) {
     g_GameLogic.minigameLastTurnSuccessInd = 0;
     g_Practice.guidedPracticeCompletionRelated2 = FALSE;
     g_Practice.homeRunWaitSkipped = FALSE;
-    changeScene(SCENE_ID_AT_BAT, 6);
+    changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_AT_BAT);
     setDefaultPlayTrackingVariables2();
     if (sound_crowd_EffectsStruct._2A != 0) {
@@ -1027,7 +1027,7 @@ void practiceRelatedPostPlay(void) {
         trackLastPitchInfo();
         SetGameStatus(GAME_STATUS_TRANSITION_PREPARE_NEXT_PLAY);
     } else if (g_FieldingLogic.playOverCounter >= frames - 6) {
-        changeScene(SCENE_ID_REPLAY_AT_BAT, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     } else if (g_FieldingLogic.playOverCounter == frames - 0x1E) {
         g_FieldingLogic.playOverInd = 1;
         g_FieldingLogic.framesSincePlayEnded = 1;

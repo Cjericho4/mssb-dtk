@@ -1,5 +1,6 @@
 #include "main/system/loader_files.h"
 #include "main/system/rel_loader.h"
+#include "menus/menu_screen.h"
 #include "main/file/convert_path.h"
 #include "main/system/scene_task_list.h"
 #include "Dolphin/OS/OSError.h"
@@ -18,7 +19,7 @@ extern struct {
 extern struct {
     /* 0x00 */ Unk8ByteBlock unk00;
     /* 0x08 */ u8 _08[0x1D - 0x08];
-    /* 0x1D */ u8 unk1D;
+    /* 0x1D */ E(u8, MENU_ENTRY) unk1D;
 } lbl_80366158;
 
 extern u8 g_PadSettings[0x10];
@@ -48,5 +49,5 @@ void PrepFilesToBeLoaded(void) {
     OSReport("s32ProgId=%d\n", s32ProgId);
     OSReport("s32DataId=%d\n", s32DataId);
     g_PadSettings[5] = 4;
-    lbl_80366158.unk1D = 1;
+    lbl_80366158.unk1D = MENU_ENTRY_AFTER_MATCH;
 }

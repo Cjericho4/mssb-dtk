@@ -12,6 +12,7 @@ Use the local view through offset 0xCFA5. The compiler now reuses the port base 
 
 ## teamManagementGraphics_battingOrderScreen
 Use a signed byte for the team that paused. The saved team and scene registers match. The global bases still differ. Check the lifetime of the player and scout flag operands.
+Sweep: the first `for (player = 0; player < 9; ...)` loop as do/while scores 99.80. Not kept, for the same reason as in fn_8005CCE4: one respelled fixed-count loop among several is not a believable form. `--perm` (60 orders of the leading locals): no gain.
 
 ## fn_8005CCE4
 dead ends:
@@ -33,6 +34,8 @@ be applied.
 dead ends:
 - duplicate the final two completion calls for case 39: 85.93, reverted
 - u8 playedFlag in SHOW_SCOUT_FLAGS: reverted
+- teamManagementShowScoutFlags locals: all 24 declaration orders (current order is best, others 99.82 to 99.88), playedFlag initialised at declaration, as u8 or s8, set before the record store, cleared inside the step test (99.65), tested without the u8 cast (99.85).
+- Flag count as s8, without the cast (99.79), through a u8 or s8 temporary, read in the loop condition (93.54), record index as `player * 5 + flag` (99.60).
 worked:
 - per-store record lookups; cached input-byte and group stride removed
 - separate ordinary and pause 3E paths with roster switches

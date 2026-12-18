@@ -10,6 +10,7 @@
 #include "main/ui/File_0x800363d8.h"
 #include "menus/css_work.h"
 #include "menus/text_744C8.h"
+#include "menus/menu_screen.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
@@ -420,7 +421,7 @@ void cssAction_case9(MenuScene *scene, s32 channel) {
             CHANNEL_RECORD(scene, channel, 0x6A)->frame = 10 << 16;
             CHANNEL_RECORD(scene, channel, 0x6A)->playMode = UI_PLAY_FORWARD;
         }
-        if (menuControlVariables->previousScreen == 11) {
+        if (menuControlVariables->previousScreen == MENU_SCREEN_TEAM_MANAGEMENT) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 if (channel == 0 && g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
                     doneFrame = 0;

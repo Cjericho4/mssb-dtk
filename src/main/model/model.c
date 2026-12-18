@@ -2940,12 +2940,10 @@ int fn_8001500C(int team, int idx, int slot) {
 
             for (i = 0, p = q; (s8)(c61 = p[0x61]) != -2; p += 0x64, i++) {
                 if ((s8)typeId == (s8)p[0x60] && (s8)c61 == -1) {
-                    u8* entry = lbl_80118220 + i * 0x64;
-
-                    *(u8**)(obj + 0x2C) = entry;
-                    entry[0x60] = typeId;
-                    entry[0x61] = slot;
-                    *(u32*)(entry + 0x30) = *(u32*)(*(u8**)(obj + 0x08) + 0x10);
+                    *(ModelSlotBlock**)(obj + 0x2C) = &((ModelSlotBlock*)lbl_80118220)[i];
+                    ((ModelSlotBlock*)lbl_80118220)[i].slot = typeId;
+                    ((ModelSlotBlock*)lbl_80118220)[i].objIndex = slot;
+                    ((ModelSlotBlock*)lbl_80118220)[i].file = *(void**)(*(u8**)(obj + 0x08) + 0x10);
                     found = TRUE;
                     goto done;
                 }

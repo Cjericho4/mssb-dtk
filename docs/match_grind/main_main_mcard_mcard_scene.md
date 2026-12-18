@@ -1,18 +1,14 @@
-# main/main/mcard/mcard_scene  (.text 99.91%, 10/12 functions matched)
+# main/main/mcard/mcard_scene  (.text 99.94%, 11/12 functions matched)
 readability pass pending: sceneDrawingLogic
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_8004053C | pending | 99.08 | step 5 load order (lbl_800E6910 before lbl_802D4AE0) |
-| fn_80040C14 | pending | 99.38 | register order in saveSizeErrors |
 
 ## fn_8004053C
 - Keep the u8 message arguments from the message box header. Keep the local message ID as u8 here and s32 in sceneDrawingLogic.
 - Step 5 loads the filename high word before the serial table. A channel local helps. A filename pointer, serial pointer and permutations of these locals did not recover the order.
-
-## fn_80040C14
-- Keep the card serial as a u64. The compiler uses the empty argument register to compute its address.
-- The target uses r6 for the error mask, r7 for the requested blocks, r8 for the options size and r9 for the bit. A direct challenge[i - 1] access changes the loop. Declaring a size temporary or reordering locals did not finish the match.
+- Step 5 with no channel local gives the target's single channel load and `clrlslwi` (98.95); what is left either way is the filename `lis` before the serial table's, the table address in r0 and the mode byte in r7. Channel local as u8, s32, u32 or int with the argument and index taken from it or the node (20 forms): 98.29 to 99.05. A static inline taking a u8 channel, the node, or returning the serial or its address (8 forms): 98.29 to 98.98. The function's savedChan, saved18 and saved1A locals reused for the three fields (24 forms): 98.98 at best.
 
 ## Save helpers
 - sceneDrawingLogic step 16 goes through `createSave(task)`: initializeSaveFile, then slot, mask and the
