@@ -1364,26 +1364,25 @@ void fn_2_C7DC(u8 slot, u8 team) {
     s32 pick;
     s32 j;
 
+retry:
+    if (slot == 0) {
+        inMemRoster[team][slot].stats.CharID = Static_Stats_Tables.captainSelectedID[team];
+        lbl_80353B98[team][slot].battingOrder = lineUpInfoStruct[team][slot].battingOrder = slot;
+        lineUpInfoStruct[team][slot].rosterSlot = lbl_80353B98[team][slot].rosterSlot = slot;
+        lineUpInfoStruct[team][slot].fieldingPosition = slot;
+        lbl_80353B98[team][slot].fieldingPosition = slot;
+        return;
+    }
+
     do {
-        if (slot == 0) {
-            inMemRoster[team][slot].stats.CharID = Static_Stats_Tables.captainSelectedID[team];
-            lbl_80353B98[team][slot].battingOrder = lineUpInfoStruct[team][slot].battingOrder = slot;
-            lineUpInfoStruct[team][slot].rosterSlot = lbl_80353B98[team][slot].rosterSlot = slot;
-            lineUpInfoStruct[team][slot].fieldingPosition = slot;
-            lbl_80353B98[team][slot].fieldingPosition = slot;
-            return;
-        }
+        pick = randomRange(0, CHAR_ID_MAX);
+    } while (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[pick]] != FALSE);
 
-        do {
-            pick = randomRange(0, CHAR_ID_MAX);
-        } while (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[pick]] != FALSE);
-
-        for (j = 0; j < slot; j++) {
-            if (inMemRoster[0][j].stats.CharID == pick || inMemRoster[1][j].stats.CharID == pick) {
-                break;
-            }
+    for (j = 0; j < slot; j++) {
+        if (inMemRoster[0][j].stats.CharID == pick || inMemRoster[1][j].stats.CharID == pick) {
+            goto retry;
         }
-    } while (j < slot);
+    }
 
     inMemRoster[team][slot].stats.CharID = pick;
     lineUpInfoStruct[team][slot].battingOrder = slot;

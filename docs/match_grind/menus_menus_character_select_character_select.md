@@ -3,7 +3,7 @@ The roster copy, character controls, class selection and variant paths use the m
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_2_C7DC | pending | 90.96 | retry-label form 93.60 awaits a goto decision; then store order |
+| fn_2_C7DC | pending | 93.63 | retry-label form committed; store order and one shared zero-extension left |
 | characterSelectBPress | pending | 97.27 | Keep the previous cursor address live |
 
 ## cssUnloadScreen
@@ -16,9 +16,9 @@ Adapted the table layout and unload sequence from nlopez99/mssb-decomp commits 0
 ## fn_2_C7DC
 The two lineup arrays have a 0x24-byte team stride. Each entry has a roster slot at +0, batting order at +1 and fielding position at +2. The captain and random picks use different store orders. Set the character ID first on both paths.
 
-The retail duplicate check branches directly to the slot test. The structured loop uses a common test after the scan. A retry label scores 93.63% with the separate stores. Keep the structured loop. A flag and a separate scan helper both add branches.
+The retail duplicate check branches directly to the slot test. The structured loop uses a common test after the scan. A retry label scores 93.63% with the separate stores and is now committed (match.md allows retry loops). A flag and a separate scan helper both add branches.
 
-Retry-label form (kept in build/.match_grind/cs.goto_C7DC.c, not committed because match.md allows goto only for exit threading and arm jumps; fn_2_A1A0 and fn_2_9F70 already use the same retry label): `retry:` above the slot-0 test, the duplicate scan does `goto retry`, no do/while. It gives the exact loop (ctr only, no j test) and hoists the three table addresses above the slot test as in retail: 90.96 -> 93.60. Needs a decision on the goto rule.
+Retry-label form (committed; fn_2_A1A0 and fn_2_9F70 use the same retry label): `retry:` above the slot-0 test, the duplicate scan does `goto retry`, no do/while. It gives the exact loop (ctr only, no j test) and hoists the three table addresses above the slot test as in retail: 90.96 -> 93.60.
 On the retry form, still different: (1) the first duplicate compare is `cmpw r3, r0` where retail has `cmpw r0, r3`; swapping either operand order changes nothing. (2) The random-path stores: retail emits lineUp.bo, lineUp.rs, lbl.bo, lbl.rs, lineUp.fp, CharID, lbl.fp, and shares one zero-extension of slot between the inMemRoster index and the inlined fn_2_C698 (ours does it twice).
 dead ends on the retry form: 13 store orders and chain shapes (separate, rs=bo, four-way chains, CharID moved, fp chained) 87.5-93.6; casts on the inMemRoster slot index; fn_2_C698 taking s32 idx (drops fn_2_C698 to 95.11 and 9 others); the permuter's best (fp chain passed to fn_2_C698) scored 93.48 in the real build.
 permuter note: the permuter build does not reproduce the real one here: base.c makes fn_2_C698 static inline, which drops a clrlwi that the auto-inlined call keeps, so its scores do not carry over.
