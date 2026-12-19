@@ -972,7 +972,7 @@ config.libs = [
             Object(Matching, "menus/challenge/challenge_file_select.c"),
             Object(Matching, "menus/rep_06E0.c"),
             Object(Matching, "menus/menu_tables_init.c"),
-            Object(NonMatching, "menus/challenge/challenge_screen.c"),
+            Object(Matching, "menus/challenge/challenge_screen.c"),
             Object(Matching, "menus/challenge/challenge_board.c"),
             Object(Matching, "menus/challenge/challenge_movie.c"),
             Object(Matching, "menus/text_33E70.c"),

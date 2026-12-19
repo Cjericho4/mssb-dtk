@@ -297,8 +297,7 @@ void fn_2_1C860(void) {
         break;
     case 3:
         node->currentDrawingItem->state = 1;
-        removeCurrentDrawingItem();
-        DRAW_STATE(node) = 0;
+        DRAW_STATE((removeCurrentDrawingItem(), node)) = 0;
         break;
     }
 }
