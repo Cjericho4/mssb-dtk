@@ -14,13 +14,13 @@ typedef struct MenuLabel {
 } MenuLabel;
 
 extern u8 menuNumber[0x28];
-extern MenuLabel lbl_800FEF70[];
+extern MenuLabel menuHeaderScreens[];
 extern void fn_8006CF6C(void);
 
 #define SET_MENU(id)                                              \
     menuNumber[0] = (id);                                         \
     menuNumber[9] = menuNumber[8];                                \
-    menuNumber[8] = lbl_800FEF70[(id)].label
+    menuNumber[8] = menuHeaderScreens[(id)].label
 
 void SetMenuNumber(void) {
     int i;

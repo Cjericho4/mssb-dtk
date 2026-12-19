@@ -20,7 +20,7 @@ typedef struct MenuLabel {
 } MenuLabel;
 
 extern u8 menuNumber[0x28];
-extern MenuLabel lbl_800FEF70[];
+extern MenuLabel menuHeaderScreens[];
 extern u8 lbl_803C5EE0[0x18];
 extern GameSetUpStep gameSetUpStep;
 
@@ -102,7 +102,7 @@ void startGameRelated(void) {
                 g_MatchInfo.unk38 = 2;
                 menuNumber[0x00] = MENU_HEADER_STADIUM_SELECT;
                 menuNumber[0x09] = menuNumber[0x08];
-                menuNumber[0x08] = lbl_800FEF70[MENU_HEADER_STADIUM_SELECT].label;
+                menuNumber[0x08] = menuHeaderScreens[MENU_HEADER_STADIUM_SELECT].label;
                 changeMenuScreen(MENU_SCREEN_STADIUM_SELECT);
             } else {
                 gameSettings.unk32 = 0;

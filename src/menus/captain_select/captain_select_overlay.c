@@ -26,7 +26,7 @@ typedef struct {
     u8 _0A[6];
 } MenuEntry;
 
-extern MenuEntry lbl_800FEF70[0x5D0 / sizeof(MenuEntry)];
+extern MenuEntry menuHeaderScreens[0x5D0 / sizeof(MenuEntry)];
 extern s32 menuCursors[0x16];
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
 extern E(u8, CHAR_ID) captainIDOrderedOnCapSS[6];
@@ -93,12 +93,12 @@ void captainSelect_exitOverlay(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         menuNumber[0] = MENU_HEADER_CHALLENGE_CAPTAIN_SELECT;
         menuNumber[9] = menuNumber[8];
-        menuNumber[8] = lbl_800FEF70[MENU_HEADER_CHALLENGE_CAPTAIN_SELECT].id;
+        menuNumber[8] = menuHeaderScreens[MENU_HEADER_CHALLENGE_CAPTAIN_SELECT].id;
         insertSceneTask(fn_8004E2EC, 0x3000);
     } else {
         menuNumber[0] = MENU_HEADER_CAPTAIN_SELECT;
         menuNumber[9] = menuNumber[8];
-        menuNumber[8] = lbl_800FEF70[MENU_HEADER_CAPTAIN_SELECT].id;
+        menuNumber[8] = menuHeaderScreens[MENU_HEADER_CAPTAIN_SELECT].id;
         insertSceneTask(fn_8004F964, 0x3000);
     }
 }

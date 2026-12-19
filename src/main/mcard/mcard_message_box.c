@@ -151,7 +151,7 @@ BOOL fn_8004A34C(MessageBoxOwner* owner, u8 arg1, u8 msgId, u8 arg3, u8 arg4) {
                 fn_8004CA14(0, mcardMessageBoxEntries[msgId].textId);
             }
         } else {
-            fn_8004CC4C(mcardMessageBoxEntries[msgId].style, 1, mcardMessageBoxEntries[msgId].unk4, arg4, mcardMessageBoxEntries[msgId].textId);
+            messageBox_open(mcardMessageBoxEntries[msgId].style, 1, mcardMessageBoxEntries[msgId].unk4, arg4, mcardMessageBoxEntries[msgId].textId);
             if (mcardMessageBoxEntries[msgId].unk5 != 0) {
                 lbl_803C5F74.unk1E = 1;
             }
@@ -213,7 +213,7 @@ void fn_8004A5B8(void) {
         task->step++;
         break;
     case 1:
-        fn_8004CC4C(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
+        messageBox_open(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
         if (cardCheck.unk4F != 0) {
             lbl_803C5F74.unk1E = 1;
         }
@@ -280,7 +280,7 @@ void fn_8004A7D0(void) {
         task->step++;
         break;
     case 1:
-        fn_8004CC4C(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
+        messageBox_open(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
         if (cardCheck.unk4F != 0) {
             lbl_803C5F74.unk1E = 1;
         }
@@ -344,7 +344,7 @@ void fn_8004A9E0(void) {
         task->step++;
         break;
     case 1:
-        fn_8004CC4C(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
+        messageBox_open(cardCheck.style, 1, cardCheck.unk4E, cardCheck.unk4D, cardCheck.textId);
         if (cardCheck.unk4F != 0) {
             lbl_803C5F74.unk1E = 1;
         }

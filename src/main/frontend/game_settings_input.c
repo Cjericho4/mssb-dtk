@@ -25,7 +25,7 @@ extern u8 lbl_803C5EE0[0x18];
 u32 lbl_803CBCF0;
 extern u8 menuNumber[0x28];
 extern u8 lbl_800EFBA4[];
-extern MenuLabel lbl_800FEF70[];
+extern MenuLabel menuHeaderScreens[];
 
 void gameSettingsControllerInputs(u8 port) {
     s32 limit;
@@ -103,11 +103,11 @@ void gameSettingsControllerInputs(u8 port) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             menuNumber[0] = MENU_HEADER_CHALLENGE_CONTROL_SETTINGS;
             menuNumber[9] = menuNumber[8];
-            menuNumber[8] = lbl_800FEF70[MENU_HEADER_CHALLENGE_CONTROL_SETTINGS].label;
+            menuNumber[8] = menuHeaderScreens[MENU_HEADER_CHALLENGE_CONTROL_SETTINGS].label;
         } else {
             menuNumber[0] = MENU_HEADER_CONTROL_SETTINGS;
             menuNumber[9] = menuNumber[8];
-            menuNumber[8] = lbl_800FEF70[MENU_HEADER_CONTROL_SETTINGS].label;
+            menuNumber[8] = menuHeaderScreens[MENU_HEADER_CONTROL_SETTINGS].label;
         }
 
         updateCharacterSelectProcessCode(0, 0x2B);

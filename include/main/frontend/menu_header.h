@@ -9,7 +9,7 @@
 // label to menuNumber.label (byte 8); the header's per-frame task sees the change.
 // docs/text.md ("Menu text") has the details.
 
-// Indexes into lbl_800FEF70, the per-screen header table, named by the code that sets them.
+// Indexes into menuHeaderScreens, the per-screen header table, named by the code that sets them.
 // Ids no code in the decomp sets keep their number.
 typedef enum MenuHeaderScreen {
     MENU_HEADER_CAPTAIN_SELECT = 0x00,
@@ -71,7 +71,7 @@ typedef enum MenuHeaderScreen {
 #define TICKER_MAX 10
 #define NO_TICKER 0xFFFF
 
-// One entry of lbl_800FEF70, indexed by MenuHeaderScreen.
+// One entry of menuHeaderScreens, indexed by MenuHeaderScreen.
 typedef struct MenuScreenInfo {
     /* 0x0 */ u16 category;    // 0 exhibition, 1 Challenge, 2 Toy Field, 3 minigames, 4 practice, 5 Records, 6 dictionary, 7 options; added to menuNumber.unk3 for record 6's frame
     /* 0x2 */ u16 titleFrame;  // frame of layout element 0xEF whose texture the title record (5) shows

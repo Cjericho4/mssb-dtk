@@ -43,7 +43,7 @@ typedef struct MenuLabel {
 
 extern u8 animRelated[0x124];
 extern u8 menuNumber[0x28];
-extern MenuLabel lbl_800FEF70[];
+extern MenuLabel menuHeaderScreens[];
 extern s16 hudEventTimings[][4];
 extern UIRecordDescriptor pauseOptionListRecords[];
 extern UIRecordDescriptor pauseSubPanelRecords[];
@@ -55,7 +55,7 @@ extern u16 lbl_3_data_E0D0[8];
 extern void toyFieldDrawRelated_miniMap(void);
 extern void initMenuHeaderScene(void);
 extern void fn_8004D0F0(void);
-extern void fn_8004CC4C(int, int, int, int, int);
+extern void messageBox_open(int, int, int, int, int);
 extern void createTeamManagementScreen_inGame(int, s8, u8);
 extern void unregisterObjectByID(int id);
 
@@ -65,7 +65,7 @@ extern void unregisterObjectByID(int id);
 #define SET_MENU(id)                                              \
     menuNumber[0] = (id);                                         \
     menuNumber[9] = menuNumber[8];                                \
-    menuNumber[8] = lbl_800FEF70[(id)].label
+    menuNumber[8] = menuHeaderScreens[(id)].label
 
 // .text:0x00099064 size:0x344 mapped:0x806D80F8
 void animatePauseMenu(void) {
@@ -362,9 +362,9 @@ void pauseOptionList_update(void) {
     }
     if (dir == 1 && pauseControl._12 == 1) {
         if (g_d_GameSettings.exhibitionMatchInd == 0) {
-            fn_8004CC4C(1, 0, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT_NOT_EXHIBITION);
+            messageBox_open(1, 0, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT_NOT_EXHIBITION);
         } else {
-            fn_8004CC4C(1, 0, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
+            messageBox_open(1, 0, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
         }
         insertSceneTask(fn_8004D0F0, 2);
     }

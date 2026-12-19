@@ -32,7 +32,7 @@
 
 extern u8 animRelated[0x124];
 extern u8 menuNumber[0x28];
-extern u8 lbl_800FEF70[0x5D0];
+extern u8 menuHeaderScreens[0x5D0];
 extern u8 constantList[0x1C];
 extern u8 guidedPracticeThresholds[][4];
 extern s16 practiceGoalHud_entries[4][4][4][2];
@@ -213,7 +213,7 @@ void animationOrDrawingRelated(void) {
             insertSceneTask(initMenuHeaderScene, 2);
             menuNumber[0] = MENU_HEADER_PRACTICE_MENU;
             menuNumber[9] = menuNumber[8];
-            menuNumber[8] = *(u16*)&lbl_800FEF70[0x3C8];
+            menuNumber[8] = *(u16*)&menuHeaderScreens[0x3C8];
         }
         if (g_Practice.practiceType_1 == 0) {
             if (g_Practice.practiceState == PRACTICE_STATE_2) {
@@ -225,10 +225,10 @@ void animationOrDrawingRelated(void) {
                 }
                 menuNumber[0] = MENU_HEADER_PRACTICE_MENU;
                 menuNumber[9] = menuNumber[8];
-                menuNumber[8] = *(u16*)&lbl_800FEF70[0x3C8];
+                menuNumber[8] = *(u16*)&menuHeaderScreens[0x3C8];
             }
             if (g_Practice.practiceState == PRACTICE_STATE_7 && g_Practice.framesSincePracticeMenuDefaultTransition == 1) {
-                fn_8004CC4C(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
+                messageBox_open(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
                 insertSceneTask(fn_8004D0F0, 2);
             }
         }
@@ -246,7 +246,7 @@ void animationOrDrawingRelated(void) {
             }
             menuNumber[0] = MENU_HEADER_PRACTICE_SUB_MENU;
             menuNumber[9] = menuNumber[8];
-            menuNumber[8] = *(u16*)&lbl_800FEF70[0x3D8];
+            menuNumber[8] = *(u16*)&menuHeaderScreens[0x3D8];
         }
     }
     if (g_Practice.practiceType_1 == 6) {
@@ -259,7 +259,7 @@ void animationOrDrawingRelated(void) {
             insertSceneTask(practiceMenu_charSelect_init, 2);
             menuNumber[0] = MENU_HEADER_PRACTICE_CHARACTER_SELECT;
             menuNumber[9] = menuNumber[8];
-            menuNumber[8] = *(u16*)&lbl_800FEF70[0x3E8];
+            menuNumber[8] = *(u16*)&menuHeaderScreens[0x3E8];
         }
         if (g_Practice.practiceState == PRACTICE_STATE_5) {
             fn_80050F78(0);

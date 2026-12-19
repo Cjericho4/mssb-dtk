@@ -36,7 +36,7 @@ extern struct {
     u8 _0[8];
     u16 label;
     u8 _A[6];
-} lbl_800FEF70[];
+} menuHeaderScreens[];
 extern s16 lbl_3_data_189C4[3][7];
 extern s16 lbl_3_data_D638[8];
 extern u16 lbl_3_data_91AC[8];
@@ -61,7 +61,7 @@ extern void fn_8004D0F0(void);
 #define SET_MENU(id)               \
     menuNumber[0] = (id);          \
     menuNumber[9] = menuNumber[8]; \
-    menuNumber[8] = lbl_800FEF70[(id)].label
+    menuNumber[8] = menuHeaderScreens[(id)].label
 
 #define UI_DESC(element, mode, layer, parent, tag, anchorSub) \
     { 0, element, { 0 }, 0xFFFFFFFF, mode, layer, parent, tag, { 0 }, 1, anchorSub }
@@ -487,7 +487,7 @@ void fn_3_EDA3C(void) {
             animRelated[0xDC] = 0;
         }
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_3 && g_GameLogic.framesInGameStatus_copy == 1) {
-            fn_8004CC4C(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
+            messageBox_open(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
             insertSceneTask(fn_8004D0F0, 2);
         }
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_5) {

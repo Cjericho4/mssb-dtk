@@ -68,7 +68,7 @@ extern struct {
     u8 _0[8];
     u16 label;
     u8 _A[6];
-} lbl_800FEF70[];
+} menuHeaderScreens[];
 extern SceneChangeState lbl_8037169C;
 
 extern void fn_2_51890(void);
@@ -589,7 +589,7 @@ void fn_2_52198(void) {
     }
     menuNumber[0] = screen;
     menuNumber[9] = menuNumber[8];
-    menuNumber[8] = lbl_800FEF70[screen].label;
+    menuNumber[8] = menuHeaderScreens[screen].label;
     insertSceneTask(fn_2_8ABFC, 0x3000);
 }
 

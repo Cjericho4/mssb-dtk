@@ -43,13 +43,13 @@ extern struct {
     u8 _0[8];
     u16 label;
     u8 _A[6];
-} lbl_800FEF70[];
+} menuHeaderScreens[];
 
 #define MG_BYTE(off) (((u8*)&g_Minigame)[off])
 #define SET_MENU(id)                                              \
     menuNumber[0] = (id);                                         \
     menuNumber[9] = menuNumber[8];                                \
-    menuNumber[8] = lbl_800FEF70[(id)].label
+    menuNumber[8] = menuHeaderScreens[(id)].label
 
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
@@ -866,7 +866,7 @@ void minigameHudMenuGraphics(void) {
             }
         }
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_5 && g_GameLogic.framesInGameStatus_copy == 1) {
-            fn_8004CC4C(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
+            messageBox_open(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
             insertSceneTask(fn_8004D0F0, 2);
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {

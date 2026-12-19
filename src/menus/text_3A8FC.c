@@ -44,7 +44,7 @@ extern struct {
     u8 unk0[8];
     u16 label;
     u8 unkA[6];
-} lbl_800FEF70[];
+} menuHeaderScreens[];
 void initMenuHeaderScene(void);
 
 #define WORK(off) (menuWork + 0x190000 + (off))
@@ -80,7 +80,7 @@ static inline u16 repeatButtons(void) {
 static inline void setMenu(s32 menu) {
     menuNumber[0] = menu;
     menuNumber[9] = menuNumber[8];
-    menuNumber[8] = lbl_800FEF70[menu].label;
+    menuNumber[8] = menuHeaderScreens[menu].label;
 }
 
 static inline void updateRecordGridCursor(void) {

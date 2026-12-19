@@ -32,7 +32,7 @@ extern int menuCursors[0x16];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBBC4[8];
 extern u8 cardCheck[0x5C];
-extern u8 lbl_800FEF70[0x5D0];
+extern u8 menuHeaderScreens[0x5D0];
 extern u8 lbl_2_bss_758[0x388];
 
 void stadiumSelect_startUiTasks(void);
@@ -245,7 +245,7 @@ void selectStadiumScreen(void) {
             if (gameSetUpStep.preventCursorMovement[0] == 0 && gameSetUpStep.preventCursorMovement[1] == 0) {
                 menuNumber[0] = 5;
                 menuNumber[9] = menuNumber[8];
-                menuNumber[8] = *(u16*)&lbl_800FEF70[0x58];
+                menuNumber[8] = *(u16*)&menuHeaderScreens[0x58];
                 g_MatchInfo.unk36 = 1;
                 g_MatchInfo.unk37 = g_MatchInfo.unk38;
                 g_MatchInfo.unk38 = 2;

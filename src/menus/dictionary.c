@@ -47,7 +47,7 @@ extern u8 menuWorkBuffer[0x1978FC];
 extern u8 menuNumber[0x28];
 extern menuControlStruct *menuControlVariables;
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_800FEF70[0x5D0];
+extern u8 menuHeaderScreens[0x5D0];
 extern u8 lbl_8037169C[0x1C];
 
 extern void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
@@ -1063,7 +1063,7 @@ void dictionaryScreen(void) {
         WA(0x162992) = 0;
         menuNumber[0] = MENU_HEADER_DICTIONARY;
         menuNumber[9] = menuNumber[8];
-        menuNumber[8] = *(u16 *)&lbl_800FEF70[0x5C8];
+        menuNumber[8] = *(u16 *)&menuHeaderScreens[0x5C8];
         insertSceneTask(initMenuHeaderScene, 0);
         task = (MenuTableTask *)insertSceneTask(fn_2_5389C, 0);
         task->state = 0;

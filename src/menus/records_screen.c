@@ -47,7 +47,7 @@ extern struct {
     u8 _0[8];
     u16 label;
     u8 _A[6];
-} lbl_800FEF70[];
+} menuHeaderScreens[];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 lbl_2_data_20C68[];
@@ -2836,7 +2836,7 @@ void fn_2_5E84C(void) {
 #define SET_MENU(id)                                  \
     menuNumber[0] = (id);                             \
     menuNumber[9] = menuNumber[8];                    \
-    menuNumber[8] = lbl_800FEF70[(id)].label
+    menuNumber[8] = menuHeaderScreens[(id)].label
 
 static inline void updateRecordGridCursor(void) {
     E(u16, INPUT_BUTTON) pad = RECORD_PAD.rep;

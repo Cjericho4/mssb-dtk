@@ -451,7 +451,7 @@ void set803c5f77(void) {
     }
 }
 
-void fn_8004CC4C(u8 arg0, u8 arg1, u8 arg2, int arg3, u16 arg4) {
+void messageBox_open(u8 arg0, u8 arg1, u8 arg2, int arg3, u16 arg4) {
     int i;
 
     if (lbl_803C5F74.unk00 != 0) {
@@ -481,7 +481,7 @@ void fn_8004CC4C(u8 arg0, u8 arg1, u8 arg2, int arg3, u16 arg4) {
 /* Record `base + off` of the scene, with the index added in that order. */
 #define CSS_SCENE_RECORD_AT(base, off) ((UIRecord *)graphicsRelatedArray[((MenuScene *)item)->firstHandle + (base) + (off)].object)
 
-void fn_8004CCC0(void) {
+void messageBox_draw(void) {
     DrawingSceneStruct *item = currentDrawingItem;
     int flags;
     s32 frame;
@@ -655,7 +655,7 @@ void fn_8004D0F0(void) {
 
     ((u16 *)((u8 *)item + 0x18))[0] = 0;
     ((u16 *)((u8 *)item + 0x18))[1] = 0;
-    currentDrawingItem->func = fn_8004CCC0;
+    currentDrawingItem->func = messageBox_draw;
 }
 
 #define CHAR_SELECT_HALF(off) (*(s16 *)&CHAR_SELECT_BYTE(off))
