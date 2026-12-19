@@ -12,7 +12,11 @@ dead ends:
 - one static struct of the same shape: 68.89. A single static is not pooled.
 - declaration order of the three statics: no effect. The pool order is first-use order across the TU.
 - drafting fn_800A77A0/fn_800A7A80/fn_800A7AD4 in this unit: no effect (none of them touch the statics).
-next: merge dvdsys.c (0x800A6900) through this unit into one TU with .bss 0x802EAF80..0x802ECFC0, so manageFileReadingProcess's use of thread2Stack comes first in the pool.
+- the three statics as function-local statics, defined after the function, or with the stack tops computed into locals first: the pool order is unchanged (fileInfo, readThreadStack, thread2Stack). It follows the first reference in the generated code, not the declaration or source order.
+- probe: a function before initializeDVDSystem that uses thread2Stack (as dvdsys.c's manageFileReadingProcess would in a merged TU) gives thread2Stack 0, loaderFileInfo 0x1000, readThreadStack 0x103C. So merging dvdsys.c in alone does not give the target's thread2, readThread, fileInfo order.
+- `static u8 threadStacks[2][0x1000]` with that probe: the statics are no longer pooled (74.18).
+- decomp-permuter does not apply: the difference is .bss layout, not code.
+next: the target needs readThreadStack referenced before loaderFileInfo, and thread2Stack before both, earlier in the TU. Nothing in the DOL's remaining code does that, so the original TU probably held a function the linker stripped. Merging dvdsys.c through dvd_init.c (5 Matching units, needs approval for their split ranges) is still required but not sufficient. Park the unit unless new evidence turns up.
 
 ## Open questions
 - lbl_802EAF80 is this TU's static pool. manageFileReadingProcess (dvdsys.c, earlier in .text) also uses it. So the original TU spans at least 0x800A6900..0x800A7AD8. The .bss ownership cannot be settled by this split alone.
