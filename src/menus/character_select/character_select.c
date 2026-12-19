@@ -1970,7 +1970,9 @@ void fn_2_A040(s32 group, s32 slot, u8 team, u8 idx) {
 
 // .text:0x00009F70 size:0xD0 mapped:0x80649004
 s32 fn_2_9F70(s8 port) {
-    s32 ret = port;
+    // Not set for presets outside 1 to 3. Retail then returns whatever is in
+    // the return register, which still holds the port.
+    s32 ret;
     s32 i;
     s32 j;
     u8 other = cssWork._2F[port ^ 1];

@@ -1,11 +1,10 @@
-# menus/menus/character_select/character_select  (.text 99.68%, 64/67 functions matched)
+# menus/menus/character_select/character_select  (.text 99.69%, 65/67 functions matched)
 The roster copy, character controls, class selection and variant paths use the menu and roster types. See the verification notes below.
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | fn_2_C7DC | pending | 90.99 | Duplicate check branches and lineup store order |
 | characterSelectBPress | pending | 97.18 | Keep the previous cursor address live |
-| fn_2_9F70 | pending | 99.71 | Incoming port sign extension |
 
 ## cssUnloadScreen
 Use the same roster helpers as the standalone code. The retail routine tests the music state first. It then waits for each file load in turn. Only resume the saved teams when the Challenge flag at +0x4445 is set. The other path selects the opponent and copies the saved lineup. The target loads superstarUnlocked[0xE4] after both stores at +0x4445 and +0xCFA1.
@@ -38,9 +37,6 @@ Keep fn_2_EC54 inline. Its two nested loops remove four extra calls. Read the lo
 ## cssRandomFillRoster
 Use an s32 team for the roster index. Use `(u32)port ^ 1` for the other port. The unsigned expression keeps the input byte live until the logo and process calls.
 
-## fn_2_9F70
-The signed port and the byte index for the other side give the right length. The target extends the port into r0. The result defaults to the port if the preset is outside 1 to 3. Keep that path defined.
-
 ## Verification notes
 
 - The menu picker at 0x6784 reads ten IDs from 0x80109038. The final ID is Mario. The retry loop rejects that pick after it fills slot 0.
@@ -48,6 +44,7 @@ The signed port and the byte index for the other side give the right length. The
 - Keep the common exit after the variant search. Breaking both loops added branches. The scores were 94.61% for characterSelectControls, 96.21% for fn_2_4970, 95.69% for randCharAlgo2 and 87.96% for randCharacter1. Inline searches gave 98.73%, 93.44%, 98.21% and 97.78% respectively. The same break form gave 95.67% for fn_2_3624 and 98.25% for characterSelectAPress.
 - The four class paths in randCharBasedOnClass share one random fallback and one variant update. Separate fallback loops gave 88.65%. The variant helper gave 99.65%. The one shared tail matches.
 - In cssLoadingScreenRelated a short variant row ends the search for that slot. An inner break gave 99.96% and a helper gave 99.52%. Retain the jump to the next slot.
+- fn_2_9F70 leaves its result unset outside presets 1 to 3; the retail code returns the incoming port register. Initialising it to the port added an extsb into r3 (99.71%); an s32 parameter gave 91.92%.
 - A second pass in fn_2_9F70 restarts the search. Resetting the index in the inner loop gave 84.31%.
 - The only remaining inline pragma guards cssTransitionToNewScreen_maybe. Removing it inlined that function in teamSelectScreenMain and cut the score to 39.69%. Check the translation unit boundary first.
 - A short row of variantPairs contains CHAR_ID_NONE. The selection flag for that sentinel is the byte before charOnCharacterGridSelected. Address it through the full static table.
