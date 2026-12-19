@@ -1,6 +1,6 @@
 # On-screen text
 
-How the game stores and draws its text, the two script formats that drive Challenge mode dialogue, and how to write text references in the decomp.
+How the game stores and draws its text, the two script formats that drive Challenge mode dialogue, which menu words are text and which are textures, and how to write text references in the decomp.
 
 ## Where text lives
 
@@ -139,6 +139,65 @@ A second interpreter, `challengeScript_step`, runs a Challenge mode event: a sto
 
 The header's enum lists every opcode with its effect.
 
+## Menu text
+
+Menus put words on screen in two ways. Only one of them is the text engine above.
+
+### Font text
+
+The same engine as the Challenge dialogue: a `ScreenText` block pointed at a bank string. Menus bind the block to a UI record with `text_initializeNewChannel`, so the text moves and fades with that record. Font text in the menus:
+
+| what | code | bank, text ID |
+|---|---|---|
+| the ticker, the help line that scrolls along the bottom of most menus | `menu_header.c` | `TEXT_BANK_MENUS`, a range per screen from `lbl_800FEF70` (below) |
+| the message box: quit prompts, MVP recorded, unlocks, memory card messages | `fn_8004CC4C` opens it and `fn_8004CCC0` draws it (`main/frontend/character_select.c`, state `lbl_803C5F74`); callers include `match_scene.c`, `match_end.c`, `minigame_framework.c`, `mcard_message_box.c` | the caller passes bank and string: `TEXT_MENUS_QUIT_PROMPT` and the other message box IDs in `text.h`, or `mcardMessageBoxEntries[].textId` |
+| the loading screen caption | `scene_transition.c`, `transition_portrait_draw.c` | `TEXT_MENUS_LOADING_CAPTION_BASE` + loading picture |
+| star menus: character name, star rank, mission text | `star_progression_menu.c`, `team_management_screens.c`, `challenge_star_menu1.c`/`2.c` | `TEXT_MENUS_CHARACTER_NAME_BASE` + `CHAR_ID`, `starRankTextIDs`, `starMissionDisplayRules[].textID`, `TEXT_MENUS_STAR_MISSION_*` |
+| the scout flag help panel | `fn_8006CF6C` (`menu_graphics_load.c`) | `TEXT_MENUS_SCOUT_FLAG_HELP` to `+ 3`, one per record |
+| Records: character profiles and the book's rows | `records_screen.c`, `dictionary.c` | `TEXT_BANK_RECORDS`, `TEXT_RECORDS_CHARACTER_PROFILE_BASE` + character |
+| practice menus | `practice_scene.c` | `TEXT_BANK_PRACTICE` tables |
+
+### Texture text
+
+Most fixed words in the menus are pictures: textures in the menu containers, drawn by UI records (`menuGraphicsStructures`, `include/main/ui/File_0x80034e20.h`). A record's frame, or a part texture set with `load_Icon`, picks which picture it shows. The decomp can name the layout element and frame, but the words exist only as pixels, so there is nothing to decode into source. Examples:
+
+- **The header's title plate.** Record 5 of the menu header is layout element `0xF0`. `load_Icon(node, 5, 1, 0xEF, titleFrame)` gives it the texture at frame `titleFrame` of element `0xEF`, so each screen's title is a picture chosen by `MenuScreenInfo.titleFrame`. ProjectRio-Modding's `docs/menu_scenes.md` found the same element (240) as the Options screen's title text.
+- **Main menu buttons.** Each label is a 156x21 texture (ProjectRio-Modding `docs/menu_scenes.md`).
+- **Help and options pages.** `ASSET_TEX_HELP_TEXT_PAGES` and `ASSET_TEX_OPTIONS_SCREEN_TEXT` are texture files, loaded by the character, captain and stadium select units.
+- **Minigame help pages.** HUD record 4's frame comes from `minigameHelpPageIDs` (`minigame_hud.c`).
+- **The Challenge item shop list** (ProjectRio-Modding `docs/text_engine.md`).
+
+There is no third system. The ticker is font text whose records are animated.
+
+### The menu header and its ticker
+
+`menu_header.c` builds the header scene (`initMenuHeaderScene`, then `fn_80053810` once a frame). A screen picks its header by writing a `MenuHeaderScreen` (`include/main/frontend/menu_header.h`) to `menuNumber` byte 0 and that entry's `label` to byte 8. `lbl_800FEF70` holds 93 `MenuScreenInfo` entries, one per id: the category (0 exhibition, 1 Challenge, 2 Toy Field, 3 minigames, 4 practice, 5 Records, 6 dictionary, 7 options), the title frame, the label and the ticker range `firstString` to `endString - 1` in `TEXT_BANK_MENUS` (`NO_TICKER` for none).
+
+When `fn_80053810` sees the screen change, it points up to `TICKER_MAX` (10) text blocks at the screen's strings, one per text record `22 + i`. `fn_800531D0` then runs the ticker: state 0 waits for the box's open animation (record 21), state 1 waits for its frame `0x73`, and state 2 scrolls. Each string's text record hangs under scroll record `10 + i`, so playing that record forward slides the string across. When string i's scroll frame passes its width (`calculateTextBlockWidth`), string i + 1 starts, and after the last string the first starts again. A string that has left is stopped at frame `0x500`. The strings carry their own colour code and `TEXT_CODE_ICON` button icons.
+
+Some ranges, from the table:
+
+| screen | strings |
+|---|---|
+| `MENU_HEADER_CAPTAIN_SELECT` | 241-244 |
+| `MENU_HEADER_CHALLENGE_CAPTAIN_SELECT` | 336-338 |
+| `MENU_HEADER_CHARACTER_SELECT` | 245-251 |
+| `MENU_HEADER_CHARACTER_SELECT_SUPERSTARS` | 437-445 |
+| `MENU_HEADER_CHALLENGE_CHARACTER_SELECT` | 341-344 |
+| `MENU_HEADER_BATTING_ORDER` | 420-425 |
+| `MENU_HEADER_STADIUM_SELECT` | 258-260 |
+| `MENU_HEADER_GAME_SETTINGS` | 261-269 |
+| `MENU_HEADER_MINIGAME_SELECT` | 301 |
+| `MENU_HEADER_PRACTICE_MENU` | 307 |
+| `MENU_HEADER_RECORDS` | 313 |
+| `MENU_HEADER_OPTIONS` | 321 |
+
+The table itself is still assembly (`auto_08_800FEF70_data`): it sits between `menu_header.c`'s and `game_setup_screen.c`'s `.data`, and units in main.dol, game.rel and menus.rel read it, so no single unit owns it (docs/splits.md).
+
+**Captain select and character select.** The line on captain select that asks for captains is the first ticker string of `MENU_HEADER_CAPTAIN_SELECT` (string 241) or, in Challenge mode, `MENU_HEADER_CHALLENGE_CAPTAIN_SELECT` (336): font text, the same engine as the dialogue. The title plate in the header above it is a texture. The scrolling text at the bottom of character select is the same ticker, with the character select screen's range.
+
+**What the captain swap mod changes.** `Gecko Codes/Rio Built-in/Captain Swap.c` changes no text: it swaps the roster arrays, `captainSelectedID` and the captain background (a texture override on UI records 176 and 177). The bottom text comes from a separate code, "Captain Swap CSS Text", from an older Rio Gecko code list (it is not in ProjectRio-Modding). It is a Gecko `06` write of 0x4C bytes of glyph codes to RAM `0x80515E52`: it overwrites a string of the loaded `TEXT_BANK_MENUS` in place. From the bank's string lengths the target is most likely string 246, the second ticker string of `MENU_HEADER_CHARACTER_SELECT`; the patch is two bytes longer than that string, so its end code lands on string 247's first code and string 247 draws empty. This depends on where the bank is loaded and was not checked live. In decomp terms, the clean way to change a ticker is a new range in `lbl_800FEF70` or a new bank string.
+
 ## Writing text references
 
 - Pass a bank as `TEXT_BANK_x`, never a bare number.
@@ -151,4 +210,5 @@ The header's enum lists every opcode with its effect.
 
 - **Accents.** `MSG_SHOW_ACCENT` animates one of three pieces of a window (kinds 0, 1 and 2; 3 acts as 2). What they look like is not known from the code.
 - **Portrait ids 6-9** and the yes/no prompt styles (`lbl_2_data_38CC`).
-- **Text ID names.** Bank 0 strings `charID + 8` are per-character strings (Star progression menu, Records); `starRankTextIDs`, `practiceMenu_subMenuTextIds` and `practiceGuidedMessage_textIds` are text ID tables already named. A per-bank enum of text IDs would need each ID's meaning from code, not from the file's contents.
+- **Text ID names.** `text.h` names the menu text IDs whose meaning the code shows (`TEXT_MENUS_*`, `TEXT_RECORDS_*`); `starRankTextIDs`, `practiceMenu_subMenuTextIds` and `practiceGuidedMessage_textIds` are text ID tables already named. A full per-bank enum would need each ID's meaning from code, not from the file's contents.
+- **Header labels and Records sub-screens.** `MenuScreenInfo.label` (records 7 and 8's frame) is not understood, and header ids `0x54`-`0x5A` (Records sub-screens) wait for their setters' names.
