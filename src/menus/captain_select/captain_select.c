@@ -503,7 +503,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
 }
 
 // .text:0x00015A90 size:0x6C mapped:0x80654B24
-void fn_2_15A90(int *value, u8 port, int max) {
+void fn_2_15A90(s32 *value, u8 port, int max) {
     u16 input = Static_Stats_Tables.controllerInputs[port].processedInput;
     if (input & INPUT_BUTTON_LEFT) {
         (*value)--;

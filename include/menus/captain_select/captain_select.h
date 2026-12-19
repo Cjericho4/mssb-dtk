@@ -13,7 +13,7 @@ void fn_2_150D0(u8 idx);
 BOOL loadNewCaptainModelOnCapSelectScreen(int currentCharId, int newCharId, u8 port, int showModel);
 void captainSelect_BPress(u8 port);
 void captainSelect_APress(u8 port);
-void fn_2_15A90(int *value, u8 port, int max);
+void fn_2_15A90(s32 *value, u8 port, int max);
 void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16 processedInput);
 void captainSelect_handleInputs(int port);
 void onlySetPort1ToActiveOnInitialCapSSLoad(void);
