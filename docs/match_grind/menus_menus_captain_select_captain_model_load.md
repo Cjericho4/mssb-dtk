@@ -13,7 +13,7 @@ dead ends:
 - match_sweep (plain) found nothing.
 - Pairs of the dead ends (nested guard, raw offsets, boneKind for 5, bare-pointer conditions, seq as u8/int/u32 over all three calls): 60 combinations, all 98.63.
 - Eleven more spellings of the second call's address (`bufs + 1`, `((CapBuffer *)entry)[1]`, `_04[0]`, `+ 0`, casts through void* and u32, with or without the same change on the third call), call-3-only changes, and boneKind in the second call only: all 98.63.
-- CapBuffer typed as `void *buffer; ActRelatedEffect effect; s8 index;` (the layout matches model.c's ModelSlotBlock and actorRelated's effect), passing `&bufs[i].effect`: same code.
+- CapBuffer is now typed as `void *buffer; ActRelatedEffect effect; s8 index;` (the layout matches model.c's ModelSlotBlock and actorRelated's effect), passing `&bufs[i].effect`. Kept for readability; the code is the same, so it is not the fix.
 - A two-iteration loop over the buffers: 94.1-94.4. The actorRelated prototype as u32/u8/u16/s8 parameters (tested in the header, then restored): 97.9-98.63.
 - Pragma probes (opt_propagation, opt_lifetimes, opt_dead_assignments, opt_dead_code, opt_strength_reduction, opt_loop_invariants, peephole, register_coloring, optimization_level 3) all leave the pair swapped. With scheduling off, the call is emitted as addi, li, mr, so the swap comes from the scheduler.
 - match_sweep --perm (120 declaration orders): nothing; decomp-permuter 5 minutes at -j 4: nothing below the base score.
