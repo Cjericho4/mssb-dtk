@@ -1167,9 +1167,9 @@ void pitchSetPhysicsConstants(void) {
     g_Pitcher.ballVelocity.z = -(g_Pitcher.pitchSpeed / g_Pitcher.pitchSpeedScaler);
     ballZ = g_Pitcher.ballCurrentPosition.z;
     veloZ = g_Pitcher.ballVelocity.z;
+    g_Pitcher.ballVelocity.x = -(dx * veloZ / dz);
+    g_Pitcher.ballVelocity.y = -(dy * veloZ / dz);
     g_Pitcher.moundZ = 18.44f;
-    g_Pitcher.ballVelocity.x = -(dx * g_Pitcher.ballVelocity.z / dz);
-    g_Pitcher.ballVelocity.y = -(dy * g_Pitcher.ballVelocity.z / dz);
     g_Pitcher.pitchZ_whenAirResistanceStarts = g_Pitcher.moundZ * (100 - pc[4]) / 100.0f;
     g_Pitcher.airResistance_veloAdj = 0.001f * pc[3];
     findFrameWhenUnhittable(ballZ, veloZ);

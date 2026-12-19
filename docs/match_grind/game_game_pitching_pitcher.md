@@ -1,27 +1,29 @@
-# game/game/pitching/pitcher  (.text 99.98%, 41/42 functions matched)
+# game/game/pitching/pitcher  (.text 99.99%, 41/42 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| pitchSetPhysicsConstants | pending | 99.69 | Pure FPR permutation: 18.44/dz/veloZ/dy/x-quotient get f8/f11/f10/f6/f7, target f6/f10/f11/f7/f8 |
+| pitchSetPhysicsConstants | pending | 99.85 | FPR swap only: dz gets f11 and the loop veloZ copy f10, target f10/f11 |
 
 ## pitchSetPhysicsConstants
 worked:
 - Loop moved into `static inline findFrameWhenUnhittable(f32 ballZ, f32 veloZ)`; with the loop inline in the function the scheduler never loads ballZ early (93.77 -> 99.17)
-- dx, dy, dz locals assigned before the velocity.z store; the X/Y products read g_Pitcher.ballVelocity.z (gives dx*vz operand order)
-- Store order velocity.z, moundZ, velocity.x, velocity.y, pitchZ, airResistance (velocity.z before pitchZ gives the target's conversion slots and addi constant loads)
-- ballZ/veloZ main-function locals assigned right after the velocity.z store and passed to the helper (gives the fmr f11 copy) (99.17 -> 99.69)
-dead ends (current code):
-- every declaration order of ballZ, veloZ, dx, dy, dz: no change
-- all orders of moundZ, velocity.x, velocity.y, pitchZ, airResistance after the velocity.z store: none better
-- helper taking no parameters, or only ballZ or veloZ: 99.17; loop written inline with the same statement order: 85.66
-- order of the dx/dy/dz/pc assignments and where velocity.z goes among them: no change
-- older dead ends (statement orders without the helper, 1750+ random orders, literal forms) were all on the pre-helper code
-- moundZ store moved to any other point: 98.1-98.3 or worse; pitchZ with the 18.44f literal: no change
-- dz, dx or dy as an inline expression instead of a local: 85.9 / 95.3 / 99.64; ballZ in the denominator: 85.7
-- operand swaps in the X/Y products, `-dx * vz / dz`, `-g / k` forms of velocity.z, parenthesised (100 - pc[4]) / 100.0f: none better
-- inside the helper: compound `*=`/`+=`, newVelo at function scope, split air-resistance product, `!pitchInAirInd`: no change
-- ballZ/veloZ in an inner block 97.87; veloZ passed as the readback expression 98.19; ballZ passed as the expression: same 99.69
-- match_sweep on the new code: no change
-next: the permutation is in colouring, not order. Untested: velocity block as its own static inline (fn_3_70838 has the same dx/dy/dz shape), and the loop helper declared with s32/u16 frame or returning the frame instead of storing it.
+- dx, dy, dz locals assigned before the velocity.z store
+- ballZ/veloZ main-function locals assigned right after the velocity.z store and passed to the helper (gives the fmr copy) (99.17 -> 99.69)
+- X/Y products read the veloZ local, and the moundZ store follows them (statement order velocity.z, ballZ, veloZ, velocity.x, velocity.y, moundZ, pitchZ, airResistance): the 18.44 literal is created after the Y quotient and gets f6, and veloZ stays a separate copy (99.69 -> 99.85)
+dead ends (current code, products reading veloZ, moundZ after velocity.y):
+- every order of dx/dy/dz/velocity.z/ballZ/veloZ ahead of the products (420 orders, also with ballZ passed as an expression): none better
+- dz = ballZ - frontOfPlateZ in any order (180): 85.7 at best; dz as an inline expression in one or both quotients: 99.85 / 88.5
+- declaration order at function scope (720): only the relative order of veloZ, dx, dy matters; veloZ, dx, dy is best; dz/ballZ/pc order no effect
+- dx/dy/dz (or all five locals) declared in an inner block, every declaration order: none better
+- helper forms: parameters swapped, only ballZ, only veloZ, none (helper reads both; every helper declaration order), local copy of the parameter, newVelo at helper scope, compound ops, `!pitchInAirInd`, `for (; ...)`, swapped air-resistance product, and pairs of these: all 99.85
+- loop written inline in the function (with or without its own block): 85.99
+- velocity block (dx..velocity.y) as its own static inline, with moundZ inside, before or after: 94.9-95.0
+- frame declared u16/s16/u8/u32: 76-86
+- pragma probes (opt_propagation, opt_lifetimes, opt_dead_assignments, opt_strength_reduction, opt_loop_invariants, opt_unroll_loops, scheduling, peephole, register_coloring, optimization_level 3) leave the swap in place, so no pragma fixes it
+- decomp-permuter, 5 minutes at -j 4: nothing below the base score
+dead ends (old code, products reading g_Pitcher.ballVelocity.z):
+- every order of ballZ, veloZ, moundZ, pitchZ (moundZ or 18.44f literal), airResistance, velocity.x/y after the velocity.z store (3780 orders), and the same combined with each helper-argument form (360): none above 99.69
+- operand swaps in the X/Y products, `-dx * vz / dz`, `-g / k` forms of velocity.z, `veloZ = velocity.z = ...` chain, veloZ as the stored expression: none better
+next: the only colouring knob found is the relative declaration order of veloZ, dx, dy; dz's colour never moved. Untested: a long permuter run (`python3 permuter.py -j 4 --best-only --stop-on-zero ../mssb-dtk/build/.match_grind/permuter/pitchSetPhysicsConstants`, after setup.py with findFrameWhenUnhittable), and a twin of this helper's loop in another file.
 
 ## Open questions
 - Enum-shaped values with no enum: ChargePitchType, TypeOfPitch (2 = change-up), nonCaptainStarPitch.
