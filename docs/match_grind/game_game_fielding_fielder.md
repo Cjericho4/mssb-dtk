@@ -1,11 +1,11 @@
-# game/game/fielding/fielder  (.text 99.98%, 221/225 functions matched)
+# game/game/fielding/fielder  (.text 99.99%, 221/225 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fielding_setStartingCoordinates | exhausted | 99.87 | r6/r7 swap in holdRunners stride |
-| selectFieldersForShallowPopUp | pending | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
-| ballThrownToEmptyBaseCatchAttempt | pending | 98.85 | callee-saved rotation: fielder not kept in r28 across the inlined initCatchAnimationState |
-| wallJumpInitialization | pending | 99.75 | FPR colouring in three spots: pos.z/-c5 in the inVec block, ballX/dist/ballZ in the apex block, pos.y/hitbox[3] in the final height test |
+| selectFieldersForShallowPopUp | exhausted | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
+| ballThrownToEmptyBaseCatchAttempt | pending | 99.90 | else branch: joggingSpeed and 1.1f swap f3/f5 |
+| wallJumpInitialization | exhausted | 99.79 | FPR colouring in three spots: pos.z/-c5 in the inVec block, ballX/dist/ballZ in the apex block, pos.y/hitbox[3] in the final height test |
 
 ## fielding_setStartingCoordinates
 dead ends:
@@ -22,6 +22,8 @@ worked:
 - drop const from six extern coordinate tables: 90.60 -> 99.05
 - explicit if (pitchTotalTimeCounter <= 0) slot=1; else slot=2: 99.87
 - fielderIndex 2/4 runner check as one || of && terms
+- decomp-permuter, 7,800 iterations (base score 20): nothing
+- scoped pragma probes (opt_propagation, opt_common_subs, opt_lifetimes, opt_loop_invariants, opt_strength_reduction, opt_dead_code, opt_dead_assignments, peephole, scheduling, optimization_level 2/3, unroll, global_optimizer off): none fixes the swap, so the modding-priority pragma exception does not help
 next: r6/r7 swap of mulli row stride vs slwi column stride (4 rows); every spelling of the lookup compiles to the same
   colouring, so the cause is earlier (the order holdIndex/holdRunnersSlot/useBunt are created), not the lookup itself.
 
@@ -36,27 +38,27 @@ dead ends:
 - else-path fielder 3/5 check as nested if, with/without local: no change; runner test as `!= || <= 0`: no change
 worked:
 - near local declared before far (t2 before t3, t4 before t5): 98.96 -> 99.07 (t3/t5 now r8 as in target)
+- outer if inverted (>= 0x400 first): 92.54
+- decomp-permuter, 10,800 iterations (base 330): nothing
+- scoped pragma probes (same list as fielding_setStartingCoordinates): none helps
 next: target colours the else-branch g_Fielders base after its mound/future temps (r6, mound r3, future r5) but the
   if-branch base first (r3); find what makes the else base a later vreg. Untried: setFielderAutoMovement expanded by
   hand in the else branch, outer if inverted, first-block (fielder 1) respellings.
 
 ## ballThrownToEmptyBaseCatchAttempt
 dead ends:
-- Rebuilding the fielder through an indexed getter paired with casts on the catch and base indices does not improve the allocation.
 - decl-order walk (80 perms) and sweeps on both forms: inert; int locationThrownTo: 98.03; assign loc before fielder: 97.98
 - VecXZ* base pointer at top: 96.66 (94.03 initialised at decl); only in the else branch: 96.58; else z before x: no change
-- range check split 98.32 (99.21 on helper form), swapped 97.87, `>= 4` no change; `g_Ball.fielderBeingThrownTo != fielderIndex` 98.82
 - early return on the hitbox test: 97.57; distance in a local: no change; travelDist before remainingDist: 94.90
-- velX/velZ: one expression 96.82, `*= 1.1f` 98.84, interleaved / speed local / 1.1f local: no change; dx /= dist first: 97.82
-- separate dx/dz/dist or remainingDist locals per branch: no change
-- static inline helpers for ballDistCalculator(base[loc]) (s16/s32/VecXZ*; int 94.76), for distanceToBases - rangeModifier, for setFielderActionAngleType by pointer: no change
-- static inline initThrowCatch taking fielderIndex: 98.85; initCatchAnimationState itself rewritten as a wrapper of the pointer helper: drops initCatchAnimationState to 91.43 and 6 others
+- static inline helpers for ballDistCalculator(base[loc]), distanceToBases - rangeModifier, setFielderActionAngleType by pointer: no change
+- a static inline copy of initCatchAnimationState taking the fielder pointer (99.74 before the range-check fix): a duplicate of an existing function, not kept
+- on the 99.90 form, the velX/velZ block: `*= 1.1f` 99.89, one expression 97.86, divide into dx/dz first 98.87, velZ before velX 98.37; interleaved, 1.1f on the right, (dx / dist) * speed: no change
+- decomp-permuter on the 99.90 form, 5,500 iterations (base 40): nothing
+- scoped pragma probes: none helps (opt_lifetimes 94.41)
 worked:
 - six catch-field inits duplicated into both branches; shared speedFactor: 87.62 -> 94.13
-measured, not kept:
-- initFielderCatchAnimationState(fielder, ...), a 35-line static inline copy of initCatchAnimationState taking the caller's fielder pointer: 98.85 -> 99.74 (fielder gets r28 as in target). Dropped: a duplicate of an existing function is unlikely to be the original, and the natural original form (initCatchAnimationState as a wrapper of it) breaks initCatchAnimationState. Lead it gives: the gap is in how the auto-inlined initCatchAnimationState rebuilds the fielder pointer from fielderIndex; find what in the caller lets the target keep fielder live in r28 across it.
-With the copy, the rest was: target colours locationThrownTo second (r30) after base_MoundCoordinates; ours colours it last. Its live range ends at
-  distanceToBases[loc]; look for a form that keeps it in a different vreg order (e.g. the check that reads it first).
+- range check reads g_FieldingLogic.locationThrownTo, the local is used after it (permuter find): 98.85 -> 99.90; fielder now in r28 and the location in r30 as in target
+next: else branch only: target loads joggingSpeed into f3 and 1.1f into f5 and writes velZ over f3; ours the reverse. Try forms where joggingSpeed is read once into a temp that velZ reuses.
 
 ## wallJumpInitialization
 dead ends:
@@ -74,7 +76,10 @@ worked:
 - inVec block: magnitude from dx * dx + dz * dz, the two y stores before src.x/src.z: 98.60 -> 99.21
 - separate `frame` local for the backtracked frame (idx stays the search frame used by farWall): 99.45
 - `limit` local for wallAndBallIntersectionDistFromHome - c10 before the search loop: 99.75
-- Both apex direction ratios computed into dx and dz before the offset is applied: 99.79. Not in the source (a 0.04 gain).
+- Both apex direction ratios computed into dx and dz before the offset is applied: 99.79 on the old base. Not in the source; retry with the ballX change.
+- velX/backtrack: `ballX = future[idx].dist; dist = ballX - c12` (permuter find) 99.79, kept. The same value through dx, magnitude, limit or a second dist assignment: 99.67-99.75
+- decomp-permuter, 6,800 iterations (base 170): only the find above
+- scoped pragma probes: none helps (opt_lifetimes 99.15, opt_propagation 98.44)
 next: in all three FPR spots the target gives the value loaded first the lower register and ours the reverse; look for
   one cause (an extra or missing float temporary earlier in the function) rather than three local fixes.
 
@@ -85,3 +90,6 @@ next: in all three FPR spots the target gives the value loaded first the lower r
 - Position codes in battingOrderAndPositionMapping carry +10 and +20 offsets (resetInMemFielders, line ~840 too); enum-shaped, no enum exists.
 - Header types read by initFielders were checked against the target (full-build report per change): lockoutDuration u8 (s8 drops 18 matched fielder/fielder_ai functions), teamAIInd u8 (s8 drops 11 across 3 units), home/awayTeamBattingInd int (u32 drops ~20 per field), aiLockoutExtraFramesRange u8 (s8 adds extsb); fielderLockout s8, rosterLoc_skippingCap s8 and range as u8[4], u8[2][2] or a {min,max} struct all compile identically, so they stay as declared.
 - fielderAutoMovementCode values (0, 1, 2, 7, 8, 9, 10, 11 in updateSomeAutoMovementAssignments) are enum-shaped; no enum exists.
+
+## Permuter setup for this file
+tools/permuter/setup.py cuts non-static functions to prototypes, and decomp-permuter itself drops non-static bodies, so auto-inlined callees (initCatchAnimationState, setFielderActionAngleType) and the header's inline __fpclassifyf/__fpclassifyd vanish. Pass them as helpers and rewrite their definitions and prototypes in base.c to `static inline`; then the base compiles to the target's length. build/.match_grind/pfix.sh does both.
