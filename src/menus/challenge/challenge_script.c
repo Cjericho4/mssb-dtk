@@ -72,7 +72,7 @@ extern u8 menuNumber[];
 extern u8 challengeDialogueTextFileDescriptor[];
 extern s16 lbl_2_data_36EC[];
 
-s32 lbl_2_data_124A8[44] = {
+s32 challengeScript0[44] = {
     CS_BEGIN,
     CS_PLAY_ANIM(1),
     CS_WAIT_ANIM,
@@ -102,7 +102,7 @@ s32 lbl_2_data_124A8[44] = {
     CS_END,
 };
 
-s32 lbl_2_data_12558[48] = {
+s32 challengeScript1[48] = {
     CS_BEGIN,
     CS_PLAY_ANIM(1),
     CS_WAIT_ANIM,
@@ -134,26 +134,26 @@ s32 lbl_2_data_12558[48] = {
     CS_END,
 };
 
-s32 lbl_2_data_12618[4] = {
+s32 challengeScript2[4] = {
     CS_BEGIN,
     CS_MESSAGE_27,
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12628[4] = {
+s32 challengeScript3[4] = {
     CS_BEGIN,
     CS_MESSAGE_30,
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12638[2] = {
+s32 challengeScript4[2] = {
     CS_BEGIN,
     CS_END,
 };
 
-s32 lbl_2_data_12640[18] = {
+s32 challengeScript5[18] = {
     CS_BEGIN,
     CS_START_405B4,
     CS_WAIT_405B4,
@@ -174,7 +174,7 @@ s32 lbl_2_data_12640[18] = {
     CS_END,
 };
 
-s32 lbl_2_data_12688[18] = {
+s32 challengeScript6[18] = {
     CS_BEGIN,
     CS_START_405B4,
     CS_WAIT_405B4,
@@ -195,7 +195,7 @@ s32 lbl_2_data_12688[18] = {
     CS_END,
 };
 
-s32 lbl_2_data_126D0[14] = {
+s32 challengeScript7[14] = {
     CS_BEGIN,
     CS_MESSAGE_29,
     CS_WAIT_MESSAGE,
@@ -212,7 +212,7 @@ s32 lbl_2_data_126D0[14] = {
     CS_END,
 };
 
-s32 lbl_2_data_12708[14] = {
+s32 challengeScript8[14] = {
     CS_BEGIN,
     CS_MESSAGE_72,
     CS_WAIT_MESSAGE,
@@ -229,7 +229,7 @@ s32 lbl_2_data_12708[14] = {
     CS_END,
 };
 
-s32 lbl_2_data_12740[17] = {
+s32 challengeScript9[17] = {
     CS_BEGIN,
     CS_MESSAGE_31,
     CS_WAIT_MESSAGE,
@@ -249,7 +249,7 @@ s32 lbl_2_data_12740[17] = {
     CS_END,
 };
 
-s32 lbl_2_data_12784[16] = {
+s32 challengeScript10[16] = {
     CS_BEGIN,
     CS_MESSAGE_32,
     CS_WAIT_MESSAGE,
@@ -268,7 +268,7 @@ s32 lbl_2_data_12784[16] = {
     CS_END,
 };
 
-s32 lbl_2_data_127C4[16] = {
+s32 challengeScript11[16] = {
     CS_BEGIN,
     CS_MESSAGE_73,
     CS_WAIT_MESSAGE,
@@ -287,7 +287,7 @@ s32 lbl_2_data_127C4[16] = {
     CS_END,
 };
 
-s32 lbl_2_data_12804[14] = {
+s32 challengeScript12[14] = {
     CS_BEGIN,
     CS_START_3EA44,
     CS_WAIT_3EA44,
@@ -304,7 +304,7 @@ s32 lbl_2_data_12804[14] = {
     CS_END,
 };
 
-s32 lbl_2_data_1283C[14] = {
+s32 challengeScript13[14] = {
     CS_BEGIN,
     CS_START_3E7EC,
     CS_WAIT_3E7EC,
@@ -321,7 +321,7 @@ s32 lbl_2_data_1283C[14] = {
     CS_END,
 };
 
-s32 lbl_2_data_12874[12] = {
+s32 challengeScript14[12] = {
     CS_BEGIN,
     CS_START_3E918,
     CS_WAIT_3E918,
@@ -336,7 +336,7 @@ s32 lbl_2_data_12874[12] = {
     CS_END,
 };
 
-s32 lbl_2_data_128A4[14] = {
+s32 challengeScript15[14] = {
     CS_BEGIN,
     CS_START_3F188,
     CS_WAIT_3F188,
@@ -353,7 +353,7 @@ s32 lbl_2_data_128A4[14] = {
     CS_END,
 };
 
-s32 lbl_2_data_128DC[14] = {
+s32 challengeScript16[14] = {
     CS_BEGIN,
     CS_START_3F004,
     CS_WAIT_3F004,
@@ -370,7 +370,7 @@ s32 lbl_2_data_128DC[14] = {
     CS_END,
 };
 
-s32 lbl_2_data_12914[14] = {
+s32 challengeScript17[14] = {
     CS_BEGIN,
     CS_START_3EEF0,
     CS_WAIT_3EEF0,
@@ -387,257 +387,257 @@ s32 lbl_2_data_12914[14] = {
     CS_END,
 };
 
-s32 lbl_2_data_1294C[5] = {
+s32 challengeScript18[5] = {
     CS_BEGIN,
     CS_MESSAGE(563),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12960[5] = {
+s32 challengeScript19[5] = {
     CS_BEGIN,
     CS_MESSAGE(576),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12974[5] = {
+s32 challengeScript20[5] = {
     CS_BEGIN,
     CS_MESSAGE(577),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12988[5] = {
+s32 challengeScript21[5] = {
     CS_BEGIN,
     CS_MESSAGE(578),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_1299C[5] = {
+s32 challengeScript22[5] = {
     CS_BEGIN,
     CS_MESSAGE(579),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_129B0[5] = {
+s32 challengeScript23[5] = {
     CS_BEGIN,
     CS_MESSAGE(580),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_129C4[5] = {
+s32 challengeScript24[5] = {
     CS_BEGIN,
     CS_MESSAGE(581),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_129D8[5] = {
+s32 challengeScript25[5] = {
     CS_BEGIN,
     CS_MESSAGE(582),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_129EC[5] = {
+s32 challengeScript26[5] = {
     CS_BEGIN,
     CS_MESSAGE(583),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12A00[5] = {
+s32 challengeScript27[5] = {
     CS_BEGIN,
     CS_MESSAGE(584),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12A14[5] = {
+s32 challengeScript28[5] = {
     CS_BEGIN,
     CS_MESSAGE(585),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12A28[5] = {
+s32 challengeScript29[5] = {
     CS_BEGIN,
     CS_MESSAGE(586),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12A3C[5] = {
+s32 challengeScript30[5] = {
     CS_BEGIN,
     CS_MESSAGE(587),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12A50[5] = {
+s32 challengeScript31[5] = {
     CS_BEGIN,
     CS_MESSAGE(588),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12A64[5] = {
+s32 challengeScript32[5] = {
     CS_BEGIN,
     CS_MESSAGE(589),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12A78[5] = {
+s32 challengeScript33[5] = {
     CS_BEGIN,
     CS_MESSAGE(590),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12A8C[5] = {
+s32 challengeScript34[5] = {
     CS_BEGIN,
     CS_MESSAGE(591),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12AA0[5] = {
+s32 challengeScript35[5] = {
     CS_BEGIN,
     CS_MESSAGE(592),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12AB4[5] = {
+s32 challengeScript36[5] = {
     CS_BEGIN,
     CS_MESSAGE(593),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12AC8[5] = {
+s32 challengeScript37[5] = {
     CS_BEGIN,
     CS_MESSAGE(594),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12ADC[5] = {
+s32 challengeScript38[5] = {
     CS_BEGIN,
     CS_MESSAGE(595),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12AF0[5] = {
+s32 challengeScript39[5] = {
     CS_BEGIN,
     CS_MESSAGE(596),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12B04[5] = {
+s32 challengeScript40[5] = {
     CS_BEGIN,
     CS_MESSAGE(597),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12B18[5] = {
+s32 challengeScript41[5] = {
     CS_BEGIN,
     CS_MESSAGE(598),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12B2C[5] = {
+s32 challengeScript42[5] = {
     CS_BEGIN,
     CS_MESSAGE(599),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12B40[5] = {
+s32 challengeScript43[5] = {
     CS_BEGIN,
     CS_MESSAGE(600),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12B54[5] = {
+s32 challengeScript44[5] = {
     CS_BEGIN,
     CS_MESSAGE(605),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12B68[5] = {
+s32 challengeScript45[5] = {
     CS_BEGIN,
     CS_MESSAGE(607),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12B7C[5] = {
+s32 challengeScript46[5] = {
     CS_BEGIN,
     CS_MESSAGE(608),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12B90[4] = {
+s32 challengeScript47[4] = {
     CS_BEGIN,
     CS_START_3F29C,
     CS_WAIT_3F29C,
     CS_END,
 };
 
-s32 lbl_2_data_12BA0[5] = {
+s32 challengeScript48[5] = {
     CS_BEGIN,
     CS_MESSAGE(609),
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12BB4[4] = {
+s32 challengeScript49[4] = {
     CS_BEGIN,
     CS_START_3CD34,
     CS_WAIT_3CD34,
     CS_END,
 };
 
-s32 lbl_2_data_12BC4[2] = {
+s32 challengeScript50[2] = {
     CS_BEGIN,
     CS_END,
 };
 
-s32 lbl_2_data_12BCC[4] = {
+s32 challengeScript51[4] = {
     CS_BEGIN,
     CS_MESSAGE_84,
     CS_WAIT_MESSAGE,
     CS_END,
 };
 
-s32 lbl_2_data_12BDC[4] = {
+s32 challengeScript52[4] = {
     CS_BEGIN,
     CS_START_3BD88,
     CS_WAIT_3BD88,
     CS_END,
 };
 
-s32 lbl_2_data_12BEC[4] = {
+s32 challengeScript53[4] = {
     CS_BEGIN,
     CS_START_3BD88_2,
     CS_WAIT_3BD88_2,
     CS_END,
 };
 
-s32 lbl_2_data_12BFC[4] = {
+s32 challengeScript54[4] = {
     CS_BEGIN,
     CS_START_3BC24,
     CS_WAIT_3BC24,
@@ -645,23 +645,23 @@ s32 lbl_2_data_12BFC[4] = {
 };
 
 s32 *challengeScriptTable[55] = {
-    lbl_2_data_124A8, lbl_2_data_12558, lbl_2_data_12618, lbl_2_data_12628,
-    lbl_2_data_12638, lbl_2_data_12640, lbl_2_data_12688, lbl_2_data_126D0,
-    lbl_2_data_12708, lbl_2_data_12740, lbl_2_data_12784, lbl_2_data_127C4,
-    lbl_2_data_12804, lbl_2_data_1283C, lbl_2_data_12874, lbl_2_data_128A4,
-    lbl_2_data_128DC, lbl_2_data_12914, lbl_2_data_1294C, lbl_2_data_12960,
-    lbl_2_data_12974, lbl_2_data_12988, lbl_2_data_1299C, lbl_2_data_129B0,
-    lbl_2_data_129C4, lbl_2_data_129D8, lbl_2_data_129EC, lbl_2_data_12A00,
-    lbl_2_data_12A14, lbl_2_data_12A28, lbl_2_data_12A3C, lbl_2_data_12A50,
-    lbl_2_data_12A64, lbl_2_data_12A78, lbl_2_data_12A8C, lbl_2_data_12AA0,
-    lbl_2_data_12AB4, lbl_2_data_12AC8, lbl_2_data_12ADC, lbl_2_data_12AF0,
-    lbl_2_data_12B04, lbl_2_data_12B18, lbl_2_data_12B2C, lbl_2_data_12B40,
-    lbl_2_data_12B54, lbl_2_data_12B68, lbl_2_data_12B7C, lbl_2_data_12B90,
-    lbl_2_data_12BA0, lbl_2_data_12BB4, lbl_2_data_12BC4, lbl_2_data_12BCC,
-    lbl_2_data_12BDC, lbl_2_data_12BEC, lbl_2_data_12BFC,
+    challengeScript0, challengeScript1, challengeScript2, challengeScript3,
+    challengeScript4, challengeScript5, challengeScript6, challengeScript7,
+    challengeScript8, challengeScript9, challengeScript10, challengeScript11,
+    challengeScript12, challengeScript13, challengeScript14, challengeScript15,
+    challengeScript16, challengeScript17, challengeScript18, challengeScript19,
+    challengeScript20, challengeScript21, challengeScript22, challengeScript23,
+    challengeScript24, challengeScript25, challengeScript26, challengeScript27,
+    challengeScript28, challengeScript29, challengeScript30, challengeScript31,
+    challengeScript32, challengeScript33, challengeScript34, challengeScript35,
+    challengeScript36, challengeScript37, challengeScript38, challengeScript39,
+    challengeScript40, challengeScript41, challengeScript42, challengeScript43,
+    challengeScript44, challengeScript45, challengeScript46, challengeScript47,
+    challengeScript48, challengeScript49, challengeScript50, challengeScript51,
+    challengeScript52, challengeScript53, challengeScript54,
 };
 
-s32 *lbl_2_data_12CE8[] = {lbl_2_data_12558};
+s32 *challengeScriptAltTable[] = {challengeScript1};
 s32 challengeScriptBuffer[0x1000];
 
 void fn_2_38538(void);
@@ -786,7 +786,7 @@ void challengeScript_loadAlt(s32 index) {
     menuWork->finished = FALSE;
     menuWork->delay = 0;
     menuWork->_197690 = 0;
-    memcpy(challengeScriptBuffer, lbl_2_data_12CE8[index], sizeof(challengeScriptBuffer));
+    memcpy(challengeScriptBuffer, challengeScriptAltTable[index], sizeof(challengeScriptBuffer));
     SCRIPT() = challengeScriptBuffer;
 }
 
