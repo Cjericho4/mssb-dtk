@@ -1339,13 +1339,13 @@ void challenge_loadDialogueTextTask(void) {
 
     switch (item->state) {
     case 0:
-        screenTextArray.textBanks[4] =
+        screenTextArray.textBanks[TEXT_BANK_CHALLENGE] =
             (TextBank *)ARAMTransfer(challengeDialogueTextFileDescriptor, 0, 1, 0);
         item->state = 1;
         break;
     case 1:
         if ((s8)lbl_803C6CF8[0x715] == TRUE) {
-            relocateTextBank(screenTextArray.textBanks[4]);
+            relocateTextBank(screenTextArray.textBanks[TEXT_BANK_CHALLENGE]);
             item->state = 2;
         }
         break;

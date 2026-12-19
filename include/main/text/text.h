@@ -6,6 +6,20 @@
 
 #define TEXT_BLOCK_COUNT 30
 
+// screenTextArray.textBanks indexes. Banks 0-6 are string banks: a game file of glyph strings
+// (text/ in ZZZZ.dat, see docs/text.md) that a mode loads and relocateTextBank fixes up. A text ID
+// is a string index within one bank, so code always passes the bank with it.
+#define TEXT_BANK_MENUS 0          // text/text_strings_790_menus.dat, loaded at boot (rel_loader.c); strings 1-7 are engine tables
+#define TEXT_BANK_TEST 1           // text/text_strings_11.dat (mb_subfunc.c testTextFileDescriptor)
+#define TEXT_BANK_RECORDS 2        // text/text_strings_599.dat: the Records book (dictionary.c) and Records screen
+// Bank 3: no code in the decomp loads it.
+#define TEXT_BANK_CHALLENGE 4      // text/text_strings_954.dat: Challenge mode dialogue (challenge_loadDialogueTextTask)
+#define TEXT_BANK_PRACTICE 5       // text/text_strings_168.dat (practice_simulation.c)
+#define TEXT_BANK_MATCH 6          // text/text_strings_23.dat, loaded by match_loading.c
+#define TEXT_BANK_MENUS_SHIFTED 7  // set by initTextRendering: TEXT_BANK_MENUS one string on
+#define TEXT_BANK_FONT 8           // the fonts' texture pages, one per TEXT_STYLE_x
+#define TEXT_BANK_ICON 12          // the TEXT_CODE_ICON textures
+
 // ScreenText.state
 #define TEXT_STATE_FREE 0
 #define TEXT_STATE_HIDDEN 1

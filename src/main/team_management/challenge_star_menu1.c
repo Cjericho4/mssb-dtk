@@ -72,7 +72,7 @@ void someChallengeStarFunction(MenuScene* scene) {
             }
         }
 
-        text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[2], 0, textID);
+        text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[2], TEXT_BANK_MENUS, textID);
         g_TeamManagement.challengeCheckStarsMenuLoadingInd = 1;
     }
 

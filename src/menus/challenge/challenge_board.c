@@ -2642,7 +2642,7 @@ void fn_2_32F08(void *arg0, void *arg1) {
         TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
         obj->flags &= ~UI_FLAG_VISIBLE;
         *(s16 *)((u8 *)arg1 + 0x12) = 0xFF;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), 4, 0x2E0, 0);
+        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), TEXT_BANK_CHALLENGE, 0x2E0, 0);
         *state = 0x26;
         break;
     }
@@ -2653,31 +2653,31 @@ void fn_2_32F08(void *arg0, void *arg1) {
         TextGraphicsObject *obj;
         switch (*(s16 *)&menuWork[0x190000 + 0x72B4]) {
         case 0:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, 0x2E0);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x2E0);
             break;
         case 1:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, 0x2E1);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x2E1);
             break;
         case 2:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, 0x2E2);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x2E2);
             break;
         case 3:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, 0x357);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x357);
             break;
         case 4:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, 0x2DE);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x2DE);
             break;
         case 5:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, 0x312);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x312);
             break;
         case 6:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, 0x313);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x313);
             break;
         case 7:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, 0x314);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x314);
             break;
         case 8:
-            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, 0x315);
+            text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x315);
             break;
         }
         obj = SCENE_RECORD(arg0, arg1);
@@ -2802,7 +2802,7 @@ void fn_2_32A78(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), 4, 0x30a, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x30a, 0);
         *state = 0x26;
         break;
     }
@@ -2811,7 +2811,7 @@ void fn_2_32A78(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, 0x30a);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x30a);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
@@ -2932,7 +2932,7 @@ void fn_2_325E8(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), 4, 0x30b, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x30b, 0);
         *state = 0x26;
         break;
     }
@@ -2941,7 +2941,7 @@ void fn_2_325E8(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, 0x30b);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, 0x30b);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
@@ -3071,7 +3071,7 @@ void fn_2_320D8(void *arg0, void *arg1) {
         TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
         obj->flags &= ~UI_FLAG_VISIBLE;
         *(s16 *)((u8 *)arg1 + 0x12) = 0xFF;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), 4, challengeState->captain + 0x30C, 0);
+        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), TEXT_BANK_CHALLENGE, challengeState->captain + 0x30C, 0);
         *state = 0x26;
         break;
     }
@@ -3080,7 +3080,7 @@ void fn_2_320D8(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, challengeState->captain + 0x30C);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, challengeState->captain + 0x30C);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
@@ -3307,7 +3307,7 @@ void fn_2_31880(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), 4, 0x316, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x316, 0);
         *state = 0x26;
         break;
     }
@@ -3319,7 +3319,7 @@ void fn_2_31880(void *arg0, void *arg1) {
         s8 *base = (s8 *)&menuWork[0x190000];
         s8 b1 = base[0x7867];
         s8 b2 = base[b1 + 0x7868];
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, b2 + 0x316);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, b2 + 0x316);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
@@ -6362,7 +6362,7 @@ void fn_2_2AA8C(void *arg0, void *arg1) {
         TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
         obj->flags &= ~UI_FLAG_VISIBLE;
         *(s16 *)((u8 *)arg1 + 0x12) = 0;
-        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), 0, 8, 0);
+        *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel((UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE), (u16) * (s16 *)((u8 *)arg1 + 0x10), TEXT_BANK_MENUS, 8, 0);
         *state = 0x26;
         break;
     }
@@ -6371,7 +6371,7 @@ void fn_2_2AA8C(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 0, recordsCharacterToCharID[*(s16 *)&menuWork[0x190000 + 0x7706]] + 8);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_MENUS, recordsCharacterToCharID[*(s16 *)&menuWork[0x190000 + 0x7706]] + 8);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         *state = 3;
@@ -6435,7 +6435,7 @@ void fn_2_2A77C(void *sceneArg, void *recordArg) {
     case 0:
         CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
         rec->fade = 0;
-        rec->channel = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, rec->index, 0, starRankTextIDs[0], 0);
+        rec->channel = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, rec->index, TEXT_BANK_MENUS, starRankTextIDs[0], 0);
         rec->state = 0x26;
         break;
     case 2:
@@ -6443,7 +6443,7 @@ void fn_2_2A77C(void *sceneArg, void *recordArg) {
         rankRow = challenge_getVariantClass(charID);
         missionCount = countStarMissionsCompleted(charID);
         rankOffset = starRankByMissionCount[rankRow][missionCount];
-        text_setPtrToWhereCharsAreStored(rec->channel, 0, rankOffset + starRankTextIDs[WORK_S16(0x7706)]);
+        text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, rankOffset + starRankTextIDs[WORK_S16(0x7706)]);
         CHALLENGE_RECORD(scene, rec)->flags |= UI_FLAG_VISIBLE;
         rec->state = 3;
         break;
@@ -6501,7 +6501,7 @@ void fn_2_2A338(void *sceneArg, void *recordArg) {
     case 0:
         CHALLENGE_RECORD(scene, rec)->flags &= ~UI_FLAG_VISIBLE;
         rec->fade = 0;
-        rec->channel = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, rec->index, 0, starMissionDisplayRules[0][0].textID, 0);
+        rec->channel = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, rec->index, TEXT_BANK_MENUS, starMissionDisplayRules[0][0].textID, 0);
         rec->state = 0x26;
         break;
     case 2:
@@ -6513,31 +6513,31 @@ void fn_2_2A338(void *sceneArg, void *recordArg) {
         minLevel = starMissionRequirementsTable[WORK_S16(0x7706)][WORK_S16(0x7710)]._6[0];
         if (textAlt != -1 && (s8)character->inGameMissionTracker[WORK_S16(0x7710)].shownOnPauseMenu == FALSE) {
             if (challengeState->difficulty < minLevel) {
-                text_setPtrToWhereCharsAreStored(rec->channel, 0, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) && challengeState->difficulty < 1) {
-                text_setPtrToWhereCharsAreStored(rec->channel, 0, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
-                text_setPtrToWhereCharsAreStored(rec->channel, 0, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < 3) {
-                text_setPtrToWhereCharsAreStored(rec->channel, 0, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
             } else {
-                text_setPtrToWhereCharsAreStored(rec->channel, 0, 0x1C5);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C5);
             }
         } else if (textAlt != -1 && (s32)character->inGameMissionTracker[WORK_S16(0x7710)].shownOnPauseMenu == TRUE &&
                    character->inGameMissionTracker[WORK_S16(0x7710)].starMissionStatus == STAR_MISSION_TRACKING_NOT_COMPLETED) {
             if (challengeState->difficulty < minLevel) {
-                text_setPtrToWhereCharsAreStored(rec->channel, 0, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_1) && challengeState->difficulty < 1) {
-                text_setPtrToWhereCharsAreStored(rec->channel, 0, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_2) && challengeState->difficulty < 2) {
-                text_setPtrToWhereCharsAreStored(rec->channel, 0, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
             } else if ((flags & STAR_MISSION_FLAG_MIN_DIFFICULTY_3) && challengeState->difficulty < 3) {
-                text_setPtrToWhereCharsAreStored(rec->channel, 0, 0x1C6);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, 0x1C6);
             } else {
-                text_setPtrToWhereCharsAreStored(rec->channel, 0, textId);
+                text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, textId);
             }
         } else {
-            text_setPtrToWhereCharsAreStored(rec->channel, 0, textId);
+            text_setPtrToWhereCharsAreStored(rec->channel, TEXT_BANK_MENUS, textId);
         }
         CHALLENGE_RECORD(scene, rec)->flags |= UI_FLAG_VISIBLE;
         rec->state = 3;
@@ -7474,7 +7474,7 @@ void fn_2_27B7C(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), 4, 0x35c, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x35c, 0);
         *state = 0x26;
         break;
     }
@@ -7486,7 +7486,7 @@ void fn_2_27B7C(void *arg0, void *arg1) {
         s8 *base = (s8 *)&menuWork[0x190000];
         s8 b1 = base[0x78F0];
         s8 b2 = base[b1 + 0x78DB];
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, b2 + 0x35c);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, b2 + 0x35c);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
         screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
@@ -7621,7 +7621,7 @@ void fn_2_27660(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), 4, 0x1c7, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x1c7, 0);
         practiceTextRelated(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
         *(s16 *)&menuWork[0x190000 + 0x72A0] = *(s16 *)((u8 *)arg1 + 0x14);
         *state = 0x26;
@@ -7634,7 +7634,7 @@ void fn_2_27660(void *arg0, void *arg1) {
     case 2: {
         TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, *(s32 *)&menuWork[0x190000 + 0x6FB8]);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, *(s32 *)&menuWork[0x190000 + 0x6FB8]);
         *state = 0x25;
         break;
     }
@@ -7667,7 +7667,7 @@ void fn_2_2749C(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), 4, 0x1c7, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x1c7, 0);
         practiceTextRelated(*(s16 *)((u8 *)arg1 + 0x14), 1, 0);
         *(s16 *)&menuWork[0x190000 + 0x72A2] = *(s16 *)((u8 *)arg1 + 0x14);
         *state = 0x26;
@@ -7680,7 +7680,7 @@ void fn_2_2749C(void *arg0, void *arg1) {
     case 2: {
         TextGraphicsObject *obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, *(s32 *)&menuWork[0x190000 + 0x6FBC]);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, *(s32 *)&menuWork[0x190000 + 0x6FBC]);
         *state = 0x25;
         break;
     }
@@ -8600,7 +8600,7 @@ void fn_2_25200(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), 4, 0x399, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x399, 0);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags &= ~UI_FLAG_VISIBLE;
         *state = 0x26;
@@ -8611,7 +8611,7 @@ void fn_2_25200(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, *(s16 *)&menuWork[0x190000 + 0x774C]);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, *(s16 *)&menuWork[0x190000 + 0x774C]);
         screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
@@ -8646,7 +8646,7 @@ void fn_2_25050(void *arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x12) = 0xff;
         *(s16 *)((u8 *)arg1 + 0x14) = text_initializeNewChannel(
             (UnkText988Arg *)arg0, *(s16 *)((u8 *)arg1 + 0xE),
-            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), 4, 0x399, 0);
+            (u16)(*(s16 *)((u8 *)arg1 + 0x10)), TEXT_BANK_CHALLENGE, 0x399, 0);
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags &= ~UI_FLAG_VISIBLE;
         *state = 0x26;
@@ -8657,7 +8657,7 @@ void fn_2_25050(void *arg0, void *arg1) {
         break;
     case 2: {
         TextGraphicsObject *obj;
-        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), 4, *(s16 *)&menuWork[0x190000 + 0x774C]);
+        text_setPtrToWhereCharsAreStored(*(s16 *)((u8 *)arg1 + 0x14), TEXT_BANK_CHALLENGE, *(s16 *)&menuWork[0x190000 + 0x774C]);
         screenTextArray.blocks[*(s16 *)((u8 *)arg1 + 0x14)].justify = 1;
         obj = SCENE_RECORD(arg0, arg1);
         obj->flags |= UI_FLAG_VISIBLE;
@@ -9102,7 +9102,7 @@ void challenge_boardMain(void) {
             SCENE_STATE = 1;
             break;
         }
-        menuMessage_init(4);
+        menuMessage_init(TEXT_BANK_CHALLENGE);
         largeMenuTable[0x160000 + 0x2992] = 0;
         smallMenuTable[0x30000 + 0x2A86] = 0;
         menuTables_reset();
@@ -9136,7 +9136,7 @@ void challenge_boardMain(void) {
         }
         break;
     case 5:
-        menuMessage_init(4);
+        menuMessage_init(TEXT_BANK_CHALLENGE);
         largeMenuTable[0x160000 + 0x2992] = 0;
         smallMenuTable[0x30000 + 0x2A86] = 0;
         menuTables_reset();

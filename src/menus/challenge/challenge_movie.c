@@ -8,6 +8,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "main/ui/scene_transition.h"
 #include "main/file/assets.h"
+#include "main/text/text.h"
 
 void restoreMenuHeapMarks(void);
 void saveMenuHeapMarks(void);
@@ -189,7 +190,7 @@ void fn_2_379D0(void) {
         GXColor clear = lbl_2_data_12270;
         GXSetCopyClear(clear, 0x00FFFFFF);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
-        menuMessage_init(4);
+        menuMessage_init(TEXT_BANK_CHALLENGE);
         *(u8 *)(UI_1A8234() + 0x2992) = 0;
         *(u8 *)(UI_1A8230() + 0x2A86) = 0;
         menuTables_reset();

@@ -1108,11 +1108,11 @@ void fn_2_653D4(TextScene *scene, TextHandleRec *rec) {
     case 0:
         clearRecFlag2(scene, rec);
         fadeRecord->fade = 0;
-        fadeRecord->channel = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, rec->unk10, 2, 0x217, 0);
+        fadeRecord->channel = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, rec->unk10, TEXT_BANK_RECORDS, 0x217, 0);
         rec->state = 0x26;
         break;
     case 2:
-        text_setPtrToWhereCharsAreStored(fadeRecord->channel, 2, menuWork->selectedCharacter + 0x217);
+        text_setPtrToWhereCharsAreStored(fadeRecord->channel, TEXT_BANK_RECORDS, menuWork->selectedCharacter + 0x217);
         REC_TIMER(rec) = 8;
         rec->state = 3;
         break;
@@ -2724,9 +2724,9 @@ void fn_2_5EE34(void) {
     menuWork->_1972C0 = 1;
     resetGameStadiumStateOnExit();
     fn_80035B50(10);
-    if (screenTextArray.textBanks[2] != NULL) {
-        freeMemoryBlock(screenTextArray.textBanks[2]);
-        screenTextArray.textBanks[2] = NULL;
+    if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
+        freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
+        screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
     }
     lbl_2_bss_1A823C[0x34] = 0;
 }
@@ -2738,12 +2738,12 @@ void records_loadTextTask(void) {
 
     switch (state) {
     case 0:
-        screenTextArray.textBanks[2] = ARAMTransfer(recordsScreenTextFileDescriptor, 0, 1, 0);
+        screenTextArray.textBanks[TEXT_BANK_RECORDS] = ARAMTransfer(recordsScreenTextFileDescriptor, 0, 1, 0);
         ITEM_STATE(item) = 1;
         break;
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            relocateTextBank(screenTextArray.textBanks[2]);
+            relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             ITEM_STATE(item) = 2;
         }
         break;
@@ -3038,9 +3038,9 @@ void recordsScreen(void) {
         menuWork->_1972C0 = 1;
         resetGameStadiumStateOnExit();
         fn_80035B50(10);
-        if (screenTextArray.textBanks[2] != NULL) {
-            freeMemoryBlock(screenTextArray.textBanks[2]);
-            screenTextArray.textBanks[2] = NULL;
+        if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
+            freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
+            screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
         }
         lbl_2_bss_1A823C[0x34] = 0;
         menuControlVariables->currentState = 0;

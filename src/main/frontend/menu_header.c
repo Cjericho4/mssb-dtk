@@ -252,9 +252,9 @@ void fn_80053810(void) {
                     if (i < menuNumber.tickerCount) {
                         REC_AT(node, REC_TICKER_TEXT, i)->flags |= UI_FLAG_VISIBLE;
                         if (menuNumber.textBlocks[i] != -1) {
-                            text_setPtrToWhereCharsAreStored(menuNumber.textBlocks[i], 0, i + lbl_800FEF70[menuNumber.screen].firstString);
+                            text_setPtrToWhereCharsAreStored(menuNumber.textBlocks[i], TEXT_BANK_MENUS, i + lbl_800FEF70[menuNumber.screen].firstString);
                         } else {
-                            menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, 0, i + lbl_800FEF70[menuNumber.screen].firstString, 0);
+                            menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, TEXT_BANK_MENUS, i + lbl_800FEF70[menuNumber.screen].firstString, 0);
                         }
                     } else {
                         REC_AT(node, REC_TICKER_TEXT, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -355,9 +355,9 @@ void initMenuHeaderScene(void) {
         menuNumber.tickerCount = lbl_800FEF70[menuNumber.screen].endString - lbl_800FEF70[menuNumber.screen].firstString;
         for (i = 0; i < TICKER_MAX; i++) {
             if (i < menuNumber.tickerCount) {
-                menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, 0, i + lbl_800FEF70[menuNumber.screen].firstString, 0);
+                menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, TEXT_BANK_MENUS, i + lbl_800FEF70[menuNumber.screen].firstString, 0);
             } else {
-                menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, 0, lbl_800FEF70[menuNumber.screen].firstString, 0);
+                menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, TEXT_BANK_MENUS, lbl_800FEF70[menuNumber.screen].firstString, 0);
             }
         }
     } else {

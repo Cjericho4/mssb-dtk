@@ -413,7 +413,7 @@ void practiceMenu_subMenu_init(void) {
         } else if (g_Practice.levelCompleted[g_Practice.practiceType_2][i] == 0) {
             PRACTICE_RECORD_AT(scene, 0xA, i)->flags &= ~UI_FLAG_VISIBLE;
         }
-        scene->channels[i] = text_initializeNewChannel((UnkText988Arg*)scene, 0xE + i, (u16)i, 5, practiceMenu_subMenuTextIds[g_Practice.practiceType_2][i], 0);
+        scene->channels[i] = text_initializeNewChannel((UnkText988Arg*)scene, 0xE + i, (u16)i, TEXT_BANK_PRACTICE, practiceMenu_subMenuTextIds[g_Practice.practiceType_2][i], 0);
         i++;
     } while (i < 4);
     for (; i < 4; i++) {
@@ -631,11 +631,11 @@ void practiceInstruction_update(void) {
     if (animRelated[0x96] == 0 && !(g_Practice.tutorialState == TUTORIAL_STATE_2 && g_Practice.practiceState == PRACTICE_STATE_3)) {
         if (scene->_1C == 0) {
             scene->_1C++;
-            g_Practice.laukituTextChannelIndex = text_initializeNewChannel((UnkText988Arg*)scene, 9, 0, 5, 0, 0);
+            g_Practice.laukituTextChannelIndex = text_initializeNewChannel((UnkText988Arg*)scene, 9, 0, TEXT_BANK_PRACTICE, 0, 0);
             screenTextArray.blocks[g_Practice.laukituTextChannelIndex].justify = 0;
             screenTextArray.blocks[g_Practice.laukituTextChannelIndex].verticalAlign = 1;
             practiceTextRelated(g_Practice.laukituTextChannelIndex, 2, 0);
-            g_Practice.diagramTextChannelIndex = text_initializeNewChannel((UnkText988Arg*)scene, 10, 0, 5, 0, 0);
+            g_Practice.diagramTextChannelIndex = text_initializeNewChannel((UnkText988Arg*)scene, 10, 0, TEXT_BANK_PRACTICE, 0, 0);
             screenTextArray.blocks[g_Practice.diagramTextChannelIndex].justify = 1;
             screenTextArray.blocks[g_Practice.diagramTextChannelIndex].verticalAlign = 1;
         }
@@ -682,12 +682,12 @@ void practiceInstruction_update(void) {
         if (g_Practice.lakituTextIndex >= 0) {
             g_Practice.lakituTextIndex_stored = g_Practice.lakituTextIndex;
             g_Practice.lakituTextIndex = -1;
-            text_setPtrToWhereCharsAreStored(g_Practice.laukituTextChannelIndex, 5, g_Practice.lakituTextIndex_stored);
+            text_setPtrToWhereCharsAreStored(g_Practice.laukituTextChannelIndex, TEXT_BANK_PRACTICE, g_Practice.lakituTextIndex_stored);
         }
         if (g_Practice.diagramTitleTextIndex >= 0) {
             g_Practice.diagramTitleTextIndex_stored = g_Practice.diagramTitleTextIndex;
             g_Practice.diagramTitleTextIndex = -1;
-            text_setPtrToWhereCharsAreStored(g_Practice.diagramTextChannelIndex, 5, g_Practice.diagramTitleTextIndex_stored);
+            text_setPtrToWhereCharsAreStored(g_Practice.diagramTextChannelIndex, TEXT_BANK_PRACTICE, g_Practice.diagramTitleTextIndex_stored);
         }
         g_Practice.currentMessageDoneTyping = screenTextArray.blocks[g_Practice.laukituTextChannelIndex].unk34;
     } else {
@@ -777,7 +777,7 @@ void practiceGoalHud_update(void) {
                 s16* entry = practiceGoalHud_entries[g_Practice.practiceType_2][g_Practice.practiceLevel][i];
 
                 if (entry[0] != 0) {
-                    scene->channels[i] = text_initializeNewChannel((UnkText988Arg*)scene, 0x12 + i, 0, 5, entry[1], 0);
+                    scene->channels[i] = text_initializeNewChannel((UnkText988Arg*)scene, 0x12 + i, 0, TEXT_BANK_PRACTICE, entry[1], 0);
                     screenTextArray.blocks[scene->channels[i]].justify = 1;
                     screenTextArray.blocks[scene->channels[i]].verticalAlign = 1;
                 }
@@ -876,7 +876,7 @@ void practiceGuidedMessage_update(void) {
         goto remove;
     }
     if (scene->_1C == 0) {
-        scene->_1E = text_initializeNewChannel((UnkText988Arg*)scene, 4, 0, 5, 0, 0);
+        scene->_1E = text_initializeNewChannel((UnkText988Arg*)scene, 4, 0, TEXT_BANK_PRACTICE, 0, 0);
         screenTextArray.blocks[scene->_1E].justify = 0;
         screenTextArray.blocks[scene->_1E].verticalAlign = 1;
         practiceTextRelated(scene->_1E, 2, 0);
@@ -908,7 +908,7 @@ void practiceGuidedMessage_update(void) {
         PRACTICE_RECORD(scene, 3)->flags |= UI_FLAG_VISIBLE;
     }
     if (g_Practice.frames_onGuidedMessage == 1) {
-        text_setPtrToWhereCharsAreStored(scene->_1E, 5, practiceGuidedMessage_textIds[g_Practice.guidedMessageSet][g_Practice.guidedMessageVariant][g_Practice.guidedMessageIndex]);
+        text_setPtrToWhereCharsAreStored(scene->_1E, TEXT_BANK_PRACTICE, practiceGuidedMessage_textIds[g_Practice.guidedMessageSet][g_Practice.guidedMessageVariant][g_Practice.guidedMessageIndex]);
     }
     g_Practice.currentMessageDoneTyping = screenTextArray.blocks[scene->_1E].unk34;
     return;

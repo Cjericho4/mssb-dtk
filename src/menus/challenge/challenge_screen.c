@@ -550,9 +550,9 @@ void fn_2_1BFD0(void) {
         fn_2_4E928();
     }
     fn_2_4E94C();
-    if (screenTextArray.textBanks[4] != NULL) {
-        freeMemoryBlock(screenTextArray.textBanks[4]);
-        screenTextArray.textBanks[4] = NULL;
+    if (screenTextArray.textBanks[TEXT_BANK_CHALLENGE] != NULL) {
+        freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_CHALLENGE]);
+        screenTextArray.textBanks[TEXT_BANK_CHALLENGE] = NULL;
     }
     lbl_2_bss_1A823C[0x34] = 0;
 }

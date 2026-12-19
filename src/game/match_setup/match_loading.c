@@ -332,12 +332,12 @@ void fn_3_59F40(void) {
         }
         break;
     case 12:
-        screenTextArray.textBanks[6] = (TextBank*)ARAMTransfer(&MinigameCommonFiles_matchLoading[2], 0, 1, 0);
+        screenTextArray.textBanks[TEXT_BANK_MATCH] = (TextBank*)ARAMTransfer(&MinigameCommonFiles_matchLoading[2], 0, 1, 0);
         g_UnkSimulation_31AC0.step++;
         break;
     case 13:
         if (lbl_803C6CF8[0x715] == 1) {
-            relocateTextBank(screenTextArray.textBanks[6]);
+            relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MATCH]);
             g_UnkSimulation_31AC0.step++;
         }
         break;

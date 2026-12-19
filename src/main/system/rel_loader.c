@@ -173,13 +173,13 @@ void handleLoadingProcess(void) {
     case 2:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
             initFontTextureBanks();
-            screenTextArray.textBanks[0] = ARAMTransfer(&textFileTable[1], 0, 1, 0);
+            screenTextArray.textBanks[TEXT_BANK_MENUS] = ARAMTransfer(&textFileTable[1], 0, 1, 0);
             node->loaderState = 3;
         }
         break;
     case 3:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            relocateTextBank(screenTextArray.textBanks[0]);
+            relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MENUS]);
             initTextRendering();
             node->loaderState = 4;
         }

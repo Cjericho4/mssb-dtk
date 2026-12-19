@@ -298,7 +298,7 @@ void fn_800206FC(void) {
                 lbl_8037169C.duration = lbl_8037169C.requestDuration;
                 lbl_8037169C.state = SCENE_TRANSITION_LOADING_OUT;
             }
-            ITEM_TEXT(item) = text_initializeNewChannel((UnkText988Arg*)item, 4, 0, 0, 0x92, 0);
+            ITEM_TEXT(item) = text_initializeNewChannel((UnkText988Arg*)item, 4, 0, TEXT_BANK_MENUS, 0x92, 0);
             REC(item, 4)->flags |= UI_FLAG_VISIBLE;
             REC(item, 4)->rgba &= ~0xFF;
             screenTextArray.blocks[ITEM_TEXT(item)].justify = 1;
