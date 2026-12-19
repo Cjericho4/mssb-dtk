@@ -376,14 +376,11 @@ DriveStatusHandler driveStatusHandlers[13] = {
 /* Not in the DOL: the linker stripped it. The target's .bss puts readThreadStack
  * before loaderFileInfo, and MWCC pools the statics in first-use order, so some
  * function between manageFileReadingProcess and initializeDVDSystem used
- * readThreadStack. exceptions off keeps it out of extab, where the stripped
- * original's entry is gone too. */
-#pragma exceptions off
-static void createReadThread(void) {
-    OSCreateThread(&lbl_803C6CF8.readThread, (OSThreadStartFunction)manageFileReadingProcess, NULL,
-                   readThreadStack + sizeof(readThreadStack), sizeof(readThreadStack), 14, OS_THREAD_ATTR_DETACH);
+ * readThreadStack. Its real name and body are unknown; this leaf stand-in
+ * references the stack and, calling nothing, adds no extab entry. */
+static u8* readThreadStackTop(void) {
+    return readThreadStack + sizeof(readThreadStack);
 }
-#pragma exceptions reset
 
 void initializeDVDSystem(void) {
     DVDInit();

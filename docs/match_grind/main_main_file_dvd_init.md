@@ -4,7 +4,7 @@ Status: complete. The unit no longer exists. dvdsys.c, convert_path.c, dvd_cance
 ## Resolution
 - Merging alone gave .bss thread2Stack 0, loaderFileInfo 0x1000, readThreadStack 0x103C (as the earlier probe predicted).
 - Adding an unreferenced `static void createReadThread(void)` just before initializeDVDSystem, which passes readThreadStack to OSCreateThread, gave the target order thread2Stack 0, readThreadStack 0x1000, loaderFileInfo 0x2000. MWCC emits the function and mwld dead-strips it, so the DOL sha1 matches. A non-static version is stripped the same way.
-- Its extab entry made extab 96.55% in objdiff; `#pragma exceptions off` / `reset` around the function drops the entry (extab 100).
+- A version calling OSCreateThread made extab 96.55% (its own extab entry); a leaf body that only returns `readThreadStack + sizeof(readThreadStack)` has no extab entry (extab 100), with no pragma.
 - dvdsys's old .rodata 99.67% was one byte of linker padding; lbl_800E7730 is now size 0x97 in symbols.txt (.rodata 100).
 - The stripped function's real name and body are unknown; createReadThread is a guess that only needs to reference readThreadStack.
 
