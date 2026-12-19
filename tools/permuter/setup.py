@@ -75,6 +75,16 @@ def assemble_target(asm, fn, out):
                            "-o", str(out), str(s_path)])
 
 
+def exe_prefix():
+    """Windows runs the .exe tools directly; elsewhere they go through wibo, as in the build."""
+    if sys.platform == "win32":
+        return ""
+    wibo = REPO / "build" / "tools" / "wibo"
+    if not wibo.exists():
+        raise SystemExit(f"{wibo.relative_to(REPO).as_posix()} not found (run python configure.py and ninja first)")
+    return f'"{wibo.as_posix()}" '
+
+
 def main():
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
@@ -84,19 +94,22 @@ def main():
     d.mkdir(parents=True, exist_ok=True)
 
     mwcc = REPO / "build" / "compilers" / mw / "mwcceppc.exe"
-    subprocess.check_call(f'"{mwcc}" {cflags} -E -P {src} -o "{d / "full.i"}"', cwd=REPO, shell=True)
+    run = exe_prefix()
+    subprocess.check_call(f'{run}"{mwcc}" {cflags} -E -P {src} -o "{d / "full.i"}"', cwd=REPO, shell=True)
     subprocess.check_call([sys.executable, str(TOOLS / "prep_base.py"), str(d / "full.i"), str(d / "base.c"), fn, *helpers])
 
     wrap = f'"{(REPO / "build" / "tools" / "sjiswrap.exe").as_posix()}" ' if sjis else ""
+    wrap = run + wrap
     (d / "compile.sh").write_text(
         "#!/bin/bash\n"
         "# called by decomp-permuter as: compile.sh in.c -o out.o (input is already preprocessed)\n"
         f'exec {wrap}"{mwcc.as_posix()}" {cflags} -c "$1" -o "$3"\n',
         encoding="utf-8", newline="\n")
     assemble_target(find_asm(src), fn, d / "target.o")
+    python = "python" if sys.platform == "win32" else Path(sys.executable).as_posix()
     (d / "settings.toml").write_text(
         f'func_name = "{fn}"\ncompiler_type = "mwcc"\n'
-        f'objdump_command = "python {(TOOLS / "objdump_norm.py").as_posix()}"\n',
+        f'objdump_command = "{python} {(TOOLS / "objdump_norm.py").as_posix()}"\n',
         encoding="utf-8", newline="\n")
     print(f"made {d.relative_to(REPO).as_posix()} ({mw}{', sjiswrap' if sjis else ''})")
 

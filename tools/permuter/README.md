@@ -17,6 +17,8 @@
 
 It runs on native Windows Python (3.13 tested), and `-j` works. WSL isn't needed.
 
+On Linux, `setup.py` runs the compiler through `build/tools/wibo` as the build does, and points `settings.toml` at the Python that ran it, so use `python3` in the commands below.
+
 ## Make a directory for a function
 
 From the repo root, after `ninja`:
