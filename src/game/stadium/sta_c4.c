@@ -258,8 +258,13 @@ typedef struct _GardenCameraSlot {
 
 static GardenHitFn lbl_3_data_1BA88[4] = { fn_3_F9E78, fn_3_F99F0, fn_3_F976C, fn_3_F9B9C };
 
-// The loader walks GARDEN_BLOCK_COUNT objects over this table, so its last two
-// reads land on the object type list and the first camera slot that follow it.
+// One entry per stadium object, indexed by object number. The loader builds
+// 16 blocks, 9 debris pieces (from the first DEBRIS entry), then at the SHADOW
+// entry one shadow object per block, placed from that block's entry, and
+// plain objects after that, with the fountain first. The rest of the table
+// is zero. Both the loader and the collision builder walk all
+// GARDEN_BLOCK_COUNT objects, so their last two reads go past the end into
+// gardenFileTypes and the first camera slot.
 static GardenBlockPlacement blocks[50] = {
     { -12.0f, -12.0f, 55.0f, 350.0f, GARDEN_BLOCK_MYSTERY, 1, 1, GARDEN_BLOCK_RANDOM },
     { 12.0f, -12.0f, 55.0f, 10.0f, GARDEN_BLOCK_MYSTERY, 1, 1, GARDEN_BLOCK_RANDOM },
@@ -289,7 +294,7 @@ static GardenBlockPlacement blocks[50] = {
     { 0.0f, 0.0f, 0.0f, 0.0f, GARDEN_BLOCK_SHADOW, 1, 9, GARDEN_BLOCK_RANDOM },
 };
 
-static u8 lbl_3_data_1BE80[0x11] = { 1, 2, 4, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 8, 9, 0, 0 };
+static u8 gardenFileTypes[] = { 1, 2, 4, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 8, 9, 0, 0 };
 
 static GardenCameraSlot lbl_3_data_1BE94[2] = {
     { 2, fn_3_FB3D8 },
@@ -546,7 +551,7 @@ void loadPeachGarden(void** files) {
     stadiumObjectCollision.updateFunc = fn_3_F8454;
     emitterPaused = TRUE;
     ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 17 * sizeof(u32));
-    processStadiumFileObjects(lbl_3_data_1BE80, 0x11, (u8*)files, ids);
+    processStadiumFileObjects(gardenFileTypes, sizeof(gardenFileTypes), (u8*)files, ids);
     sprayTexture = (u32)files[0];
     fn_80035750(files[ids[16]], files[ids[15]], 5);
     hitFxScene = (GardenHitFxScene*)insertSceneTask(fn_3_F8E20, 2);

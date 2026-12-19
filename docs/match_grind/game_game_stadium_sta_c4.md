@@ -23,7 +23,6 @@ dead ends (current code):
 next: the block-loop slot/i swap and crowd-loop k/pointer swap are colour order only; try the sta_c0 twin crowd form combined with declaration moves of k and wave, or a long permuter run (`python3 permuter.py -j 4 --best-only ../mssb-dtk/build/.match_grind/permuter/loadPeachGarden` after setup.py).
 
 ## Open questions
-- symbols.txt still has `blocks` as one 0x3FC object; the source now has blocks (0x3E8 at 0x1BA98) and the type list (0x11 at 0x1BE80). Section .data is 100%, but objdiff shows the `blocks` symbol at 99.01 until symbols.txt is split there.
 - The spray pause flag ends at .bss 0xB665. The use of the next four words at 0xB668 is unknown.
 - The loader sets objectCount to 52. The placement table holds 50 entries. The last two group reads overlap the object type list and first camera slot.
 - The first group reads the entries before vertexOffsets and hazardData. Confirm how the cleared allocation groups all four arrays.
