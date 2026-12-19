@@ -15,7 +15,7 @@ jobs:
     # This is a *private* build container holding the game files.
     # See docs/github_actions.md for more information.
     container:
-      image: ghcr.io/littlecoaks/littlecoaks-mssb-dtk-build:main
+      image: ghcr.io/projectrio/mssb-dtk-build:main
       credentials:
         username: ${{ github.actor }}
         # GHCR_TOKEN: optional classic token with read:packages, for when the
