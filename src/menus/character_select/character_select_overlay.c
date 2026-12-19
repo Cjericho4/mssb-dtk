@@ -16,6 +16,7 @@
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
+#include "main/frontend/menu_header.h"
 
 extern u8 *challengeState;
 extern u8 *menuWork;
@@ -158,12 +159,12 @@ void cssCheckSomethingAboutCharacters(void) {
     }
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         if (found) {
-            mode = 2;
+            mode = MENU_HEADER_CHARACTER_SELECT_SUPERSTARS;
         } else {
-            mode = 1;
+            mode = MENU_HEADER_CHARACTER_SELECT;
         }
     } else {
-        mode = 19;
+        mode = MENU_HEADER_CHALLENGE_CHARACTER_SELECT;
     }
     menuNumber[0] = mode;
     menuNumber[9] = menuNumber[8];

@@ -15,6 +15,7 @@
 #include "main/ui/File_0x80034cec.h"
 #include "game/match_setup/match_loading.h"
 #include "menus/menu_screen.h"
+#include "main/frontend/menu_header.h"
 
 extern u8 lbl_803CBBC4[8];
 extern u8 menuNumber[0x28];
@@ -90,14 +91,14 @@ void captainSelect_exitOverlay(void) {
         insertSceneTask(initMenuHeaderScene, 0);
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        menuNumber[0] = 0xD;
+        menuNumber[0] = MENU_HEADER_CHALLENGE_CAPTAIN_SELECT;
         menuNumber[9] = menuNumber[8];
-        menuNumber[8] = lbl_800FEF70[13].id;
+        menuNumber[8] = lbl_800FEF70[MENU_HEADER_CHALLENGE_CAPTAIN_SELECT].id;
         insertSceneTask(fn_8004E2EC, 0x3000);
     } else {
-        menuNumber[0] = 0;
+        menuNumber[0] = MENU_HEADER_CAPTAIN_SELECT;
         menuNumber[9] = menuNumber[8];
-        menuNumber[8] = lbl_800FEF70[0].id;
+        menuNumber[8] = lbl_800FEF70[MENU_HEADER_CAPTAIN_SELECT].id;
         insertSceneTask(fn_8004F964, 0x3000);
     }
 }

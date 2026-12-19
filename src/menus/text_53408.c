@@ -15,6 +15,7 @@
 #include "HugeAnimStruct.h"
 #include "menus/menu_screen.h"
 #include "main/ui/scene_transition.h"
+#include "main/frontend/menu_header.h"
 
 // Local prototypes and externs for symbols owned by other units.
 extern u8 *menuControlVariables;
@@ -104,7 +105,7 @@ extern LargeMenuTable *largeMenuTable;
 void fn_2_54890(void) {
     MenuTableTask *item;
 
-    menuNumber[0] = 0x5C;
+    menuNumber[0] = MENU_HEADER_DICTIONARY;
     menuNumber[9] = menuNumber[8];
     menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x5C8);
     insertSceneTask(initMenuHeaderScene, 0);

@@ -9,6 +9,7 @@
 #include "menus/text_44F14.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/menu_work.h"
+#include "main/frontend/menu_header.h"
 
 typedef struct MenuFlowItem {
     void (*func)(void);
@@ -221,8 +222,8 @@ void fn_2_3AF08(void) {
         *UI(0x267E) = TRUE;
         menuNumber[3] = challengeState->difficulty;
         insertSceneTask(initMenuHeaderScene, 0);
-        menuNumber[0] = 14;
-        setMenu(14);
+        menuNumber[0] = MENU_HEADER_CHALLENGE_PLAYER_GROWTH;
+        setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
         changeScene(SCENE_TRANSITION_FADE_IN, 6);
         item->phase = 3;
         break;
@@ -289,7 +290,7 @@ void fn_2_3AF08(void) {
         break;
     case 10:
         item->timer = 30;
-        setMenu(15);
+        setMenu(MENU_HEADER_CHALLENGE_ITEM_HISTORY);
         *UI(0x267D) = TRUE;
         item->phase = 11;
         break;
@@ -304,7 +305,7 @@ void fn_2_3AF08(void) {
             *UI(0x2867) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->timer = 30;
-            setMenu(14);
+            setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
             item->phase = 13;
         } else if (buttons & INPUT_TRIGGER_R) {
             WORK_S16(0x7730) = 6;
@@ -312,7 +313,7 @@ void fn_2_3AF08(void) {
             *UI(0x2867) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->timer = 30;
-            setMenu(14);
+            setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
             item->phase = 13;
         } else if (buttons & INPUT_BUTTON_B) {
             *UI(0x2867) = TRUE;
@@ -509,18 +510,18 @@ void fn_2_399C0(void) {
             if (*WORK(0x78F8) == TRUE) {
                 if (*(s8 *)WORK(0x7843) == 0) {
                     if (settings->someChallengeModeFlag == TRUE) {
-                        setMenu(40);
+                        setMenu(MENU_HEADER_CHALLENGE_ALL_JOINED_MERCY);
                     } else {
-                        setMenu(39);
+                        setMenu(MENU_HEADER_CHALLENGE_PLAYERS_JOINED);
                     }
                 }
                 playMenuSound(57);
             } else if (*(s8 *)WORK(0x7843) == 0) {
-                setMenu(41);
+                setMenu(MENU_HEADER_CHALLENGE_NONE_JOINED);
             } else if (*(s8 *)WORK(0x7843) == 1) {
-                setMenu(42);
+                setMenu(MENU_HEADER_CHALLENGE_GAME_LOST);
             } else {
-                setMenu(42);
+                setMenu(MENU_HEADER_CHALLENGE_GAME_LOST);
             }
             *WORK(0x78F6) = FALSE;
         } else {

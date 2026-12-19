@@ -28,6 +28,7 @@
 #include "main/frontend/File_0x8004e5b4.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
+#include "main/frontend/menu_header.h"
 
 extern u8 animRelated[0x124];
 extern u8 menuNumber[0x28];
@@ -210,7 +211,7 @@ void animationOrDrawingRelated(void) {
         if (animRelated[0xD9] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
             insertSceneTask(minigameHudBannerInit, 2);
             insertSceneTask(initMenuHeaderScene, 2);
-            menuNumber[0] = 0x3C;
+            menuNumber[0] = MENU_HEADER_PRACTICE_MENU;
             menuNumber[9] = menuNumber[8];
             menuNumber[8] = *(u16*)&lbl_800FEF70[0x3C8];
         }
@@ -222,7 +223,7 @@ void animationOrDrawingRelated(void) {
                 if (animRelated[0xBC] == 0) {
                     insertSceneTask(minigameHudSelectInfoInit, 2);
                 }
-                menuNumber[0] = 0x3C;
+                menuNumber[0] = MENU_HEADER_PRACTICE_MENU;
                 menuNumber[9] = menuNumber[8];
                 menuNumber[8] = *(u16*)&lbl_800FEF70[0x3C8];
             }
@@ -243,7 +244,7 @@ void animationOrDrawingRelated(void) {
             if (animRelated[0xBC] == 0) {
                 insertSceneTask(minigameHudSelectInfoInit, 2);
             }
-            menuNumber[0] = 0x3D;
+            menuNumber[0] = MENU_HEADER_PRACTICE_SUB_MENU;
             menuNumber[9] = menuNumber[8];
             menuNumber[8] = *(u16*)&lbl_800FEF70[0x3D8];
         }
@@ -256,7 +257,7 @@ void animationOrDrawingRelated(void) {
             }
             insertSceneTask(fn_80051D00, 2);
             insertSceneTask(practiceMenu_charSelect_init, 2);
-            menuNumber[0] = 0x3E;
+            menuNumber[0] = MENU_HEADER_PRACTICE_CHARACTER_SELECT;
             menuNumber[9] = menuNumber[8];
             menuNumber[8] = *(u16*)&lbl_800FEF70[0x3E8];
         }

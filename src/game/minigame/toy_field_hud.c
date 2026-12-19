@@ -21,6 +21,7 @@
 #include "main/frontend/File_0x8004cc18.h"
 #include "game/match_setup/pause_menu.h"
 #include "main/ui/scene_transition.h"
+#include "main/frontend/menu_header.h"
 
 extern u16 lbl_3_data_81FC[];
 extern u8 animRelated[0x124];
@@ -460,7 +461,7 @@ void fn_3_EDA3C(void) {
         animRelated[0xD9] == 0 && g_GameLogic.framesOfExitingToMenu == 0) {
         insertSceneTask(minigameHudBannerInit, 2);
         insertSceneTask(initMenuHeaderScene, 2);
-        SET_MENU(0x2E);
+        SET_MENU(MENU_HEADER_TOY_FIELD_CHARACTER_SELECT);
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_1 && g_GameLogic.framesInGameStatus_copy == 0) {
@@ -495,7 +496,7 @@ void fn_3_EDA3C(void) {
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_READY) {
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_2 && g_GameLogic.framesInGameStatus_copy == 1) {
             insertSceneTask(minigameHudHelpInit, 2);
-            SET_MENU(0x32);
+            SET_MENU(MENU_HEADER_TOY_FIELD_RULES);
             if (g_d_GameSettings.exhibitionMatchInd == 0 && animRelated[0xD9] == 0) {
                 insertSceneTask(minigameHudBannerInit, 2);
             }

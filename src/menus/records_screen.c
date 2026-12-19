@@ -22,6 +22,7 @@
 #include <string.h>
 #include "menus/menu_screen.h"
 #include "main/ui/scene_transition.h"
+#include "main/frontend/menu_header.h"
 
 typedef struct TextFadeRecord {
     TextHandleRec base;
@@ -2977,7 +2978,7 @@ void recordsScreen(void) {
 
     case 3:
         WA(0x162992) = 0;
-        menuNumber[0] = 0x53;
+        menuNumber[0] = MENU_HEADER_RECORDS;
         insertSceneTask(initMenuHeaderScene, 0);
         d = insertSceneTask(fn_2_5AE54, 0);
         NODE_U16(d, 0x1C) = 0;
@@ -3056,7 +3057,7 @@ void fn_2_5DC5C(void) {
 
     switch (WCH(0x32)) {
     case 0:
-        SET_MENU(0x53);
+        SET_MENU(MENU_HEADER_RECORDS);
         WCH(0x32) = 1;
         break;
 
@@ -4051,7 +4052,7 @@ void fn_2_5AFB0(void) {
 void fn_2_5AF24(void) {
     DrawingSceneStruct *item;
 
-    menuNumber[0] = 0x53;
+    menuNumber[0] = MENU_HEADER_RECORDS;
     insertSceneTask(initMenuHeaderScene, 0);
     item = insertSceneTask(fn_2_5AE54, 0);
     NODE_U16(item, 0x1C) = 0;

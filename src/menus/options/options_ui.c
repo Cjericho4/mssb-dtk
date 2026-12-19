@@ -9,6 +9,7 @@
 #include "main/text/text.h"
 #include "main/frontend/game_set_up_step.h"
 #include "menus/debug_menu_text.h"
+#include "main/frontend/menu_header.h"
 
 extern u8 *menuWork;
 DebugMenuText lbl_2_data_30918 = {
@@ -121,7 +122,7 @@ static inline BOOL stepStateIs(u8 state) {
 // .text:0x00096D20 size:0x74 mapped:0x806D5DB4
 void fn_2_96D20(void) {
     insertSceneTask(initMenuHeaderScene, 0x3000);
-    menuNumber[0] = 0x5B;
+    menuNumber[0] = MENU_HEADER_OPTIONS;
     menuNumber[9] = menuNumber[8];
     menuNumber[8] = lbl_800FEF70._5B8;
     insertSceneTask(fn_2_948B8, 0x3000);

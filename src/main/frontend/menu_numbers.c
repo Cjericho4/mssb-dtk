@@ -2,6 +2,7 @@
 #include "main/frontend/File_0x80056120.h"
 #include "main/system/scene_task_list.h"
 #include "static/UnknownHomes_Static.h"
+#include "main/frontend/menu_header.h"
 
 typedef struct MenuLabel {
     /* 0x0 */ u8 _0[8];
@@ -23,14 +24,14 @@ void updateMenuNumbers(void) {
     if (g_d_GameSettings._06 == 2) {
         insertSceneTask(initMenuHeaderScene, 0);
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-            SET_MENU(0x15);
+            SET_MENU(MENU_HEADER_CHALLENGE_CONTROL_SETTINGS);
         } else {
-            SET_MENU(7);
+            SET_MENU(MENU_HEADER_CONTROL_SETTINGS);
         }
     } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-        SET_MENU(0x14);
+        SET_MENU(MENU_HEADER_CHALLENGE_GAME_SETTINGS);
     } else {
-        SET_MENU(6);
+        SET_MENU(MENU_HEADER_GAME_SETTINGS);
     }
     insertSceneTask(newMenuRelated, 0x3000);
 }

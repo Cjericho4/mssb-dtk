@@ -9,6 +9,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
+#include "main/frontend/menu_header.h"
 
 typedef struct MenuLabel {
     /* 0x0 */ u8 _0[8];
@@ -100,13 +101,13 @@ void gameSettingsControllerInputs(u8 port) {
         GS[0x69] = GS[0x65];
         GS[0x65] = 0;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-            menuNumber[0] = 0x15;
+            menuNumber[0] = MENU_HEADER_CHALLENGE_CONTROL_SETTINGS;
             menuNumber[9] = menuNumber[8];
-            menuNumber[8] = lbl_800FEF70[0x15].label;
+            menuNumber[8] = lbl_800FEF70[MENU_HEADER_CHALLENGE_CONTROL_SETTINGS].label;
         } else {
-            menuNumber[0] = 0x7;
+            menuNumber[0] = MENU_HEADER_CONTROL_SETTINGS;
             menuNumber[9] = menuNumber[8];
-            menuNumber[8] = lbl_800FEF70[0x7].label;
+            menuNumber[8] = lbl_800FEF70[MENU_HEADER_CONTROL_SETTINGS].label;
         }
 
         updateCharacterSelectProcessCode(0, 0x2B);

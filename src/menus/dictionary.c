@@ -30,6 +30,7 @@
 #include "menus/menu_screen.h"
 #include "main/ui/scene_transition.h"
 #include "main/file/assets.h"
+#include "main/frontend/menu_header.h"
 
 extern u8 lbl_803C6CF8[];
 void relocateTextBank(void *bank);
@@ -1060,7 +1061,7 @@ void dictionaryScreen(void) {
         fn_2_6AB3C(0, &v, 0.0f);
         fn_2_72054(0, 0);
         WA(0x162992) = 0;
-        menuNumber[0] = 0x5C;
+        menuNumber[0] = MENU_HEADER_DICTIONARY;
         menuNumber[9] = menuNumber[8];
         menuNumber[8] = *(u16 *)&lbl_800FEF70[0x5C8];
         insertSceneTask(initMenuHeaderScene, 0);

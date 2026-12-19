@@ -21,6 +21,7 @@
 #include "main/ui/File_0x800363d8.h"
 #include "main/frontend/end_demo.h"
 #include "main/system/scene_task_list.h"
+#include "main/frontend/menu_header.h"
 
 // Drawing-script node of a pause-menu screen.
 typedef struct PauseMenuScene {
@@ -92,9 +93,9 @@ void animatePauseMenu(void) {
         if (pauseControl.state == 1) {
             insertSceneTask(initMenuHeaderScene, 0);
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-                SET_MENU(9);
+                SET_MENU(MENU_HEADER_PAUSE_CONTROLS);
             } else {
-                SET_MENU(0x1B);
+                SET_MENU(MENU_HEADER_CHALLENGE_PAUSE_CONTROLS);
             }
             insertSceneTask(pauseMenu_ControlsMenu, 2);
         }
@@ -110,16 +111,16 @@ void pauseMenu_openTeamManagement(void) {
         memset(menuNumber, 0, 0x28);
         switch (g_TeamManagement.teamMenuType[pauseControl.port]) {
         case TEAM_MENU_TYPE_FIELDER_SWAP:
-            SET_MENU(g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? 0x1C : 8);
+            SET_MENU(g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE ? MENU_HEADER_CHALLENGE_FIELDER_SWAP : MENU_HEADER_FIELDER_SWAP);
             break;
         case TEAM_MENU_TYPE_BATTER_SWAP:
-            SET_MENU(0xA);
+            SET_MENU(MENU_HEADER_BATTER_SWAP);
             break;
         case TEAM_MENU_TYPE_SCOUT_FLAGS:
-            SET_MENU(0x1E);
+            SET_MENU(MENU_HEADER_SCOUT_FLAGS);
             break;
         case TEAM_MENU_TYPE_STAR_MISSIONS:
-            SET_MENU(0x1F);
+            SET_MENU(MENU_HEADER_STAR_MISSIONS);
             break;
         }
         createTeamManagementScreen_inGame(0, g_GameLogic.teams[pauseControl.port], pauseControl.port);
