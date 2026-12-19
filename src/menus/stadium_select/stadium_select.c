@@ -453,18 +453,19 @@ void selectStadiumScreen(void) {
 
 // .text:0x00011340 size:0x358 mapped:0x806503D4
 void stadiumSelectControls(u8 idx) {
-    u8 flag;
     int cur;
     int r;
     s8 p;
     u16 input0;
     u16 input1;
     int v;
+    int next;
     int i;
     u8 rerolling;
     u8 mode;
     s8 *port;
     int *cursor;
+    u8 flag;
 
     flag = FALSE;
 
@@ -506,6 +507,8 @@ void stadiumSelectControls(u8 idx) {
         return;
     }
 
+    // Stepping right past the last stadium wraps back to the first one.
+    next = 0;
     input0 = Static_Stats_Tables.controllerInputs[idx].processedInput;
     input1 = Static_Stats_Tables.controllerInputs[idx].newInput;
 
@@ -524,10 +527,10 @@ void stadiumSelectControls(u8 idx) {
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
             v = menuCursors[0x11];
             v = v + 1;
-            if (v == 6) {
-                v = 0;
+            if (v != 6) {
+                next = v;
             }
-            menuCursors[0x11] = v;
+            menuCursors[0x11] = next;
             updateCharacterSelectProcessCode(0, 0x28);
             cursorSndFx(INPUT_BUTTON_RIGHT);
         }
