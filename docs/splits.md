@@ -2899,6 +2899,8 @@ GC/1.3.2 inflation bug (docs/common_bss.md) fits exactly:
 - `lbl_2_bss_B644` is one `u32` (`OSGetTick`) but takes `0x2314`; its group is
   not known.
 
+See the 2026-12-19 entry for the separate definition of `menuWorkBuffer`.
+
 Not applied. objdiff does not count common symbols, so owning these ranges takes
 the bytes out of the data total; it does not match them. A `Matching` owner
 needs `-common on` (as `replay_inputs.c` and `camera.c` in game.rel). A partial
@@ -3042,3 +3044,30 @@ moved, which this pass did not do.
   pool is in a different order. The target order probably comes from a
   dead-stripped function.
 - The common block from `0x803297E0`: objdiff does not score commons.
+
+## 2026-12-19 menu work buffer in menus.rel
+
+Define `menuWorkBuffer` in `menus/menu_work_buffer.c`. This data-only unit
+covers `.bss` from `0x1A8250` up to, but excluding, `0x33FB4C`.
+The Challenge, Records and Dictionary screens share the allocation.
+
+| Evidence | Layout |
+| --- | --- |
+| `challenge_initWork` at `.text+0x1C0D4`, `recordsScreen` and `dictionaryScreen` | All three clear `0x1978FC` bytes. The next symbol starts at `0x1A8250 + 0x1978FC = 0x33FB4C`. |
+| `fn_2_1C3A8` at `.text+0x1C3B8` | The byte load at `menuWork + 0x1978FB` reads the final byte. |
+| `fn_2_1A4C8` and `menuTables_reset` | The large table has 70 groups. The small table has 10. Each group holds 864 entries of 24 bytes each. |
+| The three screen entry points | `menuWork` and `largeMenuTable` point to the start. `smallMenuTable` points to offset `0x162998`. |
+| `challenge_playMovie2Task` | The cue frame at `+0x1976B0` advances when `fn_800AED24()` returns 1. The tick count at `+0x1976B4` advances on each playback update. The next two words hold the cue index and active flag. |
+| `challengeModeScreen` and `challenge_boardMain` | Both increment the word at `+0x1976C0`. |
+
+The 2026-12-17 common BSS analysis still applies. The data-only unit gives
+the shared buffer one definition in the existing ordinary `.bss` layout.
+It does not establish which original source file supplied a tentative
+definition. Keep the generated ranges `0xB644–0x1A8250` and
+`0x33FB4C–0x340DDC`. Do not treat the inflated size of `lbl_2_bss_1034C`
+as a second buffer. A future conversion to common symbols must account
+for the entire tail together.
+
+Check the addresses and sizes in `menus.plf` as well as the REL hash.
+The REL stores the size of the zero-initialized section. It does not
+store a copy of the workspace.

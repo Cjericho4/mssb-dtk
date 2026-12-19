@@ -1022,6 +1022,7 @@ config.libs = [
             Object(Matching, "menus/menu_camera.c"),
             Object(Matching, "menus/rep_11C0.c"),
             Object(Matching, "menus/options/options_ui.c"),
+            Object(Matching, "menus/menu_work_buffer.c"),
         ]
     ),
     Rel(

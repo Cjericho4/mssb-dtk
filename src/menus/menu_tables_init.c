@@ -1,64 +1,52 @@
 #include "menus/menu_tables_init.h"
+#include "menus/menu_work_buffer.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0730
 #include "header_rep_data.h"
 
-typedef struct {
-    u32 _00;
-    u16 _04;
-    u16 _06;
-    u16 _08;
-    u16 _0A;
-    u16 _0C;
-    u16 _0E;
-    u16 _10;
-    u16 _12;
-    u16 _14;
-} WorkRecord;
-
-extern WorkRecord (*smallMenuTable)[0x360];
-extern WorkRecord (*largeMenuTable)[0x360];
+extern SmallMenuTable *smallMenuTable;
+extern LargeMenuTable *largeMenuTable;
 extern u8 *menuWork;
 extern void *memset(void *dest, int val, size_t count);
 
 // .text:0x0001A4C8 size:0xCF4 mapped:0x8065955C
 void fn_2_1A4C8(void) {
-    WorkRecord *rec;
+    MenuEntry *rec;
     s32 outer;
     s32 j;
 
-    for (outer = 0; outer < 0x46; outer++) {
-        for (j = 0; j < 0x360; j++) {
-            rec = &largeMenuTable[outer][j];
-            rec->_04 = 0;
-            rec->_06 = 0;
-            rec->_10 = 0;
-            rec->_08 = 0;
-            rec->_0A = 0;
-            rec->_0C = 0;
-            rec->_0E = 0;
+    for (outer = 0; outer < LARGE_MENU_GROUPS; outer++) {
+        for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
+            rec = &largeMenuTable->entries[outer][j];
+            rec->state = 0;
+            rec->timer = 0;
+            rec->index = 0;
+            rec->slot = 0;
+            rec->row = 0;
+            rec->group = 0;
+            rec->handle = 0;
             rec->_12 = 0;
             rec->_14 = 0;
-            rec->_00 = 0;
+            rec->update = NULL;
         }
     }
-    for (outer = 0; outer < 0xA; outer++) {
-        for (j = 0; j < 0x360; j++) {
-            rec = &smallMenuTable[outer][j];
-            rec->_04 = 0;
-            rec->_06 = 0;
-            rec->_10 = 0;
-            rec->_08 = 0;
-            rec->_0A = 0;
-            rec->_0C = 0;
-            rec->_0E = 0;
+    for (outer = 0; outer < SMALL_MENU_GROUPS; outer++) {
+        for (j = 0; j < MENU_GROUP_CAPACITY; j++) {
+            rec = &smallMenuTable->entries[outer][j];
+            rec->state = 0;
+            rec->timer = 0;
+            rec->index = 0;
+            rec->slot = 0;
+            rec->row = 0;
+            rec->group = 0;
+            rec->handle = 0;
             rec->_12 = 0;
             rec->_14 = 0;
-            rec->_00 = 0;
+            rec->update = NULL;
         }
     }
 
-    *(u32 *)(menuWork + 0x195424) = 0;
-    *(u32 *)(menuWork + 0x195428) = 0;
+    ((MenuWorkBuffer *)menuWork)->memoryLow = 0;
+    ((MenuWorkBuffer *)menuWork)->memoryHigh = 0;
     memset(menuWork + 0x19542C, 0, 0x1E90);
     memset(menuWork + 0x1972BC, 0, 1);
     memset(menuWork + 0x1972BE, 0, 4);
@@ -97,10 +85,10 @@ void fn_2_1A4C8(void) {
     *(u32 *)(menuWork + 0x1976A0) = 0;
     *(u32 *)(menuWork + 0x1976A4) = 0;
     *(u32 *)(menuWork + 0x1976A8) = 0;
-    *(u32 *)(menuWork + 0x1976B0) = 0;
-    *(u32 *)(menuWork + 0x1976B4) = 0;
-    *(u32 *)(menuWork + 0x1976B8) = 0;
-    *(u32 *)(menuWork + 0x1976BC) = 0;
+    ((MenuWorkBuffer *)menuWork)->movieFrame = 0;
+    ((MenuWorkBuffer *)menuWork)->movieTicks = 0;
+    ((MenuWorkBuffer *)menuWork)->movieCueIndex = 0;
+    ((MenuWorkBuffer *)menuWork)->movieCueActive = FALSE;
     *(u16 *)(menuWork + 0x1976C4) = 0;
     *(u16 *)(menuWork + 0x1976C6) = 0;
     *(u16 *)(menuWork + 0x1976C8) = 0;
