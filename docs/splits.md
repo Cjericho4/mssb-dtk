@@ -3114,3 +3114,43 @@ light and animation group still needs evidence. A trial with four
 `StadiumLightInput` entries, the 0x204C-byte animation copy and
 `hugeAnimStruct` produced a first symbol of 0x51E0. Retail needs 0x51E4.
 Keep the first two symbols generated until the four bytes are explained.
+
+## 2026-12-19: Reproduce the menus common allocation
+
+This supersedes the ordinary BSS split above. Start the common tail at
+0x1034C. Keep 0xB644–0x1034C generated. The earlier groups still have
+uncertain owners. Use the same common storage mode as the game REL.
+The order of tentative definitions in each object determines the order
+of the linked symbols.
+
+| Range | Source | Evidence |
+|---|---|---|
+| 0x1034C–0x33FB4C | `menu_work_buffer.c` | GC/1.3.2 expands the team-star symbol. The camera, eight pointers and one workspace follow it. |
+| 0x33FB4C–0x33FBF0 | Two generated common objects | Keep the 0x80 and 0x24 allocations separate. |
+| 0x33FBF0–0x33FBF8 | `records_flags.c` | Records writes four flag bytes and clears the selector. `rep_0DE0.c` uses the flags for actor control and the selector for a table index. |
+| 0x33FBF8–0x340DDC | Six generated common objects | The first 0x4A4 bytes have no known owner. Keep the next five symbols at their original addresses. |
+
+`challenge_loadTeamStarModelTask` sets the texture at +4 and the file
+pointer at +8. The 0x510 input size follows from the group boundaries.
+The bytes from +0xC remain unknown. The camera writes a word at +0x58
+in `menu_camera.c`, so the block occupies 0x5C bytes.
+`challengeModeScreen` assigns the two tables, the Challenge state and
+its +0x1610 view, the unlock flags, the menu control and the workspace.
+Records assigns the saved records pointer.
+
+Check the common sizes in the object and the final addresses in
+`menus.plf`. The first allocation is
+`0x510 + 0x5C + 8 * 4 + 0x1978FC = 0x197E88`.
+This places the camera at 0x1A81D4 and the workspace at 0x1A8250.
+There is only one workspace.
+
+The same rule expands the first Records symbol from four bytes to five.
+The selector then starts at 0x33FBF5. Separate common objects place the
+selector at 0x33FBF8 and fail the REL checksum. The next aligned
+address after the selector is 0x33FBF8. Keep the remaining space
+unassigned there.
+
+Objdiff excludes common symbols. The DOL and menus conversions remove
+346,960 and 3,345,040 bytes from its denominator. The latter includes
+the 1,669,372 bytes previously scored for the workspace. Compare reports
+on the same ranges. Check the BSS addresses separately from the hashes.

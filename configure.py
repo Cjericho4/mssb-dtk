@@ -1024,7 +1024,8 @@ config.libs = [
             Object(Matching, "menus/menu_camera.c"),
             Object(Matching, "menus/rep_11C0.c"),
             Object(Matching, "menus/options/options_ui.c"),
-            Object(Matching, "menus/menu_work_buffer.c"),
+            Object(Matching, "menus/records_flags.c", extra_cflags=["-common on"]),
+            Object(Matching, "menus/menu_work_buffer.c", extra_cflags=["-common on"]),
         ]
     ),
     Rel(

@@ -6,6 +6,36 @@ Sections:
 	.data       type:data align:8
 	.bss        type:bss align:8
 
+menus/menu_work_buffer.c:
+	.bss        start:0x0001034C end:0x0033FB4C align:4 common
+
+common_bss_33FB4C.s:
+	.bss        start:0x0033FB4C end:0x0033FBCC align:4 common
+
+common_bss_33FBCC.s:
+	.bss        start:0x0033FBCC end:0x0033FBF0 align:4 common
+
+menus/records_flags.c:
+	.bss        start:0x0033FBF0 end:0x0033FBF8 align:4 common
+
+common_bss_33FBF8.s:
+	.bss        start:0x0033FBF8 end:0x0034009C align:4 common
+
+common_bss_34009C.s:
+	.bss        start:0x0034009C end:0x00340140 align:4 common
+
+common_bss_340140.s:
+	.bss        start:0x00340140 end:0x003401BC align:4 common
+
+common_bss_3401BC.s:
+	.bss        start:0x003401BC end:0x003401C0 align:4 common
+
+common_bss_3401C0.s:
+	.bss        start:0x003401C0 end:0x00340234 align:4 common
+
+common_bss_340234.s:
+	.bss        start:0x00340234 end:0x00340DDC align:4 common
+
 menus/menu_rel.c:
 	.text       start:0x00000000 end:0x00000110
 	.rodata     start:0x00000000 end:0x00000010
@@ -293,9 +323,6 @@ menus/challenge/challenge_map_objects.c:
 	.rodata     start:0x00001028 end:0x000010C0
 	.data       start:0x000307F0 end:0x00030918
 	.bss        start:0x0000B640 end:0x0000B644
-
-menus/menu_work_buffer.c:
-	.bss        start:0x001A8250 end:0x0033FB4C align:4
 
 menus/text_92394.c:
 	.text       start:0x00092394 end:0x000927C8

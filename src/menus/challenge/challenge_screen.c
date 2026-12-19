@@ -24,25 +24,18 @@
 #include "main/ui/scene_transition.h"
 #include "main/file/assets.h"
 
-extern u8 lbl_2_bss_1034C[];
 
 extern u8 *largeMenuTable;
 extern u8 *lbl_2_bss_1A823C;
 extern ChallengeState *challengeState;
 extern u8 *menuWork;
 
-typedef struct TeamStarTexture {
-    u8 _0[4];
-    void *texture;
-    u32 *file;
-} TeamStarTexture;
-
 extern u8 lbl_803C6CF8[];
 
 MatchFileDescriptor teamStarModelFileDescriptorMenus[1] = {
     { ASSET_PROP_TEAM_STAR },
 };
-TeamStarTexture *lbl_2_data_4BA0 = (TeamStarTexture *)lbl_2_bss_1034C;
+TeamStarTexture *lbl_2_data_4BA0 = &lbl_2_bss_1034C;
 GXColor lbl_2_data_4BA4 = { 0x11, 0x77, 0x55, 0x00 };
 u8 lbl_2_data_4BA8[0xC] = {
     0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x01, 0x02, 0x01, 0x00, 0x00,
@@ -971,7 +964,7 @@ void challenge_loadTeamStarModelTask(void) {
 
     switch (DRAW_STATE(node)) {
     case 0:
-        lbl_2_data_4BA0 = (TeamStarTexture *)lbl_2_bss_1034C;
+        lbl_2_data_4BA0 = &lbl_2_bss_1034C;
         lbl_2_data_4BA0->file = ARAMTransfer(teamStarModelFileDescriptorMenus, 0, 0, 0);
         DRAW_STATE(node) = 1;
         break;
