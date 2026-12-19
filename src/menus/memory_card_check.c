@@ -1,5 +1,6 @@
 #include "menus/memory_card_check.h"
 #include "main/mcard/mcard_message_box.h"
+#include "menus/menu_screen.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0CF0
 #include "header_rep_data.h"
 #include "menus/menu_boot.h"
@@ -63,7 +64,7 @@ void memoryCardCheckScreen(void) {
     case 6:
         switch (cardCheck.result) {
         case 2:
-            changeScreenVariables(1);
+            changeScreenVariables(MENU_SCREEN_TITLE);
             fn_8004CA08(-1);
             break;
         }

@@ -74,22 +74,22 @@ void drawStarProgressionMenu(MenuScene* scene) {
     if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].inGameMissionTracker[0].shownOnPauseMenu != 0) {
         descTextID = starMissionDisplayRules[requirementRow][0].textID;
     } else if (starMissionDisplayRules[requirementRow][0].minScoutRow <= g_Challenge.difficulty) {
-        descTextID = 0x1C5;
+        descTextID = TEXT_MENUS_STAR_MISSION_HIDDEN;
     } else {
-        descTextID = 0x1C6;
+        descTextID = TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY;
     }
 
     if (g_TeamManagement.challengeCheckStarsMenuSceneLoadingNumber == CHECK_STARS_SCENE_LOAD) {
-        g_TeamManagement.textBlocks[0] = text_initializeNewChannel((UnkText988Arg*)scene, 0x4F, 0, 0, charID + 8, 0);
-        g_TeamManagement.textBlocks[1] = text_initializeNewChannel((UnkText988Arg*)scene, 0x50, 1, 0,
+        g_TeamManagement.textBlocks[0] = text_initializeNewChannel((UnkText988Arg*)scene, 0x4F, 0, TEXT_BANK_MENUS, charID + TEXT_MENUS_CHARACTER_NAME_BASE, 0);
+        g_TeamManagement.textBlocks[1] = text_initializeNewChannel((UnkText988Arg*)scene, 0x50, 1, TEXT_BANK_MENUS,
             starRankTextIDs[characterStaticIndexes[charID].requirementRow] + challenge_getStarRank(g_TeamManagement.playerIndexNoVariants), 0);
-        g_TeamManagement.textBlocks[2] = text_initializeNewChannel((UnkText988Arg*)scene, 0x51, 0, 0, descTextID, 0);
+        g_TeamManagement.textBlocks[2] = text_initializeNewChannel((UnkText988Arg*)scene, 0x51, 0, TEXT_BANK_MENUS, descTextID, 0);
         screenTextArray.blocks[g_TeamManagement.textBlocks[2]].justify = 1;
     } else {
-        text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[0], 0, charID + 8);
-        text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[1], 0,
+        text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[0], TEXT_BANK_MENUS, charID + TEXT_MENUS_CHARACTER_NAME_BASE);
+        text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[1], TEXT_BANK_MENUS,
             starRankTextIDs[characterStaticIndexes[charID].requirementRow] + challenge_getStarRank(g_TeamManagement.playerIndexNoVariants));
-        text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[2], 0, descTextID);
+        text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[2], TEXT_BANK_MENUS, descTextID);
     }
 
     for (i = 0; i < g_TeamManagement.numberOfChallengeStarsForPlayer; i++) {

@@ -5,6 +5,7 @@
 #include "header_rep_data.h"
 #include "menus/debug_menu_text.h"
 #include "static/UnknownHomes_Static.h"
+#include "menus/menu_screen.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "main/system/scene_task_list.h"
@@ -50,9 +51,7 @@ typedef struct {
 /* One of the two draw buffers of a CapEntry. */
 typedef struct {
     /* 0x00 */ void *buffer;
-    /* 0x04 */ u8 _04[0x10];
-    /* 0x14 */ f32 scale;
-    /* 0x18 */ u8 _18[0x60 - 0x18];
+    /* 0x04 */ ActRelatedEffect effect;
     /* 0x60 */ s8 index;
     /* 0x61 */ s8 _61;
     /* 0x62 */ u8 _62[2];
@@ -128,6 +127,7 @@ typedef struct {
 #define HUGE_ANIM_OBJECT_T CapSlot
 #define HUGE_ANIM_RECORD_T CapEntry
 #include "HugeAnimStruct.h"
+#include "main/file/assets.h"
 extern CapSelectState capSelectState;
 extern u8 lbl_2_bss_100B4;
 extern u8 lbl_2_bss_1010C[0x58];
@@ -199,61 +199,62 @@ u32 lbl_2_data_2110[0xC3] = {
     0x3ECCCCCD, 0x3ECCCCCD, 0x3ECCCCCD,
 };
 
-ModelFileEntry lbl_2_data_241C[54] = {
-    { 0x0000040B, 0x4003C4B8, 0x0EAF7000, 0x000265A8 },
-    { 0x0000040B, 0x400431B4, 0x0EB1D800, 0x0002B22C },
-    { 0x0000040B, 0x400396A0, 0x0EB49000, 0x00026ED4 },
-    { 0x0000040B, 0x4003ED8C, 0x0EB70000, 0x00028C4C },
-    { 0x0000040B, 0x40036944, 0x0EB99000, 0x00022DF4 },
-    { 0x0000040B, 0x40039B44, 0x0EBBC000, 0x00026618 },
-    { 0x0000040B, 0x400320E4, 0x0EBE2800, 0x00021E2C },
-    { 0x0000040B, 0x40030878, 0x0EC04800, 0x0001DD80 },
-    { 0x0000040B, 0x4002D3C4, 0x0EC22800, 0x0001B3EC },
-    { 0x0000040B, 0x40035258, 0x0EC3E000, 0x000238DC },
-    { 0x0000040B, 0x40041ED0, 0x0EC62000, 0x00029B84 },
-    { 0x0000040B, 0x400414AC, 0x0EC8C000, 0x0002D160 },
-    { 0x0000040B, 0x4002E988, 0x0ECB9800, 0x0001E0BC },
-    { 0x0000040B, 0x4002FED0, 0x0ECD8000, 0x0001C398 },
-    { 0x0000040B, 0x4001FF28, 0x0ECF4800, 0x00015000 },
-    { 0x0000040B, 0x40032CF4, 0x0ED09800, 0x0001F4E4 },
-    { 0x0000040B, 0x40021EF4, 0x0ED29000, 0x00015114 },
-    { 0x0000040B, 0x40038998, 0x0ED3E800, 0x00023948 },
-    { 0x0000040B, 0x4001CE38, 0x0ED62800, 0x00011B30 },
-    { 0x0000040B, 0x40032FDC, 0x0ED74800, 0x00021154 },
-    { 0x0000040B, 0x4002ED24, 0x0ED96000, 0x0001E94C },
-    { 0x0000040B, 0x40031490, 0x0EDB5000, 0x0001F824 },
-    { 0x0000040B, 0x40030370, 0x0EDD5000, 0x0001EB70 },
-    { 0x0000040B, 0x40030370, 0x0EDF4000, 0x0001EB70 },
-    { 0x0000040B, 0x400246C0, 0x0EE13000, 0x00016D78 },
-    { 0x0000040B, 0x400244FC, 0x0EE2A000, 0x00016C4C },
-    { 0x0000040B, 0x400244FC, 0x0EE41000, 0x00016C78 },
-    { 0x0000040B, 0x40032428, 0x0EE58000, 0x0001F020 },
-    { 0x0000040B, 0x40036CD8, 0x0EE77800, 0x00023828 },
-    { 0x0000040B, 0x40029590, 0x0EE9B800, 0x000196B4 },
-    { 0x0000040B, 0x40029590, 0x0EEB5000, 0x00019400 },
-    { 0x0000040B, 0x40029590, 0x0EECE800, 0x00019304 },
-    { 0x0000040B, 0x40029590, 0x0EEE8000, 0x00019310 },
-    { 0x0000040B, 0x4002F524, 0x0EF01800, 0x0001E128 },
-    { 0x0000040B, 0x4002F520, 0x0EF20000, 0x0001E100 },
-    { 0x0000040B, 0x4002F520, 0x0EF3E800, 0x0001E0E4 },
-    { 0x0000040B, 0x4002F520, 0x0EF5D000, 0x0001E210 },
-    { 0x0000040B, 0x40024A18, 0x0EF7B800, 0x00016A9C },
-    { 0x0000040B, 0x40025E78, 0x0EF92800, 0x00019A98 },
-    { 0x0000040B, 0x4003B93C, 0x0EFAC800, 0x00027A9C },
-    { 0x0000040B, 0x40016318, 0x0EFD4800, 0x0000F7B8 },
-    { 0x0000040B, 0x4001BF1C, 0x0EFE4000, 0x00012754 },
-    { 0x0000040B, 0x40035468, 0x0EFF6800, 0x00023CE4 },
-    { 0x0000040B, 0x400357E0, 0x0F01A800, 0x00024580 },
-    { 0x0000040B, 0x40021C78, 0x0F03F000, 0x00015000 },
-    { 0x0000040B, 0x4001E814, 0x0F054000, 0x00012450 },
-    { 0x0000040B, 0x4001E814, 0x0F066800, 0x00012484 },
-    { 0x0000040B, 0x4001E814, 0x0F079000, 0x00012468 },
-    { 0x0000040B, 0x40029748, 0x0F08B800, 0x0001ABF4 },
-    { 0x0000040B, 0x400296E8, 0x0F0A6800, 0x0001AB78 },
-    { 0x0000040B, 0x4002A908, 0x0F0C1800, 0x0001BABC },
-    { 0x0000040B, 0x400296E8, 0x0F0DD800, 0x0001AB4C },
-    { 0x0000040B, 0x4002A7E8, 0x0F0F8800, 0x00019ACC },
-    { 0x0000040B, 0x4002A0E8, 0x0F112800, 0x0001981C },
+/* One Captain Select model per character, indexed by CHAR_ID. */
+ModelFileEntry CharacterCaptainSelectModelFiles[NUM_CHOOSABLE_CHARACTERS] = {
+    { ASSET_PROP_CAPTAIN_SELECT_MARIO },
+    { ASSET_PROP_CAPTAIN_SELECT_LUIGI },
+    { ASSET_PROP_CAPTAIN_SELECT_DONKEY_KONG },
+    { ASSET_PROP_CAPTAIN_SELECT_DIDDY_KONG },
+    { ASSET_PROP_CAPTAIN_SELECT_PEACH },
+    { ASSET_PROP_CAPTAIN_SELECT_DAISY },
+    { ASSET_PROP_CAPTAIN_SELECT_YOSHI },
+    { ASSET_PROP_CAPTAIN_SELECT_BABY_MARIO },
+    { ASSET_PROP_CAPTAIN_SELECT_BABY_LUIGI },
+    { ASSET_PROP_CAPTAIN_SELECT_BOWSER },
+    { ASSET_PROP_CAPTAIN_SELECT_WARIO },
+    { ASSET_PROP_CAPTAIN_SELECT_WALUIGI },
+    { ASSET_PROP_CAPTAIN_SELECT_KOOPA_TROOPA_GREEN },
+    { ASSET_PROP_CAPTAIN_SELECT_TOAD_RED },
+    { ASSET_PROP_CAPTAIN_SELECT_BOO },
+    { ASSET_PROP_CAPTAIN_SELECT_TOADETTE },
+    { ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_RED },
+    { ASSET_PROP_CAPTAIN_SELECT_BIRDO },
+    { ASSET_PROP_CAPTAIN_SELECT_MONTY_MOLE },
+    { ASSET_PROP_CAPTAIN_SELECT_BOWSER_JR },
+    { ASSET_PROP_CAPTAIN_SELECT_PARATROOPA_RED },
+    { ASSET_PROP_CAPTAIN_SELECT_PIANTA_BLUE },
+    { ASSET_PROP_CAPTAIN_SELECT_PIANTA_RED },
+    { ASSET_PROP_CAPTAIN_SELECT_PIANTA_YELLOW },
+    { ASSET_PROP_CAPTAIN_SELECT_NOKI_BLUE },
+    { ASSET_PROP_CAPTAIN_SELECT_NOKI_RED },
+    { ASSET_PROP_CAPTAIN_SELECT_NOKI_GREEN },
+    { ASSET_PROP_CAPTAIN_SELECT_HAMMER_BRO },
+    { ASSET_PROP_CAPTAIN_SELECT_TOADSWORTH },
+    { ASSET_PROP_CAPTAIN_SELECT_TOAD_BLUE },
+    { ASSET_PROP_CAPTAIN_SELECT_TOAD_YELLOW },
+    { ASSET_PROP_CAPTAIN_SELECT_TOAD_GREEN },
+    { ASSET_PROP_CAPTAIN_SELECT_TOAD_PURPLE },
+    { ASSET_PROP_CAPTAIN_SELECT_MAGIKOOPA_BLUE },
+    { ASSET_PROP_CAPTAIN_SELECT_MAGIKOOPA_RED },
+    { ASSET_PROP_CAPTAIN_SELECT_MAGIKOOPA_GREEN },
+    { ASSET_PROP_CAPTAIN_SELECT_MAGIKOOPA_YELLOW },
+    { ASSET_PROP_CAPTAIN_SELECT_KING_BOO },
+    { ASSET_PROP_CAPTAIN_SELECT_PETEY_PIRANHA },
+    { ASSET_PROP_CAPTAIN_SELECT_DIXIE_KONG },
+    { ASSET_PROP_CAPTAIN_SELECT_GOOMBA },
+    { ASSET_PROP_CAPTAIN_SELECT_PARAGOOMBA },
+    { ASSET_PROP_CAPTAIN_SELECT_KOOPA_TROOPA_RED },
+    { ASSET_PROP_CAPTAIN_SELECT_PARATROOPA_GREEN },
+    { ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_BLUE },
+    { ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_YELLOW },
+    { ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_GREEN },
+    { ASSET_PROP_CAPTAIN_SELECT_SHY_GUY_BLACK },
+    { ASSET_PROP_CAPTAIN_SELECT_DRY_BONES_GRAY },
+    { ASSET_PROP_CAPTAIN_SELECT_DRY_BONES_GREEN },
+    { ASSET_PROP_CAPTAIN_SELECT_DRY_BONES_RED },
+    { ASSET_PROP_CAPTAIN_SELECT_DRY_BONES_BLUE },
+    { ASSET_PROP_CAPTAIN_SELECT_FIRE_BRO },
+    { ASSET_PROP_CAPTAIN_SELECT_BOOMERANG_BRO },
 };
 
 ModelFileEntry *lbl_2_data_277C = CharacterHandFiles;
@@ -633,7 +634,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
         task->loadStep++;
         break;
     case 1:
-        ARAMTransfer(&lbl_2_data_241C[(s8)task->charIDs[task->index]], (s32)task->slot->files, 0, 0);
+        ARAMTransfer(&CharacterCaptainSelectModelFiles[(s8)task->charIDs[task->index]], (s32)task->slot->files, 0, 0);
         task->loadStep++;
         break;
     case 2:
@@ -648,7 +649,7 @@ void captainSelectLoad_transferModel(CapLoadTask *task) {
                 hugeAnimStruct.poolObjects[task->index].visible = task->showOnLoad != 0;
             }
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE || cpuCode != 0 ||
-                menuControlVariables->previousScreen == 5) {
+                menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU) {
                 fn_2_14BB8(task->index, 1);
             } else if (capSelectState.captainLocked[0] != 0) {
                 fn_2_14BB8(task->index, task->index != 0);
@@ -682,7 +683,7 @@ void fn_2_17C88(void) {
             if (i * 9 + j == CHAR_ID_MAX) {
                 goto done;
             }
-            size = lbl_2_data_241C[Static_Stats_Tables.characterStats[i][j].stats.CharID].sizeFlags & 0x0FFFFFFF;
+            size = CharacterCaptainSelectModelFiles[Static_Stats_Tables.characterStats[i][j].stats.CharID].sizeFlags & 0x0FFFFFFF;
             if (maxSize < size) {
                 maxSize = size;
             }
@@ -915,8 +916,8 @@ void captainSelectLoad_setupModel(u8 idx) {
         }
     }
     slot->entry->_CC = 1;
-    slot->entry->bufs[1].scale = 0.5f;
-    slot->entry->bufs[0].scale = 0.5f;
+    slot->entry->bufs[1].effect.ctl.f04 = 0.5f;
+    slot->entry->bufs[0].effect.ctl.f04 = 0.5f;
     switch (slot->charID) {
     case CHAR_ID_DK:
         fn_800638B4(slot, entry);
@@ -963,7 +964,7 @@ void fn_2_16DA8(void) {
         p[CAP_STATE_MODEL_LOAD_QUEUED] = 0;
         p--;
     } while (i-- != 0);
-    if (menuControlVariables->previousScreen == 5 || g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+    if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU || g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         capSelectState.showModelOnLoad[0] = TRUE;
         capSelectState.showModelOnLoad[1] = FALSE;
     } else {
@@ -1025,8 +1026,8 @@ void fn_2_16A98(s32 idx, s32 anim, u8 loop, s8 val, s16 frameScale, s32 unused, 
             actorRelated(obj->_2C + 4, 5, seq);
         }
         if (obj->entry != NULL && obj->entry->_CC != 0) {
-            actorRelated(obj->entry->bufs[1]._04, 5, seq);
-            actorRelated(obj->entry->bufs[0]._04, 5, seq);
+            actorRelated(&obj->entry->bufs[1].effect, 5, seq);
+            actorRelated(&obj->entry->bufs[0].effect, 5, seq);
         }
         if (idx < capSelectState.modelSlotCount) {
             void *bank = obj->_10[boneKind];

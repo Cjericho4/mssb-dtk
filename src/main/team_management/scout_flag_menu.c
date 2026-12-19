@@ -36,65 +36,82 @@ static inline void showScoutCaptain(MenuScene* scene, s32 slot) {
     scoutRecord(scene, slot)->frame = (Static_Stats_Tables.teamName[1] % 4) << 16;
 }
 
-void fn_80057CAC(void) {
-    MenuScene* scene = (MenuScene*)currentDrawingItem;
-    u8 flag = g_TeamManagement.scoutFlagMenuState;
+static inline void scoutFlagMenuOpen(MenuScene* scene) {
     s32 player;
-    s32 column;
     s32 done;
 
-    switch (flag) {
-    case SCOUT_FLAG_MENU_STATE_OPEN:
-        if (!g_TeamManagement.scoutFlagMenuStepStarted) {
-            scoutRecord(scene, 0)->playMode = UI_PLAY_FORWARD;
-            scoutRecord(scene, 1)->playMode = UI_PLAY_FORWARD;
-            for (player = 0; player < PLAYERS_PER_TEAM; player++) {
-                scoutPlayerRecord(scene, player, 0x17)->playMode = UI_PLAY_FORWARD;
-            }
-            g_TeamManagement.scoutFlagMenuStepStarted = TRUE;
+    if (!g_TeamManagement.scoutFlagMenuStepStarted) {
+        scoutRecord(scene, 0)->playMode = UI_PLAY_FORWARD;
+        scoutRecord(scene, 1)->playMode = UI_PLAY_FORWARD;
+        for (player = 0; player < PLAYERS_PER_TEAM; player++) {
+            scoutPlayerRecord(scene, player, 0x17)->playMode = UI_PLAY_FORWARD;
         }
-        if (g_TeamManagement.scoutFlagMenuStepStarted) {
-            done = 0;
-            done += checkUIRecordReachedFrame(scene, 0, 10) != FALSE;
-            if (done == 1) {
-                g_TeamManagement.scoutFlagMenuStepStarted = FALSE;
-                g_TeamManagement.scoutFlagMenuState = SCOUT_FLAG_MENU_STATE_SHOW_FLAGS;
+        g_TeamManagement.scoutFlagMenuStepStarted = TRUE;
+    }
+    if (g_TeamManagement.scoutFlagMenuStepStarted) {
+        done = 0;
+        done += checkUIRecordReachedFrame(scene, 0, 10) != FALSE;
+        if (done == 1) {
+            g_TeamManagement.scoutFlagMenuStepStarted = FALSE;
+            g_TeamManagement.scoutFlagMenuState = SCOUT_FLAG_MENU_STATE_SHOW_FLAGS;
+        }
+    }
+}
+
+static inline void scoutFlagMenuShowFlags(MenuScene* scene) {
+    s32 player;
+    s32 column;
+    BOOL playedFlag;
+
+    playedFlag = FALSE;
+    if (!g_TeamManagement.scoutFlagMenuStepStarted) {
+        for (player = 0; player < PLAYERS_PER_TEAM; player++) {
+            for (column = 0; column < g_TeamManagement.scoutFlagsAchieved[player]; column++) {
+                playedFlag = TRUE;
+                scoutGridRecord(scene, column, player * 5, 32)->playMode = UI_PLAY_FORWARD;
             }
         }
-        break;
-    case SCOUT_FLAG_MENU_STATE_SHOW_FLAGS:
-        flag = FALSE;
-        if (!g_TeamManagement.scoutFlagMenuStepStarted) {
-            for (player = 0; player < PLAYERS_PER_TEAM; player++) {
-                for (column = 0; column < g_TeamManagement.scoutFlagsAchieved[player]; column++) {
-                    flag = TRUE;
-                    scoutGridRecord(scene, column, player * 5, 32)->playMode = UI_PLAY_FORWARD;
-                }
-            }
-            if (flag) {
-                sndFXStartEx(0x1B1, 0x7F, 0x3F, SND_STUDIO_DEFAULT);
-            }
-            g_TeamManagement.scoutFlagMenuStepStarted = TRUE;
+        if ((u8)playedFlag != 0) {
+            sndFXStartEx(0x1B1, 0x7F, 0x3F, SND_STUDIO_DEFAULT);
         }
-        if (g_TeamManagement.scoutFlagMenuStepStarted) {
+        g_TeamManagement.scoutFlagMenuStepStarted = TRUE;
+    }
+    if (g_TeamManagement.scoutFlagMenuStepStarted) {
+        g_TeamManagement.scoutFlagMenuStepStarted = FALSE;
+        g_TeamManagement.scoutFlagMenuState = SCOUT_FLAG_MENU_STATE_IDLE;
+    }
+}
+
+static inline void scoutFlagMenuClose(MenuScene* scene) {
+    s32 done;
+
+    if (!g_TeamManagement.scoutFlagMenuStepStarted) {
+        scoutRecord(scene, 0)->playMode = UI_PLAY_BACKWARD;
+        g_TeamManagement.scoutFlagMenuStepStarted = TRUE;
+    }
+    if (g_TeamManagement.scoutFlagMenuStepStarted) {
+        done = 0;
+        done += maybeCheckAndResetGrapicsElement(scene, 0, 0) != FALSE;
+        if (done == 1) {
+            g_TeamManagement.scoutFlagMenuRemoveRequested = TRUE;
             g_TeamManagement.scoutFlagMenuStepStarted = FALSE;
             g_TeamManagement.scoutFlagMenuState = SCOUT_FLAG_MENU_STATE_IDLE;
         }
+    }
+}
+
+void fn_80057CAC(void) {
+    MenuScene* scene = (MenuScene*)currentDrawingItem;
+
+    switch (g_TeamManagement.scoutFlagMenuState) {
+    case SCOUT_FLAG_MENU_STATE_OPEN:
+        scoutFlagMenuOpen(scene);
+        break;
+    case SCOUT_FLAG_MENU_STATE_SHOW_FLAGS:
+        scoutFlagMenuShowFlags(scene);
         break;
     case SCOUT_FLAG_MENU_STATE_CLOSE:
-        if (!g_TeamManagement.scoutFlagMenuStepStarted) {
-            scoutRecord(scene, 0)->playMode = UI_PLAY_BACKWARD;
-            g_TeamManagement.scoutFlagMenuStepStarted = TRUE;
-        }
-        if (g_TeamManagement.scoutFlagMenuStepStarted) {
-            done = 0;
-            done += maybeCheckAndResetGrapicsElement(scene, 0, 0) != FALSE;
-            if (done == 1) {
-                g_TeamManagement.scoutFlagMenuRemoveRequested = TRUE;
-                g_TeamManagement.scoutFlagMenuStepStarted = FALSE;
-                g_TeamManagement.scoutFlagMenuState = SCOUT_FLAG_MENU_STATE_IDLE;
-            }
-        }
+        scoutFlagMenuClose(scene);
         break;
     }
 

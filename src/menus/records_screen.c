@@ -20,6 +20,9 @@
 #include "Dolphin/vec.h"
 #include "Dolphin/mtx.h"
 #include <string.h>
+#include "menus/menu_screen.h"
+#include "main/ui/scene_transition.h"
+#include "main/frontend/menu_header.h"
 
 typedef struct TextFadeRecord {
     TextHandleRec base;
@@ -28,7 +31,7 @@ typedef struct TextFadeRecord {
 } TextFadeRecord;
 
 extern u8 *challengeState;
-extern E(u8, CHAR_ID) lbl_800E869C[32];
+extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 extern s16 lbl_2_data_2E80[][3];
 extern s16 lbl_2_data_20C38[];
 extern s16 lbl_2_data_20C58[];
@@ -44,7 +47,7 @@ extern struct {
     u8 _0[8];
     u16 label;
     u8 _A[6];
-} lbl_800FEF70[];
+} menuHeaderScreens[];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 lbl_2_data_20C68[];
@@ -96,7 +99,7 @@ void fn_2_1FF10(int arg0);
 void fn_2_1FF14(int arg0);
 void fn_2_1FF0C(int arg0);
 void addMenuDrawCallback(void);
-void changeScene(u8 scene, u16 arg1);
+void changeScene(u8 request, u16 duration);
 void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
 void menuTables_reset(void);
 void fn_2_904A8(void);
@@ -734,7 +737,7 @@ void fn_2_65E50(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2:
         load_Icon(scene, rec->handle, 1, 0x43, rec->unk10);
-        if ((s32)status->flags[lbl_800E869C[rec->unk10]] == 1) {
+        if ((s32)status->flags[recordsCharacterToCharID[rec->unk10]] == 1) {
             setRecFrame(scene, rec, 0);
         } else {
             setRecFrame(scene, rec, 1 << 16);
@@ -961,7 +964,7 @@ void fn_2_65C84(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 2:
-        if ((s32)status->flags[lbl_800E869C[rec->unk10]] == 1) {
+        if ((s32)status->flags[recordsCharacterToCharID[rec->unk10]] == 1) {
             setRecFlag2(scene, rec);
             setRecFrame(scene, rec, 3 << 16);
         } else {
@@ -1032,7 +1035,7 @@ void fn_2_65850(TextScene *scene, TextHandleRec *rec) {
         rec->state = 0x26;
         break;
     case 2:
-        if ((s32)status->flags[lbl_800E869C[rec->unk10]] != 0) {
+        if ((s32)status->flags[recordsCharacterToCharID[rec->unk10]] != 0) {
             clearRecFlag2(scene, rec);
         } else {
             setRecFlag2(scene, rec);
@@ -1106,11 +1109,11 @@ void fn_2_653D4(TextScene *scene, TextHandleRec *rec) {
     case 0:
         clearRecFlag2(scene, rec);
         fadeRecord->fade = 0;
-        fadeRecord->channel = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, rec->unk10, 2, 0x217, 0);
+        fadeRecord->channel = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, rec->unk10, TEXT_BANK_RECORDS, TEXT_RECORDS_CHARACTER_PROFILE_BASE, 0);
         rec->state = 0x26;
         break;
     case 2:
-        text_setPtrToWhereCharsAreStored(fadeRecord->channel, 2, menuWork->selectedCharacter + 0x217);
+        text_setPtrToWhereCharsAreStored(fadeRecord->channel, TEXT_BANK_RECORDS, menuWork->selectedCharacter + TEXT_RECORDS_CHARACTER_PROFILE_BASE);
         REC_TIMER(rec) = 8;
         rec->state = 3;
         break;
@@ -2029,7 +2032,7 @@ void fn_2_61468(TextScene *scene, TextHandleRec *rec) {
         break;
     case 2:
         load_Icon(scene, rec->handle, 1, 0x43, rec->unk10);
-        if ((s32)superstarFlagsPtr->starUnlocked[lbl_800E869C[rec->unk10]] == 1) {
+        if ((s32)superstarFlagsPtr->starUnlocked[recordsCharacterToCharID[rec->unk10]] == 1) {
             nodeSetFrame(nodeOf(scene, rec), 0);
         } else {
             nodeSetFrame(nodeOf(scene, rec), 0x10000);
@@ -2069,7 +2072,7 @@ void fn_2_612A8(TextScene *scene, TextHandleRec *rec) {
     case 0x25:
         break;
     case 2:
-        if ((s32)superstarFlagsPtr->starUnlocked[lbl_800E869C[rec->unk10]] == 1) {
+        if ((s32)superstarFlagsPtr->starUnlocked[recordsCharacterToCharID[rec->unk10]] == 1) {
             nodeShow(nodeOf(scene, rec));
             nodeSetPlayMode(nodeOf(scene, rec), 1);
         } else {
@@ -2109,7 +2112,7 @@ void fn_2_61104(TextScene *scene, TextHandleRec *rec) {
     case 0x25:
         break;
     case 2:
-        if ((s32)superstarFlagsPtr->starUnlocked[lbl_800E869C[rec->unk10]] == 1) {
+        if ((s32)superstarFlagsPtr->starUnlocked[recordsCharacterToCharID[rec->unk10]] == 1) {
             nodeHide(nodeOf(scene, rec));
         } else {
             nodeShow(nodeOf(scene, rec));
@@ -2722,9 +2725,9 @@ void fn_2_5EE34(void) {
     menuWork->_1972C0 = 1;
     resetGameStadiumStateOnExit();
     fn_80035B50(10);
-    if (screenTextArray.textBanks[2] != NULL) {
-        freeMemoryBlock(screenTextArray.textBanks[2]);
-        screenTextArray.textBanks[2] = NULL;
+    if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
+        freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
+        screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
     }
     lbl_2_bss_1A823C[0x34] = 0;
 }
@@ -2736,12 +2739,12 @@ void records_loadTextTask(void) {
 
     switch (state) {
     case 0:
-        screenTextArray.textBanks[2] = ARAMTransfer(recordsScreenTextFileDescriptor, 0, 1, 0);
+        screenTextArray.textBanks[TEXT_BANK_RECORDS] = ARAMTransfer(recordsScreenTextFileDescriptor, 0, 1, 0);
         ITEM_STATE(item) = 1;
         break;
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            relocateTextBank(screenTextArray.textBanks[2]);
+            relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             ITEM_STATE(item) = 2;
         }
         break;
@@ -2833,7 +2836,7 @@ void fn_2_5E84C(void) {
 #define SET_MENU(id)                                  \
     menuNumber[0] = (id);                             \
     menuNumber[9] = menuNumber[8];                    \
-    menuNumber[8] = lbl_800FEF70[(id)].label
+    menuNumber[8] = menuHeaderScreens[(id)].label
 
 static inline void updateRecordGridCursor(void) {
     E(u16, INPUT_BUTTON) pad = RECORD_PAD.rep;
@@ -2975,7 +2978,7 @@ void recordsScreen(void) {
 
     case 3:
         WA(0x162992) = 0;
-        menuNumber[0] = 0x53;
+        menuNumber[0] = MENU_HEADER_RECORDS;
         insertSceneTask(initMenuHeaderScene, 0);
         d = insertSceneTask(fn_2_5AE54, 0);
         NODE_U16(d, 0x1C) = 0;
@@ -3012,7 +3015,7 @@ void recordsScreen(void) {
         break;
 
     case 5:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         menuControlVariables->currentState = 6;
         break;
 
@@ -3036,13 +3039,13 @@ void recordsScreen(void) {
         menuWork->_1972C0 = 1;
         resetGameStadiumStateOnExit();
         fn_80035B50(10);
-        if (screenTextArray.textBanks[2] != NULL) {
-            freeMemoryBlock(screenTextArray.textBanks[2]);
-            screenTextArray.textBanks[2] = NULL;
+        if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
+            freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
+            screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
         }
         lbl_2_bss_1A823C[0x34] = 0;
         menuControlVariables->currentState = 0;
-        changeScreenVariables(5);
+        changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         WCH(0x32) = 0;
         break;
     }
@@ -3054,7 +3057,7 @@ void fn_2_5DC5C(void) {
 
     switch (WCH(0x32)) {
     case 0:
-        SET_MENU(0x53);
+        SET_MENU(MENU_HEADER_RECORDS);
         WCH(0x32) = 1;
         break;
 
@@ -3135,7 +3138,7 @@ void fn_2_5DC5C(void) {
 
     case 7:
         if (WAH(0x162600)-- == 0) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             WCH(0x32) = 8;
         }
         break;
@@ -3373,7 +3376,7 @@ void fn_2_5D26C(void) {
         break;
 
     case 20:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         for (i = 0; i < *(u16 *)(lbl_2_bss_340140 + 0x3078); i++) {
             fn_2_92654(i, 0);
         }
@@ -3556,7 +3559,7 @@ void fn_2_5CB5C(void) {
         break;
 
     case 15:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         WA(0x16283F) = 1;
         WA(0x162836) = 1;
         WA(0x162838) = 1;
@@ -3682,7 +3685,7 @@ void fn_2_5C5B8(void) {
         break;
 
     case 13:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         WA(0x16283A) = 1;
         WA(0x162836) = 1;
         WA(0x162838) = 1;
@@ -3851,7 +3854,7 @@ void fn_2_5B7DC(void) {
     case 16:
         break;
     case 17:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         WA(0x162839) = TRUE;
         WA(0x162836) = TRUE;
         WA(0x162838) = TRUE;
@@ -4024,7 +4027,7 @@ void fn_2_5AFB0(void) {
         break;
 
     case 15:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         WA(0x16283B) = 1;
         WA(0x16283C) = 1;
         WA(0x162836) = 1;
@@ -4049,7 +4052,7 @@ void fn_2_5AFB0(void) {
 void fn_2_5AF24(void) {
     DrawingSceneStruct *item;
 
-    menuNumber[0] = 0x53;
+    menuNumber[0] = MENU_HEADER_RECORDS;
     insertSceneTask(initMenuHeaderScene, 0);
     item = insertSceneTask(fn_2_5AE54, 0);
     NODE_U16(item, 0x1C) = 0;
@@ -4114,7 +4117,7 @@ void fn_2_5A224(void) {
         updateRecordGridCursor();
         pad = RECORD_PAD.trg;
         if (pad & INPUT_BUTTON_A) {
-            if (status->flags[lbl_800E869C[menuWork->selectedCharacter]] != 0) {
+            if (status->flags[recordsCharacterToCharID[menuWork->selectedCharacter]] != 0) {
                 WAH(0x162600) = 0x10;
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 WCH(0x32) = 13;
@@ -4250,7 +4253,7 @@ void fn_2_5A224(void) {
         WCH(0x32) = 2;
         break;
     case 22:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         WA(0x16283D) = 1;
         WA(0x162836) = 1;
         WA(0x162838) = 1;

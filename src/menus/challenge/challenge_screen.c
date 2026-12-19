@@ -20,6 +20,8 @@
 #include "menus/challenge/challenge_map_models.h"
 #include "HugeAnimStruct.h"
 #include "game/match_setup/match_loading.h"
+#include "main/ui/scene_transition.h"
+#include "main/file/assets.h"
 
 extern u8 lbl_2_bss_1034C[];
 
@@ -38,7 +40,7 @@ typedef struct TeamStarTexture {
 extern u8 lbl_803C6CF8[];
 
 MatchFileDescriptor teamStarModelFileDescriptorMenus[1] = {
-    { 0x0000040B, 0x40046100, 0x0E641000, 0x00024B48 },
+    { ASSET_PROP_TEAM_STAR },
 };
 TeamStarTexture *lbl_2_data_4BA0 = (TeamStarTexture *)lbl_2_bss_1034C;
 GXColor lbl_2_data_4BA4 = { 0x11, 0x77, 0x55, 0x00 };
@@ -548,9 +550,9 @@ void fn_2_1BFD0(void) {
         fn_2_4E928();
     }
     fn_2_4E94C();
-    if (screenTextArray.textBanks[4] != NULL) {
-        freeMemoryBlock(screenTextArray.textBanks[4]);
-        screenTextArray.textBanks[4] = NULL;
+    if (screenTextArray.textBanks[TEXT_BANK_CHALLENGE] != NULL) {
+        freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_CHALLENGE]);
+        screenTextArray.textBanks[TEXT_BANK_CHALLENGE] = NULL;
     }
     lbl_2_bss_1A823C[0x34] = 0;
 }
@@ -627,7 +629,7 @@ void challengeModeScreen(void) {
             SCENE_STATE = 12;
         } else {
             GXSetCopyClear(*(GXColor *)lbl_2_data_4BA8, 0xFFFFFF);
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             if (CHALLENGE->difficulty >= 3) {
                 if (loadMenuFont() == TRUE) {
                     SCENE_STATE = 5;

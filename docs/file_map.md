@@ -692,7 +692,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `libs/HVQM4/src/hvqm4dec.c` | `Unknown/File_0x800dfdd4.c` | med | the HVQM4 1.3 decoder (strings in movie.c, SDK function names); the SDK file name is unknown |
 | `src/debug/debug_menu.c` | `debug/rep_0010.c` | high | the debug.rel root menu: `debugMenu_init`/`debugMenu_update` launch the 10 tools; shared GX helpers `debugSetupVtxFormat`, `debugDrawGrid` |
 | `src/debug/stadium_viewer/collision_draw.c` | `debug/rep_00B0.c` | high | collision prims, boxes and test ray drawn as a GD display list ("Gd Buffer overflow:%d"); used only by the stadium viewer, shares `gStadiumView` with it |
-| `src/debug/stadium_viewer/stadium_viewer.c` | `debug/rep_0138.c` | high | root menu row 0: stadium/variant select (`StadiumFiles_debug_8D0`), fog editor, free camera, collision ray tool |
+| `src/debug/stadium_viewer/stadium_viewer.c` | `debug/rep_0138.c` | high | root menu row 0: stadium/variant select (`StadiumFiles_stadiumViewer`), fog editor, free camera, collision ray tool |
 | `src/debug/viewer_2d.c` | `debug/rep_0250.c` | high | root menu row 1: "2D VIEWER" (`DebugTexFiles` pages) and "MOVIE VIEWER" ("TEST MOVIE 0..2") |
 | `src/debug/sound_test.c` | `debug/rep_02A8.c` | high | root menu row 6: "Voice Test", "Voice Test2", "Training Se Test", "SE Test", "Surround Test" screens |
 | `src/debug/character_viewer.c` | `debug/rep_0610.c` | med | root menu row 2: character select over CHAR_ID, the 2052-row model/motion file table, motion categories, lights and camera pages; mostly a motion viewer |

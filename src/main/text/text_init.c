@@ -8,13 +8,13 @@ void initTextRendering(void) {
     u16* src;
     s32 i;
 
-    screenTextArray.textBanks[7] = (TextBank*)screenTextArray.textBanks[0]->strings;
-    screenTextArray.digitGlyphs = screenTextArray.textBanks[0]->strings[1];
-    screenTextArray.unk7F0 = screenTextArray.textBanks[0]->strings[2];
-    screenTextArray.unk7F8 = screenTextArray.textBanks[0]->strings[6];
-    screenTextArray.glyphBase = screenTextArray.textBanks[0]->strings[5];
+    screenTextArray.textBanks[TEXT_BANK_MENUS_SHIFTED] = (TextBank*)screenTextArray.textBanks[TEXT_BANK_MENUS]->strings;
+    screenTextArray.digitGlyphs = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[1];
+    screenTextArray.unk7F0 = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[2];
+    screenTextArray.unk7F8 = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[6];
+    screenTextArray.glyphBase = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[5];
 
-    src = screenTextArray.textBanks[7]->strings[6];
+    src = screenTextArray.textBanks[TEXT_BANK_MENUS_SHIFTED]->strings[6];
     i = 0;
     while (1) {
         if (src[i] == 0x4001) {

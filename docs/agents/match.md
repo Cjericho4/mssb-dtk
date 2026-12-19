@@ -23,6 +23,7 @@ One run = one source file (`src/**/*.c`), all of its functions below 100%. Fixes
 - Instruction and section detail: `build/tools/objdiff-cli diff -p . -u UNIT -o - --format json` (`objdiff-cli.exe` on Windows). Section % is at `left.sections[i].match_percent` (skip null entries); don't average function scores instead.
 - Keep context small: extract the numbers you need with a script, look at one function's diff at a time, and never read a whole unit's diff JSON.
 - `report generate` (used by `match_progress.py`) can fail project-wide while the per-unit diff still works; check each on its own.
+- Regression check for the whole project: save `build/GYQE01/report.json` (from `ninja all_source progress build/GYQE01/report.json`) before your first edit, then after your changes run `python tools/report_compare.py BEFORE.json build/GYQE01/report.json`. It must print `OK` with 0 regressed. It keys functions by address, so renames don't confuse it; `--same` expects zero change.
 
 ## Tools, in this order
 
@@ -37,12 +38,22 @@ One run = one source file (`src/**/*.c`), all of its functions below 100%. Fixes
 
 Run each with `--help` for usage.
 
+## Register-only differences
+
+When a function's instructions, order, stack slots and constants already match and only register numbers differ, statement and declaration orders are usually spent. Work through these, in order, and log each attempt in the checkpoint:
+
+1. **Inline helpers.** The original often called a small `static inline` accessor or vector helper whose inlined temporaries change the register numbering. Look for matched code that reads the same data and copy its helpers. The parameter type matters: `runner.c`'s `running_triggerSlideOrBodyCheck` matched only once its fielder getter took an `s32` index (`int` left one register pair swapped). Try the helper for one use as well as for all of them.
+2. **decomp-permuter.** For a function at about 98% or more with only register or ordering differences left. Set it up with `tools/permuter/README.md` and run a 5-minute test (`-j 4`). If the test finds a better candidate, copy it into the source by hand and confirm it in the real build: a lower permuter score doesn't always mean a higher objdiff %, because the permuter ignores literal-pool label names. Don't start long runs yourself: write the command into the checkpoint and say so in your report, so whoever started the run can leave it going overnight. Re-run `tools/permuter/setup.py` after any edit to the source or its headers.
+3. **Compiler version: skip it.** In 2026-12, building three register-swap functions with every GC/2.x and 3.x compiler changed none of them: 2.5 and 2.7 give the same code as 2.6, 2.0p1 breaks matched functions, and 3.0 breaks almost everything.
+
+A pragma probe (try one, learn from it, remove it) still helps to locate the cause: `opt_propagation off` fixing a swap means the original kept a value in its own variable.
+
 ## Hard rules
 
 - **Never revert with git** (checkout, restore, stash, reset, clean). The tree holds uncommitted work; a `git checkout` once destroyed a finished function. Undo your own edits by restoring the exact prior text. When a function reaches 100%, copy the `.c` to `build/.match_grind/` so a cut-off run can't lose it.
 - **No regressions.** Re-diff the whole unit after every change, and drop any change that lowers another function. If you edit a header, re-diff every unit that includes it.
 - **No compiler tricks in committed code.** No `#pragma`, `asm`, or per-file compiler flag (`extra_cflags`, `mw_version`, `-inline`, `-O`) to force a match. You may try one to learn what the original source looked like ("with dont_inline it matches → the original didn't inline this helper"), then remove it and find the source that matches. Exception: settings the original build provably used, such as `-cpp_exceptions on` for DOL units with extab or `mw_version="GC/1.2.5n"` for Dolphin SDK code; state the evidence in the checkpoint. Existing pragmas in `src/` are known debt (listed in `docs/matching/README.md`); don't add new ones.
-- **Modding-priority exception** (decided 2026-12-18): these files block Gecko codes and need to reach Matching soon: game/pitching/pitcher.c, game/baserunning/runner.c, game/fielding/fielder.c, menus/stadium_select/stadium_select.c, menus/character_select/character_select.c, main/team_management/team_management_screens.c. In them, once a function's source-shape leads are exhausted and logged, a `#pragma` may be committed to finish it. Scope it to that one function with `#pragma push` / `#pragma pop`, prefer the narrowest optimization switch that works, and add it to the known-debt list in `docs/matching/README.md` with the function name. No `asm` and no per-file flags. The pragma is debt to remove later.
+- **Modding-priority exception** (decided 2026-12-18): these files block Gecko codes and need to reach Matching soon: game/pitching/pitcher.c, game/baserunning/runner.c, game/fielding/fielder.c, menus/stadium_select/stadium_select.c, menus/character_select/character_select.c, main/team_management/team_management_screens.c. In them, once a function's source-shape leads, inline helpers and the permuter are exhausted and logged (see "Register-only differences"), a `#pragma` may be committed to finish it. Scope it to that one function with `#pragma push` / `#pragma pop`, prefer the narrowest optimization switch that works, and add it to the known-debt list in `docs/matching/README.md` with the function name. No `asm` and no per-file flags. The pragma is debt to remove later.
 - **No match narrative in source comments** (percentages, registers, "to match the target"). A comment explains the code to a reader, like the `SQRT2_LINKAGE` note in `batter.c`.
 - **Never invent a struct or array shape to make a byte count fit.** A documented gap beats a guess.
 - In objdiff JSON, `left` = target and `right` = ours. Say which side you mean whenever you compare.

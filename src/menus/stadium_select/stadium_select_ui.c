@@ -12,12 +12,15 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/ui/File_0x800363d8.h"
 #include "menus/css_work.h"
+#include "menus/menu_screen.h"
+#include "main/file/assets.h"
+#include "main/frontend/menu_header.h"
 
 extern Text00110Ctl *menuControlVariables;
 extern u8 menuNumber[0x28];
 extern u8 cardCheck[0x5C];
 extern GameSetUpStep gameSetUpStep;
-extern u8 lbl_800FEF70[0x5D0];
+extern u8 menuHeaderScreens[0x5D0];
 extern u8 lbl_803CBCD8[8];
 extern UIRecordDescriptor lbl_2_data_2B4DC[];
 extern int menuCursors[0x16];
@@ -105,23 +108,23 @@ static UIRecordDescriptor lbl_2_data_2E02C[] = {
     { UI_DESC_END },
 };
 
-static u32 lbl_2_data_2E1EC[][4] = {
-    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
-    { 0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 },
-    { 0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 },
-    { 0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC },
-    { 0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 },
-    { 0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 },
-    { 0x0000040B, 0x40016980, 0x0EA31000, 0x0000E700 },
-    { 0x0000040B, 0x40016980, 0x0EA3F800, 0x0000D64C },
-    { 0x0000040B, 0x40016980, 0x0EA4D000, 0x0000C900 },
-    { 0x0000040B, 0x40016980, 0x0EA5A000, 0x0000CFFC },
-    { 0x0000040B, 0x40016980, 0x0EA67000, 0x0000D720 },
-    { 0x0000040B, 0x40016980, 0x0EA74800, 0x0000D6CC },
-    { 0x0000040B, 0x40016980, 0x0EA82000, 0x0000D21C },
-    { 0x0000040B, 0x40016980, 0x0EA8F800, 0x0000D0BC },
-    { 0x0000040B, 0x40016980, 0x0EA9D000, 0x0000B544 },
-    { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 },
+static u32 MenuCommonTexFiles_stadiumSelectUI[][4] = {
+    { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
+    { ASSET_TEX_HELP_TEXT_PAGES },
+    { ASSET_TEX_OPTIONS_SCREEN_TEXT },
+    { ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS },
+    { ASSET_TEX_TEAM_NAME_LOGOS_MARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_LUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_PEACH },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DAISY },
+    { ASSET_TEX_TEAM_NAME_LOGOS_YOSHI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BIRDO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WALUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DONKEY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DIDDY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
 };
 static s8 lbl_2_data_2E2EC = -1;
 static s8 lbl_2_data_2E2ED = -1;
@@ -263,9 +266,9 @@ void fn_2_8515C(void) {
 
 // .text:0x00085108 size:0x54 mapped:0x806C419C
 void stadiumSelect_startScene(void) {
-    menuNumber[0] = 5;
+    menuNumber[0] = MENU_HEADER_STADIUM_SELECT;
     menuNumber[9] = menuNumber[8];
-    menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x58);
+    menuNumber[8] = *(u16 *)(menuHeaderScreens + 0x58);
     insertSceneTask(stadiumSelect_initSceneTask, 0x3000);
 }
 
@@ -337,7 +340,7 @@ void fn_2_845A8(void) {
     if (lbl_803CBCD8[4] == 0 && gameSetUpStep.currentCharacterSelectProcess[0] != 0x25 &&
         gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
         current = menuCursors[0x11];
-        if (menuControlVariables->currentScreen != 13 && cssWork.stadiumChosen == 0 && lbl_2_data_2E2EC == current &&
+        if (menuControlVariables->currentScreen != MENU_SCREEN_GAME_SETTINGS && cssWork.stadiumChosen == 0 && lbl_2_data_2E2EC == current &&
             lbl_2_data_2E2ED == -1) {
             if (superstarUnlocked[0xF5] == 0 && lbl_2_data_2DC84[current] == STADIUM_ID_BOWSERS_CASTLE) {
                 load_Icon(scene, 0, 1, 0x20, 0x12);
@@ -613,9 +616,9 @@ void stadiumSelect_startUiTasks(void) {
         insertSceneTask(initMenuHeaderScene, 0);
     }
     menuNumber[9] = menuNumber[8];
-    menuNumber[0] = 0xC;
-    menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0xC8);
-    if (menuControlVariables->previousScreen != 9) {
+    menuNumber[0] = MENU_HEADER_CHALLENGE_DIFFICULTY;
+    menuNumber[8] = *(u16 *)(menuHeaderScreens + 0xC8);
+    if (menuControlVariables->previousScreen != MENU_SCREEN_CAPTAIN_SELECT) {
         insertSceneTask(fn_2_82DE8, 0x3000);
     }
     insertSceneTask(fn_2_834F0, 0x3000);
@@ -769,7 +772,7 @@ void fn_2_82EC0(void) {
 
 // .text:0x00082E58 size:0x68 mapped:0x806C1EEC
 void css_startScreenTasks(void) {
-    if (menuControlVariables->previousScreen != 0xB &&
+    if (menuControlVariables->previousScreen != MENU_SCREEN_TEAM_MANAGEMENT &&
         g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         insertSceneTask(fn_2_82DE8, 0x3000);
     }

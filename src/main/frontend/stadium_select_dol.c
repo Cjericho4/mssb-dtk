@@ -16,7 +16,7 @@ void stadiumSelect(void) {
         return;
     }
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_8037169C[0x12] == 0) {
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
     }
     g_MatchInfo.unk36 = 1;
     g_MatchInfo.unk37 = g_MatchInfo.unk38;

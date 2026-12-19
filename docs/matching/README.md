@@ -47,7 +47,7 @@ These files already carry pragmas from earlier matching. Don't add new ones. Whe
 
 Added under the modding-priority exception in [../agents/match.md](../agents/match.md) to bring Gecko-code files to Matching. Each one is scoped to one function. Remove it when a source shape that matches without it turns up.
 
-- none at present
+(none yet)
 
 ## Hazard
 

@@ -1,4 +1,5 @@
 #include "menus/options/options_screen.h"
+#include "menus/menu_screen.h"
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_options_screen
 #include "header_rep_data.h"
@@ -107,7 +108,7 @@ void optionsScreen(void) {
         }
         OPTIONS.screen = OPTIONS_SCREEN_SETUP;
     case OPTIONS_SCREEN_SETUP:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         menuCursors[2] = 0;
         menuCursors[3] = 0;
         fn_2_96D20();
@@ -155,7 +156,7 @@ void optionsScreen(void) {
             OPTIONS.exitRequested = TRUE;
             OPTIONS.screen = OPTIONS_SCREEN_ENTER;
             menuNumber[0x26] = 1;
-            changeScreenVariables(5);
+            changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         }
         break;
     }

@@ -129,7 +129,7 @@ void useReplayInputs(void) {
         return;
     }
     if (g_Stats.playFrameCounter + 7 == g_Stats._0028 && g_Stats.replayReason != 2 && g_Stats.replayReason != 0xD) {
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
     }
     for (i = 0; i < 2; i++) {
         g_Controls[g_Stats.replayPort[i]].buttonInput = g_ReplayLogic[g_Stats.playFrameCounter].pad[i].buttonInput;

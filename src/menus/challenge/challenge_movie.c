@@ -6,6 +6,9 @@
 #include "Dolphin/pad.h"
 #include "menus/menu_work.h"
 #include "static/UnknownHomes_Static.h"
+#include "main/ui/scene_transition.h"
+#include "main/file/assets.h"
+#include "main/text/text.h"
 
 void restoreMenuHeapMarks(void);
 void saveMenuHeapMarks(void);
@@ -16,7 +19,7 @@ void menuTables_reset(void);
 void fn_2_245C8(void);
 void challengeScript_load(s32 arg);
 void challengeScript_runTask(void);
-void changeScene(u8 scene, u16 arg1);
+void changeScene(u8 request, u16 duration);
 BOOL fn_80068514(u32 frames, u32 target);
 BOOL fn_8006862C(u32 frames, u32 target);
 void playStream(u8 streamId);
@@ -71,8 +74,8 @@ const f32 lbl_2_rodata_7F0[2][10] = {
     {1.0f, 1.5707964f, 1.0f, -1.0f, 4.712389f, 3.1415927f, -1.0f, 0.0f, -1.0f, 1.0f},
 };
 
-MatchFileDescriptor movie2FileDescriptor = {0, 0x33452C, 0x5245800, 0x33452C};
-MatchFileDescriptor movie3FileDescriptor = {0, 0x1700804, 0x557A000, 0x1700804};
+MatchFileDescriptor movie2FileDescriptor = {ASSET_MOVIE_MOVIE2};
+MatchFileDescriptor movie3FileDescriptor = {ASSET_MOVIE_MOVIE3};
 s32 lbl_2_data_12190[] = {1, 0, 0x12, 0, 0, 0x6E, 0x16, 0, 0, -0x80, S32_MAX};
 MovieCallbackTable movieCueCallbacks = {
     lbl_2_data_12190,
@@ -186,8 +189,8 @@ void fn_2_379D0(void) {
     case 1: {
         GXColor clear = lbl_2_data_12270;
         GXSetCopyClear(clear, 0x00FFFFFF);
-        changeScene(1, 6);
-        menuMessage_init(4);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
+        menuMessage_init(TEXT_BANK_CHALLENGE);
         *(u8 *)(UI_1A8234() + 0x2992) = 0;
         *(u8 *)(UI_1A8230() + 0x2A86) = 0;
         menuTables_reset();
@@ -211,7 +214,7 @@ void fn_2_379D0(void) {
     case 4:
         if (ITEM_S16(item, 0x10) != 0) {
             if (movieWork.skipped) {
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 *(u8 *)(UI_1A8234() + 0x2838) = TRUE;
                 *(u8 *)(UI_1A8234() + 0x2839) = TRUE;
                 *(u8 *)(UI_1A8234() + 0x2835) = TRUE;
@@ -238,7 +241,7 @@ void fn_2_379D0(void) {
 
         if (ITEM_S16(item, 0x10) == 1) {
             WORK_BASE()[0x783F] = FALSE;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             *(u8 *)(UI_1A8234() + 0x2838) = TRUE;
             *(u8 *)(UI_1A8234() + 0x2839) = TRUE;
             *(u8 *)(UI_1A8234() + 0x2835) = TRUE;

@@ -9,6 +9,7 @@
 #include "game/UnknownHomes_Game.h"
 #include "static/UnknownHomes_Static.h"
 #include "musyx/musyx.h"
+#include "main/frontend/menu_header.h"
 
 typedef struct MenuLabel {
     /* 0x0 */ u8 _0[8];
@@ -24,7 +25,7 @@ extern u8 lbl_803C5EE0[0x18];
 u32 lbl_803CBCF0;
 extern u8 menuNumber[0x28];
 extern u8 lbl_800EFBA4[];
-extern MenuLabel lbl_800FEF70[];
+extern MenuLabel menuHeaderScreens[];
 
 void gameSettingsControllerInputs(u8 port) {
     s32 limit;
@@ -100,13 +101,13 @@ void gameSettingsControllerInputs(u8 port) {
         GS[0x69] = GS[0x65];
         GS[0x65] = 0;
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-            menuNumber[0] = 0x15;
+            menuNumber[0] = MENU_HEADER_CHALLENGE_CONTROL_SETTINGS;
             menuNumber[9] = menuNumber[8];
-            menuNumber[8] = lbl_800FEF70[0x15].label;
+            menuNumber[8] = menuHeaderScreens[MENU_HEADER_CHALLENGE_CONTROL_SETTINGS].label;
         } else {
-            menuNumber[0] = 0x7;
+            menuNumber[0] = MENU_HEADER_CONTROL_SETTINGS;
             menuNumber[9] = menuNumber[8];
-            menuNumber[8] = lbl_800FEF70[0x7].label;
+            menuNumber[8] = menuHeaderScreens[MENU_HEADER_CONTROL_SETTINGS].label;
         }
 
         updateCharacterSelectProcessCode(0, 0x2B);
@@ -126,7 +127,7 @@ void gameSettingsControllerInputs(u8 port) {
             maybeLoadsGameSoundFiles();
             GS[0x35] = 1;
         }
-        changeScene(0xF, 6);
+        changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
         gameSettings.step = 5;
         GS[0x34] = 1;
         sndFXRelated(0x100);

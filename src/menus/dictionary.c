@@ -27,6 +27,10 @@
 #include "main/sound/File_0x80021410.h"
 #include "main/system/memory_stack.h"
 #include "main/model/File_0x8001f228.h"
+#include "menus/menu_screen.h"
+#include "main/ui/scene_transition.h"
+#include "main/file/assets.h"
+#include "main/frontend/menu_header.h"
 
 extern u8 lbl_803C6CF8[];
 void relocateTextBank(void *bank);
@@ -43,7 +47,7 @@ extern u8 menuWorkBuffer[0x1978FC];
 extern u8 menuNumber[0x28];
 extern menuControlStruct *menuControlVariables;
 extern u8 lbl_800EFBA4[0x10];
-extern u8 lbl_800FEF70[0x5D0];
+extern u8 menuHeaderScreens[0x5D0];
 extern u8 lbl_8037169C[0x1C];
 
 extern void setTextSkipPorts(int arg0, int arg1, int arg2, int arg3);
@@ -56,7 +60,7 @@ extern void fn_2_72054(s32 arg0, s32 arg1);
 extern void initMenuHeaderScene(void);
 extern void menuList_moveCursor(s16 *arg0, s16 *arg1, s16 arg2, int arg3, int arg4);
 extern void stopMenuVoice2(void);
-extern void changeScene(u8 scene, u16 arg1);
+extern void changeScene(u8 request, u16 duration);
 extern void fn_2_47FF8(void);
 extern void fn_2_47CFC(void);
 extern void restoreMenuHeapMarks(void);
@@ -137,12 +141,12 @@ char lbl_2_data_1FF6C[12][2] = {
 };
 
 u32 recordsBookTexturesFileDescriptor[4] = {
-    0x0000040B, 0x4000A820, 0x18ED3800, 0x00003758,
+    ASSET_TEX_RECORDS_BOOK,
 };
 
 u32 RecordsBookFiles[2][4] = {
-    { 0x00000000, 0x00006526, 0x08EAE000, 0x00006528 },
-    { 0x0000040B, 0x40036CD8, 0x1945F800, 0x00023828 },
+    { ASSET_TEXT_RECORDS },
+    { ASSET_PROP_CHALLENGE_MAP_TOADSWORTH },
 };
 
 UIRecordDescriptor lbl_2_data_1FFB4[49] = {
@@ -479,12 +483,12 @@ void fn_2_56E8C(TextScene *scene, TextHandleRec *rec) {
     case 0:
         nodeHide(nodeOf(scene, rec));
         REC_S16(rec, 0x12) = 0;
-        REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, (u16)rec->unk10, 2,
+        REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, (u16)rec->unk10, TEXT_BANK_RECORDS,
                                                        0x215, 0);
         rec->state = 0x26;
         break;
     case 2:
-        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), 2, rec->unkA + 0x215);
+        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_RECORDS, rec->unkA + 0x215);
         nodeShow(nodeOf(scene, rec));
         rec->state = 3;
         break;
@@ -529,12 +533,12 @@ void fn_2_56C34(TextScene *scene, TextHandleRec *rec) {
     case 0:
         nodeHide(nodeOf(scene, rec));
         REC_S16(rec, 0x12) = 0;
-        REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, (u16)rec->unk10, 2,
+        REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, (u16)rec->unk10, TEXT_BANK_RECORDS,
                                                        0x213, 0);
         rec->state = 0x26;
         break;
     case 2:
-        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), 2, rec->unkA + 0x213);
+        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_RECORDS, rec->unkA + 0x213);
         nodeShow(nodeOf(scene, rec));
         rec->state = 3;
         break;
@@ -581,14 +585,14 @@ void fn_2_5699C(TextScene *scene, TextHandleRec *rec) {
     case 0:
         nodeHide(nodeOf(scene, rec));
         REC_S16(rec, 0x12) = 0;
-        REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, (u16)rec->unk10, 2,
+        REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, (u16)rec->unk10, TEXT_BANK_RECORDS,
                                                        0, 0);
         rec->state = 0x26;
         break;
     case 2:
-        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), 2, stringIndex);
+        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_RECORDS, stringIndex);
         nodeShow(nodeOf(scene, rec));
-        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), 2, stringIndex);
+        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_RECORDS, stringIndex);
         rec->state = 3;
         break;
     case 3:
@@ -602,7 +606,7 @@ void fn_2_5699C(TextScene *scene, TextHandleRec *rec) {
         }
         break;
     case 0x25:
-        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), 2, stringIndex);
+        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_RECORDS, stringIndex);
         rec->state = 0x25;
         break;
     case 5:
@@ -638,14 +642,14 @@ void fn_2_56688(TextScene *scene, TextHandleRec *rec) {
     case 0:
         nodeHide(nodeOf(scene, rec));
         REC_S16(rec, 0x12) = 0;
-        REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, (u16)rec->unk10, 2,
+        REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, (u16)rec->unk10, TEXT_BANK_RECORDS,
                                                        0, 1);
         rec->state = 0x26;
         break;
     case 2:
-        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), 2, stringIndex);
+        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_RECORDS, stringIndex);
         nodeShow(nodeOf(scene, rec));
-        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), 2, stringIndex);
+        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_RECORDS, stringIndex);
         rec->state = 3;
         break;
     case 3:
@@ -659,7 +663,7 @@ void fn_2_56688(TextScene *scene, TextHandleRec *rec) {
         }
         break;
     case 0x25:
-        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), 2, stringIndex);
+        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_RECORDS, stringIndex);
         rec->state = 0x25;
         break;
     case 5:
@@ -698,14 +702,14 @@ void fn_2_563C0(TextScene *scene, TextHandleRec *rec) {
     case 0:
         nodeHide(nodeOf(scene, rec));
         REC_S16(rec, 0x12) = 0;
-        REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, (u16)rec->unk10, 2,
+        REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, (u16)rec->unk10, TEXT_BANK_RECORDS,
                                                lbl_2_data_1FBB4[0], 0);
         rec->state = 0x26;
         break;
     case 2:
-        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), 2, stringIndex);
+        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_RECORDS, stringIndex);
         nodeShow(nodeOf(scene, rec));
-        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), 2, stringIndex);
+        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_RECORDS, stringIndex);
         rec->state = 3;
         break;
     case 3:
@@ -719,7 +723,7 @@ void fn_2_563C0(TextScene *scene, TextHandleRec *rec) {
         }
         break;
     case 0x25:
-        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), 2, stringIndex);
+        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_RECORDS, stringIndex);
         rec->state = 0x25;
         break;
     case 5:
@@ -951,9 +955,9 @@ void fn_2_55A40(void) {
     maybeLoadsGameSoundFiles();
     freeMemoryBlock(audioFileDescriptors.files[4]);
     fn_80035B50(10);
-    if (screenTextArray.textBanks[2] != NULL) {
-        freeMemoryBlock(screenTextArray.textBanks[2]);
-        screenTextArray.textBanks[2] = NULL;
+    if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
+        freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
+        screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
     }
     *(u8 *)(lbl_2_bss_1A823C + 0x34) = 0;
 }
@@ -1050,16 +1054,16 @@ void dictionaryScreen(void) {
 
     case 2:
         insertSceneTask(menuMusicTask, 2);
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         fn_2_6ACF4();
         insertSceneTask(fn_2_71F60, 2);
         v.x = v.y = v.z = 0.0f;
         fn_2_6AB3C(0, &v, 0.0f);
         fn_2_72054(0, 0);
         WA(0x162992) = 0;
-        menuNumber[0] = 0x5C;
+        menuNumber[0] = MENU_HEADER_DICTIONARY;
         menuNumber[9] = menuNumber[8];
-        menuNumber[8] = *(u16 *)&lbl_800FEF70[0x5C8];
+        menuNumber[8] = *(u16 *)&menuHeaderScreens[0x5C8];
         insertSceneTask(initMenuHeaderScene, 0);
         task = (MenuTableTask *)insertSceneTask(fn_2_5389C, 0);
         task->state = 0;
@@ -1236,7 +1240,7 @@ void dictionaryScreen(void) {
     case 16:
         if (WAH(0x162600)-- == 0) {
             stopMenuVoice2();
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             menuControlVariables->currentState = 0x11;
         }
         break;
@@ -1257,12 +1261,12 @@ void dictionaryScreen(void) {
         maybeLoadsGameSoundFiles();
         freeMemoryBlock(audioFileDescriptors.files[4]);
         fn_80035B50(10);
-        if (screenTextArray.textBanks[2] != NULL) {
-            freeMemoryBlock(screenTextArray.textBanks[2]);
-            screenTextArray.textBanks[2] = NULL;
+        if (screenTextArray.textBanks[TEXT_BANK_RECORDS] != NULL) {
+            freeMemoryBlock(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
+            screenTextArray.textBanks[TEXT_BANK_RECORDS] = NULL;
         }
         lbl_2_bss_1A823C[0x34] = 0;
-        changeScreenVariables(5);
+        changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         break;
 
     case 19:
@@ -1298,12 +1302,12 @@ void dictionary_loadTask(void) {
 
     switch (item->phase) {
     case 0:
-        screenTextArray.textBanks[2] = ARAMTransfer(RecordsBookFiles, 0, 1, 0);
+        screenTextArray.textBanks[TEXT_BANK_RECORDS] = ARAMTransfer(RecordsBookFiles, 0, 1, 0);
         item->phase = 1;
         break;
     case 1:
         if ((s8)lbl_803C6CF8[0x715] == TRUE) {
-            relocateTextBank(screenTextArray.textBanks[2]);
+            relocateTextBank(screenTextArray.textBanks[TEXT_BANK_RECORDS]);
             item->phase = 2;
         }
         break;

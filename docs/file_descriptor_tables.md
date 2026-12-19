@@ -20,6 +20,13 @@ contain (checked with the MSSB Editor, which decodes every file). Naming: `Pasca
 Confidence follows `docs/agents/label-symbols.md`: *code* = a function that reads it was found, *content* = named
 from what the files are, no reader found.
 
+A table with one record per character is indexed by `CHAR_ID` (`include/mssbTypes.h`) and named
+`Character<what>Files` (`CharacterFiles`, `CharacterHandFiles`, `CharacterCaptainSelectModelFiles`). Declare it with
+`NUM_CHOOSABLE_CHARACTERS` (times the records per character, as in `CharacterFiles[NUM_CHOOSABLE_CHARACTERS * 19]`).
+Stadium tables use `NUM_STADIUMS` the same way (`StadiumFiles[NUM_STADIUMS * 3]`, `StadiumPropFiles[NUM_STADIUMS]`).
+An index table that maps into one of these says what it maps (`recordsCharacterToCharID_menus`), and writes its
+values with the enum.
+
 Many of these sit inside a compiler data pool: code loads the pool base and adds an immediate, so only the base
 carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x5F4]` for what is named
 `MenuCommonTexFiles_text0323C` here, and why splitting the symbol does not change any match.
@@ -28,11 +35,12 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 
 | symbol | was | evidence | index / contents |
 |---|---|---|---|
-| `CharacterFiles` | `lbl_800F1D78` | code, high | [roster slot 0..53][track 0..18]. Roster slot order: Mario, Luigi, DK, Diddy, Peach, Daisy, Yoshi, Baby Mario, Baby Luigi, Bowser, Wario, Waluigi, Koopa(red), Toad(red), Boo, Toadette, Shy Guy(red), Birdo, Monty, Bowser Jr, Paratroopa(red), Pianta x3, Noki x3, Hammer Bro, Toadsworth, Toad x4, Magikoopa x4, King Boo, Petey, Dixie, Goomba, Paragoomba, Koopa(green), Paratroopa(green), Shy Guy x4, Dry Bones x4, Fire Bro, Boomerang Bro (not character id; id->slot goes through the table at 0x80108DB8). Track 0 = full-detail model pack (gpc+tpl), track 1 = low-detail model pack for distant cameras, tracks 2..18 = 17 animation banks. Track 8 is frequently the same-size shared bank (210656 bytes) and track 14 is a 15742-byte bank common to almost all slots. Variant slots reuse the base slot's anim entries (same entry ids) but have unique model entries. |
+| `CharacterFiles` | `lbl_800F1D78` | code, high | [roster slot 0..53][track 0..18]. Roster slot order: Mario, Luigi, DK, Diddy, Peach, Daisy, Yoshi, Baby Mario, Baby Luigi, Bowser, Wario, Waluigi, Koopa(green), Toad(red), Boo, Toadette, Shy Guy(red), Birdo, Monty, Bowser Jr, Paratroopa(red), Pianta x3, Noki x3, Hammer Bro, Toadsworth, Toad x4, Magikoopa x4, King Boo, Petey, Dixie, Goomba, Paragoomba, Koopa(red), Paratroopa(green), Shy Guy x4, Dry Bones x4, Fire Bro, Boomerang Bro (not character id; id->slot goes through the table at 0x80108DB8). Track 0 = full-detail model pack (gpc+tpl), track 1 = low-detail model pack for distant cameras, tracks 2..18 = 17 animation banks. Track 8 is frequently the same-size shared bank (210656 bytes) and track 14 is a 15742-byte bank common to almost all slots. Variant slots reuse the base slot's anim entries (same entry ids) but have unique model entries. |
 | `AramCharacterFiles` | `lbl_800EFD38` | code, medium | Four consecutive runs, lengths in lbl_803CB7E0: [0..53] by character slot id (54 slots; 0-32 model containers, 33-53 variant texture sets); [54..431] = 54 + charSlot*7 + item (item 0 L hand, 1 R hand, 2 L glove, 3 R glove, 4 batting, 5 pitching, 6 catching hand-pose track); [432..485] by character slot -> animation file (variants repeat the base entry id); [486..514] hand-pose event set id 0..28. |
 | `CharacterHandFiles` | `lbl_800F5D98` | code, medium | [character slot id 0..53][0 L hand (batting), 1 R hand (batting), 2 L glove, 3 R glove, 4 L hand (pitching), 5 R hand (pitching)] |
 | `CommonUIFiles_main` | `lbl_800EEFD0` | code, medium | Common UI file enum: 0 HUD text, 1 HUD frames, 2 controls screen, 3 results/ranking, 4 play-call text, 5 menu bars/cursors, 6-13 help screens 1-8, 14 practice icons, 15 text glyph sheets, 16 team logos (all), 17-28 team logos per captain (Mario, Luigi, Peach, Daisy, Yoshi, Birdo, Wario, Waluigi, DK, Diddy, Bowser, Bowser Jr.), 29 help text, 30 sky panoramas, 31 records book, 32 stadium previews, 33 options text, 34-35 title screen, 36 team-setup backgrounds, 37 dotted portraits, 38-44 blank textures, 45-61 loading tips. |
-| `BootSequenceFiles` | `lbl_801092C8` | code, medium | 0 = intro movie (movie1.HVQM4), 1 = boot screen textures |
+| `BootSequenceFiles` | `lbl_801092C8` | code, medium | the intro movie (movie1.HVQM4); the symbol now holds only this record |
+| `bootScreensFileDescriptor` | `lbl_801092D8` | code, high | single descriptor: health warning and Nintendo logo textures, loaded by fn_8006BE00 in boot_scenes.c |
 | `titleScreenTexturesFileDescriptor` | `lbl_801092E8` | code, medium | single descriptor |
 | `testTextFileDescriptor` | `lbl_80109044` | content, medium | single descriptor |
 | `BallModelFiles` | `lbl_800EE910` | code, high | index = (stadium == Toy Field): 0 normal ball/cursor props, 1 Toy Field ball |
@@ -44,7 +52,9 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 
 | symbol | was | evidence | index / contents |
 |---|---|---|---|
-| `CommonUIFiles_inGame` | `lbl_3_data_3D80` | code, medium | 0..61 common UI file enum (see commonUIFiles_main); 62 coin00 model, 63 ball_kage/shadow models, 64 text strings (23), 65 text strings (168), 66 p_machine00 (pitching machine). |
+| `CommonUIFiles_inGame` | `lbl_3_data_3D80` | code, medium | 0..61 common UI file enum (see commonUIFiles_main). The five records after it are `MinigameCommonFiles_matchLoading`. |
+| `MinigameCommonFiles_matchLoading` | `lbl_3_data_4160` | code, high | 0 coin, 1 ball shadow, 2 minigame description text (23 strings), 3 text strings (168), 4 pitching machine. The first three match `MinigameCommonFiles`; the minigame/Toy Field loader fn_3_59F40 reads [2] into text bank 6. |
+| `sequencedSongsPracticeFileDescriptor` | `lbl_3_data_3D70` | code, high | single descriptor: the one-song container loaded only by the practice loader fn_3_59C2C |
 | `CommonUIFiles_matchEnd` | `lbl_3_data_6130` | code, medium | Common UI file enum, same as commonUIFiles_main. |
 | `CommonUIFiles_pauseMenu` | `lbl_3_data_F538` | code, medium | Common UI file enum, same as commonUIFiles_main. |
 | `CommonUIFiles_practicePause` | `lbl_3_data_10598` | code, medium | Common UI file enum, same as commonUIFiles_main. |
@@ -84,6 +94,24 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 | `MenuCommonTexFiles_mainMenu` | split from `lbl_2_data_180` | content, medium | 0 sky/stadium background panoramas (1740), 1 help text pages (1739), 2 options text (1754), 3 team-name logos all captains (865), 4..15 team-name logos per captain: Mario, Luigi, Peach, Daisy, Yoshi, Birdo, Wario, Waluigi, DK, Diddy, Bowser, Bowser Jr (866-877) |
 | `MenuCommonTexFiles_text0323C` | split from `lbl_2_data_720` | code, high | same 16 slots as menuCommonTexFiles_mainMenu; code uses 0, 1 and 3 |
 | `MenuCommonTexFiles_captainSelect` | split from `lbl_2_data_19E8` | content, medium | same 16 slots as menuCommonTexFiles_* |
+| `CharacterChallengeMapModelFiles` | `lbl_2_data_2FA60` | code, high | [CHAR_ID], 54 records: each character's challenge-map model (`prop/challenge_map/`). fn_2_8E6A4 loads one for the records screen through `recordsCharacterToCharID_menus`. |
+| `recordsCharacterToCharID_menus` | `lbl_2_data_2FDC0` | code, high | index table, u32[32]: records screen character (`selectedCharacter`, one per character without colour variants) -> `CHAR_ID`. Same values as the DOL's `recordsCharacterToCharID`. |
+| `recordsCharacterToCharID` | `lbl_800E869C` | code, high | index table, u8[32] in the DOL: records character -> `CHAR_ID`, the same values as `recordsCharacterToCharID_menus`. Used by ball_water.c (`grandPrixBest`), challenge_board.c, challenge_map_models.c and records_screen.c. Named although its data sits in the auto-generated unit `auto_08_800E8300_data` (not 100% in a unit): the owner chose to name it anyway. |
+| `CharacterCaptainSelectModelFiles` | `lbl_2_data_241C` | code, high | [CHAR_ID], 54 records: each character's Captain Select model (`prop/captain_select/`). Indexed by `stats.CharID` and the load task's `charIDs`. |
+| `CharacterCaptainSelectModelFiles_text42BE8` | split from `lbl_2_data_12EC0` | code, medium | [CHAR_ID], 54 records: a partial copy of `CharacterCaptainSelectModelFiles` (slots 24-26, 29-47, 52-53 are Mario's model; the four Dry Bones slots are the gray one). rep_08E8.c reads it with a stride of 19, past its end. The two pointers after it are now `lbl_2_data_13220` / `lbl_2_data_13224`. |
+| `challengeMapTexturesFileDescriptorChallengeScript` | `lbl_2_data_1323C` | code, high | single descriptor: challenge map textures, read by the challenge script (fn_2_4EB64 in challenge_message.c) |
+| `MenuCommonTexFiles_teamSelect` | `lbl_2_data_18B4` | content, high | the 16 slots of `MenuCommonTexFiles_*`; unreferenced |
+| `MenuCommonTexFiles_stadiumSelect` | `lbl_2_data_1314` | content, high | the 16 slots; unreferenced |
+| `MenuCommonTexFiles_stadiumSelectUI` | `lbl_2_data_2E1EC` | content, high | the 16 slots; unreferenced |
+| `MenuCommonTexFiles_characterSelectOverlay` | `lbl_2_data_2A9B4` (C only, no symbols.txt entry) | content, high | the 16 slots; unreferenced |
+| `MenuCommonTexFiles_text744C8` | `lbl_2_data_2B3DC` | content, high | the 16 slots; unreferenced |
+| `MenuCommonTexFiles_titleScreen` | `lbl_2_data_302BC` | content, high | slot 0 only (sky panoramas); the rest follow as the three symbols below |
+| `helpTextFileDescriptorTitleScreen`, `optionsTextFileDescriptorTitleScreen` | `lbl_2_data_302CC`, `lbl_2_data_302DC` | content, high | slots 1 and 2 |
+| `TeamLogoFiles_titleScreen` | `lbl_2_data_302EC` | content, high | slots 3..15: 0 all captains, 1..12 per captain (Mario, Luigi, Peach, Daisy, Yoshi, Birdo, Wario, Waluigi, DK, Diddy, Bowser, Bowser Jr) |
+| `helpTextFileDescriptorMainMenu`, `optionsTextFileDescriptorMainMenu` | `lbl_2_data_454`, `lbl_2_data_464` | code, high | slots 1 and 2 after `MenuCommonTexFiles_mainMenu`; main_menu.c reads each |
+| `TeamLogoFiles_mainMenu` | `lbl_2_data_474` | code, high | slots 3..15, as `TeamLogoFiles_titleScreen` |
+| `HelpAndOptionsTextFiles_characterSelect` | `lbl_2_data_D24` | code, high | slots 1 and 2 after `MenuCommonTexFiles_text0323C`, read together |
+| `TeamLogoFiles_characterSelect` | `lbl_2_data_D44` | code, high | slots 3..15, as `TeamLogoFiles_titleScreen` |
 | `ChallengeMapSceneFiles` | split from `lbl_2_data_2ECE4` | code, medium | UI record list (ends with type 3), not a descriptor table; trailing pair: 0 = challenge map textures, 1 = sky panoramas |
 
 ## debug.rel
@@ -97,7 +125,7 @@ carries a relocation. That is why C in `src/` may still write `lbl_2_data_720[0x
 | `movie1FileDescriptorDebug` | split from `lbl_1_data_112D8` | code, medium | single descriptor |
 | `chainModelFileDescriptorDebug` | split from `lbl_1_data_104F4` | code, medium | single descriptor |
 | `teamStarModelFileDescriptorDebug` | split from `lbl_1_data_ADE0` | code, medium | single descriptor |
-| `StadiumFiles_debug_8D0` | split from `lbl_1_data_8C8` | content, medium | [stadium id][variant], same as StadiumFiles |
+| `StadiumFiles_stadiumViewer` | `StadiumFiles_debug_8D0` (C: `lbl_1_data_8D0`), split from `lbl_1_data_8C8` | code, high | [stadium id * 3 + variant], same as StadiumFiles; the stadium viewer loads `[item->index]` |
 | `DebugTexFiles` | split from `lbl_1_data_CC8` | content, medium | debug texture pack id 0..10 -> entries 878..888 in order |
 | `DebugBallFiles` | split from `lbl_1_data_2398` | code, medium | [2] ball.gpc and toy_ball.gpc packs, +0x8040 |
 | `HandPoseEventSetFiles_debug` | split from `lbl_1_data_2398` | code, medium | [30] copy of HandPoseEventSetFiles, +0x8060 |
@@ -111,16 +139,8 @@ Symbols that hold descriptors but were left alone, and why:
 - `lbl_1_data_196C` (debug): The name rests on content alone. The function that reads the table was never decompiled, and the 'debug-menu sound test' index meaning is a guess. The table is also not a copy of audioFileTable: it has 50 slots, some entries appear twice, and entry 77 is missing, so its purpose is unknown. Repo poli
 - `lbl_800E8AA8` (dol): The address is already named relFileTable (size 0x440) at config/GYQE01/symbols.txt:4161, so there is nothing to rename. The collision flag is only the symbol matching itself. The existing name stays per policy. No split: nobody verified that code references +0x30 or +0x60 separately.
 - `lbl_1_data_FB98` (debug): No rename is correct. Per the proposal (not re-checked here), the symbol mixes 63 descriptors with float and viewer data under one float-typed object, so a whole-symbol name would mislead. Split it first.
-- `lbl_2_data_12EC0` (menus): Same problem as lbl_2_data_241C: '_rep08E8' is an unprecedented split-file suffix. The object is also 0x368 bytes, 54 descriptors plus two trailing pointers, so an array name misdescribes it until it is split or typed as a struct. The scene is not identified. Keep the placeholder.
 - `lbl_1_data_F968` (debug): The facts check out: fn_1_1CBE4 indexes it by (u8)item+0x14 << 4 and calls ARAMTransfer, and the dossier shows 24 development test-model packs. The symbol is 0x1A0 bytes, though, and its last 0x20 bytes are function pointers. The data asm shows fn_1_26AF8 relocations inside it, not the fn_1_1ADA4 / 
-- `cursorToStadIDMapping` (menus): No rename; shrink to 8 bytes and add menuCommonTexFiles_stadiumSelect at +0x8 (no collision).
-- `lbl_2_data_15C8` (menus): Content-identical table; scene unknown so address qualifier is the honest choice. Note the qualifier is the blob address, sub-symbol lives at +0x2EC; blob label stays.
-- `lbl_2_data_2A3C0` (menus): Content-identical; address qualifier only, no scene guessed.
-- `lbl_2_data_2B3A4` (menus): Content-identical; address qualifier only. Blob label stays for +0..0x38.
-- `lbl_2_data_2E02C` (menus): Content-identical; address qualifier only. Blob label stays.
-- `lbl_2_data_2FFF8` (menus): Content-identical; address qualifier only.
-- `lbl_3_data_3D70` (game): The dossier confirms entry 29 is a one-song container. The name claims nothing beyond that.
 - `lbl_1_data_108F0` (debug): No rename. The symbol is a mixed object and needs a split first.
-- `lbl_2_data_1323C` (menus): The 'Common' qualifier is a guess because the scene of the loader-stub TU is unknown. Keep the placeholder.
-- `lbl_2_data_2E944` (menus): The meaning of the Vec data is inferred from its shape only. Split the symbol first; only the +0x60 descriptor (cup models) is identified.
 - `lbl_1_data_A940` (debug): No rename. It is a mixed struct with an unresolved first record.
+- `lbl_2_data_2E9A4` (menus, rep_0DE0.c): a single mushroom-cup model descriptor, unreferenced. The cup scene that rep_0DE0 draws is not identified yet, so the name would need a placeholder-file suffix. Proposal: `cupModelsFileDescriptor<Scene>` once rep_0DE0 is named.
+- The 16-slot `MenuCommonTexFiles_*` copies, the split `MenuCommonTexFiles_mainMenu` / `_text0323C` / `_titleScreen` pieces and the `TeamLogoFiles_*` pieces are one table in the original source, most likely a header compiled into each menus.rel file. The split follows the symbol boundaries dtk found, not the source.

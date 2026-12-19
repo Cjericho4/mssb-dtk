@@ -7,6 +7,7 @@
 #include "menus/text_44F14.h"
 #include "game/challenge/challenge_state.h"
 #include "menus/menu_work.h"
+#include "main/text/text.h"
 
 // Per-scene flow node: the DrawingSceneStruct fields that these functions use
 // are read at different offsets, so this local view names them directly.
@@ -39,7 +40,6 @@ extern SceneChangeState lbl_8037169C;
 BOOL fn_8006862C(u32 frames, u32 target);
 extern u8 *menuWork;
 s32 playMenuSound(int sfx);
-int initializeTextParameters(int, int, int, int, u8, int, int);
 extern u8 lbl_800EFBA4[];
 u32 sndFXStartEx(u16, u8, u8, u8);
 
@@ -89,7 +89,7 @@ void fn_2_397AC(void) {
                 cur->state = 3;
             }
         }
-        initializeTextParameters(4, 0x2DF, 100, 200, 9, -1, 0);
+        initializeTextParameters(TEXT_BANK_CHALLENGE, 0x2DF, 100, 200, 9, -1, 0);
         break;
     case 3:
         cur->timer = 16;
@@ -225,9 +225,9 @@ void fn_2_391B4(void) {
             }
         }
         if (cur->sub == 0) {
-            initializeTextParameters(4, 0x2E0, 100, 200, 9, -1, 0);
+            initializeTextParameters(TEXT_BANK_CHALLENGE, 0x2E0, 100, 200, 9, -1, 0);
         } else {
-            initializeTextParameters(4, challengeState->_4420[0] + 0x2ED, 100, 200, 9, -1, 0);
+            initializeTextParameters(TEXT_BANK_CHALLENGE, challengeState->_4420[0] + 0x2ED, 100, 200, 9, -1, 0);
         }
         break;
     case 3:
@@ -744,7 +744,7 @@ void fn_2_37D98(void) {
 
     switch (cur->state) {
     case 0:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         cur->timer = 0x26AE;
         cur->sub = 0;
         BSS_1A8234_U8(0x264B) = TRUE;
@@ -766,7 +766,7 @@ void fn_2_37D98(void) {
         }
         break;
     case 3:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         cur->state = 4;
         break;
     case 4:

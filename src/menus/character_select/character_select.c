@@ -29,6 +29,8 @@
 #include "main/sound/File_0x800628d4.h"
 #include "main/frontend/File_0x80050138.h"
 #include "main/system/memory_stack.h"
+#include "menus/menu_screen.h"
+#include "main/file/assets.h"
 
 void addOrRemoveCharacterToTeam(s32 team, s32 charID, BOOL add);
 void captainSelect_setModelVisible(int idx, int flag);
@@ -165,26 +167,26 @@ static char lbl_2_data_C94[4][0x20] = {
     "EASY      MODE", "NORMAL    MODE", "HARD      MODE", "VERY HARD MODE",
 };
 static MatchFileDescriptor MenuCommonTexFiles_text0323C[1] = {
-    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
+    { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
-static MatchFileDescriptor lbl_2_data_D24[2] = {
-    { 0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 },
-    { 0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 },
+static MatchFileDescriptor HelpAndOptionsTextFiles_characterSelect[2] = {
+    { ASSET_TEX_HELP_TEXT_PAGES },
+    { ASSET_TEX_OPTIONS_SCREEN_TEXT },
 };
-static MatchFileDescriptor lbl_2_data_D44[13] = {
-    { 0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC },
-    { 0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 },
-    { 0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 },
-    { 0x0000040B, 0x40016980, 0x0EA31000, 0x0000E700 },
-    { 0x0000040B, 0x40016980, 0x0EA3F800, 0x0000D64C },
-    { 0x0000040B, 0x40016980, 0x0EA4D000, 0x0000C900 },
-    { 0x0000040B, 0x40016980, 0x0EA5A000, 0x0000CFFC },
-    { 0x0000040B, 0x40016980, 0x0EA67000, 0x0000D720 },
-    { 0x0000040B, 0x40016980, 0x0EA74800, 0x0000D6CC },
-    { 0x0000040B, 0x40016980, 0x0EA82000, 0x0000D21C },
-    { 0x0000040B, 0x40016980, 0x0EA8F800, 0x0000D0BC },
-    { 0x0000040B, 0x40016980, 0x0EA9D000, 0x0000B544 },
-    { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 },
+static MatchFileDescriptor TeamLogoFiles_characterSelect[13] = {
+    { ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS },
+    { ASSET_TEX_TEAM_NAME_LOGOS_MARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_LUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_PEACH },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DAISY },
+    { ASSET_TEX_TEAM_NAME_LOGOS_YOSHI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BIRDO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WALUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DONKEY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DIDDY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
 };
 static u8 lbl_2_data_E14[40] = {
     2, 5, 4, 3, 8, 3, 4, 5, 2, 6, 0, 1, 8, 6, 7, 1, 2, 0, 7, 4,
@@ -221,7 +223,7 @@ static u8 lbl_2_bss_3A0[0x8];
 void teamSelectScreenMain(void) {
     switch (menuControlVariables->currentState) {
     case 0:
-        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE || menuControlVariables->previousScreen != 9) {
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE || menuControlVariables->previousScreen != MENU_SCREEN_CAPTAIN_SELECT) {
             menuControlVariables->currentState = 5;
         } else {
             g_TeamManagement.challengeLoadingNormalMatchInd = 0;
@@ -2310,7 +2312,7 @@ s32 fn_2_8780(s32 arg0) {
 // .text:0x000086EC size:0x94 mapped:0x80647780
 void css_reload(void) {
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && lbl_8037169C.done == 0) {
-        challenge_setTransitionScreenCharacterPortrait(10, (s8)lbl_2_data_3CE0[g_Challenge.opponentCaptain]);
+        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_IN, (s8)lbl_2_data_3CE0[g_Challenge.opponentCaptain]);
     }
     cssLoadingScreenRelated();
     cssResetRosterStruct();
@@ -2334,7 +2336,7 @@ void cssLoadingScreenRelated(void) {
     Static_Stats_Tables._48AD = 0;
     gameSetUpStep.screen = 2;
     memset(ports, 0xFF, sizeof(ports));
-    if (menuControlVariables->previousScreen == 9) {
+    if (menuControlVariables->previousScreen == MENU_SCREEN_CAPTAIN_SELECT) {
         gameSetUpStep.portCaptainSlot[0] = 0;
         gameSetUpStep.portCaptainSlot[1] = 1;
     } else {
@@ -2364,7 +2366,7 @@ void cssLoadingScreenRelated(void) {
     }
     cssCheckSomethingAboutCharacters();
     Static_Stats_Tables.sceneAlive = 0xFF;
-    if (menuControlVariables->previousScreen != 11 && g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
+    if (menuControlVariables->previousScreen != MENU_SCREEN_TEAM_MANAGEMENT && g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         cssWork.lineupCursor[0] = CSS_LINEUP_CURSOR_RANDOM;
         cssWork.lineupCursor[1] = CSS_LINEUP_CURSOR_RANDOM;
     } else {
@@ -2460,10 +2462,10 @@ void cssLoadingScreenRelated(void) {
             break;
         }
     }
-    if (menuControlVariables->previousScreen == 9) {
+    if (menuControlVariables->previousScreen == MENU_SCREEN_CAPTAIN_SELECT) {
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LOAD_FROM_CAPTAIN_SELECT);
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LOAD_FROM_CAPTAIN_SELECT);
-    } else if (menuControlVariables->previousScreen != 11 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+    } else if (menuControlVariables->previousScreen != MENU_SCREEN_TEAM_MANAGEMENT && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
         updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LOAD_FROM_CAPTAIN_SELECT);
         updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LOAD_FROM_CAPTAIN_SELECT);
     } else {
@@ -2475,7 +2477,7 @@ void cssLoadingScreenRelated(void) {
 
 // .text:0x00007D44 size:0x98 mapped:0x80646DD8
 void css_hideCaptainModels(void) {
-    if (menuControlVariables->previousScreen == 9) {
+    if (menuControlVariables->previousScreen == MENU_SCREEN_CAPTAIN_SELECT) {
         memset(&capSelectState, 0, sizeof(capSelectState));
     }
     ((u8 *)&Static_Stats_Tables)[0x4755] = 1;
@@ -2503,7 +2505,7 @@ void cssResetRosterStruct(void) {
     cssWork.swapSourceSlot[0] = FIELDING_POSITION_NONE;
     cssWork.readyAfterLineupEdit[1] = FALSE;
     cssWork.readyAfterLineupEdit[0] = FALSE;
-    if (menuControlVariables->previousScreen != 9) {
+    if (menuControlVariables->previousScreen != MENU_SCREEN_CAPTAIN_SELECT) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
             capSelectState.teamConfirmed[0] = TRUE;
             capSelectState.teamConfirmed[1] = TRUE;
@@ -2540,7 +2542,7 @@ void cssResetRosterStruct(void) {
             for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 cssHandedness[i] = Static_Stats_Tables.characterStats[i / 9][i % 9].stats.BattingStance + Static_Stats_Tables.characterStats[i / 9][i % 9].stats.FieldingArm * 2;
             }
-            if (menuControlVariables->previousScreen != 11 && g_TeamManagement.challengeLoadingNormalMatchInd == 0) {
+            if (menuControlVariables->previousScreen != MENU_SCREEN_TEAM_MANAGEMENT && g_TeamManagement.challengeLoadingNormalMatchInd == 0) {
                 for (i = 0; i < 9; i++) {
                     cssHandedness[g_Challenge.savedLineup[i].charID] = g_Challenge.savedLineup[i].handedness;
                 }
@@ -2608,11 +2610,11 @@ void cssUnloadScreen(void) {
             return;
         }
         cssWork.challengeFileLoadDone[1] = TRUE;
-        if (cssWork.challengeFileLoadDone[2] == FALSE && diskReadRelated(lbl_2_data_D24, 9) == 0) {
+        if (cssWork.challengeFileLoadDone[2] == FALSE && diskReadRelated(HelpAndOptionsTextFiles_characterSelect, 9) == 0) {
             return;
         }
         cssWork.challengeFileLoadDone[2] = TRUE;
-        if (cssWork.challengeFileLoadDone[3] == FALSE && diskReadRelated(lbl_2_data_D44, 0xF) == 0) {
+        if (cssWork.challengeFileLoadDone[3] == FALSE && diskReadRelated(TeamLogoFiles_characterSelect, 0xF) == 0) {
             return;
         }
         cssWork.challengeFileLoadDone[3] = TRUE;
@@ -2867,7 +2869,7 @@ void cssChangeScreens(void) {
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber[0x26] = 1;
             g_TeamManagement.loadMatchRelInd = 0;
-            changeScreenVariables(4);
+            changeScreenVariables(MENU_SCREEN_EXIT);
         } else {
             for (i = 0; i < 4; i++) {
                 cssWork.challengeFileLoadDone[i] = 0;
@@ -2878,7 +2880,7 @@ void cssChangeScreens(void) {
             gameSetUpStep.screen = 0;
             memset(gameSetUpStep.stepFlags[0], 0, sizeof(gameSetUpStep.stepFlags[0]));
             Static_Stats_Tables._48AF[2] = 1;
-            changeScreenVariables(11);
+            changeScreenVariables(MENU_SCREEN_TEAM_MANAGEMENT);
             for (i = 1; i < 9; i++) {
                 fn_80021AC0(0, i);
                 fn_80021AC0(1, i);
@@ -2897,7 +2899,7 @@ void cssChangeScreens(void) {
                 cursorPositions.roster.rosterSpotFilledInd[t][j] = FALSE;
             }
         }
-        changeScreenVariables(9);
+        changeScreenVariables(MENU_SCREEN_CAPTAIN_SELECT);
         menuControlVariables->previousState = 0;
     }
     setMemoryStackLo(Static_Stats_Tables._46E8[0]);
@@ -3823,7 +3825,7 @@ void cssTransitionToNewScreen_maybe(void) {
             lbl_803CBD24[4] = 0;
             updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_LEAVE);
             updateCharacterSelectProcessCode(1, CHAR_SELECT_PROCESS_CSS_LEAVE);
-            changeScene(0xF, 6);
+            changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
             lbl_2_bss_3A0[0] = 0;
             cssWork.returnToCaptainSelect = FALSE;
             lbl_2_bss_100B4 = 1;

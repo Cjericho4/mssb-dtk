@@ -8,6 +8,8 @@
 #include "menus/yd_step.h"
 #include "main/system/scene_task_list.h"
 #include "main/frontend/game_set_up_step.h"
+#include "menus/menu_screen.h"
+#include "main/file/assets.h"
 
 extern Text00110Ctl *menuControlVariables;
 extern GameSetUpStep gameSetUpStep;
@@ -24,7 +26,7 @@ void setStickDeadZone(s32 a, s32 b);
 u32 OSGetTick(void);
 void sndVolume(u8 volume, u16 time, u8 volGroup);
 
-AssetLoadInstructions rosterFileDescriptorMenus = { 0, { 0x46E0 }, 0x06CF8800, 0x46E0 };
+AssetLoadInstructions rosterFileDescriptorMenus = { ASSET_DATA_CHARACTER_STATS_AND_LINEUPS };
 
 #define OBJ_U8(obj, off) (*((u8 *)(obj) + (off)))
 #define NODE_U16(node, off) (*(u16 *)((u8 *)(node) + (off)))
@@ -35,7 +37,7 @@ void menuRel_startInputTasks(void) {
     insertSceneTask(menuInput_latchTriggers, 0x1000);
     insertSceneTask(menuInput_clearLatchedTriggers, 0xF000);
     menuControlVariables->currentState = 0;
-    menuControlVariables->currentScreen = 0;
+    menuControlVariables->currentScreen = MENU_SCREEN_NONE;
 }
 
 // .text:0x00000978 size:0x9C mapped:0x8063FA0C
@@ -44,31 +46,31 @@ void menuRel_startScreenDispatch(void) {
 
     insertSceneTask(currentScreenFunctionChooser, 0x2000);
     switch (screen) {
-    case 0:
-        changeScreenVariables(0x11);
+    case MENU_ENTRY_PROGRESSIVE_SCAN:
+        changeScreenVariables(MENU_SCREEN_PROGRESSIVE_SCAN);
         break;
-    case 1:
-        changeScreenVariables(0xE);
+    case MENU_ENTRY_AFTER_MATCH:
+        changeScreenVariables(MENU_SCREEN_CHALLENGE_FILE_SELECT);
         break;
-    case 2:
+    case MENU_ENTRY_UNUSED_2:
         break;
-    case 7:
-        changeScreenVariables(1);
+    case MENU_ENTRY_AFTER_DEMO:
+        changeScreenVariables(MENU_SCREEN_TITLE);
         break;
-    case 8:
+    case MENU_ENTRY_UNUSED_8:
         break;
-    case 9:
-        changeScreenVariables(1);
+    case MENU_ENTRY_BOOT:
+        changeScreenVariables(MENU_SCREEN_TITLE);
         break;
     default:
         break;
     }
-    lbl_80366158[0x1D] = 1;
+    lbl_80366158[0x1D] = MENU_ENTRY_AFTER_MATCH;
 }
 
 // .text:0x00000940 size:0x38 mapped:0x8063F9D4
 void menuRel_waitForExit(void) {
-    if (menuControlVariables->unk00 == 5) {
+    if (menuControlVariables->unk00 == MENU_REL_STEP_EXIT) {
         removeCurrentDrawingItem();
     }
 }
@@ -78,26 +80,26 @@ void menuRel_mainStep(void) {
     DrawingSceneStruct *node = currentDrawingItem;
 
     switch (menuControlVariables->unk00) {
-    case 0:
+    case MENU_REL_STEP_INIT:
         *(s16 *)((u8 *)node + 0x10) = 0;
         menuRel_startInputTasks();
         insertSceneTask(menuRel_waitForExit, 0x100);
         menuControlVariables->unk00++;
         break;
-    case 1:
-        menuControlVariables->unk00 = 3;
+    case MENU_REL_STEP_STARTED:
+        menuControlVariables->unk00 = MENU_REL_STEP_START_SCREENS;
         break;
-    case 3:
+    case MENU_REL_STEP_START_SCREENS:
         menuRel_startScreenDispatch();
-        menuControlVariables->unk00 = 4;
+        menuControlVariables->unk00 = MENU_REL_STEP_RUNNING;
         /* fall through */
-    case 4:
+    case MENU_REL_STEP_RUNNING:
         if (*(s16 *)((u8 *)node + 0x10) == 0) {
             break;
         }
-        menuControlVariables->unk00 = 5;
+        menuControlVariables->unk00 = MENU_REL_STEP_EXIT;
         /* fall through */
-    case 5:
+    case MENU_REL_STEP_EXIT:
         node->currentDrawingItem->state = *(s16 *)((u8 *)node + 0x10);
         removeCurrentDrawingItem();
         break;
@@ -113,7 +115,7 @@ void menuRel_init(void) {
     lbl_803CB750 += OSGetTick();
     calcSaveFileSize();
     setStickDeadZone(0x10, 0x1E);
-    menuControlVariables->unk00 = 0;
+    menuControlVariables->unk00 = MENU_REL_STEP_INIT;
     NODE_U16(node, 0x14) = 0;
     insertSceneTask(menuInput_updatePortInputs, 0x1000);
     currentDrawingItem->func = menuRel_bootStep;

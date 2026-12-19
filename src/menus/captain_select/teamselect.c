@@ -13,6 +13,7 @@
 #include "main/sound/File_0x80062a50.h"
 #include "main/frontend/process_code.h"
 #include "main/frontend/File_0x8004cc18.h"
+#include "menus/menu_screen.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_teamselect
 #include "header_rep_data.h"
 #include "menus/debug_menu_text.h"
@@ -24,6 +25,7 @@
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "menus/css_work.h"
 #include "HugeAnimStruct.h"
+#include "main/file/assets.h"
 
 extern struct {
     u8 _0000[0xCF5F];
@@ -68,24 +70,24 @@ u8 lbl_2_data_188C[0x28] = {
     4, 3, 1, 2, 5, 1, 2, 4, 6, 8, 7, 6, 8, 5, 3, 3, 5, 7, 4, 6,
 };
 
-/* Unreferenced stadium file descriptors; an identical copy is in stadium_select.c. */
-MatchFileDescriptor lbl_2_data_18B4[16] = {
-    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
-    { 0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 },
-    { 0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 },
-    { 0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC },
-    { 0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 },
-    { 0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 },
-    { 0x0000040B, 0x40016980, 0x0EA31000, 0x0000E700 },
-    { 0x0000040B, 0x40016980, 0x0EA3F800, 0x0000D64C },
-    { 0x0000040B, 0x40016980, 0x0EA4D000, 0x0000C900 },
-    { 0x0000040B, 0x40016980, 0x0EA5A000, 0x0000CFFC },
-    { 0x0000040B, 0x40016980, 0x0EA67000, 0x0000D720 },
-    { 0x0000040B, 0x40016980, 0x0EA74800, 0x0000D6CC },
-    { 0x0000040B, 0x40016980, 0x0EA82000, 0x0000D21C },
-    { 0x0000040B, 0x40016980, 0x0EA8F800, 0x0000D0BC },
-    { 0x0000040B, 0x40016980, 0x0EA9D000, 0x0000B544 },
-    { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 },
+/* Unreferenced copy of the 16 common menu texture files (MenuCommonTexFiles_* in docs/file_descriptor_tables.md). */
+MatchFileDescriptor MenuCommonTexFiles_teamSelect[16] = {
+    { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
+    { ASSET_TEX_HELP_TEXT_PAGES },
+    { ASSET_TEX_OPTIONS_SCREEN_TEXT },
+    { ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS },
+    { ASSET_TEX_TEAM_NAME_LOGOS_MARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_LUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_PEACH },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DAISY },
+    { ASSET_TEX_TEAM_NAME_LOGOS_YOSHI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BIRDO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WALUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DONKEY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DIDDY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
 };
 
 void captainSelect_exitOverlay(void);
@@ -123,7 +125,7 @@ void captainSelectScreen_manager(void) {
 
     switch (menuControlVariables->currentState) {
     case 0:
-        if (menuControlVariables->previousScreen == 12 &&
+        if (menuControlVariables->previousScreen == MENU_SCREEN_STADIUM_SELECT &&
             g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && gameSetUpStep.preventCursorMovement[0] != 0) {
             break;
         }
@@ -133,11 +135,11 @@ void captainSelectScreen_manager(void) {
         menuControlVariables->currentState = 2;
         fn_2_12CD8();
         captainSelect_exitOverlay();
-        if (menuControlVariables->previousScreen == 5 ||
-            (menuControlVariables->previousScreen == 12 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
+        if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU ||
+            (menuControlVariables->previousScreen == MENU_SCREEN_STADIUM_SELECT && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
             onlySetPort1ToActiveOnInitialCapSSLoad();
         }
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         break;
     case 2:
         fn_2_12B60();
@@ -159,7 +161,7 @@ void captainSelectScreen_manager(void) {
             lbl_2_bss_100B4 = TRUE;
             lbl_803CBCD8[5] = 1;
             Static_Stats_Tables._48AF[2] = 1;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         menuControlVariables->currentState = 5;
         break;
@@ -210,7 +212,7 @@ void captainSelectScreen_manager(void) {
             Static_Stats_Tables._48AF[2] = 1;
             menuNumber[0x26] = 1;
             g_TeamManagement.loadMatchRelInd = 0;
-            changeScreenVariables(4);
+            changeScreenVariables(MENU_SCREEN_EXIT);
         } else {
             Static_Stats_Tables._48AD = 1;
             gameSetUpStep.screen = 0;
@@ -232,7 +234,7 @@ void captainSelectScreen_manager(void) {
                 fn_80021AC0(0, 0);
                 fn_80021AC0(1, 0);
                 setPortOfEachPlayer();
-                changeScreenVariables(10);
+                changeScreenVariables(MENU_SCREEN_CHARACTER_SELECT);
             } else {
                 Static_Stats_Tables._48AF[0] = 1;
                 setPortOfEachPlayer();
@@ -240,7 +242,7 @@ void captainSelectScreen_manager(void) {
                     capSelectState.modelLoadRequested[0] = 1;
                 }
                 fn_2_11EA8();
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 menuNumber[0x26] = 1;
                 Static_Stats_Tables._48AF[3] = 1;
                 Static_Stats_Tables._48AF[0] = 1;
@@ -256,7 +258,7 @@ void captainSelectScreen_manager(void) {
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);
                 g_MenuControl.sceneMode = 0;
                 g_MenuControl.sceneState = 0;
-                changeScreenVariables(16);
+                changeScreenVariables(MENU_SCREEN_CHALLENGE);
             }
         }
         break;
@@ -286,7 +288,7 @@ void captainSelectScreen_manager(void) {
             lbl_803CBCD8[5] = 1;
             Static_Stats_Tables._48AF[2] = 1;
             setMemoryStackLo(Static_Stats_Tables._46E8[0]);
-            changeScreenVariables(12);
+            changeScreenVariables(MENU_SCREEN_STADIUM_SELECT);
         } else {
             menuNumber[0x26] = 1;
             fn_80021AC4();
@@ -302,7 +304,7 @@ void captainSelectScreen_manager(void) {
             menuNumber[0x26] = 1;
             setMemoryStackLo(Static_Stats_Tables._46E8[0]);
             g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
-            changeScreenVariables(5);
+            changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         }
         break;
     case 10:
@@ -326,7 +328,7 @@ void captainSelectScreen_manager(void) {
             lbl_803CBD24[4] = 0;
             capSelectState.modelAnimSettled[1] = 1;
             capSelectState.modelAnimSettled[0] = 1;
-            changeScene(15, 6);
+            changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
             menuControlVariables->currentState = 5;
             break;
         case 2:
@@ -343,7 +345,7 @@ void captainSelectScreen_manager(void) {
 }
 
 void fn_2_12CD8(void) {
-    if (menuControlVariables->previousScreen == 5) {
+    if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU) {
         menuCursors[4] = 0;
         menuCursors[5] = 1;
     }
@@ -468,8 +470,8 @@ void captainSelectDefaultProcess(void) {
         g_MatchInfo.unk37 = g_MatchInfo.unk38;
         g_MatchInfo.unk38 = 5;
     }
-    if (menuControlVariables->previousScreen == 5 ||
-        (menuControlVariables->previousScreen == 12 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
+    if (menuControlVariables->previousScreen == MENU_SCREEN_MAIN_MENU ||
+        (menuControlVariables->previousScreen == MENU_SCREEN_STADIUM_SELECT && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
         fn_2_129D0();
         Static_Stats_Tables.sceneAlive = 0xFF;
         Static_Stats_Tables.captainSelectedID[1] = CHAR_ID_NONE;

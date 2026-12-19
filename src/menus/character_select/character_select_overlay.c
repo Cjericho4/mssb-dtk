@@ -15,6 +15,8 @@
 #include "main/ui/File_0x80034cec.h"
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
+#include "main/file/assets.h"
+#include "main/frontend/menu_header.h"
 
 extern u8 *challengeState;
 extern u8 *menuWork;
@@ -30,7 +32,7 @@ typedef struct {
     u8 _0A[6];
 } MenuEntry;
 
-extern MenuEntry lbl_800FEF70[0x5D0 / sizeof(MenuEntry)];
+extern MenuEntry menuHeaderScreens[0x5D0 / sizeof(MenuEntry)];
 extern u8 lbl_803CB8D0[];
 extern s32 menuCursors[0x16];
 extern GameSetUpStep gameSetUpStep;
@@ -83,23 +85,23 @@ char lbl_2_data_2A934[4][0x20] = {
 };
 
 /* Unreferenced; an identical copy is in teamselect.c. */
-MatchFileDescriptor lbl_2_data_2A9B4[16] = {
-    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
-    { 0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 },
-    { 0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 },
-    { 0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC },
-    { 0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 },
-    { 0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 },
-    { 0x0000040B, 0x40016980, 0x0EA31000, 0x0000E700 },
-    { 0x0000040B, 0x40016980, 0x0EA3F800, 0x0000D64C },
-    { 0x0000040B, 0x40016980, 0x0EA4D000, 0x0000C900 },
-    { 0x0000040B, 0x40016980, 0x0EA5A000, 0x0000CFFC },
-    { 0x0000040B, 0x40016980, 0x0EA67000, 0x0000D720 },
-    { 0x0000040B, 0x40016980, 0x0EA74800, 0x0000D6CC },
-    { 0x0000040B, 0x40016980, 0x0EA82000, 0x0000D21C },
-    { 0x0000040B, 0x40016980, 0x0EA8F800, 0x0000D0BC },
-    { 0x0000040B, 0x40016980, 0x0EA9D000, 0x0000B544 },
-    { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 },
+MatchFileDescriptor MenuCommonTexFiles_characterSelectOverlay[16] = {
+    { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
+    { ASSET_TEX_HELP_TEXT_PAGES },
+    { ASSET_TEX_OPTIONS_SCREEN_TEXT },
+    { ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS },
+    { ASSET_TEX_TEAM_NAME_LOGOS_MARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_LUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_PEACH },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DAISY },
+    { ASSET_TEX_TEAM_NAME_LOGOS_YOSHI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BIRDO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WALUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DONKEY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DIDDY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
 };
 
 /* Unreferenced; an identical copy is in teamselect.c. */
@@ -157,16 +159,16 @@ void cssCheckSomethingAboutCharacters(void) {
     }
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         if (found) {
-            mode = 2;
+            mode = MENU_HEADER_CHARACTER_SELECT_SUPERSTARS;
         } else {
-            mode = 1;
+            mode = MENU_HEADER_CHARACTER_SELECT;
         }
     } else {
-        mode = 19;
+        mode = MENU_HEADER_CHALLENGE_CHARACTER_SELECT;
     }
     menuNumber[0] = mode;
     menuNumber[9] = menuNumber[8];
-    menuNumber[8] = lbl_800FEF70[mode].id;
+    menuNumber[8] = menuHeaderScreens[mode].id;
     insertSceneTask(fn_80051D00, 0x3000);
 }
 

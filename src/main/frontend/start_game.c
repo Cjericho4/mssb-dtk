@@ -10,6 +10,8 @@
 #include "main/team_management/orderchange.h"
 #include "static/UnknownHomes_Static.h"
 #include "Dolphin/os.h"
+#include "menus/menu_screen.h"
+#include "main/frontend/menu_header.h"
 
 typedef struct MenuLabel {
     /* 0x0 */ u8 _0[8];
@@ -18,7 +20,7 @@ typedef struct MenuLabel {
 } MenuLabel;
 
 extern u8 menuNumber[0x28];
-extern MenuLabel lbl_800FEF70[];
+extern MenuLabel menuHeaderScreens[];
 extern u8 lbl_803C5EE0[0x18];
 extern GameSetUpStep gameSetUpStep;
 
@@ -77,7 +79,7 @@ void startGameRelated(void) {
                 unregisterObjectByID(0x6);
                 ((u8 *)&g_MatchInfo)[0xF] = 0;
                 OSReport("Goto Game ..... option end \n");
-                changeMenuScreen(4);
+                changeMenuScreen(MENU_SCREEN_EXIT);
             } else {
                 transferStatsToInMemRoster(0);
                 capApplicationFunction();
@@ -87,25 +89,25 @@ void startGameRelated(void) {
                 maybeLoadsGameSoundFiles();
                 g_TeamManagement.unkCF40 = 0;
                 ((u8 *)&g_MatchInfo)[0xF] = 0;
-                changeScene(0xF, 6);
+                changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
                 ((u8 *)&g_MatchInfo)[0x11] = 0;
                 Static_Stats_Tables._48AF[0] = 1;
                 menuNumber[0x26] = 1;
-                changeMenuScreen(4);
+                changeMenuScreen(MENU_SCREEN_EXIT);
             }
         } else {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
                 g_MatchInfo.unk36 = 1;
                 g_MatchInfo.unk37 = g_MatchInfo.unk38;
                 g_MatchInfo.unk38 = 2;
-                menuNumber[0x00] = 5;
+                menuNumber[0x00] = MENU_HEADER_STADIUM_SELECT;
                 menuNumber[0x09] = menuNumber[0x08];
-                menuNumber[0x08] = lbl_800FEF70[5].label;
-                changeMenuScreen(0xC);
+                menuNumber[0x08] = menuHeaderScreens[MENU_HEADER_STADIUM_SELECT].label;
+                changeMenuScreen(MENU_SCREEN_STADIUM_SELECT);
             } else {
                 gameSettings.unk32 = 0;
                 lbl_803C5EE0[0x15] = 1;
-                changeMenuScreen(0xB);
+                changeMenuScreen(MENU_SCREEN_TEAM_MANAGEMENT);
             }
         }
 

@@ -16,6 +16,7 @@
 #include "Dolphin/pad.h"
 #include "Dolphin/stl.h"
 #include "musyx/musyx.h"
+#include "menus/menu_screen.h"
 
 extern struct {
     /* 0x0000 */ controllerInputStruct playerInputs[4];
@@ -593,7 +594,7 @@ void initTeamManagementScreen(void) {
     gameSetUpStep.portCaptainSlot[1] = 1;
 
     if (g_d_GameSettings._06 != 2) {
-        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE && menuControlVariables->previousScreen == 0xA) {
+        if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE && menuControlVariables->previousScreen == MENU_SCREEN_CHARACTER_SELECT) {
             characterSelectScreen(0);
             characterSelectScreen(1);
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE && g_Challenge.resumeSavedTeams == 0) {
@@ -614,7 +615,7 @@ void initTeamManagementScreen(void) {
     }
     SetMenuNumber();
 
-    if (g_d_GameSettings._06 != 2 && menuControlVariables->previousScreen != 0xA &&
+    if (g_d_GameSettings._06 != 2 && menuControlVariables->previousScreen != MENU_SCREEN_CHARACTER_SELECT &&
         g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         g_TeamManagement.onePlayerEditingTeam = 1;
         g_TeamManagement.teamConfirmed[0] = 1;
@@ -732,7 +733,7 @@ void pauseMenuSelection(void) {
                 characterSelectScreen(1);
                 selectRandomStadium();
                 menuNumber[0x26] = 1;
-                changeScene(0xF, 6);
+                changeScene(SCENE_TRANSITION_LOADING_OUT, 6);
                 lbl_803CBD24[4] = 0;
                 lbl_803CBCC9 = 0;
                 g_TeamManagement.teamManagementProcessID = TEAM_MANAGEMENT_PROCESS_UNLOAD_MENU_2;
@@ -773,7 +774,7 @@ void pauseMenuSelection(void) {
             g_TeamManagement.loadMatchRelInd = 0;
             menuControlVariables->previousScreen = menuControlVariables->currentScreen;
             menuControlVariables->previousState = menuControlVariables->currentState;
-            menuControlVariables->currentScreen = 4;
+            menuControlVariables->currentScreen = MENU_SCREEN_EXIT;
             menuControlVariables->currentState = 0;
         } else {
             if (menuNumber[0x24] != 0) {
@@ -810,7 +811,7 @@ void pauseMenuSelection(void) {
             if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 menuControlVariables->previousScreen = menuControlVariables->currentScreen;
                 menuControlVariables->previousState = menuControlVariables->currentState;
-                menuControlVariables->currentScreen = 0xD;
+                menuControlVariables->currentScreen = MENU_SCREEN_GAME_SETTINGS;
                 menuControlVariables->currentState = 0;
             } else if (g_d_GameSettings._06 == 2) {
                 if (g_TeamManagement.teamMenuType[g_TeamManagement.playerWhoPaused] != TEAM_MENU_TYPE_SCOUT_FLAGS && g_TeamManagement.teamMenuType[g_TeamManagement.playerWhoPaused] != TEAM_MENU_TYPE_STAR_MISSIONS) {
@@ -826,7 +827,7 @@ void pauseMenuSelection(void) {
             } else {
                 menuControlVariables->previousScreen = menuControlVariables->currentScreen;
                 menuControlVariables->previousState = menuControlVariables->currentState;
-                menuControlVariables->currentScreen = 0xC;
+                menuControlVariables->currentScreen = MENU_SCREEN_STADIUM_SELECT;
                 menuControlVariables->currentState = 0;
             }
         }
@@ -867,7 +868,7 @@ void pauseMenuSelection(void) {
         g_MatchInfo.unk38 = 0;
         menuControlVariables->previousScreen = menuControlVariables->currentScreen;
         menuControlVariables->previousState = menuControlVariables->currentState;
-        menuControlVariables->currentScreen = 0xA;
+        menuControlVariables->currentScreen = MENU_SCREEN_CHARACTER_SELECT;
         menuControlVariables->currentState = 0;
         removeCurrentDrawingItem();
         break;

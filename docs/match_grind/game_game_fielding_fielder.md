@@ -9,6 +9,7 @@
 
 ## fielding_setStartingCoordinates
 dead ends:
+- An inline hold-position lookup with signed or unsigned word indices, with the row adjustment inside or outside the helper, leaves the swap or adds instructions.
 - holdRunnersSlot forms: 2-(x!=0) 90.20; (x!=0)?1:2 89.30; 2-(x<1) 94.19
 - holdRow pointer 96.14 (88.36 hoisted); int holdRow index 94.26
 - flattened VecXZ[12] with manual index: 86.36
@@ -41,6 +42,7 @@ next: target colours the else-branch g_Fielders base after its mound/future temp
 
 ## ballThrownToEmptyBaseCatchAttempt
 dead ends:
+- Rebuilding the fielder through an indexed getter paired with casts on the catch and base indices does not improve the allocation.
 - decl-order walk (80 perms) and sweeps on both forms: inert; int locationThrownTo: 98.03; assign loc before fielder: 97.98
 - VecXZ* base pointer at top: 96.66 (94.03 initialised at decl); only in the else branch: 96.58; else z before x: no change
 - range check split 98.32 (99.21 on helper form), swapped 97.87, `>= 4` no change; `g_Ball.fielderBeingThrownTo != fielderIndex` 98.82
@@ -72,6 +74,7 @@ worked:
 - inVec block: magnitude from dx * dx + dz * dz, the two y stores before src.x/src.z: 98.60 -> 99.21
 - separate `frame` local for the backtracked frame (idx stays the search frame used by farWall): 99.45
 - `limit` local for wallAndBallIntersectionDistFromHome - c10 before the search loop: 99.75
+- Both apex direction ratios computed into dx and dz before the offset is applied: 99.79. Not in the source (a 0.04 gain).
 next: in all three FPR spots the target gives the value loaded first the lower register and ours the reverse; look for
   one cause (an extra or missing float temporary earlier in the function) rather than three local fixes.
 

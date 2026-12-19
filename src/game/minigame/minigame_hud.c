@@ -25,6 +25,7 @@
 #include "game/batting/at_bat_results.h"
 #include "main/ui/File_0x8003649c.h"
 #include "game/match_setup/pause_menu.h"
+#include "main/frontend/menu_header.h"
 
 extern u8 animRelated[0x124];
 extern u8 lbl_800EFBA4[];
@@ -42,13 +43,13 @@ extern struct {
     u8 _0[8];
     u16 label;
     u8 _A[6];
-} lbl_800FEF70[];
+} menuHeaderScreens[];
 
 #define MG_BYTE(off) (((u8*)&g_Minigame)[off])
 #define SET_MENU(id)                                              \
     menuNumber[0] = (id);                                         \
     menuNumber[9] = menuNumber[8];                                \
-    menuNumber[8] = lbl_800FEF70[(id)].label
+    menuNumber[8] = menuHeaderScreens[(id)].label
 
 extern u16 stadiumHazardSoundIDs[16];
 extern u8 stadiumHazardSoundFxRelated[0xB4];
@@ -852,9 +853,9 @@ void minigameHudMenuGraphics(void) {
         insertSceneTask(minigameHudBannerInit, 2);
         insertSceneTask(initMenuHeaderScene, 2);
         if (g_Minigame.challengeModeInd != 0) {
-            SET_MENU(0x23);
+            SET_MENU(MENU_HEADER_CHALLENGE_MINIGAME_CHARACTER_SELECT);
         } else {
-            SET_MENU(0x33);
+            SET_MENU(MENU_HEADER_MINIGAME_SELECT);
         }
     }
     if (g_GameLogic.gameStatus == GAME_STATUS_MINIGAME_SELECT) {
@@ -865,7 +866,7 @@ void minigameHudMenuGraphics(void) {
             }
         }
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_5 && g_GameLogic.framesInGameStatus_copy == 1) {
-            fn_8004CC4C(0, 1, 1, 0, 0x89);
+            messageBox_open(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
             insertSceneTask(fn_8004D0F0, 2);
         }
     } else if (g_GameLogic.gameStatus == GAME_STATUS_TOY_STADIUM_CHARACTER_SELECT) {
@@ -899,27 +900,27 @@ void minigameHudMenuGraphics(void) {
                 }
                 if (g_Minigame.grandPrixInd == 0) {
                     if (g_Minigame.challengeModeInd != 0) {
-                        SET_MENU(0x24);
+                        SET_MENU(MENU_HEADER_CHALLENGE_MINIGAME_DIFFICULTY);
                     } else {
-                        SET_MENU(0x36);
+                        SET_MENU(MENU_HEADER_MINIGAME_DIFFICULTY);
                     }
                 }
             } else if (g_Minigame.charSelectState < 4) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                     if (g_Minigame.challengeModeInd != 0) {
-                        SET_MENU(0x20);
+                        SET_MENU(MENU_HEADER_CHALLENGE_TOY_FIELD_CHARACTER_SELECT);
                     } else if (isAnySuperstarAvailable()) {
-                        SET_MENU(0x2F);
+                        SET_MENU(MENU_HEADER_TOY_FIELD_CHARACTER_SELECT_SUPERSTARS);
                     } else {
-                        SET_MENU(0x2E);
+                        SET_MENU(MENU_HEADER_TOY_FIELD_CHARACTER_SELECT);
                     }
                 } else {
                     if (g_Minigame.challengeModeInd != 0) {
-                        SET_MENU(0x23);
+                        SET_MENU(MENU_HEADER_CHALLENGE_MINIGAME_CHARACTER_SELECT);
                     } else if (isAnySuperstarAvailable()) {
-                        SET_MENU(0x35);
+                        SET_MENU(MENU_HEADER_MINIGAME_CHARACTER_SELECT_SUPERSTARS);
                     } else {
-                        SET_MENU(0x34);
+                        SET_MENU(MENU_HEADER_MINIGAME_CHARACTER_SELECT);
                     }
                 }
             }
@@ -940,17 +941,17 @@ void minigameHudMenuGraphics(void) {
             }
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 if (g_Minigame.challengeModeInd != 0) {
-                    SET_MENU(0x22);
+                    SET_MENU(MENU_HEADER_CHALLENGE_TOY_FIELD_RULES);
                 } else {
-                    SET_MENU(0x32);
+                    SET_MENU(MENU_HEADER_TOY_FIELD_RULES);
                 }
             } else {
                 if (g_Minigame.challengeModeInd != 0) {
-                    SET_MENU(0x26);
+                    SET_MENU(MENU_HEADER_CHALLENGE_MINIGAME_RULES);
                 } else if (g_Minigame.grandPrixInd != 0) {
-                    SET_MENU(0x3B);
+                    SET_MENU(MENU_HEADER_GRAND_PRIX_NEXT_GAME);
                 } else {
-                    SET_MENU(0x38);
+                    SET_MENU(MENU_HEADER_MINIGAME_RULES);
                 }
             }
             if (animRelated[0xD9] == 0) {
@@ -960,7 +961,7 @@ void minigameHudMenuGraphics(void) {
     } else if (g_GameLogic.gameStatus == GAME_STATUS_0x28) {
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_1) {
             insertSceneTask(minigameHudHelpInit, 2);
-            SET_MENU(0x39);
+            SET_MENU(MENU_HEADER_GRAND_PRIX_START);
         }
     }
 }
@@ -1293,19 +1294,19 @@ void minigameHudCharSelectInit(void) {
     } while (i < 4);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         if (g_Minigame.challengeModeInd != 0) {
-            SET_MENU(0x20);
+            SET_MENU(MENU_HEADER_CHALLENGE_TOY_FIELD_CHARACTER_SELECT);
         } else if (isAnySuperstarAvailable()) {
-            SET_MENU(0x2F);
+            SET_MENU(MENU_HEADER_TOY_FIELD_CHARACTER_SELECT_SUPERSTARS);
         } else {
-            SET_MENU(0x2E);
+            SET_MENU(MENU_HEADER_TOY_FIELD_CHARACTER_SELECT);
         }
     } else {
         if (g_Minigame.challengeModeInd != 0) {
-            SET_MENU(0x23);
+            SET_MENU(MENU_HEADER_CHALLENGE_MINIGAME_CHARACTER_SELECT);
         } else if (isAnySuperstarAvailable()) {
-            SET_MENU(0x35);
+            SET_MENU(MENU_HEADER_MINIGAME_CHARACTER_SELECT_SUPERSTARS);
         } else {
-            SET_MENU(0x34);
+            SET_MENU(MENU_HEADER_MINIGAME_CHARACTER_SELECT);
         }
     }
     if (g_Minigame.challengeModeInd != 0) {
@@ -1853,7 +1854,7 @@ void minigameHudSelectMenuInit(void) {
     }
     animRelated[0xDA] = 0;
     animRelated[0xBB] = 0;
-    SET_MENU(0x33);
+    SET_MENU(MENU_HEADER_MINIGAME_SELECT);
     animRelated[0xBA] = animRelated[0xB9];
     animRelated[0xBD] = 0;
     scene->_18 = 1;
@@ -2718,20 +2719,20 @@ void minigameHudHelpUpdate(void) {
             }
             if (g_Minigame.challengeModeInd != 0) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                    SET_MENU(0x21);
+                    SET_MENU(MENU_HEADER_CHALLENGE_TOY_FIELD_START);
                 } else {
-                    SET_MENU(0x25);
+                    SET_MENU(MENU_HEADER_CHALLENGE_MINIGAME_START);
                 }
             } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                SET_MENU(0x30);
+                SET_MENU(MENU_HEADER_TOY_FIELD_START);
             } else if (g_Minigame.grandPrixInd != 0) {
                 if (g_GameLogic.gameStatus == GAME_STATUS_0x28) {
-                    SET_MENU(0x39);
+                    SET_MENU(MENU_HEADER_GRAND_PRIX_START);
                 } else {
-                    SET_MENU(0x3B);
+                    SET_MENU(MENU_HEADER_GRAND_PRIX_NEXT_GAME);
                 }
             } else {
-                SET_MENU(0x37);
+                SET_MENU(MENU_HEADER_MINIGAME_START);
             }
         } else {
             if (g_Minigame.multiPlayerInd != 0 || g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD
@@ -2759,16 +2760,16 @@ void minigameHudHelpUpdate(void) {
             HUD_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             if (g_Minigame.challengeModeInd != 0) {
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                    SET_MENU(0x22);
+                    SET_MENU(MENU_HEADER_CHALLENGE_TOY_FIELD_RULES);
                 } else {
-                    SET_MENU(0x26);
+                    SET_MENU(MENU_HEADER_CHALLENGE_MINIGAME_RULES);
                 }
             } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-                SET_MENU(0x32);
+                SET_MENU(MENU_HEADER_TOY_FIELD_RULES);
             } else if (g_GameLogic.gameStatus == GAME_STATUS_0x28) {
-                SET_MENU(0x3A);
+                SET_MENU(MENU_HEADER_GRAND_PRIX_RULES);
             } else {
-                SET_MENU(0x38);
+                SET_MENU(MENU_HEADER_MINIGAME_RULES);
             }
         }
         animRelated[0xC4] = 1;

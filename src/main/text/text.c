@@ -44,10 +44,6 @@ typedef struct TextScreenLayout {
 #define ICON_HEIGHT 20
 #define ICON_STYLE 10 // drawTransformedSprite styles from here up are the TEXT_CODE_ICON textures
 
-// screenTextArray.textBanks entries holding the fonts' texture pages; one per TEXT_STYLE_x, then the icons
-#define TEXT_BANK_FONT 8
-#define TEXT_BANK_ICON 12
-
 // Record flag: fade all four channels by the record's colour, not only alpha.
 #define TEXT_RECORD_FADE_RGBA 8
 
@@ -2204,7 +2200,7 @@ s32 calculateTextBlockWidth(s32 blockIndex) {
     }
 
     while (1) {
-        strings = screenTextArray.textBanks[0]->strings;
+        strings = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings;
         if (inSubText) {
             glyph = *subText++;
         } else {
@@ -2817,7 +2813,7 @@ void DrawText(s32 blockIndex) {
                 } else {
                     idx = text->substringIndices[n] + SUBSTRING_FIRST_LOW;
                 }
-                subText = getStrings(screenTextArray.textBanks[0])[idx];
+                subText = getStrings(screenTextArray.textBanks[TEXT_BANK_MENUS])[idx];
                 inSubText = TRUE;
                 break;
             }

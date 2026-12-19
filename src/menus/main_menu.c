@@ -4,6 +4,7 @@
 #include "game/match_setup/match_loading.h"
 #include "game/challenge/star_mission_data.h"
 #include "static/UnknownHomes_Static.h"
+#include "menus/menu_screen.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "musyx/musyx.h"
@@ -13,6 +14,7 @@
 #include "main/frontend/process_code_update.h"
 #include "main/frontend/mb_subfunc.h"
 #include "main/system/memory_stack.h"
+#include "main/file/assets.h"
 
 extern u32 lbl_803CB750[4];
 extern GameSetUpStep gameSetUpStep;
@@ -77,28 +79,28 @@ DebugMenuText lbl_2_data_180 = {
 };
 
 MatchFileDescriptor MenuCommonTexFiles_mainMenu[1] = {
-    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
+    { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
-static MatchFileDescriptor lbl_2_data_454[1] = {
-    { 0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 },
+static MatchFileDescriptor helpTextFileDescriptorMainMenu[1] = {
+    { ASSET_TEX_HELP_TEXT_PAGES },
 };
-static MatchFileDescriptor lbl_2_data_464[1] = {
-    { 0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 },
+static MatchFileDescriptor optionsTextFileDescriptorMainMenu[1] = {
+    { ASSET_TEX_OPTIONS_SCREEN_TEXT },
 };
-static MatchFileDescriptor lbl_2_data_474[13] = {
-    { 0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC },
-    { 0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 },
-    { 0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 },
-    { 0x0000040B, 0x40016980, 0x0EA31000, 0x0000E700 },
-    { 0x0000040B, 0x40016980, 0x0EA3F800, 0x0000D64C },
-    { 0x0000040B, 0x40016980, 0x0EA4D000, 0x0000C900 },
-    { 0x0000040B, 0x40016980, 0x0EA5A000, 0x0000CFFC },
-    { 0x0000040B, 0x40016980, 0x0EA67000, 0x0000D720 },
-    { 0x0000040B, 0x40016980, 0x0EA74800, 0x0000D6CC },
-    { 0x0000040B, 0x40016980, 0x0EA82000, 0x0000D21C },
-    { 0x0000040B, 0x40016980, 0x0EA8F800, 0x0000D0BC },
-    { 0x0000040B, 0x40016980, 0x0EA9D000, 0x0000B544 },
-    { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 },
+static MatchFileDescriptor TeamLogoFiles_mainMenu[13] = {
+    { ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS },
+    { ASSET_TEX_TEAM_NAME_LOGOS_MARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_LUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_PEACH },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DAISY },
+    { ASSET_TEX_TEAM_NAME_LOGOS_YOSHI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BIRDO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WALUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DONKEY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DIDDY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
 };
 
 
@@ -243,15 +245,15 @@ void mainMenuScreen(void) {
         settingValuesTo0();
 
         switch (*(u16 *)(menuControlVariables + 6)) {
-        case 8:
+        case MENU_SCREEN_RECORDS:
             lbl_2_bss_20[0] = 3;
             return;
-        case 6:
-        case 9:
-        case 12:
+        case MENU_SCREEN_OPTIONS:
+        case MENU_SCREEN_CAPTAIN_SELECT:
+        case MENU_SCREEN_STADIUM_SELECT:
             lbl_2_bss_20[0] = 0xC;
             return;
-        case 15:
+        case MENU_SCREEN_CHALLENGE_MAP:
             if (Static_Stats_Tables._4744[0x12] == 0) {
                 lbl_2_bss_20[0] = 0xC;
                 return;
@@ -271,7 +273,7 @@ void mainMenuScreen(void) {
         Static_Stats_Tables._4705[2] = 0;
         Static_Stats_Tables._4700[0] = 1;
 
-        if (*(u16 *)(menuControlVariables + 6) != 1) {
+        if (*(u16 *)(menuControlVariables + 6) != MENU_SCREEN_TITLE) {
             requestMenuSoundGroupLoad(currentDrawingItem);
         }
 
@@ -305,20 +307,20 @@ void mainMenuScreen(void) {
         break;
 
     case 6:
-        if (diskReadRelated(lbl_2_data_454, 9) != 0) {
+        if (diskReadRelated(helpTextFileDescriptorMainMenu, 9) != 0) {
             lbl_2_bss_20[0]++;
         }
         break;
 
     case 7:
-        if (diskReadRelated(lbl_2_data_464, 0x12) != 0) {
+        if (diskReadRelated(optionsTextFileDescriptorMainMenu, 0x12) != 0) {
             lbl_2_bss_20[0]++;
         }
         break;
 
     case 8:
-        if (diskReadRelated(lbl_2_data_474, 0xF) != 0) {
-            if (*(u16 *)(menuControlVariables + 6) == 1) {
+        if (diskReadRelated(TeamLogoFiles_mainMenu, 0xF) != 0) {
+            if (*(u16 *)(menuControlVariables + 6) == MENU_SCREEN_TITLE) {
                 lbl_2_bss_20[0] = 0xB;
             } else {
                 lbl_2_bss_20[0]++;
@@ -356,7 +358,7 @@ void mainMenuScreen(void) {
         break;
 
     case 11:
-        if (*(u16 *)(menuControlVariables + 6) != 6 && menuMusic[4] == 0) {
+        if (*(u16 *)(menuControlVariables + 6) != MENU_SCREEN_OPTIONS && menuMusic[4] == 0) {
             insertSceneTask(startMenuMusic, 0x1000);
         }
         *(u16 *)(menuControlVariables + 4) = 0;
@@ -377,7 +379,7 @@ void mainMenuRelated(void) {
 
     switch (*(u16 *)(menuControlVariables + 4)) {
     case 0:
-        if (*(u16 *)(menuControlVariables + 6) < 5) {
+        if (*(u16 *)(menuControlVariables + 6) < MENU_SCREEN_MAIN_MENU) {
             assignPlayerPorts();
         }
 
@@ -428,19 +430,19 @@ void mainMenuRelated(void) {
             case 3:
                 Static_Stats_Tables.mainMenuOptionSelectedIndex = 3;
                 g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 break;
             case 2:
                 Static_Stats_Tables.mainMenuOptionSelectedIndex = 2;
                 g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 break;
             case 4:
                 Static_Stats_Tables.mainMenuOptionSelectedIndex = 4;
                 g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
                 g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
                 g_d_GameSettings.miniGameStadiumIndicator = 2;
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 break;
             case 6:
                 Static_Stats_Tables.mainMenuOptionSelectedIndex = 6;
@@ -494,7 +496,7 @@ void mainMenuRelated(void) {
         case 0:
             fn_80021AC8();
             css_startScreenTasks();
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             *(u16 *)(menuControlVariables + 4) = 3;
             break;
         case 2:
@@ -505,20 +507,20 @@ void mainMenuRelated(void) {
         case 6:
             ((u8 *)&Static_Stats_Tables)[0x48AF] = 1;
             ((u8 *)&Static_Stats_Tables)[0x48B1] = 1;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             *(u16 *)(menuControlVariables + 4) = 8;
             break;
         case 5:
             ((u8 *)&Static_Stats_Tables)[0x48AF] = 1;
             ((u8 *)&Static_Stats_Tables)[0x48B1] = 1;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             *(u16 *)(menuControlVariables + 4) = 0xA;
             break;
         case 1:
             Static_Stats_Tables._4744[0x12] = 0;
             ((u8 *)&Static_Stats_Tables)[0x48AF] = 1;
             ((u8 *)&Static_Stats_Tables)[0x48B1] = 1;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             *(u16 *)(menuControlVariables + 4) = 3;
             break;
         }
@@ -535,13 +537,13 @@ void mainMenuRelated(void) {
         fn_80035B50(9);
         fn_80035B50(6);
         setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
-        changeScreenVariables(1);
+        changeScreenVariables(MENU_SCREEN_TITLE);
         lbl_2_bss_20[0] = 0;
         break;
 
     case 7:
         Static_Stats_Tables.sceneAlive = 0;
-        changeScreenVariables(1);
+        changeScreenVariables(MENU_SCREEN_TITLE);
         ((u8 *)&Static_Stats_Tables)[0x48B4] = 0;
         lbl_803CBCE0[0] = 0;
         break;
@@ -552,13 +554,13 @@ void mainMenuRelated(void) {
         g_d_GameSettings.exhibitionMatchInd = TRUE;
 
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_EXHIBITION_GAME) {
-            changeScreenVariables(9);
+            changeScreenVariables(MENU_SCREEN_CAPTAIN_SELECT);
         } else if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             if (cardCheck[0x47] != 0) {
                 g_d_GameSettings.p2_CPU_match_code = P2_CPU_CODE_1_PLAYER_GAME;
-                changeScreenVariables(0xC);
+                changeScreenVariables(MENU_SCREEN_STADIUM_SELECT);
             } else {
-                changeScreenVariables(0xF);
+                changeScreenVariables(MENU_SCREEN_CHALLENGE_MAP);
             }
         } else {
             stopMenuMusic();
@@ -569,7 +571,7 @@ void mainMenuRelated(void) {
             setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
             maybeLoadsGameSoundFiles();
             freeMemoryBlock(*(void **)&audioFileDescriptors[0x98]);
-            changeScreenVariables(4);
+            changeScreenVariables(MENU_SCREEN_EXIT);
         }
 
         lbl_2_bss_20[0] = 0;
@@ -582,7 +584,7 @@ void mainMenuRelated(void) {
         break;
 
     case 8:
-        changeScreenVariables(6);
+        changeScreenVariables(MENU_SCREEN_OPTIONS);
         lbl_2_bss_20[0] = 0;
         break;
 
@@ -595,7 +597,7 @@ void mainMenuRelated(void) {
         setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
         maybeLoadsGameSoundFiles();
         freeMemoryBlock(*(void **)&audioFileDescriptors[0x98]);
-        changeScreenVariables(7);
+        changeScreenVariables(MENU_SCREEN_DICTIONARY);
         lbl_2_bss_20[0] = 0;
         break;
 
@@ -605,7 +607,7 @@ void mainMenuRelated(void) {
         fn_80035B50(9);
         fn_80035B50(6);
         setMemoryStackRange(*(int *)&((u8 *)&Static_Stats_Tables)[0x46F0], *(int *)&((u8 *)&Static_Stats_Tables)[0x46F4]);
-        changeScreenVariables(8);
+        changeScreenVariables(MENU_SCREEN_RECORDS);
         lbl_2_bss_20[0] = 0;
         break;
     }
@@ -625,19 +627,19 @@ void mainMenu_selectMode(void) {
     case 3:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = 3;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
-        changeScene(4, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         break;
     case 2:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = 2;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-        changeScene(4, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         break;
     case 4:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = 4;
         g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
         g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
         g_d_GameSettings.miniGameStadiumIndicator = 2;
-        changeScene(4, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         break;
     case 6:
         Static_Stats_Tables.mainMenuOptionSelectedIndex = 6;
@@ -762,19 +764,19 @@ void fn_2_1800(void) {
         case 3:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 3;
             g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             break;
         case 2:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 2;
             g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             break;
         case 4:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 4;
             g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
             g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
             g_d_GameSettings.miniGameStadiumIndicator = 2;
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             break;
         case 6:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 6;
@@ -843,19 +845,19 @@ void mainMenu_handleInput(void) {
         case 3:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 3;
             g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             break;
         case 2:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 2;
             g_d_GameSettings.GameModeSelected = GAME_TYPE_TOY_FIELD;
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             break;
         case 4:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 4;
             g_d_GameSettings.GameModeSelected = GAME_TYPE_PRACTICE;
             g_d_GameSettings.StadiumID = STADIUM_ID_MARIO_STADIUM;
             g_d_GameSettings.miniGameStadiumIndicator = 2;
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             break;
         case 6:
             Static_Stats_Tables.mainMenuOptionSelectedIndex = 6;

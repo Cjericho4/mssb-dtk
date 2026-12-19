@@ -72,262 +72,596 @@ extern u8 menuNumber[];
 extern u8 challengeDialogueTextFileDescriptor[];
 extern s16 lbl_2_data_36EC[];
 
-s32 lbl_2_data_124A8[44] = {
-    1, 66, 1, 67, 66, 2, 68, 100, 63, 926, 68, 330,
-    64, 68, 700, 63, 927, 67, 64, 69, 3, 80, 65, 928,
-    3, 80, 85, 3, 1, 65, 929, 3, 80, 85, 3, 1,
-    65, 930, 3, 120, 85, 3, 1, 2,
+s32 challengeScript0[44] = {
+    CS_BEGIN,
+    CS_PLAY_ANIM(1),
+    CS_WAIT_ANIM,
+    CS_PLAY_ANIM(2),
+    CS_WAIT_ANIM_FRAME(100),
+    CS_SHOW_TEXT_4(926),
+    CS_WAIT_ANIM_FRAME(330),
+    CS_HIDE_TEXT_4,
+    CS_WAIT_ANIM_FRAME(700),
+    CS_SHOW_TEXT_4(927),
+    CS_WAIT_ANIM,
+    CS_HIDE_TEXT_4,
+    CS_SHOW_GROUP_3,
+    CS_WAIT(80),
+    CS_SHOW_TEXT_5(928),
+    CS_WAIT(80),
+    CS_HIDE_TEXT_5,
+    CS_WAIT(1),
+    CS_SHOW_TEXT_5(929),
+    CS_WAIT(80),
+    CS_HIDE_TEXT_5,
+    CS_WAIT(1),
+    CS_SHOW_TEXT_5(930),
+    CS_WAIT(120),
+    CS_HIDE_TEXT_5,
+    CS_WAIT(1),
+    CS_END,
 };
 
-s32 lbl_2_data_12558[48] = {
-    1, 66, 1, 67, 66, 2, 68, 100, 63, 936, 68, 330,
-    64, 68, 700, 3, 80, 63, 937, 3, 80, 67, 64, 69,
-    3, 80, 65, 938, 3, 60, 85, 3, 1, 65, 939, 3,
-    60, 85, 3, 1, 65, 940, 3, 60, 85, 3, 1, 2,
+s32 challengeScript1[48] = {
+    CS_BEGIN,
+    CS_PLAY_ANIM(1),
+    CS_WAIT_ANIM,
+    CS_PLAY_ANIM(2),
+    CS_WAIT_ANIM_FRAME(100),
+    CS_SHOW_TEXT_4(936),
+    CS_WAIT_ANIM_FRAME(330),
+    CS_HIDE_TEXT_4,
+    CS_WAIT_ANIM_FRAME(700),
+    CS_WAIT(80),
+    CS_SHOW_TEXT_4(937),
+    CS_WAIT(80),
+    CS_WAIT_ANIM,
+    CS_HIDE_TEXT_4,
+    CS_SHOW_GROUP_3,
+    CS_WAIT(80),
+    CS_SHOW_TEXT_5(938),
+    CS_WAIT(60),
+    CS_HIDE_TEXT_5,
+    CS_WAIT(1),
+    CS_SHOW_TEXT_5(939),
+    CS_WAIT(60),
+    CS_HIDE_TEXT_5,
+    CS_WAIT(1),
+    CS_SHOW_TEXT_5(940),
+    CS_WAIT(60),
+    CS_HIDE_TEXT_5,
+    CS_WAIT(1),
+    CS_END,
 };
 
-s32 lbl_2_data_12618[4] = {
-    1, 27, 6, 2,
+s32 challengeScript2[4] = {
+    CS_BEGIN,
+    CS_MESSAGE_27,
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12628[4] = {
-    1, 30, 6, 2,
+s32 challengeScript3[4] = {
+    CS_BEGIN,
+    CS_MESSAGE_30,
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12638[2] = {
-    1, 2,
+s32 challengeScript4[2] = {
+    CS_BEGIN,
+    CS_END,
 };
 
-s32 lbl_2_data_12640[18] = {
-    1, 9, 10, 28, 6, 49, 50, 86, 87, 106, 104, 105,
-    88, 89, 108, 109, 74, 2,
+s32 challengeScript5[18] = {
+    CS_BEGIN,
+    CS_START_405B4,
+    CS_WAIT_405B4,
+    CS_MESSAGE_28,
+    CS_WAIT_MESSAGE,
+    CS_START_3F188,
+    CS_WAIT_3F188,
+    CS_START_3E38C,
+    CS_WAIT_3E38C,
+    CS_106,
+    CS_START_399C0,
+    CS_WAIT_399C0,
+    CS_START_3D5C4,
+    CS_WAIT_3D5C4,
+    CS_START_37F04,
+    CS_WAIT_37F04,
+    CS_74,
+    CS_END,
 };
 
-s32 lbl_2_data_12688[18] = {
-    1, 9, 10, 28, 6, 49, 50, 96, 97, 106, 104, 105,
-    88, 89, 108, 109, 74, 2,
+s32 challengeScript6[18] = {
+    CS_BEGIN,
+    CS_START_405B4,
+    CS_WAIT_405B4,
+    CS_MESSAGE_28,
+    CS_WAIT_MESSAGE,
+    CS_START_3F188,
+    CS_WAIT_3F188,
+    CS_START_3E058,
+    CS_WAIT_3E058,
+    CS_106,
+    CS_START_399C0,
+    CS_WAIT_399C0,
+    CS_START_3D5C4,
+    CS_WAIT_3D5C4,
+    CS_START_37F04,
+    CS_WAIT_37F04,
+    CS_74,
+    CS_END,
 };
 
-s32 lbl_2_data_126D0[14] = {
-    1, 29, 6, 51, 52, 106, 104, 105, 88, 89, 108, 109,
-    74, 2,
+s32 challengeScript7[14] = {
+    CS_BEGIN,
+    CS_MESSAGE_29,
+    CS_WAIT_MESSAGE,
+    CS_START_3F004,
+    CS_WAIT_3F004,
+    CS_106,
+    CS_START_399C0,
+    CS_WAIT_399C0,
+    CS_START_3D5C4,
+    CS_WAIT_3D5C4,
+    CS_START_37F04,
+    CS_WAIT_37F04,
+    CS_74,
+    CS_END,
 };
 
-s32 lbl_2_data_12708[14] = {
-    1, 72, 6, 53, 54, 106, 104, 105, 88, 89, 108, 109,
-    74, 2,
+s32 challengeScript8[14] = {
+    CS_BEGIN,
+    CS_MESSAGE_72,
+    CS_WAIT_MESSAGE,
+    CS_START_3EEF0,
+    CS_WAIT_3EEF0,
+    CS_106,
+    CS_START_399C0,
+    CS_WAIT_399C0,
+    CS_START_3D5C4,
+    CS_WAIT_3D5C4,
+    CS_START_37F04,
+    CS_WAIT_37F04,
+    CS_74,
+    CS_END,
 };
 
-s32 lbl_2_data_12740[17] = {
-    1, 31, 6, 19, 20, 107, 106, 104, 105, 88, 89, 108,
-    109, 21, 22, 75, 2,
+s32 challengeScript9[17] = {
+    CS_BEGIN,
+    CS_MESSAGE_31,
+    CS_WAIT_MESSAGE,
+    CS_19,
+    CS_20,
+    CS_WAIT_COUNTER,
+    CS_106,
+    CS_START_399C0,
+    CS_WAIT_399C0,
+    CS_START_3D5C4,
+    CS_WAIT_3D5C4,
+    CS_START_37F04,
+    CS_WAIT_37F04,
+    CS_21,
+    CS_22,
+    CS_75,
+    CS_END,
 };
 
-s32 lbl_2_data_12784[16] = {
-    1, 32, 6, 19, 20, 106, 104, 105, 88, 89, 108, 109,
-    21, 22, 75, 2,
+s32 challengeScript10[16] = {
+    CS_BEGIN,
+    CS_MESSAGE_32,
+    CS_WAIT_MESSAGE,
+    CS_19,
+    CS_20,
+    CS_106,
+    CS_START_399C0,
+    CS_WAIT_399C0,
+    CS_START_3D5C4,
+    CS_WAIT_3D5C4,
+    CS_START_37F04,
+    CS_WAIT_37F04,
+    CS_21,
+    CS_22,
+    CS_75,
+    CS_END,
 };
 
-s32 lbl_2_data_127C4[16] = {
-    1, 73, 6, 19, 20, 106, 104, 105, 88, 89, 108, 109,
-    21, 22, 75, 2,
+s32 challengeScript11[16] = {
+    CS_BEGIN,
+    CS_MESSAGE_73,
+    CS_WAIT_MESSAGE,
+    CS_19,
+    CS_20,
+    CS_106,
+    CS_START_399C0,
+    CS_WAIT_399C0,
+    CS_START_3D5C4,
+    CS_WAIT_3D5C4,
+    CS_START_37F04,
+    CS_WAIT_37F04,
+    CS_21,
+    CS_22,
+    CS_75,
+    CS_END,
 };
 
-s32 lbl_2_data_12804[14] = {
-    1, 43, 44, 70, 71, 33, 34, 106, 104, 105, 88, 89,
-    76, 2,
+s32 challengeScript12[14] = {
+    CS_BEGIN,
+    CS_START_3EA44,
+    CS_WAIT_3EA44,
+    CS_START_3BA40,
+    CS_WAIT_3BA40,
+    CS_START_3FA14,
+    CS_WAIT_3FA14,
+    CS_106,
+    CS_START_399C0,
+    CS_WAIT_399C0,
+    CS_START_3D5C4,
+    CS_WAIT_3D5C4,
+    CS_76,
+    CS_END,
 };
 
-s32 lbl_2_data_1283C[14] = {
-    1, 45, 46, 70, 71, 35, 36, 106, 104, 105, 88, 89,
-    76, 2,
+s32 challengeScript13[14] = {
+    CS_BEGIN,
+    CS_START_3E7EC,
+    CS_WAIT_3E7EC,
+    CS_START_3BA40,
+    CS_WAIT_3BA40,
+    CS_START_3F66C,
+    CS_WAIT_3F66C,
+    CS_106,
+    CS_START_399C0,
+    CS_WAIT_399C0,
+    CS_START_3D5C4,
+    CS_WAIT_3D5C4,
+    CS_76,
+    CS_END,
 };
 
-s32 lbl_2_data_12874[12] = {
-    1, 47, 48, 70, 71, 106, 104, 105, 88, 89, 76, 2,
+s32 challengeScript14[12] = {
+    CS_BEGIN,
+    CS_START_3E918,
+    CS_WAIT_3E918,
+    CS_START_3BA40,
+    CS_WAIT_3BA40,
+    CS_106,
+    CS_START_399C0,
+    CS_WAIT_399C0,
+    CS_START_3D5C4,
+    CS_WAIT_3D5C4,
+    CS_76,
+    CS_END,
 };
 
-s32 lbl_2_data_128A4[14] = {
-    1, 49, 50, 70, 71, 33, 34, 106, 104, 105, 88, 89,
-    77, 2,
+s32 challengeScript15[14] = {
+    CS_BEGIN,
+    CS_START_3F188,
+    CS_WAIT_3F188,
+    CS_START_3BA40,
+    CS_WAIT_3BA40,
+    CS_START_3FA14,
+    CS_WAIT_3FA14,
+    CS_106,
+    CS_START_399C0,
+    CS_WAIT_399C0,
+    CS_START_3D5C4,
+    CS_WAIT_3D5C4,
+    CS_77,
+    CS_END,
 };
 
-s32 lbl_2_data_128DC[14] = {
-    1, 51, 52, 70, 71, 35, 36, 106, 104, 105, 88, 89,
-    77, 2,
+s32 challengeScript16[14] = {
+    CS_BEGIN,
+    CS_START_3F004,
+    CS_WAIT_3F004,
+    CS_START_3BA40,
+    CS_WAIT_3BA40,
+    CS_START_3F66C,
+    CS_WAIT_3F66C,
+    CS_106,
+    CS_START_399C0,
+    CS_WAIT_399C0,
+    CS_START_3D5C4,
+    CS_WAIT_3D5C4,
+    CS_77,
+    CS_END,
 };
 
-s32 lbl_2_data_12914[14] = {
-    1, 53, 54, 70, 71, 35, 36, 106, 104, 105, 88, 89,
-    77, 2,
+s32 challengeScript17[14] = {
+    CS_BEGIN,
+    CS_START_3EEF0,
+    CS_WAIT_3EEF0,
+    CS_START_3BA40,
+    CS_WAIT_3BA40,
+    CS_START_3F66C,
+    CS_WAIT_3F66C,
+    CS_106,
+    CS_START_399C0,
+    CS_WAIT_399C0,
+    CS_START_3D5C4,
+    CS_WAIT_3D5C4,
+    CS_77,
+    CS_END,
 };
 
-s32 lbl_2_data_1294C[5] = {
-    1, 5, 563, 6, 2,
+s32 challengeScript18[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(563),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12960[5] = {
-    1, 5, 576, 6, 2,
+s32 challengeScript19[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(576),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12974[5] = {
-    1, 5, 577, 6, 2,
+s32 challengeScript20[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(577),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12988[5] = {
-    1, 5, 578, 6, 2,
+s32 challengeScript21[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(578),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_1299C[5] = {
-    1, 5, 579, 6, 2,
+s32 challengeScript22[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(579),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_129B0[5] = {
-    1, 5, 580, 6, 2,
+s32 challengeScript23[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(580),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_129C4[5] = {
-    1, 5, 581, 6, 2,
+s32 challengeScript24[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(581),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_129D8[5] = {
-    1, 5, 582, 6, 2,
+s32 challengeScript25[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(582),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_129EC[5] = {
-    1, 5, 583, 6, 2,
+s32 challengeScript26[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(583),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12A00[5] = {
-    1, 5, 584, 6, 2,
+s32 challengeScript27[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(584),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12A14[5] = {
-    1, 5, 585, 6, 2,
+s32 challengeScript28[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(585),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12A28[5] = {
-    1, 5, 586, 6, 2,
+s32 challengeScript29[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(586),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12A3C[5] = {
-    1, 5, 587, 6, 2,
+s32 challengeScript30[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(587),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12A50[5] = {
-    1, 5, 588, 6, 2,
+s32 challengeScript31[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(588),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12A64[5] = {
-    1, 5, 589, 6, 2,
+s32 challengeScript32[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(589),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12A78[5] = {
-    1, 5, 590, 6, 2,
+s32 challengeScript33[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(590),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12A8C[5] = {
-    1, 5, 591, 6, 2,
+s32 challengeScript34[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(591),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12AA0[5] = {
-    1, 5, 592, 6, 2,
+s32 challengeScript35[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(592),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12AB4[5] = {
-    1, 5, 593, 6, 2,
+s32 challengeScript36[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(593),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12AC8[5] = {
-    1, 5, 594, 6, 2,
+s32 challengeScript37[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(594),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12ADC[5] = {
-    1, 5, 595, 6, 2,
+s32 challengeScript38[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(595),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12AF0[5] = {
-    1, 5, 596, 6, 2,
+s32 challengeScript39[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(596),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12B04[5] = {
-    1, 5, 597, 6, 2,
+s32 challengeScript40[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(597),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12B18[5] = {
-    1, 5, 598, 6, 2,
+s32 challengeScript41[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(598),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12B2C[5] = {
-    1, 5, 599, 6, 2,
+s32 challengeScript42[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(599),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12B40[5] = {
-    1, 5, 600, 6, 2,
+s32 challengeScript43[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(600),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12B54[5] = {
-    1, 5, 605, 6, 2,
+s32 challengeScript44[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(605),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12B68[5] = {
-    1, 5, 607, 6, 2,
+s32 challengeScript45[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(607),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12B7C[5] = {
-    1, 5, 608, 6, 2,
+s32 challengeScript46[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(608),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12B90[4] = {
-    1, 41, 42, 2,
+s32 challengeScript47[4] = {
+    CS_BEGIN,
+    CS_START_3F29C,
+    CS_WAIT_3F29C,
+    CS_END,
 };
 
-s32 lbl_2_data_12BA0[5] = {
-    1, 5, 609, 6, 2,
+s32 challengeScript48[5] = {
+    CS_BEGIN,
+    CS_MESSAGE(609),
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12BB4[4] = {
-    1, 94, 95, 2,
+s32 challengeScript49[4] = {
+    CS_BEGIN,
+    CS_START_3CD34,
+    CS_WAIT_3CD34,
+    CS_END,
 };
 
-s32 lbl_2_data_12BC4[2] = {
-    1, 2,
+s32 challengeScript50[2] = {
+    CS_BEGIN,
+    CS_END,
 };
 
-s32 lbl_2_data_12BCC[4] = {
-    1, 84, 6, 2,
+s32 challengeScript51[4] = {
+    CS_BEGIN,
+    CS_MESSAGE_84,
+    CS_WAIT_MESSAGE,
+    CS_END,
 };
 
-s32 lbl_2_data_12BDC[4] = {
-    1, 98, 99, 2,
+s32 challengeScript52[4] = {
+    CS_BEGIN,
+    CS_START_3BD88,
+    CS_WAIT_3BD88,
+    CS_END,
 };
 
-s32 lbl_2_data_12BEC[4] = {
-    1, 100, 101, 2,
+s32 challengeScript53[4] = {
+    CS_BEGIN,
+    CS_START_3BD88_2,
+    CS_WAIT_3BD88_2,
+    CS_END,
 };
 
-s32 lbl_2_data_12BFC[4] = {
-    1, 102, 103, 2,
+s32 challengeScript54[4] = {
+    CS_BEGIN,
+    CS_START_3BC24,
+    CS_WAIT_3BC24,
+    CS_END,
 };
 
 s32 *challengeScriptTable[55] = {
-    lbl_2_data_124A8, lbl_2_data_12558, lbl_2_data_12618, lbl_2_data_12628,
-    lbl_2_data_12638, lbl_2_data_12640, lbl_2_data_12688, lbl_2_data_126D0,
-    lbl_2_data_12708, lbl_2_data_12740, lbl_2_data_12784, lbl_2_data_127C4,
-    lbl_2_data_12804, lbl_2_data_1283C, lbl_2_data_12874, lbl_2_data_128A4,
-    lbl_2_data_128DC, lbl_2_data_12914, lbl_2_data_1294C, lbl_2_data_12960,
-    lbl_2_data_12974, lbl_2_data_12988, lbl_2_data_1299C, lbl_2_data_129B0,
-    lbl_2_data_129C4, lbl_2_data_129D8, lbl_2_data_129EC, lbl_2_data_12A00,
-    lbl_2_data_12A14, lbl_2_data_12A28, lbl_2_data_12A3C, lbl_2_data_12A50,
-    lbl_2_data_12A64, lbl_2_data_12A78, lbl_2_data_12A8C, lbl_2_data_12AA0,
-    lbl_2_data_12AB4, lbl_2_data_12AC8, lbl_2_data_12ADC, lbl_2_data_12AF0,
-    lbl_2_data_12B04, lbl_2_data_12B18, lbl_2_data_12B2C, lbl_2_data_12B40,
-    lbl_2_data_12B54, lbl_2_data_12B68, lbl_2_data_12B7C, lbl_2_data_12B90,
-    lbl_2_data_12BA0, lbl_2_data_12BB4, lbl_2_data_12BC4, lbl_2_data_12BCC,
-    lbl_2_data_12BDC, lbl_2_data_12BEC, lbl_2_data_12BFC,
+    challengeScript0, challengeScript1, challengeScript2, challengeScript3,
+    challengeScript4, challengeScript5, challengeScript6, challengeScript7,
+    challengeScript8, challengeScript9, challengeScript10, challengeScript11,
+    challengeScript12, challengeScript13, challengeScript14, challengeScript15,
+    challengeScript16, challengeScript17, challengeScript18, challengeScript19,
+    challengeScript20, challengeScript21, challengeScript22, challengeScript23,
+    challengeScript24, challengeScript25, challengeScript26, challengeScript27,
+    challengeScript28, challengeScript29, challengeScript30, challengeScript31,
+    challengeScript32, challengeScript33, challengeScript34, challengeScript35,
+    challengeScript36, challengeScript37, challengeScript38, challengeScript39,
+    challengeScript40, challengeScript41, challengeScript42, challengeScript43,
+    challengeScript44, challengeScript45, challengeScript46, challengeScript47,
+    challengeScript48, challengeScript49, challengeScript50, challengeScript51,
+    challengeScript52, challengeScript53, challengeScript54,
 };
 
-s32 *lbl_2_data_12CE8[] = {lbl_2_data_12558};
+s32 *challengeScriptAltTable[] = {challengeScript1};
 s32 challengeScriptBuffer[0x1000];
 
 void fn_2_38538(void);
@@ -452,7 +786,7 @@ void challengeScript_loadAlt(s32 index) {
     menuWork->finished = FALSE;
     menuWork->delay = 0;
     menuWork->_197690 = 0;
-    memcpy(challengeScriptBuffer, lbl_2_data_12CE8[index], sizeof(challengeScriptBuffer));
+    memcpy(challengeScriptBuffer, challengeScriptAltTable[index], sizeof(challengeScriptBuffer));
     SCRIPT() = challengeScriptBuffer;
 }
 
@@ -468,21 +802,21 @@ s32 challengeScript_step(void) {
     }
     for (;;) {
         switch (*SCRIPT()) {
-        case 1:
+        case CS_OP_BEGIN:
             menuWork->finished = FALSE;
             advanceScript(1);
             continue;
-        case 2:
+        case CS_OP_END:
             menuWork->finished = TRUE;
             return TRUE;
-        case 3:
+        case CS_OP_WAIT:
             menuWork->delay = SCRIPT()[1];
             advanceScript(2);
             break;
-        case 5:
+        case CS_OP_MESSAGE:
             startScriptDialogue(item, SCRIPT()[1], 2);
             continue;
-        case 27:
+        case CS_OP_MESSAGE_27:
             if (challengeState->_44EF == 0) {
                 E(int, CHALLENGE_CAPTAIN) opponent = challengeState->opponentCaptain;
                 if (!(challengeState->_4423[0x4427 - 0x4423] & (1 << opponent))) {
@@ -501,7 +835,7 @@ s32 challengeScript_step(void) {
             }
             startScriptDialogue(item, line, 1);
             continue;
-        case 28:
+        case CS_OP_MESSAGE_28:
             if (challenge_isMapCaptainUnrecruited(challengeState->_16C2) == TRUE) {
                 line = challengeState->opponentCaptain + challengeState->captain * 6 + 292;
             } else {
@@ -509,7 +843,7 @@ s32 challengeScript_step(void) {
             }
             startScriptDialogue(item, line, 1);
             continue;
-        case 72:
+        case CS_OP_MESSAGE_72:
             if (challengeState->_44EF == 0) {
                 line = challengeState->opponentCaptain + challengeState->captain * 6 + 400;
             } else {
@@ -517,7 +851,7 @@ s32 challengeScript_step(void) {
             }
             startScriptDialogue(item, line, 1);
             continue;
-        case 29:
+        case CS_OP_MESSAGE_29:
             if (challengeState->_44EF == 0) {
                 line = challengeState->opponentCaptain + challengeState->captain * 6 + 364;
             } else {
@@ -525,7 +859,7 @@ s32 challengeScript_step(void) {
             }
             startScriptDialogue(item, line, 1);
             continue;
-        case 30:
+        case CS_OP_MESSAGE_30:
             if ((s8)challengeState->_44F3[0x4504 - 0x44F3] == 0) {
                 line = challengeState->captain + challengeState->_4423[0x442C - 0x4423] * 6 + 436;
             } else {
@@ -533,19 +867,19 @@ s32 challengeScript_step(void) {
             }
             startScriptDialogue(item, line, 1);
             continue;
-        case 31:
+        case CS_OP_MESSAGE_31:
             startScriptDialogue(item, (challengeState->captain + challengeState->_4423[0x442C - 0x4423] * 6 + 484), 1);
             continue;
-        case 32:
+        case CS_OP_MESSAGE_32:
             startScriptDialogue(item, (challengeState->captain + challengeState->_4423[0x442D - 0x4423] * 6 + 508), 1);
             continue;
-        case 73:
+        case CS_OP_MESSAGE_73:
             startScriptDialogue(item, (challengeState->captain + challengeState->_4423[0x442E - 0x4423] * 6 + 532), 1);
             continue;
-        case 6:
+        case CS_OP_WAIT_MESSAGE:
             waitForScriptChild(item);
             break;
-        case 7:
+        case CS_OP_07:
             menuWork->_19783D = 1;
             if (*(s16 *)(lbl_2_bss_1A823C + 0x30) == 4) {
                 fn_2_72054(0, 0xC);
@@ -555,38 +889,38 @@ s32 challengeScript_step(void) {
             }
             advanceScript(1);
             continue;
-        case 8:
+        case CS_OP_08:
             if (fn_2_6AFD4(0) == TRUE) {
                 advanceScript(1);
             }
             break;
-        case 9:
+        case CS_OP_START_405B4:
             startScriptChild(item, fn_2_405B4);
             advanceScript(1);
             continue;
-        case 10:
+        case CS_OP_WAIT_405B4:
             waitForScriptChild(item);
             break;
-        case 15:
+        case CS_OP_START_4041C:
             startScriptChild(item, fn_2_4041C);
             advanceScript(1);
             continue;
-        case 16:
+        case CS_OP_WAIT_4041C:
             waitForScriptChild(item);
             break;
-        case 11:
+        case CS_OP_NOP:
             advanceScript(1);
             continue;
-        case 12:
+        case CS_OP_YIELD:
             advanceScript(1);
             break;
-        case 13:
+        case CS_OP_NOP_13:
             advanceScript(1);
             continue;
-        case 14:
+        case CS_OP_YIELD_14:
             advanceScript(1);
             break;
-        case 33:
+        case CS_OP_START_3FA14:
             if (*(s16 *)challengeState->_43BE < 999) {
                 startScriptChild(item, fn_2_3FA14);
             } else {
@@ -595,10 +929,10 @@ s32 challengeScript_step(void) {
             }
             advanceScript(1);
             continue;
-        case 34:
+        case CS_OP_WAIT_3FA14:
             waitForScriptChild(item);
             break;
-        case 35:
+        case CS_OP_START_3F66C:
             if (*(s16 *)challengeState->_43BE > 0) {
                 startScriptChild(item, fn_2_3F66C);
             } else {
@@ -607,328 +941,328 @@ s32 challengeScript_step(void) {
             }
             advanceScript(1);
             continue;
-        case 36:
+        case CS_OP_WAIT_3F66C:
             waitForScriptChild(item);
             break;
-        case 37:
+        case CS_OP_START_3F55C:
             startScriptChild(item, fn_2_3F55C);
             advanceScript(1);
             continue;
-        case 38:
+        case CS_OP_WAIT_3F55C:
             waitForScriptChild(item);
             break;
-        case 39:
+        case CS_OP_START_3F44C:
             startScriptChild(item, fn_2_3F44C);
             advanceScript(1);
             continue;
-        case 40:
+        case CS_OP_WAIT_3F44C:
             waitForScriptChild(item);
             break;
-        case 17:
+        case CS_OP_START_3FDE0:
             startScriptChild(item, fn_2_3FDE0);
             advanceScript(1);
             continue;
-        case 18:
+        case CS_OP_WAIT_3FDE0:
             waitForScriptChild(item);
             break;
-        case 19:
+        case CS_OP_19:
             fn_2_72054(1, 0xE);
             advanceScript(1);
             continue;
-        case 20:
+        case CS_OP_20:
             if (fn_2_6AFD4(1) == 1) {
                 advanceScript(1);
             }
             break;
-        case 107:
+        case CS_OP_WAIT_COUNTER:
             if (menuWork->counterDone == TRUE) {
                 menuWork->counterDone = FALSE;
                 advanceScript(1);
             }
             break;
-        case 21:
+        case CS_OP_21:
             fn_2_72054(0, 2);
             advanceScript(1);
             continue;
-        case 22:
+        case CS_OP_22:
             if (fn_2_6AFD4(0) == TRUE) {
                 advanceScript(1);
             }
             break;
-        case 23:
+        case CS_OP_OPEN_WINDOWS:
             startScriptChild(item, fn_2_38A40);
             menuWork->savedOpcode = *SCRIPT();
-            *SCRIPT() = 0x18;
+            *SCRIPT() = CS_OP_WAIT_OPEN_WINDOWS;
             continue;
-        case 24:
+        case CS_OP_WAIT_OPEN_WINDOWS:
             if (item->childDone == TRUE) {
                 *SCRIPT() = menuWork->savedOpcode;
                 advanceScript(1);
             }
             break;
-        case 25:
+        case CS_OP_CLOSE_WINDOWS:
             menuWork->_197844 = 2;
             UI_1A8234()[0x2871] = 1;
             UI_1A8234()[0x2872] = 1;
             startScriptChild(item, fn_2_38538);
             menuWork->savedOpcode = *SCRIPT();
-            *SCRIPT() = 0x1A;
+            *SCRIPT() = CS_OP_WAIT_CLOSE_WINDOWS;
             continue;
-        case 26:
+        case CS_OP_WAIT_CLOSE_WINDOWS:
             if (item->childDone == TRUE) {
                 *SCRIPT() = menuWork->savedOpcode;
                 advanceScript(1);
             }
             break;
-        case 41:
+        case CS_OP_START_3F29C:
             startScriptChild(item, fn_2_3F29C);
             menuWork->savedOpcode = *SCRIPT();
             advanceScript(1);
             continue;
-        case 42:
+        case CS_OP_WAIT_3F29C:
             if (item->childDone == TRUE) {
                 *SCRIPT() = menuWork->savedOpcode;
                 advanceScript(1);
             }
             break;
-        case 43:
+        case CS_OP_START_3EA44:
             startScriptChild(item, fn_2_3EA44);
             advanceScript(1);
             continue;
-        case 44:
+        case CS_OP_WAIT_3EA44:
             waitForScriptChild(item);
             break;
-        case 45:
+        case CS_OP_START_3E7EC:
             startScriptChild(item, fn_2_3E7EC);
             advanceScript(1);
             continue;
-        case 46:
+        case CS_OP_WAIT_3E7EC:
             waitForScriptChild(item);
             break;
-        case 47:
+        case CS_OP_START_3E918:
             startScriptChild(item, fn_2_3E918);
             advanceScript(1);
             continue;
-        case 48:
+        case CS_OP_WAIT_3E918:
             waitForScriptChild(item);
             break;
-        case 49:
+        case CS_OP_START_3F188:
             startScriptChild(item, fn_2_3F188);
             advanceScript(1);
             continue;
-        case 50:
+        case CS_OP_WAIT_3F188:
             waitForScriptChild(item);
             break;
-        case 51:
+        case CS_OP_START_3F004:
             startScriptChild(item, fn_2_3F004);
             advanceScript(1);
             continue;
-        case 52:
+        case CS_OP_WAIT_3F004:
             waitForScriptChild(item);
             break;
-        case 53:
+        case CS_OP_START_3EEF0:
             startScriptChild(item, fn_2_3EEF0);
             advanceScript(1);
             continue;
-        case 54:
+        case CS_OP_WAIT_3EEF0:
             waitForScriptChild(item);
             break;
-        case 55:
+        case CS_OP_START_3EDD8:
             startScriptChild(item, fn_2_3EDD8);
             advanceScript(1);
             continue;
-        case 56:
+        case CS_OP_WAIT_3EDD8:
             waitForScriptChild(item);
             break;
-        case 57:
+        case CS_OP_START_3ECC0:
             startScriptChild(item, fn_2_3ECC0);
             advanceScript(1);
             continue;
-        case 58:
+        case CS_OP_WAIT_3ECC0:
             waitForScriptChild(item);
             break;
-        case 59:
+        case CS_OP_START_3EBA8:
             startScriptChild(item, fn_2_3EBA8);
             advanceScript(1);
             continue;
-        case 60:
+        case CS_OP_WAIT_3EBA8:
             waitForScriptChild(item);
             break;
-        case 61:
+        case CS_OP_START_408BC:
             startScriptChild(item, fn_2_408BC);
             advanceScript(1);
             continue;
-        case 62:
+        case CS_OP_WAIT_408BC:
             waitForScriptChild(item);
             break;
-        case 63:
+        case CS_OP_SHOW_TEXT_4:
             menuWork->_19774C = SCRIPT()[1];
             UI_1A8234()[0x264E] = 1;
             advanceScript(2);
             continue;
-        case 65:
+        case CS_OP_SHOW_TEXT_5:
             menuWork->_19774C = SCRIPT()[1];
             UI_1A8234()[0x264F] = 1;
             advanceScript(2);
             continue;
-        case 64:
+        case CS_OP_HIDE_TEXT_4:
             UI_1A8234()[0x2838] = 1;
             advanceScript(1);
             continue;
-        case 85:
+        case CS_OP_HIDE_TEXT_5:
             UI_1A8234()[0x2839] = 1;
             advanceScript(1);
             continue;
-        case 66:
+        case CS_OP_PLAY_ANIM:
             menuWork->_197859 = 0;
             menuWork->_197857 = SCRIPT()[1];
             UI_1A8234()[0x264B] = 1;
             item->childDone = FALSE;
             advanceScript(2);
             continue;
-        case 67:
+        case CS_OP_WAIT_ANIM:
             if (menuWork->_197859 == 1) {
                 advanceScript(1);
             }
             break;
-        case 68:
+        case CS_OP_WAIT_ANIM_FRAME:
             if (menuWork->_19774E == SCRIPT()[1]) {
                 advanceScript(2);
             }
             break;
-        case 69:
+        case CS_OP_SHOW_GROUP_3:
             UI_1A8234()[0x264D] = 1;
             item->childDone = FALSE;
             advanceScript(1);
             continue;
-        case 70:
+        case CS_OP_START_3BA40:
             startScriptChild(item, fn_2_3BA40);
             advanceScript(1);
             continue;
-        case 71:
+        case CS_OP_WAIT_3BA40:
             waitForScriptChild(item);
             break;
-        case 74:
+        case CS_OP_74:
             fn_2_72054(0, 3);
             advanceScript(1);
             continue;
-        case 75:
+        case CS_OP_75:
             fn_2_72054(0, 3);
             advanceScript(1);
             continue;
-        case 76:
+        case CS_OP_76:
             fn_2_72054(0, 3);
             fn_2_72054(challengeState->opponentCaptain, 7);
             advanceScript(1);
             continue;
-        case 77:
+        case CS_OP_77:
             fn_2_72054(0, 3);
             advanceScript(1);
             continue;
-        case 78:
+        case CS_OP_START_3C3EC:
             startScriptChild(item, fn_2_3C3EC);
             advanceScript(1);
             continue;
-        case 79:
+        case CS_OP_WAIT_3C3EC:
             waitForScriptChild(item);
             break;
-        case 80:
+        case CS_OP_START_3C168:
             startScriptChild(item, fn_2_3C168);
             advanceScript(1);
             continue;
-        case 81:
+        case CS_OP_WAIT_3C168:
             waitForScriptChild(item);
             break;
-        case 82:
+        case CS_OP_START_3C03C:
             startScriptChild(item, fn_2_3C03C);
             advanceScript(1);
             continue;
-        case 83:
+        case CS_OP_WAIT_3C03C:
             waitForScriptChild(item);
             break;
-        case 84:
+        case CS_OP_MESSAGE_84:
             startScriptDialogue(item,  (challengeState->captain + 0x23A), 1);
             continue;
-        case 86:
+        case CS_OP_START_3E38C:
             child = (MenuDrawItem *)insertSceneTask(fn_2_3E38C, 2);
             child->state = 0;
             child->frame = 0;
             item->childDone = FALSE;
             advanceScript(1);
             continue;
-        case 87:
+        case CS_OP_WAIT_3E38C:
             waitForScriptChild(item);
             break;
-        case 96:
+        case CS_OP_START_3E058:
             child = (MenuDrawItem *)insertSceneTask(fn_2_3E058, 2);
             child->state = 0;
             child->frame = 0;
             item->childDone = FALSE;
             advanceScript(1);
             continue;
-        case 97:
+        case CS_OP_WAIT_3E058:
             waitForScriptChild(item);
             break;
-        case 88:
+        case CS_OP_START_3D5C4:
             startScriptChild(item, fn_2_3D5C4);
             advanceScript(1);
             continue;
-        case 89:
+        case CS_OP_WAIT_3D5C4:
             waitForScriptChild(item);
             break;
-        case 90:
+        case CS_OP_START_3DF28:
             startScriptChild(item, fn_2_3DF28);
             advanceScript(1);
             continue;
-        case 91:
+        case CS_OP_WAIT_3DF28:
             waitForScriptChild(item);
             break;
-        case 94:
+        case CS_OP_START_3CD34:
             startScriptChild(item, fn_2_3CD34);
             advanceScript(1);
             continue;
-        case 95:
+        case CS_OP_WAIT_3CD34:
             waitForScriptChild(item);
             break;
-        case 98:
+        case CS_OP_START_3BD88:
             startScriptChild(item, fn_2_3BD88);
             advanceScript(1);
             continue;
-        case 99:
+        case CS_OP_WAIT_3BD88:
             waitForScriptChild(item);
             break;
-        case 100:
+        case CS_OP_START_3BD88_2:
             startScriptChild(item, fn_2_3BD88);
             advanceScript(1);
             continue;
-        case 101:
+        case CS_OP_WAIT_3BD88_2:
             waitForScriptChild(item);
             break;
-        case 102:
+        case CS_OP_START_3BC24:
             startScriptChild(item, fn_2_3BC24);
             advanceScript(1);
             continue;
-        case 103:
+        case CS_OP_WAIT_3BC24:
             waitForScriptChild(item);
             break;
-        case 104:
+        case CS_OP_START_399C0:
             startScriptChild(item, fn_2_399C0);
             advanceScript(1);
             continue;
-        case 105:
+        case CS_OP_WAIT_399C0:
             waitForScriptChild(item);
             break;
-        case 106:
+        case CS_OP_106:
             fn_2_43404();
             fn_2_42708();
             fn_2_432EC();
             advanceScript(1);
             continue;
-        case 108:
+        case CS_OP_START_37F04:
             startScriptChild(item, fn_2_37F04);
             advanceScript(1);
             continue;
-        case 109:
+        case CS_OP_WAIT_37F04:
             waitForScriptChild(item);
             break;
         }
@@ -1005,13 +1339,13 @@ void challenge_loadDialogueTextTask(void) {
 
     switch (item->state) {
     case 0:
-        screenTextArray.textBanks[4] =
+        screenTextArray.textBanks[TEXT_BANK_CHALLENGE] =
             (TextBank *)ARAMTransfer(challengeDialogueTextFileDescriptor, 0, 1, 0);
         item->state = 1;
         break;
     case 1:
         if ((s8)lbl_803C6CF8[0x715] == TRUE) {
-            relocateTextBank(screenTextArray.textBanks[4]);
+            relocateTextBank(screenTextArray.textBanks[TEXT_BANK_CHALLENGE]);
             item->state = 2;
         }
         break;

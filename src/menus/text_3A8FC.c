@@ -9,6 +9,7 @@
 #include "menus/text_44F14.h"
 #include "menus/character_select/character_select_overlay.h"
 #include "menus/menu_work.h"
+#include "main/frontend/menu_header.h"
 
 typedef struct MenuFlowItem {
     void (*func)(void);
@@ -36,14 +37,14 @@ s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 studio);
 extern s16 lbl_2_data_373C[];
 extern s16 lbl_2_data_296B8[];
 extern s16 lbl_2_data_29700[];
-extern E(u8, CHAR_ID) lbl_800E869C[];
+extern E(u8, CHAR_ID) recordsCharacterToCharID[];
 extern SceneChangeState lbl_8037169C;
 extern u8 menuNumber[];
 extern struct {
     u8 unk0[8];
     u16 label;
     u8 unkA[6];
-} lbl_800FEF70[];
+} menuHeaderScreens[];
 void initMenuHeaderScene(void);
 
 #define WORK(off) (menuWork + 0x190000 + (off))
@@ -79,7 +80,7 @@ static inline u16 repeatButtons(void) {
 static inline void setMenu(s32 menu) {
     menuNumber[0] = menu;
     menuNumber[9] = menuNumber[8];
-    menuNumber[8] = lbl_800FEF70[menu].label;
+    menuNumber[8] = menuHeaderScreens[menu].label;
 }
 
 static inline void updateRecordGridCursor(void) {
@@ -205,7 +206,7 @@ void fn_2_3AF08(void) {
             if (challengeState->_43C2[i] == TRUE && lbl_2_data_373C[i] == 0)
                 *WORK(0x78B3 + count++) = TRUE;
         }
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         item->phase = 1;
         break;
     case 1:
@@ -221,9 +222,9 @@ void fn_2_3AF08(void) {
         *UI(0x267E) = TRUE;
         menuNumber[3] = challengeState->difficulty;
         insertSceneTask(initMenuHeaderScene, 0);
-        menuNumber[0] = 14;
-        setMenu(14);
-        changeScene(1, 6);
+        menuNumber[0] = MENU_HEADER_CHALLENGE_PLAYER_GROWTH;
+        setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         item->phase = 3;
         break;
     case 3:
@@ -256,12 +257,12 @@ void fn_2_3AF08(void) {
             item->timer = 50;
             item->phase = 7;
         } else if (buttons & INPUT_BUTTON_A) {
-            if (challenge_isCharRecruited(lbl_800E869C[RECORD_SELECTED]) == TRUE) {
+            if (challenge_isCharRecruited(recordsCharacterToCharID[RECORD_SELECTED]) == TRUE) {
                 WORK_S16(0x7712) = 0;
                 WORK_S16(0x7710) = 0;
                 WORK_S16(0x770C) = 0;
                 WORK_S16(0x770E) = 0;
-                RECORD_MENU_SIZE = starRecordMenuSizes[challenge_getVariantClass(lbl_800E869C[RECORD_SELECTED])];
+                RECORD_MENU_SIZE = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[RECORD_SELECTED])];
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 item->phase = 8;
             } else {
@@ -289,7 +290,7 @@ void fn_2_3AF08(void) {
         break;
     case 10:
         item->timer = 30;
-        setMenu(15);
+        setMenu(MENU_HEADER_CHALLENGE_ITEM_HISTORY);
         *UI(0x267D) = TRUE;
         item->phase = 11;
         break;
@@ -304,7 +305,7 @@ void fn_2_3AF08(void) {
             *UI(0x2867) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->timer = 30;
-            setMenu(14);
+            setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
             item->phase = 13;
         } else if (buttons & INPUT_TRIGGER_R) {
             WORK_S16(0x7730) = 6;
@@ -312,7 +313,7 @@ void fn_2_3AF08(void) {
             *UI(0x2867) = TRUE;
             sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
             item->timer = 30;
-            setMenu(14);
+            setMenu(MENU_HEADER_CHALLENGE_PLAYER_GROWTH);
             item->phase = 13;
         } else if (buttons & INPUT_BUTTON_B) {
             *UI(0x2867) = TRUE;
@@ -326,7 +327,7 @@ void fn_2_3AF08(void) {
         break;
     case 14:
         if (item->timer-- == 0) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             item->phase = 15;
         }
         break;
@@ -339,7 +340,7 @@ void fn_2_3AF08(void) {
         *UI(0x2865) = TRUE;
         *UI(0x2868) = TRUE;
         item->timer = 50;
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         item->phase = 17;
         break;
     case 17:
@@ -465,7 +466,7 @@ void fn_2_399C0(void) {
         if (*WORK(0x78F7) == 2) {
             cur->phase = 17;
         } else {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             cur->phase = 1;
         }
         break;
@@ -492,7 +493,7 @@ void fn_2_399C0(void) {
         } else {
             *WORK(0x78F6) = TRUE;
         }
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         cur->phase = 3;
         break;
     case 3:
@@ -509,18 +510,18 @@ void fn_2_399C0(void) {
             if (*WORK(0x78F8) == TRUE) {
                 if (*(s8 *)WORK(0x7843) == 0) {
                     if (settings->someChallengeModeFlag == TRUE) {
-                        setMenu(40);
+                        setMenu(MENU_HEADER_CHALLENGE_ALL_JOINED_MERCY);
                     } else {
-                        setMenu(39);
+                        setMenu(MENU_HEADER_CHALLENGE_PLAYERS_JOINED);
                     }
                 }
                 playMenuSound(57);
             } else if (*(s8 *)WORK(0x7843) == 0) {
-                setMenu(41);
+                setMenu(MENU_HEADER_CHALLENGE_NONE_JOINED);
             } else if (*(s8 *)WORK(0x7843) == 1) {
-                setMenu(42);
+                setMenu(MENU_HEADER_CHALLENGE_GAME_LOST);
             } else {
-                setMenu(42);
+                setMenu(MENU_HEADER_CHALLENGE_GAME_LOST);
             }
             *WORK(0x78F6) = FALSE;
         } else {
@@ -641,12 +642,12 @@ void fn_2_399C0(void) {
             if (RECORD_ROW == 0 && RECORD_COLUMN == 5) {
                 sndFXStartEx(0x1B8, lbl_800EFBA4[1], 0x3F, 0);
                 cur->phase = 12;
-            } else if (challenge_isCharRecruited(lbl_800E869C[RECORD_SELECTED]) == TRUE) {
+            } else if (challenge_isCharRecruited(recordsCharacterToCharID[RECORD_SELECTED]) == TRUE) {
                 WORK_S16(0x7712) = 0;
                 WORK_S16(0x7710) = 0;
                 WORK_S16(0x770C) = 0;
                 WORK_S16(0x770E) = 0;
-                RECORD_MENU_SIZE = starRecordMenuSizes[challenge_getVariantClass(lbl_800E869C[RECORD_SELECTED])];
+                RECORD_MENU_SIZE = starRecordMenuSizes[challenge_getVariantClass(recordsCharacterToCharID[RECORD_SELECTED])];
                 sndFXStartEx(0x1BF, lbl_800EFBA4[8], 0x3F, 0);
                 cur->phase = 10;
             } else {
@@ -692,7 +693,7 @@ void fn_2_399C0(void) {
         break;
     case 13:
         if (cur->timer-- == 0) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             cur->phase = 14;
         }
         break;
@@ -711,7 +712,7 @@ void fn_2_399C0(void) {
         } else {
             cur->timer = 1;
         }
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         fn_2_72054(0, 4);
         cur->phase = 16;
         break;

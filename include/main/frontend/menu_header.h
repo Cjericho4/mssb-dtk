@@ -1,0 +1,86 @@
+#ifndef __FRONTEND_MENU_HEADER_H_
+#define __FRONTEND_MENU_HEADER_H_
+
+#include "mssbTypes.h"
+
+// The menu header (menu_header.c): the bar across the top of a menu screen, with a title
+// plate, and the ticker of help strings that scrolls along the bottom. A screen picks its
+// header by writing its MenuHeaderScreen to menuNumber.screen (byte 0) and that entry's
+// label to menuNumber.label (byte 8); the header's per-frame task sees the change.
+// docs/text.md ("Menu text") has the details.
+
+// Indexes into menuHeaderScreens, the per-screen header table, named by the code that sets them.
+// Ids no code in the decomp sets keep their number.
+typedef enum MenuHeaderScreen {
+    MENU_HEADER_CAPTAIN_SELECT = 0x00,
+    MENU_HEADER_CHARACTER_SELECT = 0x01,
+    MENU_HEADER_CHARACTER_SELECT_SUPERSTARS = 0x02, // set instead of 0x01 once a superstar is unlocked
+    MENU_HEADER_BATTING_ORDER = 0x03,
+    MENU_HEADER_BATTING_ORDER_SUPERSTARS = 0x04,    // set instead of 0x03 once a superstar is unlocked
+    MENU_HEADER_STADIUM_SELECT = 0x05,
+    MENU_HEADER_GAME_SETTINGS = 0x06,
+    MENU_HEADER_CONTROL_SETTINGS = 0x07,
+    MENU_HEADER_FIELDER_SWAP = 0x08,                // pause menu, TEAM_MENU_TYPE_FIELDER_SWAP
+    MENU_HEADER_PAUSE_CONTROLS = 0x09,              // pause menu controls page
+    MENU_HEADER_BATTER_SWAP = 0x0A,                 // pause menu, TEAM_MENU_TYPE_BATTER_SWAP
+    MENU_HEADER_CHALLENGE_DIFFICULTY = 0x0C,        // stadium_select_ui.c in Challenge mode
+    MENU_HEADER_CHALLENGE_CAPTAIN_SELECT = 0x0D,
+    MENU_HEADER_CHALLENGE_PLAYER_GROWTH = 0x0E,     // text_3A8FC.c's record grid
+    MENU_HEADER_CHALLENGE_ITEM_HISTORY = 0x0F,      // text_3A8FC.c's record grid
+    MENU_HEADER_CHALLENGE_CHARACTER_SELECT = 0x13,
+    MENU_HEADER_CHALLENGE_GAME_SETTINGS = 0x14,
+    MENU_HEADER_CHALLENGE_CONTROL_SETTINGS = 0x15,
+    MENU_HEADER_CHALLENGE_BATTING_ORDER = 0x16,
+    MENU_HEADER_CHALLENGE_PAUSE_CONTROLS = 0x1B,
+    MENU_HEADER_CHALLENGE_FIELDER_SWAP = 0x1C,
+    MENU_HEADER_SCOUT_FLAGS = 0x1E,                 // pause menu, TEAM_MENU_TYPE_SCOUT_FLAGS
+    MENU_HEADER_STAR_MISSIONS = 0x1F,               // pause menu, TEAM_MENU_TYPE_STAR_MISSIONS
+    MENU_HEADER_CHALLENGE_TOY_FIELD_CHARACTER_SELECT = 0x20,
+    MENU_HEADER_CHALLENGE_TOY_FIELD_START = 0x21,
+    MENU_HEADER_CHALLENGE_TOY_FIELD_RULES = 0x22,
+    MENU_HEADER_CHALLENGE_MINIGAME_CHARACTER_SELECT = 0x23, // also the Challenge minigame select
+    MENU_HEADER_CHALLENGE_MINIGAME_DIFFICULTY = 0x24,
+    MENU_HEADER_CHALLENGE_MINIGAME_START = 0x25,
+    MENU_HEADER_CHALLENGE_MINIGAME_RULES = 0x26,
+    MENU_HEADER_CHALLENGE_PLAYERS_JOINED = 0x27,    // text_3A8FC.c, after a won game
+    MENU_HEADER_CHALLENGE_ALL_JOINED_MERCY = 0x28,  // as 0x27 with someChallengeModeFlag set
+    MENU_HEADER_CHALLENGE_NONE_JOINED = 0x29,
+    MENU_HEADER_CHALLENGE_GAME_LOST = 0x2A,
+    MENU_HEADER_TOY_FIELD_CHARACTER_SELECT = 0x2E,
+    MENU_HEADER_TOY_FIELD_CHARACTER_SELECT_SUPERSTARS = 0x2F,
+    MENU_HEADER_TOY_FIELD_START = 0x30,
+    MENU_HEADER_TOY_FIELD_RULES = 0x32,
+    MENU_HEADER_MINIGAME_SELECT = 0x33,
+    MENU_HEADER_MINIGAME_CHARACTER_SELECT = 0x34,
+    MENU_HEADER_MINIGAME_CHARACTER_SELECT_SUPERSTARS = 0x35,
+    MENU_HEADER_MINIGAME_DIFFICULTY = 0x36,
+    MENU_HEADER_MINIGAME_START = 0x37,
+    MENU_HEADER_MINIGAME_RULES = 0x38,
+    MENU_HEADER_GRAND_PRIX_START = 0x39,            // GAME_STATUS_0x28
+    MENU_HEADER_GRAND_PRIX_RULES = 0x3A,            // GAME_STATUS_0x28
+    MENU_HEADER_GRAND_PRIX_NEXT_GAME = 0x3B,        // Grand Prix, other game statuses
+    MENU_HEADER_PRACTICE_MENU = 0x3C,
+    MENU_HEADER_PRACTICE_SUB_MENU = 0x3D,
+    MENU_HEADER_PRACTICE_CHARACTER_SELECT = 0x3E,
+    MENU_HEADER_RECORDS = 0x53,
+    MENU_HEADER_OPTIONS = 0x5B,
+    MENU_HEADER_DICTIONARY = 0x5C,
+    MENU_HEADER_SCREEN_COUNT = 0x5D
+} MenuHeaderScreen;
+
+#define TICKER_MAX 10
+#define NO_TICKER 0xFFFF
+
+// One entry of menuHeaderScreens, indexed by MenuHeaderScreen.
+typedef struct MenuScreenInfo {
+    /* 0x0 */ u16 category;    // 0 exhibition, 1 Challenge, 2 Toy Field, 3 minigames, 4 practice, 5 Records, 6 dictionary, 7 options; added to menuNumber.unk3 for record 6's frame
+    /* 0x2 */ u16 titleFrame;  // frame of layout element 0xEF whose texture the title record (5) shows
+    /* 0x4 */ u16 unk4;        // record 4's frame (the title plate); equal to category in every entry
+    /* 0x6 */ u16 unk6;        // record 3's and record 5's frame; equal to category in every entry
+    /* 0x8 */ u16 label;       // copied to menuNumber.label: records 7 and 8's frame
+    /* 0xA */ u16 firstString; // first ticker string in TEXT_BANK_MENUS, NO_TICKER = none
+    /* 0xC */ u16 endString;   // one past the last ticker string
+    /* 0xE */ u16 unkE;        // nonzero: the ticker box plays its open animation
+} MenuScreenInfo; // size 0x10
+
+#endif // !__FRONTEND_MENU_HEADER_H_

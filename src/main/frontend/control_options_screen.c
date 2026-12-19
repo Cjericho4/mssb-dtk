@@ -6,6 +6,7 @@
 #include "main/frontend/process_code_update.h"
 #include "main/team_management/orderchange.h"
 #include "musyx/musyx.h"
+#include "main/frontend/menu_header.h"
 
 typedef struct MenuLabel {
     /* 0x0 */ u8 _0[8];
@@ -17,7 +18,7 @@ typedef struct MenuLabel {
 #define GS(off) gameSettings.unk33[(off) - 0x33]
 
 extern u8 menuNumber[0x28];
-extern MenuLabel lbl_800FEF70[];
+extern MenuLabel menuHeaderScreens[];
 extern u8 lbl_800EFBA4[];
 extern GameSetUpStep gameSetUpStep;
 
@@ -99,13 +100,13 @@ void controlOptionsScreen(u8 port) {
             gameSettings.step = 2;
 
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-                menuNumber[0] = 0x14;
+                menuNumber[0] = MENU_HEADER_CHALLENGE_GAME_SETTINGS;
                 menuNumber[9] = menuNumber[8];
-                menuNumber[8] = lbl_800FEF70[0x14].label;
+                menuNumber[8] = menuHeaderScreens[MENU_HEADER_CHALLENGE_GAME_SETTINGS].label;
             } else {
-                menuNumber[0] = 0x6;
+                menuNumber[0] = MENU_HEADER_GAME_SETTINGS;
                 menuNumber[9] = menuNumber[8];
-                menuNumber[8] = lbl_800FEF70[0x6].label;
+                menuNumber[8] = menuHeaderScreens[MENU_HEADER_GAME_SETTINGS].label;
             }
 
             updateCharacterSelectProcessCode(0, 0x2C);

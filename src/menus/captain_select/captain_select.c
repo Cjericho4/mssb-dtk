@@ -8,6 +8,7 @@
 #include "menus/debug_menu_text.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
+#include "menus/menu_screen.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "C3/light/light.h"
@@ -20,6 +21,7 @@
 #include "menus/character_select/character_select.h"
 #include "menus/css_work.h"
 #include "HugeAnimStruct.h"
+#include "main/file/assets.h"
 
 #define DPAD_MASK (INPUT_BUTTON_LEFT | INPUT_BUTTON_RIGHT | INPUT_BUTTON_DOWN | INPUT_BUTTON_UP)
 
@@ -126,22 +128,22 @@ u8 lbl_2_data_1CAC[0x28] = {
 };
 
 u32 MenuCommonTexFiles_captainSelect[0x100 / 4] = {
-    0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0,
-    0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0,
-    0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8,
-    0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC,
-    0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4,
-    0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944,
-    0x0000040B, 0x40016980, 0x0EA31000, 0x0000E700,
-    0x0000040B, 0x40016980, 0x0EA3F800, 0x0000D64C,
-    0x0000040B, 0x40016980, 0x0EA4D000, 0x0000C900,
-    0x0000040B, 0x40016980, 0x0EA5A000, 0x0000CFFC,
-    0x0000040B, 0x40016980, 0x0EA67000, 0x0000D720,
-    0x0000040B, 0x40016980, 0x0EA74800, 0x0000D6CC,
-    0x0000040B, 0x40016980, 0x0EA82000, 0x0000D21C,
-    0x0000040B, 0x40016980, 0x0EA8F800, 0x0000D0BC,
-    0x0000040B, 0x40016980, 0x0EA9D000, 0x0000B544,
-    0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8
+    ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS,
+    ASSET_TEX_HELP_TEXT_PAGES,
+    ASSET_TEX_OPTIONS_SCREEN_TEXT,
+    ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS,
+    ASSET_TEX_TEAM_NAME_LOGOS_MARIO,
+    ASSET_TEX_TEAM_NAME_LOGOS_LUIGI,
+    ASSET_TEX_TEAM_NAME_LOGOS_PEACH,
+    ASSET_TEX_TEAM_NAME_LOGOS_DAISY,
+    ASSET_TEX_TEAM_NAME_LOGOS_YOSHI,
+    ASSET_TEX_TEAM_NAME_LOGOS_BIRDO,
+    ASSET_TEX_TEAM_NAME_LOGOS_WARIO,
+    ASSET_TEX_TEAM_NAME_LOGOS_WALUIGI,
+    ASSET_TEX_TEAM_NAME_LOGOS_DONKEY_KONG,
+    ASSET_TEX_TEAM_NAME_LOGOS_DIDDY_KONG,
+    ASSET_TEX_TEAM_NAME_LOGOS_BOWSER,
+    ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR
 };
 
 u8 lbl_2_data_1DD4[0x2C] = {
@@ -339,7 +341,7 @@ commonTail:
         return;
     }
 
-    if (menuControlVariables->previousScreen == 0xA &&
+    if (menuControlVariables->previousScreen == MENU_SCREEN_CHARACTER_SELECT &&
         Static_Stats_Tables.captainSelectedID[(u8)port] != CHAR_ID_NONE &&
         g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
         add_or_RemoveCharToATeam(0, mapCaptainCursorPositionToCharID[menuCursors[4]], TRUE);
@@ -501,7 +503,7 @@ void captainSelectScreenInputs(int port, u16 currentHeldInput, u16 newInput, u16
 }
 
 // .text:0x00015A90 size:0x6C mapped:0x80654B24
-void fn_2_15A90(int *value, u8 port, int max) {
+void fn_2_15A90(s32 *value, u8 port, int max) {
     u16 input = Static_Stats_Tables.controllerInputs[port].processedInput;
     if (input & INPUT_BUTTON_LEFT) {
         (*value)--;
@@ -650,7 +652,7 @@ void captainSelect_BPress(u8 port) {
             }
             g_MatchInfo.player2Ind2 = 0;
             charSelectStruct.ports.choice[Static_Stats_Tables.playerNumberByPort[gameSetUpStep.portCaptainSlot[port]]] = -1;
-            if (menuControlVariables->previousScreen == 10 && capSelectState.captainLocked[0] == 0) {
+            if (menuControlVariables->previousScreen == MENU_SCREEN_CHARACTER_SELECT && capSelectState.captainLocked[0] == 0) {
                 Static_Stats_Tables.charOnCharacterGridSelected[Static_Stats_Tables.captainSelectedID[0]] = FALSE;
                 add_or_RemoveCharToATeam(0, Static_Stats_Tables.captainSelectedID[0], FALSE);
                 Static_Stats_Tables.captainSelectedID[0] = CHAR_ID_NONE;

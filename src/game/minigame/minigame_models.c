@@ -49,6 +49,7 @@
 #include "stl/math.h"
 #include "game/match_setup/pause_menu.h"
 #include "HugeAnimStruct.h"
+#include "main/file/assets.h"
 #undef g_Minigame
 
 extern f32 lbl_3_data_21A64[9];
@@ -59,8 +60,7 @@ extern VecXYZ pP_spawnerPositions[][4];
 extern UIRecordDescriptor flameSpriteRecords[];
 extern u8 animRelated[0x124];
 
-static u32 MinigameCommonFiles_game[12] = { 0x40B, 0x40001640, 0x08EB4800, 0xC38, 0x40B, 0x400B2D00,
-                                            0x08EB5800, 0x6A948, 0, 0x686, 0x08F20800, 0x688 };
+static u32 MinigameCommonFiles_game[12] = { ASSET_PROP_COIN, ASSET_PROP_BALL_SHADOW, ASSET_TEXT_MATCH };
 static f32 mm_machinePos[3] = { 0.0f, -0.15f, 18.5f };
 static f32 mm_machineScale = 0.45f;
 static u8 lbl_3_data_22630[4] = { 0, 1, 3, 2 };
@@ -132,10 +132,17 @@ typedef struct {
 #define PM_MODEL_AT(i) (&((PMModelObj*)(PM_MODEL_TABLE + 0x34))[i])
 
 static inline Actor* pmGetActor(int idx) {
-    ActorObjectEntry* e = ((ActorObjectTable*)PM_MODEL_TABLE)->entries;
+    ActorObjectTable* table = (ActorObjectTable*)PM_MODEL_TABLE;
 
-    e += idx;
-    return e->actor;
+    table = (ActorObjectTable*)table->entries;
+    return ((ActorObjectEntry*)((u8*)(idx * sizeof(ActorObjectEntry)) + (u32)table))->actor;
+}
+
+static inline PMMeshC* pmGetFirstMesh(int idx) {
+    u32 offset = idx * sizeof(PMModelObj);
+    u32 base = (u32)PM_ACTORS->entries;
+    base = offset + base;
+    return ((PMModelObj*)base)->model->parts[0]->b->c;
 }
 
 typedef union _PMMinigame {
@@ -928,8 +935,11 @@ void mm_UpdateBarrels(void) {
 // .text:0x00119EE0 size:0x8C mapped:0x80758F74
 void mm_SetBarrelColour(int idx) {
     const u8* colour = &g_Minigame.barrels[idx].barrelColour;
-    PMMeshC* c = ((PMModel*)pmGetActor(idx))->parts[0]->b->c;
+    ActorObjectEntry* e = ((ActorObjectTable*)PM_MODEL_TABLE)->entries;
+    PMMeshC* c;
 
+    e += idx;
+    c = ((PMModel*)e->actor)->parts[0]->b->c;
     c->d[1].frame = lbl_3_data_22638[*colour] * 3;
     c->d[2].frame = lbl_3_data_22638[*colour] * 3 + 1;
     c->d[3].frame = lbl_3_data_22638[*colour] * 3 + 2;
@@ -942,7 +952,7 @@ void mm_FlashBombBarrel(int idx) {
     if (g_Minigame.barrels[g_Minigame.bB_bombBarrelID_bOD_hrPitch].animationCounter % lbl_3_data_2263E != 0) {
         return;
     }
-    c = ((PMModel*)pmGetActor(idx))->parts[0]->b->c;
+    c = pmGetFirstMesh(idx);
     c->d[1].frame = lbl_3_data_2263C[c->d[1].frame] == 0;
     c->d[2].frame = lbl_3_data_2263C[c->d[2].frame] == 0;
     c->d[3].frame = lbl_3_data_2263C[c->d[3].frame] == 0;
@@ -1362,7 +1372,7 @@ void mm_SetPipeFrame(int idx) {
     } else {
         frame = lbl_3_data_226BC[4];
     }
-    ((PMModel*)pmGetActor(idx))->parts[0]->b->c->d[1].frame = frame;
+    pmGetFirstMesh(idx)->d[1].frame = frame;
 }
 
 // .text:0x0011874C size:0xD0 mapped:0x807577E0
@@ -1643,12 +1653,10 @@ void mm_DrawThwompShadow(int idx) {
     int i;
 
     scale = -fx->pos.y;
-    scale = 2.5f * (1.0f - (scale * 0.5f) / lbl_3_data_21A64[0]);
+    scale = 2.5f * (1.0f - (scale / 2.0f) / lbl_3_data_21A64[0]);
     pmSetupQuadState();
-    halfW = 2.8f * scale;
-    halfH = 2.5f * scale;
-    halfW = 0.5f * halfW;
-    halfH = 0.5f * halfH;
+    halfW = 2.8f * scale / 2.0f;
+    halfH = 2.5f * scale / 2.0f;
     v[0].x = v[3].x = -halfW + fx->pos.x;
     v[0].z = v[1].z = halfH + fx->pos.z;
     v[1].x = v[2].x = halfW + fx->pos.x;
@@ -1657,8 +1665,8 @@ void mm_DrawThwompShadow(int idx) {
     color.r = color.g = color.b = 0;
     color.a = 0x9B;
     pmSetupQuadCamera(0x13);
-    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    for (i = 0; i < 4; i++) {
+    GXBegin(GX_QUADS, GX_VTXFMT0, ARRAY_SIZE(v));
+    for (i = 0; i < (int)ARRAY_SIZE(v); i++) {
         GXPosition3f32(v[i].x, v[i].y, v[i].z);
         GXColor1u32(*(u32*)&color);
         GXTexCoord2f32(uv[i * 2], uv[i * 2 + 1]);

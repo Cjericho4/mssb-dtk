@@ -204,10 +204,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     u32 data;
     u32 size;
 
-    if (set == NULL) {
-        return;
-    }
-    if (set->entries == NULL) {
+    if (set == NULL || set->entries == NULL) {
         return;
     }
     if (!ctlMidActive(ctl) && !ctlLowActive(ctl)) {
@@ -240,7 +237,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
 
     keys = desc->keys;
     next = idx + 1;
-    t0 = (f32)keys[idx].time;
+    t0 = (f32)keys[ctl->s0C].time;
     if (next == count) {
         t1 = 0.0f;
         hold = 1;
@@ -255,8 +252,8 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
         f32 wB;
         f32 f;
 
-        if (keys[idx].hasWeight) {
-            wA = 1.0f - (f32)keys[idx].weight / 100.0f;
+        if (keys[ctl->s0C].hasWeight) {
+            wA = 1.0f - (f32)keys[ctl->s0C].weight / 100.0f;
         } else {
             wA = 0.0f;
         }
@@ -289,10 +286,10 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
         wB16 = 0x10000 - wA16;
     }
 
-    if (keys[idx].override && slot != -1) {
+    if (keys[ctl->s0C].override && slot != -1) {
         slotA = slot;
     } else {
-        slotA = keys[idx].slot;
+        slotA = keys[ctl->s0C].slot;
     }
     if (hold) {
         slotB = slotA;

@@ -432,7 +432,7 @@ is unchanged.
   the ones read by `teamManagementGraphics_initialLoad` (`0x801000A8`,
   `0x801041C8`) although their code lies before it, which units in text order
   could not produce, so `0x80057C08-0x8006236C` is one unit; (3)
-  `lbl_800FEF70` is read by `fn_800531D0`, `fn_80053810`, `fn_80053FE8`,
+  `menuHeaderScreens` is read by `fn_800531D0`, `fn_80053810`, `fn_80053FE8`,
   `fn_80055374`, `controlOptionsScreen`, `gameSettingsControllerInputs`,
   `startGameRelated`, `updateMenuNumbers` and `SetMenuNumber`, which stretches
   the same unit back to the options screens at `0x800531D0`. The star and
@@ -1613,7 +1613,7 @@ The `.data` run `0x800FCA60-0x800FEB08` and the `.sdata` run
 | `0x800FCA60` (0x1400) | `fn_8004D0F0`, `fn_8004E2EC`, `captainSelect_processCursorMovement_getCharID`, `fn_8004F964`, `charGrid_moveCursor`, `fn_80051D00` |
 | `0x800FDE60`, `0x800FDE84` (`characterIconsOnCSS`) | `fn_8005138C`; `fn_8004FD64` ... `fn_8005138C` |
 | `0x800FE5C8`, `0x800FE5D4` (`mapCaptainCursorPositionToCharID`), `0x800FE924` | `fn_8004F10C`; `storeCursorLocOrCharIDs`, `add_or_RemoveCharToATeam`, `fn_8004EEF4`; `fn_8004DB90` |
-| `0x800FE930` (`challengeCaptainCharIDArray`), `0x800FE93C` (`variantCharIDs`), `0x800FEAAC` | `fn_8004D460` ... `fn_8004D990`; `challengeCaptainSelect_returnsCharID`; `fn_8004CCC0` |
+| `0x800FE930` (`challengeCaptainCharIDArray`), `0x800FE93C` (`variantCharIDs`), `0x800FEAAC` | `fn_8004D460` ... `fn_8004D990`; `challengeCaptainSelect_returnsCharID`; `messageBox_draw` |
 
 `.sdata`: `0x803CB870` (`fn_8004E2EC`) before `0x803CB874`/`0x803CB878`
 (`fn_8004C9FC`, `fn_8004CA08`, `exitMenu`).
@@ -1621,7 +1621,7 @@ The `.data` run `0x800FCA60-0x800FEB08` and the `.sdata` run
 Within each row the later objects start at `4 mod 8` (`0x800FDE84`,
 `0x800FE5D4`, `0x800FE924`, `0x800FE93C`, `0x800FEAAC`, `0x803CB874`), so
 each row is one TU's data, and the rows run backwards against `.text`
-(`fn_8005138C` > `fn_8004F10C` > `fn_8004DB90` > `fn_8004CCC0`;
+(`fn_8005138C` > `fn_8004F10C` > `fn_8004DB90` > `messageBox_draw`;
 `fn_8004E2EC` > `fn_8004C9FC`). Separate TUs would put them in ascending
 order, so `fn_8004C9FC` ... `fn_8005138C` is one TU. Its ends:
 `fn_8004C5F8`'s jump table (`0x800FCA28`) and a 4-byte hole come right before
@@ -1631,7 +1631,7 @@ last reader; `fn_80052188` (reads only `charSelectStruct`) stays unowned.
 
 | section | range |
 |---|---|
-| `.text` | `0x8004C9FC-0x80052188`: `File_0x8004ca6c` (`exitMenu`), `8004cc18`, `8004d57c`, `8004d93c`, `8004e504`, `8004e5b4`, `8004e62c`, `8004ee84`, `80050138`, `800506e8`, `80050760`, `80050fe8` and 18 unowned functions (`fn_8004C9FC`, `fn_8004CA08`, `fn_8004CA14`, `fn_8004CA48`, `fn_8004CCC0`, `fn_8004D0F0`, `fn_8004D460`, `fn_8004D4F0`, `fn_8004DB90`, `fn_8004E2EC`, `fn_8004F10C`, `fn_8004F964`, `fn_8004FD64`, `fn_8004FDA0`, `fn_8004FDE8`, `fn_80050F78`, `fn_8005138C`, `fn_80051D00`) |
+| `.text` | `0x8004C9FC-0x80052188`: `File_0x8004ca6c` (`exitMenu`), `8004cc18`, `8004d57c`, `8004d93c`, `8004e504`, `8004e5b4`, `8004e62c`, `8004ee84`, `80050138`, `800506e8`, `80050760`, `80050fe8` and 18 unowned functions (`fn_8004C9FC`, `fn_8004CA08`, `fn_8004CA14`, `fn_8004CA48`, `messageBox_draw`, `fn_8004D0F0`, `fn_8004D460`, `fn_8004D4F0`, `fn_8004DB90`, `fn_8004E2EC`, `fn_8004F10C`, `fn_8004F964`, `fn_8004FD64`, `fn_8004FDA0`, `fn_8004FDE8`, `fn_80050F78`, `fn_8005138C`, `fn_80051D00`) |
 | `extab` / `extabindex` | `0x80006150-0x800061E0` / `0x80007D58-0x80007E30` |
 | `.data` / `.sdata` | `0x800FCA60-0x800FEB08` / `0x803CB870-0x803CB880` |
 
@@ -2028,7 +2028,7 @@ no gap function is such a leaf with a later caller next to it. Per range:
 - `fn_8004B6EC`, `fn_8004B7B4`, `updateSpecialBatAttach`,
   `initSpecialHandBones`: see batch 1 (`specialBatAttachSlots`).
 - `fn_800531D0`, `fn_80053810`, `fn_80053FE8`: `lbl_800FEB30` (read only by
-  `fn_80053FE8`) and `lbl_800FEF70` (shared with the menus REL and four other
+  `fn_80053FE8`) and `menuHeaderScreens` (shared with the menus REL and four other
   units) are both addressed by their own symbols, so the base-register rule
   does not apply; head of `frontend/game_setup_screen` or tail of `graphics/camera_projection`, as on
   2026-11-21.
@@ -2070,7 +2070,7 @@ Each check is: build `ok`, `4 files OK`, and every function of
 | unit | sections | evidence |
 |---|---|---|
 | `mcard/save_data.c` | `.text 0x80040FE0-0x8004207C` (`fn_80040FE0`, `fn_80041074`, `fn_80041150`, `fn_80041348`, `fn_8004153C`, `fn_8004157C`, `fn_800415A0`, `fn_800415A8`), `extab 0x80005FB0-0x80005FD8`, `extabindex 0x80007AE8-0x80007B24`, `.sbss 0x803CBCC0-0x803CBCC8` | `.sbss lbl_803CBCC0` (8 bytes, 8-aligned) is read only by the getter/setter pair `fn_8004157C`/`fn_800415A0`. It sits between `mcard/mcard_scene`'s `.sbss` (ends `0x803CBCC0`) and `team_management/team_management`'s (starts `0x803CBCC8`). No unit between those two in `.text` owns `.sbss`, so the order fits. |
-| `frontend/menu_header.c` | `.text 0x800531D0-0x800542C4` (`fn_800531D0`, `fn_80053810`, `fn_80053FE8`), `extab 0x80006228-0x80006240`, `extabindex 0x80007E9C-0x80007EC0`, `.data 0x800FEB30-0x800FEF70` | `.data lbl_800FEB30` (0x440, 8-aligned) is read only by `fn_80053FE8`. It sits between `model/actor_fade`'s `.data` (ends `0x800FEB30`) and the shared `lbl_800FEF70`, which comes before `frontend/game_setup_screen`'s `.data` (`0x800FF540`). `lbl_800FEF70` is not claimed. Its readers are the three gap functions, `fn_80055374` (`frontend/game_setup_screen`), `SetMenuNumber`, `controlOptionsScreen`, `gameSettingsControllerInputs` and `startGameRelated`, so it is a global of one of them. |
+| `frontend/menu_header.c` | `.text 0x800531D0-0x800542C4` (`fn_800531D0`, `fn_80053810`, `fn_80053FE8`), `extab 0x80006228-0x80006240`, `extabindex 0x80007E9C-0x80007EC0`, `.data 0x800FEB30-0x800FEF70` | `.data lbl_800FEB30` (0x440, 8-aligned) is read only by `fn_80053FE8`. It sits between `model/actor_fade`'s `.data` (ends `0x800FEB30`) and the shared `menuHeaderScreens`, which comes before `frontend/game_setup_screen`'s `.data` (`0x800FF540`). `menuHeaderScreens` is not claimed. Its readers are the three gap functions, `fn_80055374` (`frontend/game_setup_screen`), `SetMenuNumber`, `controlOptionsScreen`, `gameSettingsControllerInputs` and `startGameRelated`, so it is a global of one of them. |
 | `model/bone_callbacks.c` | `.text 0x80063718-0x80063958` (`fn_80063718`, `fn_800637BC`, `fn_800637D4`, `fn_800637DC`, `fn_800638B4`, `fn_800638CC`), `extab 0x80006428-0x80006440`, `extabindex 0x8000819C-0x800081C0`, `.sdata 0x803CB890-0x803CB898` | `.sdata lbl_803CB890` (8 bytes, 8-aligned) is read only by `fn_80063718`. It sits after `sound/menu_music`'s unclaimed `.sdata` (`menuMusicStartVolume` and the 7 bytes after it, `0x803CB888`) and before `effects/ball_water`'s (`0x803CB898`). `effects/fielder_terrain` is `Matching` and has no data, so the object is not its. |
 
 What these units do not settle: in each case the data proves only that the

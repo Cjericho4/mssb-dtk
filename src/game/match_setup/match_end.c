@@ -10,6 +10,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/animation/animation_dispatch.h"
 #include "game/animation/scene_effects.h"
+#include "main/text/text.h"
 #include "game/ball/ball_physics.h"
 #include "game/baserunning/play_result_tracking.h"
 #include "game/baserunning/runner.h"
@@ -59,7 +60,7 @@ extern void fn_3_FBD58(void);
 extern MatchEndFile CommonUIFiles_matchEnd[];
 extern int exitMenu(u16 buttons);
 extern void set803c5f77(void);
-extern void fn_8004CC4C(int, int, int, int, int);
+extern void messageBox_open(int, int, int, int, int);
 extern void fn_8004CA48(int, int, int, int);
 extern int loadMVPMaybe(void);
 extern u8 lbl_803C5F74[];
@@ -110,7 +111,7 @@ void matchEndGameScreenFunction(void) {
         }
         break;
     case 3:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic._125 = 4;
         break;
@@ -130,7 +131,7 @@ void matchEndGameScreenFunction(void) {
         break;
     case 5:
         if (g_GameLogic.framesInGameStatus_copy == 1) {
-            fn_8004CC4C(7, 0, 0, 0, 0x8B);
+            messageBox_open(7, 0, 0, TEXT_BANK_MENUS, TEXT_MENUS_MVP_RECORDED);
             mvp = StatsScreenScores.mvpRosterLoc[0];
             if (mvp >= 0) {
                 fn_8004CA48(inMemRoster[0][mvp].stats.CharID, 0, 0, 0);
@@ -170,15 +171,15 @@ void matchEndGameScreenFunction(void) {
         break;
     case 9:
         if (g_GameLogic.playOverFadeOutStarted >= 0) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         } else if (!g_d_GameSettings.exhibitionMatchInd) {
             if (g_d_GameSettings.bJMatchInd == 1) {
-                challenge_setTransitionScreenCharacterPortrait(0xC, challengeTransitionPortraitIDs[g_Challenge.captain]);
+                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.captain]);
             } else {
-                challenge_setTransitionScreenCharacterPortrait(0xC, challengeTransitionPortraitIDs[g_Challenge.opponentCaptain]);
+                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.opponentCaptain]);
             }
         } else {
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (lbl_8037169C[0x13] != 0) {
             camScript_stop();

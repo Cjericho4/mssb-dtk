@@ -11,6 +11,7 @@
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/orderchange.h"
 #include "menus/css_work.h"
+#include "menus/menu_screen.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern CssWork cssWork;
@@ -215,7 +216,7 @@ void fn_2_7AE3C(MenuScene *scene, s32 channel) {
                     ROSTER_RECORD(scene, 0x34, i, channel)->flags &= ~UI_FLAG_VISIBLE;
                 }
             }
-            if (menuControlVariables->previousScreen == 11 && channel == 0 && g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
+            if (menuControlVariables->previousScreen == MENU_SCREEN_TEAM_MANAGEMENT && channel == 0 && g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
                 CHANNEL_RECORD(scene, channel, 0x6A)->frame = 0;
                 CHANNEL_RECORD(scene, channel, 0x6A)->playMode = UI_PLAY_STOP;
             } else {
@@ -224,7 +225,7 @@ void fn_2_7AE3C(MenuScene *scene, s32 channel) {
             }
             teamSelectionSetChemStars(scene, channel);
         }
-        if (menuControlVariables->previousScreen == 11 || g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+        if (menuControlVariables->previousScreen == MENU_SCREEN_TEAM_MANAGEMENT || g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
             if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE || channel == 0) {
                 CHANNEL_RECORD(scene, channel, 0x93)->frame = 0;
                 CHANNEL_RECORD(scene, channel, 0x93)->playMode = UI_PLAY_FORWARD;
@@ -271,7 +272,7 @@ void fn_2_7AC64(MenuScene *scene, int channel) {
         }
         if (resetChemistryStars(scene, channel) && ready == expected) {
             makeCursorMovable(channel);
-            if (menuControlVariables->previousScreen == 11 && channel == 0 && g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
+            if (menuControlVariables->previousScreen == MENU_SCREEN_TEAM_MANAGEMENT && channel == 0 && g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME) {
                 updateCharacterSelectProcessCode(0, CHAR_SELECT_PROCESS_CSS_READY);
             } else {
                 gameSetUpStep.stepFlags[2][channel] = SET_UP_STEP_DONE;

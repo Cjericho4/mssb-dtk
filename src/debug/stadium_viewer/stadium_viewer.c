@@ -11,6 +11,7 @@
 #include "stl/math.h"
 #include "Dolphin/OS/OSCache.h"
 #include "game/match_setup/match_loading.h"
+#include "main/file/assets.h"
 
 typedef struct FogParams1_4E0 {
     GXColor color;
@@ -309,28 +310,28 @@ static CallbackRec lbl_1_data_8B4[2] = {{0, fn_1_7848}, {0, fn_1_7848}};
 static GXCullMode gStadiumCullMode = GX_CULL_BACK;
 static u8 lbl_1_data_8C8 = 1;
 static s32 gStadiumCount = 7;
-static MatchFileDescriptor lbl_1_data_8D0[21] = {
-    {0x0000040B, 0x40168A6C, 0x06CFD000, 0x000C69A8},
-    {0x0000040B, 0x401331E0, 0x06DC4000, 0x000B67C4},
-    {0x0000040B, 0x4011924C, 0x06E7A800, 0x000A5764},
-    {0x0000040B, 0x400FBAE0, 0x06F20000, 0x000BE038},
-    {0x0000040B, 0x400E5AC0, 0x06FDE800, 0x000B4FB8},
-    {0x0000040B, 0x40131200, 0x07093800, 0x000A317C},
-    {0x0000040B, 0x4011B660, 0x07137000, 0x000D0294},
-    {0x0000040B, 0x4011B660, 0x07137000, 0x000D0294},
-    {0x0000040B, 0x4011B660, 0x07137000, 0x000D0294},
-    {0x0000040B, 0x40141C60, 0x07207800, 0x000CE904},
-    {0x0000040B, 0x4013CA40, 0x072D6800, 0x000CA560},
-    {0x0000040B, 0x40141C60, 0x07207800, 0x000CE904},
-    {0x0000040B, 0x4016C138, 0x073A1000, 0x000ED41C},
-    {0x0000040B, 0x401157B8, 0x0748E800, 0x000CA83C},
-    {0x0000040B, 0x4016C138, 0x073A1000, 0x000ED41C},
-    {0x0000040B, 0x400EB1C0, 0x07559800, 0x000A3510},
-    {0x0000040B, 0x400EB1C0, 0x07559800, 0x000A3510},
-    {0x0000040B, 0x400EB1C0, 0x07559800, 0x000A3510},
-    {0x0000040B, 0x400D04E0, 0x075FD000, 0x00087390},
-    {0x0000040B, 0x400D04E0, 0x075FD000, 0x00087390},
-    {0x0000040B, 0x400D04E0, 0x075FD000, 0x00087390},
+static MatchFileDescriptor StadiumFiles_stadiumViewer[NUM_STADIUMS * 3] = {
+    {ASSET_STADIUM_MARIO_STADIUM},
+    {ASSET_STADIUM_MARIO_STADIUM_MINIGAME},
+    {ASSET_STADIUM_MARIO_STADIUM_PRACTICE},
+    {ASSET_STADIUM_BOWSERS_CASTLE},
+    {ASSET_STADIUM_BOWSERS_CASTLE_MINIGAME},
+    {ASSET_STADIUM_BOWSERS_CASTLE_PRACTICE},
+    {ASSET_STADIUM_WARIO_PALACE},
+    {ASSET_STADIUM_WARIO_PALACE},
+    {ASSET_STADIUM_WARIO_PALACE},
+    {ASSET_STADIUM_YOSHI_PARK},
+    {ASSET_STADIUM_YOSHI_PARK_MINIGAME},
+    {ASSET_STADIUM_YOSHI_PARK},
+    {ASSET_STADIUM_PEACH_GARDEN},
+    {ASSET_STADIUM_PEACH_GARDEN_MINIGAME},
+    {ASSET_STADIUM_PEACH_GARDEN},
+    {ASSET_STADIUM_DK_JUNGLE},
+    {ASSET_STADIUM_DK_JUNGLE},
+    {ASSET_STADIUM_DK_JUNGLE},
+    {ASSET_STADIUM_TOY_FIELD},
+    {ASSET_STADIUM_TOY_FIELD},
+    {ASSET_STADIUM_TOY_FIELD},
 };
 static u8 lbl_1_data_A20 = 3;
 static f32 lbl_1_data_A24[4] = {0.0625f, 0.25f, 0.5f, 1.0f};
@@ -967,7 +968,7 @@ void stadiumView_selectStadium(void) {
 
         case 2:
             item->index = gStadiumView.stadium * 3 + gStadiumView.variant;
-            item->model = ARAMTransfer(&lbl_1_data_8D0[item->index], 0, 0, 0);
+            item->model = ARAMTransfer(&StadiumFiles_stadiumViewer[item->index], 0, 0, 0);
             item->state = 3;
             gStadiumFog = (FogParams1_4E0 *)((u8 *)gStadiumFogParams + gStadiumView.stadium * 0x60 +
                                                gStadiumView.variant * 0xc);
@@ -978,7 +979,7 @@ void stadiumView_selectStadium(void) {
                 break;
             }
             stadiumView_relocateStadium(item->model);
-            DCFlushRangeNoSync(item->model, ((u32 *)&lbl_1_data_8D0[item->index])[1] & 0x0FFFFFFF);
+            DCFlushRangeNoSync(item->model, ((u32 *)&StadiumFiles_stadiumViewer[item->index])[1] & 0x0FFFFFFF);
             currentDrawingItem->func = stadiumView_update;
             break;
     }

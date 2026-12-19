@@ -259,7 +259,7 @@ void ccs_introTransition(void) {
     switch (g_GameLogic._125) {
     case 0:
         minigameQueueHudEvent(2, minigameIntroFrames[0]);
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic._125 = 1;
         break;
@@ -277,7 +277,7 @@ void ccs_introTransition(void) {
 // .text:0x001412BC size:0x128 mapped:0x80780350
 void ccs_startGame(void) {
     ccsAI_init();
-    changeScene(1, 6);
+    changeScene(SCENE_TRANSITION_FADE_IN, 6);
     SetGameStatus(GAME_STATUS_LIVE_BALL);
 }
 
@@ -365,7 +365,7 @@ void ccs_updateGameEnd(void) {
             g_GameLogic.CountdownUntilFade--;
         }
         if (g_GameLogic.CountdownUntilFade == 7) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             chainChomp_stopTrailEffect();
         }
         if (g_GameLogic.CountdownUntilFade <= 0) {

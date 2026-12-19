@@ -12,6 +12,7 @@
 #include "game/ball/ball_physics.h"
 #include "game/math/game_math.h"
 #include "static/UnknownHomes_Static.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_pitcher
 #include "header_rep_data.h"
 #include "game/sound/m_sound.h"
 #include "game/minigame/minigame_effects.h"
@@ -821,7 +822,7 @@ void endAtBatNonHit(void) {
     }
     if (frame == transitionFrames - 0xB) {
         if (animRelated[0xB1] == 0) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
     } else if (frame == transitionFrames - 0x1F) {
         if (lbl_3_common_bss_32220[3] > 0x1D) {
@@ -1170,9 +1171,9 @@ void pitchSetPhysicsConstants(void) {
     g_Pitcher.ballVelocity.z = -(g_Pitcher.pitchSpeed / g_Pitcher.pitchSpeedScaler);
     ballZ = g_Pitcher.ballCurrentPosition.z;
     veloZ = g_Pitcher.ballVelocity.z;
+    g_Pitcher.ballVelocity.x = -(dx * veloZ / dz);
+    g_Pitcher.ballVelocity.y = -(dy * veloZ / dz);
     g_Pitcher.moundZ = 18.44f;
-    g_Pitcher.ballVelocity.x = -(dx * g_Pitcher.ballVelocity.z / dz);
-    g_Pitcher.ballVelocity.y = -(dy * g_Pitcher.ballVelocity.z / dz);
     g_Pitcher.pitchZ_whenAirResistanceStarts = g_Pitcher.moundZ * (100 - pc[4]) / 100.0f;
     g_Pitcher.airResistance_veloAdj = 0.001f * pc[3];
     findFrameWhenUnhittable(ballZ, veloZ);

@@ -1,11 +1,10 @@
-# menus/menus/rep_08E8  (.text 99.60%, 41/45 functions matched)
+# menus/menus/rep_08E8  (.text 99.66%, 42/45 functions matched)
 
 | function | status | pct | what is left |
 | --- | --- | ---: | --- |
 | fn_2_4AB1C | pending | 89.03 | The unused score clamps disappear. |
 | fn_2_49F7C | pending | 98.28 | Unreachable blr after the loop preheader. |
 | fn_2_47540 | pending | 99.27 | The loop counter and third size swap r5 and r8. |
-| fn_2_472C4 | pending | 98.12 | Register order differs from the first division onward. |
 
 ## fn_2_4AB1C
 dead ends:
@@ -30,11 +29,7 @@ next: none recorded. Residual is the extra trailing `blr` after the out-of-line 
 
 ## fn_2_47540
 
-The four allocation sizes use the same 19-entry stride as fn_2_477C0. The body is 0x23C bytes. Round the sizes in the order 3, 1, 2, 0. Add them in the buffer order 2, 1, 3, 0. Check the type of the buffer table at HugeAnimStruct +0x2CEC.
-
-## fn_2_472C4
-
-Retail keeps the page size in r8 and the last page in r0. Width and signedness changes to the flags and a wider last-page temporary did not help. Compute the step from *page before caching the offset. Keep the offset in an int. Narrow the sum before storing it, as in fn_2_46D94.
+The four allocation sizes use the same 19-entry stride as fn_2_477C0. The body is 0x23C bytes. Round the sizes in the order 3, 1, 2, 0. Add them in the buffer order 2, 1, 3, 0. Separating declaration order from zero initialization and changing the rounding order did not resolve the counter swap. Check the type of the buffer table at HugeAnimStruct +0x2CEC.
 
 ## Number formatting
 

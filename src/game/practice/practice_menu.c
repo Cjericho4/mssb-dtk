@@ -143,7 +143,7 @@ void practice_mainMenu_stateHandling(void) {
         }
         break;
     case PRACTICE_STATE_2:
-        changeScene(6, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_IN, 6);
         updatePracticeTransitionState(PRACTICE_STATE_3);
         break;
     case PRACTICE_STATE_3:
@@ -191,7 +191,7 @@ void practice_mainMenu_stateHandling(void) {
                 fn_8004CC18();
                 endGame_resetSaveStage();
             } else {
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             }
             updatePracticeTransitionState(PRACTICE_STATE_8);
             break;
@@ -207,7 +207,7 @@ void practice_mainMenu_stateHandling(void) {
         }
         if (g_Practice.progressNeedsSave != 0) {
             if (endGame_memoryCardSaveStep(3) != 0) {
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 g_Practice.progressNeedsSave = FALSE;
             }
         } else if (lbl_8037169C[0x13] != 0) {
@@ -307,7 +307,7 @@ void practice_subMenu_stateHandling(void) {
         }
         if (g_Practice.framesSincePracticeMenuDefaultTransition == 30) {
             if (g_Practice.practiceType_2 != PRACTICE_TYPE_FREEPLAY) {
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             }
             break;
         }
@@ -436,7 +436,7 @@ void practiceRelatedMenu(void) {
         break;
     }
     case PRACTICE_STATE_1: {
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         if (g_GameLogic.framesInGameStatus_copy == 1) {
             InputStruct* input = &g_Controls[g_Practice.homeAway];
             int sel = charGrid_moveCursor(g_Practice.homeAway, input->buttonInput, input->newButtonInput, input->_08, 0);
@@ -460,7 +460,7 @@ void practiceRelatedMenu(void) {
             break;
         }
         if (g_GameLogic.framesInGameStatus_copy >= 0x5A) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (lbl_8037169C[0x13] != 0) {
             g_Practice.practiceState++;

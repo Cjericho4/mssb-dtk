@@ -3,9 +3,23 @@
 
 #include "mssbTypes.h"
 
+// Run step of the menu REL, kept in menuControlVariables->unk00 (0x800E877C,
+// MenuControl.rel). menuRel_init sets INIT and menuRel_mainStep advances it.
+// It stays EXIT after the menu REL hands control back, so while game.rel runs
+// it reads 5. Project Rio's Gecko codes test this halfword as their scene
+// gate: 0 "boot", 4 "menu", 5 "game".
+typedef enum _MENU_REL_STEP {
+    /* 0 */ MENU_REL_STEP_INIT,          // menuRel_init; mainStep starts the input tasks and menuRel_waitForExit
+    /* 1 */ MENU_REL_STEP_STARTED,       // goes straight to START_SCREENS
+    /* 2 */ MENU_REL_STEP_UNUSED_2,      // never written
+    /* 3 */ MENU_REL_STEP_START_SCREENS, // menuRel_startScreenDispatch picks the first screen
+    /* 4 */ MENU_REL_STEP_RUNNING,       // screens run until the node's exit code (+0x10) is set
+    /* 5 */ MENU_REL_STEP_EXIT,          // passes the exit code to the loader; menuRel_waitForExit ends
+} MENU_REL_STEP;
+
 // View of the menuControlVariables block (larger than menuControlStruct in yd_step.h).
 typedef struct Text00110Ctl {
-    /* 0x00 */ u16 unk00;
+    /* 0x00 */ E(u16, MENU_REL_STEP) unk00;
     /* 0x02 */ u16 currentScreen;
     /* 0x04 */ u16 currentState;
     /* 0x06 */ u16 previousScreen;

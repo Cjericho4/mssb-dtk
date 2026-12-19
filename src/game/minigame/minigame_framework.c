@@ -55,6 +55,8 @@
 #include "main/system/scene_task_list.h"
 #include "main/system/sub.h"
 #include "HugeAnimStruct.h"
+#include "main/file/assets.h"
+#include "main/text/text.h"
 
 #define SATURATING_INCREMENT(counter) \
     if ((counter) < 0x7FFE) {         \
@@ -83,7 +85,7 @@ extern struct {
 } lbl_803C5F74;
 extern void fn_8004CC18(void);
 extern void set803c5f77(void);
-extern void fn_8004CC4C(int, int, int, int, int);
+extern void messageBox_open(int, int, int, int, int);
 extern void fn_8004D0F0(void);
 extern s16 challenge_baseCoinsAwarded[];
 extern void starMissionsMinigamesTotalPoints(void);
@@ -587,68 +589,68 @@ s8 lbl_3_data_21EBC[4] = { 70, 40, 20, 15 };
 s8 lbl_3_data_21EC0[4] = { 30, 50, 70, 85 };
 u8 minigameGrandPrixRankPoints[4] = { 10, 6, 3, 0 };
 u32 CommonUIFiles_minigame[62][4] = {
-    { 0x40B, 0x4013764C, 0x1A635000, 0x7DB48 },
-    { 0x40B, 0x4003E3DC, 0x1A6B3000, 0x21420 },
-    { 0x40B, 0x4002EC10, 0x1A6D4800, 0x13108 },
-    { 0x40B, 0x400E72C0, 0x1A6E8000, 0x60768 },
-    { 0x40B, 0x40049404, 0x1A748800, 0x20E34 },
-    { 0x40B, 0x40076AE0, 0x18ED7000, 0x36BC8 },
-    { 0x40B, 0x4010FD70, 0x1A769800, 0x5E284 },
-    { 0x40B, 0x400DB738, 0x1A7C8000, 0x49AB4 },
-    { 0x40B, 0x400E9864, 0x1A812000, 0x59DC0 },
-    { 0x40B, 0x400B7718, 0x1A86C000, 0x50288 },
-    { 0x40B, 0x400D87FC, 0x1A8BC800, 0x47BC4 },
-    { 0x40B, 0x400D643C, 0x1A904800, 0x4E3AC },
-    { 0x40B, 0x400D5C7C, 0x1A953000, 0x48D9C },
-    { 0x40B, 0x400B767C, 0x1A99C000, 0x47518 },
-    { 0x40B, 0x400441F8, 0x1A9E3800, 0x1AA84 },
-    { 0x40B, 0x40106568, 0x1A9FE800, 0x68C10 },
-    { 0x40B, 0x4010E5A0, 0xE97A800, 0x9BCAC },
-    { 0x40B, 0x40016980, 0xEA16800, 0xD6C4 },
-    { 0x40B, 0x40016980, 0xEA24000, 0xC944 },
-    { 0x40B, 0x40016980, 0xEA31000, 0xE700 },
-    { 0x40B, 0x40016980, 0xEA3F800, 0xD64C },
-    { 0x40B, 0x40016980, 0xEA4D000, 0xC900 },
-    { 0x40B, 0x40016980, 0xEA5A000, 0xCFFC },
-    { 0x40B, 0x40016980, 0xEA67000, 0xD720 },
-    { 0x40B, 0x40016980, 0xEA74800, 0xD6CC },
-    { 0x40B, 0x40016980, 0xEA82000, 0xD21C },
-    { 0x40B, 0x40016980, 0xEA8F800, 0xD0BC },
-    { 0x40B, 0x40016980, 0xEA9D000, 0xB544 },
-    { 0x40B, 0x40016980, 0xEAA8800, 0xC4F8 },
-    { 0x40B, 0x400ADFFC, 0x18AEE800, 0x4BAB0 },
-    { 0x40B, 0x4037CF5C, 0x18B3A800, 0x208AF0 },
-    { 0x40B, 0x4000A820, 0x18ED3800, 0x3758 },
-    { 0x40B, 0x4011EC24, 0x18F0E000, 0xD8818 },
-    { 0x40B, 0x400193E8, 0x191B8800, 0x89D8 },
-    { 0x40B, 0x4006C850, 0x6C96000, 0x2C884 },
-    { 0x40B, 0x4005B178, 0x6CC3000, 0x3555C },
-    { 0x40B, 0x401EB174, 0x18D43800, 0xFB220 },
-    { 0x40B, 0x4001ED60, 0x1AA67800, 0xCFF0 },
-    { 0x40B, 0x4000BF30, 0x1AA74800, 0x26E0 },
-    { 0x40B, 0x40003498, 0x1AA77000, 0xE28 },
-    { 0x40B, 0x4000BDE0, 0x1AA78000, 0x24F4 },
-    { 0x40B, 0x40006088, 0x1AA7A800, 0x1290 },
-    { 0x40B, 0x400049F0, 0x1AA7C000, 0x18F4 },
-    { 0x40B, 0x40005ECC, 0x1AA7E000, 0x1D38 },
-    { 0x40B, 0x40002670, 0x1AA80000, 0xBE8 },
-    { 0x0, 0x28240, 0x1AA81000, 0x28240 },
-    { 0x0, 0x28240, 0x1AAA9800, 0x28240 },
-    { 0x0, 0x28240, 0x1AAD2000, 0x28240 },
-    { 0x0, 0x28240, 0x1AAFA800, 0x28240 },
-    { 0x0, 0x28240, 0x1AB23000, 0x28240 },
-    { 0x0, 0x28240, 0x1AB4B800, 0x28240 },
-    { 0x0, 0x28240, 0x1AB74000, 0x28240 },
-    { 0x0, 0x28240, 0x1AB9C800, 0x28240 },
-    { 0x0, 0x28240, 0x1ABC5000, 0x28240 },
-    { 0x0, 0x28240, 0x1ABED800, 0x28240 },
-    { 0x0, 0x28240, 0x1AC16000, 0x28240 },
-    { 0x0, 0x28240, 0x1AC3E800, 0x28240 },
-    { 0x0, 0x28240, 0x1AC67000, 0x28240 },
-    { 0x0, 0x28240, 0x1AC8F800, 0x28240 },
-    { 0x0, 0x28240, 0x1ACB8000, 0x28240 },
-    { 0x0, 0x28240, 0x1ACE0800, 0x28240 },
-    { 0x0, 0x28240, 0x1AD09000, 0x28240 },
+    { ASSET_TEX_IN_GAME_HUD_TEXT_COUNTS_TEAM_NAMES_RESULTS },
+    { ASSET_TEX_HUD_FRAMES },
+    { ASSET_TEX_CONTROLS_SCREEN },
+    { ASSET_TEX_RESULTS_AND_RANKING_SCREENS },
+    { ASSET_TEX_PLAY_CALL_TEXT_DOUBLE_LIGHTNING },
+    { ASSET_TEX_MENU_BARS_AND_CURSORS },
+    { ASSET_TEX_HELP_SCREENS_BATTING_MARIO },
+    { ASSET_TEX_HELP_SCREENS_PITCHING_BOWSER },
+    { ASSET_TEX_HELP_SCREENS_3 },
+    { ASSET_TEX_HELP_SCREENS_4 },
+    { ASSET_TEX_HELP_SCREENS_5 },
+    { ASSET_TEX_HELP_SCREENS_6 },
+    { ASSET_TEX_HELP_SCREENS_7 },
+    { ASSET_TEX_HELP_SCREENS_8 },
+    { ASSET_TEX_PRACTICE_ICONS_BALL_BAT_GOOD_JOB },
+    { ASSET_TEX_TEXT_GLYPH_SHEETS },
+    { ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS },
+    { ASSET_TEX_TEAM_NAME_LOGOS_MARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_LUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_PEACH },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DAISY },
+    { ASSET_TEX_TEAM_NAME_LOGOS_YOSHI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BIRDO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WALUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DONKEY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DIDDY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
+    { ASSET_TEX_HELP_TEXT_PAGES },
+    { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
+    { ASSET_TEX_RECORDS_BOOK },
+    { ASSET_STADIUM_PREVIEWS },
+    { ASSET_TEX_OPTIONS_SCREEN_TEXT },
+    { ASSET_TEX_TITLE_SCREEN_LOGO_AND_ARTWORK },
+    { ASSET_TEX_TITLE_SCREEN_MARIO_AND_DK_ARTWORK },
+    { ASSET_TEX_MENU_SCREEN_BACKGROUNDS_TEAM_SETUP },
+    { ASSET_TEX_CHARACTER_PORTRAITS_DOTTED },
+    { ASSET_TEX_BLANK_TEXTURE_1 },
+    { ASSET_TEX_BLANK_TEXTURE_2 },
+    { ASSET_TEX_BLANK_TEXTURE_3 },
+    { ASSET_TEX_BLANK_TEXTURE_4 },
+    { ASSET_TEX_BLANK_TEXTURE_5 },
+    { ASSET_TEX_BLANK_TEXTURE_6 },
+    { ASSET_TEX_BLANK_TEXTURE_7 },
+    { ASSET_TEX_LOADING_TIP_WELCOME_TO_MARIO_SUPERSTAR_BASEBALL },
+    { ASSET_TEX_LOADING_TIP_WHAT_S_A_STAR_CHANCE },
+    { ASSET_TEX_LOADING_TIP_STAR_CHANCE },
+    { ASSET_TEX_LOADING_TIP_WHAT_S_CHEMISTRY },
+    { ASSET_TEX_LOADING_TIP_WATCH_YOUR_STAMINA },
+    { ASSET_TEX_LOADING_TIP_HIT_THE_BALL_ONTO_THE_BLOCKS },
+    { ASSET_TEX_LOADING_TIP_WATCH_OUT_FOR_BARRELS },
+    { ASSET_TEX_LOADING_TIP_CAREFUL_WHEN_YOU_CROSS_THE_RIVER },
+    { ASSET_TEX_LOADING_TIP_HIT_THE_BALL_ONTO_A_KLAPTRAP },
+    { ASSET_TEX_LOADING_TIP_STAY_AWAY_FROM_CHAIN_CHOMPS },
+    { ASSET_TEX_LOADING_TIP_FORECAST_SANDSTORMS },
+    { ASSET_TEX_LOADING_TIP_TEAM_STARS_ARE_HIDDEN_IN_THE_SAND },
+    { ASSET_TEX_LOADING_TIP_PIRANHA_PLANT_INFESTATION },
+    { ASSET_TEX_LOADING_TIP_HIT_THE_BALL_ONTO_THE_STAR_PIRANHA_PLANT },
+    { ASSET_TEX_LOADING_TIP_THWOMPS_CAN_BE_A_PAIN },
+    { ASSET_TEX_LOADING_TIP_DON_T_GET_BURNT },
+    { ASSET_TEX_LOADING_TIP_AIM_FOR_THE_STAR_PANEL },
 };
 
 void minigameSimulation(void) {
@@ -950,7 +952,7 @@ void minigameSelectSwitcher(void) {
 
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
-        changeScene(6, 6);
+        changeScene(SCENE_TRANSITION_RANDOM_IN, 6);
         g_GameLogic._125++;
         g_GameLogic.framesInGameStatus_copy = 0;
         hugeAnimStruct._307E = 0;
@@ -994,7 +996,7 @@ void minigameSelectSwitcher(void) {
         break;
     case TRANSITION_CALCULATION_TYPE_6:
         if (g_GameLogic.framesInGameStatus_copy > 45) {
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (lbl_8037169C[0x13] != 0) {
             stopMenuMusic();
@@ -1111,7 +1113,7 @@ void toyFieldCharSelectSwitcher(void) {
         if (g_Minigame.menuMusicStartedInd == 0) {
             insertSceneTask(startMenuMusic, 1);
         }
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic._125++;
         break;
     case TRANSITION_CALCULATION_TYPE_1:
@@ -1126,7 +1128,7 @@ void toyFieldCharSelectSwitcher(void) {
                     g_Minigame.playerSlots.superstarBoostInd[i] = 0;
                 }
             }
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
         }
         if (g_GameLogic.framesInGameStatus_copy > 30) {
             g_Minigame.charSelectState = 0;
@@ -1165,7 +1167,7 @@ void toyFieldCharSelectSwitcher(void) {
         if (g_Minigame.charLoadSlot == -1) {
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
                 if (g_GameLogic.framesInGameStatus_copy > 45) {
-                    changeScene(4, 6);
+                    changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
                 }
                 if (lbl_8037169C[0x13] != 0) {
                     g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_5;
@@ -1189,7 +1191,7 @@ void toyFieldCharSelectSwitcher(void) {
                 }
             }
             if (i >= 4) {
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 if (g_Minigame.grandPrixInd == 0) {
                     menuMusic.fade = 6;
                     g_Minigame.menuMusicStartedInd = FALSE;
@@ -1908,34 +1910,17 @@ void minigames_loadCharStats(int slot, int charID) {
     }
 }
 
-static inline void minigamesAssignOpponents(int* pool, int* used) {
-    int cursor;
-    s32 i;
-    int j;
+static inline int minigameFindDuplicate(int* pool, int j, int* used) {
     int k;
+    int candidate;
 
-    cursor = 0;
-    for (i = 0; i < 4; i++) {
-        if (g_Minigame.selectSlotState[i] != 0 && g_Minigame.selectSlots[i].confirmedInd == 0) {
-            for (j = cursor; j < 6; j++) {
-                for (k = 0; k < 4; k++) {
-                    if (pool[j] == used[k] && pool[j] >= 0) {
-                        break;
-                    }
-                }
-                if (k >= 4) {
-                    break;
-                }
-                cursor++;
-            }
-            g_Minigame.selectSlots[i].charID = pool[j];
-            g_Minigame.charChangeFrames[i] = 20;
-            g_Minigame.battingHandedness[i] =
-                ((CharacterStats*)&Static_Stats_Tables)[pool[j]].stats.FieldingArm * 2 +
-                ((CharacterStats*)&Static_Stats_Tables)[pool[j]].stats.BattingStance;
-            cursor++;
+    for (k = 0; k < 4; k++) {
+        candidate = pool[j];
+        if (candidate == used[k] && candidate >= 0) {
+            break;
         }
     }
+    return k;
 }
 
 void minigames_pickOpponentsAndLoadStats(void) {
@@ -2019,7 +2004,30 @@ void minigames_pickOpponentsAndLoadStats(void) {
         shuffleIntArray(pool, count, FALSE);
     }
 
-    minigamesAssignOpponents(pool, used);
+    {
+        int j;
+        int k;
+
+        i = 0;
+        idx = 0;
+        for (; i < 4; i++) {
+            if (g_Minigame.selectSlotState[i] != 0 && g_Minigame.selectSlots[i].confirmedInd == 0) {
+                for (j = idx; j < 6; j++) {
+                    k = minigameFindDuplicate(pool, j, used);
+                    if (k >= 4) {
+                        break;
+                    }
+                    idx++;
+                }
+                g_Minigame.selectSlots[i].charID = pool[j];
+                g_Minigame.charChangeFrames[i] = 20;
+                g_Minigame.battingHandedness[i] =
+                    ((CharacterStats*)&Static_Stats_Tables)[pool[j]].stats.FieldingArm * 2 +
+                    ((CharacterStats*)&Static_Stats_Tables)[pool[j]].stats.BattingStance;
+                idx++;
+            }
+        }
+    }
 }
 
 void minigameReadySwitcher(void) {
@@ -2072,13 +2080,13 @@ void minigameReadySwitcher(void) {
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic._125++;
         if (g_Minigame.retryInd != 0 && g_Minigame.grandPrixInd == 0) {
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_2;
         }
         break;
     case TRANSITION_CALCULATION_TYPE_1:
         if (diskReadRelated(CommonUIFiles_minigame[g_Minigame.GameMode_MiniGame + 6], 0x11)) {
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             g_GameLogic.framesInGameStatus_copy = 0;
             g_GameLogic._125++;
         }
@@ -2117,7 +2125,7 @@ void minigameReadySwitcher(void) {
         break;
     case TRANSITION_CALCULATION_TYPE_8:
         if (g_Minigame.helpMenuResult != 0) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             if (g_Minigame.helpMenuResult == 2) {
                 g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_10;
             } else {
@@ -2302,7 +2310,7 @@ void minigameStartSwitcher(void) {
 
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
-        challenge_setTransitionScreenCharacterPortrait(7, 0);
+        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_OVERLAY_PLAY, 0);
         g_Minigame.minigameInactiveInd = 0;
         g_Minigame._19A7 = lbl_3_data_21270[g_Minigame.GameMode_MiniGame];
         g_Minigame.grandPrixFinalInd = FALSE;
@@ -2341,7 +2349,7 @@ void minigameStartSwitcher(void) {
         if (g_GameLogic.framesInGameStatus >= minigameTuningConstants[2] ||
             (g_GameLogic.framesInGameStatus >= minigameTuningConstants[1] && checkForButtonPressToSkip(2, 0x1100))) {
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_7;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             fn_8003A540(0);
         }
         break;
@@ -2503,7 +2511,7 @@ void minigameEndSwitcher(void) {
         }
         transitionToReplay();
         endGame_resetSaveStage();
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
         break;
@@ -2560,7 +2568,7 @@ void minigameEndSwitcher(void) {
             int slot = g_Minigame.GameMode_MiniGame - MINI_GAME_ID_BOBOMB_DERBY;
             u8 level = g_d_GameSettings._14[slot];
 
-            fn_8004CC4C(9, 0, level - 1, 0, level + 0x8C);
+            messageBox_open(9, 0, level - 1, TEXT_BANK_MENUS, level + TEXT_MENUS_MINIGAME_LEVEL_UNLOCKED_BASE);
             insertSceneTask(fn_8004D0F0, 2);
             g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
             callSfx(0x301);
@@ -2580,7 +2588,7 @@ void minigameEndSwitcher(void) {
         break;
     case TRANSITION_CALCULATION_TYPE_6:
         if (g_GameLogic.framesInGameStatus_copy == 1) {
-            fn_8004CC4C(9, 0, 4, 0, 0x91);
+            messageBox_open(9, 0, 4, TEXT_BANK_MENUS, TEXT_MENUS_GRAND_PRIX_UNLOCKED);
             insertSceneTask(fn_8004D0F0, 2);
             g_GameLogic.scoreBook_logoFadeDirectionLeft_Right = 0;
         } else if (g_GameLogic.framesInGameStatus_copy > 150) {
@@ -2632,7 +2640,7 @@ void minigameEndSwitcher(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_9:
-        challenge_setTransitionScreenCharacterPortrait(12, (s8)challengeTransitionPortraitIDs[g_Challenge.captain]);
+        challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, (s8)challengeTransitionPortraitIDs[g_Challenge.captain]);
         if (lbl_8037169C[0x13] != 0) {
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_10;
         }
@@ -2916,7 +2924,7 @@ void postMinigame(void) {
         pauseControl._12 = 0;
         break;
     case 6:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (lbl_8037169C[0x13] != 0) {
             pauseControl.state = 7;
         }
@@ -3006,7 +3014,7 @@ void postMinigame(void) {
         break;
     case 9:
         if (g_GameLogic.framesInGameStatus_copy > 45) {
-            changeScene(4, 6);
+            changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
         }
         if (lbl_8037169C[0x13] != 0) {
             g_Minigame.minigameInactiveInd = TRUE;
@@ -3152,7 +3160,7 @@ void minigamePause(void) {
         }
         break;
     case 6:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (lbl_8037169C[0x13] != 0) {
             pauseControl.state = 7;
         }
@@ -3181,9 +3189,9 @@ void minigamePause(void) {
     case 9:
         if (g_GameLogic.framesInGameStatus_copy > 45) {
             if (g_d_GameSettings.exhibitionMatchInd == FALSE) {
-                challenge_setTransitionScreenCharacterPortrait(12, (s8)challengeTransitionPortraitIDs[g_Challenge.captain]);
+                challenge_setTransitionScreenCharacterPortrait(SCENE_TRANSITION_PORTRAIT_OUT, (s8)challengeTransitionPortraitIDs[g_Challenge.captain]);
             } else {
-                changeScene(4, 6);
+                changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
             }
         }
         if (lbl_8037169C[0x13] != 0) {
@@ -3203,7 +3211,7 @@ void minigamePause(void) {
         minigamePauseHelpUpdate();
         break;
     case 12:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (lbl_8037169C[0x13] != 0) {
             pauseControl.state = 13;
         }
@@ -3541,7 +3549,7 @@ void minigames_0x28(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_1:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic._125++;
         break;
@@ -3554,7 +3562,7 @@ void minigames_0x28(void) {
         }
         break;
     case TRANSITION_CALCULATION_TYPE_3:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (lbl_8037169C[0x13] != 0) {
             g_GameLogic._125++;
         }
@@ -3565,7 +3573,7 @@ void minigames_0x28(void) {
         SetGameStatus(GAME_STATUS_0x29);
         break;
     case TRANSITION_CALCULATION_TYPE_5:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (lbl_8037169C[0x13] != 0) {
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_6;
         }
@@ -3580,12 +3588,12 @@ void minigameGrandPrixNextRound(void) {
     switch (g_GameLogic._125) {
     case TRANSITION_CALCULATION_TYPE_0:
         g_Minigame.GameMode_MiniGame = g_Minigame.grandPrixOrder[g_Minigame.grandPrixRound++];
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
         break;
     case TRANSITION_CALCULATION_TYPE_1:
         if (g_Minigame.resultsScene->_1A != 0) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_2;
         }
         break;
@@ -3690,7 +3698,7 @@ void minigames_0x26(void) {
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_6;
         if (g_Minigame.grandPrixRound >= 6) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         break;
     case TRANSITION_CALCULATION_TYPE_6:
@@ -3726,7 +3734,7 @@ void minigames_0x27(void) {
         g_GameLogic._125 = TRANSITION_CALCULATION_TYPE_1;
         break;
     case TRANSITION_CALCULATION_TYPE_1:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         if (g_GameLogic.framesInGameStatus_copy == minigameResultsFrames[1]) {
             animRelated[0xB8] = 1;
         }

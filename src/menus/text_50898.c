@@ -17,6 +17,8 @@
 #include "main/team_management/orderchange.h"
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
+#include "menus/menu_screen.h"
+#include "main/file/assets.h"
 
 DebugMenuText lbl_2_data_1F4D8 = {
     { "BAT FIRST", "BAT LAST" },
@@ -42,10 +44,10 @@ char lbl_2_data_1F7C4[6][0x20] = {
 };
 
 MatchFileDescriptor challengeMapTexturesFileDescriptor[1] = {
-    { 0x0000040B, 0x400B2CB8, 0x18E3F000, 0x00053454 },
+    { ASSET_TEX_CHALLENGE_MODE_MAP_AND_SPEECH_BUBBLES },
 };
 MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1] = {
-    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
+    { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
 
 extern s16 lbl_2_bss_9E08;
@@ -66,7 +68,7 @@ extern struct {
     u8 _0[8];
     u16 label;
     u8 _A[6];
-} lbl_800FEF70[];
+} menuHeaderScreens[];
 extern SceneChangeState lbl_8037169C;
 
 extern void fn_2_51890(void);
@@ -162,7 +164,7 @@ void fn_2_52690(void) {
 
     switch (*(u16 *)&lbl_2_bss_9E08) {
     case 0:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         B33_S8(0xF) = -1;
         B33(0x1A) = 0;
         *(s32 *)(menuCursors + 0x54) = 0;
@@ -383,7 +385,7 @@ void fn_2_52690(void) {
             fn_80035B50(8);
             switch ((s32)B33(6)) {
             case 0:
-                changeMenuScreen(0xC);
+                changeMenuScreen(MENU_SCREEN_STADIUM_SELECT);
                 break;
             case 1:
                 stopMenuMusic();
@@ -394,7 +396,7 @@ void fn_2_52690(void) {
                 setMemoryStackRange((u32)Static_Stats_Tables._46E8[2], (u32)Static_Stats_Tables._46E8[3]);
                 maybeLoadsGameSoundFiles();
                 freeMemoryBlock(audioFileDescriptors.files[0x25]);
-                changeMenuScreen(0x10);
+                changeMenuScreen(MENU_SCREEN_CHALLENGE);
                 break;
             case 2:
                 break;
@@ -405,9 +407,9 @@ void fn_2_52690(void) {
             fn_80035B50(6);
             fn_80035B50(8);
             if (g_MenuControl.sceneMode == 8) {
-                changeMenuScreen(0x10);
+                changeMenuScreen(MENU_SCREEN_CHALLENGE);
             } else {
-                changeMenuScreen(5);
+                changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             }
             menuNumber[0x26] = 1;
         }
@@ -423,17 +425,17 @@ void fn_2_52690(void) {
         Static_Stats_Tables._48AF[0] = 1;
         if (FILE_MODE == 0) {
             fn_80035B50(8);
-            changeMenuScreen(5);
+            changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             fn_2_52690_setScene(1);
         } else {
             fn_80035B50(6);
             fn_80035B50(8);
             if (g_MenuControl.sceneMode != 10) {
                 fn_2_52690_setScene(8);
-                changeMenuScreen(0x10);
+                changeMenuScreen(MENU_SCREEN_CHALLENGE);
             } else {
                 fn_2_52690_setScene(9);
-                changeMenuScreen(5);
+                changeMenuScreen(MENU_SCREEN_MAIN_MENU);
             }
         }
         fn_2_52690_finish();
@@ -575,7 +577,7 @@ void fn_2_52260(void) {
 void fn_2_52198(void) {
     s32 screen;
 
-    if (menuControlVariables->previousScene == 5 || menuControlVariables->previousScene == 0x10) {
+    if (menuControlVariables->previousScene == MENU_SCREEN_MAIN_MENU || menuControlVariables->previousScene == MENU_SCREEN_CHALLENGE) {
         insertSceneTask(initMenuHeaderScene, 0);
         insertSceneTask(fn_2_82DE8, 0x3000);
     }
@@ -587,7 +589,7 @@ void fn_2_52198(void) {
     }
     menuNumber[0] = screen;
     menuNumber[9] = menuNumber[8];
-    menuNumber[8] = lbl_800FEF70[screen].label;
+    menuNumber[8] = menuHeaderScreens[screen].label;
     insertSceneTask(fn_2_8ABFC, 0x3000);
 }
 

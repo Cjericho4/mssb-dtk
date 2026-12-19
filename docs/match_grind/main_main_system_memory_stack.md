@@ -36,6 +36,7 @@ On the 95.00 shape (size carries newLo, hi before lo):
 - match_sweep with --perm: 95.00.
 - Sibling-shaped inline mask + freeSize local tried. With no addr local, `block = (u8*)(((u32)lo + alignment + 7) & -alignment)` (assigned later, hi or lo declared first, `-(u32)` mask, `(u32)(lo + ...)` cast, rounded local): 92.26. It gives the target `and` operand order, but `neg` overwrites r3 (alignment) and alignment+7 is scheduled before size+3. Block declared and initialised: 82.89. `(u32)lo + (alignment + 7)`: 72.05. Removing the hi local by computing `s32 freeSize = memoryUsedOrStorage.hi - (block + size)` before the header stores: 87.00 (an extra add); same with `size += block` first: 42.8-64.8.
 
+- A copy of alignment through a `(u32)` or `(s32)(u32)` cast (a new variable in shadow_map's fn_800BDFE0) or a plain u32 copy, declared before, between or after hi and lo, used for the sum, the mask or both, with either `&` operand order: 95.00 at best.
 next: none in C found; a second advisor review's leads (inline mask expression, freeSize local) are logged above. Target's operand order `and r3, r5, r3` suggests -alignment's virtual register is numbered after addr's, i.e. addr is not a named local declared before the mask; no spelling tried reproduces that with the target schedule.
 
 ## Open questions

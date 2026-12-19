@@ -9,6 +9,7 @@
 #include "menus/records_screen.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/match_setup/match_loading.h"
+#include "main/file/assets.h"
 
 // Local prototypes for symbols owned by other units.
 s16 fn_2_53BC8(void *arg0);
@@ -18,7 +19,7 @@ void fn_80036134(void *scene, s32 a, s32 b, s32 c);
 void fn_8006C2B4(void *dst, void *src);
 
 extern s16 lbl_2_data_1FD84[];
-extern u8 lbl_800E869C[];
+extern u8 recordsCharacterToCharID[];
 
 typedef struct {
     /* 0x0 */ void (*func)(TextScene *scene, TextHandleRec *rec);
@@ -30,9 +31,9 @@ typedef struct {
     /* 0xE */ s16 unkE;
 } MenuRowDef;
 
-MatchFileDescriptor menuBarsFileDescriptorRecordsScreen = { 0x0000040B, 0x40076AE0, 0x18ED7000, 0x00036BC8 };
+MatchFileDescriptor menuBarsFileDescriptorRecordsScreen = { ASSET_TEX_MENU_BARS_AND_CURSORS };
 
-MatchFileDescriptor recordsScreenTextFileDescriptor = { 0x00000000, 0x00006526, 0x08EAE000, 0x00006528 };
+MatchFileDescriptor recordsScreenTextFileDescriptor = { ASSET_TEXT_RECORDS };
 
 char lbl_2_data_20C10[4][10] = { "none", "bronze", "silver", "gold" };
 
@@ -1684,7 +1685,7 @@ void fn_2_587F8(void) {
             case 7:
                 if (menuWork->debugSelection == i && (recordsButtons() & (INPUT_BUTTON_A | INPUT_BUTTON_RIGHT))) {
                     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-                        idx = lbl_800E869C[i];
+                        idx = recordsCharacterToCharID[i];
                         superstarFlagsPtr->starUnlocked[idx] = (superstarFlagsPtr->starUnlocked[idx] + 1) % 2;
                     }
                 }

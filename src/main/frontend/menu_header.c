@@ -3,6 +3,7 @@
 #include "main/ui/File_0x80034cec.h"
 #include "main/ui/File_0x800363d8.h"
 #include "main/text/text.h"
+#include "main/frontend/menu_header.h"
 
 // 0x800531D0-0x800542C4: fn_800531D0, fn_80053810 and initMenuHeaderScene, with the
 // .data table that only initMenuHeaderScene reads (docs/splits.md, round 4).
@@ -10,8 +11,6 @@
 // ticker of up to ten text strings); fn_80053810 is its per-frame task and
 // fn_800531D0 steps the ticker.
 
-#define TICKER_MAX 10
-#define NO_TICKER 0xFFFF
 #define TICKER_SLOT_FREE 0xFF
 
 // Record handles in lbl_800FEB30.
@@ -19,22 +18,12 @@
 #define REC_TICKER_SCROLL 10 // 10 + i scrolls ticker string i
 #define REC_TICKER_OPEN 21   // the ticker's open animation; parent of string 0's text
 #define REC_TICKER_TEXT 22   // 22 + i is the text record of ticker string i
-
-// One entry per menu screen, indexed by menuNumber.screen.
-typedef struct MenuScreenInfo {
-    /* 0x0 */ u16 unk0;        // added to menuNumber.unk3 for record 6's frame
-    /* 0x2 */ u16 iconFrame;   // frame handed to load_Icon for record 5
-    /* 0x4 */ u16 unk4;        // record 4's frame
-    /* 0x6 */ u16 unk6;        // record 3's and record 5's frame
-    /* 0x8 */ u16 label;
-    /* 0xA */ u16 firstString; // first ticker string, NO_TICKER = none
-    /* 0xC */ u16 endString;   // one past the last ticker string
-    /* 0xE */ u16 unkE;        // nonzero: the ticker box plays its open animation
-} MenuScreenInfo; // size 0x10
+// Record 5 (layout element 0xF0) is the title: a texture, which load_Icon takes from
+// frame titleFrame of element 0xEF. The ticker strings are the only font text here.
 
 // The menu header's state; byte 0 is the current menu screen.
 typedef struct MenuNumber {
-    /* 0x00 */ u8 screen;            // index into lbl_800FEF70
+    /* 0x00 */ u8 screen;            // MenuHeaderScreen, index into menuHeaderScreens
     /* 0x01 */ u8 prevScreen;        // screen as of the header's last frame
     /* 0x02 */ u8 prevUnk3;          // unk3 as of the header's last frame
     /* 0x03 */ u8 unk3;
@@ -59,7 +48,7 @@ typedef struct MenuNumber {
 } MenuNumber; // size 0x28
 
 extern MenuNumber menuNumber;
-extern MenuScreenInfo lbl_800FEF70[];
+extern MenuScreenInfo menuHeaderScreens[];
 
 #define REC(node, h) ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + (h)].object)
 #define REC_AT(node, base, i) ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + (base) + (i)].object)
@@ -105,7 +94,7 @@ void fn_800531D0(DrawingSceneStruct *node) {
     s32 i;
     s32 width;
 
-    if (lbl_800FEF70[menuNumber.screen].firstString != NO_TICKER) {
+    if (menuHeaderScreens[menuNumber.screen].firstString != NO_TICKER) {
         if (menuNumber.tickerState == 0) {
             for (i = 0; i < menuNumber.tickerCount; i++) {
                 REC_AT(node, REC_TICKER_TEXT, i)->flags |= UI_FLAG_VISIBLE;
@@ -122,7 +111,7 @@ void fn_800531D0(DrawingSceneStruct *node) {
                     REC(node, REC_TICKER_SCROLL)->playMode = UI_PLAY_STOP;
                     REC(node, REC_TICKER_OPEN)->frame = 0;
                     REC(node, REC_TICKER_OPEN)->flags |= UI_FLAG_VISIBLE;
-                    if (lbl_800FEF70[menuNumber.screen].unkE != 0) {
+                    if (menuHeaderScreens[menuNumber.screen].unkE != 0) {
                         REC(node, REC_TICKER_OPEN)->playMode = UI_PLAY_FORWARD;
                         menuNumber.tickerOpening = 1;
                     } else {
@@ -229,10 +218,10 @@ void fn_80053810(void) {
                 }
             }
             if (menuNumber.prevScreen != menuNumber.screen || menuNumber.prevUnk3 != menuNumber.unk3) {
-                REC(node, 6)->frame = (menuNumber.unk3 + lbl_800FEF70[menuNumber.screen].unk0) << 16;
-                load_Icon(node, 5, 1, 0xEF, lbl_800FEF70[menuNumber.screen].iconFrame);
-                REC(node, 5)->frame = lbl_800FEF70[menuNumber.screen].unk6 << 16;
-                REC(node, 6)->frame = lbl_800FEF70[menuNumber.screen].unk4 << 16;
+                REC(node, 6)->frame = (menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category) << 16;
+                load_Icon(node, 5, 1, 0xEF, menuHeaderScreens[menuNumber.screen].titleFrame);
+                REC(node, 5)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
+                REC(node, 6)->frame = menuHeaderScreens[menuNumber.screen].unk4 << 16;
                 REC(node, 1)->frame = 0;
                 REC(node, 2)->frame = 10 << 16;
                 REC(node, 1)->playMode = UI_PLAY_FORWARD;
@@ -244,7 +233,7 @@ void fn_80053810(void) {
                 } else {
                     REC(node, 8)->frame = menuNumber.prevLabel << 16;
                 }
-                menuNumber.tickerCount = lbl_800FEF70[menuNumber.screen].endString - lbl_800FEF70[menuNumber.screen].firstString;
+                menuNumber.tickerCount = menuHeaderScreens[menuNumber.screen].endString - menuHeaderScreens[menuNumber.screen].firstString;
                 if (menuNumber.tickerCount == 0) {
                     REC(node, REC_TICKER_FRAME)->flags &= ~UI_FLAG_VISIBLE;
                 }
@@ -252,9 +241,9 @@ void fn_80053810(void) {
                     if (i < menuNumber.tickerCount) {
                         REC_AT(node, REC_TICKER_TEXT, i)->flags |= UI_FLAG_VISIBLE;
                         if (menuNumber.textBlocks[i] != -1) {
-                            text_setPtrToWhereCharsAreStored(menuNumber.textBlocks[i], 0, i + lbl_800FEF70[menuNumber.screen].firstString);
+                            text_setPtrToWhereCharsAreStored(menuNumber.textBlocks[i], TEXT_BANK_MENUS, i + menuHeaderScreens[menuNumber.screen].firstString);
                         } else {
-                            menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, 0, i + lbl_800FEF70[menuNumber.screen].firstString, 0);
+                            menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, TEXT_BANK_MENUS, i + menuHeaderScreens[menuNumber.screen].firstString, 0);
                         }
                     } else {
                         REC_AT(node, REC_TICKER_TEXT, i)->flags &= ~UI_FLAG_VISIBLE;
@@ -343,21 +332,21 @@ void initMenuHeaderScene(void) {
     menuNumber.unk4 = 0;
     clearTextBlocks();
     addGraphicsElementToScene(node, lbl_800FEB30);
-    REC(node, 6)->frame = (menuNumber.unk3 + lbl_800FEF70[menuNumber.screen].unk0) << 16;
-    REC(node, 5)->frame = lbl_800FEF70[menuNumber.screen].unk6 << 16;
-    load_Icon(node, 5, 1, 0xEF, lbl_800FEF70[menuNumber.screen].iconFrame);
-    REC(node, 4)->frame = lbl_800FEF70[menuNumber.screen].unk4 << 16;
-    REC(node, 3)->frame = lbl_800FEF70[menuNumber.screen].unk6 << 16;
+    REC(node, 6)->frame = (menuNumber.unk3 + menuHeaderScreens[menuNumber.screen].category) << 16;
+    REC(node, 5)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
+    load_Icon(node, 5, 1, 0xEF, menuHeaderScreens[menuNumber.screen].titleFrame);
+    REC(node, 4)->frame = menuHeaderScreens[menuNumber.screen].unk4 << 16;
+    REC(node, 3)->frame = menuHeaderScreens[menuNumber.screen].unk6 << 16;
     menuNumber.unk27 = 1;
     REC(node, 7)->frame = menuNumber.label << 16;
     REC(node, 8)->frame = menuNumber.prevLabel << 16;
-    if (lbl_800FEF70[menuNumber.screen].firstString != NO_TICKER) {
-        menuNumber.tickerCount = lbl_800FEF70[menuNumber.screen].endString - lbl_800FEF70[menuNumber.screen].firstString;
+    if (menuHeaderScreens[menuNumber.screen].firstString != NO_TICKER) {
+        menuNumber.tickerCount = menuHeaderScreens[menuNumber.screen].endString - menuHeaderScreens[menuNumber.screen].firstString;
         for (i = 0; i < TICKER_MAX; i++) {
             if (i < menuNumber.tickerCount) {
-                menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, 0, i + lbl_800FEF70[menuNumber.screen].firstString, 0);
+                menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, TEXT_BANK_MENUS, i + menuHeaderScreens[menuNumber.screen].firstString, 0);
             } else {
-                menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, 0, lbl_800FEF70[menuNumber.screen].firstString, 0);
+                menuNumber.textBlocks[i] = text_initializeNewChannel((UnkText988Arg *)node, REC_TICKER_TEXT + i, 0, TEXT_BANK_MENUS, menuHeaderScreens[menuNumber.screen].firstString, 0);
             }
         }
     } else {

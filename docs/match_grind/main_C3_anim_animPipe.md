@@ -18,7 +18,9 @@ next: Compare how the function passes the time parameter to each SlerpQuat call.
 
 dead ends:
 - A separate inline dot product, a temporary for each component, and reassociating the dot product do not improve the result.
-- Reusing time for the half-pi product changes Squad.
+- Reusing time for the half-pi product changes Squad (99.86), and raises this function to 99.77 and DoScaleAnimation to 99.31. With it, Squad's h declared first, initialised at declaration or copied into t: same. SlerpQuat local orders: Squad 99.41 to 99.86. Time reused in both paths with no step local: same code as the step local.
+- The product in angle, reciprocal, second, a block local, or written twice with no local: same code. In first: 97.09.
+- Slerp called with easedTime, or the eased value kept only in easedTime: same code.
 
 next: Check the lifetime of the time parameter across the interpolation switch. Inspect the argument order of SlerpQuat before changing its math.
 

@@ -291,7 +291,7 @@ void exhibitionGameTransitionCalculations(void) {
                 hugeAnimStruct._3082 = 1;
             }
             if (state == 1 || state >= 8 || g_GameLogic.framesInGameStatus_copy == 1) {
-                changeScene(3, 6);
+                changeScene(SCENE_TRANSITION_FADE_OUT, 6);
                 if (g_GameLogic.framesInGameStatus_copy == 1) {
                     g_GameLogic.framesInGameStatus_copy = 0;
                 }
@@ -310,7 +310,7 @@ void exhibitionGameTransitionCalculations(void) {
         initNewInning();
         g_GameLogic.framesInGameStatus_copy = 0;
         g_GameLogic._125 = 1;
-        changeScene(0xD, 6);
+        changeScene(SCENE_TRANSITION_LOADING_IN, 6);
         animRelated[0x9A] = 0;
         animRelated[0x9C] = 0;
         highLevelSimulationFlag[2] = 0;
@@ -375,7 +375,7 @@ void exhibitionGameTransitionCalculations(void) {
         }
         break;
     case 9:
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         if (lbl_8037169C[0x13] != 0) {
             g_GameLogic._125 = 10;
         }
@@ -568,7 +568,7 @@ void newPitch(void) {
     if (g_GameLogic.pre_PostMiniGameInd != 0) {
         g_GameLogic.minigameLastTurnSuccessInd = 1;
         g_GameLogic.hudElementLoadingInd = 1;
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
     } else {
         g_GameLogic.minigameLastTurnSuccessInd = 0;
     }
@@ -824,7 +824,7 @@ void checkIfPlayOver(void) {
         }
         if (scoutState.scoutCountdown == 5 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN) {
             g_GameLogic.walkOffWinInd = 1;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
             if (scoutState.scoutResult != SCOUT_RESULT_PENDING) {
                 playOverSounds(6);
             }
@@ -844,7 +844,7 @@ void checkIfPlayOver(void) {
     } else if (g_FieldingLogic.playOverCounter == endFrame - 6) {
         if (g_Stats.replayInd == 0 && animRelated[0xB1] == 0 && g_Ball.deadBallReason != DEAD_BALL_REASON_HOME_RUN) {
             g_GameLogic.walkOffWinInd = 1;
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
     }
     if (g_FieldingLogic.playOverCounter == endFrame - 0x1E) {
@@ -1114,7 +1114,7 @@ void inningChange(void) {
     int charID;
 
     if (g_GameLogic._125 == 0) {
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         switchHalfInning();
         inningImportanceAI();
         animRelated[0x9B] = 0;
@@ -1153,7 +1153,7 @@ void inningChange(void) {
             g_GameLogic._125 = 7;
         }
     } else if (g_GameLogic._125 == 7) {
-        changeScene(3, 6);
+        changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         g_GameLogic._125 = 8;
     } else if (g_GameLogic._125 == 8) {
         if (lbl_8037169C[0x13] != 0) {
@@ -1330,7 +1330,7 @@ void challenge_onGameEnd(void) {
 void endOfMatch(void) {
     switch (g_GameLogic._125) {
     case 0:
-        changeScene(1, 6);
+        changeScene(SCENE_TRANSITION_FADE_IN, 6);
         g_GameLogic.scoreBook_teamDisplayed = 0;
         animRelated[0x9B] = 0;
         animRelated[0x9A] = 0;
@@ -1352,9 +1352,9 @@ void endOfMatch(void) {
     case 2:
         if (!g_d_GameSettings.exhibitionMatchInd && g_d_GameSettings.bJMatchInd == 1) {
             challenge_setTransitionScreenCharacterPortrait(
-                0xC, challengeTransitionPortraitIDs[g_Challenge.captain]);
+                SCENE_TRANSITION_PORTRAIT_OUT, challengeTransitionPortraitIDs[g_Challenge.captain]);
         } else {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         playOverSounds(-1);
         g_GameLogic._125 = 3;
@@ -1591,7 +1591,7 @@ void fn_3_5C418(void) {
         }
     } else {
         if (skippable != 0) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (lbl_8037169C[0x13] != 0 && skippable != 0) {
             if ((int)((u8*)&lbl_803C6CF8)[0x715] == 1) {

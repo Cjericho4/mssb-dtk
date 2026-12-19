@@ -9,6 +9,7 @@
 #include "main/text/text.h"
 #include "main/frontend/game_set_up_step.h"
 #include "menus/debug_menu_text.h"
+#include "main/frontend/menu_header.h"
 
 extern u8 *menuWork;
 DebugMenuText lbl_2_data_30918 = {
@@ -90,7 +91,7 @@ extern struct {
     u8 _00[0x5B8];
     u16 _5B8;
     u8 _5BA[0x5D0 - 0x5BA];
-} lbl_800FEF70;
+} menuHeaderScreens;
 extern void initMenuHeaderScene(void);
 
 typedef struct MenuFlowState {
@@ -121,9 +122,9 @@ static inline BOOL stepStateIs(u8 state) {
 // .text:0x00096D20 size:0x74 mapped:0x806D5DB4
 void fn_2_96D20(void) {
     insertSceneTask(initMenuHeaderScene, 0x3000);
-    menuNumber[0] = 0x5B;
+    menuNumber[0] = MENU_HEADER_OPTIONS;
     menuNumber[9] = menuNumber[8];
-    menuNumber[8] = lbl_800FEF70._5B8;
+    menuNumber[8] = menuHeaderScreens._5B8;
     insertSceneTask(fn_2_948B8, 0x3000);
     insertSceneTask(fn_2_96AD4, 0x3000);
 }
@@ -303,7 +304,7 @@ void fn_2_95FE0(MenuScene *scene) {
             }
         }
         if (done == count) {
-            changeScene(1, 6);
+            changeScene(SCENE_TRANSITION_FADE_IN, 6);
             for (i = 6; i < 9; i++) {
                 SCENE_RECORD(scene, i)->rgba = (SCENE_RECORD(scene, i)->rgba & ~0xFF) | 0xFF;
             }
@@ -336,7 +337,7 @@ void fn_2_95E80(MenuScene *scene) {
         count++;
         done += maybeCheckAndResetGrapicsElement(scene, 0, 0) != 0;
         if ((SCENE_RECORD(scene, 0)->frame >> 16) == 3) {
-            changeScene(3, 6);
+            changeScene(SCENE_TRANSITION_FADE_OUT, 6);
         }
         if (done == count) {
             optionsWork.closeMenu = TRUE;

@@ -6,6 +6,9 @@
 #include "Dolphin/os.h"
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
+#include "menus/menu_screen.h"
+#include "main/ui/scene_transition.h"
+#include "main/file/assets.h"
 
 typedef struct TitleScreenWork {
     u8 unk0[0x10];
@@ -40,29 +43,29 @@ DebugMenuText lbl_2_data_2FFF8 = {
     { 0, 0, 6, 2, 8, 4, 10, 5, 11, 3, 9, 1, 7, 0, 0, 0 },
 };
 
-static MatchFileDescriptor lbl_2_data_302BC[1] = {
-    { 0x0000040B, 0x4037CF5C, 0x18B3A800, 0x00208AF0 },
+static MatchFileDescriptor MenuCommonTexFiles_titleScreen[1] = {
+    { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
-static MatchFileDescriptor lbl_2_data_302CC[1] = {
-    { 0x0000040B, 0x400ADFFC, 0x18AEE800, 0x0004BAB0 },
+static MatchFileDescriptor helpTextFileDescriptorTitleScreen[1] = {
+    { ASSET_TEX_HELP_TEXT_PAGES },
 };
-static MatchFileDescriptor lbl_2_data_302DC[1] = {
-    { 0x0000040B, 0x400193E8, 0x191B8800, 0x000089D8 },
+static MatchFileDescriptor optionsTextFileDescriptorTitleScreen[1] = {
+    { ASSET_TEX_OPTIONS_SCREEN_TEXT },
 };
-static MatchFileDescriptor lbl_2_data_302EC[13] = {
-    { 0x0000040B, 0x4010E5A0, 0x0E97A800, 0x0009BCAC },
-    { 0x0000040B, 0x40016980, 0x0EA16800, 0x0000D6C4 },
-    { 0x0000040B, 0x40016980, 0x0EA24000, 0x0000C944 },
-    { 0x0000040B, 0x40016980, 0x0EA31000, 0x0000E700 },
-    { 0x0000040B, 0x40016980, 0x0EA3F800, 0x0000D64C },
-    { 0x0000040B, 0x40016980, 0x0EA4D000, 0x0000C900 },
-    { 0x0000040B, 0x40016980, 0x0EA5A000, 0x0000CFFC },
-    { 0x0000040B, 0x40016980, 0x0EA67000, 0x0000D720 },
-    { 0x0000040B, 0x40016980, 0x0EA74800, 0x0000D6CC },
-    { 0x0000040B, 0x40016980, 0x0EA82000, 0x0000D21C },
-    { 0x0000040B, 0x40016980, 0x0EA8F800, 0x0000D0BC },
-    { 0x0000040B, 0x40016980, 0x0EA9D000, 0x0000B544 },
-    { 0x0000040B, 0x40016980, 0x0EAA8800, 0x0000C4F8 },
+static MatchFileDescriptor TeamLogoFiles_titleScreen[13] = {
+    { ASSET_TEX_TEAM_NAME_LOGOS_ALL_CAPTAINS },
+    { ASSET_TEX_TEAM_NAME_LOGOS_MARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_LUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_PEACH },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DAISY },
+    { ASSET_TEX_TEAM_NAME_LOGOS_YOSHI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BIRDO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WARIO },
+    { ASSET_TEX_TEAM_NAME_LOGOS_WALUIGI },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DONKEY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_DIDDY_KONG },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER },
+    { ASSET_TEX_TEAM_NAME_LOGOS_BOWSER_JR },
 };
 
 char lbl_2_data_303BC[8][0x20] = {
@@ -106,14 +109,14 @@ void requestMenuSoundGroupLoad(void *item);
 TitlePrompt *fn_8006C0D0(void);
 void startMemoryCardCheck(void);
 void setSoundOutputMode(s32 mode);
-void changeScene(u8 scene, u16 priority);
+void changeScene(u8 request, u16 duration);
 
 // .text:0x0008EEC8 size:0x22C mapped:0x806CDF5C
 void titleScreen(void) {
     TitleScreenWork *work = &titleScreenWork;
     switch (work->state) {
     case 0:
-        if (menuControlVariables->previousScreen != 5) {
+        if (menuControlVariables->previousScreen != MENU_SCREEN_MAIN_MENU) {
             requestMenuSoundGroupLoad(currentDrawingItem);
         }
         lbl_2_bss_B2C0 = fn_8006C0D0();
@@ -139,8 +142,8 @@ void titleScreen(void) {
         break;
     case 3:
         title_setupDemoMatch();
-        changeScene(4, 6);
-        changeScreenVariables(4);
+        changeScene(SCENE_TRANSITION_RANDOM_OUT, 6);
+        changeScreenVariables(MENU_SCREEN_EXIT);
         break;
     }
 }
@@ -172,7 +175,7 @@ void title_checkMemoryCard(void) {
     case 2:
         work->cardStep = 0;
         titleScreenWork.state = 0;
-        changeScreenVariables(5);
+        changeScreenVariables(MENU_SCREEN_MAIN_MENU);
         break;
     }
 }
