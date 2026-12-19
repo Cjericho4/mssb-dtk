@@ -96,7 +96,7 @@ static u16 *lbl_2_bss_55E8[2];
 static u32 lbl_2_bss_55F0[2];
 static u32 lbl_2_bss_55F8[2];
 
-s32 lbl_2_data_13460[16] = {
+s32 menuMessageScript0[16] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 6),
     MSG_SHOW_ACCENT(0, 1),
@@ -106,7 +106,7 @@ s32 lbl_2_data_13460[16] = {
     MSG_END,
 };
 
-s32 lbl_2_data_134A0[13] = {
+s32 menuMessageScript1[13] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
     MSG_SHOW_ACCENT(0, 1),
@@ -115,7 +115,7 @@ s32 lbl_2_data_134A0[13] = {
     MSG_END,
 };
 
-s32 lbl_2_data_134D4[19] = {
+s32 menuMessageScript2[19] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 6),
     MSG_SHOW_ACCENT(0, 1),
@@ -126,11 +126,11 @@ s32 lbl_2_data_134D4[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_13520[1] = {
+s32 menuMessageScript3[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_13524[33] = {
+s32 menuMessageScript4[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 40),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
@@ -146,7 +146,7 @@ s32 lbl_2_data_13524[33] = {
     MSG_BRANCH_YES_NO(220, 256),
 };
 
-s32 lbl_2_data_135A8[41] = {
+s32 menuMessageScript5[41] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 41),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
@@ -165,7 +165,7 @@ s32 lbl_2_data_135A8[41] = {
     MSG_BRANCH_YES_NO(221, 257),
 };
 
-s32 lbl_2_data_1364C[25] = {
+s32 menuMessageScript6[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 42),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
@@ -178,7 +178,7 @@ s32 lbl_2_data_1364C[25] = {
     MSG_BRANCH_YES_NO(222, 258),
 };
 
-s32 lbl_2_data_136B0[25] = {
+s32 menuMessageScript7[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 43),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
@@ -191,7 +191,7 @@ s32 lbl_2_data_136B0[25] = {
     MSG_BRANCH_YES_NO(223, 259),
 };
 
-s32 lbl_2_data_13714[25] = {
+s32 menuMessageScript8[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 44),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
@@ -204,7 +204,7 @@ s32 lbl_2_data_13714[25] = {
     MSG_BRANCH_YES_NO(224, 260),
 };
 
-s32 lbl_2_data_13778[25] = {
+s32 menuMessageScript9[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 45),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -217,11 +217,11 @@ s32 lbl_2_data_13778[25] = {
     MSG_BRANCH_YES_NO(225, 261),
 };
 
-s32 lbl_2_data_137DC[1] = {
+s32 menuMessageScript10[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_137E0[33] = {
+s32 menuMessageScript11[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 47),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -237,7 +237,7 @@ s32 lbl_2_data_137E0[33] = {
     MSG_BRANCH_YES_NO(227, 263),
 };
 
-s32 lbl_2_data_13864[33] = {
+s32 menuMessageScript12[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 48),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -253,7 +253,7 @@ s32 lbl_2_data_13864[33] = {
     MSG_BRANCH_YES_NO(228, 264),
 };
 
-s32 lbl_2_data_138E8[33] = {
+s32 menuMessageScript13[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 49),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -269,7 +269,7 @@ s32 lbl_2_data_138E8[33] = {
     MSG_BRANCH_YES_NO(229, 265),
 };
 
-s32 lbl_2_data_1396C[33] = {
+s32 menuMessageScript14[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 50),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -285,7 +285,7 @@ s32 lbl_2_data_1396C[33] = {
     MSG_BRANCH_YES_NO(230, 266),
 };
 
-s32 lbl_2_data_139F0[25] = {
+s32 menuMessageScript15[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 51),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -298,7 +298,7 @@ s32 lbl_2_data_139F0[25] = {
     MSG_BRANCH_YES_NO(231, 267),
 };
 
-s32 lbl_2_data_13A54[33] = {
+s32 menuMessageScript16[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 52),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -314,11 +314,11 @@ s32 lbl_2_data_13A54[33] = {
     MSG_BRANCH_YES_NO(232, 268),
 };
 
-s32 lbl_2_data_13AD8[1] = {
+s32 menuMessageScript17[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_13ADC[33] = {
+s32 menuMessageScript18[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 54),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -334,7 +334,7 @@ s32 lbl_2_data_13ADC[33] = {
     MSG_BRANCH_YES_NO(234, 270),
 };
 
-s32 lbl_2_data_13B60[33] = {
+s32 menuMessageScript19[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 55),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -350,7 +350,7 @@ s32 lbl_2_data_13B60[33] = {
     MSG_BRANCH_YES_NO(235, 271),
 };
 
-s32 lbl_2_data_13BE4[33] = {
+s32 menuMessageScript20[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 56),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -366,7 +366,7 @@ s32 lbl_2_data_13BE4[33] = {
     MSG_BRANCH_YES_NO(236, 272),
 };
 
-s32 lbl_2_data_13C68[25] = {
+s32 menuMessageScript21[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 57),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -379,7 +379,7 @@ s32 lbl_2_data_13C68[25] = {
     MSG_BRANCH_YES_NO(237, 273),
 };
 
-s32 lbl_2_data_13CCC[33] = {
+s32 menuMessageScript22[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 58),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -395,7 +395,7 @@ s32 lbl_2_data_13CCC[33] = {
     MSG_BRANCH_YES_NO(238, 274),
 };
 
-s32 lbl_2_data_13D50[33] = {
+s32 menuMessageScript23[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 59),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -411,11 +411,11 @@ s32 lbl_2_data_13D50[33] = {
     MSG_BRANCH_YES_NO(239, 275),
 };
 
-s32 lbl_2_data_13DD4[1] = {
+s32 menuMessageScript24[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_13DD8[33] = {
+s32 menuMessageScript25[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 61),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -431,7 +431,7 @@ s32 lbl_2_data_13DD8[33] = {
     MSG_BRANCH_YES_NO(241, 277),
 };
 
-s32 lbl_2_data_13E5C[33] = {
+s32 menuMessageScript26[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 62),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -447,7 +447,7 @@ s32 lbl_2_data_13E5C[33] = {
     MSG_BRANCH_YES_NO(242, 278),
 };
 
-s32 lbl_2_data_13EE0[25] = {
+s32 menuMessageScript27[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 63),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -460,7 +460,7 @@ s32 lbl_2_data_13EE0[25] = {
     MSG_BRANCH_YES_NO(243, 279),
 };
 
-s32 lbl_2_data_13F44[33] = {
+s32 menuMessageScript28[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 64),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -476,7 +476,7 @@ s32 lbl_2_data_13F44[33] = {
     MSG_BRANCH_YES_NO(244, 280),
 };
 
-s32 lbl_2_data_13FC8[33] = {
+s32 menuMessageScript29[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 65),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -492,7 +492,7 @@ s32 lbl_2_data_13FC8[33] = {
     MSG_BRANCH_YES_NO(245, 281),
 };
 
-s32 lbl_2_data_1404C[33] = {
+s32 menuMessageScript30[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 66),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -508,11 +508,11 @@ s32 lbl_2_data_1404C[33] = {
     MSG_BRANCH_YES_NO(246, 282),
 };
 
-s32 lbl_2_data_140D0[1] = {
+s32 menuMessageScript31[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_140D4[33] = {
+s32 menuMessageScript32[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 68),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -528,7 +528,7 @@ s32 lbl_2_data_140D4[33] = {
     MSG_BRANCH_YES_NO(248, 284),
 };
 
-s32 lbl_2_data_14158[25] = {
+s32 menuMessageScript33[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 69),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -541,7 +541,7 @@ s32 lbl_2_data_14158[25] = {
     MSG_BRANCH_YES_NO(249, 285),
 };
 
-s32 lbl_2_data_141BC[25] = {
+s32 menuMessageScript34[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 70),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -554,7 +554,7 @@ s32 lbl_2_data_141BC[25] = {
     MSG_BRANCH_YES_NO(250, 286),
 };
 
-s32 lbl_2_data_14220[33] = {
+s32 menuMessageScript35[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 71),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -570,7 +570,7 @@ s32 lbl_2_data_14220[33] = {
     MSG_BRANCH_YES_NO(251, 287),
 };
 
-s32 lbl_2_data_142A4[33] = {
+s32 menuMessageScript36[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 72),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -586,7 +586,7 @@ s32 lbl_2_data_142A4[33] = {
     MSG_BRANCH_YES_NO(252, 288),
 };
 
-s32 lbl_2_data_14328[33] = {
+s32 menuMessageScript37[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 73),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -602,15 +602,15 @@ s32 lbl_2_data_14328[33] = {
     MSG_BRANCH_YES_NO(253, 289),
 };
 
-s32 lbl_2_data_143AC[1] = {
+s32 menuMessageScript38[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_143B0[1] = {
+s32 menuMessageScript39[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_143B4[11] = {
+s32 menuMessageScript40[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -619,7 +619,7 @@ s32 lbl_2_data_143B4[11] = {
     MSG_BRANCH_YES_NO(220, 256),
 };
 
-s32 lbl_2_data_143E0[11] = {
+s32 menuMessageScript41[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -628,7 +628,7 @@ s32 lbl_2_data_143E0[11] = {
     MSG_BRANCH_YES_NO(221, 257),
 };
 
-s32 lbl_2_data_1440C[11] = {
+s32 menuMessageScript42[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -637,7 +637,7 @@ s32 lbl_2_data_1440C[11] = {
     MSG_BRANCH_YES_NO(222, 258),
 };
 
-s32 lbl_2_data_14438[11] = {
+s32 menuMessageScript43[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -646,7 +646,7 @@ s32 lbl_2_data_14438[11] = {
     MSG_BRANCH_YES_NO(223, 259),
 };
 
-s32 lbl_2_data_14464[11] = {
+s32 menuMessageScript44[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -655,7 +655,7 @@ s32 lbl_2_data_14464[11] = {
     MSG_BRANCH_YES_NO(224, 260),
 };
 
-s32 lbl_2_data_14490[11] = {
+s32 menuMessageScript45[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -664,11 +664,11 @@ s32 lbl_2_data_14490[11] = {
     MSG_BRANCH_YES_NO(225, 261),
 };
 
-s32 lbl_2_data_144BC[1] = {
+s32 menuMessageScript46[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_144C0[11] = {
+s32 menuMessageScript47[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -677,7 +677,7 @@ s32 lbl_2_data_144C0[11] = {
     MSG_BRANCH_YES_NO(227, 263),
 };
 
-s32 lbl_2_data_144EC[11] = {
+s32 menuMessageScript48[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -686,7 +686,7 @@ s32 lbl_2_data_144EC[11] = {
     MSG_BRANCH_YES_NO(228, 264),
 };
 
-s32 lbl_2_data_14518[11] = {
+s32 menuMessageScript49[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -695,7 +695,7 @@ s32 lbl_2_data_14518[11] = {
     MSG_BRANCH_YES_NO(229, 265),
 };
 
-s32 lbl_2_data_14544[11] = {
+s32 menuMessageScript50[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -704,7 +704,7 @@ s32 lbl_2_data_14544[11] = {
     MSG_BRANCH_YES_NO(230, 266),
 };
 
-s32 lbl_2_data_14570[11] = {
+s32 menuMessageScript51[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -713,7 +713,7 @@ s32 lbl_2_data_14570[11] = {
     MSG_BRANCH_YES_NO(231, 267),
 };
 
-s32 lbl_2_data_1459C[11] = {
+s32 menuMessageScript52[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -722,11 +722,11 @@ s32 lbl_2_data_1459C[11] = {
     MSG_BRANCH_YES_NO(232, 268),
 };
 
-s32 lbl_2_data_145C8[1] = {
+s32 menuMessageScript53[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_145CC[11] = {
+s32 menuMessageScript54[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -735,7 +735,7 @@ s32 lbl_2_data_145CC[11] = {
     MSG_BRANCH_YES_NO(234, 270),
 };
 
-s32 lbl_2_data_145F8[11] = {
+s32 menuMessageScript55[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -744,7 +744,7 @@ s32 lbl_2_data_145F8[11] = {
     MSG_BRANCH_YES_NO(235, 271),
 };
 
-s32 lbl_2_data_14624[11] = {
+s32 menuMessageScript56[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -753,7 +753,7 @@ s32 lbl_2_data_14624[11] = {
     MSG_BRANCH_YES_NO(236, 272),
 };
 
-s32 lbl_2_data_14650[11] = {
+s32 menuMessageScript57[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -762,7 +762,7 @@ s32 lbl_2_data_14650[11] = {
     MSG_BRANCH_YES_NO(237, 273),
 };
 
-s32 lbl_2_data_1467C[11] = {
+s32 menuMessageScript58[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -771,7 +771,7 @@ s32 lbl_2_data_1467C[11] = {
     MSG_BRANCH_YES_NO(238, 274),
 };
 
-s32 lbl_2_data_146A8[11] = {
+s32 menuMessageScript59[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -780,11 +780,11 @@ s32 lbl_2_data_146A8[11] = {
     MSG_BRANCH_YES_NO(239, 275),
 };
 
-s32 lbl_2_data_146D4[1] = {
+s32 menuMessageScript60[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_146D8[11] = {
+s32 menuMessageScript61[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -793,7 +793,7 @@ s32 lbl_2_data_146D8[11] = {
     MSG_BRANCH_YES_NO(241, 277),
 };
 
-s32 lbl_2_data_14704[11] = {
+s32 menuMessageScript62[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -802,7 +802,7 @@ s32 lbl_2_data_14704[11] = {
     MSG_BRANCH_YES_NO(242, 278),
 };
 
-s32 lbl_2_data_14730[11] = {
+s32 menuMessageScript63[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -811,7 +811,7 @@ s32 lbl_2_data_14730[11] = {
     MSG_BRANCH_YES_NO(243, 279),
 };
 
-s32 lbl_2_data_1475C[11] = {
+s32 menuMessageScript64[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -820,7 +820,7 @@ s32 lbl_2_data_1475C[11] = {
     MSG_BRANCH_YES_NO(244, 280),
 };
 
-s32 lbl_2_data_14788[11] = {
+s32 menuMessageScript65[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -829,7 +829,7 @@ s32 lbl_2_data_14788[11] = {
     MSG_BRANCH_YES_NO(245, 281),
 };
 
-s32 lbl_2_data_147B4[11] = {
+s32 menuMessageScript66[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -838,11 +838,11 @@ s32 lbl_2_data_147B4[11] = {
     MSG_BRANCH_YES_NO(246, 282),
 };
 
-s32 lbl_2_data_147E0[1] = {
+s32 menuMessageScript67[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_147E4[11] = {
+s32 menuMessageScript68[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -851,7 +851,7 @@ s32 lbl_2_data_147E4[11] = {
     MSG_BRANCH_YES_NO(248, 284),
 };
 
-s32 lbl_2_data_14810[11] = {
+s32 menuMessageScript69[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -860,7 +860,7 @@ s32 lbl_2_data_14810[11] = {
     MSG_BRANCH_YES_NO(249, 285),
 };
 
-s32 lbl_2_data_1483C[11] = {
+s32 menuMessageScript70[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -869,7 +869,7 @@ s32 lbl_2_data_1483C[11] = {
     MSG_BRANCH_YES_NO(250, 286),
 };
 
-s32 lbl_2_data_14868[11] = {
+s32 menuMessageScript71[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -878,7 +878,7 @@ s32 lbl_2_data_14868[11] = {
     MSG_BRANCH_YES_NO(251, 287),
 };
 
-s32 lbl_2_data_14894[11] = {
+s32 menuMessageScript72[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -887,7 +887,7 @@ s32 lbl_2_data_14894[11] = {
     MSG_BRANCH_YES_NO(252, 288),
 };
 
-s32 lbl_2_data_148C0[11] = {
+s32 menuMessageScript73[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -896,15 +896,15 @@ s32 lbl_2_data_148C0[11] = {
     MSG_BRANCH_YES_NO(253, 289),
 };
 
-s32 lbl_2_data_148EC[1] = {
+s32 menuMessageScript74[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_148F0[1] = {
+s32 menuMessageScript75[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_148F4[57] = {
+s32 menuMessageScript76[57] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 112),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
@@ -929,7 +929,7 @@ s32 lbl_2_data_148F4[57] = {
     MSG_BRANCH_YES_NO(220, 256),
 };
 
-s32 lbl_2_data_149D8[65] = {
+s32 menuMessageScript77[65] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 113),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
@@ -957,7 +957,7 @@ s32 lbl_2_data_149D8[65] = {
     MSG_BRANCH_YES_NO(221, 257),
 };
 
-s32 lbl_2_data_14ADC[25] = {
+s32 menuMessageScript78[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 114),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
@@ -970,7 +970,7 @@ s32 lbl_2_data_14ADC[25] = {
     MSG_BRANCH_YES_NO(222, 258),
 };
 
-s32 lbl_2_data_14B40[25] = {
+s32 menuMessageScript79[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 115),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
@@ -983,7 +983,7 @@ s32 lbl_2_data_14B40[25] = {
     MSG_BRANCH_YES_NO(223, 259),
 };
 
-s32 lbl_2_data_14BA4[73] = {
+s32 menuMessageScript80[73] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 116),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
@@ -1014,7 +1014,7 @@ s32 lbl_2_data_14BA4[73] = {
     MSG_BRANCH_YES_NO(224, 260),
 };
 
-s32 lbl_2_data_14CC8[25] = {
+s32 menuMessageScript81[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 117),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -1027,11 +1027,11 @@ s32 lbl_2_data_14CC8[25] = {
     MSG_BRANCH_YES_NO(225, 261),
 };
 
-s32 lbl_2_data_14D2C[1] = {
+s32 menuMessageScript82[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_14D30[33] = {
+s32 menuMessageScript83[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 119),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -1047,7 +1047,7 @@ s32 lbl_2_data_14D30[33] = {
     MSG_BRANCH_YES_NO(227, 263),
 };
 
-s32 lbl_2_data_14DB4[25] = {
+s32 menuMessageScript84[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 120),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -1060,7 +1060,7 @@ s32 lbl_2_data_14DB4[25] = {
     MSG_BRANCH_YES_NO(228, 264),
 };
 
-s32 lbl_2_data_14E18[25] = {
+s32 menuMessageScript85[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 121),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -1073,7 +1073,7 @@ s32 lbl_2_data_14E18[25] = {
     MSG_BRANCH_YES_NO(229, 265),
 };
 
-s32 lbl_2_data_14E7C[33] = {
+s32 menuMessageScript86[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 122),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -1089,7 +1089,7 @@ s32 lbl_2_data_14E7C[33] = {
     MSG_BRANCH_YES_NO(230, 266),
 };
 
-s32 lbl_2_data_14F00[25] = {
+s32 menuMessageScript87[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 123),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -1102,7 +1102,7 @@ s32 lbl_2_data_14F00[25] = {
     MSG_BRANCH_YES_NO(231, 267),
 };
 
-s32 lbl_2_data_14F64[33] = {
+s32 menuMessageScript88[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 124),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -1118,11 +1118,11 @@ s32 lbl_2_data_14F64[33] = {
     MSG_BRANCH_YES_NO(232, 268),
 };
 
-s32 lbl_2_data_14FE8[1] = {
+s32 menuMessageScript89[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_14FEC[33] = {
+s32 menuMessageScript90[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 126),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -1138,7 +1138,7 @@ s32 lbl_2_data_14FEC[33] = {
     MSG_BRANCH_YES_NO(234, 270),
 };
 
-s32 lbl_2_data_15070[41] = {
+s32 menuMessageScript91[41] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 127),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -1157,7 +1157,7 @@ s32 lbl_2_data_15070[41] = {
     MSG_BRANCH_YES_NO(235, 271),
 };
 
-s32 lbl_2_data_15114[33] = {
+s32 menuMessageScript92[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 128),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -1173,7 +1173,7 @@ s32 lbl_2_data_15114[33] = {
     MSG_BRANCH_YES_NO(236, 272),
 };
 
-s32 lbl_2_data_15198[25] = {
+s32 menuMessageScript93[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 129),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -1186,7 +1186,7 @@ s32 lbl_2_data_15198[25] = {
     MSG_BRANCH_YES_NO(237, 273),
 };
 
-s32 lbl_2_data_151FC[33] = {
+s32 menuMessageScript94[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 130),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -1202,7 +1202,7 @@ s32 lbl_2_data_151FC[33] = {
     MSG_BRANCH_YES_NO(238, 274),
 };
 
-s32 lbl_2_data_15280[33] = {
+s32 menuMessageScript95[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 131),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -1218,11 +1218,11 @@ s32 lbl_2_data_15280[33] = {
     MSG_BRANCH_YES_NO(239, 275),
 };
 
-s32 lbl_2_data_15304[1] = {
+s32 menuMessageScript96[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_15308[33] = {
+s32 menuMessageScript97[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 133),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -1238,7 +1238,7 @@ s32 lbl_2_data_15308[33] = {
     MSG_BRANCH_YES_NO(241, 277),
 };
 
-s32 lbl_2_data_1538C[33] = {
+s32 menuMessageScript98[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 134),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -1254,7 +1254,7 @@ s32 lbl_2_data_1538C[33] = {
     MSG_BRANCH_YES_NO(242, 278),
 };
 
-s32 lbl_2_data_15410[25] = {
+s32 menuMessageScript99[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 135),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -1267,7 +1267,7 @@ s32 lbl_2_data_15410[25] = {
     MSG_BRANCH_YES_NO(243, 279),
 };
 
-s32 lbl_2_data_15474[33] = {
+s32 menuMessageScript100[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 136),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -1283,7 +1283,7 @@ s32 lbl_2_data_15474[33] = {
     MSG_BRANCH_YES_NO(244, 280),
 };
 
-s32 lbl_2_data_154F8[33] = {
+s32 menuMessageScript101[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 137),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -1299,7 +1299,7 @@ s32 lbl_2_data_154F8[33] = {
     MSG_BRANCH_YES_NO(245, 281),
 };
 
-s32 lbl_2_data_1557C[33] = {
+s32 menuMessageScript102[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 138),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -1315,11 +1315,11 @@ s32 lbl_2_data_1557C[33] = {
     MSG_BRANCH_YES_NO(246, 282),
 };
 
-s32 lbl_2_data_15600[1] = {
+s32 menuMessageScript103[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_15604[33] = {
+s32 menuMessageScript104[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 140),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -1335,7 +1335,7 @@ s32 lbl_2_data_15604[33] = {
     MSG_BRANCH_YES_NO(248, 284),
 };
 
-s32 lbl_2_data_15688[25] = {
+s32 menuMessageScript105[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 141),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -1348,7 +1348,7 @@ s32 lbl_2_data_15688[25] = {
     MSG_BRANCH_YES_NO(249, 285),
 };
 
-s32 lbl_2_data_156EC[33] = {
+s32 menuMessageScript106[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 142),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -1364,7 +1364,7 @@ s32 lbl_2_data_156EC[33] = {
     MSG_BRANCH_YES_NO(250, 286),
 };
 
-s32 lbl_2_data_15770[33] = {
+s32 menuMessageScript107[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 143),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -1380,7 +1380,7 @@ s32 lbl_2_data_15770[33] = {
     MSG_BRANCH_YES_NO(251, 287),
 };
 
-s32 lbl_2_data_157F4[41] = {
+s32 menuMessageScript108[41] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 144),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -1399,7 +1399,7 @@ s32 lbl_2_data_157F4[41] = {
     MSG_BRANCH_YES_NO(252, 288),
 };
 
-s32 lbl_2_data_15898[33] = {
+s32 menuMessageScript109[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 145),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -1415,15 +1415,15 @@ s32 lbl_2_data_15898[33] = {
     MSG_BRANCH_YES_NO(253, 289),
 };
 
-s32 lbl_2_data_1591C[1] = {
+s32 menuMessageScript110[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_15920[1] = {
+s32 menuMessageScript111[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_15924[11] = {
+s32 menuMessageScript112[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1432,7 +1432,7 @@ s32 lbl_2_data_15924[11] = {
     MSG_BRANCH_YES_NO(220, 256),
 };
 
-s32 lbl_2_data_15950[11] = {
+s32 menuMessageScript113[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1441,7 +1441,7 @@ s32 lbl_2_data_15950[11] = {
     MSG_BRANCH_YES_NO(221, 257),
 };
 
-s32 lbl_2_data_1597C[11] = {
+s32 menuMessageScript114[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1450,7 +1450,7 @@ s32 lbl_2_data_1597C[11] = {
     MSG_BRANCH_YES_NO(222, 258),
 };
 
-s32 lbl_2_data_159A8[11] = {
+s32 menuMessageScript115[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1459,7 +1459,7 @@ s32 lbl_2_data_159A8[11] = {
     MSG_BRANCH_YES_NO(223, 259),
 };
 
-s32 lbl_2_data_159D4[11] = {
+s32 menuMessageScript116[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1468,7 +1468,7 @@ s32 lbl_2_data_159D4[11] = {
     MSG_BRANCH_YES_NO(224, 260),
 };
 
-s32 lbl_2_data_15A00[11] = {
+s32 menuMessageScript117[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1477,11 +1477,11 @@ s32 lbl_2_data_15A00[11] = {
     MSG_BRANCH_YES_NO(225, 261),
 };
 
-s32 lbl_2_data_15A2C[1] = {
+s32 menuMessageScript118[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_15A30[11] = {
+s32 menuMessageScript119[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1490,7 +1490,7 @@ s32 lbl_2_data_15A30[11] = {
     MSG_BRANCH_YES_NO(227, 263),
 };
 
-s32 lbl_2_data_15A5C[11] = {
+s32 menuMessageScript120[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1499,7 +1499,7 @@ s32 lbl_2_data_15A5C[11] = {
     MSG_BRANCH_YES_NO(228, 264),
 };
 
-s32 lbl_2_data_15A88[11] = {
+s32 menuMessageScript121[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1508,7 +1508,7 @@ s32 lbl_2_data_15A88[11] = {
     MSG_BRANCH_YES_NO(229, 265),
 };
 
-s32 lbl_2_data_15AB4[11] = {
+s32 menuMessageScript122[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1517,7 +1517,7 @@ s32 lbl_2_data_15AB4[11] = {
     MSG_BRANCH_YES_NO(230, 266),
 };
 
-s32 lbl_2_data_15AE0[11] = {
+s32 menuMessageScript123[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1526,7 +1526,7 @@ s32 lbl_2_data_15AE0[11] = {
     MSG_BRANCH_YES_NO(231, 267),
 };
 
-s32 lbl_2_data_15B0C[11] = {
+s32 menuMessageScript124[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1535,11 +1535,11 @@ s32 lbl_2_data_15B0C[11] = {
     MSG_BRANCH_YES_NO(232, 268),
 };
 
-s32 lbl_2_data_15B38[1] = {
+s32 menuMessageScript125[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_15B3C[11] = {
+s32 menuMessageScript126[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1548,7 +1548,7 @@ s32 lbl_2_data_15B3C[11] = {
     MSG_BRANCH_YES_NO(234, 270),
 };
 
-s32 lbl_2_data_15B68[11] = {
+s32 menuMessageScript127[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1557,7 +1557,7 @@ s32 lbl_2_data_15B68[11] = {
     MSG_BRANCH_YES_NO(235, 271),
 };
 
-s32 lbl_2_data_15B94[11] = {
+s32 menuMessageScript128[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1566,7 +1566,7 @@ s32 lbl_2_data_15B94[11] = {
     MSG_BRANCH_YES_NO(236, 272),
 };
 
-s32 lbl_2_data_15BC0[11] = {
+s32 menuMessageScript129[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1575,7 +1575,7 @@ s32 lbl_2_data_15BC0[11] = {
     MSG_BRANCH_YES_NO(237, 273),
 };
 
-s32 lbl_2_data_15BEC[11] = {
+s32 menuMessageScript130[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1584,7 +1584,7 @@ s32 lbl_2_data_15BEC[11] = {
     MSG_BRANCH_YES_NO(238, 274),
 };
 
-s32 lbl_2_data_15C18[11] = {
+s32 menuMessageScript131[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1593,11 +1593,11 @@ s32 lbl_2_data_15C18[11] = {
     MSG_BRANCH_YES_NO(239, 275),
 };
 
-s32 lbl_2_data_15C44[1] = {
+s32 menuMessageScript132[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_15C48[11] = {
+s32 menuMessageScript133[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1606,7 +1606,7 @@ s32 lbl_2_data_15C48[11] = {
     MSG_BRANCH_YES_NO(241, 277),
 };
 
-s32 lbl_2_data_15C74[11] = {
+s32 menuMessageScript134[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1615,7 +1615,7 @@ s32 lbl_2_data_15C74[11] = {
     MSG_BRANCH_YES_NO(242, 278),
 };
 
-s32 lbl_2_data_15CA0[11] = {
+s32 menuMessageScript135[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1624,7 +1624,7 @@ s32 lbl_2_data_15CA0[11] = {
     MSG_BRANCH_YES_NO(243, 279),
 };
 
-s32 lbl_2_data_15CCC[11] = {
+s32 menuMessageScript136[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1633,7 +1633,7 @@ s32 lbl_2_data_15CCC[11] = {
     MSG_BRANCH_YES_NO(244, 280),
 };
 
-s32 lbl_2_data_15CF8[11] = {
+s32 menuMessageScript137[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1642,7 +1642,7 @@ s32 lbl_2_data_15CF8[11] = {
     MSG_BRANCH_YES_NO(245, 281),
 };
 
-s32 lbl_2_data_15D24[11] = {
+s32 menuMessageScript138[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1651,11 +1651,11 @@ s32 lbl_2_data_15D24[11] = {
     MSG_BRANCH_YES_NO(246, 282),
 };
 
-s32 lbl_2_data_15D50[1] = {
+s32 menuMessageScript139[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_15D54[11] = {
+s32 menuMessageScript140[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1664,7 +1664,7 @@ s32 lbl_2_data_15D54[11] = {
     MSG_BRANCH_YES_NO(248, 284),
 };
 
-s32 lbl_2_data_15D80[11] = {
+s32 menuMessageScript141[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1673,7 +1673,7 @@ s32 lbl_2_data_15D80[11] = {
     MSG_BRANCH_YES_NO(249, 285),
 };
 
-s32 lbl_2_data_15DAC[11] = {
+s32 menuMessageScript142[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1682,7 +1682,7 @@ s32 lbl_2_data_15DAC[11] = {
     MSG_BRANCH_YES_NO(250, 286),
 };
 
-s32 lbl_2_data_15DD8[11] = {
+s32 menuMessageScript143[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1691,7 +1691,7 @@ s32 lbl_2_data_15DD8[11] = {
     MSG_BRANCH_YES_NO(251, 287),
 };
 
-s32 lbl_2_data_15E04[11] = {
+s32 menuMessageScript144[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1700,7 +1700,7 @@ s32 lbl_2_data_15E04[11] = {
     MSG_BRANCH_YES_NO(252, 288),
 };
 
-s32 lbl_2_data_15E30[11] = {
+s32 menuMessageScript145[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -1709,15 +1709,15 @@ s32 lbl_2_data_15E30[11] = {
     MSG_BRANCH_YES_NO(253, 289),
 };
 
-s32 lbl_2_data_15E5C[1] = {
+s32 menuMessageScript146[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_15E60[1] = {
+s32 menuMessageScript147[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_15E64[41] = {
+s32 menuMessageScript148[41] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 184),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
@@ -1736,7 +1736,7 @@ s32 lbl_2_data_15E64[41] = {
     MSG_BRANCH_YES_NO(220, 256),
 };
 
-s32 lbl_2_data_15F08[33] = {
+s32 menuMessageScript149[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 185),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
@@ -1752,7 +1752,7 @@ s32 lbl_2_data_15F08[33] = {
     MSG_BRANCH_YES_NO(221, 257),
 };
 
-s32 lbl_2_data_15F8C[25] = {
+s32 menuMessageScript150[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 186),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
@@ -1765,7 +1765,7 @@ s32 lbl_2_data_15F8C[25] = {
     MSG_BRANCH_YES_NO(222, 258),
 };
 
-s32 lbl_2_data_15FF0[25] = {
+s32 menuMessageScript151[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 187),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
@@ -1778,7 +1778,7 @@ s32 lbl_2_data_15FF0[25] = {
     MSG_BRANCH_YES_NO(223, 259),
 };
 
-s32 lbl_2_data_16054[41] = {
+s32 menuMessageScript152[41] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 188),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
@@ -1797,7 +1797,7 @@ s32 lbl_2_data_16054[41] = {
     MSG_BRANCH_YES_NO(224, 260),
 };
 
-s32 lbl_2_data_160F8[25] = {
+s32 menuMessageScript153[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 189),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -1810,11 +1810,11 @@ s32 lbl_2_data_160F8[25] = {
     MSG_BRANCH_YES_NO(225, 261),
 };
 
-s32 lbl_2_data_1615C[1] = {
+s32 menuMessageScript154[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_16160[25] = {
+s32 menuMessageScript155[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 191),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -1827,7 +1827,7 @@ s32 lbl_2_data_16160[25] = {
     MSG_BRANCH_YES_NO(227, 263),
 };
 
-s32 lbl_2_data_161C4[33] = {
+s32 menuMessageScript156[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 192),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -1843,7 +1843,7 @@ s32 lbl_2_data_161C4[33] = {
     MSG_BRANCH_YES_NO(228, 264),
 };
 
-s32 lbl_2_data_16248[33] = {
+s32 menuMessageScript157[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 193),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -1859,7 +1859,7 @@ s32 lbl_2_data_16248[33] = {
     MSG_BRANCH_YES_NO(229, 265),
 };
 
-s32 lbl_2_data_162CC[33] = {
+s32 menuMessageScript158[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 194),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -1875,7 +1875,7 @@ s32 lbl_2_data_162CC[33] = {
     MSG_BRANCH_YES_NO(230, 266),
 };
 
-s32 lbl_2_data_16350[25] = {
+s32 menuMessageScript159[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 195),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -1888,7 +1888,7 @@ s32 lbl_2_data_16350[25] = {
     MSG_BRANCH_YES_NO(231, 267),
 };
 
-s32 lbl_2_data_163B4[33] = {
+s32 menuMessageScript160[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 196),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -1904,11 +1904,11 @@ s32 lbl_2_data_163B4[33] = {
     MSG_BRANCH_YES_NO(232, 268),
 };
 
-s32 lbl_2_data_16438[1] = {
+s32 menuMessageScript161[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1643C[33] = {
+s32 menuMessageScript162[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 198),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -1924,7 +1924,7 @@ s32 lbl_2_data_1643C[33] = {
     MSG_BRANCH_YES_NO(234, 270),
 };
 
-s32 lbl_2_data_164C0[33] = {
+s32 menuMessageScript163[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 199),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -1940,7 +1940,7 @@ s32 lbl_2_data_164C0[33] = {
     MSG_BRANCH_YES_NO(235, 271),
 };
 
-s32 lbl_2_data_16544[33] = {
+s32 menuMessageScript164[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 200),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -1956,7 +1956,7 @@ s32 lbl_2_data_16544[33] = {
     MSG_BRANCH_YES_NO(236, 272),
 };
 
-s32 lbl_2_data_165C8[25] = {
+s32 menuMessageScript165[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 201),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -1969,7 +1969,7 @@ s32 lbl_2_data_165C8[25] = {
     MSG_BRANCH_YES_NO(237, 273),
 };
 
-s32 lbl_2_data_1662C[33] = {
+s32 menuMessageScript166[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 202),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -1985,7 +1985,7 @@ s32 lbl_2_data_1662C[33] = {
     MSG_BRANCH_YES_NO(238, 274),
 };
 
-s32 lbl_2_data_166B0[33] = {
+s32 menuMessageScript167[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 203),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -2001,11 +2001,11 @@ s32 lbl_2_data_166B0[33] = {
     MSG_BRANCH_YES_NO(239, 275),
 };
 
-s32 lbl_2_data_16734[1] = {
+s32 menuMessageScript168[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_16738[33] = {
+s32 menuMessageScript169[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 205),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -2021,7 +2021,7 @@ s32 lbl_2_data_16738[33] = {
     MSG_BRANCH_YES_NO(241, 277),
 };
 
-s32 lbl_2_data_167BC[33] = {
+s32 menuMessageScript170[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 206),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -2037,7 +2037,7 @@ s32 lbl_2_data_167BC[33] = {
     MSG_BRANCH_YES_NO(242, 278),
 };
 
-s32 lbl_2_data_16840[25] = {
+s32 menuMessageScript171[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 207),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -2050,7 +2050,7 @@ s32 lbl_2_data_16840[25] = {
     MSG_BRANCH_YES_NO(243, 279),
 };
 
-s32 lbl_2_data_168A4[33] = {
+s32 menuMessageScript172[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 208),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -2066,7 +2066,7 @@ s32 lbl_2_data_168A4[33] = {
     MSG_BRANCH_YES_NO(244, 280),
 };
 
-s32 lbl_2_data_16928[33] = {
+s32 menuMessageScript173[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 209),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -2082,7 +2082,7 @@ s32 lbl_2_data_16928[33] = {
     MSG_BRANCH_YES_NO(245, 281),
 };
 
-s32 lbl_2_data_169AC[33] = {
+s32 menuMessageScript174[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 210),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -2098,11 +2098,11 @@ s32 lbl_2_data_169AC[33] = {
     MSG_BRANCH_YES_NO(246, 282),
 };
 
-s32 lbl_2_data_16A30[1] = {
+s32 menuMessageScript175[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_16A34[33] = {
+s32 menuMessageScript176[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 212),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -2118,7 +2118,7 @@ s32 lbl_2_data_16A34[33] = {
     MSG_BRANCH_YES_NO(248, 284),
 };
 
-s32 lbl_2_data_16AB8[25] = {
+s32 menuMessageScript177[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 213),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -2131,7 +2131,7 @@ s32 lbl_2_data_16AB8[25] = {
     MSG_BRANCH_YES_NO(249, 285),
 };
 
-s32 lbl_2_data_16B1C[33] = {
+s32 menuMessageScript178[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 214),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -2147,7 +2147,7 @@ s32 lbl_2_data_16B1C[33] = {
     MSG_BRANCH_YES_NO(250, 286),
 };
 
-s32 lbl_2_data_16BA0[33] = {
+s32 menuMessageScript179[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 215),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -2163,7 +2163,7 @@ s32 lbl_2_data_16BA0[33] = {
     MSG_BRANCH_YES_NO(251, 287),
 };
 
-s32 lbl_2_data_16C24[33] = {
+s32 menuMessageScript180[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 216),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -2179,7 +2179,7 @@ s32 lbl_2_data_16C24[33] = {
     MSG_BRANCH_YES_NO(252, 288),
 };
 
-s32 lbl_2_data_16CA8[33] = {
+s32 menuMessageScript181[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 217),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -2195,15 +2195,15 @@ s32 lbl_2_data_16CA8[33] = {
     MSG_BRANCH_YES_NO(253, 289),
 };
 
-s32 lbl_2_data_16D2C[1] = {
+s32 menuMessageScript182[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_16D30[1] = {
+s32 menuMessageScript183[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_16D34[11] = {
+s32 menuMessageScript184[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2212,7 +2212,7 @@ s32 lbl_2_data_16D34[11] = {
     MSG_BRANCH_YES_NO(220, 256),
 };
 
-s32 lbl_2_data_16D60[11] = {
+s32 menuMessageScript185[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2221,7 +2221,7 @@ s32 lbl_2_data_16D60[11] = {
     MSG_BRANCH_YES_NO(221, 257),
 };
 
-s32 lbl_2_data_16D8C[11] = {
+s32 menuMessageScript186[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2230,7 +2230,7 @@ s32 lbl_2_data_16D8C[11] = {
     MSG_BRANCH_YES_NO(222, 258),
 };
 
-s32 lbl_2_data_16DB8[11] = {
+s32 menuMessageScript187[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2239,7 +2239,7 @@ s32 lbl_2_data_16DB8[11] = {
     MSG_BRANCH_YES_NO(223, 259),
 };
 
-s32 lbl_2_data_16DE4[11] = {
+s32 menuMessageScript188[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2248,7 +2248,7 @@ s32 lbl_2_data_16DE4[11] = {
     MSG_BRANCH_YES_NO(224, 260),
 };
 
-s32 lbl_2_data_16E10[11] = {
+s32 menuMessageScript189[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2257,11 +2257,11 @@ s32 lbl_2_data_16E10[11] = {
     MSG_BRANCH_YES_NO(225, 261),
 };
 
-s32 lbl_2_data_16E3C[1] = {
+s32 menuMessageScript190[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_16E40[11] = {
+s32 menuMessageScript191[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2270,7 +2270,7 @@ s32 lbl_2_data_16E40[11] = {
     MSG_BRANCH_YES_NO(227, 263),
 };
 
-s32 lbl_2_data_16E6C[11] = {
+s32 menuMessageScript192[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2279,7 +2279,7 @@ s32 lbl_2_data_16E6C[11] = {
     MSG_BRANCH_YES_NO(228, 264),
 };
 
-s32 lbl_2_data_16E98[11] = {
+s32 menuMessageScript193[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2288,7 +2288,7 @@ s32 lbl_2_data_16E98[11] = {
     MSG_BRANCH_YES_NO(229, 265),
 };
 
-s32 lbl_2_data_16EC4[11] = {
+s32 menuMessageScript194[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2297,7 +2297,7 @@ s32 lbl_2_data_16EC4[11] = {
     MSG_BRANCH_YES_NO(230, 266),
 };
 
-s32 lbl_2_data_16EF0[11] = {
+s32 menuMessageScript195[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2306,7 +2306,7 @@ s32 lbl_2_data_16EF0[11] = {
     MSG_BRANCH_YES_NO(231, 267),
 };
 
-s32 lbl_2_data_16F1C[11] = {
+s32 menuMessageScript196[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2315,11 +2315,11 @@ s32 lbl_2_data_16F1C[11] = {
     MSG_BRANCH_YES_NO(232, 268),
 };
 
-s32 lbl_2_data_16F48[1] = {
+s32 menuMessageScript197[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_16F4C[11] = {
+s32 menuMessageScript198[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2328,7 +2328,7 @@ s32 lbl_2_data_16F4C[11] = {
     MSG_BRANCH_YES_NO(234, 270),
 };
 
-s32 lbl_2_data_16F78[11] = {
+s32 menuMessageScript199[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2337,7 +2337,7 @@ s32 lbl_2_data_16F78[11] = {
     MSG_BRANCH_YES_NO(235, 271),
 };
 
-s32 lbl_2_data_16FA4[11] = {
+s32 menuMessageScript200[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2346,7 +2346,7 @@ s32 lbl_2_data_16FA4[11] = {
     MSG_BRANCH_YES_NO(236, 272),
 };
 
-s32 lbl_2_data_16FD0[11] = {
+s32 menuMessageScript201[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2355,7 +2355,7 @@ s32 lbl_2_data_16FD0[11] = {
     MSG_BRANCH_YES_NO(237, 273),
 };
 
-s32 lbl_2_data_16FFC[11] = {
+s32 menuMessageScript202[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2364,7 +2364,7 @@ s32 lbl_2_data_16FFC[11] = {
     MSG_BRANCH_YES_NO(238, 274),
 };
 
-s32 lbl_2_data_17028[11] = {
+s32 menuMessageScript203[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2373,11 +2373,11 @@ s32 lbl_2_data_17028[11] = {
     MSG_BRANCH_YES_NO(239, 275),
 };
 
-s32 lbl_2_data_17054[1] = {
+s32 menuMessageScript204[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17058[11] = {
+s32 menuMessageScript205[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2386,7 +2386,7 @@ s32 lbl_2_data_17058[11] = {
     MSG_BRANCH_YES_NO(241, 277),
 };
 
-s32 lbl_2_data_17084[11] = {
+s32 menuMessageScript206[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2395,7 +2395,7 @@ s32 lbl_2_data_17084[11] = {
     MSG_BRANCH_YES_NO(242, 278),
 };
 
-s32 lbl_2_data_170B0[11] = {
+s32 menuMessageScript207[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2404,7 +2404,7 @@ s32 lbl_2_data_170B0[11] = {
     MSG_BRANCH_YES_NO(243, 279),
 };
 
-s32 lbl_2_data_170DC[11] = {
+s32 menuMessageScript208[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2413,7 +2413,7 @@ s32 lbl_2_data_170DC[11] = {
     MSG_BRANCH_YES_NO(244, 280),
 };
 
-s32 lbl_2_data_17108[11] = {
+s32 menuMessageScript209[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2422,7 +2422,7 @@ s32 lbl_2_data_17108[11] = {
     MSG_BRANCH_YES_NO(245, 281),
 };
 
-s32 lbl_2_data_17134[11] = {
+s32 menuMessageScript210[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2431,11 +2431,11 @@ s32 lbl_2_data_17134[11] = {
     MSG_BRANCH_YES_NO(246, 282),
 };
 
-s32 lbl_2_data_17160[1] = {
+s32 menuMessageScript211[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17164[11] = {
+s32 menuMessageScript212[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2444,7 +2444,7 @@ s32 lbl_2_data_17164[11] = {
     MSG_BRANCH_YES_NO(248, 284),
 };
 
-s32 lbl_2_data_17190[11] = {
+s32 menuMessageScript213[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2453,7 +2453,7 @@ s32 lbl_2_data_17190[11] = {
     MSG_BRANCH_YES_NO(249, 285),
 };
 
-s32 lbl_2_data_171BC[11] = {
+s32 menuMessageScript214[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2462,7 +2462,7 @@ s32 lbl_2_data_171BC[11] = {
     MSG_BRANCH_YES_NO(250, 286),
 };
 
-s32 lbl_2_data_171E8[11] = {
+s32 menuMessageScript215[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2471,7 +2471,7 @@ s32 lbl_2_data_171E8[11] = {
     MSG_BRANCH_YES_NO(251, 287),
 };
 
-s32 lbl_2_data_17214[11] = {
+s32 menuMessageScript216[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2480,7 +2480,7 @@ s32 lbl_2_data_17214[11] = {
     MSG_BRANCH_YES_NO(252, 288),
 };
 
-s32 lbl_2_data_17240[11] = {
+s32 menuMessageScript217[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -2489,15 +2489,15 @@ s32 lbl_2_data_17240[11] = {
     MSG_BRANCH_YES_NO(253, 289),
 };
 
-s32 lbl_2_data_1726C[1] = {
+s32 menuMessageScript218[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17270[1] = {
+s32 menuMessageScript219[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17274[14] = {
+s32 menuMessageScript220[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 278),
@@ -2506,7 +2506,7 @@ s32 lbl_2_data_17274[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_172AC[14] = {
+s32 menuMessageScript221[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 2),
     MSG_TEXT(0, 279),
@@ -2515,7 +2515,7 @@ s32 lbl_2_data_172AC[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_172E4[14] = {
+s32 menuMessageScript222[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 2),
     MSG_TEXT(0, 280),
@@ -2524,7 +2524,7 @@ s32 lbl_2_data_172E4[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1731C[14] = {
+s32 menuMessageScript223[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 281),
@@ -2533,7 +2533,7 @@ s32 lbl_2_data_1731C[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17354[14] = {
+s32 menuMessageScript224[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 2),
     MSG_TEXT(0, 282),
@@ -2542,7 +2542,7 @@ s32 lbl_2_data_17354[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1738C[14] = {
+s32 menuMessageScript225[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 1),
     MSG_TEXT(1, 283),
@@ -2551,11 +2551,11 @@ s32 lbl_2_data_1738C[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_173C4[1] = {
+s32 menuMessageScript226[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_173C8[14] = {
+s32 menuMessageScript227[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 284),
@@ -2564,7 +2564,7 @@ s32 lbl_2_data_173C8[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17400[14] = {
+s32 menuMessageScript228[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 286),
@@ -2573,7 +2573,7 @@ s32 lbl_2_data_17400[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17438[14] = {
+s32 menuMessageScript229[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 288),
@@ -2582,7 +2582,7 @@ s32 lbl_2_data_17438[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17470[14] = {
+s32 menuMessageScript230[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 2),
     MSG_TEXT(0, 290),
@@ -2591,7 +2591,7 @@ s32 lbl_2_data_17470[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_174A8[14] = {
+s32 menuMessageScript231[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 2),
     MSG_TEXT(1, 292),
@@ -2600,7 +2600,7 @@ s32 lbl_2_data_174A8[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_174E0[14] = {
+s32 menuMessageScript232[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 293),
@@ -2609,11 +2609,11 @@ s32 lbl_2_data_174E0[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17518[1] = {
+s32 menuMessageScript233[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1751C[22] = {
+s32 menuMessageScript234[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 2),
     MSG_TEXT(1, 295),
@@ -2625,7 +2625,7 @@ s32 lbl_2_data_1751C[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17574[22] = {
+s32 menuMessageScript235[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 0),
     MSG_TEXT(0, 297),
@@ -2637,7 +2637,7 @@ s32 lbl_2_data_17574[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_175CC[14] = {
+s32 menuMessageScript236[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 2),
     MSG_TEXT(0, 299),
@@ -2646,7 +2646,7 @@ s32 lbl_2_data_175CC[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17604[14] = {
+s32 menuMessageScript237[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 2),
     MSG_TEXT(1, 301),
@@ -2655,7 +2655,7 @@ s32 lbl_2_data_17604[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1763C[14] = {
+s32 menuMessageScript238[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 2),
     MSG_TEXT(1, 302),
@@ -2664,7 +2664,7 @@ s32 lbl_2_data_1763C[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17674[22] = {
+s32 menuMessageScript239[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 2),
     MSG_TEXT(1, 304),
@@ -2676,11 +2676,11 @@ s32 lbl_2_data_17674[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_176CC[1] = {
+s32 menuMessageScript240[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_176D0[22] = {
+s32 menuMessageScript241[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 306),
@@ -2692,7 +2692,7 @@ s32 lbl_2_data_176D0[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17728[22] = {
+s32 menuMessageScript242[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 2),
     MSG_TEXT(0, 308),
@@ -2704,7 +2704,7 @@ s32 lbl_2_data_17728[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17780[14] = {
+s32 menuMessageScript243[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 1),
     MSG_TEXT(1, 310),
@@ -2713,7 +2713,7 @@ s32 lbl_2_data_17780[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_177B8[14] = {
+s32 menuMessageScript244[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 311),
@@ -2722,7 +2722,7 @@ s32 lbl_2_data_177B8[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_177F0[14] = {
+s32 menuMessageScript245[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 2),
     MSG_TEXT(0, 313),
@@ -2731,7 +2731,7 @@ s32 lbl_2_data_177F0[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17828[22] = {
+s32 menuMessageScript246[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 1),
     MSG_TEXT(1, 315),
@@ -2743,11 +2743,11 @@ s32 lbl_2_data_17828[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17880[1] = {
+s32 menuMessageScript247[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17884[14] = {
+s32 menuMessageScript248[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 317),
@@ -2756,7 +2756,7 @@ s32 lbl_2_data_17884[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_178BC[14] = {
+s32 menuMessageScript249[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 1),
     MSG_TEXT(1, 319),
@@ -2765,7 +2765,7 @@ s32 lbl_2_data_178BC[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_178F4[22] = {
+s32 menuMessageScript250[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 320),
@@ -2777,7 +2777,7 @@ s32 lbl_2_data_178F4[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1794C[22] = {
+s32 menuMessageScript251[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 2),
     MSG_TEXT(0, 322),
@@ -2789,7 +2789,7 @@ s32 lbl_2_data_1794C[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_179A4[22] = {
+s32 menuMessageScript252[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 1),
     MSG_TEXT(1, 324),
@@ -2801,7 +2801,7 @@ s32 lbl_2_data_179A4[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_179FC[22] = {
+s32 menuMessageScript253[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 326),
@@ -2813,15 +2813,15 @@ s32 lbl_2_data_179FC[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17A54[1] = {
+s32 menuMessageScript254[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17A58[1] = {
+s32 menuMessageScript255[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17A5C[14] = {
+s32 menuMessageScript256[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 0),
     MSG_TEXT(0, 328),
@@ -2830,7 +2830,7 @@ s32 lbl_2_data_17A5C[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17A94[30] = {
+s32 menuMessageScript257[30] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 2),
     MSG_TEXT(0, 329),
@@ -2845,7 +2845,7 @@ s32 lbl_2_data_17A94[30] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17B0C[14] = {
+s32 menuMessageScript258[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 332),
@@ -2854,7 +2854,7 @@ s32 lbl_2_data_17B0C[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17B44[14] = {
+s32 menuMessageScript259[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 0),
     MSG_TEXT(0, 333),
@@ -2863,7 +2863,7 @@ s32 lbl_2_data_17B44[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17B7C[14] = {
+s32 menuMessageScript260[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 2),
     MSG_TEXT(0, 334),
@@ -2872,7 +2872,7 @@ s32 lbl_2_data_17B7C[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17BB4[14] = {
+s32 menuMessageScript261[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 0),
     MSG_TEXT(1, 335),
@@ -2881,11 +2881,11 @@ s32 lbl_2_data_17BB4[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17BEC[1] = {
+s32 menuMessageScript262[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17BF0[14] = {
+s32 menuMessageScript263[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 0),
     MSG_TEXT(0, 336),
@@ -2894,7 +2894,7 @@ s32 lbl_2_data_17BF0[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17C28[14] = {
+s32 menuMessageScript264[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 0),
     MSG_TEXT(0, 338),
@@ -2903,7 +2903,7 @@ s32 lbl_2_data_17C28[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17C60[14] = {
+s32 menuMessageScript265[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 0),
     MSG_TEXT(0, 340),
@@ -2912,7 +2912,7 @@ s32 lbl_2_data_17C60[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17C98[22] = {
+s32 menuMessageScript266[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 342),
@@ -2924,7 +2924,7 @@ s32 lbl_2_data_17C98[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17CF0[14] = {
+s32 menuMessageScript267[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 0),
     MSG_TEXT(1, 344),
@@ -2933,7 +2933,7 @@ s32 lbl_2_data_17CF0[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17D28[14] = {
+s32 menuMessageScript268[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 0),
     MSG_TEXT(0, 345),
@@ -2942,11 +2942,11 @@ s32 lbl_2_data_17D28[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17D60[1] = {
+s32 menuMessageScript269[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17D64[22] = {
+s32 menuMessageScript270[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 2),
     MSG_TEXT(1, 347),
@@ -2958,7 +2958,7 @@ s32 lbl_2_data_17D64[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17DBC[22] = {
+s32 menuMessageScript271[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 0),
     MSG_TEXT(1, 349),
@@ -2970,7 +2970,7 @@ s32 lbl_2_data_17DBC[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17E14[22] = {
+s32 menuMessageScript272[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 1),
     MSG_TEXT(0, 351),
@@ -2982,7 +2982,7 @@ s32 lbl_2_data_17E14[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17E6C[14] = {
+s32 menuMessageScript273[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 1),
     MSG_TEXT(1, 353),
@@ -2991,7 +2991,7 @@ s32 lbl_2_data_17E6C[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17EA4[22] = {
+s32 menuMessageScript274[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 1),
     MSG_TEXT(1, 354),
@@ -3003,7 +3003,7 @@ s32 lbl_2_data_17EA4[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17EFC[22] = {
+s32 menuMessageScript275[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 0),
     MSG_TEXT(1, 356),
@@ -3015,11 +3015,11 @@ s32 lbl_2_data_17EFC[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17F54[1] = {
+s32 menuMessageScript276[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17F58[22] = {
+s32 menuMessageScript277[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 0),
     MSG_TEXT(1, 358),
@@ -3031,7 +3031,7 @@ s32 lbl_2_data_17F58[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_17FB0[22] = {
+s32 menuMessageScript278[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 0),
     MSG_TEXT(1, 360),
@@ -3043,7 +3043,7 @@ s32 lbl_2_data_17FB0[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18008[14] = {
+s32 menuMessageScript279[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 0),
     MSG_TEXT(1, 362),
@@ -3052,7 +3052,7 @@ s32 lbl_2_data_18008[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18040[22] = {
+s32 menuMessageScript280[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 0),
     MSG_TEXT(1, 363),
@@ -3064,7 +3064,7 @@ s32 lbl_2_data_18040[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18098[14] = {
+s32 menuMessageScript281[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 2),
     MSG_TEXT(0, 365),
@@ -3073,7 +3073,7 @@ s32 lbl_2_data_18098[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_180D0[22] = {
+s32 menuMessageScript282[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 0),
     MSG_TEXT(1, 367),
@@ -3085,11 +3085,11 @@ s32 lbl_2_data_180D0[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18128[1] = {
+s32 menuMessageScript283[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1812C[22] = {
+s32 menuMessageScript284[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 0),
     MSG_TEXT(1, 369),
@@ -3101,7 +3101,7 @@ s32 lbl_2_data_1812C[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18184[14] = {
+s32 menuMessageScript285[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 0),
     MSG_TEXT(1, 371),
@@ -3110,7 +3110,7 @@ s32 lbl_2_data_18184[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_181BC[22] = {
+s32 menuMessageScript286[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 0),
     MSG_TEXT(1, 372),
@@ -3122,7 +3122,7 @@ s32 lbl_2_data_181BC[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18214[22] = {
+s32 menuMessageScript287[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 0),
     MSG_TEXT(0, 374),
@@ -3134,7 +3134,7 @@ s32 lbl_2_data_18214[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1826C[22] = {
+s32 menuMessageScript288[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 1),
     MSG_TEXT(1, 376),
@@ -3146,7 +3146,7 @@ s32 lbl_2_data_1826C[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_182C4[22] = {
+s32 menuMessageScript289[22] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(0, 0),
     MSG_TEXT(0, 378),
@@ -3158,22 +3158,22 @@ s32 lbl_2_data_182C4[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1831C[1] = {
+s32 menuMessageScript290[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18320[6] = {
+s32 menuMessageScript291[6] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ACCENTS,
     MSG_CLOSE_WINDOWS,
     MSG_END,
 };
 
-s32 lbl_2_data_18338[1] = {
+s32 menuMessageScript328[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1833C[43] = {
+s32 menuMessageScript329[43] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
@@ -3193,7 +3193,7 @@ s32 lbl_2_data_1833C[43] = {
     MSG_END,
 };
 
-s32 lbl_2_data_183E8[59] = {
+s32 menuMessageScript330[59] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
@@ -3219,7 +3219,7 @@ s32 lbl_2_data_183E8[59] = {
     MSG_END,
 };
 
-s32 lbl_2_data_184D4[19] = {
+s32 menuMessageScript331[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
@@ -3230,7 +3230,7 @@ s32 lbl_2_data_184D4[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18520[19] = {
+s32 menuMessageScript332[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
@@ -3241,7 +3241,7 @@ s32 lbl_2_data_18520[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1856C[19] = {
+s32 menuMessageScript333[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
@@ -3252,7 +3252,7 @@ s32 lbl_2_data_1856C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_185B8[19] = {
+s32 menuMessageScript334[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -3263,11 +3263,11 @@ s32 lbl_2_data_185B8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18604[1] = {
+s32 menuMessageScript335[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18608[35] = {
+s32 menuMessageScript336[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -3284,7 +3284,7 @@ s32 lbl_2_data_18608[35] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18694[27] = {
+s32 menuMessageScript337[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -3298,7 +3298,7 @@ s32 lbl_2_data_18694[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18700[27] = {
+s32 menuMessageScript338[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -3312,7 +3312,7 @@ s32 lbl_2_data_18700[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1876C[27] = {
+s32 menuMessageScript339[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -3326,7 +3326,7 @@ s32 lbl_2_data_1876C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_187D8[27] = {
+s32 menuMessageScript340[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -3340,7 +3340,7 @@ s32 lbl_2_data_187D8[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18844[35] = {
+s32 menuMessageScript341[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -3357,11 +3357,11 @@ s32 lbl_2_data_18844[35] = {
     MSG_END,
 };
 
-s32 lbl_2_data_188D0[1] = {
+s32 menuMessageScript342[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_188D4[35] = {
+s32 menuMessageScript343[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -3378,7 +3378,7 @@ s32 lbl_2_data_188D4[35] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18960[35] = {
+s32 menuMessageScript344[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -3395,7 +3395,7 @@ s32 lbl_2_data_18960[35] = {
     MSG_END,
 };
 
-s32 lbl_2_data_189EC[27] = {
+s32 menuMessageScript345[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -3409,7 +3409,7 @@ s32 lbl_2_data_189EC[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18A58[19] = {
+s32 menuMessageScript346[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -3420,7 +3420,7 @@ s32 lbl_2_data_18A58[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18AA4[27] = {
+s32 menuMessageScript347[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -3434,7 +3434,7 @@ s32 lbl_2_data_18AA4[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18B10[27] = {
+s32 menuMessageScript348[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -3448,11 +3448,11 @@ s32 lbl_2_data_18B10[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18B7C[1] = {
+s32 menuMessageScript349[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18B80[27] = {
+s32 menuMessageScript350[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -3466,7 +3466,7 @@ s32 lbl_2_data_18B80[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18BEC[27] = {
+s32 menuMessageScript351[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -3480,7 +3480,7 @@ s32 lbl_2_data_18BEC[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18C58[19] = {
+s32 menuMessageScript352[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -3491,7 +3491,7 @@ s32 lbl_2_data_18C58[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18CA4[27] = {
+s32 menuMessageScript353[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -3505,7 +3505,7 @@ s32 lbl_2_data_18CA4[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18D10[35] = {
+s32 menuMessageScript354[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -3522,7 +3522,7 @@ s32 lbl_2_data_18D10[35] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18D9C[27] = {
+s32 menuMessageScript355[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -3536,11 +3536,11 @@ s32 lbl_2_data_18D9C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18E08[1] = {
+s32 menuMessageScript356[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18E0C[27] = {
+s32 menuMessageScript357[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -3554,7 +3554,7 @@ s32 lbl_2_data_18E0C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18E78[19] = {
+s32 menuMessageScript358[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -3565,7 +3565,7 @@ s32 lbl_2_data_18E78[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18EC4[27] = {
+s32 menuMessageScript359[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -3579,7 +3579,7 @@ s32 lbl_2_data_18EC4[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18F30[27] = {
+s32 menuMessageScript360[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -3593,7 +3593,7 @@ s32 lbl_2_data_18F30[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_18F9C[27] = {
+s32 menuMessageScript361[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -3607,7 +3607,7 @@ s32 lbl_2_data_18F9C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19008[27] = {
+s32 menuMessageScript362[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -3621,15 +3621,15 @@ s32 lbl_2_data_19008[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19074[1] = {
+s32 menuMessageScript363[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19078[1] = {
+s32 menuMessageScript292[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1907C[35] = {
+s32 menuMessageScript293[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
@@ -3646,7 +3646,7 @@ s32 lbl_2_data_1907C[35] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19108[51] = {
+s32 menuMessageScript294[51] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
@@ -3669,7 +3669,7 @@ s32 lbl_2_data_19108[51] = {
     MSG_END,
 };
 
-s32 lbl_2_data_191D4[19] = {
+s32 menuMessageScript295[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
@@ -3680,7 +3680,7 @@ s32 lbl_2_data_191D4[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19220[19] = {
+s32 menuMessageScript296[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
@@ -3691,7 +3691,7 @@ s32 lbl_2_data_19220[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1926C[19] = {
+s32 menuMessageScript297[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
@@ -3702,7 +3702,7 @@ s32 lbl_2_data_1926C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_192B8[19] = {
+s32 menuMessageScript298[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -3713,11 +3713,11 @@ s32 lbl_2_data_192B8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19304[1] = {
+s32 menuMessageScript299[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19308[27] = {
+s32 menuMessageScript300[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -3731,7 +3731,7 @@ s32 lbl_2_data_19308[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19374[27] = {
+s32 menuMessageScript301[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -3745,7 +3745,7 @@ s32 lbl_2_data_19374[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_193E0[27] = {
+s32 menuMessageScript302[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -3759,7 +3759,7 @@ s32 lbl_2_data_193E0[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1944C[27] = {
+s32 menuMessageScript303[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -3773,7 +3773,7 @@ s32 lbl_2_data_1944C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_194B8[19] = {
+s32 menuMessageScript304[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -3784,7 +3784,7 @@ s32 lbl_2_data_194B8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19504[27] = {
+s32 menuMessageScript305[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -3798,11 +3798,11 @@ s32 lbl_2_data_19504[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19570[1] = {
+s32 menuMessageScript306[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19574[27] = {
+s32 menuMessageScript307[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -3816,7 +3816,7 @@ s32 lbl_2_data_19574[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_195E0[27] = {
+s32 menuMessageScript308[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -3830,7 +3830,7 @@ s32 lbl_2_data_195E0[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1964C[27] = {
+s32 menuMessageScript309[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -3844,7 +3844,7 @@ s32 lbl_2_data_1964C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_196B8[19] = {
+s32 menuMessageScript310[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -3855,7 +3855,7 @@ s32 lbl_2_data_196B8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19704[27] = {
+s32 menuMessageScript311[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -3869,7 +3869,7 @@ s32 lbl_2_data_19704[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19770[27] = {
+s32 menuMessageScript312[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -3883,11 +3883,11 @@ s32 lbl_2_data_19770[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_197DC[1] = {
+s32 menuMessageScript313[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_197E0[27] = {
+s32 menuMessageScript314[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -3901,7 +3901,7 @@ s32 lbl_2_data_197E0[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1984C[27] = {
+s32 menuMessageScript315[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -3915,7 +3915,7 @@ s32 lbl_2_data_1984C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_198B8[19] = {
+s32 menuMessageScript316[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -3926,7 +3926,7 @@ s32 lbl_2_data_198B8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19904[27] = {
+s32 menuMessageScript317[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -3940,7 +3940,7 @@ s32 lbl_2_data_19904[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19970[27] = {
+s32 menuMessageScript318[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -3954,7 +3954,7 @@ s32 lbl_2_data_19970[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_199DC[27] = {
+s32 menuMessageScript319[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -3968,11 +3968,11 @@ s32 lbl_2_data_199DC[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19A48[1] = {
+s32 menuMessageScript320[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19A4C[27] = {
+s32 menuMessageScript321[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -3986,7 +3986,7 @@ s32 lbl_2_data_19A4C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19AB8[19] = {
+s32 menuMessageScript322[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -3997,7 +3997,7 @@ s32 lbl_2_data_19AB8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19B04[19] = {
+s32 menuMessageScript323[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -4008,7 +4008,7 @@ s32 lbl_2_data_19B04[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19B50[19] = {
+s32 menuMessageScript324[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -4019,7 +4019,7 @@ s32 lbl_2_data_19B50[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19B9C[19] = {
+s32 menuMessageScript325[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -4030,7 +4030,7 @@ s32 lbl_2_data_19B9C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19BE8[19] = {
+s32 menuMessageScript326[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -4041,15 +4041,15 @@ s32 lbl_2_data_19BE8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19C34[1] = {
+s32 menuMessageScript327[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19C38[1] = {
+s32 menuMessageScript364[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19C3C[27] = {
+s32 menuMessageScript365[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
@@ -4063,7 +4063,7 @@ s32 lbl_2_data_19C3C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19CA8[27] = {
+s32 menuMessageScript366[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
@@ -4077,7 +4077,7 @@ s32 lbl_2_data_19CA8[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19D14[19] = {
+s32 menuMessageScript367[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
@@ -4088,7 +4088,7 @@ s32 lbl_2_data_19D14[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19D60[19] = {
+s32 menuMessageScript368[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
@@ -4099,7 +4099,7 @@ s32 lbl_2_data_19D60[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19DAC[35] = {
+s32 menuMessageScript369[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
@@ -4116,7 +4116,7 @@ s32 lbl_2_data_19DAC[35] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19E38[19] = {
+s32 menuMessageScript370[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -4127,11 +4127,11 @@ s32 lbl_2_data_19E38[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19E84[1] = {
+s32 menuMessageScript371[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19E88[27] = {
+s32 menuMessageScript372[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -4145,7 +4145,7 @@ s32 lbl_2_data_19E88[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19EF4[27] = {
+s32 menuMessageScript373[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -4159,7 +4159,7 @@ s32 lbl_2_data_19EF4[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19F60[27] = {
+s32 menuMessageScript374[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -4173,7 +4173,7 @@ s32 lbl_2_data_19F60[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_19FCC[27] = {
+s32 menuMessageScript375[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -4187,7 +4187,7 @@ s32 lbl_2_data_19FCC[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A038[27] = {
+s32 menuMessageScript376[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -4201,7 +4201,7 @@ s32 lbl_2_data_1A038[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A0A4[35] = {
+s32 menuMessageScript377[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -4218,11 +4218,11 @@ s32 lbl_2_data_1A0A4[35] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A130[1] = {
+s32 menuMessageScript378[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A134[19] = {
+s32 menuMessageScript379[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -4233,7 +4233,7 @@ s32 lbl_2_data_1A134[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A180[27] = {
+s32 menuMessageScript380[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -4247,7 +4247,7 @@ s32 lbl_2_data_1A180[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A1EC[27] = {
+s32 menuMessageScript381[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -4261,7 +4261,7 @@ s32 lbl_2_data_1A1EC[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A258[19] = {
+s32 menuMessageScript382[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -4272,7 +4272,7 @@ s32 lbl_2_data_1A258[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A2A4[27] = {
+s32 menuMessageScript383[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -4286,7 +4286,7 @@ s32 lbl_2_data_1A2A4[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A310[27] = {
+s32 menuMessageScript384[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -4300,11 +4300,11 @@ s32 lbl_2_data_1A310[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A37C[1] = {
+s32 menuMessageScript385[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A380[27] = {
+s32 menuMessageScript386[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -4318,7 +4318,7 @@ s32 lbl_2_data_1A380[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A3EC[27] = {
+s32 menuMessageScript387[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -4332,7 +4332,7 @@ s32 lbl_2_data_1A3EC[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A458[19] = {
+s32 menuMessageScript388[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -4343,7 +4343,7 @@ s32 lbl_2_data_1A458[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A4A4[27] = {
+s32 menuMessageScript389[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -4357,7 +4357,7 @@ s32 lbl_2_data_1A4A4[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A510[27] = {
+s32 menuMessageScript390[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -4371,7 +4371,7 @@ s32 lbl_2_data_1A510[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A57C[27] = {
+s32 menuMessageScript391[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -4385,11 +4385,11 @@ s32 lbl_2_data_1A57C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A5E8[1] = {
+s32 menuMessageScript392[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A5EC[27] = {
+s32 menuMessageScript393[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -4403,7 +4403,7 @@ s32 lbl_2_data_1A5EC[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A658[19] = {
+s32 menuMessageScript394[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -4414,7 +4414,7 @@ s32 lbl_2_data_1A658[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A6A4[27] = {
+s32 menuMessageScript395[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -4428,7 +4428,7 @@ s32 lbl_2_data_1A6A4[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A710[27] = {
+s32 menuMessageScript396[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -4442,7 +4442,7 @@ s32 lbl_2_data_1A710[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A77C[27] = {
+s32 menuMessageScript397[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -4456,7 +4456,7 @@ s32 lbl_2_data_1A77C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A7E8[27] = {
+s32 menuMessageScript398[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -4470,15 +4470,15 @@ s32 lbl_2_data_1A7E8[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A854[1] = {
+s32 menuMessageScript399[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A858[1] = {
+s32 menuMessageScript400[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A85C[35] = {
+s32 menuMessageScript401[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
@@ -4495,7 +4495,7 @@ s32 lbl_2_data_1A85C[35] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A8E8[27] = {
+s32 menuMessageScript402[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
@@ -4509,7 +4509,7 @@ s32 lbl_2_data_1A8E8[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A954[19] = {
+s32 menuMessageScript403[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
@@ -4520,7 +4520,7 @@ s32 lbl_2_data_1A954[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A9A0[19] = {
+s32 menuMessageScript404[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
@@ -4531,7 +4531,7 @@ s32 lbl_2_data_1A9A0[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1A9EC[35] = {
+s32 menuMessageScript405[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
@@ -4548,7 +4548,7 @@ s32 lbl_2_data_1A9EC[35] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1AA78[19] = {
+s32 menuMessageScript406[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -4559,11 +4559,11 @@ s32 lbl_2_data_1AA78[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1AAC4[1] = {
+s32 menuMessageScript407[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1AAC8[27] = {
+s32 menuMessageScript408[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -4577,7 +4577,7 @@ s32 lbl_2_data_1AAC8[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1AB34[27] = {
+s32 menuMessageScript409[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -4591,7 +4591,7 @@ s32 lbl_2_data_1AB34[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1ABA0[27] = {
+s32 menuMessageScript410[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -4605,7 +4605,7 @@ s32 lbl_2_data_1ABA0[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1AC0C[27] = {
+s32 menuMessageScript411[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -4619,7 +4619,7 @@ s32 lbl_2_data_1AC0C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1AC78[19] = {
+s32 menuMessageScript412[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -4630,7 +4630,7 @@ s32 lbl_2_data_1AC78[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1ACC4[27] = {
+s32 menuMessageScript413[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -4644,11 +4644,11 @@ s32 lbl_2_data_1ACC4[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1AD30[1] = {
+s32 menuMessageScript414[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1AD34[35] = {
+s32 menuMessageScript415[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -4665,7 +4665,7 @@ s32 lbl_2_data_1AD34[35] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1ADC0[27] = {
+s32 menuMessageScript416[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -4679,7 +4679,7 @@ s32 lbl_2_data_1ADC0[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1AE2C[35] = {
+s32 menuMessageScript417[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -4696,7 +4696,7 @@ s32 lbl_2_data_1AE2C[35] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1AEB8[19] = {
+s32 menuMessageScript418[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -4707,7 +4707,7 @@ s32 lbl_2_data_1AEB8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1AF04[27] = {
+s32 menuMessageScript419[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -4721,7 +4721,7 @@ s32 lbl_2_data_1AF04[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1AF70[35] = {
+s32 menuMessageScript420[35] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -4738,11 +4738,11 @@ s32 lbl_2_data_1AF70[35] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1AFFC[1] = {
+s32 menuMessageScript421[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B000[27] = {
+s32 menuMessageScript422[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -4756,7 +4756,7 @@ s32 lbl_2_data_1B000[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B06C[27] = {
+s32 menuMessageScript423[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -4770,7 +4770,7 @@ s32 lbl_2_data_1B06C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B0D8[19] = {
+s32 menuMessageScript424[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -4781,7 +4781,7 @@ s32 lbl_2_data_1B0D8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B124[27] = {
+s32 menuMessageScript425[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -4795,7 +4795,7 @@ s32 lbl_2_data_1B124[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B190[43] = {
+s32 menuMessageScript426[43] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -4815,7 +4815,7 @@ s32 lbl_2_data_1B190[43] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B23C[27] = {
+s32 menuMessageScript427[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -4829,11 +4829,11 @@ s32 lbl_2_data_1B23C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B2A8[1] = {
+s32 menuMessageScript428[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B2AC[27] = {
+s32 menuMessageScript429[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
@@ -4847,7 +4847,7 @@ s32 lbl_2_data_1B2AC[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B318[19] = {
+s32 menuMessageScript430[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
@@ -4858,7 +4858,7 @@ s32 lbl_2_data_1B318[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B364[27] = {
+s32 menuMessageScript431[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
@@ -4872,7 +4872,7 @@ s32 lbl_2_data_1B364[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B3D0[27] = {
+s32 menuMessageScript432[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
@@ -4886,7 +4886,7 @@ s32 lbl_2_data_1B3D0[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B43C[27] = {
+s32 menuMessageScript433[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
@@ -4900,7 +4900,7 @@ s32 lbl_2_data_1B43C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B4A8[27] = {
+s32 menuMessageScript434[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
@@ -4914,11 +4914,11 @@ s32 lbl_2_data_1B4A8[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B514[1] = {
+s32 menuMessageScript435[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B518[19] = {
+s32 menuMessageScript436[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -4929,7 +4929,7 @@ s32 lbl_2_data_1B518[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B564[19] = {
+s32 menuMessageScript442[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -4940,7 +4940,7 @@ s32 lbl_2_data_1B564[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B5B0[19] = {
+s32 menuMessageScript448[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -4951,7 +4951,7 @@ s32 lbl_2_data_1B5B0[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B5FC[19] = {
+s32 menuMessageScript454[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -4962,7 +4962,7 @@ s32 lbl_2_data_1B5FC[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B648[19] = {
+s32 menuMessageScript437[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -4973,7 +4973,7 @@ s32 lbl_2_data_1B648[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B694[19] = {
+s32 menuMessageScript443[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -4984,7 +4984,7 @@ s32 lbl_2_data_1B694[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B6E0[19] = {
+s32 menuMessageScript449[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -4995,7 +4995,7 @@ s32 lbl_2_data_1B6E0[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B72C[19] = {
+s32 menuMessageScript455[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5006,7 +5006,7 @@ s32 lbl_2_data_1B72C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B778[19] = {
+s32 menuMessageScript438[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5017,7 +5017,7 @@ s32 lbl_2_data_1B778[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B7C4[19] = {
+s32 menuMessageScript444[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5028,7 +5028,7 @@ s32 lbl_2_data_1B7C4[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B810[19] = {
+s32 menuMessageScript450[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5039,7 +5039,7 @@ s32 lbl_2_data_1B810[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B85C[19] = {
+s32 menuMessageScript456[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5050,7 +5050,7 @@ s32 lbl_2_data_1B85C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B8A8[19] = {
+s32 menuMessageScript439[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5061,7 +5061,7 @@ s32 lbl_2_data_1B8A8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B8F4[19] = {
+s32 menuMessageScript445[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5072,7 +5072,7 @@ s32 lbl_2_data_1B8F4[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B940[19] = {
+s32 menuMessageScript451[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5083,7 +5083,7 @@ s32 lbl_2_data_1B940[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B98C[19] = {
+s32 menuMessageScript457[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5094,7 +5094,7 @@ s32 lbl_2_data_1B98C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1B9D8[19] = {
+s32 menuMessageScript440[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5105,7 +5105,7 @@ s32 lbl_2_data_1B9D8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BA24[19] = {
+s32 menuMessageScript446[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5116,7 +5116,7 @@ s32 lbl_2_data_1BA24[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BA70[19] = {
+s32 menuMessageScript452[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5127,7 +5127,7 @@ s32 lbl_2_data_1BA70[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BABC[19] = {
+s32 menuMessageScript458[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5138,23 +5138,23 @@ s32 lbl_2_data_1BABC[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BB08[1] = {
+s32 menuMessageScript441[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BB0C[1] = {
+s32 menuMessageScript447[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BB10[1] = {
+s32 menuMessageScript453[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BB14[1] = {
+s32 menuMessageScript459[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BB18[19] = {
+s32 menuMessageScript460[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5165,7 +5165,7 @@ s32 lbl_2_data_1BB18[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BB64[19] = {
+s32 menuMessageScript466[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5176,7 +5176,7 @@ s32 lbl_2_data_1BB64[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BBB0[19] = {
+s32 menuMessageScript472[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5187,7 +5187,7 @@ s32 lbl_2_data_1BBB0[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BBFC[19] = {
+s32 menuMessageScript478[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5198,7 +5198,7 @@ s32 lbl_2_data_1BBFC[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BC48[19] = {
+s32 menuMessageScript461[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5209,7 +5209,7 @@ s32 lbl_2_data_1BC48[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BC94[19] = {
+s32 menuMessageScript467[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5220,7 +5220,7 @@ s32 lbl_2_data_1BC94[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BCE0[19] = {
+s32 menuMessageScript473[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5231,7 +5231,7 @@ s32 lbl_2_data_1BCE0[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BD2C[19] = {
+s32 menuMessageScript479[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5242,7 +5242,7 @@ s32 lbl_2_data_1BD2C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BD78[19] = {
+s32 menuMessageScript462[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5253,7 +5253,7 @@ s32 lbl_2_data_1BD78[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BDC4[19] = {
+s32 menuMessageScript468[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5264,7 +5264,7 @@ s32 lbl_2_data_1BDC4[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BE10[19] = {
+s32 menuMessageScript474[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5275,7 +5275,7 @@ s32 lbl_2_data_1BE10[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BE5C[19] = {
+s32 menuMessageScript480[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5286,7 +5286,7 @@ s32 lbl_2_data_1BE5C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BEA8[19] = {
+s32 menuMessageScript463[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5297,7 +5297,7 @@ s32 lbl_2_data_1BEA8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BEF4[19] = {
+s32 menuMessageScript469[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5308,7 +5308,7 @@ s32 lbl_2_data_1BEF4[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BF40[19] = {
+s32 menuMessageScript475[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5319,7 +5319,7 @@ s32 lbl_2_data_1BF40[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BF8C[19] = {
+s32 menuMessageScript481[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5330,7 +5330,7 @@ s32 lbl_2_data_1BF8C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1BFD8[19] = {
+s32 menuMessageScript464[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5341,7 +5341,7 @@ s32 lbl_2_data_1BFD8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C024[19] = {
+s32 menuMessageScript470[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5352,7 +5352,7 @@ s32 lbl_2_data_1C024[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C070[19] = {
+s32 menuMessageScript476[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5363,7 +5363,7 @@ s32 lbl_2_data_1C070[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C0BC[19] = {
+s32 menuMessageScript482[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5374,23 +5374,23 @@ s32 lbl_2_data_1C0BC[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C108[1] = {
+s32 menuMessageScript465[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C10C[1] = {
+s32 menuMessageScript471[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C110[1] = {
+s32 menuMessageScript477[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C114[1] = {
+s32 menuMessageScript483[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C118[19] = {
+s32 menuMessageScript484[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5401,7 +5401,7 @@ s32 lbl_2_data_1C118[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C164[19] = {
+s32 menuMessageScript490[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5412,7 +5412,7 @@ s32 lbl_2_data_1C164[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C1B0[19] = {
+s32 menuMessageScript496[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5423,7 +5423,7 @@ s32 lbl_2_data_1C1B0[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C1FC[19] = {
+s32 menuMessageScript502[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5434,7 +5434,7 @@ s32 lbl_2_data_1C1FC[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C248[19] = {
+s32 menuMessageScript485[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5445,7 +5445,7 @@ s32 lbl_2_data_1C248[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C294[19] = {
+s32 menuMessageScript491[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5456,7 +5456,7 @@ s32 lbl_2_data_1C294[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C2E0[19] = {
+s32 menuMessageScript497[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5467,7 +5467,7 @@ s32 lbl_2_data_1C2E0[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C32C[19] = {
+s32 menuMessageScript503[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5478,7 +5478,7 @@ s32 lbl_2_data_1C32C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C378[19] = {
+s32 menuMessageScript486[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5489,7 +5489,7 @@ s32 lbl_2_data_1C378[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C3C4[19] = {
+s32 menuMessageScript492[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5500,7 +5500,7 @@ s32 lbl_2_data_1C3C4[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C410[19] = {
+s32 menuMessageScript498[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5511,7 +5511,7 @@ s32 lbl_2_data_1C410[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C45C[19] = {
+s32 menuMessageScript504[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5522,7 +5522,7 @@ s32 lbl_2_data_1C45C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C4A8[19] = {
+s32 menuMessageScript487[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5533,7 +5533,7 @@ s32 lbl_2_data_1C4A8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C4F4[19] = {
+s32 menuMessageScript493[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5544,7 +5544,7 @@ s32 lbl_2_data_1C4F4[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C540[19] = {
+s32 menuMessageScript499[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5555,7 +5555,7 @@ s32 lbl_2_data_1C540[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C58C[19] = {
+s32 menuMessageScript505[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5566,7 +5566,7 @@ s32 lbl_2_data_1C58C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C5D8[19] = {
+s32 menuMessageScript488[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5577,7 +5577,7 @@ s32 lbl_2_data_1C5D8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C624[19] = {
+s32 menuMessageScript494[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5588,7 +5588,7 @@ s32 lbl_2_data_1C624[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C670[19] = {
+s32 menuMessageScript500[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5599,7 +5599,7 @@ s32 lbl_2_data_1C670[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C6BC[19] = {
+s32 menuMessageScript506[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5610,23 +5610,23 @@ s32 lbl_2_data_1C6BC[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C708[1] = {
+s32 menuMessageScript489[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C70C[1] = {
+s32 menuMessageScript495[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C710[1] = {
+s32 menuMessageScript501[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C714[1] = {
+s32 menuMessageScript507[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C718[19] = {
+s32 menuMessageScript508[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5637,7 +5637,7 @@ s32 lbl_2_data_1C718[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C764[19] = {
+s32 menuMessageScript514[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5648,7 +5648,7 @@ s32 lbl_2_data_1C764[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C7B0[19] = {
+s32 menuMessageScript520[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5659,7 +5659,7 @@ s32 lbl_2_data_1C7B0[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C7FC[19] = {
+s32 menuMessageScript526[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5670,7 +5670,7 @@ s32 lbl_2_data_1C7FC[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C848[19] = {
+s32 menuMessageScript509[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5681,7 +5681,7 @@ s32 lbl_2_data_1C848[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C894[19] = {
+s32 menuMessageScript515[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5692,7 +5692,7 @@ s32 lbl_2_data_1C894[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C8E0[19] = {
+s32 menuMessageScript521[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5703,7 +5703,7 @@ s32 lbl_2_data_1C8E0[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C92C[19] = {
+s32 menuMessageScript527[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5714,7 +5714,7 @@ s32 lbl_2_data_1C92C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C978[19] = {
+s32 menuMessageScript510[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5725,7 +5725,7 @@ s32 lbl_2_data_1C978[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1C9C4[19] = {
+s32 menuMessageScript516[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5736,7 +5736,7 @@ s32 lbl_2_data_1C9C4[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CA10[19] = {
+s32 menuMessageScript522[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5747,7 +5747,7 @@ s32 lbl_2_data_1CA10[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CA5C[19] = {
+s32 menuMessageScript528[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5758,7 +5758,7 @@ s32 lbl_2_data_1CA5C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CAA8[19] = {
+s32 menuMessageScript511[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5769,7 +5769,7 @@ s32 lbl_2_data_1CAA8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CAF4[19] = {
+s32 menuMessageScript517[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5780,7 +5780,7 @@ s32 lbl_2_data_1CAF4[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CB40[19] = {
+s32 menuMessageScript523[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5791,7 +5791,7 @@ s32 lbl_2_data_1CB40[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CB8C[19] = {
+s32 menuMessageScript529[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5802,7 +5802,7 @@ s32 lbl_2_data_1CB8C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CBD8[19] = {
+s32 menuMessageScript512[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5813,7 +5813,7 @@ s32 lbl_2_data_1CBD8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CC24[19] = {
+s32 menuMessageScript518[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5824,7 +5824,7 @@ s32 lbl_2_data_1CC24[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CC70[19] = {
+s32 menuMessageScript524[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5835,7 +5835,7 @@ s32 lbl_2_data_1CC70[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CCBC[19] = {
+s32 menuMessageScript530[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5846,23 +5846,23 @@ s32 lbl_2_data_1CCBC[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CD08[1] = {
+s32 menuMessageScript513[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CD0C[1] = {
+s32 menuMessageScript519[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CD10[1] = {
+s32 menuMessageScript525[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CD14[1] = {
+s32 menuMessageScript531[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CD18[19] = {
+s32 menuMessageScript532[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5873,7 +5873,7 @@ s32 lbl_2_data_1CD18[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CD64[19] = {
+s32 menuMessageScript538[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5884,7 +5884,7 @@ s32 lbl_2_data_1CD64[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CDB0[19] = {
+s32 menuMessageScript544[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5895,7 +5895,7 @@ s32 lbl_2_data_1CDB0[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CDFC[19] = {
+s32 menuMessageScript550[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5906,7 +5906,7 @@ s32 lbl_2_data_1CDFC[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CE48[19] = {
+s32 menuMessageScript533[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5917,7 +5917,7 @@ s32 lbl_2_data_1CE48[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CE94[19] = {
+s32 menuMessageScript539[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5928,7 +5928,7 @@ s32 lbl_2_data_1CE94[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CEE0[19] = {
+s32 menuMessageScript545[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5939,7 +5939,7 @@ s32 lbl_2_data_1CEE0[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CF2C[19] = {
+s32 menuMessageScript551[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5950,7 +5950,7 @@ s32 lbl_2_data_1CF2C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CF78[19] = {
+s32 menuMessageScript534[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5961,7 +5961,7 @@ s32 lbl_2_data_1CF78[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1CFC4[19] = {
+s32 menuMessageScript540[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5972,7 +5972,7 @@ s32 lbl_2_data_1CFC4[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D010[19] = {
+s32 menuMessageScript546[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5983,7 +5983,7 @@ s32 lbl_2_data_1D010[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D05C[19] = {
+s32 menuMessageScript552[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -5994,7 +5994,7 @@ s32 lbl_2_data_1D05C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D0A8[19] = {
+s32 menuMessageScript535[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -6005,7 +6005,7 @@ s32 lbl_2_data_1D0A8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D0F4[19] = {
+s32 menuMessageScript541[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -6016,7 +6016,7 @@ s32 lbl_2_data_1D0F4[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D140[19] = {
+s32 menuMessageScript547[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -6027,7 +6027,7 @@ s32 lbl_2_data_1D140[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D18C[19] = {
+s32 menuMessageScript553[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -6038,7 +6038,7 @@ s32 lbl_2_data_1D18C[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D1D8[19] = {
+s32 menuMessageScript536[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -6049,7 +6049,7 @@ s32 lbl_2_data_1D1D8[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D224[19] = {
+s32 menuMessageScript542[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -6060,7 +6060,7 @@ s32 lbl_2_data_1D224[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D270[19] = {
+s32 menuMessageScript548[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -6071,7 +6071,7 @@ s32 lbl_2_data_1D270[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D2BC[19] = {
+s32 menuMessageScript554[19] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 0, 7),
@@ -6082,23 +6082,23 @@ s32 lbl_2_data_1D2BC[19] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D308[1] = {
+s32 menuMessageScript537[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D30C[1] = {
+s32 menuMessageScript543[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D310[1] = {
+s32 menuMessageScript549[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D314[1] = {
+s32 menuMessageScript555[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D318[81] = {
+s32 menuMessageScript556[81] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 558),
     MSG_OPEN_WINDOWS(1, 1, 6),
@@ -6132,7 +6132,7 @@ s32 lbl_2_data_1D318[81] = {
     MSG_BRANCH_YES_NO(559, 560),
 };
 
-s32 lbl_2_data_1D45C[33] = {
+s32 menuMessageScript557[33] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 558),
     MSG_OPEN_WINDOWS(1, 1, 6),
@@ -6148,7 +6148,7 @@ s32 lbl_2_data_1D45C[33] = {
     MSG_BRANCH_YES_NO(559, 560),
 };
 
-s32 lbl_2_data_1D4E0[11] = {
+s32 menuMessageScript558[11] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -6157,7 +6157,7 @@ s32 lbl_2_data_1D4E0[11] = {
     MSG_BRANCH_YES_NO(559, 560),
 };
 
-s32 lbl_2_data_1D50C[14] = {
+s32 menuMessageScript559[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 3),
     MSG_TEXT(1, 726),
@@ -6166,7 +6166,7 @@ s32 lbl_2_data_1D50C[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D544[14] = {
+s32 menuMessageScript560[14] = {
     MSG_SET_CANCEL(1, 291),
     MSG_SHOW_ACCENT(1, 0),
     MSG_TEXT(1, 728),
@@ -6175,7 +6175,7 @@ s32 lbl_2_data_1D544[14] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D57C[27] = {
+s32 menuMessageScript561[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, 6),
@@ -6189,7 +6189,7 @@ s32 lbl_2_data_1D57C[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D5E8[27] = {
+s32 menuMessageScript562[27] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 291),
     MSG_OPEN_WINDOWS(1, 1, 6),
@@ -6203,7 +6203,7 @@ s32 lbl_2_data_1D5E8[27] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D654[19] = {
+s32 menuMessageScript563[19] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 6),
     MSG_SHOW_ACCENT(0, 0),
@@ -6215,7 +6215,7 @@ s32 lbl_2_data_1D654[19] = {
     MSG_BRANCH_3(565, 566, 611),
 };
 
-s32 lbl_2_data_1D6A0[11] = {
+s32 menuMessageScript564[11] = {
     MSG_TEXT_NO_BUTTON_0(753),
     MSG_SHOW_CHOICES,
     MSG_WAIT(3),
@@ -6224,7 +6224,7 @@ s32 lbl_2_data_1D6A0[11] = {
     MSG_BRANCH_3(565, 566, 611),
 };
 
-s32 lbl_2_data_1D6CC[12] = {
+s32 menuMessageScript565[12] = {
     MSG_HIDE_CHOICES,
     MSG_TEXT(0, 34),
     MSG_TEXT(0, 35),
@@ -6232,7 +6232,7 @@ s32 lbl_2_data_1D6CC[12] = {
     MSG_JUMP(564),
 };
 
-s32 lbl_2_data_1D6FC[12] = {
+s32 menuMessageScript566[12] = {
     MSG_HIDE_CHOICES,
     MSG_TEXT(0, 37),
     MSG_TEXT(0, 38),
@@ -6240,14 +6240,14 @@ s32 lbl_2_data_1D6FC[12] = {
     MSG_JUMP(564),
 };
 
-s32 lbl_2_data_1D72C[7] = {
+s32 menuMessageScript567[7] = {
     MSG_BEGIN,
     MSG_START_YES_NO(4),
     MSG_WAIT_YES_NO,
     MSG_BRANCH_YES_NO(568, 569),
 };
 
-s32 lbl_2_data_1D748[30] = {
+s32 menuMessageScript568[30] = {
     MSG_OPEN_WINDOWS(1, 0, 6),
     MSG_SHOW_ACCENT(0, 0),
     MSG_TEXT(0, 947),
@@ -6261,11 +6261,11 @@ s32 lbl_2_data_1D748[30] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D7C0[1] = {
+s32 menuMessageScript569[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D7C4[46] = {
+s32 menuMessageScript570[46] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 6),
     MSG_SHOW_ACCENT(0, 0),
@@ -6285,7 +6285,7 @@ s32 lbl_2_data_1D7C4[46] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D87C[49] = {
+s32 menuMessageScript571[49] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 6),
     MSG_SHOW_ACCENT(0, 0),
@@ -6306,7 +6306,7 @@ s32 lbl_2_data_1D87C[49] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1D940[49] = {
+s32 menuMessageScript572[49] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 6),
     MSG_SHOW_ACCENT(0, 0),
@@ -6327,7 +6327,7 @@ s32 lbl_2_data_1D940[49] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DA04[52] = {
+s32 menuMessageScript573[52] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 6),
     MSG_SHOW_ACCENT(0, 0),
@@ -6349,7 +6349,7 @@ s32 lbl_2_data_1DA04[52] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DAD4[49] = {
+s32 menuMessageScript574[49] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 6),
     MSG_SHOW_ACCENT(0, 0),
@@ -6370,7 +6370,7 @@ s32 lbl_2_data_1DAD4[49] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DB98[43] = {
+s32 menuMessageScript575[43] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 6),
     MSG_SHOW_ACCENT(0, 0),
@@ -6389,7 +6389,7 @@ s32 lbl_2_data_1DB98[43] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DC44[17] = {
+s32 menuMessageScript576[17] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 6),
     MSG_SHOW_ACCENT(0, 0),
@@ -6402,7 +6402,7 @@ s32 lbl_2_data_1DC44[17] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DC88[23] = {
+s32 menuMessageScript577[23] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 603),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6415,7 +6415,7 @@ s32 lbl_2_data_1DC88[23] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DCE4[25] = {
+s32 menuMessageScript578[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6429,7 +6429,7 @@ s32 lbl_2_data_1DCE4[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DD48[25] = {
+s32 menuMessageScript579[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6443,7 +6443,7 @@ s32 lbl_2_data_1DD48[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DDAC[25] = {
+s32 menuMessageScript580[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6457,7 +6457,7 @@ s32 lbl_2_data_1DDAC[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DE10[23] = {
+s32 menuMessageScript581[23] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 603),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6470,7 +6470,7 @@ s32 lbl_2_data_1DE10[23] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DE6C[25] = {
+s32 menuMessageScript582[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6484,7 +6484,7 @@ s32 lbl_2_data_1DE6C[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DED0[25] = {
+s32 menuMessageScript583[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6498,7 +6498,7 @@ s32 lbl_2_data_1DED0[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DF34[25] = {
+s32 menuMessageScript584[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6512,7 +6512,7 @@ s32 lbl_2_data_1DF34[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DF98[23] = {
+s32 menuMessageScript585[23] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 603),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6525,7 +6525,7 @@ s32 lbl_2_data_1DF98[23] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1DFF4[25] = {
+s32 menuMessageScript586[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6539,7 +6539,7 @@ s32 lbl_2_data_1DFF4[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E058[25] = {
+s32 menuMessageScript587[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6553,7 +6553,7 @@ s32 lbl_2_data_1E058[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E0BC[25] = {
+s32 menuMessageScript588[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6567,7 +6567,7 @@ s32 lbl_2_data_1E0BC[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E120[23] = {
+s32 menuMessageScript589[23] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 603),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6580,7 +6580,7 @@ s32 lbl_2_data_1E120[23] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E17C[25] = {
+s32 menuMessageScript590[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6594,7 +6594,7 @@ s32 lbl_2_data_1E17C[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E1E0[25] = {
+s32 menuMessageScript591[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6608,7 +6608,7 @@ s32 lbl_2_data_1E1E0[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E244[25] = {
+s32 menuMessageScript592[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6622,7 +6622,7 @@ s32 lbl_2_data_1E244[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E2A8[23] = {
+s32 menuMessageScript593[23] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 603),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6635,7 +6635,7 @@ s32 lbl_2_data_1E2A8[23] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E304[25] = {
+s32 menuMessageScript594[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6649,7 +6649,7 @@ s32 lbl_2_data_1E304[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E368[25] = {
+s32 menuMessageScript595[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6663,7 +6663,7 @@ s32 lbl_2_data_1E368[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E3CC[25] = {
+s32 menuMessageScript596[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 601),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6677,7 +6677,7 @@ s32 lbl_2_data_1E3CC[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E430[23] = {
+s32 menuMessageScript597[23] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 604),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6690,7 +6690,7 @@ s32 lbl_2_data_1E430[23] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E48C[25] = {
+s32 menuMessageScript598[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 602),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6704,7 +6704,7 @@ s32 lbl_2_data_1E48C[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E4F0[25] = {
+s32 menuMessageScript599[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 602),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6718,7 +6718,7 @@ s32 lbl_2_data_1E4F0[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E554[25] = {
+s32 menuMessageScript600[25] = {
     MSG_BEGIN,
     MSG_SET_CANCEL(1, 602),
     MSG_OPEN_WINDOWS(1, 0, 6),
@@ -6732,7 +6732,7 @@ s32 lbl_2_data_1E554[25] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E5B8[10] = {
+s32 menuMessageScript601[10] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -6742,7 +6742,7 @@ s32 lbl_2_data_1E5B8[10] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E5E0[10] = {
+s32 menuMessageScript602[10] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ARROWS,
     MSG_HIDE_ACCENTS,
@@ -6752,7 +6752,7 @@ s32 lbl_2_data_1E5E0[10] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E608[7] = {
+s32 menuMessageScript603[7] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ACCENTS,
     MSG_2E,
@@ -6760,7 +6760,7 @@ s32 lbl_2_data_1E608[7] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E624[7] = {
+s32 menuMessageScript604[7] = {
     MSG_SET_CANCEL(0, 0),
     MSG_HIDE_ACCENTS,
     MSG_2E,
@@ -6768,7 +6768,7 @@ s32 lbl_2_data_1E624[7] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E640[17] = {
+s32 menuMessageScript605[17] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 6),
     MSG_SHOW_ACCENT(0, 0),
@@ -6781,7 +6781,7 @@ s32 lbl_2_data_1E640[17] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E684[22] = {
+s32 menuMessageScript606[22] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 8),
     MSG_SHOW_ACCENT(0, 1),
@@ -6795,7 +6795,7 @@ s32 lbl_2_data_1E684[22] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E6DC[13] = {
+s32 menuMessageScript607[13] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 8),
     MSG_SHOW_ACCENT(0, 1),
@@ -6804,7 +6804,7 @@ s32 lbl_2_data_1E6DC[13] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E710[13] = {
+s32 menuMessageScript608[13] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 8),
     MSG_SHOW_ACCENT(0, 1),
@@ -6813,7 +6813,7 @@ s32 lbl_2_data_1E710[13] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E744[18] = {
+s32 menuMessageScript609[18] = {
     MSG_BEGIN,
     MSG_OPEN_WINDOWS(1, 0, 9),
     MSG_SHOW_ACCENT(0, 0),
@@ -6825,16 +6825,16 @@ s32 lbl_2_data_1E744[18] = {
     MSG_BRANCH_2(610, 611),
 };
 
-s32 lbl_2_data_1E78C[1] = {
+s32 menuMessageScript610[1] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E790[2] = {
+s32 menuMessageScript611[2] = {
     MSG_CLOSE_WINDOWS,
     MSG_END,
 };
 
-s32 lbl_2_data_1E798[9] = {
+s32 menuMessageScript612[9] = {
     MSG_BEGIN,
     MSG_TEXT_NO_BUTTON_0(851),
     MSG_SHOW_CHOICES,
@@ -6844,7 +6844,7 @@ s32 lbl_2_data_1E798[9] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E7BC[9] = {
+s32 menuMessageScript613[9] = {
     MSG_BEGIN,
     MSG_TEXT_NO_BUTTON_0(852),
     MSG_SHOW_CHOICES,
@@ -6854,277 +6854,277 @@ s32 lbl_2_data_1E7BC[9] = {
     MSG_END,
 };
 
-s32 lbl_2_data_1E7E0[4] = {
+s32 menuMessageScript614[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(853),
     MSG_END,
 };
 
-s32 lbl_2_data_1E7F0[4] = {
+s32 menuMessageScript615[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(854),
     MSG_END,
 };
 
-s32 lbl_2_data_1E800[4] = {
+s32 menuMessageScript616[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(856),
     MSG_END,
 };
 
-s32 lbl_2_data_1E810[4] = {
+s32 menuMessageScript617[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(857),
     MSG_END,
 };
 
-s32 lbl_2_data_1E820[4] = {
+s32 menuMessageScript618[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(858),
     MSG_END,
 };
 
-s32 lbl_2_data_1E830[7] = {
+s32 menuMessageScript619[7] = {
     MSG_BEGIN,
     MSG_TEXT_NO_BUTTON(0, 859),
     MSG_WAIT(10),
     MSG_END,
 };
 
-s32 lbl_2_data_1E84C[4] = {
+s32 menuMessageScript620[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(920),
     MSG_END,
 };
 
-s32 lbl_2_data_1E85C[4] = {
+s32 menuMessageScript621[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(900),
     MSG_END,
 };
 
-s32 lbl_2_data_1E86C[4] = {
+s32 menuMessageScript622[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(901),
     MSG_END,
 };
 
-s32 lbl_2_data_1E87C[4] = {
+s32 menuMessageScript623[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(902),
     MSG_END,
 };
 
-s32 lbl_2_data_1E88C[4] = {
+s32 menuMessageScript624[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(903),
     MSG_END,
 };
 
-s32 lbl_2_data_1E89C[4] = {
+s32 menuMessageScript625[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(904),
     MSG_END,
 };
 
-s32 lbl_2_data_1E8AC[4] = {
+s32 menuMessageScript626[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(905),
     MSG_END,
 };
 
-s32 lbl_2_data_1E8BC[4] = {
+s32 menuMessageScript627[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(906),
     MSG_END,
 };
 
-s32 lbl_2_data_1E8CC[4] = {
+s32 menuMessageScript628[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(907),
     MSG_END,
 };
 
-s32 lbl_2_data_1E8DC[4] = {
+s32 menuMessageScript629[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(908),
     MSG_END,
 };
 
-s32 lbl_2_data_1E8EC[4] = {
+s32 menuMessageScript630[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(909),
     MSG_END,
 };
 
-s32 lbl_2_data_1E8FC[4] = {
+s32 menuMessageScript631[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(910),
     MSG_END,
 };
 
-s32 lbl_2_data_1E90C[4] = {
+s32 menuMessageScript632[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(911),
     MSG_END,
 };
 
-s32 lbl_2_data_1E91C[4] = {
+s32 menuMessageScript633[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(912),
     MSG_END,
 };
 
-s32 lbl_2_data_1E92C[4] = {
+s32 menuMessageScript634[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(913),
     MSG_END,
 };
 
-s32 lbl_2_data_1E93C[4] = {
+s32 menuMessageScript635[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(914),
     MSG_END,
 };
 
-s32 lbl_2_data_1E94C[4] = {
+s32 menuMessageScript636[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(915),
     MSG_END,
 };
 
-s32 lbl_2_data_1E95C[4] = {
+s32 menuMessageScript637[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(916),
     MSG_END,
 };
 
-s32 lbl_2_data_1E96C[4] = {
+s32 menuMessageScript638[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(917),
     MSG_END,
 };
 
-s32 lbl_2_data_1E97C[4] = {
+s32 menuMessageScript639[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(918),
     MSG_END,
 };
 
-s32 lbl_2_data_1E98C[4] = {
+s32 menuMessageScript640[4] = {
     MSG_BEGIN,
     MSG_SET_TEXT(919),
     MSG_END,
 };
 
 void *menuMessageScriptTable[641] = {
-    lbl_2_data_13460, lbl_2_data_134A0, lbl_2_data_134D4, lbl_2_data_13520, lbl_2_data_13524, lbl_2_data_135A8,
-    lbl_2_data_1364C, lbl_2_data_136B0, lbl_2_data_13714, lbl_2_data_13778, lbl_2_data_137DC, lbl_2_data_137E0,
-    lbl_2_data_13864, lbl_2_data_138E8, lbl_2_data_1396C, lbl_2_data_139F0, lbl_2_data_13A54, lbl_2_data_13AD8,
-    lbl_2_data_13ADC, lbl_2_data_13B60, lbl_2_data_13BE4, lbl_2_data_13C68, lbl_2_data_13CCC, lbl_2_data_13D50,
-    lbl_2_data_13DD4, lbl_2_data_13DD8, lbl_2_data_13E5C, lbl_2_data_13EE0, lbl_2_data_13F44, lbl_2_data_13FC8,
-    lbl_2_data_1404C, lbl_2_data_140D0, lbl_2_data_140D4, lbl_2_data_14158, lbl_2_data_141BC, lbl_2_data_14220,
-    lbl_2_data_142A4, lbl_2_data_14328, lbl_2_data_143AC, lbl_2_data_143B0, lbl_2_data_143B4, lbl_2_data_143E0,
-    lbl_2_data_1440C, lbl_2_data_14438, lbl_2_data_14464, lbl_2_data_14490, lbl_2_data_144BC, lbl_2_data_144C0,
-    lbl_2_data_144EC, lbl_2_data_14518, lbl_2_data_14544, lbl_2_data_14570, lbl_2_data_1459C, lbl_2_data_145C8,
-    lbl_2_data_145CC, lbl_2_data_145F8, lbl_2_data_14624, lbl_2_data_14650, lbl_2_data_1467C, lbl_2_data_146A8,
-    lbl_2_data_146D4, lbl_2_data_146D8, lbl_2_data_14704, lbl_2_data_14730, lbl_2_data_1475C, lbl_2_data_14788,
-    lbl_2_data_147B4, lbl_2_data_147E0, lbl_2_data_147E4, lbl_2_data_14810, lbl_2_data_1483C, lbl_2_data_14868,
-    lbl_2_data_14894, lbl_2_data_148C0, lbl_2_data_148EC, lbl_2_data_148F0, lbl_2_data_148F4, lbl_2_data_149D8,
-    lbl_2_data_14ADC, lbl_2_data_14B40, lbl_2_data_14BA4, lbl_2_data_14CC8, lbl_2_data_14D2C, lbl_2_data_14D30,
-    lbl_2_data_14DB4, lbl_2_data_14E18, lbl_2_data_14E7C, lbl_2_data_14F00, lbl_2_data_14F64, lbl_2_data_14FE8,
-    lbl_2_data_14FEC, lbl_2_data_15070, lbl_2_data_15114, lbl_2_data_15198, lbl_2_data_151FC, lbl_2_data_15280,
-    lbl_2_data_15304, lbl_2_data_15308, lbl_2_data_1538C, lbl_2_data_15410, lbl_2_data_15474, lbl_2_data_154F8,
-    lbl_2_data_1557C, lbl_2_data_15600, lbl_2_data_15604, lbl_2_data_15688, lbl_2_data_156EC, lbl_2_data_15770,
-    lbl_2_data_157F4, lbl_2_data_15898, lbl_2_data_1591C, lbl_2_data_15920, lbl_2_data_15924, lbl_2_data_15950,
-    lbl_2_data_1597C, lbl_2_data_159A8, lbl_2_data_159D4, lbl_2_data_15A00, lbl_2_data_15A2C, lbl_2_data_15A30,
-    lbl_2_data_15A5C, lbl_2_data_15A88, lbl_2_data_15AB4, lbl_2_data_15AE0, lbl_2_data_15B0C, lbl_2_data_15B38,
-    lbl_2_data_15B3C, lbl_2_data_15B68, lbl_2_data_15B94, lbl_2_data_15BC0, lbl_2_data_15BEC, lbl_2_data_15C18,
-    lbl_2_data_15C44, lbl_2_data_15C48, lbl_2_data_15C74, lbl_2_data_15CA0, lbl_2_data_15CCC, lbl_2_data_15CF8,
-    lbl_2_data_15D24, lbl_2_data_15D50, lbl_2_data_15D54, lbl_2_data_15D80, lbl_2_data_15DAC, lbl_2_data_15DD8,
-    lbl_2_data_15E04, lbl_2_data_15E30, lbl_2_data_15E5C, lbl_2_data_15E60, lbl_2_data_15E64, lbl_2_data_15F08,
-    lbl_2_data_15F8C, lbl_2_data_15FF0, lbl_2_data_16054, lbl_2_data_160F8, lbl_2_data_1615C, lbl_2_data_16160,
-    lbl_2_data_161C4, lbl_2_data_16248, lbl_2_data_162CC, lbl_2_data_16350, lbl_2_data_163B4, lbl_2_data_16438,
-    lbl_2_data_1643C, lbl_2_data_164C0, lbl_2_data_16544, lbl_2_data_165C8, lbl_2_data_1662C, lbl_2_data_166B0,
-    lbl_2_data_16734, lbl_2_data_16738, lbl_2_data_167BC, lbl_2_data_16840, lbl_2_data_168A4, lbl_2_data_16928,
-    lbl_2_data_169AC, lbl_2_data_16A30, lbl_2_data_16A34, lbl_2_data_16AB8, lbl_2_data_16B1C, lbl_2_data_16BA0,
-    lbl_2_data_16C24, lbl_2_data_16CA8, lbl_2_data_16D2C, lbl_2_data_16D30, lbl_2_data_16D34, lbl_2_data_16D60,
-    lbl_2_data_16D8C, lbl_2_data_16DB8, lbl_2_data_16DE4, lbl_2_data_16E10, lbl_2_data_16E3C, lbl_2_data_16E40,
-    lbl_2_data_16E6C, lbl_2_data_16E98, lbl_2_data_16EC4, lbl_2_data_16EF0, lbl_2_data_16F1C, lbl_2_data_16F48,
-    lbl_2_data_16F4C, lbl_2_data_16F78, lbl_2_data_16FA4, lbl_2_data_16FD0, lbl_2_data_16FFC, lbl_2_data_17028,
-    lbl_2_data_17054, lbl_2_data_17058, lbl_2_data_17084, lbl_2_data_170B0, lbl_2_data_170DC, lbl_2_data_17108,
-    lbl_2_data_17134, lbl_2_data_17160, lbl_2_data_17164, lbl_2_data_17190, lbl_2_data_171BC, lbl_2_data_171E8,
-    lbl_2_data_17214, lbl_2_data_17240, lbl_2_data_1726C, lbl_2_data_17270, lbl_2_data_17274, lbl_2_data_172AC,
-    lbl_2_data_172E4, lbl_2_data_1731C, lbl_2_data_17354, lbl_2_data_1738C, lbl_2_data_173C4, lbl_2_data_173C8,
-    lbl_2_data_17400, lbl_2_data_17438, lbl_2_data_17470, lbl_2_data_174A8, lbl_2_data_174E0, lbl_2_data_17518,
-    lbl_2_data_1751C, lbl_2_data_17574, lbl_2_data_175CC, lbl_2_data_17604, lbl_2_data_1763C, lbl_2_data_17674,
-    lbl_2_data_176CC, lbl_2_data_176D0, lbl_2_data_17728, lbl_2_data_17780, lbl_2_data_177B8, lbl_2_data_177F0,
-    lbl_2_data_17828, lbl_2_data_17880, lbl_2_data_17884, lbl_2_data_178BC, lbl_2_data_178F4, lbl_2_data_1794C,
-    lbl_2_data_179A4, lbl_2_data_179FC, lbl_2_data_17A54, lbl_2_data_17A58, lbl_2_data_17A5C, lbl_2_data_17A94,
-    lbl_2_data_17B0C, lbl_2_data_17B44, lbl_2_data_17B7C, lbl_2_data_17BB4, lbl_2_data_17BEC, lbl_2_data_17BF0,
-    lbl_2_data_17C28, lbl_2_data_17C60, lbl_2_data_17C98, lbl_2_data_17CF0, lbl_2_data_17D28, lbl_2_data_17D60,
-    lbl_2_data_17D64, lbl_2_data_17DBC, lbl_2_data_17E14, lbl_2_data_17E6C, lbl_2_data_17EA4, lbl_2_data_17EFC,
-    lbl_2_data_17F54, lbl_2_data_17F58, lbl_2_data_17FB0, lbl_2_data_18008, lbl_2_data_18040, lbl_2_data_18098,
-    lbl_2_data_180D0, lbl_2_data_18128, lbl_2_data_1812C, lbl_2_data_18184, lbl_2_data_181BC, lbl_2_data_18214,
-    lbl_2_data_1826C, lbl_2_data_182C4, lbl_2_data_1831C, lbl_2_data_18320, lbl_2_data_19078, lbl_2_data_1907C,
-    lbl_2_data_19108, lbl_2_data_191D4, lbl_2_data_19220, lbl_2_data_1926C, lbl_2_data_192B8, lbl_2_data_19304,
-    lbl_2_data_19308, lbl_2_data_19374, lbl_2_data_193E0, lbl_2_data_1944C, lbl_2_data_194B8, lbl_2_data_19504,
-    lbl_2_data_19570, lbl_2_data_19574, lbl_2_data_195E0, lbl_2_data_1964C, lbl_2_data_196B8, lbl_2_data_19704,
-    lbl_2_data_19770, lbl_2_data_197DC, lbl_2_data_197E0, lbl_2_data_1984C, lbl_2_data_198B8, lbl_2_data_19904,
-    lbl_2_data_19970, lbl_2_data_199DC, lbl_2_data_19A48, lbl_2_data_19A4C, lbl_2_data_19AB8, lbl_2_data_19B04,
-    lbl_2_data_19B50, lbl_2_data_19B9C, lbl_2_data_19BE8, lbl_2_data_19C34, lbl_2_data_18338, lbl_2_data_1833C,
-    lbl_2_data_183E8, lbl_2_data_184D4, lbl_2_data_18520, lbl_2_data_1856C, lbl_2_data_185B8, lbl_2_data_18604,
-    lbl_2_data_18608, lbl_2_data_18694, lbl_2_data_18700, lbl_2_data_1876C, lbl_2_data_187D8, lbl_2_data_18844,
-    lbl_2_data_188D0, lbl_2_data_188D4, lbl_2_data_18960, lbl_2_data_189EC, lbl_2_data_18A58, lbl_2_data_18AA4,
-    lbl_2_data_18B10, lbl_2_data_18B7C, lbl_2_data_18B80, lbl_2_data_18BEC, lbl_2_data_18C58, lbl_2_data_18CA4,
-    lbl_2_data_18D10, lbl_2_data_18D9C, lbl_2_data_18E08, lbl_2_data_18E0C, lbl_2_data_18E78, lbl_2_data_18EC4,
-    lbl_2_data_18F30, lbl_2_data_18F9C, lbl_2_data_19008, lbl_2_data_19074, lbl_2_data_19C38, lbl_2_data_19C3C,
-    lbl_2_data_19CA8, lbl_2_data_19D14, lbl_2_data_19D60, lbl_2_data_19DAC, lbl_2_data_19E38, lbl_2_data_19E84,
-    lbl_2_data_19E88, lbl_2_data_19EF4, lbl_2_data_19F60, lbl_2_data_19FCC, lbl_2_data_1A038, lbl_2_data_1A0A4,
-    lbl_2_data_1A130, lbl_2_data_1A134, lbl_2_data_1A180, lbl_2_data_1A1EC, lbl_2_data_1A258, lbl_2_data_1A2A4,
-    lbl_2_data_1A310, lbl_2_data_1A37C, lbl_2_data_1A380, lbl_2_data_1A3EC, lbl_2_data_1A458, lbl_2_data_1A4A4,
-    lbl_2_data_1A510, lbl_2_data_1A57C, lbl_2_data_1A5E8, lbl_2_data_1A5EC, lbl_2_data_1A658, lbl_2_data_1A6A4,
-    lbl_2_data_1A710, lbl_2_data_1A77C, lbl_2_data_1A7E8, lbl_2_data_1A854, lbl_2_data_1A858, lbl_2_data_1A85C,
-    lbl_2_data_1A8E8, lbl_2_data_1A954, lbl_2_data_1A9A0, lbl_2_data_1A9EC, lbl_2_data_1AA78, lbl_2_data_1AAC4,
-    lbl_2_data_1AAC8, lbl_2_data_1AB34, lbl_2_data_1ABA0, lbl_2_data_1AC0C, lbl_2_data_1AC78, lbl_2_data_1ACC4,
-    lbl_2_data_1AD30, lbl_2_data_1AD34, lbl_2_data_1ADC0, lbl_2_data_1AE2C, lbl_2_data_1AEB8, lbl_2_data_1AF04,
-    lbl_2_data_1AF70, lbl_2_data_1AFFC, lbl_2_data_1B000, lbl_2_data_1B06C, lbl_2_data_1B0D8, lbl_2_data_1B124,
-    lbl_2_data_1B190, lbl_2_data_1B23C, lbl_2_data_1B2A8, lbl_2_data_1B2AC, lbl_2_data_1B318, lbl_2_data_1B364,
-    lbl_2_data_1B3D0, lbl_2_data_1B43C, lbl_2_data_1B4A8, lbl_2_data_1B514, lbl_2_data_1B518, lbl_2_data_1B648,
-    lbl_2_data_1B778, lbl_2_data_1B8A8, lbl_2_data_1B9D8, lbl_2_data_1BB08, lbl_2_data_1B564, lbl_2_data_1B694,
-    lbl_2_data_1B7C4, lbl_2_data_1B8F4, lbl_2_data_1BA24, lbl_2_data_1BB0C, lbl_2_data_1B5B0, lbl_2_data_1B6E0,
-    lbl_2_data_1B810, lbl_2_data_1B940, lbl_2_data_1BA70, lbl_2_data_1BB10, lbl_2_data_1B5FC, lbl_2_data_1B72C,
-    lbl_2_data_1B85C, lbl_2_data_1B98C, lbl_2_data_1BABC, lbl_2_data_1BB14, lbl_2_data_1BB18, lbl_2_data_1BC48,
-    lbl_2_data_1BD78, lbl_2_data_1BEA8, lbl_2_data_1BFD8, lbl_2_data_1C108, lbl_2_data_1BB64, lbl_2_data_1BC94,
-    lbl_2_data_1BDC4, lbl_2_data_1BEF4, lbl_2_data_1C024, lbl_2_data_1C10C, lbl_2_data_1BBB0, lbl_2_data_1BCE0,
-    lbl_2_data_1BE10, lbl_2_data_1BF40, lbl_2_data_1C070, lbl_2_data_1C110, lbl_2_data_1BBFC, lbl_2_data_1BD2C,
-    lbl_2_data_1BE5C, lbl_2_data_1BF8C, lbl_2_data_1C0BC, lbl_2_data_1C114, lbl_2_data_1C118, lbl_2_data_1C248,
-    lbl_2_data_1C378, lbl_2_data_1C4A8, lbl_2_data_1C5D8, lbl_2_data_1C708, lbl_2_data_1C164, lbl_2_data_1C294,
-    lbl_2_data_1C3C4, lbl_2_data_1C4F4, lbl_2_data_1C624, lbl_2_data_1C70C, lbl_2_data_1C1B0, lbl_2_data_1C2E0,
-    lbl_2_data_1C410, lbl_2_data_1C540, lbl_2_data_1C670, lbl_2_data_1C710, lbl_2_data_1C1FC, lbl_2_data_1C32C,
-    lbl_2_data_1C45C, lbl_2_data_1C58C, lbl_2_data_1C6BC, lbl_2_data_1C714, lbl_2_data_1C718, lbl_2_data_1C848,
-    lbl_2_data_1C978, lbl_2_data_1CAA8, lbl_2_data_1CBD8, lbl_2_data_1CD08, lbl_2_data_1C764, lbl_2_data_1C894,
-    lbl_2_data_1C9C4, lbl_2_data_1CAF4, lbl_2_data_1CC24, lbl_2_data_1CD0C, lbl_2_data_1C7B0, lbl_2_data_1C8E0,
-    lbl_2_data_1CA10, lbl_2_data_1CB40, lbl_2_data_1CC70, lbl_2_data_1CD10, lbl_2_data_1C7FC, lbl_2_data_1C92C,
-    lbl_2_data_1CA5C, lbl_2_data_1CB8C, lbl_2_data_1CCBC, lbl_2_data_1CD14, lbl_2_data_1CD18, lbl_2_data_1CE48,
-    lbl_2_data_1CF78, lbl_2_data_1D0A8, lbl_2_data_1D1D8, lbl_2_data_1D308, lbl_2_data_1CD64, lbl_2_data_1CE94,
-    lbl_2_data_1CFC4, lbl_2_data_1D0F4, lbl_2_data_1D224, lbl_2_data_1D30C, lbl_2_data_1CDB0, lbl_2_data_1CEE0,
-    lbl_2_data_1D010, lbl_2_data_1D140, lbl_2_data_1D270, lbl_2_data_1D310, lbl_2_data_1CDFC, lbl_2_data_1CF2C,
-    lbl_2_data_1D05C, lbl_2_data_1D18C, lbl_2_data_1D2BC, lbl_2_data_1D314, lbl_2_data_1D318, lbl_2_data_1D45C,
-    lbl_2_data_1D4E0, lbl_2_data_1D50C, lbl_2_data_1D544, lbl_2_data_1D57C, lbl_2_data_1D5E8, lbl_2_data_1D654,
-    lbl_2_data_1D6A0, lbl_2_data_1D6CC, lbl_2_data_1D6FC, lbl_2_data_1D72C, lbl_2_data_1D748, lbl_2_data_1D7C0,
-    lbl_2_data_1D7C4, lbl_2_data_1D87C, lbl_2_data_1D940, lbl_2_data_1DA04, lbl_2_data_1DAD4, lbl_2_data_1DB98,
-    lbl_2_data_1DC44, lbl_2_data_1DC88, lbl_2_data_1DCE4, lbl_2_data_1DD48, lbl_2_data_1DDAC, lbl_2_data_1DE10,
-    lbl_2_data_1DE6C, lbl_2_data_1DED0, lbl_2_data_1DF34, lbl_2_data_1DF98, lbl_2_data_1DFF4, lbl_2_data_1E058,
-    lbl_2_data_1E0BC, lbl_2_data_1E120, lbl_2_data_1E17C, lbl_2_data_1E1E0, lbl_2_data_1E244, lbl_2_data_1E2A8,
-    lbl_2_data_1E304, lbl_2_data_1E368, lbl_2_data_1E3CC, lbl_2_data_1E430, lbl_2_data_1E48C, lbl_2_data_1E4F0,
-    lbl_2_data_1E554, lbl_2_data_1E5B8, lbl_2_data_1E5E0, lbl_2_data_1E608, lbl_2_data_1E624, lbl_2_data_1E640,
-    lbl_2_data_1E684, lbl_2_data_1E6DC, lbl_2_data_1E710, lbl_2_data_1E744, lbl_2_data_1E78C, lbl_2_data_1E790,
-    lbl_2_data_1E798, lbl_2_data_1E7BC, lbl_2_data_1E7E0, lbl_2_data_1E7F0, lbl_2_data_1E800, lbl_2_data_1E810,
-    lbl_2_data_1E820, lbl_2_data_1E830, lbl_2_data_1E84C, lbl_2_data_1E85C, lbl_2_data_1E86C, lbl_2_data_1E87C,
-    lbl_2_data_1E88C, lbl_2_data_1E89C, lbl_2_data_1E8AC, lbl_2_data_1E8BC, lbl_2_data_1E8CC, lbl_2_data_1E8DC,
-    lbl_2_data_1E8EC, lbl_2_data_1E8FC, lbl_2_data_1E90C, lbl_2_data_1E91C, lbl_2_data_1E92C, lbl_2_data_1E93C,
-    lbl_2_data_1E94C, lbl_2_data_1E95C, lbl_2_data_1E96C, lbl_2_data_1E97C, lbl_2_data_1E98C,
+    menuMessageScript0, menuMessageScript1, menuMessageScript2, menuMessageScript3, menuMessageScript4, menuMessageScript5,
+    menuMessageScript6, menuMessageScript7, menuMessageScript8, menuMessageScript9, menuMessageScript10, menuMessageScript11,
+    menuMessageScript12, menuMessageScript13, menuMessageScript14, menuMessageScript15, menuMessageScript16, menuMessageScript17,
+    menuMessageScript18, menuMessageScript19, menuMessageScript20, menuMessageScript21, menuMessageScript22, menuMessageScript23,
+    menuMessageScript24, menuMessageScript25, menuMessageScript26, menuMessageScript27, menuMessageScript28, menuMessageScript29,
+    menuMessageScript30, menuMessageScript31, menuMessageScript32, menuMessageScript33, menuMessageScript34, menuMessageScript35,
+    menuMessageScript36, menuMessageScript37, menuMessageScript38, menuMessageScript39, menuMessageScript40, menuMessageScript41,
+    menuMessageScript42, menuMessageScript43, menuMessageScript44, menuMessageScript45, menuMessageScript46, menuMessageScript47,
+    menuMessageScript48, menuMessageScript49, menuMessageScript50, menuMessageScript51, menuMessageScript52, menuMessageScript53,
+    menuMessageScript54, menuMessageScript55, menuMessageScript56, menuMessageScript57, menuMessageScript58, menuMessageScript59,
+    menuMessageScript60, menuMessageScript61, menuMessageScript62, menuMessageScript63, menuMessageScript64, menuMessageScript65,
+    menuMessageScript66, menuMessageScript67, menuMessageScript68, menuMessageScript69, menuMessageScript70, menuMessageScript71,
+    menuMessageScript72, menuMessageScript73, menuMessageScript74, menuMessageScript75, menuMessageScript76, menuMessageScript77,
+    menuMessageScript78, menuMessageScript79, menuMessageScript80, menuMessageScript81, menuMessageScript82, menuMessageScript83,
+    menuMessageScript84, menuMessageScript85, menuMessageScript86, menuMessageScript87, menuMessageScript88, menuMessageScript89,
+    menuMessageScript90, menuMessageScript91, menuMessageScript92, menuMessageScript93, menuMessageScript94, menuMessageScript95,
+    menuMessageScript96, menuMessageScript97, menuMessageScript98, menuMessageScript99, menuMessageScript100, menuMessageScript101,
+    menuMessageScript102, menuMessageScript103, menuMessageScript104, menuMessageScript105, menuMessageScript106, menuMessageScript107,
+    menuMessageScript108, menuMessageScript109, menuMessageScript110, menuMessageScript111, menuMessageScript112, menuMessageScript113,
+    menuMessageScript114, menuMessageScript115, menuMessageScript116, menuMessageScript117, menuMessageScript118, menuMessageScript119,
+    menuMessageScript120, menuMessageScript121, menuMessageScript122, menuMessageScript123, menuMessageScript124, menuMessageScript125,
+    menuMessageScript126, menuMessageScript127, menuMessageScript128, menuMessageScript129, menuMessageScript130, menuMessageScript131,
+    menuMessageScript132, menuMessageScript133, menuMessageScript134, menuMessageScript135, menuMessageScript136, menuMessageScript137,
+    menuMessageScript138, menuMessageScript139, menuMessageScript140, menuMessageScript141, menuMessageScript142, menuMessageScript143,
+    menuMessageScript144, menuMessageScript145, menuMessageScript146, menuMessageScript147, menuMessageScript148, menuMessageScript149,
+    menuMessageScript150, menuMessageScript151, menuMessageScript152, menuMessageScript153, menuMessageScript154, menuMessageScript155,
+    menuMessageScript156, menuMessageScript157, menuMessageScript158, menuMessageScript159, menuMessageScript160, menuMessageScript161,
+    menuMessageScript162, menuMessageScript163, menuMessageScript164, menuMessageScript165, menuMessageScript166, menuMessageScript167,
+    menuMessageScript168, menuMessageScript169, menuMessageScript170, menuMessageScript171, menuMessageScript172, menuMessageScript173,
+    menuMessageScript174, menuMessageScript175, menuMessageScript176, menuMessageScript177, menuMessageScript178, menuMessageScript179,
+    menuMessageScript180, menuMessageScript181, menuMessageScript182, menuMessageScript183, menuMessageScript184, menuMessageScript185,
+    menuMessageScript186, menuMessageScript187, menuMessageScript188, menuMessageScript189, menuMessageScript190, menuMessageScript191,
+    menuMessageScript192, menuMessageScript193, menuMessageScript194, menuMessageScript195, menuMessageScript196, menuMessageScript197,
+    menuMessageScript198, menuMessageScript199, menuMessageScript200, menuMessageScript201, menuMessageScript202, menuMessageScript203,
+    menuMessageScript204, menuMessageScript205, menuMessageScript206, menuMessageScript207, menuMessageScript208, menuMessageScript209,
+    menuMessageScript210, menuMessageScript211, menuMessageScript212, menuMessageScript213, menuMessageScript214, menuMessageScript215,
+    menuMessageScript216, menuMessageScript217, menuMessageScript218, menuMessageScript219, menuMessageScript220, menuMessageScript221,
+    menuMessageScript222, menuMessageScript223, menuMessageScript224, menuMessageScript225, menuMessageScript226, menuMessageScript227,
+    menuMessageScript228, menuMessageScript229, menuMessageScript230, menuMessageScript231, menuMessageScript232, menuMessageScript233,
+    menuMessageScript234, menuMessageScript235, menuMessageScript236, menuMessageScript237, menuMessageScript238, menuMessageScript239,
+    menuMessageScript240, menuMessageScript241, menuMessageScript242, menuMessageScript243, menuMessageScript244, menuMessageScript245,
+    menuMessageScript246, menuMessageScript247, menuMessageScript248, menuMessageScript249, menuMessageScript250, menuMessageScript251,
+    menuMessageScript252, menuMessageScript253, menuMessageScript254, menuMessageScript255, menuMessageScript256, menuMessageScript257,
+    menuMessageScript258, menuMessageScript259, menuMessageScript260, menuMessageScript261, menuMessageScript262, menuMessageScript263,
+    menuMessageScript264, menuMessageScript265, menuMessageScript266, menuMessageScript267, menuMessageScript268, menuMessageScript269,
+    menuMessageScript270, menuMessageScript271, menuMessageScript272, menuMessageScript273, menuMessageScript274, menuMessageScript275,
+    menuMessageScript276, menuMessageScript277, menuMessageScript278, menuMessageScript279, menuMessageScript280, menuMessageScript281,
+    menuMessageScript282, menuMessageScript283, menuMessageScript284, menuMessageScript285, menuMessageScript286, menuMessageScript287,
+    menuMessageScript288, menuMessageScript289, menuMessageScript290, menuMessageScript291, menuMessageScript292, menuMessageScript293,
+    menuMessageScript294, menuMessageScript295, menuMessageScript296, menuMessageScript297, menuMessageScript298, menuMessageScript299,
+    menuMessageScript300, menuMessageScript301, menuMessageScript302, menuMessageScript303, menuMessageScript304, menuMessageScript305,
+    menuMessageScript306, menuMessageScript307, menuMessageScript308, menuMessageScript309, menuMessageScript310, menuMessageScript311,
+    menuMessageScript312, menuMessageScript313, menuMessageScript314, menuMessageScript315, menuMessageScript316, menuMessageScript317,
+    menuMessageScript318, menuMessageScript319, menuMessageScript320, menuMessageScript321, menuMessageScript322, menuMessageScript323,
+    menuMessageScript324, menuMessageScript325, menuMessageScript326, menuMessageScript327, menuMessageScript328, menuMessageScript329,
+    menuMessageScript330, menuMessageScript331, menuMessageScript332, menuMessageScript333, menuMessageScript334, menuMessageScript335,
+    menuMessageScript336, menuMessageScript337, menuMessageScript338, menuMessageScript339, menuMessageScript340, menuMessageScript341,
+    menuMessageScript342, menuMessageScript343, menuMessageScript344, menuMessageScript345, menuMessageScript346, menuMessageScript347,
+    menuMessageScript348, menuMessageScript349, menuMessageScript350, menuMessageScript351, menuMessageScript352, menuMessageScript353,
+    menuMessageScript354, menuMessageScript355, menuMessageScript356, menuMessageScript357, menuMessageScript358, menuMessageScript359,
+    menuMessageScript360, menuMessageScript361, menuMessageScript362, menuMessageScript363, menuMessageScript364, menuMessageScript365,
+    menuMessageScript366, menuMessageScript367, menuMessageScript368, menuMessageScript369, menuMessageScript370, menuMessageScript371,
+    menuMessageScript372, menuMessageScript373, menuMessageScript374, menuMessageScript375, menuMessageScript376, menuMessageScript377,
+    menuMessageScript378, menuMessageScript379, menuMessageScript380, menuMessageScript381, menuMessageScript382, menuMessageScript383,
+    menuMessageScript384, menuMessageScript385, menuMessageScript386, menuMessageScript387, menuMessageScript388, menuMessageScript389,
+    menuMessageScript390, menuMessageScript391, menuMessageScript392, menuMessageScript393, menuMessageScript394, menuMessageScript395,
+    menuMessageScript396, menuMessageScript397, menuMessageScript398, menuMessageScript399, menuMessageScript400, menuMessageScript401,
+    menuMessageScript402, menuMessageScript403, menuMessageScript404, menuMessageScript405, menuMessageScript406, menuMessageScript407,
+    menuMessageScript408, menuMessageScript409, menuMessageScript410, menuMessageScript411, menuMessageScript412, menuMessageScript413,
+    menuMessageScript414, menuMessageScript415, menuMessageScript416, menuMessageScript417, menuMessageScript418, menuMessageScript419,
+    menuMessageScript420, menuMessageScript421, menuMessageScript422, menuMessageScript423, menuMessageScript424, menuMessageScript425,
+    menuMessageScript426, menuMessageScript427, menuMessageScript428, menuMessageScript429, menuMessageScript430, menuMessageScript431,
+    menuMessageScript432, menuMessageScript433, menuMessageScript434, menuMessageScript435, menuMessageScript436, menuMessageScript437,
+    menuMessageScript438, menuMessageScript439, menuMessageScript440, menuMessageScript441, menuMessageScript442, menuMessageScript443,
+    menuMessageScript444, menuMessageScript445, menuMessageScript446, menuMessageScript447, menuMessageScript448, menuMessageScript449,
+    menuMessageScript450, menuMessageScript451, menuMessageScript452, menuMessageScript453, menuMessageScript454, menuMessageScript455,
+    menuMessageScript456, menuMessageScript457, menuMessageScript458, menuMessageScript459, menuMessageScript460, menuMessageScript461,
+    menuMessageScript462, menuMessageScript463, menuMessageScript464, menuMessageScript465, menuMessageScript466, menuMessageScript467,
+    menuMessageScript468, menuMessageScript469, menuMessageScript470, menuMessageScript471, menuMessageScript472, menuMessageScript473,
+    menuMessageScript474, menuMessageScript475, menuMessageScript476, menuMessageScript477, menuMessageScript478, menuMessageScript479,
+    menuMessageScript480, menuMessageScript481, menuMessageScript482, menuMessageScript483, menuMessageScript484, menuMessageScript485,
+    menuMessageScript486, menuMessageScript487, menuMessageScript488, menuMessageScript489, menuMessageScript490, menuMessageScript491,
+    menuMessageScript492, menuMessageScript493, menuMessageScript494, menuMessageScript495, menuMessageScript496, menuMessageScript497,
+    menuMessageScript498, menuMessageScript499, menuMessageScript500, menuMessageScript501, menuMessageScript502, menuMessageScript503,
+    menuMessageScript504, menuMessageScript505, menuMessageScript506, menuMessageScript507, menuMessageScript508, menuMessageScript509,
+    menuMessageScript510, menuMessageScript511, menuMessageScript512, menuMessageScript513, menuMessageScript514, menuMessageScript515,
+    menuMessageScript516, menuMessageScript517, menuMessageScript518, menuMessageScript519, menuMessageScript520, menuMessageScript521,
+    menuMessageScript522, menuMessageScript523, menuMessageScript524, menuMessageScript525, menuMessageScript526, menuMessageScript527,
+    menuMessageScript528, menuMessageScript529, menuMessageScript530, menuMessageScript531, menuMessageScript532, menuMessageScript533,
+    menuMessageScript534, menuMessageScript535, menuMessageScript536, menuMessageScript537, menuMessageScript538, menuMessageScript539,
+    menuMessageScript540, menuMessageScript541, menuMessageScript542, menuMessageScript543, menuMessageScript544, menuMessageScript545,
+    menuMessageScript546, menuMessageScript547, menuMessageScript548, menuMessageScript549, menuMessageScript550, menuMessageScript551,
+    menuMessageScript552, menuMessageScript553, menuMessageScript554, menuMessageScript555, menuMessageScript556, menuMessageScript557,
+    menuMessageScript558, menuMessageScript559, menuMessageScript560, menuMessageScript561, menuMessageScript562, menuMessageScript563,
+    menuMessageScript564, menuMessageScript565, menuMessageScript566, menuMessageScript567, menuMessageScript568, menuMessageScript569,
+    menuMessageScript570, menuMessageScript571, menuMessageScript572, menuMessageScript573, menuMessageScript574, menuMessageScript575,
+    menuMessageScript576, menuMessageScript577, menuMessageScript578, menuMessageScript579, menuMessageScript580, menuMessageScript581,
+    menuMessageScript582, menuMessageScript583, menuMessageScript584, menuMessageScript585, menuMessageScript586, menuMessageScript587,
+    menuMessageScript588, menuMessageScript589, menuMessageScript590, menuMessageScript591, menuMessageScript592, menuMessageScript593,
+    menuMessageScript594, menuMessageScript595, menuMessageScript596, menuMessageScript597, menuMessageScript598, menuMessageScript599,
+    menuMessageScript600, menuMessageScript601, menuMessageScript602, menuMessageScript603, menuMessageScript604, menuMessageScript605,
+    menuMessageScript606, menuMessageScript607, menuMessageScript608, menuMessageScript609, menuMessageScript610, menuMessageScript611,
+    menuMessageScript612, menuMessageScript613, menuMessageScript614, menuMessageScript615, menuMessageScript616, menuMessageScript617,
+    menuMessageScript618, menuMessageScript619, menuMessageScript620, menuMessageScript621, menuMessageScript622, menuMessageScript623,
+    menuMessageScript624, menuMessageScript625, menuMessageScript626, menuMessageScript627, menuMessageScript628, menuMessageScript629,
+    menuMessageScript630, menuMessageScript631, menuMessageScript632, menuMessageScript633, menuMessageScript634, menuMessageScript635,
+    menuMessageScript636, menuMessageScript637, menuMessageScript638, menuMessageScript639, menuMessageScript640,
 };
 
 u16 lbl_2_data_1F3A0[8] = {
