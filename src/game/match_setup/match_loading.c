@@ -139,8 +139,8 @@ MatchFileDescriptor CommonUIFiles_inGame[0x3E] = {
 static MatchFileDescriptor MinigameCommonFiles_matchLoading[5] = {
     { ASSET_PROP_COIN },
     { ASSET_PROP_BALL_SHADOW },
-    { ASSET_TEXT_TEXT_STRINGS_23 },
-    { ASSET_TEXT_TEXT_STRINGS_168 },
+    { ASSET_TEXT_MATCH },
+    { ASSET_TEXT_PRACTICE },
     { ASSET_PROP_PITCHING_MACHINE },
 };
 

@@ -73,7 +73,7 @@ static MatchFileDescriptor relFileTable[3] = {
 
 static MatchFileDescriptor textFileTable[3] = {
     { ASSET_TEX_MENU_FONT_PAGES },
-    { ASSET_TEXT_TEXT_STRINGS_790_MENUS },
+    { ASSET_TEXT_MENUS },
     { ASSET_TEX_CONTROLLER_BUTTON_ICONS },
 };
 

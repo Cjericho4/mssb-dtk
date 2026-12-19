@@ -1126,3 +1126,9 @@ char/shared/handpose_event_set_26.dat	aram/char/shared/handpose_event_set_26.dat
 char/shared/handpose_event_set_27.dat	aram/char/shared/handpose_event_set_27.dat	-	file is in the ARAM chunk (rel 1): aram/ folder; macro keeps the ARAM_ASSET_ prefix
 char/shared/handpose_event_set_28.dat	aram/char/shared/handpose_event_set_28.dat	-	file is in the ARAM chunk (rel 1): aram/ folder; macro keeps the ARAM_ASSET_ prefix
 tex/loading_tip_hit_the_ball_onto_the_star_piranha_p.dat	tex/loading_tip_hit_the_ball_onto_the_star_piranha_plant.dat	-	name was truncated
+text/text_strings_790_menus.dat	text/menus.dat	-	bank 0 TEXT_BANK_MENUS, loaded at boot (rel_loader.c); the number was the string count
+text/text_strings_11.dat	text/test.dat	-	bank 1 TEXT_BANK_TEST (mb_subfunc.c testTextFileDescriptor); the number was the string count
+text/text_strings_954.dat	text/challenge_dialogue.dat	-	bank 4 TEXT_BANK_CHALLENGE, Challenge dialogue scripts; the number was the string count
+text/text_strings_599.dat	text/records.dat	-	bank 2 TEXT_BANK_RECORDS (dictionary.c, Records screen); the number was the string count
+text/text_strings_23.dat	text/match.dat	-	bank 6 TEXT_BANK_MATCH (match_loading.c); the number was the string count
+text/text_strings_168.dat	text/practice.dat	-	bank 5 TEXT_BANK_PRACTICE (practice files); the number was the string count

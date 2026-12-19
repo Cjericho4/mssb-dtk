@@ -144,7 +144,7 @@ u32 recordsBookTexturesFileDescriptor[4] = {
 };
 
 u32 RecordsBookFiles[2][4] = {
-    { ASSET_TEXT_TEXT_STRINGS_599 },
+    { ASSET_TEXT_RECORDS },
     { ASSET_PROP_CHALLENGE_MAP_TOADSWORTH },
 };
 

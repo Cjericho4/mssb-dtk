@@ -39,7 +39,7 @@ extern void mm_LoadModelAsset(s32, s32, s32, s32, s32);
 static const f32 lbl_3_rodata_3E50 = 0.5f;
 // ARAM file descriptors; only [1] (the packed model file) is loaded.
 static MatchFileDescriptor practiceModelFiles[2] = {
-    { ASSET_TEXT_TEXT_STRINGS_168 },
+    { ASSET_TEXT_PRACTICE },
     { ASSET_PROP_PITCHING_MACHINE },
 };
 

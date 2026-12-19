@@ -10,20 +10,20 @@ A mode loads a bank file with `ARAMTransfer`, `relocateTextBank` turns its strin
 
 | index | `TEXT_BANK_x` | file | loaded by |
 |---|---|---|---|
-| 0 | `MENUS` | `text/text_strings_790_menus.dat` | `rel_loader.c` at boot; stays loaded |
-| 1 | `TEST` | `text/text_strings_11.dat` | `mb_subfunc.c` (`testTextFileDescriptor`) |
-| 2 | `RECORDS` | `text/text_strings_599.dat` | the Records book (`dictionary.c`) and Records screen (`records_screen.c`) |
+| 0 | `MENUS` | `text/menus.dat` | `rel_loader.c` at boot; stays loaded |
+| 1 | `TEST` | `text/test.dat` | `mb_subfunc.c` (`testTextFileDescriptor`) |
+| 2 | `RECORDS` | `text/records.dat` | the Records book (`dictionary.c`) and Records screen (`records_screen.c`) |
 | 3 | - | - | nothing in the decomp |
-| 4 | `CHALLENGE` | `text/text_strings_954.dat` | `challenge_loadDialogueTextTask` (`challenge_script.c`) |
-| 5 | `PRACTICE` | `text/text_strings_168.dat` | `practice_simulation.c` |
-| 6 | `MATCH` | `text/text_strings_23.dat` | `match_loading.c` |
+| 4 | `CHALLENGE` | `text/challenge_dialogue.dat` | `challenge_loadDialogueTextTask` (`challenge_script.c`) |
+| 5 | `PRACTICE` | `text/practice.dat` | `practice_simulation.c` |
+| 6 | `MATCH` | `text/match.dat` | `match_loading.c` |
 | 7 | `MENUS_SHIFTED` | - | `initTextRendering`: bank 0's string array viewed as a bank, so its string `i` is bank 0's string `i + 1` |
 | 8-11 | `FONT` + style | - | the fonts' texture pages |
 | 12- | `ICON` | - | the `TEXT_CODE_ICON` textures |
 
 Bank 0's first strings are engine tables, not text: string 1 holds the digit glyphs (`screenTextArray.digitGlyphs`), string 5 the first glyph cell the metrics cover, and string 7 the glyph remap table that `initTextRendering` copies into `glyphRemapTable`.
 
-The number after `text_strings_` in a file name is its string count. Better file names are a proposal (see "Open questions").
+The files are named after what loads them. They were named `text_strings_<count>` before, after their string count; `docs/asset_renames_2026-12.tsv` maps the old names.
 
 ## Text IDs
 
@@ -149,7 +149,6 @@ The header's enum lists every opcode with its effect.
 
 ## Open questions
 
-- **Bank file names.** `text_strings_<count>` names files by size. The table above gives each file's loader; `text/menus`, `text/test`, `text/records`, `text/challenge_dialogue`, `text/practice` and `text/match` would follow `docs/naming.md`.
 - **Accents.** `MSG_SHOW_ACCENT` animates one of three pieces of a window (kinds 0, 1 and 2; 3 acts as 2). What they look like is not known from the code.
 - **Portrait ids 6-9** and the yes/no prompt styles (`lbl_2_data_38CC`).
 - **Text ID names.** Bank 0 strings `charID + 8` are per-character strings (Star progression menu, Records); `starRankTextIDs`, `practiceMenu_subMenuTextIds` and `practiceGuidedMessage_textIds` are text ID tables already named. A per-bank enum of text IDs would need each ID's meaning from code, not from the file's contents.

@@ -33,7 +33,7 @@ typedef struct {
 
 MatchFileDescriptor menuBarsFileDescriptorRecordsScreen = { ASSET_TEX_MENU_BARS_AND_CURSORS };
 
-MatchFileDescriptor recordsScreenTextFileDescriptor = { ASSET_TEXT_TEXT_STRINGS_599 };
+MatchFileDescriptor recordsScreenTextFileDescriptor = { ASSET_TEXT_RECORDS };
 
 char lbl_2_data_20C10[4][10] = { "none", "bronze", "silver", "gold" };
 

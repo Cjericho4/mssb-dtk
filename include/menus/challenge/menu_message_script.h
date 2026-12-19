@@ -9,7 +9,7 @@
 // the opcode word under pc while they wait and restore it from savedOpcode when they finish.
 //
 // Every text operand is a string index in the bank that menuMessage_init selected (always
-// TEXT_BANK_CHALLENGE, text/text_strings_954.dat). See docs/text.md.
+// TEXT_BANK_CHALLENGE, text/challenge_dialogue.dat). See docs/text.md.
 //
 // Window 0 is the main dialogue window and window 1 the second one. A window shows its text
 // through a text channel in the Challenge board scene (challenge_board.c).

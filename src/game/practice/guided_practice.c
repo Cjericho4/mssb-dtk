@@ -500,7 +500,7 @@ s16 practiceGuidedMessage_textIds[16][2][3] = {
 };
 
 u8 PracticeScreenFiles[32] = {
-    ASSET_BYTES(ASSET_TEXT_TEXT_STRINGS_168),
+    ASSET_BYTES(ASSET_TEXT_PRACTICE),
     ASSET_BYTES(ASSET_PROP_PITCHING_MACHINE),
 };
 

@@ -155,7 +155,7 @@ E(u8, CHAR_ID) lbl_80109038[10] = {
     CHAR_ID_WARIO, CHAR_ID_WALUIGI, CHAR_ID_BIRDO, CHAR_ID_MARIO,
 };
 
-u32 testTextFileDescriptor[4] = { ASSET_TEXT_TEXT_STRINGS_11 };
+u32 testTextFileDescriptor[4] = { ASSET_TEXT_TEST };
 
 u8 battingOrderPriorityPositions[2][4][5] = {
     {
