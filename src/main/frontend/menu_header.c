@@ -21,34 +21,7 @@
 // Record 5 (layout element 0xF0) is the title: a texture, which load_Icon takes from
 // frame titleFrame of element 0xEF. The ticker strings are the only font text here.
 
-// The menu header's state; byte 0 is the current menu screen.
-typedef struct MenuNumber {
-    /* 0x00 */ u8 screen;            // MenuHeaderScreen, index into menuHeaderScreens
-    /* 0x01 */ u8 prevScreen;        // screen as of the header's last frame
-    /* 0x02 */ u8 prevUnk3;          // unk3 as of the header's last frame
-    /* 0x03 */ u8 unk3;
-    /* 0x04 */ u8 unk4;              // set once record 0's open animation has been restarted
-    /* 0x05 */ u8 closeRequest;      // set by other screens: play the header's close animation
-    /* 0x06 */ u8 unk6;              // header animation: 0 idle, 1 and 2 play record 0 back/forward
-    /* 0x07 */ u8 unk7;              // set once the unk6 animation has started
-    /* 0x08 */ u8 label;
-    /* 0x09 */ u8 prevLabel;
-    /* 0x0A */ s8 textBlocks[TICKER_MAX];    // ScreenText block per ticker string, -1 = none
-    /* 0x14 */ u8 tickerCount;
-    /* 0x15 */ u8 tickerCurrent;
-    /* 0x16 */ u8 tickerSlots[TICKER_MAX];   // ticker strings still scrolling out, TICKER_SLOT_FREE = none
-    /* 0x20 */ u8 tickerState;       // 0 opening, 1 waiting, 2 scrolling
-    /* 0x21 */ u8 unk21;
-    /* 0x22 */ u8 unk22;
-    /* 0x23 */ u8 tickerOpening;     // the ticker's open animation is playing
-    /* 0x24 */ u8 closing;           // the close animation is playing
-    /* 0x25 */ u8 closed;            // the close animation has finished: remove the header
-    /* 0x26 */ u8 removeNow;         // set by other screens to remove the header at once
-    /* 0x27 */ u8 unk27;             // set at creation: the first screen change shows label in both label records
-} MenuNumber; // size 0x28
-
 extern MenuNumber menuNumber;
-extern MenuScreenInfo menuHeaderScreens[];
 
 #define REC(node, h) ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + (h)].object)
 #define REC_AT(node, base, i) ((UIRecord *)graphicsRelatedArray[((MenuScene *)(node))->firstHandle + (base) + (i)].object)
@@ -88,6 +61,102 @@ UIRecordDescriptor lbl_800FEB30[34] = {
     { 1, 0xE4, { 0 }, 0xFFFFFFFF, 0, 3, 19, 1, { 0 }, 1, 0 },
     { 1, 0xE4, { 0 }, 0xFFFFFFFF, 0, 3, 20, 1, { 0 }, 1, 0 },
     { UI_DESC_END, 0, { 0 }, 0x00000000, 0, 0, 0, 0, { 0 }, 0, 0 },
+};
+
+MenuScreenInfo menuHeaderScreens[] = {
+    { 0, 0, 0, 0, 2, 241, 245, 1 },
+    { 0, 1, 0, 0, 3, 245, 252, 1 },
+    { 0, 1, 0, 0, 3, 437, 446, 1 },
+    { 0, 4, 0, 0, 2, 420, 426, 1 },
+    { 0, 4, 0, 0, 5, 252, 258, 1 },
+    { 0, 2, 0, 0, 2, 258, 261, 1 },
+    { 0, 20, 0, 0, 2, 261, 270, 1 },
+    { 0, 36, 0, 0, 1, 270, 278, 1 },
+    { 0, 32, 0, 0, 2, 285, 288, 1 },
+    { 0, 36, 0, 0, 0, 278, 285, 1 },
+    { 0, 8, 0, 0, 2, 401, 404, 1 },
+    { 1, 33, 1, 1, 2, NO_TICKER, 65535, 0 },
+    { 1, 7, 1, 1, 2, 335, 336, 0 },
+    { 1, 0, 1, 1, 2, 336, 339, 1 },
+    { 1, 34, 1, 1, 2, 339, 340, 0 },
+    { 1, 34, 1, 1, 1, 340, 341, 0 },
+    { 1, 33, 1, 1, 2, NO_TICKER, 65535, 0 },
+    { 1, 35, 1, 1, 2, 372, 373, 1 },
+    { 1, 34, 1, 1, 2, 373, 374, 1 },
+    { 1, 1, 1, 1, 4, 341, 345, 1 },
+    { 1, 20, 1, 1, 2, 351, 354, 1 },
+    { 1, 36, 1, 1, 1, 354, 362, 1 },
+    { 1, 4, 1, 1, 2, 345, 351, 1 },
+    { 1, 5, 1, 1, 2, NO_TICKER, 65535, 0 },
+    { 1, 8, 1, 1, 2, NO_TICKER, 65535, 0 },
+    { 1, 9, 1, 1, 2, NO_TICKER, 65535, 0 },
+    { 1, 28, 1, 1, 2, NO_TICKER, 65535, 0 },
+    { 1, 36, 1, 1, 0, 362, 369, 1 },
+    { 1, 32, 1, 1, 2, 369, 372, 1 },
+    { 1, 8, 1, 1, 2, 404, 408, 1 },
+    { 1, 19, 1, 1, 1, 418, 419, 0 },
+    { 1, 28, 1, 1, 2, 419, 420, 0 },
+    { 1, 11, 1, 1, 0, 374, 378, 1 },
+    { 1, 18, 1, 1, 2, 378, 382, 1 },
+    { 1, 31, 1, 1, 2, 382, 385, 1 },
+    { 1, 11, 1, 1, 0, 385, 389, 1 },
+    { 1, 7, 1, 1, 2, 436, 437, 0 },
+    { 1, 18, 1, 1, 2, 389, 392, 1 },
+    { 1, 31, 1, 1, 2, 392, 395, 1 },
+    { 1, 35, 1, 1, 0, 395, 396, 0 },
+    { 1, 35, 1, 1, 0, 396, 397, 0 },
+    { 1, 35, 1, 1, 0, 397, 398, 0 },
+    { 1, 35, 1, 1, 0, 398, 399, 0 },
+    { 1, 34, 1, 1, 0, 399, 400, 0 },
+    { 1, 34, 1, 1, 0, 400, 401, 0 },
+    { 1, 35, 1, 1, 0, 408, 409, 0 },
+    { 2, 11, 2, 2, 2, 426, 431, 1 },
+    { 2, 11, 2, 2, 2, 288, 293, 1 },
+    { 2, 18, 2, 2, 2, 322, 326, 1 },
+    { 2, 5, 2, 2, 2, NO_TICKER, 65535, 0 },
+    { 2, 31, 2, 2, 2, 326, 329, 1 },
+    { 3, 12, 3, 3, 2, 301, 302, 0 },
+    { 3, 11, 3, 3, 2, 431, 436, 1 },
+    { 3, 11, 3, 3, 2, 302, 307, 1 },
+    { 3, 7, 3, 3, 2, 436, 446, 0 },
+    { 3, 18, 3, 3, 2, 329, 332, 1 },
+    { 3, 31, 3, 3, 2, 332, 335, 1 },
+    { 3, 18, 3, 3, 2, 409, 412, 1 },
+    { 3, 31, 3, 3, 2, 412, 415, 1 },
+    { 3, 18, 3, 3, 0, 415, 418, 1 },
+    { 4, 13, 4, 4, 2, 307, 308, 0 },
+    { 4, 14, 4, 4, 2, 308, 309, 0 },
+    { 4, 11, 4, 4, 2, 309, 313, 1 },
+    { 4, 22, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 23, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 22, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 23, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 24, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 25, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 22, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 23, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 24, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 25, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 22, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 23, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 24, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 25, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 22, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 23, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 24, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 25, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 22, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 4, 23, 4, 4, 2, NO_TICKER, 65535, 0 },
+    { 5, 6, 5, 5, 2, 313, 314, 0 },
+    { 5, 29, 5, 5, 2, 314, 315, 0 },
+    { 5, 15, 5, 5, 1, 316, 317, 0 },
+    { 5, 15, 5, 5, 1, 317, 318, 0 },
+    { 5, 16, 5, 5, 1, 318, 319, 0 },
+    { 5, 17, 5, 5, 1, 320, 321, 0 },
+    { 5, 17, 5, 5, 1, 319, 320, 0 },
+    { 5, 29, 5, 5, 2, 317, 318, 0 },
+    { 7, 3, 7, 7, 2, 321, 322, 0 },
+    { 6, 21, 6, 6, 2, NO_TICKER, 65535, 0 },
 };
 
 void fn_800531D0(DrawingSceneStruct *node) {

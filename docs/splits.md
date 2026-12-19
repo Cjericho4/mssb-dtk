@@ -3154,3 +3154,53 @@ Objdiff excludes common symbols. The DOL and menus conversions remove
 346,960 and 3,345,040 bytes from its denominator. The latter includes
 the 1,669,372 bytes previously scored for the workspace. Compare reports
 on the same ranges. Check the BSS addresses separately from the hashes.
+
+## 2026-12-19 — Character, menu, audio and viewer data
+
+The ranges below exclude the end address. The REL offsets are relative
+to the specified section. These groups reproduce the layout. Some may
+span more than one original source file.
+
+### DOL
+
+| Source | Range | Evidence |
+|---|---|---|
+| `main/team_management/character_tables.c` | `.data 0x800E8300–0x800E8AA4`, `.rodata 0x800E63A0–0x800E6550` | See the field counts below. |
+| `main/model/stadium_lights.c` | `.data 0x800F7478–0x800F76E0` | `model.c` reads 14 sets. Each has four 10-byte inputs to `characterLightingRelated` and one ambient color. This does not resolve the output storage at 0x80367318. |
+| `main/frontend/menu_header.c` | Extend `.data` from 0x800FEF70 to 0x800FF540 | The screen number selects one of 93 16-byte descriptors after the UI list. |
+| `Musyx/synth_dbtab.c` | `.data 0x80112C40–0x801133C8` | `synth_dbtab.h` declares 194 halfwords, 1024 bytes and 129 floats. The last array takes 0x204 bytes. Leave the next 24 bytes unassigned. |
+| `main/frontend/menu_state.c` | `.bss 0x8034E478–0x8034E9A0` | The 0x50-byte file nodes have room for 16 entries before the 0x28-byte menu number. The stream table has only 15 entries. |
+| `main/model/animation_pools.c` | Extend `.bss` from 0x8037169C to 0x80371C30 | The scene state uses 0x1C bytes. The hand item queue uses the 0x578-byte extent of the ARAM view. The last 0x18 bytes have no known queue fields. |
+
+The two 54-entry character tables share the roster index. The Records
+screen maps 32 indices back to character IDs. Match transitions select
+triples. The game defaults start at 0x800E86FC. Use the existing
+`GameInitVariables`, `InningSettings` and `MenuControl` layouts. Preserve
+the nonzero bytes in fields with unknown roles.
+
+The 15 stream descriptors at 0x800E87B4 refer to the 15 paths in
+`.rodata`. The sound code reads the following volume bytes in pairs.
+Keep these tables with the character data. Separate objects align the
+defaults and descriptors to eight bytes and move their addresses by four.
+
+`fn_80064534` copies six groups of five records and two more groups of
+five. Each record has three words. The last group at 0x800E8A68 uses
+0x3C bytes, like the group at 0x800E8A2C. Its last word ends before
+0x800E8AA4. The next four bytes are zero. The file table starts at
+0x800E8AA8. The linker supplies the alignment here. This removes four
+bytes from the report total.
+
+### RELs
+
+| Source | Range | Evidence |
+|---|---|---|
+| `menus/camera_presets.c` | `.data 0x38E0–0x3BF8` | The camera reads 20 presets and three sets of six spring values. |
+| `menus/main_menu.c` | `.bss 0x20–0x3A0` | The screen advances a state byte. The existing allocation covers 0x380 bytes. |
+| `menus/text_744C8.c` | `.bss 0xA840–0xABC0` | The cursor code reads a word and the next array. The two allocations span 0x380 bytes as in the title screen. |
+| `menus/character_select/grid_state.c` | `.bss 0xF410–0x100B4` | The cursor block takes 0x58 bytes. Only offsets through 0x66 have known uses in the 0xC4C-byte CSS block. See the common allocation analysis above. |
+| `menus/captain_select/captain_state.c` | `.bss 0x100B8–0x1034C` | The select state, camera and light block precede four 0x64-byte buffers and 0x10 bytes of options state. |
+| `debug/viewer_state.c` | `.bss 0x47698–0x4BC30` | The 2D viewer reset covers the first 13 bytes of the 0x22D8-byte allocation. The listener, emitter and sound state precede a 0x21B8-byte selection block. Only its first 0x50 bytes have identified fields. |
+
+This updates the earlier instruction to leave 0xB644–0x1034C generated.
+Keep 0xB644–0xF410 and 0x100B4–0x100B8 generated. The physical
+extents do not establish the original common groups.

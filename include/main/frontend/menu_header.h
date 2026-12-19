@@ -71,6 +71,32 @@ typedef enum MenuHeaderScreen {
 #define TICKER_MAX 10
 #define NO_TICKER 0xFFFF
 
+// The menu header's state; byte 0 is the current menu screen.
+typedef struct MenuNumber {
+    /* 0x00 */ u8 screen;            // MenuHeaderScreen, index into menuHeaderScreens
+    /* 0x01 */ u8 prevScreen;        // screen as of the header's last frame
+    /* 0x02 */ u8 prevUnk3;          // unk3 as of the header's last frame
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u8 unk4;              // set once record 0's open animation has been restarted
+    /* 0x05 */ u8 closeRequest;      // set by other screens: play the header's close animation
+    /* 0x06 */ u8 unk6;              // header animation: 0 idle, 1 and 2 play record 0 back/forward
+    /* 0x07 */ u8 unk7;              // set once the unk6 animation has started
+    /* 0x08 */ u8 label;
+    /* 0x09 */ u8 prevLabel;
+    /* 0x0A */ s8 textBlocks[TICKER_MAX];    // ScreenText block per ticker string, -1 = none
+    /* 0x14 */ u8 tickerCount;
+    /* 0x15 */ u8 tickerCurrent;
+    /* 0x16 */ u8 tickerSlots[TICKER_MAX];   // ticker strings still scrolling out, TICKER_SLOT_FREE = none
+    /* 0x20 */ u8 tickerState;       // 0 opening, 1 waiting, 2 scrolling
+    /* 0x21 */ u8 unk21;
+    /* 0x22 */ u8 unk22;
+    /* 0x23 */ u8 tickerOpening;     // the ticker's open animation is playing
+    /* 0x24 */ u8 closing;           // the close animation is playing
+    /* 0x25 */ u8 closed;            // the close animation has finished: remove the header
+    /* 0x26 */ u8 removeNow;         // set by other screens to remove the header at once
+    /* 0x27 */ u8 unk27;             // set at creation: the first screen change shows label in both label records
+} MenuNumber; // size 0x28
+
 // One entry of menuHeaderScreens, indexed by MenuHeaderScreen.
 typedef struct MenuScreenInfo {
     /* 0x0 */ u16 category;    // 0 exhibition, 1 Challenge, 2 Toy Field, 3 minigames, 4 practice, 5 Records, 6 dictionary, 7 options; added to menuNumber.unk3 for record 6's frame

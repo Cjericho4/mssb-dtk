@@ -1,6 +1,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep02A8
 #define SQRT2_LINKAGE static
 #include "debug/sound_test.h"
+#include "debug/viewer_state.h"
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
@@ -40,47 +41,6 @@ typedef struct AudioLoaderTask {
     /*0x19*/ u8 fileIndex;
     /*0x1A*/ u8 callbackState;
 } AudioLoaderTask;
-
-typedef struct SndTestState {
-    /*0x00*/ u8 listener[0xC];
-    /*0x0C*/ SND_FVECTOR pos;
-    /*0x18*/ u8 pad18[4];
-    /*0x1C*/ SND_FVECTOR dir;
-    /*0x28*/ SND_FVECTOR heading;
-    /*0x34*/ u8 pad34[0xC];
-    /*0x40*/ SND_FVECTOR up;
-    /*0x4C*/ u8 pad4C[0x3C];
-    /*0x88*/ f32 volume;
-    /*0x8C*/ u8 pad8C[4];
-    /*0x90*/ u8 emitter[0x10];
-    /*0xA0*/ SND_FVECTOR emitPos;
-    /*0xAC*/ SND_FVECTOR emitDir;
-    /*0xB8*/ u8 padB8[4];
-    /*0xBC*/ f32 emitVolume;
-    /*0xC0*/ u8 padC0[0x20];
-    /*0xE0*/ u8 active;
-    /*0xE1*/ u8 padE1[3];
-} SndTestState; // size 0xE4
-
-typedef struct SndTestListenerParams {
-    /*0x00*/ f32 frontSurround;
-    /*0x04*/ f32 backSurround;
-    /*0x08*/ f32 soundSpeed;
-    /*0x0C*/ u8 volume;
-} SndTestListenerParams; // size 0x10
-
-typedef struct SndTestEmitterParams {
-    /*0x00*/ f32 maxDis;
-    /*0x04*/ f32 comp;
-    /*0x08*/ f32 maxVol;
-    /*0x0C*/ f32 minVol;
-    /*0x10*/ u16 fxid;
-} SndTestEmitterParams; // size 0x14
-
-extern SndTestListenerParams gSndTestListenerParams;
-extern SndTestEmitterParams gSndTestEmitterParams;
-extern SndTestState gSndTest;
-extern s8 lbl_1_common_bss_49A78[0x21B8];
 
 #define BUTTON_HELD_ADDR (*(u16 *)((u8 *)&g_PadInput + 0))
 #define BUTTON_PRESSED_ADDR (*(u16 *)((u8 *)&g_PadInput + 2))
@@ -1062,12 +1022,12 @@ void sndTestTopScreen(void) {
     E(u16, INPUT_BUTTON) pressed = BUTTON_PRESSED_ADDR;
 
     if (repeat & INPUT_BUTTON_UP) {
-        lbl_1_common_bss_49A78[0] = (lbl_1_common_bss_49A78[0] + 4) % 5;
+        lbl_1_common_bss_49A78.fields.loader = (lbl_1_common_bss_49A78.fields.loader + 4) % 5;
     } else if (repeat & INPUT_BUTTON_DOWN) {
-        lbl_1_common_bss_49A78[0] = (lbl_1_common_bss_49A78[0] + 6) % 5;
+        lbl_1_common_bss_49A78.fields.loader = (lbl_1_common_bss_49A78.fields.loader + 6) % 5;
     } else if (pressed & INPUT_BUTTON_A) {
-        currentDrawingItem->func = gSndTestLoaders[lbl_1_common_bss_49A78[0]];
-        lbl_1_common_bss_49A78[1] = 0;
+        currentDrawingItem->func = gSndTestLoaders[lbl_1_common_bss_49A78.fields.loader];
+        lbl_1_common_bss_49A78.fields.unk1 = 0;
     } else if (pressed & (INPUT_BUTTON_B | INPUT_BUTTON_START)) {
         gTopState = 0;
         gVoiceGroup = 0;
@@ -1095,9 +1055,9 @@ void sndTestInit(void) {
     s32 i;
 
     for (i = 0; i < 11; i++) {
-        ((s32 *)lbl_1_common_bss_49A78)[i + 9] = -1;
+        lbl_1_common_bss_49A78.fields.slots[i] = -1;
     }
-    ((s32 *)lbl_1_common_bss_49A78)[3] = -1;
+    lbl_1_common_bss_49A78.fields.unkC = -1;
     currentDrawingItem->func = sndTestTopScreen;
 }
 

@@ -68,6 +68,10 @@ common_bss_803C6714.s:
 common_bss_803C6724.s:
 	.bss        start:0x803C6724 end:0x803C6780 align:4 common
 
+main/team_management/character_tables.c:
+	.rodata     start:0x800E63A0 end:0x800E6550
+	.data       start:0x800E8300 end:0x800E8AA4
+
 main/system/main.c:
 	extab       start:0x80005600 end:0x80005630
 	extabindex  start:0x80006C60 end:0x80006CA8
@@ -171,6 +175,9 @@ main/file/character_files.c:
 	.data       start:0x800EFBE8 end:0x800F7478
 	.bss        start:0x8017E320 end:0x8017EB40
 	.sdata      start:0x803CB7E0 end:0x803CB7E8
+
+main/model/stadium_lights.c:
+	.data       start:0x800F7478 end:0x800F76E0
 
 main/model/objinit.c:
 	extab       start:0x80005B08 end:0x80005B40
@@ -444,7 +451,7 @@ main/frontend/menu_header.c:
 	extab       start:0x80006228 end:0x80006240
 	extabindex  start:0x80007E9C end:0x80007EC0
 	.text       start:0x800531D0 end:0x800542C4
-	.data       start:0x800FEB30 end:0x800FEF70
+	.data       start:0x800FEB30 end:0x800FF540
 
 main/frontend/game_setup_screen.c:
 	extab       start:0x80006240 end:0x80006278
@@ -1658,6 +1665,9 @@ Musyx/synth_ac.c:
 	.data       start:0x80112840 end:0x80112C40
 	.sdata2     start:0x803CD180 end:0x803CD198
 
+Musyx/synth_dbtab.c:
+	.data       start:0x80112C40 end:0x801133C8
+
 Musyx/synth_adsr.c:
 	.text       start:0x800D1CFC end:0x800D24BC
 	.sdata2     start:0x803CD198 end:0x803CD1C0
@@ -1756,6 +1766,9 @@ HVQM4/hvqm4dec.c:
 main/team_management/team_state.c:
 	.bss        start:0x803297E0 end:0x8034E478 align:4
 
+main/frontend/menu_state.c:
+	.bss        start:0x8034E478 end:0x8034E9A0 align:4
+
 main/team_management/roster_data.c:
 	.bss        start:0x8034E9A0 end:0x80354768 align:4
 
@@ -1766,7 +1779,7 @@ main/text/text_pools.c:
 	.bss        start:0x80366218 end:0x80367318 align:4
 
 main/model/animation_pools.c:
-	.bss        start:0x8036E548 end:0x8037169C
+	.bss        start:0x8036E548 end:0x80371C30
 
 Dolphin/Runtime/__mem.c:
 	.init       start:0x8000540C end:0x80005544

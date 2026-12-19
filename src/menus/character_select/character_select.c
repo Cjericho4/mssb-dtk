@@ -65,13 +65,6 @@ extern u8 lbl_803CBD24[];
 extern u8 lbl_803CB8D0[];
 
 extern E(s16, CHAR_ID) variantPairs[][5];
-typedef struct CharacterGridCursors {
-    u8 _00[0x20];
-    s32 grid[2];
-    u8 _28[0x4C - 0x28];
-    s32 _4C;
-    u8 _50[0x58 - 0x50];
-} CharacterGridCursors;
 extern CharacterGridCursors menuCursors;
 extern CssWork cssWork;
 extern u8 lbl_2_bss_100B4;

@@ -20,6 +20,7 @@
 #include "main/frontend/process_code_update.h"
 #include "menus/character_select/character_select.h"
 #include "menus/css_work.h"
+#include "menus/captain_select/captain_state.h"
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 
@@ -42,21 +43,6 @@ void *fn_8001CB10(void *arg0, int arg1);
 void fn_8001CCC8(void *arg0);
 
 extern u8 lbl_2_bss_10164[0x48];
-
-typedef struct {
-    /* 0x00 */ Mtx viewMtx;
-    /* 0x30 */ u16 unk30;
-    /* 0x32 */ u16 unk32;
-    /* 0x34 */ float unk34;
-    /* 0x38 */ float unk38;
-    /* 0x3C */ float unk3C;
-    /* 0x40 */ float unk40;
-    /* 0x44 */ float unk44;
-    /* 0x48 */ float unk48;
-    /* 0x4C */ float unk4C;
-    /* 0x50 */ float unk50;
-    /* 0x54 */ int unk54;
-} lbl_2_bss_1010C_t; // size: 0x58
 
 extern lbl_2_bss_1010C_t lbl_2_bss_1010C;
 extern float lbl_2_data_20F8[];

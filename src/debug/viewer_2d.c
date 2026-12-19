@@ -1,5 +1,6 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep0250
 #include "debug/viewer_2d.h"
+#include "debug/viewer_state.h"
 #define SQRT2_LINKAGE static
 #include "game/UnknownHomes_Game.h"
 #include "header_rep_data.h"
@@ -40,8 +41,6 @@ extern void fn_8003664C(u8 arg0, s32 arg1, u16 arg2, s32 arg3);
 extern u16 fn_80036824(u8 arg0, s32 arg1, s32 arg2);
 
 extern u8 lbl_80366158[0x30];
-extern u8 lbl_1_common_bss_47698[0x22D8];
-
 typedef struct DebugMenuState {
     /*0x00*/ s32 screen;
     /*0x04*/ s32 menuCursor;
@@ -187,9 +186,9 @@ void viewer2D_texViewer(void) {
     case 0:
         relocateTextBank(lbl_1_data_EA8);
         gTextBank = lbl_1_data_EA8 + 4;
-        *(u16 *)lbl_1_common_bss_47698 = 0;
-        clearBytes(lbl_1_common_bss_47698 + 2, 10);
-        lbl_1_common_bss_47698[0xC] = 0;
+        lbl_1_common_bss_47698.fields.unk0 = 0;
+        clearBytes(lbl_1_common_bss_47698.fields.unk2, sizeof(lbl_1_common_bss_47698.fields.unk2));
+        lbl_1_common_bss_47698.fields.unkC = 0;
         item->cursor = 0;
         gLoadIndex = 0;
         gTexturePage = 0;
@@ -555,9 +554,9 @@ void fn_1_8CD4(void) {
 
 // .text:0x00008C9C size:0x38
 void viewer2D_clearTextBuffer(void) {
-    *(u16 *)lbl_1_common_bss_47698 = 0;
-    clearBytes(lbl_1_common_bss_47698 + 2, 10);
-    lbl_1_common_bss_47698[0xC] = 0;
+    lbl_1_common_bss_47698.fields.unk0 = 0;
+    clearBytes(lbl_1_common_bss_47698.fields.unk2, sizeof(lbl_1_common_bss_47698.fields.unk2));
+    lbl_1_common_bss_47698.fields.unkC = 0;
 }
 
 // .text:0x00008B90 size:0x10C

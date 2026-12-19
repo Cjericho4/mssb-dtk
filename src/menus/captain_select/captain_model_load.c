@@ -36,9 +36,9 @@
 #include "Dolphin/GX/GXTransform.h"
 #include "Dolphin/stl.h"
 #include "menus/css_work.h"
+#include "menus/captain_select/captain_state.h"
 
 #define CAP_MODEL_COUNT 13
-#define CAP_PORT_COUNT 4
 #define BONE_SLOT_NONE 0xFFFF
 
 typedef struct {
@@ -47,15 +47,6 @@ typedef struct {
     /* 0x08 */ u32 _08;
     /* 0x0C */ u32 _0C;
 } ModelFileEntry; // size: 0x10
-
-/* One of the two draw buffers of a CapEntry. */
-typedef struct {
-    /* 0x00 */ void *buffer;
-    /* 0x04 */ ActRelatedEffect effect;
-    /* 0x60 */ s8 index;
-    /* 0x61 */ s8 _61;
-    /* 0x62 */ u8 _62[2];
-} CapBuffer; // size: 0x64
 
 typedef struct {
     /* 0x00 */ CapBuffer bufs[2];

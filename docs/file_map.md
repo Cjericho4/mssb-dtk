@@ -937,3 +937,22 @@ map as much as it would advance the decomp.
 | `text/text_pools.c` | med | Glyph remap capacity and text channels. |
 | `model/animation_pools.c` | high | Shared actor and animation state. |
 | `ui/ui_pools.c` | high | Handles, UI records and texture slots. |
+
+### Character and viewer data (2026-12-19)
+
+Use the paths relative to `src/` unless the path starts with `libs/`.
+See the corresponding entry in `docs/splits.md` for the limits of each layout.
+
+| File | Confidence | Use |
+|---|---|---|
+| `main/team_management/character_tables.c` | high | Character scales and indices, game defaults, audio stream descriptors and initial records. |
+| `main/model/stadium_lights.c` | high | Four lights and one ambient color per set. |
+| `main/frontend/menu_header.c` | high | Title and ticker descriptors for 93 screens. |
+| `main/frontend/menu_state.c` | med | Jukebox nodes and current screen. |
+| `main/model/animation_pools.c` | med | Also holds the scene state and hand item queue. |
+| `libs/Musyx/src/synth_dbtab.c` | high | Attenuation, scale index and volume tables. |
+| `menus/camera_presets.c` | high | Camera poses and spring values. |
+| `menus/main_menu.c`, `menus/text_744C8.c` | med | Menu state and cursor storage. |
+| `menus/character_select/grid_state.c` | med | Grid cursors and character select state. |
+| `menus/captain_select/captain_state.c` | med | Captain selection, camera, per-port buffers and options. |
+| `debug/viewer_state.c` | med | Viewer and sound test allocations. Large parts have no known fields. |

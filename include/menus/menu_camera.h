@@ -6,6 +6,17 @@
 #include "Dolphin/mtx.h"
 #include "menus/menu_work.h"
 
+typedef struct CamPreset {
+    /* 0x00 */ Vec eye;
+    /* 0x0C */ Vec target;
+    /* 0x18 */ f32 pitch;
+    /* 0x1C */ f32 yaw;
+    /* 0x20 */ f32 fov;
+} CamPreset;
+
+extern CamPreset menuCameraPresets[20];
+extern f32 menuCameraSpringParams[3][6];
+
 /* Fields of the menus work area (menuWork + 0x190000) owned by the menu camera.
  * Vec fields hold x, y, z at +0, +4, +8. */
 #define MENU_CAM_EYE                0x7608 /* Vec: current (spring-smoothed) eye */

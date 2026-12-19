@@ -88,6 +88,7 @@ menus/menu_utils.c:
 menus/main_menu.c:
 	.text       start:0x00001578 end:0x0000323C
 	.data       start:0x00000180 end:0x0000071C
+	.bss        start:0x00000020 end:0x000003A0
 
 menus/character_select/character_select.c:
 	.text       start:0x0000323C end:0x000112F4
@@ -130,6 +131,9 @@ menus/challenge/challenge_file_select.c:
 	.text       start:0x0001A1B4 end:0x0001A4C8
 	.rodata     start:0x00000690 end:0x000006E0
 	.data       start:0x00002B78 end:0x00002E40
+
+menus/camera_presets.c:
+	.data       start:0x000038E0 end:0x00003BF8
 
 menus/rep_06E0.c:
 	.rodata     start:0x000006E0 end:0x00000730
@@ -258,6 +262,7 @@ menus/captain_select/captain_select_overlay.c:
 menus/text_744C8.c:
 	.text       start:0x00073994 end:0x00076874
 	.data       start:0x0002B0F0 end:0x0002D920
+	.bss        start:0x0000A840 end:0x0000ABC0
 
 menus/text_76874.c:
 	.text       start:0x00076874 end:0x00078F78
@@ -323,6 +328,12 @@ menus/challenge/challenge_map_objects.c:
 	.rodata     start:0x00001028 end:0x000010C0
 	.data       start:0x000307F0 end:0x00030918
 	.bss        start:0x0000B640 end:0x0000B644
+
+menus/character_select/grid_state.c:
+	.bss        start:0x0000F410 end:0x000100B4 align:4
+
+menus/captain_select/captain_state.c:
+	.bss        start:0x000100B8 end:0x0001034C align:4
 
 menus/text_92394.c:
 	.text       start:0x00092394 end:0x000927C8
