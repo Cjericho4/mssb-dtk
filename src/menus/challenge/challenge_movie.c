@@ -5,6 +5,7 @@
 #include "game/match_setup/match_loading.h"
 #include "Dolphin/pad.h"
 #include "menus/menu_work.h"
+#include "menus/menu_work_buffer.h"
 #include "static/UnknownHomes_Static.h"
 #include "main/ui/scene_transition.h"
 #include "main/file/assets.h"
@@ -114,13 +115,14 @@ MovieWork movieWork;
 
 // Work area behind menuWork (the 0x190000 window).
 #define WORK_BASE()   (menuWork + 0x190000)
+#define MENU_WORK     ((MenuWorkBuffer *)menuWork)
 #define UI_1A8234()   (largeMenuTable + 0x160000)
 #define UI_1A8230()   (smallMenuTable + 0x30000)
 #define ITEM_STATE(item) (*(u8 *)((u8 *)(item) + 0x28))
 #define ITEM_S16(item, off) (*(s16 *)((u8 *)(item) + (off)))
 
 #define CURRENT_MOVIE_CUE \
-    (lbl_2_data_34E0[challengeState->captain == CHALLENGE_CAPTAIN_BOWSER][*(u32 *)(WORK_BASE() + 0x76B8)])
+    (lbl_2_data_34E0[challengeState->captain == CHALLENGE_CAPTAIN_BOWSER][MENU_WORK->movieCueIndex])
 
 static inline u16 moviePressedButtons(void) {
     return g_PadInput[(s8)WORK_BASE()[MENU_WORK_ACTIVE_PORT]].trg;
@@ -289,10 +291,10 @@ void challenge_playMovie2Task(void) {
 
     switch ((s8)ITEM_STATE(item)) {
     case 0:
-        *(u32 *)(WORK_BASE() + 0x76B0) = 0;
-        *(u32 *)(WORK_BASE() + 0x76B4) = 0;
-        *(u32 *)(WORK_BASE() + 0x76B8) = 0;
-        *(s32 *)(WORK_BASE() + 0x76BC) = 0;
+        MENU_WORK->movieFrame = 0;
+        MENU_WORK->movieTicks = 0;
+        MENU_WORK->movieCueIndex = 0;
+        MENU_WORK->movieCueActive = FALSE;
         saveMenuHeapMarks();
         work->decoder = _OSAllocFromHeap(0x20, 0x1C0);
         memset(work->decoder, 0, 0x1C0);
@@ -322,19 +324,20 @@ void challenge_playMovie2Task(void) {
             fn_800AD830(work->decoder);
             ITEM_STATE(item)++;
         } else {
-            *(u32 *)(WORK_BASE() + 0x76B4) += 1;
+            MENU_WORK->movieTicks += 1;
             fn_800AD070();
             if (fn_800AED24() == 1) {
-                *(s32 *)(WORK_BASE() + 0x76B0) += 1;
-                if (*(s32 *)(WORK_BASE() + 0x76B0) == CURRENT_MOVIE_CUE.startFrame && *(s32 *)(WORK_BASE() + 0x76BC) == 0 && CURRENT_MOVIE_CUE.startFrame != -1) {
+                MENU_WORK->movieFrame += 1;
+                if (MENU_WORK->movieFrame == CURRENT_MOVIE_CUE.startFrame && MENU_WORK->movieCueActive == FALSE &&
+                    CURRENT_MOVIE_CUE.startFrame != -1) {
                     *(s16 *)(WORK_BASE() + 0x774C) = CURRENT_MOVIE_CUE.value;
-                    *(s32 *)(WORK_BASE() + 0x76BC) = 1;
+                    MENU_WORK->movieCueActive = TRUE;
                     *(u8 *)(UI_1A8234() + 0x264E) = TRUE;
-                } else if (*(s32 *)(WORK_BASE() + 0x76B0) == CURRENT_MOVIE_CUE.endFrame && *(s32 *)(WORK_BASE() + 0x76BC) == 1 &&
+                } else if (MENU_WORK->movieFrame == CURRENT_MOVIE_CUE.endFrame && MENU_WORK->movieCueActive == TRUE &&
                            CURRENT_MOVIE_CUE.startFrame != -1) {
                     *(u8 *)(UI_1A8234() + 0x2838) = TRUE;
-                    *(u32 *)(WORK_BASE() + 0x76B8) += 1;
-                    *(s32 *)(WORK_BASE() + 0x76BC) = 0;
+                    MENU_WORK->movieCueIndex += 1;
+                    MENU_WORK->movieCueActive = FALSE;
                 }
             }
             if (fn_800AD780(work->decoder)) {

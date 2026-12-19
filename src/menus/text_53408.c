@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/text_53408.h"
+#include "menus/menu_work_buffer.h"
 #include "menus/dictionary.h"
 #include "game/UnknownHomes_Game.h"
 #include "static/menu_control.h"
@@ -48,9 +49,6 @@ void addSceneElements(void *item, const void *data);
 void removeSceneElements(void *item);
 void fn_8000F8F4(void *item);
 
-typedef struct MenuEntry MenuEntry;
-typedef void (*MenuEntryUpdate)(void *scene, void *entry);
-
 // One 0x10-byte record of a source table that fills the 0x18-byte entries
 // of smallMenuTable / largeMenuTable.
 typedef struct MenuEntryDescriptor {
@@ -62,41 +60,6 @@ typedef struct MenuEntryDescriptor {
     /* 0x0C */ s16 index;
     /* 0x0E */ u8 _0E[2];
 } MenuEntryDescriptor;
-
-// The 0x18-byte entry that MenuEntryDescriptor is copied into.
-struct MenuEntry {
-    /* 0x00 */ MenuEntryUpdate update;
-    /* 0x04 */ s16 state;
-    /* 0x06 */ s16 timer;
-    /* 0x08 */ s16 slot;
-    /* 0x0A */ s16 row;
-    /* 0x0C */ s16 group;
-    /* 0x0E */ s16 handle;
-    /* 0x10 */ s16 index;
-    /* 0x12 */ s16 _12;
-    /* 0x14 */ s16 _14;
-    /* 0x16 */ u8 _16[2];
-};
-
-enum {
-    SMALL_MENU_GROUPS = 10,
-    LARGE_MENU_GROUPS = 70,
-    MENU_GROUP_CAPACITY = 0x360,
-    MENU_FLAG_ROWS = 13
-};
-
-typedef struct SmallMenuTable {
-    /* 0x00000 */ MenuEntry entries[SMALL_MENU_GROUPS][MENU_GROUP_CAPACITY];
-    /* 0x32A00 */ u8 _32A00[4];
-    /* 0x32A04 */ u8 flags[MENU_FLAG_ROWS][SMALL_MENU_GROUPS];
-} SmallMenuTable;
-
-typedef struct LargeMenuTable {
-    /* 0x000000 */ MenuEntry entries[LARGE_MENU_GROUPS][MENU_GROUP_CAPACITY];
-    /* 0x162600 */ u8 _162600[4];
-    /* 0x162604 */ u8 flags[MENU_FLAG_ROWS][LARGE_MENU_GROUPS];
-    /* 0x162992 */ E(u8, BOOL) closeRequested;
-} LargeMenuTable;
 
 extern SmallMenuTable *smallMenuTable;
 extern LargeMenuTable *largeMenuTable;

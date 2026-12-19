@@ -294,6 +294,9 @@ menus/challenge/challenge_map_objects.c:
 	.data       start:0x000307F0 end:0x00030918
 	.bss        start:0x0000B640 end:0x0000B644
 
+menus/menu_work_buffer.c:
+	.bss        start:0x001A8250 end:0x0033FB4C align:4
+
 menus/text_92394.c:
 	.text       start:0x00092394 end:0x000927C8
 

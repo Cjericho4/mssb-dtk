@@ -1,5 +1,6 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_dictionary
 #include "menus/dictionary.h"
+#include "menus/menu_work_buffer.h"
 #include "menus/debug_menu_text.h"
 #include "menus/menu_work.h"
 #include "menus/text_579B4.h"
@@ -43,7 +44,6 @@ extern u8 *lbl_2_bss_1A823C;
 extern u8 *superstarFlagsPtr;
 extern ChallengeState *challengeState;
 extern u8 *menuWork;
-extern u8 menuWorkBuffer[0x1978FC];
 extern u8 menuNumber[0x28];
 extern menuControlStruct *menuControlVariables;
 extern u8 lbl_800EFBA4[0x10];
@@ -1017,12 +1017,12 @@ void dictionaryScreen(void) {
     E(u16, INPUT_BUTTON) buttons;
     Vec v;
 
-    menuWork = menuWorkBuffer;
+    menuWork = (u8 *)&menuWorkBuffer;
     challengeState = &g_Challenge;
     superstarFlagsPtr = superstarUnlocked;
     lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
-    largeMenuTable = menuWorkBuffer;
-    smallMenuTable = menuWorkBuffer + 0x162998;
+    largeMenuTable = (u8 *)&menuWorkBuffer;
+    smallMenuTable = (u8 *)&menuWorkBuffer.small;
 
     if ((s32)g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].repeatDelay == 0xC) {
         g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].rep |= g_PadInput[(s8)WORK_U8(MENU_WORK_ACTIVE_PORT)].hold;
@@ -1030,7 +1030,7 @@ void dictionaryScreen(void) {
 
     switch (menuControlVariables->currentState) {
     case 0:
-        memset(menuWorkBuffer, 0, sizeof(menuWorkBuffer));
+        memset(&menuWorkBuffer, 0, sizeof(menuWorkBuffer));
         menuTables_reset();
         WB(0x197848) = 1;
         menuCamera_setPreset(0);

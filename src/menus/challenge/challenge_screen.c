@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "menus/challenge/challenge_screen.h"
+#include "menus/menu_work_buffer.h"
 #include "main/challenge/unlocks.h"
 #include "static/menu_control.h"
 #include "static/UnknownHomes_Static.h"
@@ -29,7 +30,6 @@ extern u8 *largeMenuTable;
 extern u8 *lbl_2_bss_1A823C;
 extern ChallengeState *challengeState;
 extern u8 *menuWork;
-extern u8 menuWorkBuffer[];
 
 typedef struct TeamStarTexture {
     u8 _0[4];
@@ -445,7 +445,7 @@ void fn_2_1C41C(void) {
 
 // .text:0x0001C3A8 size:0x74 mapped:0x8065B43C
 void fn_2_1C3A8(void) {
-    if ((s32)menuWork[0x1978FB] == 1) {
+    if ((s32)((MenuWorkBuffer *)menuWork)->_1978FB == 1) {
         largeMenuTable[0x16268A] = 1;
         largeMenuTable[0x162874] = 0;
     } else {
@@ -512,7 +512,7 @@ void challenge_initWork(void) {
     s32 i;
 
     lbl_2_bss_1A823C[0x34] = 1;
-    memset(menuWorkBuffer, 0, 0x1978FC);
+    memset(&menuWorkBuffer, 0, sizeof(menuWorkBuffer));
     for (i = 0; i < 8; i++) {
         ((s16 *)(menuWork + 0x197756))[i] = -1;
     }
@@ -595,13 +595,13 @@ void challengeModeScreen(void) {
     node = currentDrawingItem;
     settings = &g_d_GameSettings;
     stats = &Static_Stats_Tables;
-    menuWork = menuWorkBuffer;
+    menuWork = (u8 *)&menuWorkBuffer;
     challengeState = &g_Challenge;
     lbl_2_bss_1A8238 = (u8 *)&g_Challenge + 0x1610;
     superstarFlagsPtr = superstarUnlocked;
     lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
-    largeMenuTable = menuWorkBuffer;
-    smallMenuTable = menuWorkBuffer + 0x162998;
+    largeMenuTable = (u8 *)&menuWorkBuffer;
+    smallMenuTable = (u8 *)&menuWorkBuffer.small;
     lbl_2_bss_340140 = HUGE_ANIM_BYTES;
     switch (SCENE_STATE) {
     case 0:
@@ -780,7 +780,7 @@ void challengeModeScreen(void) {
         break;
     }
     settings->FrameCountWhileNotAtMainMenu++;
-    (*(s32 *)&menuWork[0x1976C0])++;
+    ((MenuWorkBuffer *)menuWork)->challengeFrames++;
 }
 
 // .text:0x0001B6CC size:0xE8 mapped:0x8065A760

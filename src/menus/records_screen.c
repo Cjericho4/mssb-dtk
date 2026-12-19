@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0AB0
 #include "menus/records_screen.h"
+#include "menus/menu_work_buffer.h"
 #include "main/text/text.h"
 #include "menus/records_work.h"
 #include "musyx/musyx.h"
@@ -57,7 +58,6 @@ extern u8 lbl_803616CC[];
 extern u8 *lbl_2_bss_340140;
 extern u8 *lbl_2_bss_3401BC;
 extern u8 lbl_2_bss_3401C0[];
-extern u8 menuWorkBuffer[];
 extern menuControlStruct *menuControlVariables;
 extern u8 *smallMenuTable;
 extern s32 lbl_2_data_35A0[];
@@ -2939,20 +2939,20 @@ void recordsScreen(void) {
     s32 i;
     Static_MSSB_Data *stats = &Static_Stats_Tables;
 
-    menuWork = (RecordsWork *)menuWorkBuffer;
+    menuWork = (RecordsWork *)&menuWorkBuffer;
     challengeState = (u8 *)&g_Challenge;
     superstarFlagsPtr = (void *)superstarUnlocked;
     lbl_2_bss_1A8240 = (SavedRecords *)lbl_803616CC;
     lbl_2_bss_1A823C = (u8 *)&g_MenuControl;
-    largeMenuTable = menuWorkBuffer;
-    smallMenuTable = menuWorkBuffer + 0x162998;
+    largeMenuTable = (u8 *)&menuWorkBuffer;
+    smallMenuTable = (u8 *)&menuWorkBuffer.small;
     lbl_2_bss_340140 = HUGE_ANIM_BYTES;
     lbl_2_bss_3401BC = lbl_2_bss_3401C0;
 
     switch (menuControlVariables->currentState) {
     case 0:
         resetGameStadiumStateOnExit();
-        memset(menuWorkBuffer, 0, 0x1978FC);
+        memset(&menuWorkBuffer, 0, sizeof(menuWorkBuffer));
         menuTables_reset();
         menuControlVariables->currentState = 1;
         fn_2_5EB78();
