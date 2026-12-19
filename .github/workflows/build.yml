@@ -101,7 +101,6 @@ jobs:
     # tools/report_compare.py, not the pull request's.
     - name: Check for regressions
       if: github.event_name == 'pull_request'
-      shell: bash
       run: |
         cp build/${{ matrix.version }}/report.json /tmp/pr_report.json
         git checkout -q HEAD^1
