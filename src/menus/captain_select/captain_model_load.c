@@ -51,9 +51,7 @@ typedef struct {
 /* One of the two draw buffers of a CapEntry. */
 typedef struct {
     /* 0x00 */ void *buffer;
-    /* 0x04 */ u8 _04[0x10];
-    /* 0x14 */ f32 scale;
-    /* 0x18 */ u8 _18[0x60 - 0x18];
+    /* 0x04 */ ActRelatedEffect effect;
     /* 0x60 */ s8 index;
     /* 0x61 */ s8 _61;
     /* 0x62 */ u8 _62[2];
@@ -918,8 +916,8 @@ void captainSelectLoad_setupModel(u8 idx) {
         }
     }
     slot->entry->_CC = 1;
-    slot->entry->bufs[1].scale = 0.5f;
-    slot->entry->bufs[0].scale = 0.5f;
+    slot->entry->bufs[1].effect.ctl.f04 = 0.5f;
+    slot->entry->bufs[0].effect.ctl.f04 = 0.5f;
     switch (slot->charID) {
     case CHAR_ID_DK:
         fn_800638B4(slot, entry);
@@ -1028,8 +1026,8 @@ void fn_2_16A98(s32 idx, s32 anim, u8 loop, s8 val, s16 frameScale, s32 unused, 
             actorRelated(obj->_2C + 4, 5, seq);
         }
         if (obj->entry != NULL && obj->entry->_CC != 0) {
-            actorRelated(obj->entry->bufs[1]._04, 5, seq);
-            actorRelated(obj->entry->bufs[0]._04, 5, seq);
+            actorRelated(&obj->entry->bufs[1].effect, 5, seq);
+            actorRelated(&obj->entry->bufs[0].effect, 5, seq);
         }
         if (idx < capSelectState.modelSlotCount) {
             void *bank = obj->_10[boneKind];

@@ -28,7 +28,7 @@ extern u8* menuControlVariables;
 extern CssWork cssWork;
 extern u8 lbl_2_bss_100B4;
 extern u8 lbl_803CBCD8[0x8];
-extern int menuCursors[0x16];
+extern s32 menuCursors[0x16];
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_803CBBC4[8];
 extern u8 cardCheck[0x5C];
@@ -210,7 +210,7 @@ void selectStadiumScreen(void) {
     s8 best;
     int i;
     u32 v;
-    int* cursor;
+    s32* cursor;
     u8* ss;
     u8* cb;
 
@@ -455,18 +455,16 @@ void selectStadiumScreen(void) {
 
 // .text:0x00011340 size:0x358 mapped:0x806503D4
 void stadiumSelectControls(u8 idx) {
-    u8 flag;
     int cur;
-    int r;
-    s8 p;
+    int v;
+    u8 mode;
+    u8 flag;
     u16 input0;
     u16 input1;
-    int v;
+    s32 *cursor;
+    int r;
     int i;
     u8 rerolling;
-    u8 mode;
-    s8 *port;
-    int *cursor;
 
     flag = FALSE;
 
@@ -492,14 +490,11 @@ void stadiumSelectControls(u8 idx) {
     }
 
     if ((mode = g_d_GameSettings.GameModeSelected) != GAME_TYPE_CHALLENGE) {
-        port = &Static_Stats_Tables.playerNumberByPort[idx];
-        p = *port;
-        for (i = 0; i < 2; i++) {
-            if (g_d_GameSettings.PlayerPorts[i] == p) {
+        for (i = 0; i < ARRAY_COUNT(g_d_GameSettings.PlayerPorts); i++) {
+            if (g_d_GameSettings.PlayerPorts[i] == Static_Stats_Tables.playerNumberByPort[idx]) {
                 flag = TRUE;
             }
         }
-        *port = p;
 
         if (!flag) {
             return;
@@ -513,7 +508,8 @@ void stadiumSelectControls(u8 idx) {
 
     if (input0 & INPUT_BUTTON_LEFT) {
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
-            v = menuCursors[0x11] - 1;
+            v = menuCursors[0x11];
+            v--;
             if (v < 0) {
                 v = 5;
             }
@@ -523,7 +519,8 @@ void stadiumSelectControls(u8 idx) {
         }
     } else if (input0 & INPUT_BUTTON_RIGHT) {
         if (gameSetUpStep.currentCharacterSelectProcess[0] != 0x24) {
-            v = menuCursors[0x11] + 1;
+            v = menuCursors[0x11];
+            v++;
             if (v == 6) {
                 v = 0;
             }
