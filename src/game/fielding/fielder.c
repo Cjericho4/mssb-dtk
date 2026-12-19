@@ -15009,7 +15009,8 @@ int wallJumpInitialization(int fielderIndex) {
     }
 
     j = idx;
-    dist = g_Ball.physicsSubstruct.futureCoordsAndDist[idx].dist - fielderActionConstants[12];
+    ballX = g_Ball.physicsSubstruct.futureCoordsAndDist[idx].dist;
+    dist = ballX - fielderActionConstants[12];
     for (k = 0; k < 10; k++) {
         if (dist < g_Ball.physicsSubstruct.futureCoordsAndDist[j].dist) {
             break;
