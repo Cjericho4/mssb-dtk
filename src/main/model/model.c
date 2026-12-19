@@ -250,7 +250,7 @@ MatchFileDescriptor BallModelFiles[2] = {
 MatchFileDescriptor MinigameCommonFiles[3] = {
     { ASSET_PROP_COIN },
     { ASSET_PROP_BALL_SHADOW },
-    { ASSET_TEXT_TEXT_STRINGS_23 },
+    { ASSET_TEXT_MATCH },
 };
 
 static u16 lbl_800EE960[][2] = {

@@ -155,7 +155,7 @@ E(u8, CHAR_ID) lbl_80109038[10] = {
     CHAR_ID_WARIO, CHAR_ID_WALUIGI, CHAR_ID_BIRDO, CHAR_ID_MARIO,
 };
 
-u32 testTextFileDescriptor[4] = { ASSET_TEXT_TEXT_STRINGS_11 };
+u32 testTextFileDescriptor[4] = { ASSET_TEXT_TEST };
 
 u8 battingOrderPriorityPositions[2][4][5] = {
     {
@@ -265,12 +265,12 @@ void setCaptainLocInRoster(void) {
 BOOL loadTestTextFile(void) {
     switch (lbl_803CBD24[0]) {
     case 0:
-        screenTextArray.textBanks[1] = ARAMTransfer(testTextFileDescriptor, 0, 1, 0);
+        screenTextArray.textBanks[TEXT_BANK_TEST] = ARAMTransfer(testTextFileDescriptor, 0, 1, 0);
         lbl_803CBD24[0]++;
         break;
     case 1:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            relocateTextBank(screenTextArray.textBanks[1]);
+            relocateTextBank(screenTextArray.textBanks[TEXT_BANK_TEST]);
             lbl_803CBD24[0] = 0;
             return FALSE;
         }

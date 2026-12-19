@@ -5,6 +5,7 @@
 #include "main/team_management/scout_flag_menu.h"
 #include "main/team_management/team_management_load.h"
 #include "main/system/scene_task_list.h"
+#include "main/frontend/menu_header.h"
 
 typedef struct MenuLabel {
     /* 0x0 */ u8 _0[8];
@@ -13,13 +14,13 @@ typedef struct MenuLabel {
 } MenuLabel;
 
 extern u8 menuNumber[0x28];
-extern MenuLabel lbl_800FEF70[];
+extern MenuLabel menuHeaderScreens[];
 extern void fn_8006CF6C(void);
 
 #define SET_MENU(id)                                              \
     menuNumber[0] = (id);                                         \
     menuNumber[9] = menuNumber[8];                                \
-    menuNumber[8] = lbl_800FEF70[(id)].label
+    menuNumber[8] = menuHeaderScreens[(id)].label
 
 void SetMenuNumber(void) {
     int i;
@@ -29,7 +30,7 @@ void SetMenuNumber(void) {
 
     if (g_d_GameSettings._06 != 2) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-            menu = 0x16;
+            menu = MENU_HEADER_CHALLENGE_BATTING_ORDER;
         } else {
             for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
                 if (superstarUnlocked[i] != 0) {
@@ -38,9 +39,9 @@ void SetMenuNumber(void) {
                 }
             }
             if (found) {
-                menu = 4;
+                menu = MENU_HEADER_BATTING_ORDER_SUPERSTARS;
             } else {
-                menu = 3;
+                menu = MENU_HEADER_BATTING_ORDER;
             }
         }
         SET_MENU(menu);

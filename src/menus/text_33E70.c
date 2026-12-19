@@ -293,7 +293,7 @@ void fn_2_3523C(TextScene *scene, TextHandleRec *rec) {
         nodeHide(nodeOf(scene, rec));
         REC_S16(rec, 0x12) = 0xFF;
         REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle,
-                                                       (u16)rec->unk10, 4, 0x312, 0);
+                                                       (u16)rec->unk10, TEXT_BANK_CHALLENGE, 0x312, 0);
         rec->state = 0x26;
         break;
     case 2:
@@ -385,11 +385,11 @@ void fn_2_34D70(TextScene *scene, TextHandleRec *rec) {
         nodeHide(nodeOf(scene, rec));
         REC_S16(rec, 0x12) = 0xFF;
         REC_S16(rec, 0x14) = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle,
-                                                       (u16)rec->unk10, 4, 0x306, 0);
+                                                       (u16)rec->unk10, TEXT_BANK_CHALLENGE, 0x306, 0);
         rec->state = 0x26;
         break;
     case 2:
-        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), 4, bank8248U8(0x4415) + 0x305);
+        text_setPtrToWhereCharsAreStored(REC_S16(rec, 0x14), TEXT_BANK_CHALLENGE, bank8248U8(0x4415) + 0x305);
         nodeShow(nodeOf(scene, rec));
         screenBlockSet2F(REC_S16(rec, 0x14), 1);
         rec->state = 3;

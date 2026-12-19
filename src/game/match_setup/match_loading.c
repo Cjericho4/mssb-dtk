@@ -139,8 +139,8 @@ MatchFileDescriptor CommonUIFiles_inGame[0x3E] = {
 static MatchFileDescriptor MinigameCommonFiles_matchLoading[5] = {
     { ASSET_PROP_COIN },
     { ASSET_PROP_BALL_SHADOW },
-    { ASSET_TEXT_TEXT_STRINGS_23 },
-    { ASSET_TEXT_TEXT_STRINGS_168 },
+    { ASSET_TEXT_MATCH },
+    { ASSET_TEXT_PRACTICE },
     { ASSET_PROP_PITCHING_MACHINE },
 };
 
@@ -332,12 +332,12 @@ void fn_3_59F40(void) {
         }
         break;
     case 12:
-        screenTextArray.textBanks[6] = (TextBank*)ARAMTransfer(&MinigameCommonFiles_matchLoading[2], 0, 1, 0);
+        screenTextArray.textBanks[TEXT_BANK_MATCH] = (TextBank*)ARAMTransfer(&MinigameCommonFiles_matchLoading[2], 0, 1, 0);
         g_UnkSimulation_31AC0.step++;
         break;
     case 13:
         if (lbl_803C6CF8[0x715] == 1) {
-            relocateTextBank(screenTextArray.textBanks[6]);
+            relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MATCH]);
             g_UnkSimulation_31AC0.step++;
         }
         break;

@@ -172,12 +172,12 @@ void loadPracticeScreen(void) {
         g_GameLogic._125++;
         break;
     case 1:
-        screenTextArray.textBanks[5] = (TextBank*)ARAMTransfer(PracticeScreenFiles, 0, 1, 0);
+        screenTextArray.textBanks[TEXT_BANK_PRACTICE] = (TextBank*)ARAMTransfer(PracticeScreenFiles, 0, 1, 0);
         g_GameLogic._125++;
         break;
     case 2:
         if ((s8)lbl_803C6CF8[0x715] == 1) {
-            relocateTextBank(screenTextArray.textBanks[5]);
+            relocateTextBank(screenTextArray.textBanks[TEXT_BANK_PRACTICE]);
             sound_crowd_EffectsStruct._2C = 0;
             g_GameLogic._125++;
             setTextSkipPorts(g_Practice.homeAwayByte, -1, -1, -1);

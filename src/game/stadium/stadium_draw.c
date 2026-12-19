@@ -614,7 +614,7 @@ void decodeStadiumAtlasGlyph(const u16* encoded, s16* column, s16* row, s16* wid
 // .text:0x00004F90 size:0x450 mapped:0x80644024
 void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digitSlots,
                   GXColor foreground, GXColor background, u8 outline) {
-    u16** glyphs = screenTextArray.textBanks[0]->strings;
+    u16** glyphs = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings;
     s16 count;
     s16 digit;
     s16 remaining;
@@ -978,7 +978,7 @@ void drawStadiumAtlasText(s16 x, s16 y, int textIndex, const GXColor* foreground
     u16* text;
     s16 initialX;
 
-    text = screenTextArray.textBanks[0]->strings[textIndex];
+    text = screenTextArray.textBanks[TEXT_BANK_MENUS]->strings[textIndex];
     initialX = x;
     while (TRUE) {
         code = *text++;

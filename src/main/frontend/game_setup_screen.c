@@ -8,6 +8,7 @@
 #include "main/frontend/game_set_up_step.h"
 #include "main/frontend/cursor_lock.h"
 #include "main/team_management/orderchange.h"
+#include "main/frontend/menu_header.h"
 
 extern GameSetUpStep gameSetUpStep;
 extern struct {
@@ -281,7 +282,7 @@ extern struct {
     u8 _0[8];
     u16 label;
     u8 _A[6];
-} lbl_800FEF70[];
+} menuHeaderScreens[];
 
 static inline void animateRowSelection(MenuScene* scene, u8 row, s8 selection) {
     switch (row) {
@@ -389,7 +390,7 @@ void fn_80054B00(MenuScene* scene, int port) {
 static inline void setMenuScreen(s16 id) {
     menuNumber[0] = id;
     menuNumber[9] = menuNumber[8];
-    menuNumber[8] = lbl_800FEF70[id].label;
+    menuNumber[8] = menuHeaderScreens[id].label;
 }
 
 void fn_80055374(MenuScene* scene, int port) {
@@ -398,9 +399,9 @@ void fn_80055374(MenuScene* scene, int port) {
     s32 i;
 
     if (STEP_IS(gameSetUpStep.stepFlags[8][port], SET_UP_STEP_START)) {
-        screen = 0x15;
+        screen = MENU_HEADER_CHALLENGE_CONTROL_SETTINGS;
         if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-            screen = 7;
+            screen = MENU_HEADER_CONTROL_SETTINGS;
         }
         setMenuScreen(screen);
         setupRecord(scene, 0x26)->playMode = UI_PLAY_FORWARD;

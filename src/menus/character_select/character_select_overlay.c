@@ -16,6 +16,7 @@
 #include "menus/debug_menu_text.h"
 #include "game/match_setup/match_loading.h"
 #include "main/file/assets.h"
+#include "main/frontend/menu_header.h"
 
 extern u8 *challengeState;
 extern u8 *menuWork;
@@ -31,7 +32,7 @@ typedef struct {
     u8 _0A[6];
 } MenuEntry;
 
-extern MenuEntry lbl_800FEF70[0x5D0 / sizeof(MenuEntry)];
+extern MenuEntry menuHeaderScreens[0x5D0 / sizeof(MenuEntry)];
 extern u8 lbl_803CB8D0[];
 extern s32 menuCursors[0x16];
 extern GameSetUpStep gameSetUpStep;
@@ -158,16 +159,16 @@ void cssCheckSomethingAboutCharacters(void) {
     }
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
         if (found) {
-            mode = 2;
+            mode = MENU_HEADER_CHARACTER_SELECT_SUPERSTARS;
         } else {
-            mode = 1;
+            mode = MENU_HEADER_CHARACTER_SELECT;
         }
     } else {
-        mode = 19;
+        mode = MENU_HEADER_CHALLENGE_CHARACTER_SELECT;
     }
     menuNumber[0] = mode;
     menuNumber[9] = menuNumber[8];
-    menuNumber[8] = lbl_800FEF70[mode].id;
+    menuNumber[8] = menuHeaderScreens[mode].id;
     insertSceneTask(fn_80051D00, 0x3000);
 }
 

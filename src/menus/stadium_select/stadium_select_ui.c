@@ -14,12 +14,13 @@
 #include "menus/css_work.h"
 #include "menus/menu_screen.h"
 #include "main/file/assets.h"
+#include "main/frontend/menu_header.h"
 
 extern Text00110Ctl *menuControlVariables;
 extern u8 menuNumber[0x28];
 extern u8 cardCheck[0x5C];
 extern GameSetUpStep gameSetUpStep;
-extern u8 lbl_800FEF70[0x5D0];
+extern u8 menuHeaderScreens[0x5D0];
 extern u8 lbl_803CBCD8[8];
 extern UIRecordDescriptor lbl_2_data_2B4DC[];
 extern int menuCursors[0x16];
@@ -265,9 +266,9 @@ void fn_2_8515C(void) {
 
 // .text:0x00085108 size:0x54 mapped:0x806C419C
 void stadiumSelect_startScene(void) {
-    menuNumber[0] = 5;
+    menuNumber[0] = MENU_HEADER_STADIUM_SELECT;
     menuNumber[9] = menuNumber[8];
-    menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x58);
+    menuNumber[8] = *(u16 *)(menuHeaderScreens + 0x58);
     insertSceneTask(stadiumSelect_initSceneTask, 0x3000);
 }
 
@@ -615,8 +616,8 @@ void stadiumSelect_startUiTasks(void) {
         insertSceneTask(initMenuHeaderScene, 0);
     }
     menuNumber[9] = menuNumber[8];
-    menuNumber[0] = 0xC;
-    menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0xC8);
+    menuNumber[0] = MENU_HEADER_CHALLENGE_DIFFICULTY;
+    menuNumber[8] = *(u16 *)(menuHeaderScreens + 0xC8);
     if (menuControlVariables->previousScreen != MENU_SCREEN_CAPTAIN_SELECT) {
         insertSceneTask(fn_2_82DE8, 0x3000);
     }

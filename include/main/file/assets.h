@@ -119,15 +119,15 @@
 #define ASSET_AUDIO_GROUP_51                                           0x00000000, 0x001622E0, 0x08C28800, 0x001622E0 /* audio/group_51.dat */
 #define ASSET_AUDIO_GROUP_53                                           0x00000000, 0x000EBF80, 0x08D8B000, 0x000EBF80 /* audio/group_53.dat */
 #define ASSET_TEX_MENU_FONT_PAGES                                      0x0000050E, 0x4003E1A0, 0x08E77000, 0x000143EC /* tex/menu_font_pages.dat */
-#define ASSET_TEXT_TEXT_STRINGS_790_MENUS                              0x00000000, 0x0000B5D6, 0x08E8B800, 0x0000B5D8 /* text/text_strings_790_menus.dat */
+#define ASSET_TEXT_MENUS                                               0x00000000, 0x0000B5D6, 0x08E8B800, 0x0000B5D8 /* text/menus.dat */
 #define ASSET_TEX_CONTROLLER_BUTTON_ICONS                              0x00000000, 0x00000FE0, 0x08E97000, 0x00000FE0 /* tex/controller_button_icons.dat */
-#define ASSET_TEXT_TEXT_STRINGS_11                                     0x00000000, 0x000000B4, 0x08E98000, 0x000000B4 /* text/text_strings_11.dat */
-#define ASSET_TEXT_TEXT_STRINGS_954                                    0x00000000, 0x000150CE, 0x08E98800, 0x000150D0 /* text/text_strings_954.dat */
-#define ASSET_TEXT_TEXT_STRINGS_599                                    0x00000000, 0x00006526, 0x08EAE000, 0x00006528 /* text/text_strings_599.dat */
+#define ASSET_TEXT_TEST                                                0x00000000, 0x000000B4, 0x08E98000, 0x000000B4 /* text/test.dat */
+#define ASSET_TEXT_CHALLENGE_DIALOGUE                                  0x00000000, 0x000150CE, 0x08E98800, 0x000150D0 /* text/challenge_dialogue.dat */
+#define ASSET_TEXT_RECORDS                                             0x00000000, 0x00006526, 0x08EAE000, 0x00006528 /* text/records.dat */
 #define ASSET_PROP_COIN                                                0x0000040B, 0x40001640, 0x08EB4800, 0x00000C38 /* prop/coin.dat, dev: coin00.gpc */
 #define ASSET_PROP_BALL_SHADOW                                         0x0000040B, 0x400B2D00, 0x08EB5800, 0x0006A948 /* prop/ball_shadow.dat, dev: ball_kage.gpc */
-#define ASSET_TEXT_TEXT_STRINGS_23                                     0x00000000, 0x00000686, 0x08F20800, 0x00000688 /* text/text_strings_23.dat */
-#define ASSET_TEXT_TEXT_STRINGS_168                                    0x00000000, 0x00003C98, 0x08F21000, 0x00003C98 /* text/text_strings_168.dat */
+#define ASSET_TEXT_MATCH                                               0x00000000, 0x00000686, 0x08F20800, 0x00000688 /* text/match.dat */
+#define ASSET_TEXT_PRACTICE                                            0x00000000, 0x00003C98, 0x08F21000, 0x00003C98 /* text/practice.dat */
 #define ASSET_PROP_PITCHING_MACHINE                                    0x0000040B, 0x4000EBBC, 0x08F25000, 0x00009570 /* prop/pitching_machine.dat, dev: p_machine00.gpc */
 #define ASSET_PROP_CHAIN                                               0x0000040B, 0x40000528, 0x09438800, 0x00000424 /* prop/chain.dat, dev: chain.gpc */
 #define ASSET_CHAR_MARIO_MODEL                                         0x0000040B, 0x4001E0CC, 0x09439000, 0x00012DE4 /* char/mario/model.dat, dev: char/nin00/model0.dat */

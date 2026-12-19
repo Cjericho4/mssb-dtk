@@ -10,6 +10,7 @@
 #include "static/UnknownHomes_Static.h"
 #include "game/animation/animation_dispatch.h"
 #include "game/animation/scene_effects.h"
+#include "main/text/text.h"
 #include "game/ball/ball_physics.h"
 #include "game/baserunning/play_result_tracking.h"
 #include "game/baserunning/runner.h"
@@ -59,7 +60,7 @@ extern void fn_3_FBD58(void);
 extern MatchEndFile CommonUIFiles_matchEnd[];
 extern int exitMenu(u16 buttons);
 extern void set803c5f77(void);
-extern void fn_8004CC4C(int, int, int, int, int);
+extern void messageBox_open(int, int, int, int, int);
 extern void fn_8004CA48(int, int, int, int);
 extern int loadMVPMaybe(void);
 extern u8 lbl_803C5F74[];
@@ -130,7 +131,7 @@ void matchEndGameScreenFunction(void) {
         break;
     case 5:
         if (g_GameLogic.framesInGameStatus_copy == 1) {
-            fn_8004CC4C(7, 0, 0, 0, 0x8B);
+            messageBox_open(7, 0, 0, TEXT_BANK_MENUS, TEXT_MENUS_MVP_RECORDED);
             mvp = StatsScreenScores.mvpRosterLoc[0];
             if (mvp >= 0) {
                 fn_8004CA48(inMemRoster[0][mvp].stats.CharID, 0, 0, 0);

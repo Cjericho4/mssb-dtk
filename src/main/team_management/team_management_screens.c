@@ -207,11 +207,11 @@ void fn_800596D4(MenuScene* scene) {
                 .inGameMissionTracker[g_TeamManagement.starMenuCursorPos].shownOnPauseMenu != 0) {
                 textID = starMissionDisplayRules[requirementRow][g_TeamManagement.starMenuCursorPos].textID;
             } else if (starMissionDisplayRules[requirementRow][g_TeamManagement.starMenuCursorPos].minScoutRow <= g_Challenge.difficulty) {
-                textID = 0x1C5;
+                textID = TEXT_MENUS_STAR_MISSION_HIDDEN;
             } else {
-                textID = 0x1C6;
+                textID = TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY;
             }
-            text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[2], 0, textID);
+            text_setPtrToWhereCharsAreStored(g_TeamManagement.textBlocks[2], TEXT_BANK_MENUS, textID);
         }
         g_TeamManagement.starMenuStepStarted = TRUE;
     }
@@ -266,9 +266,9 @@ void starMissionRelated1(MenuScene* scene) {
             characterClass << 16;
         TEAM_MANAGEMENT_RECORD(scene, (g_d_GameSettings._06 == 2 ? 0x172 : 0x1DB))->frame = g_TeamManagement.starMenuCharID << 16;
         g_TeamManagement.textBlocks[0] = text_initializeNewChannel((UnkText988Arg*)scene,
-            g_d_GameSettings._06 == 2 ? 0x19B : 0x205, 0, 0, g_TeamManagement.playerIndexNoVariants + 8, 0);
+            g_d_GameSettings._06 == 2 ? 0x19B : 0x205, 0, TEXT_BANK_MENUS, g_TeamManagement.playerIndexNoVariants + TEXT_MENUS_CHARACTER_NAME_BASE, 0);
         g_TeamManagement.textBlocks[1] = text_initializeNewChannel((UnkText988Arg*)scene,
-            g_d_GameSettings._06 == 2 ? 0x19C : 0x206, 1, 0,
+            g_d_GameSettings._06 == 2 ? 0x19C : 0x206, 1, TEXT_BANK_MENUS,
             starRankTextIDs[requirementRow] + determineIfMissionDescriptionIsShown(g_TeamManagement.playerIndexNoVariants), 0);
         rank = determineIfMissionDescriptionIsShown(g_TeamManagement.playerIndexNoVariants);
         TEAM_MANAGEMENT_RECORD(scene, 0x1DC)->frame = (4 - rank) << 16;
@@ -276,12 +276,12 @@ void starMissionRelated1(MenuScene* scene) {
                 .inGameMissionTracker[g_TeamManagement.starMenuCursorPos].shownOnPauseMenu != 0) {
             textID = starMissionDisplayRules[requirementRow][g_TeamManagement.starMenuCursorPos].textID;
         } else if (starMissionDisplayRules[requirementRow][g_TeamManagement.starMenuCursorPos].minScoutRow <= g_Challenge.difficulty) {
-            textID = 0x1C5;
+            textID = TEXT_MENUS_STAR_MISSION_HIDDEN;
         } else {
-            textID = 0x1C6;
+            textID = TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY;
         }
         g_TeamManagement.textBlocks[2] = text_initializeNewChannel((UnkText988Arg*)scene,
-            g_d_GameSettings._06 == 2 ? 0x19D : 0x207, 0, 0, textID, 0);
+            g_d_GameSettings._06 == 2 ? 0x19D : 0x207, 0, TEXT_BANK_MENUS, textID, 0);
         screenTextArray.blocks[g_TeamManagement.textBlocks[2]].justify = 1;
         for (mission = 0; mission < missionCount; mission++) {
             if (challengeStarRelatedInd(g_TeamManagement.playerIndexNoVariants, mission)) {

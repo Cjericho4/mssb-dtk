@@ -15,6 +15,7 @@
 #include "HugeAnimStruct.h"
 #include "menus/menu_screen.h"
 #include "main/ui/scene_transition.h"
+#include "main/frontend/menu_header.h"
 
 // Local prototypes and externs for symbols owned by other units.
 extern u8 *menuControlVariables;
@@ -27,7 +28,7 @@ extern u8 skyPanoramaFileDescriptorChallengeMap[];
 extern u8 cardCheck[];
 extern int menuCursors[];
 extern u8 menuNumber[];
-extern u8 lbl_800FEF70[];
+extern u8 menuHeaderScreens[];
 extern u8 lbl_2_bss_9E10[];
 
 void fn_2_52690(void);
@@ -104,9 +105,9 @@ extern LargeMenuTable *largeMenuTable;
 void fn_2_54890(void) {
     MenuTableTask *item;
 
-    menuNumber[0] = 0x5C;
+    menuNumber[0] = MENU_HEADER_DICTIONARY;
     menuNumber[9] = menuNumber[8];
-    menuNumber[8] = *(u16 *)(lbl_800FEF70 + 0x5C8);
+    menuNumber[8] = *(u16 *)(menuHeaderScreens + 0x5C8);
     insertSceneTask(initMenuHeaderScene, 0);
     item = (MenuTableTask *)insertSceneTask(fn_2_5389C, 0);
     item->state = 0;

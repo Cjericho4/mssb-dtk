@@ -5,7 +5,7 @@
 
 // lbl_803C5F74 (0xB4 bytes of .bss); only the fields these setters touch.
 typedef struct Unk803C5F74 {
-    /* 0x00 */ u8 unk00;        // fn_8004CC4C does nothing while nonzero
+    /* 0x00 */ u8 unk00;        // messageBox_open does nothing while nonzero
     /* 0x01 */ u8 unk01;
     /* 0x02 */ u8 unk02;
     /* 0x03 */ u8 state;        // 0 on setup, 3 via set803c5f77 (unless already 4), 4 via fn_8004CC18
@@ -25,6 +25,6 @@ typedef struct Unk803C5F74 {
 
 void fn_8004CC18(void);
 void set803c5f77(void);
-void fn_8004CC4C(u8 arg0, u8 arg1, u8 arg2, int arg3, u16 arg4);
+void messageBox_open(u8 arg0, u8 arg1, u8 arg2, int arg3, u16 arg4);
 
 #endif // !__FRONTEND_FILE_0X8004CC18_H_

@@ -73,7 +73,7 @@ static MatchFileDescriptor relFileTable[3] = {
 
 static MatchFileDescriptor textFileTable[3] = {
     { ASSET_TEX_MENU_FONT_PAGES },
-    { ASSET_TEXT_TEXT_STRINGS_790_MENUS },
+    { ASSET_TEXT_MENUS },
     { ASSET_TEX_CONTROLLER_BUTTON_ICONS },
 };
 
@@ -173,13 +173,13 @@ void handleLoadingProcess(void) {
     case 2:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
             initFontTextureBanks();
-            screenTextArray.textBanks[0] = ARAMTransfer(&textFileTable[1], 0, 1, 0);
+            screenTextArray.textBanks[TEXT_BANK_MENUS] = ARAMTransfer(&textFileTable[1], 0, 1, 0);
             node->loaderState = 3;
         }
         break;
     case 3:
         if (lbl_803C6CF8.cancel.bytes[1] == 1) {
-            relocateTextBank(screenTextArray.textBanks[0]);
+            relocateTextBank(screenTextArray.textBanks[TEXT_BANK_MENUS]);
             initTextRendering();
             node->loaderState = 4;
         }
