@@ -19,7 +19,7 @@ dead ends:
 - tools/match_sweep.py plain run: nothing improved.
 - One static inline per state, each owning its counters: state 1 alone, state 3 alone or both: same code. State 0: 99.84. Any set that includes state 2 (either declaration order of its counter and count): 99.08; with state 0 as well 98.70.
 - Sound helper with the stadium read at each use (96.79, five more functions change), through a `(u8)` or `(s8)` cast (99.83, 98.65), declared and assigned separately in either order, or passed as a parameter to a second copy of the helper used only in case 1; a voice local for the case 1 store: same code. `scene->state = 2` before the sound: 99.00.
-- Identity inline `readU8(u8*)` for the stadium read (int or u8 local: 99.73), the turn-end flag or the game mode: same code. Permuter, about 6,600 tries from the current source: nothing below the base score.
+- Identity inline `readU8(u8*)` for the stadium read (int or u8 local: 99.73), the turn-end flag or the game mode: same code. Permuter, about 6,600 tries and then about 39,000 more from the current source (base 30): nothing below the base score.
 next: Stadium shares r24 with the pre-switch g_Minigame base in ours, r28 with case 2's settings pointer in the target; small test files show case-local values take the colour of values from other cases, so look for a source difference in how g_Minigame is addressed before the switch (turn-end check) or in case 2/3/6.
 
 ## Open questions
