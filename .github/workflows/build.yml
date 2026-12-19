@@ -7,12 +7,11 @@ on:
 
 jobs:
   build:
-    # Pull requests from forks get no secrets and cannot pull the private
-    # build container, so they only get the compile check in compile.yml. The
-    # full build runs once they are merged to main.
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository
+    # Runs for every pull request, forks included, like other dtk projects
+    # (tww, melee, bfbb). A fork's code runs next to the game files, so the
+    # repository requires approval before workflows run for outside
+    # contributors: read a fork's changes to tools, scripts and workflows
+    # before approving (docs/github_actions.md).
     # This is a *private* build container holding the game files.
     # See docs/github_actions.md for more information.
     container:
@@ -96,6 +95,32 @@ jobs:
       with:
         name: ${{ matrix.version }}_report
         path: build/${{ matrix.version }}/report.json
+
+    # Pull requests: build the base branch too and fail if any function's
+    # score went down. The comparison runs the base branch's own
+    # tools/report_compare.py, not the pull request's.
+    - name: Check for regressions
+      if: github.event_name == 'pull_request'
+      run: |
+        cp build/${{ matrix.version }}/report.json /tmp/pr_report.json
+        git checkout -q HEAD^1
+        python3 configure.py --map --version ${{ matrix.version }} \
+            --binutils /binutils --compilers /compilers
+        ninja all_source progress build/${{ matrix.version }}/report.json
+        set +e
+        python3 tools/report_compare.py build/${{ matrix.version }}/report.json \
+            /tmp/pr_report.json > /tmp/compare.txt
+        status=$?
+        set -e
+        cat /tmp/compare.txt
+        {
+          echo "### Match changes (${{ matrix.version }})"
+          echo '```'
+          cat /tmp/compare.txt
+          echo '```'
+          if [ $status -ne 0 ]; then echo "**This pull request lowers the score of at least one function.**"; fi
+        } >> "$GITHUB_STEP_SUMMARY"
+        exit $status
 
     # Publish shields.io badges, the progress history and its charts for the
     # README (main branch only). history.json lives on the badges branch; the
