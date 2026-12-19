@@ -2,8 +2,8 @@
 
 ## This repository
 
-`.github/workflows/build.yml` builds `GYQE01` on every push and on pull
-requests from branches in this repository.
+`.github/workflows/build.yml` builds `GYQE01` on every push and every pull
+request, forks included.
 
 - **Build container:** `ghcr.io/littlecoaks/littlecoaks-mssb-dtk-build:main`, built by a
   private `LittleCoaks/littlecoaks-mssb-dtk-build` repository made from
@@ -23,11 +23,22 @@ requests from branches in this repository.
   `config.yml`) become one-byte placeholders, and assembly sources are
   skipped. It checks that the code compiles, not that it matches. Run it
   locally in a clean checkout: `python tools/compile_check.py`.
-- **Fork pull requests get no full build:** GitHub gives fork PR runs no secrets
-  and a job token that cannot pull private packages, so `build.yml` skips them
-  and only the compile check runs. The full build runs on `main` after the
-  merge. To get one before merging, contributors with write access can push
-  their branch to this repository instead of a fork.
+- **No regressions:** on a pull request, `build.yml` builds the pull request
+  (the merge commit GitHub makes), then the base branch, and runs the base
+  branch's `tools/report_compare.py`. It fails if any function's score went
+  down, and writes the changed functions to the job summary. Improvements,
+  renames and new functions pass. Make the `build (GYQE01)` check required in
+  the branch protection rule for `main` to block merging on a regression.
+- **Fork pull requests** get the full build too, as in other dtk projects
+  (tww, melee, bfbb). A fork's code (`configure.py`, `tools/`, scripts) runs in
+  the container next to the game files, so the repository requires a
+  maintainer to approve workflow runs for outside contributors (Settings >
+  Actions > General > "Require approval for all external contributors").
+  Before approving, read what the pull request changes outside `src/`,
+  `include/` and `config/`: `gh pr diff <n> --name-only`. Fork runs get no
+  secrets, so the container pull relies on the package's "Manage Actions
+  access" Read grant for this repository; `GHCR_TOKEN` is not available to
+  them.
 - **Progress badges and chart:** on pushes to `main`, `tools/progress_badges.py`
   turns `report.json` into shields.io endpoint files, and
   `tools/progress_history.py` adds the report to `history.json` and redraws
