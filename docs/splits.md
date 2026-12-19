@@ -3020,8 +3020,11 @@ symbol had to be split or trimmed to the object's real size:
 `initializeDVDSystem` (in `dvdsys.c`) passes `thread2Stack` to
 `OSCreateThread`. The stack is in `file/dvd_init.c`'s `.bss`, where that
 unit's C declares it `static` beside `readThreadStack` and `loaderFileInfo`.
-A file static read from another unit means the two are one TU. Merging the two units would need `dvdsys.c`'s ranges
-moved, which this pass did not do.
+A file static read from another unit means the two are one TU. Merged on 2026-12-19:
+`dvdsys.c` now spans `.text 0x800A6900-0x800A7AD8` and holds the former
+`file/convert_path`, `file/dvd_cancel`, `file/dvd_cancel_callback1`,
+`file/dvd_cancel_callback2` and `file/dvd_init` units. The `.bss` order also needs a
+stripped function that used `readThreadStack` (see `docs/match_grind/main_main_file_dvd_init.md`).
 
 ### Left open
 

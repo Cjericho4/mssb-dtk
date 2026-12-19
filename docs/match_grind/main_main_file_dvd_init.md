@@ -1,4 +1,14 @@
-# main/main/file/dvd_init  (.text 99.99%, 3/4 functions matched)
+# main/main/file/dvd_init  (merged into main/main/file/dvdsys on 2026-12-19)
+Status: complete. The unit no longer exists. dvdsys.c, convert_path.c, dvd_cancel.c, dvd_cancel_callback1.c, dvd_cancel_callback2.c and dvd_init.c are one TU, main/file/dvdsys.c (.text 0x800A6900-0x800A7AD8), 100% in every section, Matching, 15/15 functions.
+
+## Resolution
+- Merging alone gave .bss thread2Stack 0, loaderFileInfo 0x1000, readThreadStack 0x103C (as the earlier probe predicted).
+- Adding an unreferenced `static void createReadThread(void)` just before initializeDVDSystem, which passes readThreadStack to OSCreateThread, gave the target order thread2Stack 0, readThreadStack 0x1000, loaderFileInfo 0x2000. MWCC emits the function and mwld dead-strips it, so the DOL sha1 matches. A non-static version is stripped the same way.
+- Its extab entry made extab 96.55% in objdiff; `#pragma exceptions off` / `reset` around the function drops the entry (extab 100).
+- dvdsys's old .rodata 99.67% was one byte of linker padding; lbl_800E7730 is now size 0x97 in symbols.txt (.rodata 100).
+- The stripped function's real name and body are unknown; createReadThread is a guess that only needs to reference readThreadStack.
+
+## History (before the merge)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | initializeDVDSystem | pending | 99.95 | pooled static offsets differ (fileInfo, readThreadStack, thread2Stack) and the base relocation name differs; the TU spans need merging (see open questions) |

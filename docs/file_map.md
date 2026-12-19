@@ -596,12 +596,7 @@ Renames and moves only: no unit boundary changed. The evidence is in each unit's
 | `src/main/sound/menu_music.c` | `Unknown/File_0x8006295c.c` | med | the fx-484 menu music routine ("sound end"), startMenuMusic (menu_music.md) |
 | `src/main/file/File_0x800a6304.c` | `Unknown/File_0x800a6304.c` | keep | small ring/accumulator on `lbl_803C6780`; purpose unclear, so the placeholder name stays |
 | `src/main/file/disk_read.c` | `Unknown/File_0x800a64e0.c` | high | SetReadParameters, StartThreadForReadingFromDisk, ReadDataFromDisk, DecompressDiskData, ReadBits |
-| `src/main/file/dvdsys.c` | `Unknown/dvdsys.c` | high | own "dvdsys.c" literal; move only |
-| `src/main/file/convert_path.c` | `Unknown/File_0x800a7544.c` | inferred | ConvertPathToEntryNum only (merge candidate, dvdsys.c) |
-| `src/main/file/dvd_cancel.c` | `Unknown/File_0x800a7568.c` | inferred | handleDVDCancelAndARQRemoval only (merge candidate) |
-| `src/main/file/dvd_cancel_callback1.c` | `Unknown/File_0x800a75ec.c` | inferred | cancelReadCallback1 only (merge candidate) |
-| `src/main/file/dvd_cancel_callback2.c` | `Unknown/File_0x800a7670.c` | inferred | cancelReadCallback2 only (merge candidate) |
-| `src/main/file/dvd_init.c` | `Unknown/File_0x800a76bc.c` | med | initializeDVDSystem; splits.md says it is probably one TU with dvdsys.c |
+| `src/main/file/dvdsys.c` | `Unknown/dvdsys.c`, `Unknown/File_0x800a7544.c`, `Unknown/File_0x800a7568.c`, `Unknown/File_0x800a75ec.c`, `Unknown/File_0x800a7670.c`, `Unknown/File_0x800a76bc.c` | high | own "dvdsys.c" literal; one TU with the former convert_path, dvd_cancel, dvd_cancel_callback1/2 and dvd_init units (shared .bss pool, merged 2026-12-19) |
 | `src/main/sound/jukebox.c` | `Unknown/File_0x800a8518.c` | high | jukeboxCmd, jukeboxStop, LoadFile, DVD streaming (custom_music.md) |
 | `src/main/system/controller.c` | `Unknown/File_0x800a9520.c` | high | readControllers, rumble, stick dead zone |
 | `src/main/system/controller_init.c` | `Unknown/File_0x800a983c.c` | inferred | initInputDevices only (merge candidate with controller.c) |

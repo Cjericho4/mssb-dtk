@@ -9,6 +9,8 @@
 #include "main/file/dvd_cancel_callback2.h"
 #include "main/system/memory_stack.h"
 #include "main/graphics/graphic_state.h"
+#include "main/file/convert_path.h"
+#include "main/file/dvd_init.h"
 
 enum {
     DVD_ARQ_OWNER = 2000,
@@ -17,9 +19,17 @@ enum {
     DVD_BUFFER_SIZE = 0x20000
 };
 
-extern u8 thread2Stack[0x1000];
+/* Raw LoadState field at a byte offset, for fields the header does not name yet. */
+#define LS(type, off) (*(type*)((u8*)&lbl_803C6CF8 + (off)))
+
+static DVDFileInfo loaderFileInfo;
+static u8 readThreadStack[0x1000];
+static u8 thread2Stack[0x1000];
 
 void resumeDiskReadThread(u32 ptrToRequest);
+void fn_800A6890(u32 request);
+s32 OSWaitSemaphore(OSSemaphore* sem);
+void fn_800A7AD4(void);
 void fn_800A7A80(s32 result, DVDFileInfo* fileInfo);
 void* fn_800A77A0(void* param);
 void fn_800A6F94(s32 result, DVDFileInfo* fileInfo);
@@ -312,4 +322,169 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
  * state; `path` is not read. */
 BOOL openFileByEntryNum(char** path, DVDFileInfo* fileInfo) {
     return DVDFastOpen(lbl_803C6CF8.entryNum, fileInfo) != FALSE;
+}
+
+s32 ConvertPathToEntryNum(char** path) {
+    return DVDConvertPathToEntrynum(*path);
+}
+
+void handleDVDCancelAndARQRemoval(void) {
+    DVDCBCallback callback;
+
+    lbl_803C6CF8.cancel.bytes[0] = 0;
+    lbl_803C6CF8.driveStatus = 0;
+    if (lbl_803C6CF8.cancel.bytes[1] == 1) {
+        return;
+    }
+    if (lbl_803C6CF8.loadType == 0 || lbl_803C6CF8.loadType == 3) {
+        callback = cancelReadCallback1;
+    } else {
+        callback = cancelReadCallback2;
+    }
+    DVDCancelAsync(&lbl_803C6CF8.fileInfo->cBlock, callback);
+    ARQRemoveOwnerRequest(2000);
+}
+
+void cancelReadCallback1(s32 result, DVDCommandBlock* block) {
+    OSCancelThread(&gDataDecompressorValues.t);
+    StartThreadForReadingFromDisk();
+    lbl_803C6CF8.cancel.cancelRequested = 1;
+    if (gDataDecompressorValues.pendingBlock != NULL) {
+        freeAlignedMemoryBlock(gDataDecompressorValues.pendingBlock);
+        gDataDecompressorValues.pendingBlock = NULL;
+    }
+    if (lbl_803C6CF8.pendingBlock != NULL) {
+        freeAlignedMemoryBlock(lbl_803C6CF8.pendingBlock);
+        lbl_803C6CF8.pendingBlock = NULL;
+    }
+}
+
+void cancelReadCallback2(s32 result, DVDCommandBlock* block) {
+    lbl_803C6CF8.cancel.cancelRequested = 1;
+    if (lbl_803C6CF8.pendingBlock != NULL) {
+        freeAlignedMemoryBlock(lbl_803C6CF8.pendingBlock);
+        lbl_803C6CF8.pendingBlock = NULL;
+    }
+}
+
+/* One handler per DVDGetDriveStatus() result, -1 through 11. */
+DriveStatusHandler driveStatusHandlers[13] = {
+    fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4,
+    fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4, fn_800A7AD4,
+};
+
+/* Not in the DOL: the linker stripped it. The target's .bss puts readThreadStack
+ * before loaderFileInfo, and MWCC pools the statics in first-use order, so some
+ * function between manageFileReadingProcess and initializeDVDSystem used
+ * readThreadStack. exceptions off keeps it out of extab, where the stripped
+ * original's entry is gone too. */
+#pragma exceptions off
+static void createReadThread(void) {
+    OSCreateThread(&lbl_803C6CF8.readThread, (OSThreadStartFunction)manageFileReadingProcess, NULL,
+                   readThreadStack + sizeof(readThreadStack), sizeof(readThreadStack), 14, OS_THREAD_ATTR_DETACH);
+}
+#pragma exceptions reset
+
+void initializeDVDSystem(void) {
+    DVDInit();
+    lbl_803C6CF8.cancel.cancelRequested = 1;
+    gDataDecompressorValues.pendingBlock = NULL;
+    lbl_803C6CF8.pendingBlock = NULL;
+    lbl_803C6CF8.fileInfo = &loaderFileInfo;
+    lbl_803C6CF8.driveStatusHandlers = driveStatusHandlers;
+    OSCreateThread(&lbl_803C6CF8.readThread, (OSThreadStartFunction)manageFileReadingProcess, NULL,
+                   readThreadStack + sizeof(readThreadStack), sizeof(readThreadStack), 14, OS_THREAD_ATTR_DETACH);
+    OSResumeThread(&lbl_803C6CF8.readThread);
+    OSCreateThread(&lbl_803C6CF8.thread2, fn_800A77A0, NULL,
+                   thread2Stack + sizeof(thread2Stack), sizeof(thread2Stack), 8, OS_THREAD_ATTR_DETACH);
+    OSResumeThread(&lbl_803C6CF8.thread2);
+    lbl_803C6CF8.timeoutOn = 0;
+}
+
+void* fn_800A77A0(void* param) {
+    while (TRUE) {
+        s32 len;
+        s32 offset;
+        u8* dst;
+        s32 chunk;
+        u32 idx;
+
+        OSSuspendThread(&lbl_803C6CF8.thread2);
+        len = LS(s32, 0x6F4);
+        LS(s32, 0x6F0) = LS(s32, 0x6F0) - len;
+        dst = LS(u8*, 0x708);
+        LS(u8*, 0x708) = dst + len;
+        offset = LS(s32, 0x6EC) - LS(s32, 0x6F0);
+
+        switch (lbl_803C6CF8.loadType) {
+        case 0:
+        case 3:
+            gDataDecompressorValues.segmentCount++;
+            if (LS(void*, 0x708) == gDataDecompressorValues.DataReadTop) {
+                LS(void*, 0x708) = LS(void*, 0x6F8);
+            }
+            if (OSIsThreadSuspended(&gDataDecompressorValues.t) == TRUE) {
+                OSResumeThread(&gDataDecompressorValues.t);
+            }
+            break;
+        case 2:
+            DCFlushRange(dst, (len + 0x1F) & ~0x1F);
+            idx = LS(u8, 0x6C8);
+            ARQPostRequest((ARQRequest*)((u8*)&lbl_803C6CF8 + 0x63C + (idx << 5)), 0x7D0,
+                           ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW, (u32)dst, LS(u32, 0x6C0), (LS(u32, 0x6F4) + 0x1F) & ~0x1F, fn_800A6890);
+            if (LS(void*, 0x708) == LS(void*, 0x6BC)) {
+                LS(void*, 0x708) = LS(void*, 0x6F8);
+            }
+            LS(u8, 0x6C8) = (LS(u8, 0x6C8) + 1) % 4;
+            LS(u32, 0x6C0) = LS(u32, 0x6C0) + ((LS(u32, 0x6F4) + 0x1F) & ~0x1F);
+            break;
+        }
+
+        if (LS(s32, 0x6F0) == 0) {
+            if (lbl_803C6CF8.loadType == 1 || lbl_803C6CF8.loadType == 4) {
+                lbl_803C6CF8.cancel.cancelRequested = 1;
+            }
+            DVDClose(lbl_803C6CF8.fileInfo);
+            continue;
+        }
+
+        chunk = LS(s32, 0x6F0) >= 0x8000 ? 0x8000 : LS(s32, 0x6F0);
+
+        switch (lbl_803C6CF8.loadType) {
+        case 0:
+            OSWaitSemaphore(&gDataDecompressorValues.s[0]);
+            /* fallthrough */
+        case 1:
+            LS(s32, 0x6F4) = chunk;
+            DVDReadAsyncPrio(lbl_803C6CF8.fileInfo, LS(void*, 0x708), chunk, LS(s32, 0x6E4) + offset, fn_800A7A80, 2);
+            break;
+        case 2:
+            OSWaitSemaphore((OSSemaphore*)((u8*)&lbl_803C6CF8 + 0x630));
+            LS(s32, 0x6F4) = chunk;
+            DVDReadAsyncPrio(lbl_803C6CF8.fileInfo, LS(void*, 0x708), chunk, LS(s32, 0x6E4) + offset, fn_800A7A80, 2);
+            break;
+        case 3:
+            OSWaitSemaphore(&gDataDecompressorValues.s[0]);
+            LS(s32, 0x6F4) = chunk;
+            DCInvalidateRange(LS(void*, 0x708), chunk);
+            idx = LS(u8, 0x6C8);
+            ARQPostRequest((ARQRequest*)((u8*)&lbl_803C6CF8 + 0x63C + (idx << 5)), 0x7D0,
+                           ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW, LS(u32, 0x6C0), LS(u32, 0x708), (LS(u32, 0x6F4) + 0x1F) & ~0x1F, resumeDiskReadThread);
+            LS(u8, 0x6C8) = (LS(u8, 0x6C8) + 1) % 4;
+            LS(u32, 0x6C0) = LS(u32, 0x6C0) + ((LS(u32, 0x6F4) + 0x1F) & ~0x1F);
+            break;
+        }
+    }
+}
+
+void fn_800A7A80(s32 result, DVDFileInfo* fileInfo) {
+    if (result == DVD_RESULT_CANCELED) {
+        LS(s32, 0x6F0) = 0;
+        LS(s32, 0x6F4) = 0;
+    } else if (result != DVD_RESULT_FATAL_ERROR) {
+        OSResumeThread(&lbl_803C6CF8.thread2);
+    }
+}
+
+void fn_800A7AD4(void) {
 }
