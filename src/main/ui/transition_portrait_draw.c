@@ -39,7 +39,7 @@ void fn_8001FE00(DrawingSceneStruct* item) {
     }
 
     REC(item, 4)->rgba = (REC(item, 4)->rgba & ~0xFF) | lbl_8037169C.textureAlpha;
-    text_setPtrToWhereCharsAreStored(ITEM_TEXT(item), TEXT_BANK_MENUS, lbl_8037169C.textureFile + 0x92);
+    text_setPtrToWhereCharsAreStored(ITEM_TEXT(item), TEXT_BANK_MENUS, lbl_8037169C.textureFile + TEXT_MENUS_LOADING_CAPTION_BASE);
     setTextRenderingMode(1);
 
     PSMTXTrans(trans, -320.0f, -224.0f, 0.0f);

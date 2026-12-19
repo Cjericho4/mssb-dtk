@@ -361,9 +361,9 @@ void pauseOptionList_update(void) {
     }
     if (dir == 1 && pauseControl._12 == 1) {
         if (g_d_GameSettings.exhibitionMatchInd == 0) {
-            fn_8004CC4C(1, 0, 1, 0, 0x8A);
+            fn_8004CC4C(1, 0, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT_NOT_EXHIBITION);
         } else {
-            fn_8004CC4C(1, 0, 1, 0, 0x89);
+            fn_8004CC4C(1, 0, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
         }
         insertSceneTask(fn_8004D0F0, 2);
     }

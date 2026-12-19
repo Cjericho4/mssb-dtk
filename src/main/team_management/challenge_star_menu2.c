@@ -68,9 +68,9 @@ void someChallengeStarFunction2(MenuScene* scene) {
             textID = starMissionDisplayRules[requirementRow][g_TeamManagement.checkStarsMenuStarIndex].textID;
         } else {
             if (starMissionDisplayRules[requirementRow][g_TeamManagement.checkStarsMenuStarIndex].minScoutRow <= g_Challenge.difficulty) {
-                textID = 0x1C5;
+                textID = TEXT_MENUS_STAR_MISSION_HIDDEN;
             } else {
-                textID = 0x1C6;
+                textID = TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY;
             }
         }
 

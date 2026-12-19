@@ -486,7 +486,7 @@ void fn_3_EDA3C(void) {
             animRelated[0xDC] = 0;
         }
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_3 && g_GameLogic.framesInGameStatus_copy == 1) {
-            fn_8004CC4C(0, 1, 1, 0, 0x89);
+            fn_8004CC4C(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
             insertSceneTask(fn_8004D0F0, 2);
         }
         if (g_GameLogic._125 == TRANSITION_CALCULATION_TYPE_5) {

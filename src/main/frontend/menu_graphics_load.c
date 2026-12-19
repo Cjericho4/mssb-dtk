@@ -40,7 +40,7 @@ void fn_8006CF6C(void) {
     g_TeamManagement.unkCF6B = FALSE;
     addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_801075A8);
     for (i = 0; i < 4; i++) {
-        g_TeamManagement.unkCF6C[i] = text_initializeNewChannel((UnkText988Arg*)scene, i + 2, 0, TEXT_BANK_MENUS, i + 0x1C1, 0);
+        g_TeamManagement.unkCF6C[i] = text_initializeNewChannel((UnkText988Arg*)scene, i + 2, 0, TEXT_BANK_MENUS, i + TEXT_MENUS_SCOUT_FLAG_HELP, 0);
         screenTextArray.blocks[g_TeamManagement.unkCF6C[i]].justify = 1;
     }
     currentDrawingItem->func = fn_8006CEBC;

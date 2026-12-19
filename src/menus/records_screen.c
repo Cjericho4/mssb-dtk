@@ -1108,11 +1108,11 @@ void fn_2_653D4(TextScene *scene, TextHandleRec *rec) {
     case 0:
         clearRecFlag2(scene, rec);
         fadeRecord->fade = 0;
-        fadeRecord->channel = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, rec->unk10, TEXT_BANK_RECORDS, 0x217, 0);
+        fadeRecord->channel = text_initializeNewChannel((UnkText988Arg *)scene, rec->handle, rec->unk10, TEXT_BANK_RECORDS, TEXT_RECORDS_CHARACTER_PROFILE_BASE, 0);
         rec->state = 0x26;
         break;
     case 2:
-        text_setPtrToWhereCharsAreStored(fadeRecord->channel, TEXT_BANK_RECORDS, menuWork->selectedCharacter + 0x217);
+        text_setPtrToWhereCharsAreStored(fadeRecord->channel, TEXT_BANK_RECORDS, menuWork->selectedCharacter + TEXT_RECORDS_CHARACTER_PROFILE_BASE);
         REC_TIMER(rec) = 8;
         rec->state = 3;
         break;

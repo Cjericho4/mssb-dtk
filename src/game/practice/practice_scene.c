@@ -227,7 +227,7 @@ void animationOrDrawingRelated(void) {
                 menuNumber[8] = *(u16*)&lbl_800FEF70[0x3C8];
             }
             if (g_Practice.practiceState == PRACTICE_STATE_7 && g_Practice.framesSincePracticeMenuDefaultTransition == 1) {
-                fn_8004CC4C(0, 1, 1, 0, 0x89);
+                fn_8004CC4C(0, 1, 1, TEXT_BANK_MENUS, TEXT_MENUS_QUIT_PROMPT);
                 insertSceneTask(fn_8004D0F0, 2);
             }
         }

@@ -20,6 +20,20 @@
 #define TEXT_BANK_FONT 8           // the fonts' texture pages, one per TEXT_STYLE_x
 #define TEXT_BANK_ICON 12          // the TEXT_CODE_ICON textures
 
+// Text IDs named from the code that draws them (docs/text.md, "Menu text"). The bank is the
+// second word of the name. A _BASE ID is the first of a run the code indexes.
+#define TEXT_MENUS_CHARACTER_NAME_BASE 8          // + CHAR_ID: the star menus' character name
+#define TEXT_MENUS_QUIT_PROMPT 0x89               // message box: quit prompt (exhibition pause, minigames, practice)
+#define TEXT_MENUS_QUIT_PROMPT_NOT_EXHIBITION 0x8A // message box: the pause quit prompt outside exhibition matches
+#define TEXT_MENUS_MVP_RECORDED 0x8B              // message box at match end; substring 0 is the MVP
+#define TEXT_MENUS_MINIGAME_LEVEL_UNLOCKED_BASE 0x8C // + level (1-3): message box, a minigame level unlocked
+#define TEXT_MENUS_GRAND_PRIX_UNLOCKED 0x91       // message box: Grand Prix unlocked
+#define TEXT_MENUS_LOADING_CAPTION_BASE 0x92      // + loading picture (lbl_8037169C.textureFile): its caption
+#define TEXT_MENUS_SCOUT_FLAG_HELP 0x1C1          // 4 lines, one per text record, of fn_8006CF6C's one-time panel
+#define TEXT_MENUS_STAR_MISSION_HIDDEN 0x1C5      // a star mission not yet shown, open at this difficulty
+#define TEXT_MENUS_STAR_MISSION_NEEDS_DIFFICULTY 0x1C6 // a star mission whose minScoutRow is above the difficulty
+#define TEXT_RECORDS_CHARACTER_PROFILE_BASE 0x217 // + character: the Records screen's character profile
+
 // ScreenText.state
 #define TEXT_STATE_FREE 0
 #define TEXT_STATE_HIDDEN 1
