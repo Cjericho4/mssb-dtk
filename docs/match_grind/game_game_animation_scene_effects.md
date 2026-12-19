@@ -1,12 +1,17 @@
 # game/game/animation/scene_effects  (.text 99.98%, 56/57 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_3_BD80C | pending | 97.63 | Marker base versus the position and rotation field addresses |
+| fn_3_BD80C | pending | 99.37 | The rotation pointer is materialised instead of the marker pointer |
 
 ## fn_3_BD80C
 dead ends:
 - The active flag read through the global, a static inline getter for the marker, a SceneFx pointer local (three declaration orders, either test), a static inline taking the SceneFx pointer: same code. The two pointer declarations swapped, or the marker assigned inside the `if`: 94.78. A static inline taking the marker pointer: 74.37.
-next: The target forms the g_SceneEffects address in r5, adds 0x3E4 into r30 for the marker and reads the flag as 0x40A(r5); ours folds every offset onto one base register. MWCC gives the target's shape for a pointer to a second object in the same section, so the marker may be its own .bss object after a 0x3E4-byte g_SceneEffects. Testing that needs a .bss and symbols.txt change.
+- A pointer derived from the marker with offset 0 (cast to a pos/rot struct, `m = star`), `pos` and `rot` both as locals (97.31), `pos` alone (94.35), a SceneFx pointer with the marker derived from it and any active test: folded like the plain form.
+- Vec-pointer inline helpers for the two CTRL calls: same; one helper for both calls 76.90. Rotation written `rot.x * k`, a `k` local, a static const, a Control local: same.
+- Probe (not kept, invented layout): marker derived from a pointer at a nonzero offset (`(T*)&g_SceneEffects.flags`, then `&A->m`) with the active test through that pointer gives 99.80; only `lwz r3`/`addi r3,r3,0x44` before CTRLSetRotation then differs (ours uses r4). MWCC folds a member offset into a pointer that is a constant address, but not into one derived from another derived pointer.
+worked:
+- `VecXYZ* rot = &star->rot;` declared with the marker pointer and used for the rotation reads: the compiler keeps a derived pointer in r30 as the target does, but at 0x3F4 instead of the marker's 0x3E4.
+next: find a real enclosing object in front of the marker (a sub-struct of SceneFx that holds the marker at a nonzero offset) and read the active flag through it, then the CTRLSetRotation register. Permuter dir: build/.match_grind/permuter/fn_3_BD80C.
 
 ## Open questions
 - In the contact word effect table, identify the file role for each index. The table has 44 offsets. The model table has seven entries. The loader assigns six model slots and ten effect entries.
