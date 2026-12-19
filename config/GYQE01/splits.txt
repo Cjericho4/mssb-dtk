@@ -14,6 +14,60 @@ Sections:
 	.sdata2     type:rodata align:4
 	.sbss2      type:bss align:32
 
+main/ui/ui_pools.c:
+	.bss        start:0x80371C30 end:0x803C5090 align:4 common
+
+common_bss_803C5090.s:
+	.bss        start:0x803C5090 end:0x803C50B0 align:4 common
+
+common_bss_803C50B0.s:
+	.bss        start:0x803C50B0 end:0x803C50DC align:4 common
+
+common_bss_803C50DC.s:
+	.bss        start:0x803C50DC end:0x803C50E8 align:4 common
+
+common_bss_803C50E8.s:
+	.bss        start:0x803C50E8 end:0x803C5144 align:4 common
+
+common_bss_803C5144.s:
+	.bss        start:0x803C5144 end:0x803C5EA4 align:4 common
+
+common_bss_803C5EA4.s:
+	.bss        start:0x803C5EA4 end:0x803C5EE0 align:4 common
+
+common_bss_803C5EE0.s:
+	.bss        start:0x803C5EE0 end:0x803C5EF8 align:4 common
+
+common_bss_803C5EF8.s:
+	.bss        start:0x803C5EF8 end:0x803C5F04 align:4 common
+
+common_bss_803C5F04.s:
+	.bss        start:0x803C5F04 end:0x803C5F74 align:4 common
+
+common_bss_803C5F74.s:
+	.bss        start:0x803C5F74 end:0x803C6028 align:4 common
+
+common_bss_803C6028.s:
+	.bss        start:0x803C6028 end:0x803C60BC align:4 common
+
+common_bss_803C60BC.s:
+	.bss        start:0x803C60BC end:0x803C639C align:4 common
+
+common_bss_803C639C.s:
+	.bss        start:0x803C639C end:0x803C663C align:4 common
+
+common_bss_803C663C.s:
+	.bss        start:0x803C663C end:0x803C66B0 align:4 common
+
+common_bss_803C66B0.s:
+	.bss        start:0x803C66B0 end:0x803C6714 align:4 common
+
+common_bss_803C6714.s:
+	.bss        start:0x803C6714 end:0x803C6724 align:4 common
+
+common_bss_803C6724.s:
+	.bss        start:0x803C6724 end:0x803C6780 align:4 common
+
 main/system/main.c:
 	extab       start:0x80005600 end:0x80005630
 	extabindex  start:0x80006C60 end:0x80006CA8
@@ -398,6 +452,9 @@ main/frontend/game_setup_screen.c:
 	.text       start:0x800542C4 end:0x800569C8
 	.data       start:0x800FF540 end:0x801000A8
 	.bss        start:0x802E4BB0 end:0x802E4BC0
+
+main/team_management/menu_layouts.c:
+	.data       start:0x801000A8 end:0x80108AA8
 
 main/frontend/menu_numbers.c:
 	extab       start:0x80006278 end:0x80006280
@@ -1695,6 +1752,21 @@ HVQM4/hvqm4dec.c:
 	.data       start:0x80117FE0 end:0x80118184
 	.bss        start:0x80328DA0 end:0x803297E0
 	.sbss       start:0x803CC3F8 end:0x803CC400
+
+main/team_management/team_state.c:
+	.bss        start:0x803297E0 end:0x8034E478 align:4
+
+main/team_management/roster_data.c:
+	.bss        start:0x8034E9A0 end:0x80354768 align:4
+
+main/mcard/save_state.c:
+	.bss        start:0x80354768 end:0x80366158 align:4
+
+main/text/text_pools.c:
+	.bss        start:0x80366218 end:0x80367318 align:4
+
+main/model/animation_pools.c:
+	.bss        start:0x8036E548 end:0x8037169C
 
 Dolphin/Runtime/__mem.c:
 	.init       start:0x8000540C end:0x80005544

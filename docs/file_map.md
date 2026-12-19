@@ -924,3 +924,15 @@ Ranked by un-decompiled bytes in files that contain code, the largest gaps are
 Four of those five are also the weakest-evidence rows in this document — the
 uncertainty and the work have the same cause, and naming them would firm up the
 map as much as it would advance the decomp.
+
+### Shared DOL data
+
+| File under `src/main/` | Confidence | Use |
+|---|---|---|
+| `team_management/menu_layouts.c` | high | Five UI lists for the team screens, menu loader, scout flags and star menu. |
+| `team_management/team_state.c` | med | Team management state. The physical range includes linker space. |
+| `team_management/roster_data.c` | high | Static and runtime stats, lineups and scores. |
+| `mcard/save_state.c` | high | Save mirror, records, unlocks and active Challenge state. |
+| `text/text_pools.c` | med | Glyph remap capacity and text channels. |
+| `model/animation_pools.c` | high | Shared actor and animation state. |
+| `ui/ui_pools.c` | high | Handles, UI records and texture slots. |

@@ -3074,3 +3074,43 @@ for the entire tail together.
 Check the addresses and sizes in `menus.plf` as well as the REL hash.
 The REL stores the size of the zero-initialized section. It does not
 store a copy of the workspace.
+
+## 2026-12-19: DOL menu layouts and shared state
+
+These data-only units group shared objects by use. Their boundaries are
+link-tested. The original source file names are unknown.
+
+| Unit under `main/` | Range (end exclusive) | Evidence |
+|---|---|---|
+| `team_management/menu_layouts.c` | `.data 0x801000A8–0x80108AA8` | Five lists of 0x20-byte `UIRecordDescriptor` entries. Each list ends with one type 3 record. |
+| `team_management/team_state.c` | `.bss 0x803297E0–0x8034E478` | The existing `TeamManagementState_s` covers the physical allocation. Its last identified field ends at +0xCFA6. |
+| `team_management/roster_data.c` | `.bss 0x8034E9A0–0x80354768` | The static stats, two auxiliary tables, pitching and batting totals, scores, two lineups and live roster use the layouts in `UnknownHomes_Static.h` and `UnknownHomes_Game.h`. Each lineup has two teams of nine four-byte records. |
+| `mcard/save_state.c` | `.bss 0x80354768–0x80366158` | `save_data.c` copies the three Challenge slots into `SaveMirror` and 0x454 bytes from `options._148`. Two alignment bytes follow the 54 recruit flags before `g_Challenge`. |
+| `text/text_pools.c` | `.bss 0x80366218–0x80367318` | `text_init.c` writes halfwords. The distance to `screenTextArray` gives a capacity of 0x480. The text state ends at +0x800. |
+| `model/animation_pools.c` | `.bss 0x8036E548–0x8037169C` | The shared `HugeAnimStruct` header describes the 0x3154-byte actor and animation state. |
+| `ui/ui_pools.c` | common `.bss 0x80371C30–0x803C5090` | The handle table, UI records and texture slots reproduce the linker expansion below. |
+
+The first two descriptor lists start at 0x801000A8 and 0x801041C8.
+`teamManagementGraphics_initialLoad` selects between them. They have 521
+and 415 entries. The other three start at 0x801075A8, 0x80107688 and
+0x80108048. The menu graphics loader, scout flags and star menu use 7,
+78 and 83 entries respectively. Counts include the terminator. The macros
+preserve the order of anchors and parent handles within each row.
+
+### DOL common boundary
+
+Start the common tail at 0x80371C30. The UI allocator in `spani_default.c`
+iterates over 864 handles. The three tentative definitions occupy
+`864 * 8 + 864 * 0xC0 + 20 * 0x3C = 0x2A7B0` bytes. GC/1.3.2 reserves
+that sum for the first symbol. The records and slots therefore start at
+0x8039C3E0 and 0x803C4BE0. Keep the next 17 symbols in individual common
+splits up to the previous boundary at 0x803C6780. Grouping unrelated
+symbols would expand the first one again.
+
+The earlier groups retain ordinary BSS. The 0x24C98 team allocation
+includes a likely 0x17CE0 bytes of linker expansion (see the December 11
+analysis). Do not infer gameplay fields from that space. The proposed
+light and animation group still needs evidence. A trial with four
+`StadiumLightInput` entries, the 0x204C-byte animation copy and
+`hugeAnimStruct` produced a first symbol of 0x51E0. Retail needs 0x51E4.
+Keep the first two symbols generated until the four bytes are explained.
