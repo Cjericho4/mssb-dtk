@@ -17,10 +17,10 @@ dead ends:
 - `j != starter` compare order (99.57); starter declared first/last or in the block (same or 99.17 to 99.23).
 - Sweep, plain (56 variants) and `--perm` over starter, starterSlot, candidate, incumbent, j, pitcherAtLeadChange: no gain.
 - Writeback as a self-assignment of the slot (through the pointer or g_Scores, int or s8 starter): the store disappears (91.54 to 91.70). With an `(s8)` cast: same as now. A raw s8 local beside an s8 starter: same; beside an int starter 97.19; a u8 raw local 96.02.
+- With readStarter: declaration order (six orders), candidate assigned before or after the starter or in the `for`, `pitchers + bestSlot`, a separate pointer for the +0xB3 pitcher's outs check (99.61), readStarter on the +0xB3 read, its store or the `_AF` compare: same or worse; the +0xB3 pitcher's slot read before or after the out-count pointer, or through readStarter (97.48, 99.57): same or worse.
 worked:
 - Reuse the best candidate and out count. Read +0xB3 directly in the winning pitcher assignment and walk the pitcher stats in the second loop.
 - The starter read through `static inline s8 readStarter(s8* slot)` (found by the permuter) puts the raw byte in r12 as in the target; with `candidate++, j++` the loop steps are in the target order too.
-- Since then: declaration order (six orders), candidate assigned before or after the starter or in the `for`, `pitchers + bestSlot`, a separate pointer for the +0xB3 pitcher's outs check (99.61), readStarter on the +0xB3 read, its store or the `_AF` compare: same or worse.
 next: permuter from the current source (build/.match_grind/permuter/winningPitcher); look at how the candidate pointer could be live longer, or the starter shorter, than now.
 
 ## Open questions
