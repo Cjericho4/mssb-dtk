@@ -14437,7 +14437,7 @@ int ballThrownToEmptyBaseCatchAttempt(int fielderIndex) {
     f32 travelDist;
     f32 velX, velZ;
 
-    if (locationThrownTo < 0 || locationThrownTo > COVER_LOCATION_THIRD) {
+    if (g_FieldingLogic.locationThrownTo < 0 || g_FieldingLogic.locationThrownTo > COVER_LOCATION_THIRD) {
         return 0;
     }
 
