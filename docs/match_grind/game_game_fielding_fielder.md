@@ -53,6 +53,7 @@ dead ends:
 - static inline helpers for ballDistCalculator(base[loc]), distanceToBases - rangeModifier, setFielderActionAngleType by pointer: no change
 - a static inline copy of initCatchAnimationState taking the fielder pointer (99.74 before the range-check fix): a duplicate of an existing function, not kept
 - on the 99.90 form, the velX/velZ block: `*= 1.1f` 99.89, one expression 97.86, divide into dx/dz first 98.87, velZ before velX 98.37; interleaved, 1.1f on the right, (dx / dist) * speed: no change
+- also on 99.90: a block-local speed, joggingSpeed read into velX or velZ first (97.0-97.5), dx or dz normalised in place (98.8), `*=` on one axis only (99.89-99.90), 1.1f folded into the final multiply (98.0-98.1), dx/dz reused for the velocities (99.84, 98.77), scaleValue() for either multiply (97.6-98.1)
 - decomp-permuter on the 99.90 form, 5,500 iterations (base 40): nothing
 - scoped pragma probes: none helps (opt_lifetimes 94.41)
 worked:
