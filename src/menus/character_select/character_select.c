@@ -1083,7 +1083,7 @@ void characterSelectBPress(s32 port) {
     s32 c;
     s32 t;
     s32 cursor;
-    s32 slot = 0;
+    s32 slot;
     E(s8, CHAR_ID) id;
 
     if ((u8)cssChallengeLocked() & 1) {
@@ -1364,26 +1364,25 @@ void fn_2_C7DC(u8 slot, u8 team) {
     s32 pick;
     s32 j;
 
+retry:
+    if (slot == 0) {
+        inMemRoster[team][slot].stats.CharID = Static_Stats_Tables.captainSelectedID[team];
+        lbl_80353B98[team][slot].battingOrder = lineUpInfoStruct[team][slot].battingOrder = slot;
+        lineUpInfoStruct[team][slot].rosterSlot = lbl_80353B98[team][slot].rosterSlot = slot;
+        lineUpInfoStruct[team][slot].fieldingPosition = slot;
+        lbl_80353B98[team][slot].fieldingPosition = slot;
+        return;
+    }
+
     do {
-        if (slot == 0) {
-            inMemRoster[team][slot].stats.CharID = Static_Stats_Tables.captainSelectedID[team];
-            lbl_80353B98[team][slot].battingOrder = lineUpInfoStruct[team][slot].battingOrder = slot;
-            lineUpInfoStruct[team][slot].rosterSlot = lbl_80353B98[team][slot].rosterSlot = slot;
-            lineUpInfoStruct[team][slot].fieldingPosition = slot;
-            lbl_80353B98[team][slot].fieldingPosition = slot;
-            return;
-        }
+        pick = randomRange(0, CHAR_ID_MAX);
+    } while (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[pick]] != FALSE);
 
-        do {
-            pick = randomRange(0, CHAR_ID_MAX);
-        } while (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[pick]] != FALSE);
-
-        for (j = 0; j < slot; j++) {
-            if (inMemRoster[0][j].stats.CharID == pick || inMemRoster[1][j].stats.CharID == pick) {
-                break;
-            }
+    for (j = 0; j < slot; j++) {
+        if (inMemRoster[0][j].stats.CharID == pick || inMemRoster[1][j].stats.CharID == pick) {
+            goto retry;
         }
-    } while (j < slot);
+    }
 
     inMemRoster[team][slot].stats.CharID = pick;
     lineUpInfoStruct[team][slot].battingOrder = slot;
@@ -1970,7 +1969,9 @@ void fn_2_A040(s32 group, s32 slot, u8 team, u8 idx) {
 
 // .text:0x00009F70 size:0xD0 mapped:0x80649004
 s32 fn_2_9F70(s8 port) {
-    s32 ret = port;
+    // Not set for presets outside 1 to 3. Retail then returns whatever is in
+    // the return register, which still holds the port.
+    s32 ret;
     s32 i;
     s32 j;
     u8 other = cssWork._2F[port ^ 1];
