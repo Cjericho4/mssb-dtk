@@ -2535,14 +2535,11 @@ void fn_8004053C(void) {
             node->result1C = 9;
         }
         break;
-    case 5: {
-        u8 chan = node->chan;
-
+    case 5:
         node->flag1D = 0;
-        mcardCheckFile(chan, node->flag18, lbl_800E6910, lbl_802D4AE0[node->chan], node->mode1A == 0);
+        mcardCheckFile(node->chan, node->flag18, lbl_800E6910, lbl_802D4AE0[node->chan], node->mode1A ? FALSE : TRUE);
         node->step++;
         break;
-    }
     case 6:
         if (((SceneNode*)currentDrawingItem)->state != 0) {
             if (node->flag1D) {

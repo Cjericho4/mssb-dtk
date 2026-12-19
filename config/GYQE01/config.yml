@@ -15,6 +15,10 @@ splits: config/GYQE01/splits.txt
 block_relocations:
 - source: 0x800ECF40
   end: 0x800EE5E0
+# The memory card icon's pixel data (sCardIcon, main/mcard/mcard_scene.c)
+# holds a word that reads as a pointer into .bss.
+- source: 0x800F7B40
+  end: 0x800F9EC0
 
 # The MusyX DSP microcode, extracted at build time so the binary stays out of git
 # (included by libs/Musyx/src/dsp_import.c).

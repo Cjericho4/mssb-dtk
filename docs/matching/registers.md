@@ -11,6 +11,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Saved-register list or frame size differs from target → compare the prologue, then move the local's scope
 - Index or address sum has a constant in the displacement, or its terms in the wrong order → put the base or constant first
 - Call argument loads through an extra copy → pass the expression straight into the argument list
+- Call's other arguments in the wrong order or registers, one argument is a `x == 0` flag → pass `x ? FALSE : TRUE`
 - Field or global read after a store or call is cached, or re-read where target reuses a register → measure per site
 - Caller registers change, or an argument is in the wrong register → match the callee's prototype and argument order
 - Extra `li` for a constant argument the target takes from a store's register → the callee has fewer parameters
@@ -88,6 +89,10 @@ seen: main/main/team_management/challenge_star_menu1, main/main/team_management/
 ### Call argument loads through an extra copy → pass the expression straight into the argument list
 A value computed into a local, or in a separate statement before the call, adds a copy such as lwz plus mr or extsb. Passing the expression straight into the argument list reached 100, where a separate statement gave 91.6. A ternary passed as the last argument was closer than a precomputed local. `cb(n->flags & 8)` put the masked value in r3, where `if (cb && (n->flags & 8)) cb();` gave rlwinm. into r0.
 seen: menus/menus/text_744C8, game/game/fielding/fielder, Unknown/File_0x800a8cbc.c, main/Unknown/File_0x8003a688 and 6 more
+
+### Call's other arguments in the wrong order or registers, one argument is a `x == 0` flag → pass `x ? FALSE : TRUE`
+Both forms compile to the same `cntlzw; extrwi`, but they change how MWCC orders and colours the call's other arguments. In mcard_scene's fn_8004053C, `mcardCheckFile(node->chan, ..., lbl_800E6910, lbl_802D4AE0[node->chan], node->mode1A == 0)` put the serial table's `lis` before the filename's and the table base in r6. `node->mode1A ? FALSE : TRUE` gave the target's order and r0 base (98.95 to 100). About 40 respellings of the other arguments and their locals changed nothing.
+seen: main/main/mcard/mcard_scene
 
 ### Field or global read after a store or call is cached, or re-read where target reuses a register → measure per site
 A cached `u8` status gave 97.58, and re-reading the field at every test gave 100. Reading `g_Ball.AtBat_ContactResult` at its three read sites removed a 7-instruction swap. Separate loads of one global, each in its own local, beat one shared temp (96.21 against 95.89). The opposite also happens: when the target forwards the register it just stored, `dx2 = predX - pos.x` beat a re-read by about one point. MWCC sometimes CSEs a reload back, so measure each case.
