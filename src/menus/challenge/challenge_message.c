@@ -1,4 +1,5 @@
 #include "menus/challenge/challenge_message.h"
+#include "menus/challenge/menu_message_script.h"
 #include "game/challenge/challenge_state.h"
 #include "main/system/scene_task_list.h"
 #include "main/text/text.h"
@@ -96,3795 +97,6924 @@ static u32 lbl_2_bss_55F0[2];
 static u32 lbl_2_bss_55F8[2];
 
 s32 lbl_2_data_13460[16] = {
-    0, 14, 1, 0, 6, 26, 0, 1,
-    11, 0, 941, 11, 0, 942, 16, 1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 941),
+    MSG_TEXT(0, 942),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_134A0[13] = {
-    0, 14, 1, 0, 5, 26, 0, 1,
-    11, 0, 943, 16, 1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 943),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_134D4[19] = {
-    0, 14, 1, 0, 6, 26, 0, 1,
-    11, 0, 944, 11, 0, 945, 11, 0,
-    946, 16, 1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 944),
+    MSG_TEXT(0, 945),
+    MSG_TEXT(0, 946),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_13520[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_13524[33] = {
-    0, 52, 1, 40, 14, 1, 0, 1,
-    26, 0, 1, 11, 0, 104, 40, 0,
-    26, 0, 1, 11, 0, 105, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 220,
-    256,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 40),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 104),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 105),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(220, 256),
 };
 
 s32 lbl_2_data_135A8[41] = {
-    0, 52, 1, 41, 14, 1, 0, 2,
-    26, 0, 2, 11, 0, 106, 40, 0,
-    26, 0, 2, 11, 0, 107, 40, 0,
-    26, 0, 2, 11, 0, 108, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 221,
-    257,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 41),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 106),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 107),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 108),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(221, 257),
 };
 
 s32 lbl_2_data_1364C[25] = {
-    0, 52, 1, 42, 14, 1, 0, 3,
-    26, 0, 1, 11, 0, 109, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 222,
-    258,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 42),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 109),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(222, 258),
 };
 
 s32 lbl_2_data_136B0[25] = {
-    0, 52, 1, 43, 14, 1, 0, 4,
-    26, 0, 1, 11, 0, 110, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 223,
-    259,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 43),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 110),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(223, 259),
 };
 
 s32 lbl_2_data_13714[25] = {
-    0, 52, 1, 44, 14, 1, 0, 5,
-    26, 0, 2, 11, 0, 111, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 224,
-    260,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 44),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 111),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(224, 260),
 };
 
 s32 lbl_2_data_13778[25] = {
-    0, 52, 1, 45, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 112, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 225,
-    261,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 45),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 112),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(225, 261),
 };
 
 s32 lbl_2_data_137DC[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_137E0[33] = {
-    0, 52, 1, 47, 14, 1, 1, 2,
-    26, 0, 1, 11, 0, 113, 40, 0,
-    26, 1, 1, 11, 1, 114, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 227,
-    263,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 47),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 113),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 114),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(227, 263),
 };
 
 s32 lbl_2_data_13864[33] = {
-    0, 52, 1, 48, 14, 1, 1, 3,
-    26, 0, 1, 11, 0, 115, 40, 0,
-    26, 1, 1, 11, 1, 116, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 228,
-    264,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 48),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 115),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 116),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(228, 264),
 };
 
 s32 lbl_2_data_138E8[33] = {
-    0, 52, 1, 49, 14, 1, 1, 4,
-    26, 1, 1, 11, 1, 117, 40, 1,
-    26, 0, 1, 11, 0, 118, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 229,
-    265,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 49),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 117),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 118),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(229, 265),
 };
 
 s32 lbl_2_data_1396C[33] = {
-    0, 52, 1, 50, 14, 1, 1, 5,
-    26, 0, 1, 11, 0, 119, 40, 0,
-    26, 1, 1, 11, 1, 120, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 230,
-    266,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 50),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 119),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 120),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(230, 266),
 };
 
 s32 lbl_2_data_139F0[25] = {
-    0, 52, 1, 51, 14, 1, 1, 0,
-    26, 1, 2, 11, 1, 121, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 231,
-    267,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 51),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 121),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(231, 267),
 };
 
 s32 lbl_2_data_13A54[33] = {
-    0, 52, 1, 52, 14, 1, 1, 1,
-    26, 1, 1, 11, 1, 122, 40, 1,
-    26, 0, 1, 11, 0, 123, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 232,
-    268,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 52),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 122),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 123),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(232, 268),
 };
 
 s32 lbl_2_data_13AD8[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_13ADC[33] = {
-    0, 52, 1, 54, 14, 1, 1, 3,
-    26, 1, 1, 11, 1, 124, 40, 1,
-    26, 0, 1, 11, 0, 125, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 234,
-    270,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 54),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 124),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 125),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(234, 270),
 };
 
 s32 lbl_2_data_13B60[33] = {
-    0, 52, 1, 55, 14, 1, 1, 4,
-    26, 1, 1, 11, 1, 126, 40, 1,
-    26, 0, 0, 11, 0, 127, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 235,
-    271,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 55),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 126),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 127),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(235, 271),
 };
 
 s32 lbl_2_data_13BE4[33] = {
-    0, 52, 1, 56, 14, 1, 1, 5,
-    26, 0, 1, 11, 0, 128, 40, 0,
-    26, 1, 1, 11, 1, 129, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 236,
-    272,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 56),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 128),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 129),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(236, 272),
 };
 
 s32 lbl_2_data_13C68[25] = {
-    0, 52, 1, 57, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 130, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 237,
-    273,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 57),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 130),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(237, 273),
 };
 
 s32 lbl_2_data_13CCC[33] = {
-    0, 52, 1, 58, 14, 1, 1, 1,
-    26, 1, 1, 11, 1, 131, 40, 1,
-    26, 0, 1, 11, 0, 132, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 238,
-    274,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 58),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 131),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 132),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(238, 274),
 };
 
 s32 lbl_2_data_13D50[33] = {
-    0, 52, 1, 59, 14, 1, 1, 2,
-    26, 1, 1, 11, 1, 133, 40, 1,
-    26, 0, 2, 11, 0, 134, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 239,
-    275,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 59),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 133),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 134),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(239, 275),
 };
 
 s32 lbl_2_data_13DD4[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_13DD8[33] = {
-    0, 52, 1, 61, 14, 1, 1, 4,
-    26, 1, 1, 11, 1, 135, 40, 1,
-    26, 0, 1, 11, 0, 136, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 241,
-    277,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 61),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 135),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 136),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(241, 277),
 };
 
 s32 lbl_2_data_13E5C[33] = {
-    0, 52, 1, 62, 14, 1, 1, 5,
-    26, 1, 2, 11, 1, 137, 40, 1,
-    26, 0, 2, 11, 0, 138, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 242,
-    278,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 62),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 137),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 138),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(242, 278),
 };
 
 s32 lbl_2_data_13EE0[25] = {
-    0, 52, 1, 63, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 139, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 243,
-    279,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 63),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 139),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(243, 279),
 };
 
 s32 lbl_2_data_13F44[33] = {
-    0, 52, 1, 64, 14, 1, 1, 1,
-    26, 1, 1, 11, 1, 140, 40, 1,
-    26, 0, 1, 11, 0, 141, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 244,
-    280,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 64),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 140),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 141),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(244, 280),
 };
 
 s32 lbl_2_data_13FC8[33] = {
-    0, 52, 1, 65, 14, 1, 1, 2,
-    26, 0, 2, 11, 0, 142, 40, 0,
-    26, 1, 1, 11, 1, 143, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 245,
-    281,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 65),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 142),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 143),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(245, 281),
 };
 
 s32 lbl_2_data_1404C[33] = {
-    0, 52, 1, 66, 14, 1, 1, 3,
-    26, 0, 1, 11, 0, 144, 40, 0,
-    26, 1, 0, 11, 1, 145, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 246,
-    282,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 66),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 144),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 145),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(246, 282),
 };
 
 s32 lbl_2_data_140D0[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_140D4[33] = {
-    0, 52, 1, 68, 14, 1, 1, 5,
-    26, 1, 1, 11, 1, 146, 40, 1,
-    26, 0, 2, 11, 0, 147, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 248,
-    284,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 68),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 146),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 147),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(248, 284),
 };
 
 s32 lbl_2_data_14158[25] = {
-    0, 52, 1, 69, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 148, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 249,
-    285,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 69),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 148),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(249, 285),
 };
 
 s32 lbl_2_data_141BC[25] = {
-    0, 52, 1, 70, 14, 1, 1, 1,
-    26, 1, 1, 11, 1, 149, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 250,
-    286,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 70),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 149),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(250, 286),
 };
 
 s32 lbl_2_data_14220[33] = {
-    0, 52, 1, 71, 14, 1, 1, 2,
-    26, 1, 1, 11, 1, 151, 40, 1,
-    26, 0, 2, 11, 0, 152, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 251,
-    287,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 71),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 151),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 152),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(251, 287),
 };
 
 s32 lbl_2_data_142A4[33] = {
-    0, 52, 1, 72, 14, 1, 1, 3,
-    26, 1, 1, 11, 1, 153, 40, 1,
-    26, 0, 3, 11, 0, 154, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 252,
-    288,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 72),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 153),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 154),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(252, 288),
 };
 
 s32 lbl_2_data_14328[33] = {
-    0, 52, 1, 73, 14, 1, 1, 4,
-    26, 1, 1, 11, 1, 155, 40, 1,
-    26, 0, 0, 11, 0, 156, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 253,
-    289,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 73),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 155),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 156),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(253, 289),
 };
 
 s32 lbl_2_data_143AC[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_143B0[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_143B4[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 220, 256,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(220, 256),
 };
 
 s32 lbl_2_data_143E0[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 221, 257,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(221, 257),
 };
 
 s32 lbl_2_data_1440C[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 222, 258,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(222, 258),
 };
 
 s32 lbl_2_data_14438[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 223, 259,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(223, 259),
 };
 
 s32 lbl_2_data_14464[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 224, 260,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(224, 260),
 };
 
 s32 lbl_2_data_14490[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 225, 261,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(225, 261),
 };
 
 s32 lbl_2_data_144BC[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_144C0[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 227, 263,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(227, 263),
 };
 
 s32 lbl_2_data_144EC[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 228, 264,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(228, 264),
 };
 
 s32 lbl_2_data_14518[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 229, 265,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(229, 265),
 };
 
 s32 lbl_2_data_14544[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 230, 266,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(230, 266),
 };
 
 s32 lbl_2_data_14570[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 231, 267,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(231, 267),
 };
 
 s32 lbl_2_data_1459C[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 232, 268,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(232, 268),
 };
 
 s32 lbl_2_data_145C8[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_145CC[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 234, 270,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(234, 270),
 };
 
 s32 lbl_2_data_145F8[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 235, 271,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(235, 271),
 };
 
 s32 lbl_2_data_14624[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 236, 272,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(236, 272),
 };
 
 s32 lbl_2_data_14650[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 237, 273,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(237, 273),
 };
 
 s32 lbl_2_data_1467C[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 238, 274,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(238, 274),
 };
 
 s32 lbl_2_data_146A8[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 239, 275,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(239, 275),
 };
 
 s32 lbl_2_data_146D4[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_146D8[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 241, 277,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(241, 277),
 };
 
 s32 lbl_2_data_14704[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 242, 278,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(242, 278),
 };
 
 s32 lbl_2_data_14730[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 243, 279,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(243, 279),
 };
 
 s32 lbl_2_data_1475C[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 244, 280,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(244, 280),
 };
 
 s32 lbl_2_data_14788[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 245, 281,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(245, 281),
 };
 
 s32 lbl_2_data_147B4[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 246, 282,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(246, 282),
 };
 
 s32 lbl_2_data_147E0[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_147E4[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 248, 284,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(248, 284),
 };
 
 s32 lbl_2_data_14810[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 249, 285,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(249, 285),
 };
 
 s32 lbl_2_data_1483C[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 250, 286,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(250, 286),
 };
 
 s32 lbl_2_data_14868[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 251, 287,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(251, 287),
 };
 
 s32 lbl_2_data_14894[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 252, 288,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(252, 288),
 };
 
 s32 lbl_2_data_148C0[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 253, 289,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(253, 289),
 };
 
 s32 lbl_2_data_148EC[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_148F0[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_148F4[57] = {
-    0, 52, 1, 112, 14, 1, 0, 1,
-    26, 0, 1, 11, 0, 157, 40, 0,
-    26, 0, 0, 11, 0, 158, 40, 0,
-    26, 0, 0, 11, 0, 159, 40, 0,
-    26, 0, 1, 11, 0, 160, 40, 0,
-    26, 0, 1, 11, 0, 161, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 220,
-    256,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 112),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 157),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 158),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 159),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 160),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 161),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(220, 256),
 };
 
 s32 lbl_2_data_149D8[65] = {
-    0, 52, 1, 113, 14, 1, 0, 2,
-    26, 0, 1, 11, 0, 162, 40, 0,
-    26, 0, 1, 11, 0, 163, 40, 0,
-    26, 0, 1, 11, 0, 164, 40, 0,
-    26, 0, 3, 11, 0, 165, 40, 0,
-    26, 0, 1, 11, 0, 166, 40, 0,
-    26, 0, 1, 11, 0, 167, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 221,
-    257,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 113),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 162),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 163),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 164),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 165),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 166),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 167),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(221, 257),
 };
 
 s32 lbl_2_data_14ADC[25] = {
-    0, 52, 1, 114, 14, 1, 0, 3,
-    26, 0, 1, 11, 0, 168, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 222,
-    258,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 114),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 168),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(222, 258),
 };
 
 s32 lbl_2_data_14B40[25] = {
-    0, 52, 1, 115, 14, 1, 0, 4,
-    26, 0, 1, 11, 0, 169, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 223,
-    259,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 115),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 169),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(223, 259),
 };
 
 s32 lbl_2_data_14BA4[73] = {
-    0, 52, 1, 116, 14, 1, 0, 5,
-    26, 0, 1, 11, 0, 170, 40, 0,
-    26, 0, 1, 11, 0, 171, 40, 0,
-    26, 0, 0, 11, 0, 172, 40, 0,
-    26, 0, 3, 11, 0, 173, 40, 0,
-    26, 0, 2, 11, 0, 174, 40, 0,
-    26, 0, 2, 11, 0, 175, 40, 0,
-    26, 0, 2, 11, 0, 176, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 224,
-    260,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 116),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 170),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 171),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 172),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 173),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 174),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 175),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 176),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(224, 260),
 };
 
 s32 lbl_2_data_14CC8[25] = {
-    0, 52, 1, 117, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 177, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 225,
-    261,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 117),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 177),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(225, 261),
 };
 
 s32 lbl_2_data_14D2C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_14D30[33] = {
-    0, 52, 1, 119, 14, 1, 1, 2,
-    26, 1, 1, 11, 1, 178, 40, 1,
-    26, 0, 1, 11, 0, 179, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 227,
-    263,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 119),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 178),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 179),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(227, 263),
 };
 
 s32 lbl_2_data_14DB4[25] = {
-    0, 52, 1, 120, 14, 1, 1, 3,
-    26, 0, 1, 11, 0, 180, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 228,
-    264,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 120),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 180),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(228, 264),
 };
 
 s32 lbl_2_data_14E18[25] = {
-    0, 52, 1, 121, 14, 1, 1, 4,
-    26, 0, 1, 11, 0, 181, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 229,
-    265,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 121),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 181),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(229, 265),
 };
 
 s32 lbl_2_data_14E7C[33] = {
-    0, 52, 1, 122, 14, 1, 1, 5,
-    26, 0, 1, 11, 0, 183, 40, 0,
-    26, 1, 1, 11, 1, 184, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 230,
-    266,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 122),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 183),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 184),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(230, 266),
 };
 
 s32 lbl_2_data_14F00[25] = {
-    0, 52, 1, 123, 14, 1, 1, 0,
-    26, 1, 2, 11, 1, 185, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 231,
-    267,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 123),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 185),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(231, 267),
 };
 
 s32 lbl_2_data_14F64[33] = {
-    0, 52, 1, 124, 14, 1, 1, 1,
-    26, 1, 1, 11, 1, 186, 40, 1,
-    26, 0, 1, 11, 0, 187, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 232,
-    268,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 124),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 186),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 187),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(232, 268),
 };
 
 s32 lbl_2_data_14FE8[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_14FEC[33] = {
-    0, 52, 1, 126, 14, 1, 1, 3,
-    26, 1, 1, 11, 1, 188, 40, 1,
-    26, 0, 1, 11, 0, 189, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 234,
-    270,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 126),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 188),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 189),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(234, 270),
 };
 
 s32 lbl_2_data_15070[41] = {
-    0, 52, 1, 127, 14, 1, 1, 4,
-    26, 1, 1, 11, 1, 190, 40, 1,
-    26, 0, 0, 11, 0, 191, 40, 0,
-    26, 1, 0, 11, 1, 192, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 235,
-    271,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 127),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 190),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 191),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 192),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(235, 271),
 };
 
 s32 lbl_2_data_15114[33] = {
-    0, 52, 1, 128, 14, 1, 1, 5,
-    26, 0, 1, 11, 0, 193, 40, 0,
-    26, 1, 1, 11, 1, 194, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 236,
-    272,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 128),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 193),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 194),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(236, 272),
 };
 
 s32 lbl_2_data_15198[25] = {
-    0, 52, 1, 129, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 195, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 237,
-    273,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 129),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 195),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(237, 273),
 };
 
 s32 lbl_2_data_151FC[33] = {
-    0, 52, 1, 130, 14, 1, 1, 1,
-    26, 1, 0, 11, 1, 196, 40, 1,
-    26, 0, 1, 11, 0, 197, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 238,
-    274,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 130),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 196),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 197),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(238, 274),
 };
 
 s32 lbl_2_data_15280[33] = {
-    0, 52, 1, 131, 14, 1, 1, 2,
-    26, 1, 0, 11, 1, 198, 40, 1,
-    26, 0, 1, 11, 0, 199, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 239,
-    275,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 131),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 198),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 199),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(239, 275),
 };
 
 s32 lbl_2_data_15304[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_15308[33] = {
-    0, 52, 1, 133, 14, 1, 1, 4,
-    26, 0, 1, 11, 0, 200, 40, 0,
-    26, 1, 1, 11, 1, 201, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 241,
-    277,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 133),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 200),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 201),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(241, 277),
 };
 
 s32 lbl_2_data_1538C[33] = {
-    0, 52, 1, 134, 14, 1, 1, 5,
-    26, 0, 1, 11, 0, 202, 40, 0,
-    26, 1, 1, 11, 1, 203, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 242,
-    278,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 134),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 202),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 203),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(242, 278),
 };
 
 s32 lbl_2_data_15410[25] = {
-    0, 52, 1, 135, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 204, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 243,
-    279,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 135),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 204),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(243, 279),
 };
 
 s32 lbl_2_data_15474[33] = {
-    0, 52, 1, 136, 14, 1, 1, 1,
-    26, 1, 1, 11, 1, 205, 40, 1,
-    26, 0, 1, 11, 0, 206, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 244,
-    280,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 136),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 205),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 206),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(244, 280),
 };
 
 s32 lbl_2_data_154F8[33] = {
-    0, 52, 1, 137, 14, 1, 1, 2,
-    26, 0, 1, 11, 0, 207, 40, 0,
-    26, 1, 0, 11, 1, 208, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 245,
-    281,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 137),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 207),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 208),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(245, 281),
 };
 
 s32 lbl_2_data_1557C[33] = {
-    0, 52, 1, 138, 14, 1, 1, 3,
-    26, 0, 1, 11, 0, 209, 40, 0,
-    26, 1, 0, 11, 1, 210, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 246,
-    282,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 138),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 209),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 210),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(246, 282),
 };
 
 s32 lbl_2_data_15600[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_15604[33] = {
-    0, 52, 1, 140, 14, 1, 1, 5,
-    26, 1, 1, 11, 1, 211, 40, 1,
-    26, 0, 1, 11, 0, 212, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 248,
-    284,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 140),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 211),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 212),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(248, 284),
 };
 
 s32 lbl_2_data_15688[25] = {
-    0, 52, 1, 141, 14, 1, 1, 0,
-    26, 1, 3, 11, 1, 213, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 249,
-    285,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 141),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 213),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(249, 285),
 };
 
 s32 lbl_2_data_156EC[33] = {
-    0, 52, 1, 142, 14, 1, 1, 1,
-    26, 1, 1, 11, 1, 214, 40, 1,
-    26, 0, 1, 11, 0, 215, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 250,
-    286,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 142),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 214),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 215),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(250, 286),
 };
 
 s32 lbl_2_data_15770[33] = {
-    0, 52, 1, 143, 14, 1, 1, 2,
-    26, 1, 1, 11, 1, 216, 40, 1,
-    26, 0, 3, 11, 0, 217, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 251,
-    287,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 143),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 216),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 217),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(251, 287),
 };
 
 s32 lbl_2_data_157F4[41] = {
-    0, 52, 1, 144, 14, 1, 1, 3,
-    26, 1, 3, 11, 1, 218, 40, 1,
-    26, 1, 1, 11, 1, 219, 40, 1,
-    26, 0, 3, 11, 0, 220, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 252,
-    288,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 144),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 218),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 219),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 220),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(252, 288),
 };
 
 s32 lbl_2_data_15898[33] = {
-    0, 52, 1, 145, 14, 1, 1, 4,
-    26, 1, 1, 11, 1, 221, 40, 1,
-    26, 0, 0, 11, 0, 222, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 253,
-    289,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 145),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 221),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 222),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(253, 289),
 };
 
 s32 lbl_2_data_1591C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_15920[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_15924[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 220, 256,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(220, 256),
 };
 
 s32 lbl_2_data_15950[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 221, 257,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(221, 257),
 };
 
 s32 lbl_2_data_1597C[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 222, 258,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(222, 258),
 };
 
 s32 lbl_2_data_159A8[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 223, 259,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(223, 259),
 };
 
 s32 lbl_2_data_159D4[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 224, 260,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(224, 260),
 };
 
 s32 lbl_2_data_15A00[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 225, 261,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(225, 261),
 };
 
 s32 lbl_2_data_15A2C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_15A30[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 227, 263,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(227, 263),
 };
 
 s32 lbl_2_data_15A5C[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 228, 264,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(228, 264),
 };
 
 s32 lbl_2_data_15A88[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 229, 265,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(229, 265),
 };
 
 s32 lbl_2_data_15AB4[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 230, 266,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(230, 266),
 };
 
 s32 lbl_2_data_15AE0[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 231, 267,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(231, 267),
 };
 
 s32 lbl_2_data_15B0C[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 232, 268,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(232, 268),
 };
 
 s32 lbl_2_data_15B38[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_15B3C[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 234, 270,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(234, 270),
 };
 
 s32 lbl_2_data_15B68[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 235, 271,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(235, 271),
 };
 
 s32 lbl_2_data_15B94[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 236, 272,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(236, 272),
 };
 
 s32 lbl_2_data_15BC0[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 237, 273,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(237, 273),
 };
 
 s32 lbl_2_data_15BEC[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 238, 274,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(238, 274),
 };
 
 s32 lbl_2_data_15C18[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 239, 275,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(239, 275),
 };
 
 s32 lbl_2_data_15C44[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_15C48[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 241, 277,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(241, 277),
 };
 
 s32 lbl_2_data_15C74[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 242, 278,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(242, 278),
 };
 
 s32 lbl_2_data_15CA0[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 243, 279,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(243, 279),
 };
 
 s32 lbl_2_data_15CCC[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 244, 280,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(244, 280),
 };
 
 s32 lbl_2_data_15CF8[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 245, 281,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(245, 281),
 };
 
 s32 lbl_2_data_15D24[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 246, 282,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(246, 282),
 };
 
 s32 lbl_2_data_15D50[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_15D54[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 248, 284,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(248, 284),
 };
 
 s32 lbl_2_data_15D80[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 249, 285,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(249, 285),
 };
 
 s32 lbl_2_data_15DAC[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 250, 286,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(250, 286),
 };
 
 s32 lbl_2_data_15DD8[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 251, 287,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(251, 287),
 };
 
 s32 lbl_2_data_15E04[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 252, 288,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(252, 288),
 };
 
 s32 lbl_2_data_15E30[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 253, 289,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(253, 289),
 };
 
 s32 lbl_2_data_15E5C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_15E60[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_15E64[41] = {
-    0, 52, 1, 184, 14, 1, 0, 1,
-    26, 0, 1, 11, 0, 223, 40, 0,
-    26, 0, 1, 11, 0, 224, 40, 0,
-    26, 0, 1, 11, 0, 225, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 220,
-    256,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 184),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 223),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 224),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 225),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(220, 256),
 };
 
 s32 lbl_2_data_15F08[33] = {
-    0, 52, 1, 185, 14, 1, 0, 2,
-    26, 0, 1, 11, 0, 226, 40, 0,
-    26, 0, 1, 11, 0, 227, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 221,
-    257,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 185),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 226),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 227),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(221, 257),
 };
 
 s32 lbl_2_data_15F8C[25] = {
-    0, 52, 1, 186, 14, 1, 0, 3,
-    26, 0, 1, 11, 0, 228, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 222,
-    258,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 186),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 228),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(222, 258),
 };
 
 s32 lbl_2_data_15FF0[25] = {
-    0, 52, 1, 187, 14, 1, 0, 4,
-    26, 0, 1, 11, 0, 229, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 223,
-    259,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 187),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 229),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(223, 259),
 };
 
 s32 lbl_2_data_16054[41] = {
-    0, 52, 1, 188, 14, 1, 0, 5,
-    26, 0, 1, 11, 0, 230, 40, 0,
-    26, 0, 1, 11, 0, 231, 40, 0,
-    26, 0, 1, 11, 0, 232, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 224,
-    260,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 188),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 230),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 231),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 232),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(224, 260),
 };
 
 s32 lbl_2_data_160F8[25] = {
-    0, 52, 1, 189, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 233, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 225,
-    261,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 189),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 233),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(225, 261),
 };
 
 s32 lbl_2_data_1615C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_16160[25] = {
-    0, 52, 1, 191, 14, 1, 1, 2,
-    26, 0, 1, 11, 0, 234, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 227,
-    263,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 191),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 234),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(227, 263),
 };
 
 s32 lbl_2_data_161C4[33] = {
-    0, 52, 1, 192, 14, 1, 1, 3,
-    26, 1, 1, 11, 1, 236, 40, 1,
-    26, 0, 1, 11, 0, 237, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 228,
-    264,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 192),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 236),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 237),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(228, 264),
 };
 
 s32 lbl_2_data_16248[33] = {
-    0, 52, 1, 193, 14, 1, 1, 4,
-    26, 0, 1, 11, 0, 238, 40, 0,
-    26, 1, 1, 11, 1, 239, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 229,
-    265,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 193),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 238),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 239),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(229, 265),
 };
 
 s32 lbl_2_data_162CC[33] = {
-    0, 52, 1, 194, 14, 1, 1, 5,
-    26, 0, 1, 11, 0, 240, 40, 0,
-    26, 1, 1, 11, 1, 241, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 230,
-    266,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 194),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 240),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 241),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(230, 266),
 };
 
 s32 lbl_2_data_16350[25] = {
-    0, 52, 1, 195, 14, 1, 1, 0,
-    26, 1, 3, 11, 1, 242, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 231,
-    267,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 195),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 242),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(231, 267),
 };
 
 s32 lbl_2_data_163B4[33] = {
-    0, 52, 1, 196, 14, 1, 1, 1,
-    26, 1, 3, 11, 1, 243, 40, 1,
-    26, 0, 1, 11, 0, 244, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 232,
-    268,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 196),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 243),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 244),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(232, 268),
 };
 
 s32 lbl_2_data_16438[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1643C[33] = {
-    0, 52, 1, 198, 14, 1, 1, 3,
-    26, 1, 2, 11, 1, 245, 40, 1,
-    26, 0, 0, 11, 0, 246, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 234,
-    270,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 198),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 245),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 246),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(234, 270),
 };
 
 s32 lbl_2_data_164C0[33] = {
-    0, 52, 1, 199, 14, 1, 1, 4,
-    26, 1, 3, 11, 1, 247, 40, 1,
-    26, 0, 0, 11, 0, 248, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 235,
-    271,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 199),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 247),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 248),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(235, 271),
 };
 
 s32 lbl_2_data_16544[33] = {
-    0, 52, 1, 200, 14, 1, 1, 5,
-    26, 1, 2, 11, 1, 249, 40, 1,
-    26, 0, 2, 11, 0, 250, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 236,
-    272,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 200),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 249),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 250),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(236, 272),
 };
 
 s32 lbl_2_data_165C8[25] = {
-    0, 52, 1, 201, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 251, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 237,
-    273,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 201),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 251),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(237, 273),
 };
 
 s32 lbl_2_data_1662C[33] = {
-    0, 52, 1, 202, 14, 1, 1, 1,
-    26, 0, 1, 11, 0, 252, 40, 0,
-    26, 1, 1, 11, 1, 253, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 238,
-    274,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 202),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 252),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 253),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(238, 274),
 };
 
 s32 lbl_2_data_166B0[33] = {
-    0, 52, 1, 203, 14, 1, 1, 2,
-    26, 1, 1, 11, 1, 254, 40, 1,
-    26, 0, 1, 11, 0, 255, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 239,
-    275,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 203),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 254),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 255),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(239, 275),
 };
 
 s32 lbl_2_data_16734[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_16738[33] = {
-    0, 52, 1, 205, 14, 1, 1, 4,
-    26, 1, 2, 11, 1, 256, 40, 1,
-    26, 0, 0, 11, 0, 257, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 241,
-    277,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 205),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 256),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 257),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(241, 277),
 };
 
 s32 lbl_2_data_167BC[33] = {
-    0, 52, 1, 206, 14, 1, 1, 5,
-    26, 0, 1, 11, 0, 258, 40, 0,
-    26, 1, 2, 11, 1, 259, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 242,
-    278,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 206),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 258),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 259),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(242, 278),
 };
 
 s32 lbl_2_data_16840[25] = {
-    0, 52, 1, 207, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 260, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 243,
-    279,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 207),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 260),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(243, 279),
 };
 
 s32 lbl_2_data_168A4[33] = {
-    0, 52, 1, 208, 14, 1, 1, 1,
-    26, 1, 0, 11, 1, 261, 40, 1,
-    26, 0, 1, 11, 0, 262, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 244,
-    280,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 208),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 261),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 262),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(244, 280),
 };
 
 s32 lbl_2_data_16928[33] = {
-    0, 52, 1, 209, 14, 1, 1, 2,
-    26, 0, 1, 11, 0, 263, 40, 0,
-    26, 1, 1, 11, 1, 264, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 245,
-    281,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 209),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 263),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 264),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(245, 281),
 };
 
 s32 lbl_2_data_169AC[33] = {
-    0, 52, 1, 210, 14, 1, 1, 3,
-    26, 0, 1, 11, 0, 265, 40, 0,
-    26, 1, 0, 11, 1, 266, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 246,
-    282,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 210),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 265),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 266),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(246, 282),
 };
 
 s32 lbl_2_data_16A30[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_16A34[33] = {
-    0, 52, 1, 212, 14, 1, 1, 5,
-    26, 1, 0, 11, 1, 267, 40, 1,
-    26, 0, 1, 11, 0, 268, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 248,
-    284,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 212),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 267),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 268),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(248, 284),
 };
 
 s32 lbl_2_data_16AB8[25] = {
-    0, 52, 1, 213, 14, 1, 1, 0,
-    26, 1, 3, 11, 1, 269, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 249,
-    285,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 213),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 269),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(249, 285),
 };
 
 s32 lbl_2_data_16B1C[33] = {
-    0, 52, 1, 214, 14, 1, 1, 1,
-    26, 1, 2, 11, 1, 270, 40, 1,
-    26, 0, 1, 11, 0, 271, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 250,
-    286,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 214),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 270),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 271),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(250, 286),
 };
 
 s32 lbl_2_data_16BA0[33] = {
-    0, 52, 1, 215, 14, 1, 1, 2,
-    26, 0, 1, 11, 0, 272, 40, 0,
-    26, 1, 3, 11, 1, 273, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 251,
-    287,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 215),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 272),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 273),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(251, 287),
 };
 
 s32 lbl_2_data_16C24[33] = {
-    0, 52, 1, 216, 14, 1, 1, 3,
-    26, 0, 2, 11, 0, 274, 40, 0,
-    26, 1, 3, 11, 1, 275, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 252,
-    288,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 216),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 274),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 275),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(252, 288),
 };
 
 s32 lbl_2_data_16CA8[33] = {
-    0, 52, 1, 217, 14, 1, 1, 4,
-    26, 1, 2, 11, 1, 276, 40, 1,
-    26, 0, 2, 11, 0, 277, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 253,
-    289,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 217),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 276),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 277),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(253, 289),
 };
 
 s32 lbl_2_data_16D2C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_16D30[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_16D34[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 220, 256,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(220, 256),
 };
 
 s32 lbl_2_data_16D60[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 221, 257,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(221, 257),
 };
 
 s32 lbl_2_data_16D8C[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 222, 258,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(222, 258),
 };
 
 s32 lbl_2_data_16DB8[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 223, 259,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(223, 259),
 };
 
 s32 lbl_2_data_16DE4[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 224, 260,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(224, 260),
 };
 
 s32 lbl_2_data_16E10[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 225, 261,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(225, 261),
 };
 
 s32 lbl_2_data_16E3C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_16E40[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 227, 263,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(227, 263),
 };
 
 s32 lbl_2_data_16E6C[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 228, 264,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(228, 264),
 };
 
 s32 lbl_2_data_16E98[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 229, 265,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(229, 265),
 };
 
 s32 lbl_2_data_16EC4[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 230, 266,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(230, 266),
 };
 
 s32 lbl_2_data_16EF0[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 231, 267,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(231, 267),
 };
 
 s32 lbl_2_data_16F1C[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 232, 268,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(232, 268),
 };
 
 s32 lbl_2_data_16F48[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_16F4C[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 234, 270,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(234, 270),
 };
 
 s32 lbl_2_data_16F78[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 235, 271,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(235, 271),
 };
 
 s32 lbl_2_data_16FA4[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 236, 272,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(236, 272),
 };
 
 s32 lbl_2_data_16FD0[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 237, 273,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(237, 273),
 };
 
 s32 lbl_2_data_16FFC[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 238, 274,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(238, 274),
 };
 
 s32 lbl_2_data_17028[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 239, 275,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(239, 275),
 };
 
 s32 lbl_2_data_17054[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_17058[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 241, 277,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(241, 277),
 };
 
 s32 lbl_2_data_17084[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 242, 278,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(242, 278),
 };
 
 s32 lbl_2_data_170B0[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 243, 279,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(243, 279),
 };
 
 s32 lbl_2_data_170DC[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 244, 280,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(244, 280),
 };
 
 s32 lbl_2_data_17108[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 245, 281,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(245, 281),
 };
 
 s32 lbl_2_data_17134[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 246, 282,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(246, 282),
 };
 
 s32 lbl_2_data_17160[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_17164[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 248, 284,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(248, 284),
 };
 
 s32 lbl_2_data_17190[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 249, 285,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(249, 285),
 };
 
 s32 lbl_2_data_171BC[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 250, 286,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(250, 286),
 };
 
 s32 lbl_2_data_171E8[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 251, 287,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(251, 287),
 };
 
 s32 lbl_2_data_17214[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 252, 288,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(252, 288),
 };
 
 s32 lbl_2_data_17240[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 253, 289,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(253, 289),
 };
 
 s32 lbl_2_data_1726C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_17270[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_17274[14] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    278, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 278),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_172AC[14] = {
-    52, 1, 291, 26, 0, 2, 11, 0,
-    279, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 279),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_172E4[14] = {
-    52, 1, 291, 26, 0, 2, 11, 0,
-    280, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 280),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1731C[14] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    281, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 281),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17354[14] = {
-    52, 1, 291, 26, 0, 2, 11, 0,
-    282, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 282),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1738C[14] = {
-    52, 1, 291, 26, 1, 1, 11, 1,
-    283, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 283),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_173C4[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_173C8[14] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    284, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 284),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17400[14] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    286, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 286),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17438[14] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    288, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 288),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17470[14] = {
-    52, 1, 291, 26, 0, 2, 11, 0,
-    290, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 290),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_174A8[14] = {
-    52, 1, 291, 26, 1, 2, 11, 1,
-    292, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 292),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_174E0[14] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    293, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 293),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17518[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1751C[22] = {
-    52, 1, 291, 26, 1, 2, 11, 1,
-    295, 40, 1, 26, 0, 1, 11, 0,
-    296, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 295),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 296),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17574[22] = {
-    52, 1, 291, 26, 0, 0, 11, 0,
-    297, 40, 0, 26, 0, 1, 11, 0,
-    298, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 297),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 298),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_175CC[14] = {
-    52, 1, 291, 26, 0, 2, 11, 0,
-    299, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 299),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17604[14] = {
-    52, 1, 291, 26, 1, 2, 11, 1,
-    301, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 301),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1763C[14] = {
-    52, 1, 291, 26, 1, 2, 11, 1,
-    302, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 302),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17674[22] = {
-    52, 1, 291, 26, 1, 2, 11, 1,
-    304, 40, 1, 26, 0, 2, 11, 0,
-    305, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 304),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 305),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_176CC[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_176D0[22] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    306, 40, 0, 26, 1, 1, 11, 1,
-    307, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 306),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 307),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17728[22] = {
-    52, 1, 291, 26, 0, 2, 11, 0,
-    308, 40, 0, 26, 1, 2, 11, 1,
-    309, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 308),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 309),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17780[14] = {
-    52, 1, 291, 26, 1, 1, 11, 1,
-    310, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 310),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_177B8[14] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    311, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 311),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_177F0[14] = {
-    52, 1, 291, 26, 0, 2, 11, 0,
-    313, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 313),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17828[22] = {
-    52, 1, 291, 26, 1, 1, 11, 1,
-    315, 40, 1, 26, 0, 1, 11, 0,
-    316, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 315),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 316),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17880[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_17884[14] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    317, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 317),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_178BC[14] = {
-    52, 1, 291, 26, 1, 1, 11, 1,
-    319, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 319),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_178F4[22] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    320, 40, 0, 26, 1, 1, 11, 1,
-    321, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 320),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 321),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1794C[22] = {
-    52, 1, 291, 26, 0, 2, 11, 0,
-    322, 40, 0, 26, 1, 2, 11, 1,
-    323, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 322),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 323),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_179A4[22] = {
-    52, 1, 291, 26, 1, 1, 11, 1,
-    324, 40, 1, 26, 0, 2, 11, 0,
-    325, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 324),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 325),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_179FC[22] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    326, 40, 0, 26, 1, 1, 11, 1,
-    327, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 326),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 327),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17A54[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_17A58[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_17A5C[14] = {
-    52, 1, 291, 26, 0, 0, 11, 0,
-    328, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 328),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17A94[30] = {
-    52, 1, 291, 26, 0, 2, 11, 0,
-    329, 40, 0, 26, 0, 0, 11, 0,
-    330, 40, 0, 26, 0, 3, 11, 0,
-    331, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 329),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 330),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 331),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17B0C[14] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    332, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 332),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17B44[14] = {
-    52, 1, 291, 26, 0, 0, 11, 0,
-    333, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 333),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17B7C[14] = {
-    52, 1, 291, 26, 0, 2, 11, 0,
-    334, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 334),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17BB4[14] = {
-    52, 1, 291, 26, 1, 0, 11, 1,
-    335, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 335),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17BEC[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_17BF0[14] = {
-    52, 1, 291, 26, 0, 0, 11, 0,
-    336, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 336),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17C28[14] = {
-    52, 1, 291, 26, 0, 0, 11, 0,
-    338, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 338),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17C60[14] = {
-    52, 1, 291, 26, 0, 0, 11, 0,
-    340, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 340),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17C98[22] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    342, 40, 0, 26, 1, 1, 11, 1,
-    343, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 342),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 343),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17CF0[14] = {
-    52, 1, 291, 26, 1, 0, 11, 1,
-    344, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 344),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17D28[14] = {
-    52, 1, 291, 26, 0, 0, 11, 0,
-    345, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 345),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17D60[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_17D64[22] = {
-    52, 1, 291, 26, 1, 2, 11, 1,
-    347, 40, 1, 26, 0, 1, 11, 0,
-    348, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 347),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 348),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17DBC[22] = {
-    52, 1, 291, 26, 1, 0, 11, 1,
-    349, 40, 1, 26, 0, 0, 11, 0,
-    350, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 349),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 350),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17E14[22] = {
-    52, 1, 291, 26, 0, 1, 11, 0,
-    351, 40, 0, 26, 1, 2, 11, 1,
-    352, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 351),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 352),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17E6C[14] = {
-    52, 1, 291, 26, 1, 1, 11, 1,
-    353, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 353),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17EA4[22] = {
-    52, 1, 291, 26, 1, 1, 11, 1,
-    354, 40, 1, 26, 0, 1, 11, 0,
-    355, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 354),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 355),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17EFC[22] = {
-    52, 1, 291, 26, 1, 0, 11, 1,
-    356, 40, 1, 26, 0, 0, 11, 0,
-    357, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 356),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 357),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17F54[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_17F58[22] = {
-    52, 1, 291, 26, 1, 0, 11, 1,
-    358, 40, 1, 26, 0, 1, 11, 0,
-    359, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 358),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 359),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_17FB0[22] = {
-    52, 1, 291, 26, 1, 0, 11, 1,
-    360, 40, 1, 26, 0, 2, 11, 0,
-    361, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 360),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 361),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18008[14] = {
-    52, 1, 291, 26, 1, 0, 11, 1,
-    362, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 362),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18040[22] = {
-    52, 1, 291, 26, 1, 0, 11, 1,
-    363, 40, 1, 26, 0, 1, 11, 0,
-    364, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 363),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 364),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18098[14] = {
-    52, 1, 291, 26, 0, 2, 11, 0,
-    365, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 365),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_180D0[22] = {
-    52, 1, 291, 26, 1, 0, 11, 1,
-    367, 40, 1, 26, 0, 0, 11, 0,
-    368, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 367),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 368),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18128[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1812C[22] = {
-    52, 1, 291, 26, 1, 0, 11, 1,
-    369, 40, 1, 26, 0, 1, 11, 0,
-    370, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 369),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 370),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18184[14] = {
-    52, 1, 291, 26, 1, 0, 11, 1,
-    371, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 371),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_181BC[22] = {
-    52, 1, 291, 26, 1, 0, 11, 1,
-    372, 40, 1, 26, 0, 1, 11, 0,
-    373, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 372),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 373),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18214[22] = {
-    52, 1, 291, 26, 0, 0, 11, 0,
-    374, 40, 0, 26, 1, 0, 11, 1,
-    375, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 374),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 375),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1826C[22] = {
-    52, 1, 291, 26, 1, 1, 11, 1,
-    376, 40, 1, 26, 0, 0, 11, 0,
-    377, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 376),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 377),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_182C4[22] = {
-    52, 1, 291, 26, 0, 0, 11, 0,
-    378, 40, 0, 26, 1, 0, 11, 1,
-    379, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 378),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 379),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1831C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_18320[6] = {
-    52, 0, 0, 50, 16, 1,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ACCENTS,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18338[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1833C[43] = {
-    0, 52, 1, 291, 14, 1, 0, 1,
-    26, 0, 1, 11, 0, 380, 40, 0,
-    26, 0, 1, 11, 0, 381, 40, 0,
-    26, 0, 0, 11, 0, 382, 40, 0,
-    26, 0, 1, 11, 0, 383, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 380),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 381),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 382),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 383),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_183E8[59] = {
-    0, 52, 1, 291, 14, 1, 0, 2,
-    26, 0, 3, 11, 0, 384, 40, 0,
-    26, 0, 1, 11, 0, 385, 40, 0,
-    26, 0, 1, 11, 0, 386, 40, 0,
-    26, 0, 1, 11, 0, 387, 40, 0,
-    26, 0, 0, 11, 0, 388, 40, 0,
-    26, 0, 1, 11, 0, 389, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 384),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 385),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 386),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 387),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 388),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 389),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_184D4[19] = {
-    0, 52, 1, 291, 14, 1, 0, 3,
-    26, 0, 1, 11, 0, 390, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 390),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18520[19] = {
-    0, 52, 1, 291, 14, 1, 0, 4,
-    26, 0, 1, 11, 0, 391, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 391),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1856C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 5,
-    26, 0, 3, 11, 0, 392, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 392),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_185B8[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 393, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 393),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18604[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_18608[35] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 0, 3, 11, 0, 394, 40, 0,
-    26, 0, 1, 11, 0, 395, 40, 0,
-    26, 1, 1, 11, 1, 396, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 394),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 395),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 396),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18694[27] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 1, 1, 11, 1, 397, 40, 1,
-    26, 0, 1, 11, 0, 398, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 397),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 398),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18700[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 0, 1, 11, 0, 399, 40, 0,
-    26, 1, 1, 11, 1, 400, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 399),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 400),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1876C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 1, 0, 11, 1, 401, 40, 1,
-    26, 0, 1, 11, 0, 402, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 401),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 402),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_187D8[27] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 403, 40, 1,
-    26, 1, 0, 11, 1, 404, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 403),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 404),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18844[35] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 0, 1, 11, 0, 405, 40, 0,
-    26, 1, 1, 11, 1, 406, 40, 1,
-    26, 1, 0, 11, 1, 407, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 405),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 406),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 407),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_188D0[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_188D4[35] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 1, 1, 11, 1, 408, 40, 1,
-    26, 0, 0, 11, 0, 409, 40, 0,
-    26, 1, 0, 11, 1, 410, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 408),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 409),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 410),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18960[35] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 0, 0, 11, 0, 411, 40, 0,
-    26, 1, 1, 11, 1, 412, 40, 1,
-    26, 1, 0, 11, 1, 413, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 411),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 412),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 413),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_189EC[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 1, 1, 11, 1, 414, 40, 1,
-    26, 0, 3, 11, 0, 415, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 414),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 415),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18A58[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 416, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 416),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18AA4[27] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 1, 2, 11, 1, 417, 40, 1,
-    26, 0, 0, 11, 0, 418, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 417),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 418),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18B10[27] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 1, 1, 11, 1, 419, 40, 1,
-    26, 0, 2, 11, 0, 420, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 419),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 420),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18B7C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_18B80[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 0, 1, 11, 0, 421, 40, 0,
-    26, 1, 1, 11, 1, 422, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 421),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 422),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18BEC[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 1, 1, 11, 1, 423, 40, 1,
-    26, 0, 2, 11, 0, 424, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 423),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 424),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18C58[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 425, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 425),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18CA4[27] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 0, 1, 11, 0, 426, 40, 0,
-    26, 1, 1, 11, 1, 427, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 426),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 427),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18D10[35] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 0, 0, 11, 0, 428, 40, 0,
-    26, 0, 3, 11, 0, 429, 40, 0,
-    26, 0, 1, 11, 0, 430, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 428),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 429),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 430),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18D9C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 1, 1, 11, 1, 431, 40, 1,
-    26, 0, 1, 11, 0, 432, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 431),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 432),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18E08[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_18E0C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 1, 1, 11, 1, 433, 40, 1,
-    26, 0, 3, 11, 0, 434, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 433),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 434),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18E78[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 435, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 435),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18EC4[27] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 1, 0, 11, 1, 436, 40, 1,
-    26, 0, 3, 11, 0, 437, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 436),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 437),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18F30[27] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 1, 1, 11, 1, 438, 40, 1,
-    26, 0, 3, 11, 0, 439, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 438),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 439),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_18F9C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 1, 1, 11, 1, 440, 40, 1,
-    26, 0, 2, 11, 0, 441, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 440),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 441),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19008[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 1, 1, 11, 1, 442, 40, 1,
-    26, 0, 0, 11, 0, 443, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 442),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 443),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19074[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_19078[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1907C[35] = {
-    0, 52, 1, 291, 14, 1, 0, 1,
-    26, 0, 0, 11, 0, 444, 40, 0,
-    26, 0, 1, 11, 0, 445, 40, 0,
-    26, 0, 1, 11, 0, 446, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 444),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 445),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 446),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19108[51] = {
-    0, 52, 1, 291, 14, 1, 0, 2,
-    26, 0, 3, 11, 0, 447, 40, 0,
-    26, 0, 0, 11, 0, 448, 40, 0,
-    26, 0, 1, 11, 0, 449, 40, 0,
-    26, 0, 3, 11, 0, 450, 40, 0,
-    26, 0, 3, 11, 0, 451, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 447),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 448),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 449),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 450),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 451),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_191D4[19] = {
-    0, 52, 1, 291, 14, 1, 0, 3,
-    26, 0, 1, 11, 0, 452, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 452),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19220[19] = {
-    0, 52, 1, 291, 14, 1, 0, 4,
-    26, 0, 1, 11, 0, 453, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 453),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1926C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 5,
-    26, 0, 3, 11, 0, 454, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 454),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_192B8[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 455, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 455),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19304[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_19308[27] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 1, 1, 11, 1, 456, 40, 1,
-    26, 0, 0, 11, 0, 457, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 456),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 457),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19374[27] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 0, 0, 11, 0, 458, 40, 0,
-    26, 1, 1, 11, 1, 459, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 458),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 459),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_193E0[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 0, 0, 11, 0, 460, 40, 0,
-    26, 1, 1, 11, 1, 461, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 460),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 461),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1944C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 1, 0, 11, 1, 462, 40, 1,
-    26, 0, 1, 11, 0, 463, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 462),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 463),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_194B8[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 464, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 464),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19504[27] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 0, 0, 11, 0, 465, 40, 0,
-    26, 1, 1, 11, 1, 466, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 465),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 466),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19570[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_19574[27] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 1, 1, 11, 1, 467, 40, 1,
-    26, 0, 0, 11, 0, 468, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 467),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 468),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_195E0[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 1, 1, 11, 1, 469, 40, 1,
-    26, 0, 0, 11, 0, 470, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 469),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 470),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1964C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 1, 1, 11, 1, 471, 40, 1,
-    26, 0, 3, 11, 0, 472, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 471),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 472),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_196B8[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 473, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 473),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19704[27] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 1, 1, 11, 1, 474, 40, 1,
-    26, 0, 0, 11, 0, 475, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 474),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 475),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19770[27] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 1, 1, 11, 1, 476, 40, 1,
-    26, 0, 3, 11, 0, 477, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 476),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 477),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_197DC[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_197E0[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 0, 0, 11, 0, 478, 40, 0,
-    26, 1, 1, 11, 1, 479, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 478),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 479),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1984C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 1, 1, 11, 1, 480, 40, 1,
-    26, 0, 2, 11, 0, 481, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 480),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 481),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_198B8[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 482, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 482),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19904[27] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 0, 1, 11, 0, 483, 40, 0,
-    26, 1, 1, 11, 1, 484, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 483),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 484),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19970[27] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 1, 1, 11, 1, 485, 40, 1,
-    26, 0, 3, 11, 0, 486, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 485),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 486),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_199DC[27] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 0, 1, 11, 0, 487, 40, 0,
-    26, 1, 1, 11, 1, 488, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 487),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 488),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19A48[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_19A4C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 1, 1, 11, 1, 489, 40, 1,
-    26, 0, 3, 11, 0, 490, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 489),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 490),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19AB8[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 491, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 491),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19B04[19] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 1, 1, 11, 1, 492, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 492),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19B50[19] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 1, 1, 11, 1, 494, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 494),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19B9C[19] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 1, 1, 11, 1, 496, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 496),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19BE8[19] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 1, 1, 11, 1, 498, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 498),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19C34[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_19C38[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_19C3C[27] = {
-    0, 52, 1, 291, 14, 1, 0, 1,
-    26, 0, 1, 11, 0, 500, 40, 0,
-    26, 0, 1, 11, 0, 501, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 500),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 501),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19CA8[27] = {
-    0, 52, 1, 291, 14, 1, 0, 2,
-    26, 0, 1, 11, 0, 502, 40, 0,
-    26, 0, 1, 11, 0, 503, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 502),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 503),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19D14[19] = {
-    0, 52, 1, 291, 14, 1, 0, 3,
-    26, 0, 1, 11, 0, 504, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 504),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19D60[19] = {
-    0, 52, 1, 291, 14, 1, 0, 4,
-    26, 0, 1, 11, 0, 505, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 505),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19DAC[35] = {
-    0, 52, 1, 291, 14, 1, 0, 5,
-    26, 0, 1, 11, 0, 506, 40, 0,
-    26, 0, 1, 11, 0, 507, 40, 0,
-    26, 0, 2, 11, 0, 508, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 506),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 507),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 508),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19E38[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 0, 11, 1, 509, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 509),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19E84[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_19E88[27] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 0, 1, 11, 0, 510, 40, 0,
-    26, 1, 0, 11, 1, 511, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 510),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 511),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19EF4[27] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 0, 1, 11, 0, 512, 40, 0,
-    26, 1, 0, 11, 1, 513, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 512),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 513),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19F60[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 0, 1, 11, 0, 514, 40, 0,
-    26, 1, 0, 11, 1, 515, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 514),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 515),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_19FCC[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 1, 0, 11, 1, 516, 40, 1,
-    26, 0, 0, 11, 0, 517, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 516),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 517),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A038[27] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 0, 11, 1, 518, 40, 1,
-    26, 1, 3, 11, 1, 519, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 518),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 519),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A0A4[35] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 0, 1, 11, 0, 520, 40, 0,
-    26, 1, 0, 11, 1, 521, 40, 1,
-    26, 1, 1, 11, 1, 522, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 520),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 521),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 522),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A130[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A134[19] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 1, 3, 11, 1, 523, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 523),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A180[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 1, 3, 11, 1, 525, 40, 1,
-    26, 0, 0, 11, 0, 526, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 525),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 526),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A1EC[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 0, 1, 11, 0, 527, 40, 0,
-    26, 1, 3, 11, 1, 528, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 527),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 528),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A258[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 0, 11, 1, 529, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 529),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A2A4[27] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 1, 0, 11, 1, 530, 40, 1,
-    26, 0, 1, 11, 0, 531, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 530),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 531),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A310[27] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 1, 2, 11, 1, 532, 40, 1,
-    26, 0, 1, 11, 0, 533, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 532),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 533),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A37C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A380[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 0, 1, 11, 0, 534, 40, 0,
-    26, 1, 0, 11, 1, 535, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 534),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 535),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A3EC[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 0, 1, 11, 0, 536, 40, 0,
-    26, 1, 0, 11, 1, 537, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 536),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 537),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A458[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 0, 11, 1, 538, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 538),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A4A4[27] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 1, 0, 11, 1, 539, 40, 1,
-    26, 0, 1, 11, 0, 540, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 539),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 540),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A510[27] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 1, 0, 11, 1, 541, 40, 1,
-    26, 0, 1, 11, 0, 542, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 541),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 542),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A57C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 0, 1, 11, 0, 543, 40, 0,
-    26, 1, 1, 11, 1, 544, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 543),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 544),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A5E8[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A5EC[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 1, 0, 11, 1, 545, 40, 1,
-    26, 0, 1, 11, 0, 546, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 545),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 546),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A658[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 3, 11, 1, 547, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 547),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A6A4[27] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 1, 0, 11, 1, 548, 40, 1,
-    26, 0, 1, 11, 0, 549, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 548),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 549),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A710[27] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 0, 1, 11, 0, 550, 40, 0,
-    26, 1, 3, 11, 1, 551, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 550),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 551),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A77C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 1, 2, 11, 1, 552, 40, 1,
-    26, 0, 1, 11, 0, 553, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 552),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 553),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A7E8[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 0, 1, 11, 0, 554, 40, 0,
-    26, 1, 3, 11, 1, 555, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 554),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 555),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A854[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A858[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A85C[35] = {
-    0, 52, 1, 291, 14, 1, 0, 1,
-    26, 0, 1, 11, 0, 556, 40, 0,
-    26, 0, 0, 11, 0, 557, 40, 0,
-    26, 0, 0, 11, 0, 558, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 556),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 557),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 558),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A8E8[27] = {
-    0, 52, 1, 291, 14, 1, 0, 2,
-    26, 0, 2, 11, 0, 559, 40, 0,
-    26, 0, 2, 11, 0, 560, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 559),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 560),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A954[19] = {
-    0, 52, 1, 291, 14, 1, 0, 3,
-    26, 0, 1, 11, 0, 561, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 561),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A9A0[19] = {
-    0, 52, 1, 291, 14, 1, 0, 4,
-    26, 0, 1, 11, 0, 562, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 562),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1A9EC[35] = {
-    0, 52, 1, 291, 14, 1, 0, 5,
-    26, 0, 1, 11, 0, 563, 40, 0,
-    26, 0, 1, 11, 0, 564, 40, 0,
-    26, 0, 1, 11, 0, 565, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 563),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 564),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 565),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1AA78[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 566, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 566),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1AAC4[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1AAC8[27] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 0, 1, 11, 0, 567, 40, 0,
-    26, 1, 1, 11, 1, 568, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 567),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 568),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1AB34[27] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 0, 1, 11, 0, 569, 40, 0,
-    26, 1, 1, 11, 1, 570, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 569),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 570),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1ABA0[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 0, 1, 11, 0, 571, 40, 0,
-    26, 1, 1, 11, 1, 572, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 571),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 572),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1AC0C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 0, 1, 11, 0, 573, 40, 0,
-    26, 1, 1, 11, 1, 574, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 573),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 574),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1AC78[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 2, 11, 1, 575, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 575),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1ACC4[27] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 0, 1, 11, 0, 576, 40, 0,
-    26, 1, 2, 11, 1, 577, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 576),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 577),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1AD30[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1AD34[35] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 0, 1, 11, 0, 578, 40, 0,
-    26, 1, 2, 11, 1, 579, 40, 1,
-    26, 1, 1, 11, 1, 580, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 578),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 579),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 580),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1ADC0[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 0, 0, 11, 0, 581, 40, 0,
-    26, 1, 2, 11, 1, 582, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 581),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 582),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1AE2C[35] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 0, 2, 11, 0, 583, 40, 0,
-    26, 1, 1, 11, 1, 584, 40, 1,
-    26, 1, 3, 11, 1, 585, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 583),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 584),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 585),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1AEB8[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 586, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 586),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1AF04[27] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 1, 1, 11, 1, 587, 40, 1,
-    26, 0, 1, 11, 0, 588, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 587),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 588),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1AF70[35] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 1, 1, 11, 1, 589, 40, 1,
-    26, 0, 3, 11, 0, 590, 40, 0,
-    26, 0, 2, 11, 0, 591, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 589),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 590),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 591),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1AFFC[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B000[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 0, 1, 11, 0, 592, 40, 0,
-    26, 1, 0, 11, 1, 593, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 592),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 593),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B06C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 0, 2, 11, 0, 594, 40, 0,
-    26, 1, 1, 11, 1, 595, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 594),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 595),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B0D8[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 1, 11, 1, 596, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 596),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B124[27] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 0, 1, 11, 0, 597, 40, 0,
-    26, 1, 1, 11, 1, 598, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 597),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 598),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B190[43] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 1, 1, 11, 1, 599, 40, 1,
-    26, 0, 3, 11, 0, 600, 40, 0,
-    26, 0, 0, 11, 0, 601, 40, 0,
-    26, 0, 0, 11, 0, 602, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 599),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 600),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 601),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 602),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B23C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 0, 1, 11, 0, 603, 40, 0,
-    26, 1, 1, 11, 1, 604, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 603),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 604),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B2A8[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B2AC[27] = {
-    0, 52, 1, 291, 14, 1, 1, 5,
-    26, 1, 1, 11, 1, 605, 40, 1,
-    26, 0, 3, 11, 0, 606, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_BOWSER),
+    MSG_SHOW_ACCENT(1, 1),
+    MSG_TEXT(1, 605),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 606),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B318[19] = {
-    0, 52, 1, 291, 14, 1, 1, 0,
-    26, 1, 3, 11, 1, 607, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_MARIO),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 607),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B364[27] = {
-    0, 52, 1, 291, 14, 1, 1, 1,
-    26, 0, 1, 11, 0, 608, 40, 0,
-    26, 1, 2, 11, 1, 609, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_PEACH),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 608),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 609),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B3D0[27] = {
-    0, 52, 1, 291, 14, 1, 1, 2,
-    26, 0, 3, 11, 0, 610, 40, 0,
-    26, 1, 3, 11, 1, 611, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_WARIO),
+    MSG_SHOW_ACCENT(0, 3),
+    MSG_TEXT(0, 610),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 611),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B43C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 3,
-    26, 1, 2, 11, 1, 612, 40, 1,
-    26, 0, 1, 11, 0, 613, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_DK),
+    MSG_SHOW_ACCENT(1, 2),
+    MSG_TEXT(1, 612),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 613),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B4A8[27] = {
-    0, 52, 1, 291, 14, 1, 1, 4,
-    26, 0, 0, 11, 0, 614, 40, 0,
-    26, 1, 3, 11, 1, 615, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, CHALLENGE_CAPTAIN_YOSHI),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 614),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 615),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B514[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B518[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 616, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 616),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B564[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 617, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 617),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B5B0[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 618, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 618),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B5FC[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 619, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 619),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B648[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 620, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 620),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B694[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 621, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 621),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B6E0[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 622, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 622),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B72C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 623, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 623),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B778[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 624, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 624),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B7C4[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 625, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 625),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B810[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 626, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 626),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B85C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 627, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 627),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B8A8[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 628, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 628),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B8F4[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 629, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 629),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B940[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 630, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 630),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B98C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 631, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 631),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1B9D8[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 632, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 632),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BA24[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 633, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 633),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BA70[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 634, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 634),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BABC[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 635, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 635),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BB08[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BB0C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BB10[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BB14[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BB18[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 636, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 636),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BB64[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 637, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 637),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BBB0[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 638, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 638),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BBFC[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 639, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 639),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BC48[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 640, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 640),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BC94[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 641, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 641),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BCE0[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 642, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 642),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BD2C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 643, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 643),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BD78[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 644, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 644),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BDC4[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 645, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 645),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BE10[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 646, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 646),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BE5C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 647, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 647),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BEA8[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 648, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 648),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BEF4[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 649, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 649),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BF40[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 650, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 650),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BF8C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 651, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 651),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1BFD8[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 652, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 652),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C024[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 653, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 653),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C070[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 654, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 654),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C0BC[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 655, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 655),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C108[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C10C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C110[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C114[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C118[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 656, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 656),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C164[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 657, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 657),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C1B0[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 658, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 658),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C1FC[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 659, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 659),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C248[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 660, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 660),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C294[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 661, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 661),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C2E0[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 662, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 662),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C32C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 663, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 663),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C378[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 664, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 664),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C3C4[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 665, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 665),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C410[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 666, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 666),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C45C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 667, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 667),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C4A8[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 668, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 668),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C4F4[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 669, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 669),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C540[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 670, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 670),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C58C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 671, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 671),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C5D8[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 672, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 672),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C624[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 673, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 673),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C670[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 674, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 674),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C6BC[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 675, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 675),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C708[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C70C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C710[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C714[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C718[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 676, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 676),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C764[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 677, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 677),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C7B0[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 678, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 678),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C7FC[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 679, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 679),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C848[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 680, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 680),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C894[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 681, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 681),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C8E0[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 682, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 682),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C92C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 683, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 683),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C978[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 684, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 684),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1C9C4[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 685, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 685),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CA10[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 686, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 686),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CA5C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 687, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 687),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CAA8[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 688, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 688),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CAF4[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 689, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 689),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CB40[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 690, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 690),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CB8C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 691, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 691),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CBD8[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 692, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 692),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CC24[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 693, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 693),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CC70[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 694, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 694),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CCBC[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 695, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 695),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CD08[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CD0C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CD10[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CD14[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CD18[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 696, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 696),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CD64[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 697, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 697),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CDB0[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 698, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 698),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CDFC[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 699, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 699),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CE48[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 700, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 700),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CE94[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 701, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 701),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CEE0[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 702, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 702),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CF2C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 703, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 703),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CF78[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 704, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 704),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1CFC4[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 705, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 705),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D010[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 706, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 706),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D05C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 707, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 707),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D0A8[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 708, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 708),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D0F4[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 709, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 709),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D140[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 710, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 710),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D18C[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 711, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 711),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D1D8[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 712, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 712),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D224[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 713, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 713),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D270[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 714, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 714),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D2BC[19] = {
-    0, 52, 1, 291, 14, 1, 0, 7,
-    26, 0, 2, 11, 0, 715, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 0, 7),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 715),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D308[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D30C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D310[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D314[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D318[81] = {
-    0, 52, 1, 558, 14, 1, 1, 6,
-    26, 1, 0, 11, 1, 716, 40, 1,
-    26, 0, 0, 11, 0, 717, 40, 0,
-    26, 1, 0, 11, 1, 718, 40, 1,
-    26, 1, 0, 11, 1, 719, 40, 1,
-    26, 1, 3, 11, 1, 720, 40, 1,
-    26, 0, 0, 11, 0, 721, 40, 0,
-    26, 0, 2, 11, 0, 722, 40, 0,
-    26, 1, 3, 11, 1, 723, 40, 1,
-    52, 0, 0, 34, 0, 35, 36, 559,
-    560,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 558),
+    MSG_OPEN_WINDOWS(1, 1, 6),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 716),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 717),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 718),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 719),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 720),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 721),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(0, 2),
+    MSG_TEXT(0, 722),
+    MSG_HIDE_ACCENT(0),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 723),
+    MSG_HIDE_ACCENT(1),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(559, 560),
 };
 
 s32 lbl_2_data_1D45C[33] = {
-    0, 52, 1, 558, 14, 1, 1, 6,
-    26, 1, 3, 11, 1, 724, 40, 1,
-    26, 0, 0, 11, 0, 725, 40, 0,
-    52, 0, 0, 34, 0, 35, 36, 559,
-    560,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 558),
+    MSG_OPEN_WINDOWS(1, 1, 6),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 724),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 725),
+    MSG_HIDE_ACCENT(0),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(559, 560),
 };
 
 s32 lbl_2_data_1D4E0[11] = {
-    52, 0, 0, 57, 50, 34, 0, 35,
-    36, 559, 560,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(0),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(559, 560),
 };
 
 s32 lbl_2_data_1D50C[14] = {
-    52, 1, 291, 26, 1, 3, 11, 1,
-    726, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 726),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D544[14] = {
-    52, 1, 291, 26, 1, 0, 11, 1,
-    728, 52, 0, 0, 16, 1,
+    MSG_SET_CANCEL(1, 291),
+    MSG_SHOW_ACCENT(1, 0),
+    MSG_TEXT(1, 728),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D57C[27] = {
-    0, 52, 1, 291, 14, 1, 1, 6,
-    26, 1, 3, 11, 1, 730, 40, 1,
-    26, 0, 0, 11, 0, 731, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, 6),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 730),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 731),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D5E8[27] = {
-    0, 52, 1, 291, 14, 1, 1, 6,
-    26, 1, 3, 11, 1, 732, 40, 1,
-    26, 0, 0, 11, 0, 733, 52, 0,
-    0, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 291),
+    MSG_OPEN_WINDOWS(1, 1, 6),
+    MSG_SHOW_ACCENT(1, 3),
+    MSG_TEXT(1, 732),
+    MSG_HIDE_ACCENT(1),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 733),
+    MSG_SET_CANCEL(0, 0),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D654[19] = {
-    0, 14, 1, 0, 6, 26, 0, 0,
-    28, 753, 18, 2, 3, 25, 19, 31,
-    565, 566, 611,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT_NO_BUTTON_0(753),
+    MSG_SHOW_CHOICES,
+    MSG_WAIT(3),
+    MSG_CHOOSE_3,
+    MSG_HIDE_CHOICES,
+    MSG_BRANCH_3(565, 566, 611),
 };
 
 s32 lbl_2_data_1D6A0[11] = {
-    28, 753, 18, 2, 3, 25, 19, 31,
-    565, 566, 611,
+    MSG_TEXT_NO_BUTTON_0(753),
+    MSG_SHOW_CHOICES,
+    MSG_WAIT(3),
+    MSG_CHOOSE_3,
+    MSG_HIDE_CHOICES,
+    MSG_BRANCH_3(565, 566, 611),
 };
 
 s32 lbl_2_data_1D6CC[12] = {
-    19, 11, 0, 34, 11, 0, 35, 11,
-    0, 36, 24, 564,
+    MSG_HIDE_CHOICES,
+    MSG_TEXT(0, 34),
+    MSG_TEXT(0, 35),
+    MSG_TEXT(0, 36),
+    MSG_JUMP(564),
 };
 
 s32 lbl_2_data_1D6FC[12] = {
-    19, 11, 0, 37, 11, 0, 38, 11,
-    0, 39, 24, 564,
+    MSG_HIDE_CHOICES,
+    MSG_TEXT(0, 37),
+    MSG_TEXT(0, 38),
+    MSG_TEXT(0, 39),
+    MSG_JUMP(564),
 };
 
 s32 lbl_2_data_1D72C[7] = {
-    0, 34, 4, 35, 36, 568, 569,
+    MSG_BEGIN,
+    MSG_START_YES_NO(4),
+    MSG_WAIT_YES_NO,
+    MSG_BRANCH_YES_NO(568, 569),
 };
 
 s32 lbl_2_data_1D748[30] = {
-    14, 1, 0, 6, 26, 0, 0, 11,
-    0, 947, 11, 0, 948, 11, 0, 949,
-    11, 0, 950, 11, 0, 951, 11, 0,
-    952, 11, 0, 953, 16, 1,
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 947),
+    MSG_TEXT(0, 948),
+    MSG_TEXT(0, 949),
+    MSG_TEXT(0, 950),
+    MSG_TEXT(0, 951),
+    MSG_TEXT(0, 952),
+    MSG_TEXT(0, 953),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D7C0[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D7C4[46] = {
-    0, 14, 1, 0, 6, 26, 0, 0,
-    11, 0, 22, 11, 0, 23, 11, 0,
-    24, 11, 0, 25, 11, 0, 26, 11,
-    0, 27, 11, 0, 28, 11, 0, 29,
-    11, 0, 30, 11, 0, 31, 11, 0,
-    32, 11, 0, 33, 16, 1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 22),
+    MSG_TEXT(0, 23),
+    MSG_TEXT(0, 24),
+    MSG_TEXT(0, 25),
+    MSG_TEXT(0, 26),
+    MSG_TEXT(0, 27),
+    MSG_TEXT(0, 28),
+    MSG_TEXT(0, 29),
+    MSG_TEXT(0, 30),
+    MSG_TEXT(0, 31),
+    MSG_TEXT(0, 32),
+    MSG_TEXT(0, 33),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D87C[49] = {
-    0, 14, 1, 0, 6, 26, 0, 0,
-    11, 0, 40, 11, 0, 41, 11, 0,
-    42, 11, 0, 43, 11, 0, 44, 11,
-    0, 45, 11, 0, 46, 11, 0, 47,
-    11, 0, 48, 11, 0, 49, 11, 0,
-    50, 11, 0, 51, 11, 0, 52, 16,
-    1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 40),
+    MSG_TEXT(0, 41),
+    MSG_TEXT(0, 42),
+    MSG_TEXT(0, 43),
+    MSG_TEXT(0, 44),
+    MSG_TEXT(0, 45),
+    MSG_TEXT(0, 46),
+    MSG_TEXT(0, 47),
+    MSG_TEXT(0, 48),
+    MSG_TEXT(0, 49),
+    MSG_TEXT(0, 50),
+    MSG_TEXT(0, 51),
+    MSG_TEXT(0, 52),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1D940[49] = {
-    0, 14, 1, 0, 6, 26, 0, 0,
-    11, 0, 53, 11, 0, 54, 11, 0,
-    55, 11, 0, 56, 11, 0, 57, 11,
-    0, 58, 11, 0, 59, 11, 0, 60,
-    11, 0, 61, 11, 0, 62, 11, 0,
-    63, 11, 0, 64, 11, 0, 65, 16,
-    1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 53),
+    MSG_TEXT(0, 54),
+    MSG_TEXT(0, 55),
+    MSG_TEXT(0, 56),
+    MSG_TEXT(0, 57),
+    MSG_TEXT(0, 58),
+    MSG_TEXT(0, 59),
+    MSG_TEXT(0, 60),
+    MSG_TEXT(0, 61),
+    MSG_TEXT(0, 62),
+    MSG_TEXT(0, 63),
+    MSG_TEXT(0, 64),
+    MSG_TEXT(0, 65),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DA04[52] = {
-    0, 14, 1, 0, 6, 26, 0, 0,
-    11, 0, 66, 11, 0, 67, 11, 0,
-    68, 11, 0, 69, 11, 0, 70, 11,
-    0, 71, 11, 0, 72, 11, 0, 73,
-    11, 0, 74, 11, 0, 75, 11, 0,
-    76, 11, 0, 77, 11, 0, 78, 11,
-    0, 79, 16, 1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 66),
+    MSG_TEXT(0, 67),
+    MSG_TEXT(0, 68),
+    MSG_TEXT(0, 69),
+    MSG_TEXT(0, 70),
+    MSG_TEXT(0, 71),
+    MSG_TEXT(0, 72),
+    MSG_TEXT(0, 73),
+    MSG_TEXT(0, 74),
+    MSG_TEXT(0, 75),
+    MSG_TEXT(0, 76),
+    MSG_TEXT(0, 77),
+    MSG_TEXT(0, 78),
+    MSG_TEXT(0, 79),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DAD4[49] = {
-    0, 14, 1, 0, 6, 26, 0, 0,
-    11, 0, 80, 11, 0, 81, 11, 0,
-    82, 11, 0, 83, 11, 0, 84, 11,
-    0, 85, 11, 0, 86, 11, 0, 87,
-    11, 0, 88, 11, 0, 89, 11, 0,
-    90, 11, 0, 91, 11, 0, 92, 16,
-    1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 80),
+    MSG_TEXT(0, 81),
+    MSG_TEXT(0, 82),
+    MSG_TEXT(0, 83),
+    MSG_TEXT(0, 84),
+    MSG_TEXT(0, 85),
+    MSG_TEXT(0, 86),
+    MSG_TEXT(0, 87),
+    MSG_TEXT(0, 88),
+    MSG_TEXT(0, 89),
+    MSG_TEXT(0, 90),
+    MSG_TEXT(0, 91),
+    MSG_TEXT(0, 92),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DB98[43] = {
-    0, 14, 1, 0, 6, 26, 0, 0,
-    11, 0, 93, 11, 0, 94, 11, 0,
-    95, 11, 0, 96, 11, 0, 97, 11,
-    0, 98, 11, 0, 99, 11, 0, 100,
-    11, 0, 101, 11, 0, 102, 11, 0,
-    103, 16, 1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 93),
+    MSG_TEXT(0, 94),
+    MSG_TEXT(0, 95),
+    MSG_TEXT(0, 96),
+    MSG_TEXT(0, 97),
+    MSG_TEXT(0, 98),
+    MSG_TEXT(0, 99),
+    MSG_TEXT(0, 100),
+    MSG_TEXT(0, 101),
+    MSG_TEXT(0, 102),
+    MSG_TEXT(0, 103),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DC44[17] = {
-    0, 14, 1, 0, 6, 26, 0, 0,
-    28, 736, 18, 2, 3, 20, 19, 16,
-    1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT_NO_BUTTON_0(736),
+    MSG_SHOW_CHOICES,
+    MSG_WAIT(3),
+    MSG_CHOOSE_2,
+    MSG_HIDE_CHOICES,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DC88[23] = {
-    0, 52, 1, 603, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 744, 11, 0,
-    749, 52, 0, 0, 46, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 603),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 744),
+    MSG_TEXT(0, 749),
+    MSG_SET_CANCEL(0, 0),
+    MSG_2E,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DCE4[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 744, 37, 0,
-    750, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 744),
+    MSG_TEXT_NO_BUTTON(0, 750),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DD48[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 744, 37, 0,
-    751, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 744),
+    MSG_TEXT_NO_BUTTON(0, 751),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DDAC[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 744, 37, 0,
-    752, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 744),
+    MSG_TEXT_NO_BUTTON(0, 752),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DE10[23] = {
-    0, 52, 1, 603, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 745, 11, 0,
-    749, 52, 0, 0, 46, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 603),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 745),
+    MSG_TEXT(0, 749),
+    MSG_SET_CANCEL(0, 0),
+    MSG_2E,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DE6C[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 745, 37, 0,
-    750, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 745),
+    MSG_TEXT_NO_BUTTON(0, 750),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DED0[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 745, 37, 0,
-    751, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 745),
+    MSG_TEXT_NO_BUTTON(0, 751),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DF34[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 745, 37, 0,
-    752, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 745),
+    MSG_TEXT_NO_BUTTON(0, 752),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DF98[23] = {
-    0, 52, 1, 603, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 746, 11, 0,
-    749, 52, 0, 0, 46, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 603),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 746),
+    MSG_TEXT(0, 749),
+    MSG_SET_CANCEL(0, 0),
+    MSG_2E,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1DFF4[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 746, 37, 0,
-    750, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 746),
+    MSG_TEXT_NO_BUTTON(0, 750),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E058[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 746, 37, 0,
-    751, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 746),
+    MSG_TEXT_NO_BUTTON(0, 751),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E0BC[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 746, 37, 0,
-    752, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 746),
+    MSG_TEXT_NO_BUTTON(0, 752),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E120[23] = {
-    0, 52, 1, 603, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 747, 11, 0,
-    749, 52, 0, 0, 46, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 603),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 747),
+    MSG_TEXT(0, 749),
+    MSG_SET_CANCEL(0, 0),
+    MSG_2E,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E17C[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 747, 37, 0,
-    750, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 747),
+    MSG_TEXT_NO_BUTTON(0, 750),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E1E0[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 747, 37, 0,
-    751, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 747),
+    MSG_TEXT_NO_BUTTON(0, 751),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E244[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 747, 37, 0,
-    752, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 747),
+    MSG_TEXT_NO_BUTTON(0, 752),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E2A8[23] = {
-    0, 52, 1, 603, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 748, 11, 0,
-    749, 52, 0, 0, 46, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 603),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 748),
+    MSG_TEXT(0, 749),
+    MSG_SET_CANCEL(0, 0),
+    MSG_2E,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E304[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 748, 37, 0,
-    750, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 748),
+    MSG_TEXT_NO_BUTTON(0, 750),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E368[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 748, 37, 0,
-    751, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 748),
+    MSG_TEXT_NO_BUTTON(0, 751),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E3CC[25] = {
-    0, 52, 1, 601, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 748, 37, 0,
-    752, 52, 0, 0, 34, 1, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 601),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 748),
+    MSG_TEXT_NO_BUTTON(0, 752),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E430[23] = {
-    0, 52, 1, 604, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 739, 11, 0,
-    740, 52, 0, 0, 46, 16, 1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 604),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 739),
+    MSG_TEXT(0, 740),
+    MSG_SET_CANCEL(0, 0),
+    MSG_2E,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E48C[25] = {
-    0, 52, 1, 602, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 739, 37, 0,
-    741, 52, 0, 0, 34, 2, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 602),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 739),
+    MSG_TEXT_NO_BUTTON(0, 741),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(2),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E4F0[25] = {
-    0, 52, 1, 602, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 739, 37, 0,
-    742, 52, 0, 0, 34, 2, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 602),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 739),
+    MSG_TEXT_NO_BUTTON(0, 742),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(2),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E554[25] = {
-    0, 52, 1, 602, 14, 1, 0, 6,
-    26, 0, 0, 11, 0, 739, 37, 0,
-    743, 52, 0, 0, 34, 2, 35, 16,
-    1,
+    MSG_BEGIN,
+    MSG_SET_CANCEL(1, 602),
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT(0, 739),
+    MSG_TEXT_NO_BUTTON(0, 743),
+    MSG_SET_CANCEL(0, 0),
+    MSG_START_YES_NO(2),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E5B8[10] = {
-    52, 0, 0, 57, 50, 34, 1, 35,
-    16, 1,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(1),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E5E0[10] = {
-    52, 0, 0, 57, 50, 34, 2, 35,
-    16, 1,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ARROWS,
+    MSG_HIDE_ACCENTS,
+    MSG_START_YES_NO(2),
+    MSG_WAIT_YES_NO,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E608[7] = {
-    52, 0, 0, 50, 46, 16, 1,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ACCENTS,
+    MSG_2E,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E624[7] = {
-    52, 0, 0, 50, 46, 16, 1,
+    MSG_SET_CANCEL(0, 0),
+    MSG_HIDE_ACCENTS,
+    MSG_2E,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E640[17] = {
-    0, 14, 1, 0, 6, 26, 0, 0,
-    28, 735, 18, 2, 3, 20, 19, 16,
-    1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 6),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT_NO_BUTTON_0(735),
+    MSG_SHOW_CHOICES,
+    MSG_WAIT(3),
+    MSG_CHOOSE_2,
+    MSG_HIDE_CHOICES,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E684[22] = {
-    0, 14, 1, 0, 8, 26, 0, 1,
-    11, 0, 756, 11, 0, 0, 28, 765,
-    18, 2, 3, 19, 16, 1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 8),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 756),
+    MSG_TEXT(0, 0),
+    MSG_TEXT_NO_BUTTON_0(765),
+    MSG_SHOW_CHOICES,
+    MSG_WAIT(3),
+    MSG_HIDE_CHOICES,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E6DC[13] = {
-    0, 14, 1, 0, 8, 26, 0, 1,
-    11, 0, 768, 16, 1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 8),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 768),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E710[13] = {
-    0, 14, 1, 0, 8, 26, 0, 1,
-    11, 0, 767, 16, 1,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 8),
+    MSG_SHOW_ACCENT(0, 1),
+    MSG_TEXT(0, 767),
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E744[18] = {
-    0, 14, 1, 0, 9, 26, 0, 0,
-    28, 850, 18, 2, 3, 20, 19, 39,
-    610, 611,
+    MSG_BEGIN,
+    MSG_OPEN_WINDOWS(1, 0, 9),
+    MSG_SHOW_ACCENT(0, 0),
+    MSG_TEXT_NO_BUTTON_0(850),
+    MSG_SHOW_CHOICES,
+    MSG_WAIT(3),
+    MSG_CHOOSE_2,
+    MSG_HIDE_CHOICES,
+    MSG_BRANCH_2(610, 611),
 };
 
 s32 lbl_2_data_1E78C[1] = {
-    1,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E790[2] = {
-    16, 1,
+    MSG_CLOSE_WINDOWS,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E798[9] = {
-    0, 28, 851, 18, 2, 3, 20, 19,
-    1,
+    MSG_BEGIN,
+    MSG_TEXT_NO_BUTTON_0(851),
+    MSG_SHOW_CHOICES,
+    MSG_WAIT(3),
+    MSG_CHOOSE_2,
+    MSG_HIDE_CHOICES,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E7BC[9] = {
-    0, 28, 852, 18, 2, 3, 20, 19,
-    1,
+    MSG_BEGIN,
+    MSG_TEXT_NO_BUTTON_0(852),
+    MSG_SHOW_CHOICES,
+    MSG_WAIT(3),
+    MSG_CHOOSE_2,
+    MSG_HIDE_CHOICES,
+    MSG_END,
 };
 
 s32 lbl_2_data_1E7E0[4] = {
-    0, 8, 853, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(853),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E7F0[4] = {
-    0, 8, 854, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(854),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E800[4] = {
-    0, 8, 856, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(856),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E810[4] = {
-    0, 8, 857, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(857),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E820[4] = {
-    0, 8, 858, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(858),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E830[7] = {
-    0, 37, 0, 859, 2, 10, 1,
+    MSG_BEGIN,
+    MSG_TEXT_NO_BUTTON(0, 859),
+    MSG_WAIT(10),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E84C[4] = {
-    0, 8, 920, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(920),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E85C[4] = {
-    0, 8, 900, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(900),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E86C[4] = {
-    0, 8, 901, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(901),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E87C[4] = {
-    0, 8, 902, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(902),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E88C[4] = {
-    0, 8, 903, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(903),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E89C[4] = {
-    0, 8, 904, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(904),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E8AC[4] = {
-    0, 8, 905, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(905),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E8BC[4] = {
-    0, 8, 906, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(906),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E8CC[4] = {
-    0, 8, 907, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(907),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E8DC[4] = {
-    0, 8, 908, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(908),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E8EC[4] = {
-    0, 8, 909, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(909),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E8FC[4] = {
-    0, 8, 910, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(910),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E90C[4] = {
-    0, 8, 911, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(911),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E91C[4] = {
-    0, 8, 912, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(912),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E92C[4] = {
-    0, 8, 913, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(913),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E93C[4] = {
-    0, 8, 914, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(914),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E94C[4] = {
-    0, 8, 915, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(915),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E95C[4] = {
-    0, 8, 916, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(916),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E96C[4] = {
-    0, 8, 917, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(917),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E97C[4] = {
-    0, 8, 918, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(918),
+    MSG_END,
 };
 
 s32 lbl_2_data_1E98C[4] = {
-    0, 8, 919, 1,
+    MSG_BEGIN,
+    MSG_SET_TEXT(919),
+    MSG_END,
 };
 
 void *menuMessageScriptTable[641] = {
@@ -4458,7 +7588,7 @@ s16 menuMessage_step(void) {
     textHandles[1] = SCRIPT->textHandles[1];
     for (;;) {
         switch (SCRIPT->pc[0]) {
-        case 0x0:
+        case MSG_OP_BEGIN:
             SCRIPT->choice = 0;
             SCRIPT->_197298[1] = 0;
             SCRIPT->_197298[0] = 0;
@@ -4466,22 +7596,22 @@ s16 menuMessage_step(void) {
             SCRIPT->cancelled = FALSE;
             SCRIPT->pc++;
             continue;
-        case 0x1:
+        case MSG_OP_END:
             SCRIPT->cancelled = FALSE;
             return 1;
-        case 0xB:
-            openScriptWindow(SCRIPT->pc[1], SCRIPT->pc[2], 0xD);
+        case MSG_OP_TEXT:
+            openScriptWindow(SCRIPT->pc[1], SCRIPT->pc[2], MSG_OP_WAIT_TYPING);
             break;
-        case 0x25:
-            openScriptWindow(SCRIPT->pc[1], SCRIPT->pc[2], 0x26);
+        case MSG_OP_TEXT_NO_BUTTON:
+            openScriptWindow(SCRIPT->pc[1], SCRIPT->pc[2], MSG_OP_WAIT_TEXT_NO_BUTTON);
             break;
-        case 0x8:
+        case MSG_OP_SET_TEXT:
             SCRIPT->windowValues[0] = SCRIPT->pc[1];
             largeMenuTable->windowActive[0] = 1;
             SCRIPT->_197298[0] = 0;
             SCRIPT->pc += 2;
             continue;
-        case 0x1C:
+        case MSG_OP_TEXT_NO_BUTTON_0:
             idx = 0;
             SCRIPT->windowValues[idx] = SCRIPT->pc[1];
             if (idx == 0) {
@@ -4491,16 +7621,16 @@ s16 menuMessage_step(void) {
             }
             SCRIPT->_197298[idx] = 0;
             SCRIPT->activeWindow = idx;
-            waitMenuScript(0x1D);
+            waitMenuScript(MSG_OP_WAIT_TEXT_NO_BUTTON_0);
             break;
-        case 0xD:
+        case MSG_OP_WAIT_TYPING:
             if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
-                SCRIPT->pc[0] = 0xC;
+                SCRIPT->pc[0] = MSG_OP_WAIT_BUTTON;
             } else if ((g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_START) && SCRIPT->canCancel == 1) {
                 cancelMenuScript();
             }
             break;
-        case 0x26:
+        case MSG_OP_WAIT_TEXT_NO_BUTTON:
             if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
                 SCRIPT->pc += 3;
@@ -4508,7 +7638,7 @@ s16 menuMessage_step(void) {
                 cancelMenuScript();
             }
             break;
-        case 0x1D:
+        case MSG_OP_WAIT_TEXT_NO_BUTTON_0:
             if (screenTextArray.blocks[textHandles[SCRIPT->activeWindow]].unk34 == 1) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
                 SCRIPT->pc += 2;
@@ -4516,7 +7646,7 @@ s16 menuMessage_step(void) {
                 cancelMenuScript();
             }
             break;
-        case 0xC:
+        case MSG_OP_WAIT_BUTTON:
             idx = SCRIPT->activeWindow;
             SCRIPT->_197298[idx] = 1;
             if (g_PadInput[SCRIPT->activePort].trg & PAD_BUTTON_A) {
@@ -4529,7 +7659,7 @@ s16 menuMessage_step(void) {
                 cancelMenuScript();
             }
             break;
-        case 0x14:
+        case MSG_OP_CHOOSE_2:
             SCRIPT->choosing = TRUE;
             confirmed = FALSE;
             if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_UP) {
@@ -4557,7 +7687,7 @@ s16 menuMessage_step(void) {
                 SCRIPT->pc++;
             }
             break;
-        case 0x19:
+        case MSG_OP_CHOOSE_3:
             SCRIPT->choosing = TRUE;
             confirmed = FALSE;
             if (g_PadInput[SCRIPT->activePort].rep & PAD_BUTTON_UP) {
@@ -4585,59 +7715,59 @@ s16 menuMessage_step(void) {
                 SCRIPT->pc++;
             }
             break;
-        case 0x2:
+        case MSG_OP_WAIT:
             SCRIPT->delay = SCRIPT->pc[1];
             SCRIPT->pc += 2;
             break;
-        case 0x15:
+        case MSG_OP_WAIT_COUNTER:
             if (SCRIPT->waitCounter-- == 0) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
             }
             break;
-        case 0x16:
+        case MSG_OP_WAIT_TASK:
             if (task->state == 1) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
             }
             break;
-        case 0x20:
+        case MSG_OP_CLEAR_BUFFERS:
             fn_2_510A8();
             SCRIPT->pc++;
             continue;
-        case 0x3:
+        case MSG_OP_CLEAR_BUFFER:
             val = SCRIPT->pc[1];
             fn_2_50FC8(val);
             SCRIPT->pc += 2;
             continue;
-        case 0x4:
+        case MSG_OP_APPEND_STRING:
             fn_2_50F20(SCRIPT->pc[1], SCRIPT->pc[2], NULL);
             SCRIPT->pc += 3;
             continue;
-        case 0x5:
+        case MSG_OP_05:
             SCRIPT->_196F30 = 1;
             SCRIPT->pc++;
             continue;
-        case 0x6:
+        case MSG_OP_APPEND_STRING_VAR:
             idx = SCRIPT->pc[1];
             fn_2_50F20(idx, SCRIPT->pc[2] + SCRIPT->variables[SCRIPT->pc[3]], NULL);
             SCRIPT->pc += 4;
             continue;
-        case 0x7:
+        case MSG_OP_APPEND_STRING_SUM:
             fn_2_50F20(SCRIPT->pc[1], SCRIPT->pc[2] + SCRIPT->pc[3], NULL);
             SCRIPT->pc += 4;
             continue;
-        case 0x9:
+        case MSG_OP_NOP:
             SCRIPT->pc += 4;
             continue;
-        case 0xE:
+        case MSG_OP_OPEN_WINDOWS:
             child = insertSceneTask(fn_2_38A40, 2);
             *(s8 *)&child->unk_28 = 0;
             SCRIPT->enableWindow[0] = SCRIPT->pc[1];
             SCRIPT->enableWindow[1] = SCRIPT->pc[2];
             SCRIPT->_1972AA = SCRIPT->pc[3];
             task->state = 0;
-            waitMenuScript(0xF);
+            waitMenuScript(MSG_OP_WAIT_OPEN);
             continue;
-        case 0xF:
+        case MSG_OP_WAIT_OPEN:
             if (task->state == 1) {
                 if (SCRIPT->enableWindow[0] == 1) {
                     SCRIPT->windowVisible[0] = TRUE;
@@ -4649,7 +7779,7 @@ s16 menuMessage_step(void) {
                 SCRIPT->pc += 4;
             }
             break;
-        case 0x1A:
+        case MSG_OP_SHOW_ACCENT:
             child = insertSceneTask(fn_2_38824, 2);
             *(s8 *)&child->unk_28 = 0;
             ((s16 *)&child->unk_18)[1] = 0;
@@ -4664,15 +7794,15 @@ s16 menuMessage_step(void) {
                 ((s16 *)&child->unk_18)[1] = 1;
             }
             task->state = 0;
-            waitMenuScript(0x1B);
+            waitMenuScript(MSG_OP_WAIT_ACCENT);
             continue;
-        case 0x1B:
+        case MSG_OP_WAIT_ACCENT:
             if (task->state == 1) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
                 SCRIPT->pc += 3;
             }
             break;
-        case 0x10:
+        case MSG_OP_CLOSE_WINDOWS:
             if (SCRIPT->enableWindow[0] == 1) {
                 SCRIPT->windowVisible[0] = FALSE;
             }
@@ -4683,38 +7813,38 @@ s16 menuMessage_step(void) {
             child = insertSceneTask(fn_2_38538, 2);
             *(s8 *)&child->unk_28 = 0;
             task->state = 0;
-            waitMenuScript(0x11);
+            waitMenuScript(MSG_OP_WAIT_CLOSE);
             continue;
-        case 0x11:
+        case MSG_OP_WAIT_CLOSE:
             if (task->state == 1) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
                 SCRIPT->pc++;
             }
             break;
-        case 0x12:
+        case MSG_OP_SHOW_CHOICES:
             largeMenuTable->_162658 = 1;
             SCRIPT->pc++;
             continue;
-        case 0x13:
+        case MSG_OP_HIDE_CHOICES:
             largeMenuTable->_162842 = 1;
             SCRIPT->pc++;
             continue;
-        case 0x2F:
+        case MSG_OP_SHOW_GROUP_63:
             largeMenuTable->_162689 = 1;
             SCRIPT->pc++;
             continue;
-        case 0x30:
+        case MSG_OP_HIDE_GROUP_63:
             largeMenuTable->_162873 = 1;
             SCRIPT->pc++;
             continue;
-        case 0x17:
+        case MSG_OP_RESTART:
             reloadMenuScript();
             break;
-        case 0x18:
+        case MSG_OP_JUMP:
             SCRIPT->scriptID = SCRIPT->pc[1];
             reloadMenuScript();
             break;
-        case 0x1E:
+        case MSG_OP_JUMP_IF_FIRST:
             if (SCRIPT->choice == 0) {
                 SCRIPT->scriptID = SCRIPT->pc[1];
                 reloadMenuScript();
@@ -4722,7 +7852,7 @@ s16 menuMessage_step(void) {
                 SCRIPT->pc += 2;
             }
             break;
-        case 0x21:
+        case MSG_OP_APPEND_NUMBER:
             idx = SCRIPT->pc[1];
             key = SCRIPT->pc[2];
             flags = SCRIPT->pc[3];
@@ -4737,7 +7867,7 @@ s16 menuMessage_step(void) {
             }
             SCRIPT->pc += 4;
             continue;
-        case 0x22:
+        case MSG_OP_START_YES_NO:
             SCRIPT->_1972B4 = SCRIPT->pc[1];
             SCRIPT->_1972B6 = lbl_2_data_38CC[SCRIPT->_1972B4];
             SCRIPT->_1972B7 = 0;
@@ -4746,12 +7876,12 @@ s16 menuMessage_step(void) {
             task->state = 0;
             SCRIPT->pc += 2;
             continue;
-        case 0x23:
+        case MSG_OP_WAIT_YES_NO:
             if (task->state != 0) {
                 SCRIPT->pc++;
             }
             break;
-        case 0x24:
+        case MSG_OP_BRANCH_YES_NO:
             if (task->state == 1) {
                 SCRIPT->scriptID = SCRIPT->pc[1];
                 reloadMenuScript();
@@ -4760,7 +7890,7 @@ s16 menuMessage_step(void) {
                 reloadMenuScript();
             }
             break;
-        case 0x27:
+        case MSG_OP_BRANCH_2:
             if (SCRIPT->choice == 0) {
                 SCRIPT->scriptID = SCRIPT->pc[1];
                 reloadMenuScript();
@@ -4769,7 +7899,7 @@ s16 menuMessage_step(void) {
                 reloadMenuScript();
             }
             break;
-        case 0x1F:
+        case MSG_OP_BRANCH_3:
             if (SCRIPT->choice == 0) {
                 SCRIPT->scriptID = SCRIPT->pc[1];
                 reloadMenuScript();
@@ -4781,92 +7911,92 @@ s16 menuMessage_step(void) {
                 reloadMenuScript();
             }
             break;
-        case 0x28:
+        case MSG_OP_HIDE_ACCENT:
             val = SCRIPT->pc[1];
             child = insertSceneTask(fn_2_382A0, 2);
             *(s8 *)&child->unk_28 = 0;
             *(s16 *)((u8 *)child + 0x16) = val;
             task->state = 0;
             activateScriptScene();
-            waitMenuScript(0x29);
+            waitMenuScript(MSG_OP_WAIT_HIDE_ACCENT);
             continue;
-        case 0x29:
+        case MSG_OP_WAIT_HIDE_ACCENT:
             if (task->state == 1) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
                 SCRIPT->pc += 2;
             }
             break;
-        case 0x32:
+        case MSG_OP_HIDE_ACCENTS:
             child = insertSceneTask(fn_2_382A0, 2);
             *(s8 *)&child->unk_28 = 0;
             *(s16 *)((u8 *)child + 0x16) = 2;
             task->state = 0;
             activateScriptScene();
-            waitMenuScript(0x33);
+            waitMenuScript(MSG_OP_WAIT_HIDE_ACCENTS);
             continue;
-        case 0x33:
+        case MSG_OP_WAIT_HIDE_ACCENTS:
             if (task->state == 1) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
                 SCRIPT->pc++;
             }
             break;
-        case 0x2A:
+        case MSG_OP_HIDE_PORTRAIT:
             child = insertSceneTask(fn_2_381A8, 2);
             *(s8 *)&child->unk_28 = 0;
             *(s16 *)((u8 *)child + 0x16) = 0;
             task->state = 0;
             activateScriptScene();
-            waitMenuScript(0x2B);
+            waitMenuScript(MSG_OP_WAIT_HIDE_PORTRAIT);
             continue;
-        case 0x2B:
+        case MSG_OP_WAIT_HIDE_PORTRAIT:
             if (task->state == 1) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
                 SCRIPT->pc++;
             }
             break;
-        case 0x2C:
+        case MSG_OP_SHOW_PORTRAIT:
             SCRIPT->_1972AA = SCRIPT->pc[1];
             child = insertSceneTask(fn_2_380B0, 2);
             *(s8 *)&child->unk_28 = 0;
             *(s16 *)((u8 *)child + 0x16) = 0;
             task->state = 0;
             activateScriptScene();
-            waitMenuScript(0x2D);
+            waitMenuScript(MSG_OP_WAIT_SHOW_PORTRAIT);
             continue;
-        case 0x2D:
+        case MSG_OP_WAIT_SHOW_PORTRAIT:
             if (task->state == 1) {
                 SCRIPT->pc[0] = SCRIPT->savedOpcode;
                 SCRIPT->pc += 2;
             }
             break;
-        case 0x2E:
+        case MSG_OP_2E:
             SCRIPT->_1976DE = 1;
             SCRIPT->pc++;
             continue;
-        case 0x34:
+        case MSG_OP_SET_CANCEL:
             SCRIPT->canCancel = SCRIPT->pc[1];
             if (SCRIPT->canCancel == 1) {
                 SCRIPT->cancelScriptID = SCRIPT->pc[2];
             }
             SCRIPT->pc += 3;
             continue;
-        case 0x35:
+        case MSG_OP_SHOW_ARROW_0:
             SCRIPT->_197298[0] = 1;
             SCRIPT->pc++;
             continue;
-        case 0x36:
+        case MSG_OP_HIDE_ARROW_0:
             SCRIPT->_197298[0] = 0;
             SCRIPT->pc++;
             continue;
-        case 0x37:
+        case MSG_OP_SHOW_ARROW_1:
             SCRIPT->_197298[1] = 1;
             SCRIPT->pc++;
             continue;
-        case 0x38:
+        case MSG_OP_SHOW_ARROW_1_2:
             SCRIPT->_197298[1] = 1;
             SCRIPT->pc++;
             continue;
-        case 0x39:
+        case MSG_OP_HIDE_ARROWS:
             SCRIPT->_197298[0] = 0;
             SCRIPT->_197298[1] = 0;
             SCRIPT->pc++;
