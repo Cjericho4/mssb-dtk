@@ -185,7 +185,8 @@ s32 checkPlaneIntersection(Vec* face, Vec* pts) {
     }
 
     edge = lbl_80111670[0];
-    for (i = 0; i < 12; i++) {
+    i = 0;
+    do {
         a = edge[0];
         b = edge[1];
         edge += 2;
@@ -216,6 +217,6 @@ s32 checkPlaneIntersection(Vec* face, Vec* pts) {
             return 1;
         }
     next:;
-    }
+    } while (++i < 12);
     return -1;
 }
