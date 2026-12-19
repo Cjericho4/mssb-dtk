@@ -1145,6 +1145,9 @@ static inline void findFrameWhenUnhittable(f32 ballZ, f32 veloZ) {
 }
 
 // .text:0x00072768 size:0x540 mapped:0x806B17FC
+/* Identity helper: changes float register order (found by decomp-permuter). */
+static inline f32 floatIdentity(f32 x) { return x; }
+
 void pitchSetPhysicsConstants(void) {
     InputStruct* controls = &g_Controls[g_GameLogic.teams[g_GameLogic.teamFielding]];
     s16* pc;
@@ -1163,7 +1166,7 @@ void pitchSetPhysicsConstants(void) {
     pc = pitchConstantsArray[g_Pitcher.specialPitchTypeCode];
     dx = g_Pitcher.pitchTarget.x - g_Pitcher.ballCurrentPosition.x;
     dy = g_Pitcher.pitchTarget.y - g_Pitcher.ballCurrentPosition.y;
-    dz = g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchTarget.z;
+    dz = floatIdentity(g_Pitcher.ballCurrentPosition.z - g_Pitcher.pitchTarget.z);
     g_Pitcher.ballVelocity.z = -(g_Pitcher.pitchSpeed / g_Pitcher.pitchSpeedScaler);
     ballZ = g_Pitcher.ballCurrentPosition.z;
     veloZ = g_Pitcher.ballVelocity.z;

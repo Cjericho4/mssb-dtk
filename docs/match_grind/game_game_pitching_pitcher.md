@@ -1,7 +1,7 @@
 # game/game/pitching/pitcher  (.text 99.98%, 41/42 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| pitchSetPhysicsConstants | pending | 99.69 | Pure FPR permutation: 18.44/dz/veloZ/dy/x-quotient get f8/f11/f10/f6/f7, target f6/f10/f11/f7/f8 |
+| pitchSetPhysicsConstants | pending | 99.84 | Pure FPR permutation: 18.44/dz/veloZ/dy/x-quotient get f8/f11/f10/f6/f7, target f6/f10/f11/f7/f8 |
 
 ## pitchSetPhysicsConstants
 worked:
@@ -9,6 +9,7 @@ worked:
 - dx, dy, dz locals assigned before the velocity.z store; the X/Y products read g_Pitcher.ballVelocity.z (gives dx*vz operand order)
 - Store order velocity.z, moundZ, velocity.x, velocity.y, pitchZ, airResistance (velocity.z before pitchZ gives the target's conversion slots and addi constant loads)
 - ballZ/veloZ main-function locals assigned right after the velocity.z store and passed to the helper (gives the fmr f11 copy) (99.17 -> 99.69)
+- dz wrapped in an identity inline, `floatIdentity(ballZ - targetZ)` (decomp-permuter, score 105 -> 55) (99.69 -> 99.84). Permuter restarted from this version.
 dead ends (current code):
 - every declaration order of ballZ, veloZ, dx, dy, dz: no change
 - all orders of moundZ, velocity.x, velocity.y, pitchZ, airResistance after the velocity.z store: none better
