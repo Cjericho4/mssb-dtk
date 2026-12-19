@@ -1,8 +1,8 @@
-# menus/menus/stadium_select/stadium_select  (.text 99.76%, 5/6 functions matched)
+# menus/menus/stadium_select/stadium_select  (.text 99.95%, 5/6 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| stadiumSelectControls | pending | 98.90 | only the right-wrap zero: the target holds a 0 in r6 from the input dispatch (`li r6, 0`) and copies it (`mr r4, r6`); ours propagates `v = 0` |
+| stadiumSelectControls | pending | 99.79 | right-wrap zero solved by default-then-override; remaining register differences not yet mapped on the combined text |
 
 ## stadiumSelectControls
 worked:
@@ -10,6 +10,7 @@ worked:
 - `mode` local for GameModeSelected reused by the R-trigger test.
 - A-press: `cursor = &menuCursors[0x11]; if (*cursor < 6)`, the lock test reads `cursorToStadIDMapping[*cursor]`, the success path reads `cursorToStadIDMapping[menuCursors[0x11]]` directly (the target's reload). Case 6 of selectStadiumScreen uses the same `cursor` pointer.
 - Wraps as `v = menuCursors[0x11]; v--;` / `v++;` (the gameSettingsControllerInputs twin writes `cursor--` / `cursor++` the same way) (98.11 -> 98.48)
+- Right wrap as default-then-override: `next = 0;` just before the input reads, then `if (v != 6) next = v; menuCursors[0x11] = next;`. Gives the target's `li r6, 0` at the dispatch and `mr r4, r6` in the wrap. Found from decomp-permuter's unusable best (which copied a register into the wrap). 98.90 -> 99.79 combined with the twin-style port loop. The position of the `next` declaration makes no difference.
 - Declaration order cur, v, mode, flag, input0, input1, cursor, r, i, rerolling (98.48 -> 98.62)
 - Port check written like the gameSettingsControllerInputs twin: `PlayerPorts[i] == Static_Stats_Tables.playerNumberByPort[idx]` in an `ARRAY_COUNT` loop, no port pointer or store-back; MWCC emits the store-back itself (98.62 -> 98.76)
 - menuCursors and both `cursor` pointers as s32 (captain_select_overlay.c and css_work.h already use s32), with fn_2_15A90 taking `s32 *` (98.76 -> 98.90)
@@ -24,7 +25,7 @@ dead ends (current code):
 - older: the dead ends for the port pointer form, ternary wrap (89.83), `++v == 6` (96.33), in-memory ++/-- (worse), base-pointer caches (88.34)
 measured, not kept:
 - `v = 0;` before the input reads and `if (menuCursors[0x11] + 1 != 6) v = menuCursors[0x11] + 1;` in the right branch: 99.07 on the old text, gives the hoisted `li r6, 0`; unnatural.
-next: the 0 is a non-propagated value defined at the dispatch block and CSE'd into the right wrap; look for a statement there (between the mode test and the input reads) that materialises 0 in the original, e.g. a variable reset that is used later.
+next: map the remaining differences on the combined text (objdiff) and log them here; the zero-holder search is done.
 
 ## Open questions
 - lbl_803CBCD8[0] is the randomizer-active flag and [1] the remaining re-roll count; no names yet.
