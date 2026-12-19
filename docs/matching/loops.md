@@ -32,6 +32,7 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Loop pointer set up as `addi r0, base, N; mr rX, r0` → index a local pointer built with integer arithmetic
 - Unchanged byte stored back after a short loop (`lbz; extsb ... stb`) → read the global in the loop condition
 - Our small loop over parallel values is unrolled, target keeps it rolled with many stack stores and reloads → one local array per value
+- Saved registers of an outer loop's hoisted addresses and an inner loop's walker are swapped → write the outer loop as do/while
 
 ### Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
 In `fn_8000CEF0`, `applyLayoutWords` reads a halfword index and a word value. Use `while (n-- != 0)` with `indices[n + 4]` and `values[n]`. The four halfwords before the indices form the header. A repeated index tests the write order. The earlier value must win. In contrast, `applyLayoutSpans` counts down but advances both pointers.
@@ -150,3 +151,7 @@ seen: main/main/frontend/game_settings_input, and the same loop in menus/menus/s
 ### Our small loop over parallel values is unrolled, target keeps it rolled with many stack stores and reloads → one local array per value
 The target's `mtctr 4` loop stores each colour channel to its own 16-byte stack array and reloads it. The original split the colours into `r[4], g[4], b[4], a[4]` and the same for the tint, which makes the body too large to unroll. Scalars let MWCC unroll it by two (twice as many `/ 255` as the target). triggerDefaultHUDAction went 58.46 to 67.94 with separate arrays and 61.70 with `[4][4]` arrays.
 seen: main/main/ui/ui_draw
+
+### Saved registers of an outer loop's hoisted addresses and an inner loop's walker are swapped → write the outer loop as do/while
+checkPlaneIntersection's 12-edge `for` loop holds four hoisted stack addresses and an inner 4-step loop with a strength-reduced walker. Ours gave the walker r30 and the hoisted values r26-r29; the target has them the other way round. Rewriting the outer loop as `i = 0; do { ... } while (++i < 12);` matched (99.58 to 100). A `while` or count-down form scored lower. Every respelling of the inner loop and its locals had been tried first without effect.
+seen: main/C3/control/frustum

@@ -1322,35 +1322,10 @@ main/file/disk_read.c:
 	.bss        start:0x803C6990 end:0x803C6CF8 align:4 common
 
 main/file/dvdsys.c:
-	extab       start:0x80006618 end:0x80006650
-	extabindex  start:0x80008484 end:0x800084D8
-	.text       start:0x800A6900 end:0x800A7544
+	extab       start:0x80006618 end:0x80006688
+	extabindex  start:0x80008484 end:0x8000852C
+	.text       start:0x800A6900 end:0x800A7AD8
 	.rodata     start:0x800E7730 end:0x800E77C8
-
-main/file/convert_path.c:
-	extab       start:0x80006650 end:0x80006658
-	extabindex  start:0x800084D8 end:0x800084E4
-	.text       start:0x800A7544 end:0x800A7568
-
-main/file/dvd_cancel.c:
-	extab       start:0x80006658 end:0x80006660
-	extabindex  start:0x800084E4 end:0x800084F0
-	.text       start:0x800A7568 end:0x800A75EC
-
-main/file/dvd_cancel_callback1.c:
-	extab       start:0x80006660 end:0x80006668
-	extabindex  start:0x800084F0 end:0x800084FC
-	.text       start:0x800A75EC end:0x800A7670
-
-main/file/dvd_cancel_callback2.c:
-	extab       start:0x80006668 end:0x80006670
-	extabindex  start:0x800084FC end:0x80008508
-	.text       start:0x800A7670 end:0x800A76BC
-
-main/file/dvd_init.c:
-	extab       start:0x80006670 end:0x80006688
-	extabindex  start:0x80008508 end:0x8000852C
-	.text       start:0x800A76BC end:0x800A7AD8
 	.data       start:0x8010F420 end:0x8010F454
 	.bss        start:0x802EAF80 end:0x802ECFC0
 
