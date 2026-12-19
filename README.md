@@ -5,20 +5,20 @@ Mario Superstar Baseball
 
 ![Game Code Progress] ![Menus Code Progress] ![DOL Code Progress]
 
-[Build Status]: https://github.com/LittleCoaks/mssb-dtk/actions/workflows/build.yml/badge.svg?branch=main
-[actions]: https://github.com/LittleCoaks/mssb-dtk/actions/workflows/build.yml
-[Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode.json
-[Functions Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Ffunctions.json
-[Files Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Ffiles.json
-[Fuzzy Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Ffuzzy.json
-[Data Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fdata.json
-[Game Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode_game.json
-[Menus Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode_menus.json
-[DOL Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FLittleCoaks%2Fmssb-dtk%2Fbadges%2Fcode_dol.json
+[Build Status]: https://github.com/ProjectRio/mssb-dtk/actions/workflows/build.yml/badge.svg?branch=main
+[actions]: https://github.com/ProjectRio/mssb-dtk/actions/workflows/build.yml
+[Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode.json
+[Functions Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Ffunctions.json
+[Files Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Ffiles.json
+[Fuzzy Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Ffuzzy.json
+[Data Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fdata.json
+[Game Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_game.json
+[Menus Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_menus.json
+[DOL Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_dol.json
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LittleCoaks/mssb-dtk/badges/progress_dark.svg">
-  <img alt="Matched code bytes, functions and files over time" src="https://raw.githubusercontent.com/LittleCoaks/mssb-dtk/badges/progress.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ProjectRio/mssb-dtk/badges/progress_dark.svg">
+  <img alt="Matched code bytes, functions and files over time" src="https://raw.githubusercontent.com/ProjectRio/mssb-dtk/badges/progress.svg">
 </picture>
 
 What the measures count:
@@ -36,7 +36,7 @@ What the measures count:
 - **Data**: bytes of data that match, out of all data bytes.
 
 The chart and badges update on every push to `main`. The history behind the
-chart is `history.json` on the [`badges`](https://github.com/LittleCoaks/mssb-dtk/tree/badges)
+chart is `history.json` on the [`badges`](https://github.com/ProjectRio/mssb-dtk/tree/badges)
 branch.
 
 A work-in-progress decompilation of Mario Superstar Baseball (GameCube), built
@@ -108,7 +108,7 @@ Building
 
 - Clone the repository:
   ```
-  git clone https://github.com/LittleCoaks/mssb-dtk.git
+  git clone https://github.com/ProjectRio/mssb-dtk.git
   ```
 - Using [Dolphin Emulator](https://dolphin-emu.org/), extract your game to `orig/GYQE01`.
 ![](assets/dolphin-extract.png)

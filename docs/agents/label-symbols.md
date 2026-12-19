@@ -15,7 +15,7 @@ Placeholders are `fn_80008E00`, `fn_3_1CE90`, `lbl_800E6600`, `lbl_3_data_1594`,
 
 ## Before you start
 
-- **Ownership.** Only one agent edits `splits.txt` and `symbols.txt` at a time, and only one works on a source file at a time (AGENTS.md). Skip any unit with an open PR (`gh pr list -R LittleCoaks/mssb-dtk --state open`) or a `working` claim on the Rio board, and say which ones you skipped.
+- **Ownership.** Only one agent edits `splits.txt` and `symbols.txt` at a time, and only one works on a source file at a time (AGENTS.md). Skip any unit with an open PR (`gh pr list -R ProjectRio/mssb-dtk --state open`) or a `working` claim on the Rio board, and say which ones you skipped.
 - **Symbols need 100%.** Rename a function only when it is 100%, and a data symbol only when its section is 100% in its unit. Until then its source may still change. List a lower one as a proposal.
 - **Files don't need 100%.** A file can be renamed or moved before it matches when the evidence for its purpose is clear (at least `med` confidence, below), because the name describes the whole file, not code that may still change. Its match checkpoint moves with it.
 
