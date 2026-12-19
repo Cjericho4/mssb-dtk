@@ -4,7 +4,7 @@ The roster copy, character controls, class selection and variant paths use the m
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | fn_2_C7DC | pending | 90.99 | Duplicate check branches and lineup store order |
-| characterSelectBPress | pending | 97.18 | Keep the previous cursor address live |
+| characterSelectBPress | pending | 97.27 | Keep the previous cursor address live |
 
 ## cssUnloadScreen
 Use the same roster helpers as the standalone code. The retail routine tests the music state first. It then waits for each file load in turn. Only resume the saved teams when the Challenge flag at +0x4445 is set. The other path selects the opponent and copies the saved lineup. The target loads superstarUnlocked[0xE4] after both stores at +0x4445 and +0xCFA1.
@@ -32,7 +32,7 @@ Keep cases 1 and 2 separate. Read controllerInputs.newInput. Keep the 8-byte sta
 Compare the storage with nlopez99/mssb-decomp commits 10f1a9c08, 6bf82b40f, a3cac945e and 10cd89125. See commits 094f09f9c, ec07e4a93 and 15c6c7e31 for the menu fields.
 
 ## characterSelectBPress
-Keep fn_2_EC54 inline. Its two nested loops remove four extra calls. Read the low byte of the BOOL from cssChallengeLocked before testing bit 0. See the lock check in nlopez99/mssb-decomp commit dcd7a6da1. The retail code uses a full register for the slot and masks the low byte in fn_2_C698. The position map must contain each position once. The C code initializes the slot to zero in case a position is missing. Retail assumes the position exists. The target keeps the previous cursor address live through the removal path.
+Keep fn_2_EC54 inline. Its two nested loops remove four extra calls. Read the low byte of the BOOL from cssChallengeLocked before testing bit 0. See the lock check in nlopez99/mssb-decomp commit dcd7a6da1. The retail code uses a full register for the slot and masks the low byte in fn_2_C698. The position map must contain each position once. Retail assumes the position exists, so `slot` is left uninitialized (initialising it to zero added a register: 97.18%). The target keeps the previous cursor address live through the removal path.
 
 ## cssRandomFillRoster
 Use an s32 team for the roster index. Use `(u32)port ^ 1` for the other port. The unsigned expression keeps the input byte live until the logo and process calls.

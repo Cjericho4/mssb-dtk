@@ -1083,7 +1083,7 @@ void characterSelectBPress(s32 port) {
     s32 c;
     s32 t;
     s32 cursor;
-    s32 slot = 0;
+    s32 slot;
     E(s8, CHAR_ID) id;
 
     if ((u8)cssChallengeLocked() & 1) {
