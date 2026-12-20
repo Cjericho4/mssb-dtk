@@ -228,8 +228,8 @@ void fn_800542C4(u8 row, u8 activeRow, MenuScene* scene) {
 void fn_80054910(MenuScene* scene, int port) {
     s8 row;
     s8 previousRow;
-    s8 selection = 0;
-    s8 previousSelection = 0;
+    s8 selection;
+    s8 previousSelection;
     s32 done;
     s32 waited;
 
