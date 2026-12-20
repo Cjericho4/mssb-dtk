@@ -33,7 +33,7 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Unchanged byte stored back after a short loop (`lbz; extsb ... stb`) → read the global in the loop condition
 - Our small loop over parallel values is unrolled, target keeps it rolled with many stack stores and reloads → one local array per value
 - Saved registers of an outer loop's hoisted addresses and an inner loop's walker are swapped → write the outer loop as do/while
-- Loop that fills two entries per pass is unrolled x2 in ours, rolled in the target → step an `s16` counter by two
+- Loop that fills two entries per pass is unrolled x2 in ours, rolled ctr loop in the target → copy the fields with a short inner `for` loop
 - Constant-count clear (prime count) unrolls or uses compare-and-branch, target has mtctr/bdnz → `for (i = N; i != 0; i--)` with a walking pointer
 - Inner-loop handle `j + k + C` becomes an extra induction variable the target lacks → write `j + C + k`
 - Record frame stores at fixed handles fold the handle into the displacement, target adds it → two-step loop
@@ -163,8 +163,8 @@ seen: main/main/ui/ui_draw
 checkPlaneIntersection's 12-edge `for` loop holds four hoisted stack addresses and an inner 4-step loop with a strength-reduced walker. Ours gave the walker r30 and the hoisted values r26-r29; the target has them the other way round. Rewriting the outer loop as `i = 0; do { ... } while (++i < 12);` matched (99.58 to 100). A `while` or count-down form scored lower. Every respelling of the inner loop and its locals had been tried first without effect.
 seen: main/C3/control/frustum
 
-### Loop that fills two entries per pass is unrolled x2 in ours, rolled in the target → step an `s16` counter by two
-fn_8000D8A4 and fn_8000DC9C write a vertex pair per pass. Indexing by `k * 2` and `k * 2 + 1` with an `s32`, `u32` or `int` counter unrolled the loop by two. `for (vtx = 0, pt = 0; vtx < columns; vtx += 2, pt++)` with both counters `s16` kept it rolled (77.46 to 89.31 and 76.66 to 88.45); `u16` and `u8` scored 1 to 3 points lower. The target uses a ctr loop and ours a compare, so this is close but not exact.
+### Loop that fills two entries per pass is unrolled x2 in ours, rolled ctr loop in the target → copy the fields with a short inner `for` loop
+fn_8000D8A4 and fn_8000DC9C write a vertex pair per pass, with a `mtctr (columns + 1) >> 1` loop in the target. A flat body (six float copies and two colours) unrolled by two with every counter width, pointer walk and `while` form; even `#pragma optimization_level 3` did not stop it, so the unroller judges the body before later passes shrink it. Writing the xyz copy as `for (c = 0; c < 3; c++) { verts[vtx].pos[c] = arrB[pt][c]; verts[vtx + 1].pos[c] = arrA[pt][c]; }` kept the outer loop rolled, gave the ctr count and guard, and the inner loop unrolled fully into the target's interleaved order (93.01 to 97.93, 93.38 to 98.84). An `s16` counter had kept it rolled but as a compare loop (89.31). When a target loop looks too big a body to stay rolled under MWCC's unroller, look for an inner loop the original had.
 seen: main/main/ui/ui_draw
 
 ### Constant-count clear (prime count) unrolls or uses compare-and-branch, target has mtctr/bdnz → `for (i = N; i != 0; i--)` with a walking pointer
