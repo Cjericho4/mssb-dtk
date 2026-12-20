@@ -1,9 +1,9 @@
-# menus/menus/character_select/character_select  (.text 99.8%, 66/67 functions matched)
+# menus/menus/character_select/character_select  (.text 99.94%, 66/67 functions matched)
 The roster copy, character controls, class selection and variant paths use the menu and roster types. See the verification notes below.
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_2_C7DC | pending | 93.85 | slot-0 mulli schedule, random-path store order and registers |
+| fn_2_C7DC | pending | 94.46 | slot-0 mulli schedule, random-path store order and registers |
 
 ## cssUnloadScreen
 Use the same roster helpers as the standalone code. The retail routine tests the music state first. It then waits for each file load in turn. Only resume the saved teams when the Challenge flag at +0x4445 is set. The other path selects the opponent and copies the saved lineup. The target loads superstarUnlocked[0xE4] after both stores at +0x4445 and +0xCFA1.
@@ -23,7 +23,10 @@ permuter: 30 minutes with the whole unit kept (local copy of decomp-permuter wit
 Colouring (from `#pragma scheduling off` and `once` probe builds and MWCC's Coloring.c): team's zero-extension is coloured first because its interference degree reaches the register count; the other values follow in descending virtual register number, each taking the lowest free register. `team*0x24`, `slot*4` and the zero-extended slot are IRO common-subexpression temporaries, numbered below the code generator's values in the order of their first repeats (base: team*0x24, slot*4, slot), so they are coloured last. With that rule a model of the two schedulers and the colouring reproduces both base paths' default output exactly.
 Model: a list scheduler and 750 pipeline model taken from mwcc-tools' gc2 Scheduler.c and MachineSimulation750.c reproduces `scheduling once` from `scheduling off` exactly on both paths. On 14 other separate-statement store orders the pre-allocation pass is off by one pick: the model issues the `cmplwi` on GameModeSelected before the CharID address add (`imrB + team*0x5A0`), and moving that one instruction after the add makes the model exact on the three orders checked. Dropping the 750 completed-instruction check in the pre-allocation pass fixes 2 of the 14 and breaks base.
 dead ends (this pass): separate-statement slot-0 forms, best 92.39; the random-path chain grid with each table in bo, rs, fp order (3,824 variants), best 90.4; whole-block inline helpers, best 90.73.
-next: find the pre-allocation rule behind that `cmplwi` pick, then search store orders and IRO temporary orders in the model for the target's random-path registers before writing source. mwcc-tools' `oracle.trace` (views.cse, views.sched) shows the real temporaries and picks, but it needs its release binary, which needs the user's approval to download. The model scripts (sched.py, mbatch.py, hyp2.py) are only in round 5's worktree 4 under build/.match_grind and are not committed.
+Prior lead: find the pre-allocation rule behind that `cmplwi` pick, then search store orders and IRO temporary orders in the model for the target's random-path registers before writing source. mwcc-tools' `oracle.trace` (views.cse, views.sched) shows the real temporaries and picks, but it needs its release binary, which needs the user's approval to download. The model scripts (sched.py, mbatch.py, hyp2.py) are only in round 5's worktree 4 under build/.match_grind and are not committed.
+An s32 ID local also gives both cmpw operands in retail order. Pairing it with seven store chains or the scoped optimization probes did not improve on the s16 form.
+Use a row pointer for lineUpInfoStruct after the character store. Set batting order, roster slot and fielding position through the pointer. Write the second table directly. This keeps r9 for the first row and improves the score from 93.85 to 94.46. A helper with the character store and fn_2_C698 did not improve the result.
+next: compare the second row address with the roster stride. Retail computes the 0x5A0 team stride before the 0xA0 slot stride. The current order is reversed. Keep the s16 scan and the zero extensions in r0 and r11.
 
 ## cssResetRosterStruct
 The saved position is signed in the comparison with slot 0. The target reads the resume flag once per team. Use TEAM_MANAGEMENT_LOCAL_VIEW. The full 0x24C98-byte declaration lets MWCC move that load above the team loop. The menu reads only through +0xCFA1. The same view keeps the store order in cssUnloadScreen, cssChangeScreens and cssTransitionToNewScreen_maybe.
