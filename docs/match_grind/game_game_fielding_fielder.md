@@ -23,8 +23,13 @@ worked:
 - fielderIndex 2/4 runner check as one || of && terms
 - decomp-permuter, 7,800 iterations (base score 20): nothing
 - scoped pragma probes (opt_propagation, opt_common_subs, opt_lifetimes, opt_loop_invariants, opt_strength_reduction, opt_dead_code, opt_dead_assignments, peephole, scheduling, optimization_level 2/3, unroll, global_optimizer off): none fixes the swap, so the modding-priority pragma exception does not help
-next: r6/r7 swap of mulli row stride vs slwi column stride (4 rows); every spelling of the lookup compiles to the same
-  colouring, so the cause is earlier (the order holdIndex/holdRunnersSlot/useBunt are created), not the lookup itself.
+- lookup spellings (base + holdIndex pointer forms, index swap, `&table[fielderIndex][holdIndex] - 6`, a table accessor
+  returning the 2D array): same code; row/element accessors 96.1-97.0; shared `coords` pointer for bunt/hold 94.87
+- if/else-if chain with no early returns: same code; pitchTotalTimeCounter local (s16/int, any spot) 99.46;
+  getHoldRunnersSlot() inline (3 forms) 98.09, and the swap stays even then
+- decomp-permuter, about 2,900 more iterations on the current base (score 20): nothing, not even ties
+next: the swap survives every upstream change tried (even moving holdRunnersSlot into r0), so it is decided at the
+  lookup: MWCC colours the slwi (holdIndex * 8) product before the mulli (row * 0x18) one. needs a fresh reader.
 
 ## selectFieldersForShallowPopUp
 dead ends:
@@ -43,11 +48,16 @@ worked:
 - twin determineSelectedfielderOnIFHit_Dribbler order (far first: int t3, int t2; int t5, s16 t4): 98.96, but every
   register in the if branch is then the target's minus one (g_Ball r6/t3 r7/t2 r8 vs r7/r8/r9), and the else branch
   the same; the one real difference left is the else-branch g_Fielders base (ours r3, target r6), which pushes g_Ball
-  off r7. The 99.07 near-first order is a partial cancel of that, not the source. Keep twin order as the base for new work.
+  off r7. The 99.07 near-first order is a partial cancel of that, not the source. Use twin order as the base for new work; the committed source keeps near-first (99.07) so no score drops.
 - with twin order: a `diff` local as in the twin, function-scope t2..t5 (4 orders), a function-scope `future`/`dist`
   for all three lookups, a `g_Fielders` pointer local (84-92), canCatchFlyBall/framesToLandingSpot inline getters
   (all or else only), `g_Fielders[4].framesToGetToBallLandingSpot > 0` in the runner test: no fix
 - replacing the whole if branch with one call still leaves the else-branch base in r3, so the cause is inside the else branch
+- with twin order: inline setFielderAutoMovement copies taking s32/u8/s16/u32/s8 index (all calls or else only),
+  setFielderAutoMovementIfValid in the else branch, the else near test as empty-then/else-if, one && or an early
+  return, t4 as int with a (s16) cast, s16 t2/t3/t5, no t3/t4/t5 locals, getBallFuturePath() for the lookups,
+  a `fielders` pointer re-assigned at the top and at the else branch (97.1): no fix
+- decomp-permuter on the twin-order base (score 370), 7,700 iterations: best 350 is the near-first declaration order again
 next: make the else-branch g_Fielders base (lbz 0xb7a) colour after the li 3 / base_MoundCoordinates temps in that
   branch, as the target does; the if branch colours its base first. Look for a source difference between the two
   branches beyond s16 t4 and the runner test (an extra variable or copy that coalesces away).
@@ -74,7 +84,11 @@ worked:
 - every future-path read through a `static inline CoordAndDist* getBallFuturePath(void)` accessor (permuter find,
   base 100 -> 70): 99.85 -> 99.90; fixes the pos.y/hitbox[3] spot. An indexed accessor returning `&path[i]`: 92.81
 - with the accessor: natural backtrack threshold (`dist = path[idx].dist - c12`) 99.85; apex without ball locals 99.85
-- decomp-permuter, 6,800 iterations (base 170): only the find above
+- decomp-permuter, 6,800 iterations (base 170): only the find above; 3,600 more (base 100): the accessor find above;
+  2,300 more on the accessor base (70): nothing
+- with the accessor: Y and Z read into any other float local (dx, dz, dxSq, dzSq, magnitude, limit, hitboxZ,
+  normOffX/Z; 63 pairs): no change; mulAdd(a, b, c) inline for the apex terms puts the ratio first as in the target
+  but colours it f3 (99.88), with any order of the four ball reads; other helper shapes 98.95-99.90
 - scoped pragma probes: none helps (opt_lifetimes 99.15, opt_propagation 98.44)
 - apex: c12 * ratio, apex + ratio * c12, `+=`, ratios in dx/dz or normOffX/normOffZ locals before or after the
   stores, ball locals as a Vec, dx/dz reused for ballX/ballZ: all compile to the same operand order or worse.
