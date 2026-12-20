@@ -4,7 +4,7 @@
 |---|---|---|---|
 | fielding_setStartingCoordinates | pending | 99.87 | r6/r7 swap in holdRunners stride |
 | selectFieldersForShallowPopUp | pending | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
-| wallJumpInitialization | pending | 99.79 | FPR colouring in three spots: pos.z/-c5 in the inVec block, ballX/dist/ballZ in the apex block, pos.y/hitbox[3] in the final height test |
+| wallJumpInitialization | pending | 99.85 | FPR colouring in two spots: ballX/dist/ballZ in the apex block, pos.y/hitbox[3] in the final height test |
 
 ## fielding_setStartingCoordinates
 dead ends:
@@ -62,6 +62,7 @@ worked:
 - `limit` local for wallAndBallIntersectionDistFromHome - c10 before the search loop: 99.75
 - Both apex direction ratios computed into dx and dz before the offset is applied: 99.79 on the old base. Not in the source; retry with the ballX change.
 - velX/backtrack: `ballX = future[idx].dist; dist = ballX - c12` (permuter find) 99.79, kept. The same value through dx, magnitude, limit or a second dist assignment: 99.67-99.75
+- inVec block: the four inVec stores (dst.y, src.y, src.x, src.z) first, then dx and dz (direction computed after the vector is set up): 99.79 -> 99.85; fixes the pos.z/-c5 spot
 - decomp-permuter, 6,800 iterations (base 170): only the find above
 - scoped pragma probes: none helps (opt_lifetimes 99.15, opt_propagation 98.44)
 next: in all three FPR spots the target gives the value loaded first the lower register and ours the reverse; look for

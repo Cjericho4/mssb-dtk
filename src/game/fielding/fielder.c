@@ -14995,12 +14995,12 @@ int wallJumpInitialization(int fielderIndex) {
         goto farWall;
     }
 
-    dz = fielder->wallactionLocationZ - fielder->pos.z;
-    dx = fielder->wallActionLocationX - fielder->pos.x;
     inVec.dst.y = -fielderActionConstants[5];
     inVec.src.y = -fielderActionConstants[5];
     inVec.src.x = fielder->pos.x;
     inVec.src.z = fielder->pos.z;
+    dx = fielder->wallActionLocationX - fielder->pos.x;
+    dz = fielder->wallactionLocationZ - fielder->pos.z;
     magnitude = fielderSqrt(dx * dx + dz * dz);
     dx = dx / magnitude;
     dz = dz / magnitude;
