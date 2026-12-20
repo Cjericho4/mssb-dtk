@@ -209,4 +209,9 @@ seen: menus text_60F7C
 
 ### Return-only loop one blr too long, 4-byte blr symbol after it → the blr is its epilogue: delete the stub
 MWCC puts an unreachable `blr` after a `for (;;)` loop whose only exits are `return`s inside it. dtk split that byte off as its own 4-byte function, so the draft carried an empty stub for it and came out 4 bytes long per function (objdiff "extra trailing blr", 97-98%). Deleting the three stubs and adding 4 to each function's size in symbols.txt took fn_2_512C0, fn_2_513E8 and fn_2_51470 to 100% and the Matching link to `4 files OK`. First check that nothing references the stub symbol.
-seen: menus challenge/challenge_message
+Also check a loop with a preheader after the normal return. In menus.rel,
+the branch at 0x4A060 jumps back to 0x49FCC. The compiler still emits a final
+`blr` at 0x4A064. Check direct branches and REL relocations before removing a
+stub. Compare the compiled bytes to the two adjacent retail ranges.
+For `fn_2_49F7C`, all 0xEC bytes match. The next function starts at 0x4A068.
+seen: menus challenge/challenge_message, menus/menus/rep_08E8

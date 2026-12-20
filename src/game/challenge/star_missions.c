@@ -1,4 +1,5 @@
 #define SQRT2_LINKAGE static
+#define REP_HEADER_DATA_FN getRepHeaderData_starMissions
 #include "game/challenge/star_missions.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/challenge/star_mission_data.h"
@@ -9,6 +10,7 @@
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 
+ScoutState scoutState;
 
 
 typedef struct AnimEntry {
@@ -1463,38 +1465,39 @@ void starMissionsQuantityBased(E(int, STAR_MISSION_EVENT) missionType, int roste
 #undef QUANTITY_SIMPLE
 }
 
-static inline void checkBeatTargetCharacter(StarMissionRequirement* req, s8* status, int slot) {
-    int ahead = 0;
-    int i;
-    int matches = 0;
-
-    for (i = 0; i < 4; i++) {
-        if (g_Minigame.playerSlots.characterIndex[i] >= 0 && i != slot) {
-            if (characterStaticIndexes[g_Minigame.playerSlots.charID[i]].requirementRow == req->target) {
-                matches++;
-                if (g_Minigame.playerSlots.rank[slot] < g_Minigame.playerSlots.rank[i]) {
-                    ahead++;
-                }
+static inline void checkMinigameFlags(StarMissionRequirement* r, u8 mode, int* k, int* anyModeFlag, int* modeMatches) {
+    for (*k = 0; *k < 7; (*k)++) {
+        if (r->flags & STAR_MISSION_FLAG_MINI_GAME(*k)) {
+            *anyModeFlag = TRUE;
+            if (mode == *k) {
+                *modeMatches = TRUE;
             }
         }
-    }
-    if (matches != 0 && ahead == matches && g_Minigame.playerSlots.rank[slot] == 1) {
-        *status = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
     }
 }
 
 // .text:0x00161078 size:0x510
 void starMissionsMinigamesTotalPoints(void) {
-    u8 difficulty = g_d_GameSettings.challengeDifficulty;
-    int slot = g_d_GameSettings._35;
-    u8 charID = g_Minigame.playerSlots.charID[slot];
-    u8 trackerIdx = characterStaticIndexes[charID].trackerIdx;
-    u8 requirementRow = characterStaticIndexes[charID].requirementRow;
-    StarMissionRequirement* req = starMissionRequirementsTable[requirementRow];
-    u8 mode = g_Minigame.GameMode_MiniGame;
-    int i;
+    u8 difficulty;
+    u8 charID;
+    u8 requirementRow;
+    u8 trackerIdx;
+    int matches;
+    int player;
+    int ahead;
+    StarMissionRequirement* req;
+    u8 mode;
     int j;
-    int k;
+    int i;
+    s32 slot;
+
+    difficulty = g_d_GameSettings.challengeDifficulty;
+    slot = g_d_GameSettings._35;
+    charID = g_Minigame.playerSlots.charID[slot];
+    trackerIdx = characterStaticIndexes[charID].trackerIdx;
+    requirementRow = characterStaticIndexes[charID].requirementRow;
+    req = starMissionRequirementsTable[requirementRow];
+    mode = g_Minigame.GameMode_MiniGame;
 
     for (j = 0; j < STAR_MISSIONS_PER_CHARACTER; j++) {
         StarMissionRequirement* r = &req[j];
@@ -1541,21 +1544,11 @@ void starMissionsMinigamesTotalPoints(void) {
         if ((r->flags & STAR_MISSION_FLAG_REQUIRES_WIN) && g_Minigame.playerSlots.rank[slot] != 1) {
             continue;
         }
-        {
-            BOOL anyModeFlag = FALSE;
-            BOOL modeMatches = FALSE;
-
-            for (k = 0; k < 7; k++) {
-                if (r->flags & STAR_MISSION_FLAG_MINI_GAME(k)) {
-                    anyModeFlag = TRUE;
-                    if (mode == k) {
-                        modeMatches = TRUE;
-                    }
-                }
-            }
-            if (anyModeFlag && !modeMatches) {
-                continue;
-            }
+        player = FALSE;
+        ahead = FALSE;
+        checkMinigameFlags(r, mode, &matches, &player, &ahead);
+        if (player && !ahead) {
+            continue;
         }
 
         switch (r->type) {
@@ -1578,7 +1571,21 @@ void starMissionsMinigamesTotalPoints(void) {
             break;
         }
         case STAR_MISSION_TYPE_MINIGAME_BEAT_CHARACTER:
-            checkBeatTargetCharacter(r, &MISSION_STATUS(trackerIdx, j), slot);
+            ahead = 0;
+            matches = 0;
+            for (player = 0; player < 4; player++) {
+                if (g_Minigame.playerSlots.characterIndex[player] >= 0 && player != slot) {
+                    if (characterStaticIndexes[g_Minigame.playerSlots.charID[player]].requirementRow == r->target) {
+                        matches++;
+                        if (g_Minigame.playerSlots.rank[slot] < g_Minigame.playerSlots.rank[player]) {
+                            ahead++;
+                        }
+                    }
+                }
+            }
+            if (matches != 0 && ahead == matches && g_Minigame.playerSlots.rank[slot] == 1) {
+                MISSION_STATUS(trackerIdx, j) = STAR_MISSION_TRACKING_COMPLETED_CONDITIONALLY;
+            }
             break;
         case STAR_MISSION_TYPE_UNK_54:
             if (mode == MINI_GAME_ID_PIRANHA_PANIC && g_Minigame._1CB1[slot] <= r->target) {
