@@ -3,6 +3,7 @@
 Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and loop guards that the target keeps or drops.
 
 ## Index
+- Unused clamps disappear → check for a discarded pass over both scores
 - A projected distance misses the next frame → check when the velocity changes
 - Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
 - Hand-written copies or unrolled statements score below the target's unrolled loop → write one plain `for` loop over the range
@@ -191,3 +192,7 @@ seen: game/game/stats/result_stats
 ### Paired vertex fill unrolls twice or uses a compare loop → loop over the three coordinates inside the pair
 In `fn_8000D8A4` and `fn_8000DC9C`, the target sets CTR to `(columns + 1) >> 1`. It writes two vertices per iteration. Six separate coordinate assignments made MWCC unroll the outer loop twice with wide counters. An `s16` counter kept a compare and branch. Use two `f32[257][3]` arrays. For each axis, write both vertices in a three-iteration inner loop. Write the two colors after that loop. MWCC unrolls the axis loop and keeps the outer `bdnz`. To close the circle, copy all three coordinates of the inner point before the outer point. Both functions match.
 seen: main/main/ui/ui_draw
+
+### Unused clamps disappear → check for a discarded pass over both scores
+
+In `fn_2_4AB1C`, MWCC removed both loads and three clamps when the code ended with two unused scalars. Store the two totals in a local array. Keep the asymmetric clamps outside the loop. A two-iteration loop that tests each result against the cap keeps the loads and clamps. MWCC discards the loop itself. The output proves the clamps, but cannot identify the discarded test. Record this uncertainty in the checkpoint.
