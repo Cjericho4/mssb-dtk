@@ -289,102 +289,90 @@ void fn_800415A8(void) {
             }
         }
         if (rosterHasEmptySlot()) {
-
-            while (TRUE) {
-                col = 1;
-                for (i = start; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-                    if ((s32)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_ON_BJ_TEAM) {
-                        charID = fn_80067AC8(i, col);
-                        for (j = 0; j < PLAYERS_PER_TEAM; j++) {
-                            if (charID == cursorPositions.roster.rosterCharID[1][j]) {
-                                col++;
-                                if (col > 5) {
-                                    col = 1;
-                                    break;
-                                }
-                                charID = fn_80067AC8(i, col);
-                            }
-                        }
-                        if (j < PLAYERS_PER_TEAM) {
-                            continue;
-                        }
-                        if (charID != -1) {
-                            for (k = 0; k < 9; k++) {
-                                if (charID == variantPairs[k][0]) {
-                                    charID = -1;
-                                }
-                            }
-                        }
-                        start = i;
-                        if (charID != -1) {
-                            break;
-                        }
-                    }
-                }
-                if (i == NUM_CHOOSABLE_CHARACTERS) {
-                    start = 0;
-                    break;
-                }
-                for (j = 0; j < PLAYERS_PER_TEAM; j++) {
-                    if (cursorPositions.roster.rosterCharID[1][j] == ROSTER_SLOT_EMPTY) {
-                        cursorPositions.roster.rosterCharID[1][j] = charID;
-                        Static_Stats_Tables.charOnCharacterGridSelected[charID] = TRUE;
-                        break;
-                    }
-                }
-                if (j != PLAYERS_PER_TEAM) {
-                    continue;
-                }
-                if (!rosterHasEmptySlot()) {
-                    goto copy_roster;
-                }
-                break;
-            }
-
-            while (TRUE) {
-                for (i = start; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-                    if ((s32)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED &&
-                        !Static_Stats_Tables.charOnCharacterGridSelected[i]) {
-                        for (tableIdx = 0; tableIdx < 10; tableIdx++) {
-                            if (i == lbl_80108FF8[tableIdx][0]) {
-                                if (tableIdx < 7) {
-                                    if (!Static_Stats_Tables.charOnCharacterGridSelected[lbl_80108FF8[tableIdx][0]]) {
-                                        charID = fn_80067AC8(i, 0);
-                                    } else {
-                                        charID = -1;
-                                    }
-                                } else {
-                                    charID = i;
-                                }
+        retry_on_team:
+            col = 1;
+            for (i = start; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+                if ((s32)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_ON_BJ_TEAM) {
+                    charID = fn_80067AC8(i, col);
+                    for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+                        if (charID == cursorPositions.roster.rosterCharID[1][j]) {
+                            col++;
+                            if (col > 5) {
+                                col = 1;
                                 break;
                             }
-                        }
-                        if (tableIdx == 10) {
-                            charID = -1;
-                        }
-                        if (charID != -1) {
-                            start = i;
-                            break;
+                            charID = fn_80067AC8(i, col);
                         }
                     }
+                    if (j < PLAYERS_PER_TEAM) {
+                        continue;
+                    }
+                    if (charID != -1) {
+                        for (k = 0; k < 9; k++) {
+                            if (charID == variantPairs[k][0]) {
+                                charID = -1;
+                            }
+                        }
+                    }
+                    start = i;
+                    if (charID != -1) {
+                        break;
+                    }
                 }
-                if (i == NUM_CHOOSABLE_CHARACTERS) {
-                    break;
-                }
+            }
+            if (i == NUM_CHOOSABLE_CHARACTERS) {
+                start = 0;
+            } else {
                 for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                     if (cursorPositions.roster.rosterCharID[1][j] == ROSTER_SLOT_EMPTY) {
                         cursorPositions.roster.rosterCharID[1][j] = charID;
                         Static_Stats_Tables.charOnCharacterGridSelected[charID] = TRUE;
-                        break;
+                        goto retry_on_team;
                     }
-                }
-                if (j != PLAYERS_PER_TEAM) {
-                    continue;
                 }
                 if (!rosterHasEmptySlot()) {
                     goto copy_roster;
                 }
-                break;
+            }
+
+        retry_recruited:
+            for (i = start; i < NUM_CHOOSABLE_CHARACTERS; i++) {
+                if ((s32)g_Challenge.characters[i].recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED &&
+                    !Static_Stats_Tables.charOnCharacterGridSelected[i]) {
+                    for (tableIdx = 0; tableIdx < 10; tableIdx++) {
+                        if (i == lbl_80108FF8[tableIdx][0]) {
+                            if (tableIdx < 7) {
+                                if (!Static_Stats_Tables.charOnCharacterGridSelected[lbl_80108FF8[tableIdx][0]]) {
+                                    charID = fn_80067AC8(i, 0);
+                                } else {
+                                    charID = -1;
+                                }
+                            } else {
+                                charID = i;
+                            }
+                            break;
+                        }
+                    }
+                    if (tableIdx == 10) {
+                        charID = -1;
+                    }
+                    if (charID != -1) {
+                        start = i;
+                        break;
+                    }
+                }
+            }
+            if (i != NUM_CHOOSABLE_CHARACTERS) {
+                for (j = 0; j < PLAYERS_PER_TEAM; j++) {
+                    if (cursorPositions.roster.rosterCharID[1][j] == ROSTER_SLOT_EMPTY) {
+                        cursorPositions.roster.rosterCharID[1][j] = charID;
+                        Static_Stats_Tables.charOnCharacterGridSelected[charID] = TRUE;
+                        goto retry_recruited;
+                    }
+                }
+                if (!rosterHasEmptySlot()) {
+                    goto copy_roster;
+                }
             }
 
             count = 0;
