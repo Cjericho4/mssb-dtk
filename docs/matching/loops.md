@@ -39,6 +39,7 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Record frame stores at fixed handles fold the handle into the displacement, target adds it → two-step loop
 - Unrolled loop folds a member offset into the index (`addi r0, iv, off; lbzx`), target has `add; lbz off(r)` → element pointer local set in several places
 - Two strength-reduced walkers step in the wrong order at the loop bottom → take `&a[i]` where the body first uses it
+- Paired vertex fill unrolls twice or uses a compare loop → loop over the three coordinates inside the pair
 
 ### Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
 In `fn_8000CEF0`, `applyLayoutWords` reads a halfword index and a word value. Use `while (n-- != 0)` with `indices[n + 4]` and `values[n]`. The four halfwords before the indices form the header. A repeated index tests the write order. The earlier value must win. In contrast, `applyLayoutSpans` counts down but advances both pointers.
@@ -186,3 +187,7 @@ seen: menus/menus/text_42BE8
 ### Two strength-reduced walkers step in the wrong order at the loop bottom → take `&a[i]` where the body first uses it
 MWCC turns each `&a[i]` in a loop into its own walking pointer and steps them in the order it first meets them in the body. In winningPitcher the target steps the `pitchingInfo_A_H[winner][j]` walker before the pitcher-stats walker. An explicit `candidate++` walk, or `candidate = &pitchers[j]` at the top of the body, put the pitcher walker first (99.69, 99.87). Assigning `candidate = &pitchers[j]` inside the tie-break branch that reads it, after the `pitchingInfo_A_H[winner][j]` reads, gave 100%. The order also fixed a saved-register swap that 30,000 permuter tries had not.
 seen: game/game/stats/result_stats
+
+### Paired vertex fill unrolls twice or uses a compare loop → loop over the three coordinates inside the pair
+In `fn_8000D8A4` and `fn_8000DC9C`, the target sets CTR to `(columns + 1) >> 1`. It writes two vertices per iteration. Six separate coordinate assignments made MWCC unroll the outer loop twice with wide counters. An `s16` counter kept a compare and branch. Use two `f32[257][3]` arrays. For each axis, write both vertices in a three-iteration inner loop. Write the two colors after that loop. MWCC unrolls the axis loop and keeps the outer `bdnz`. To close the circle, copy all three coordinates of the inner point before the outer point. Both functions match.
+seen: main/main/ui/ui_draw
