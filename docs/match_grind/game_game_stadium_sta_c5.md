@@ -1,11 +1,10 @@
-# game/game/stadium/sta_c5  (.text 99.81%, 69/73 functions matched)
+# game/game/stadium/sta_c5  (.text 99.81%, 70/73 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | loadDKJungle | pending | 99.39 | The first two loops use different registers and counter setup instructions. |
 | processJungleObjectCollisions | pending | 96.54 | The type test reads a different object on the first iteration. |
 | handleBarrelFiring | pending | 99.60 | The target keeps the cannon in r30. Our code keeps it in r29. |
-| dkBarrelAdvanceMotion | pending | 99.86 | The inlined Klaptrap collision block swaps f29 and f30. |
 
 ## loadDKJungle
 dead ends:
@@ -35,14 +34,6 @@ worked:
 - Split the launch lock and chance flags at AEE1 and AEE2. Read the contact position in mode 2 and the landing spot in mode 1.
 - Mode 2 tail order: sound before the mode store 98.66, mode before the barrel flag 98.71, sound first 97.25, sound ID through a local: same.
 next: In the target the helper's stadium ID is r29 in both launch paths and the settings base takes the cannon's r30 in mode 1 and r31 in mode 2. Ours gives the stadium ID r30 in mode 1.
-
-## dkBarrelAdvanceMotion
-dead ends:
-- Reordering the trigonometric locals or passing the combined coordinates directly to fabsInline does not fix the register pair.
-- The fielder collision twin uses the same formula. Capturing the first two unused results, extracting a rotation helper, negating the second sine early and folding the cosines into the expression still leave the swap or regress fn_3_F2724.
-worked:
-- Assign z and x separately. Test PSVECMag directly. Call fn_3_F3A5C for the position and rotation.
-next: Check the two unused trigonometric calls in fn_3_F2724 for an inline rotation helper.
 
 ## Open questions
 - Identify the enum names for the Klaptrap and cannon states.

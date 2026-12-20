@@ -1343,6 +1343,33 @@ void fn_3_F2FFC(DKJungleBarrel* barrel, f32 x, f32 z) {
     bezierControlPoints[20] = z;
 }
 
+static inline void checkBarrelKlaptrapCollision(DKJungleBarrel* barrel, DKJungleKlaptrap* klaptrap) {
+    f32 alongX;
+    f32 sinB;
+    Vec v;
+    f32 alongZ;
+    f32 sinA;
+    f32 cosA;
+
+    sin(-(0.017453292f * barrel->_B4));
+    cos(-(0.017453292f * barrel->_B4));
+    PSVECSubtract(&klaptrap->pos, &barrel->pos, &v);
+    v.y = 0.0f;
+    cosA = (f32)cos(-(0.017453292f * barrel->_B4));
+    sinA = (f32)sin(-(0.017453292f * barrel->_B4));
+    sinB = (f32)sin(-(0.017453292f * barrel->_B4));
+    {
+        f32 cosB = (f32)cos(-(0.017453292f * barrel->_B4));
+        alongX = fabsInline(v.x * cosA + v.z * sinA);
+        alongZ = v.x * -sinB + v.z * cosB;
+        alongZ = fabsInline(alongZ);
+    }
+    if (alongX <= 3.0 && alongZ <= 1.75) {
+        klaptrap->state = 5;
+        dkPlayHazardSfx(0xb);
+    }
+}
+
 // .text:0x000F2938 size:0x6C4 mapped:0x807319CC
 void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
     Vec pt;
@@ -1396,7 +1423,7 @@ void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
         for (i = 0; i < numObjects; i++) {
             klaptrap = (DKJungleKlaptrap*)&stadiumObjectCollision.objects[objectIndex + i];
             if (klaptrap->state < 3) {
-                fn_3_F2724(barrel, klaptrap);
+                checkBarrelKlaptrapCollision(barrel, klaptrap);
             }
         }
     }
@@ -1406,30 +1433,7 @@ void dkBarrelAdvanceMotion(DKJungleBarrel* barrel) {
 
 // .text:0x000F2724 size:0x214 mapped:0x807317B8
 void fn_3_F2724(DKJungleBarrel* barrel, DKJungleKlaptrap* klaptrap) {
-    Vec v;
-    f32 cosA;
-    f32 sinA;
-    f32 sinB;
-    f32 cosB;
-    f32 alongX;
-    f32 alongZ;
-
-    sin(-(0.017453292f * barrel->_B4));
-    cos(-(0.017453292f * barrel->_B4));
-    PSVECSubtract(&klaptrap->pos, &barrel->pos, &v);
-    v.y = 0.0f;
-    cosA = (f32)cos(-(0.017453292f * barrel->_B4));
-    sinA = (f32)sin(-(0.017453292f * barrel->_B4));
-    sinB = (f32)sin(-(0.017453292f * barrel->_B4));
-    cosB = (f32)cos(-(0.017453292f * barrel->_B4));
-    alongX = v.x * cosA + v.z * sinA;
-    alongZ = v.x * -sinB + v.z * cosB;
-    alongX = fabsInline(alongX);
-    alongZ = fabsInline(alongZ);
-    if (alongX <= 3.0 && alongZ <= 1.75) {
-        klaptrap->state = 5;
-        dkPlayHazardSfx(0xb);
-    }
+    checkBarrelKlaptrapCollision(barrel, klaptrap);
 }
 
 // .text:0x000F2448 size:0x2DC mapped:0x807314DC
