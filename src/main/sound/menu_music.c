@@ -5,6 +5,7 @@
 #include "Dolphin/os.h"
 #include "musyx/musyx.h"
 
+MenuMusicState menuMusic;
 u8 menuMusicStartVolume = 0x69;
 u8 lbl_803CB889 = 0x7D;
 

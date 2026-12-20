@@ -4,6 +4,8 @@
 #include "game/challenge/challenge_state.h"
 #include "main/frontend/game_settings_screen.h"
 
+u8 lbl_803C5EF8[0xC];
+
 #define GS ((u8 *)&gameSettings)
 
 void possiblyTransferDataBetweenDifferentRels(void) {

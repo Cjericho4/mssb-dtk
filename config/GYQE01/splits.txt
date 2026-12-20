@@ -17,57 +17,6 @@ Sections:
 main/ui/ui_pools.c:
 	.bss        start:0x80371C30 end:0x803C5090 align:4 common
 
-common_bss_803C5090.s:
-	.bss        start:0x803C5090 end:0x803C50B0 align:4 common
-
-common_bss_803C50B0.s:
-	.bss        start:0x803C50B0 end:0x803C50DC align:4 common
-
-common_bss_803C50DC.s:
-	.bss        start:0x803C50DC end:0x803C50E8 align:4 common
-
-common_bss_803C50E8.s:
-	.bss        start:0x803C50E8 end:0x803C5144 align:4 common
-
-common_bss_803C5144.s:
-	.bss        start:0x803C5144 end:0x803C5EA4 align:4 common
-
-common_bss_803C5EA4.s:
-	.bss        start:0x803C5EA4 end:0x803C5EE0 align:4 common
-
-common_bss_803C5EE0.s:
-	.bss        start:0x803C5EE0 end:0x803C5EF8 align:4 common
-
-common_bss_803C5EF8.s:
-	.bss        start:0x803C5EF8 end:0x803C5F04 align:4 common
-
-common_bss_803C5F04.s:
-	.bss        start:0x803C5F04 end:0x803C5F74 align:4 common
-
-common_bss_803C5F74.s:
-	.bss        start:0x803C5F74 end:0x803C6028 align:4 common
-
-common_bss_803C6028.s:
-	.bss        start:0x803C6028 end:0x803C60BC align:4 common
-
-common_bss_803C60BC.s:
-	.bss        start:0x803C60BC end:0x803C639C align:4 common
-
-common_bss_803C639C.s:
-	.bss        start:0x803C639C end:0x803C663C align:4 common
-
-common_bss_803C663C.s:
-	.bss        start:0x803C663C end:0x803C66B0 align:4 common
-
-common_bss_803C66B0.s:
-	.bss        start:0x803C66B0 end:0x803C6714 align:4 common
-
-common_bss_803C6714.s:
-	.bss        start:0x803C6714 end:0x803C6724 align:4 common
-
-common_bss_803C6724.s:
-	.bss        start:0x803C6724 end:0x803C6780 align:4 common
-
 main/team_management/character_tables.c:
 	.rodata     start:0x800E63A0 end:0x800E6550
 	.data       start:0x800E8300 end:0x800E8AA4
@@ -267,7 +216,26 @@ main/graphics/screen_capture.c:
 	.text       start:0x80039AA8 end:0x8003A37C
 	.data       start:0x800F7A40 end:0x800F7AC0
 	.bss        start:0x8023DD80 end:0x802D3D80
+	.bss        start:0x803C5090 end:0x803C50B0 align:4 common
 	.sdata2     start:0x803CC7A0 end:0x803CC7D8
+
+common_bss_803C50B0.s:
+	.bss        start:0x803C50B0 end:0x803C50DC align:4 common
+
+common_bss_803C50DC.s:
+	.bss        start:0x803C50DC end:0x803C50E8 align:4 common
+
+common_bss_803C50E8.s:
+	.bss        start:0x803C50E8 end:0x803C5144 align:4 common
+
+common_bss_803C5144.s:
+	.bss        start:0x803C5144 end:0x803C5EA4 align:4 common
+
+common_bss_803C5EA4.s:
+	.bss        start:0x803C5EA4 end:0x803C5EE0 align:4 common
+
+common_bss_803C5EE0.s:
+	.bss        start:0x803C5EE0 end:0x803C5EF8 align:4 common
 
 main/graphics/shadow_blob.c:
 	extab       start:0x80005F20 end:0x80005F60
@@ -354,6 +322,22 @@ main/frontend/game_settings_input.c:
 
 main/frontend/File_0x80049878.c:
 	.text       start:0x80049878 end:0x80049C80
+	.bss        start:0x803C5EF8 end:0x803C5F04 align:4 common
+
+common_bss_803C5F04.s:
+	.bss        start:0x803C5F04 end:0x803C5F74 align:4 common
+
+common_bss_803C5F74.s:
+	.bss        start:0x803C5F74 end:0x803C6028 align:4 common
+
+common_bss_803C6028.s:
+	.bss        start:0x803C6028 end:0x803C60BC align:4 common
+
+common_bss_803C60BC.s:
+	.bss        start:0x803C60BC end:0x803C639C align:4 common
+
+common_bss_803C639C.s:
+	.bss        start:0x803C639C end:0x803C663C align:4 common
 
 main/frontend/stadium_select_dol.c:
 	extab       start:0x80006080 end:0x80006088
@@ -531,6 +515,7 @@ main/frontend/process_code_update.c:
 
 main/frontend/cursor_lock.c:
 	.text       start:0x80062674 end:0x80062764
+	.bss        start:0x803C663C end:0x803C6714 align:4 common
 
 main/sound/menu_sound.c:
 	extab       start:0x80006398 end:0x800063D8
@@ -543,7 +528,11 @@ main/sound/menu_music.c:
 	extabindex  start:0x80008124 end:0x8000813C
 	.text       start:0x8006295C end:0x80062BE4
 	.rodata     start:0x800E69A8 end:0x800E69B8
+	.bss        start:0x803C6714 end:0x803C6724 align:4 common
 	.sdata      start:0x803CB888 end:0x803CB890
+
+common_bss_803C6724.s:
+	.bss        start:0x803C6724 end:0x803C6780 align:4 common
 
 main/effects/terrain_effects.c:
 	extab       start:0x800063E8 end:0x80006418
