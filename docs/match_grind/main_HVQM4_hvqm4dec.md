@@ -73,6 +73,8 @@ dead ends:
   columns 1 to 3 (91.6 to 94.9).
 - s32 or int index with s32 or u32 j (93.9 to 96.3); u8 or u16 (85.6); inner do/while (83.3); outer do/while
   (87.3); `*dst++` (95.5); the index advanced inside the inner loop (86.8, 93.3); j at function scope (same).
+- A pointer stepped beside the index and not read (`p += 4` per row): removed, same code. Read as `p[j]` for all
+  four columns: every read becomes `lwz n(r5)` (93.4).
 - The diff/min/max pass as a loop: not fully unrolled (70.2).
 - GC/1.1 and 1.2.5n give the same code for this function; 1.3 and 1.3.2 break the unit.
 next: the target sets r5 to acc before the sum loop (`addi r5, r1, 0x88`, `addi r4, r5, 0`), leaves it alone
@@ -101,8 +103,8 @@ dead ends:
 - On the current form: the stream address passed without a local (94.3), an s32 scale (95.2), no scale local
   (94.2), stream declared first (96.0), a `dx` local (93.7), lumaBase with x first, without the inner
   parentheses or as an index into ref (94.0 to 96.56, none better).
-next: scale is in r20 and the stream pointer in r30 in the target; ours has them the other way round, in every
-  declaration order tried. The target also adds `(x >> 1) + ref` into r3 before the row term; ours accumulates in
+next: scale is in r20 and the stream pointer in r30 in the target; ours has them the other way round, in all 120
+  orders of the five loop locals and four spellings of the function-scope declarations. The target also adds `(x >> 1) + ref` into r3 before the row term; ours accumulates in
   r19.
 
 ## fn_800E423C
