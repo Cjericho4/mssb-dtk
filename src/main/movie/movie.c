@@ -464,22 +464,42 @@ void fn_800ADBFC(void) {
     }
 }
 
-typedef struct MovieThreadWork {
-    /* 0x0000 */ u8 _0000[0x40];
-    /* 0x0040 */ u8 audio[2][0xF00];
-    /* 0x1E40 */ Mtx44 projection;
-    /* 0x1E80 */ OSThread decodeThread;
-    /* 0x2198 */ OSThread controlThread;
-    /* 0x24B0 */ OSMessage messages[8];
-    /* 0x24D0 */ OSMessageQueue queue;
-    /* 0x24F0 */ u8 _24F0[0x10];
-    /* 0x2500 */ u8 controlStack[0x1000];
-    /* 0x3500 */ u8 decodeStack[0x2000];
-} MovieThreadWork;
+u8 lbl_802FC8A0[0x2000];
+u8 lbl_802FB8A0[0x1000] ATTRIBUTE_ALIGN(32);
+OSMessageQueue movieMessageQueue;
+OSMessage lbl_802FB850[8];
+OSThread lbl_802FB538;
+OSThread lbl_802FB220;
+Mtx44 lbl_802FB1E0;
+u8 lbl_802F93E0[2][0xF00] ATTRIBUTE_ALIGN(32);
+s16 lbl_802F93C0[12] ATTRIBUTE_ALIGN(32);
+s16 lbl_802F93A0[12] ATTRIBUTE_ALIGN(32);
+
+static s16* movieQuadBuffer(u32 index) {
+    return index ? lbl_802F93A0 : lbl_802F93C0;
+}
+
+static u8 (*movieAudioBuffers(void))[0xF00] {
+    return lbl_802F93E0;
+}
+
+static f32 (*movieProjection(void))[4] {
+    return lbl_802FB1E0;
+}
+
+static OSThread* movieDecodeThread(void) {
+    return &lbl_802FB220;
+}
+
+static OSThread* movieControlThread(void) {
+    return &lbl_802FB538;
+}
+
+static OSMessage* movieMessages(void) {
+    return lbl_802FB850;
+}
 
 void fn_800ADC40(u8* buffer, u32 size) {
-    MovieThreadWork* work = (MovieThreadWork*)lbl_802F93A0;
-
     if (lbl_803CC17F != 0) {
         return;
     }
@@ -498,15 +518,15 @@ void fn_800ADC40(u8* buffer, u32 size) {
     lbl_803CC190 = NULL;
     lbl_803CC180 = 0;
     lbl_803CC18C = AIRegisterDMACallback(fn_800AE5B8);
-    C_MTXOrtho(work->projection, lbl_803CCEEC, lbl_803CCEF0, lbl_803CCEEC, lbl_803CCEF4,
+    C_MTXOrtho(movieProjection(), lbl_803CCEEC, lbl_803CCEF0, lbl_803CCEEC, lbl_803CCEF4,
                lbl_803CCEF8, lbl_803CCEFC);
-    OSInitMessageQueue(&work->queue, work->messages, 8);
-    OSCreateThread(&work->controlThread, fn_800AE8B8, NULL, work->controlStack + sizeof(work->controlStack),
-                   sizeof(work->controlStack), 0x14, OS_THREAD_ATTR_DETACH);
-    OSCreateThread(&work->decodeThread, MovDecodeThread, NULL, work->decodeStack + sizeof(work->decodeStack),
-                   sizeof(work->decodeStack), 0x1F, OS_THREAD_ATTR_DETACH);
-    OSResumeThread(&work->controlThread);
-    OSResumeThread(&work->decodeThread);
+    OSInitMessageQueue(&movieMessageQueue, movieMessages(), 8);
+    OSCreateThread(movieControlThread(), fn_800AE8B8, NULL, lbl_802FB8A0 + sizeof(lbl_802FB8A0),
+                   sizeof(lbl_802FB8A0), 0x14, OS_THREAD_ATTR_DETACH);
+    OSCreateThread(movieDecodeThread(), MovDecodeThread, NULL, lbl_802FC8A0 + sizeof(lbl_802FC8A0),
+                   sizeof(lbl_802FC8A0), 0x1F, OS_THREAD_ATTR_DETACH);
+    OSResumeThread(movieControlThread());
+    OSResumeThread(movieDecodeThread());
     lbl_803CC17F = 1;
 }
 
@@ -519,7 +539,7 @@ void fn_800ADD70(void) {
     player = lbl_803CC170;
     if (player != NULL) {
         GXGetProjectionv(proj);
-        GXSetProjection(lbl_802FB1E0, GX_ORTHOGRAPHIC);
+        GXSetProjection(movieProjection(), GX_ORTHOGRAPHIC);
         GXInvalidateTexAll();
         GXLoadTexObj(&lbl_803C78A4, GX_TEXMAP0);
         GXInvalidateVtxCache();
@@ -732,7 +752,7 @@ void fn_800AE5B8(void) {
 
     lbl_803CC18C();
     lbl_803CC188 ^= 1;
-    buf = (s16*)lbl_802F93E0[lbl_803CC188];
+    buf = (s16*)movieAudioBuffers()[lbl_803CC188];
     dma = OSPhysicalToCached(AIGetDMAStartAddr());
     if (dma != NULL) {
         enabled = OSEnableInterrupts();
@@ -907,7 +927,7 @@ void* MovDecodeThread(void* arg) {
     MovieDecoder* movie;
     s32 i;
 
-    OSSuspendThread(&lbl_802FB220);
+    OSSuspendThread(movieDecodeThread());
     lbl_803CC17E = 1;
     for (;;) {
         if (lbl_803CC17C) {
@@ -1273,20 +1293,6 @@ BOOL fn_800AF9B4(void* destination, u32 bytes) {
     lbl_803CC1A0 += bytes;
     return TRUE;
 }
-
-/* Two vertex buffers for the frame quad (lbl_803CBB00), the audio buffers,
- * the projection, the decode and control threads, their message queue and
- * their stacks. fn_800ADC40 reaches them through MovieThreadWork. */
-u8 lbl_802FC8A0[0x2000];
-u8 lbl_802FB8A0[0x1000] ATTRIBUTE_ALIGN(32);
-OSMessageQueue movieMessageQueue;
-OSMessage lbl_802FB850[8];
-OSThread lbl_802FB538;
-OSThread lbl_802FB220;
-Mtx44 lbl_802FB1E0;
-u8 lbl_802F93E0[2][0xF00] ATTRIBUTE_ALIGN(32);
-s16 lbl_802F93C0[12] ATTRIBUTE_ALIGN(32);
-s16 lbl_802F93A0[12] ATTRIBUTE_ALIGN(32);
 
 __declspec(section ".rodata") const char lbl_800E7B50[] = "YUV->RGB Conv SrcAddr is NULL!!\n";
 __declspec(section ".rodata") const char lbl_800E7B74[] = "YUV->RGB Conv DstAddr is NULL!!\n";

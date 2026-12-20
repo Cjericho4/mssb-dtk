@@ -1,16 +1,10 @@
-# menus/menus/challenge/challenge_map_models  (.text 99.92%, 22/25 functions matched; .data 100%)
+# menus/menus/challenge/challenge_map_models  (.text 99.93%, 24/25 functions matched)
 
 | function | status | pct | what is left |
 | --- | --- | ---: | --- |
-| fn_2_8EA80 | pending | 99.94 | Register for the record address in the inlined fn_2_8D9DC loop |
-| fn_2_8E8A4 | pending | 97.43 | Constant lifetime and frame size in the inlined fn_2_8D9DC loop |
-| fn_2_8E6A4 | pending | 99.92 | Register for the record address in the inlined fn_2_8D9DC loop |
+| fn_2_8E8A4 | pending | 97.43 | Constant lifetime and frame size in loadToadsworthModels |
 
-All three differ only inside fn_2_8D9DC, which MWCC inlines into each caller's case 5 with a constant mode (0 in fn_2_8EA80, 1 in fn_2_8E8A4, 2 in fn_2_8E6A4). The out-of-line fn_2_8D9DC is 100%, so a fix must leave it unchanged.
-
-## fn_2_8EA80
-
-See fn_2_8E6A4. The same two instructions differ in this caller. A separate record pointer in fn_2_8D9DC does not change the score.
+Case 5 calls loadToadsworthModels. Keep the shared record binding and the signed 16-bit slot conversion in fn_2_8D9DC. The two table-driven callers and fn_2_8D9DC match.
 
 ## fn_2_8E8A4
 
@@ -27,14 +21,6 @@ dead ends:
 - match_sweep on fn_2_8D9DC with the three callers (`--with`): nothing.
 next: find what makes the constant a hoistable value in retail. The loop is the only difference, so compare with another MWCC loop in this repo that keeps a constant store value in a saved register across a call.
 
-## fn_2_8E6A4
-
-Retail computes the address of the record at +0xC04 in r0. MWCC uses r4. Keep the model slot as s16 after the selector switch. Assigning the slot before the switch lowers fn_2_8D9DC to 95.45%.
-dead ends:
-- `hugeAnimStruct.records + i`, `&(&hugeAnimStruct)->records[i]`: tie; a byte-offset cast: worse everywhere.
-- `int modelSlot` or `fn_2_8D270(i)` directly: 98.36 here, 96.76 and 98.83 in the other callers.
-- Swapping the order of case 0 and case 1 in the source: fn_2_8D9DC 81.79.
-
 ## Challenge map model loading
 
 - fn_2_8DCD8 passes modelCount to initActorArray. The final loop comparison in fn_2_8DB14 leaves that signed halfword in r3. The allocator uses the count to reserve one 0x86A0-byte buffer per actor.
@@ -50,5 +36,5 @@ dead ends:
 - fn_2_8ACE0 negates the X and Z deltas. It passes Z in f1 and X in f2 to fn_2_4A1E8. The caller reloads only f1 after the zero tests. The X product remains live in f2. The same code appears inline in fn_2_8AEE0.
 
 ## Open questions
-- The item node (currentDrawingItem) is read through raw offsets: +0x14 s16 counter, +0x16 s16 file index, +0x28 s8 phase. MenuTableTask (text_53408.h) has the same +0x28 phase but a u16 at +0x14, so it does not fit; the three diffs are inside the inlined loop, not in these reads.
+- The item node (currentDrawingItem) is read through raw offsets: +0x14 s16 counter, +0x16 s16 file index, +0x28 s8 phase. MenuTableTask (text_53408.h) has the same +0x28 phase but a u16 at +0x14, so it does not fit; the remaining difference is in the model loop.
 - lbl_2_data_2FE40 and lbl_2_data_2FE44 hold CharacterHandFiles and HandPoseEventSetFiles. Nothing in menus.rel references them; captain_model_load.c defines the same pair. Whether they are two pointers or one 2-element array is not known.

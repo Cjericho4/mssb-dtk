@@ -1,11 +1,10 @@
-# game/game/fielding/fielder  (.text 99.99%, 221/225 functions matched)
+# game/game/fielding/fielder  (.text 99.99%, 222/225 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fielding_setStartingCoordinates | exhausted | 99.87 | r6/r7 swap in holdRunners stride |
-| selectFieldersForShallowPopUp | exhausted | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
-| ballThrownToEmptyBaseCatchAttempt | pending | 99.90 | else branch: joggingSpeed and 1.1f swap f3/f5 |
-| wallJumpInitialization | exhausted | 99.79 | FPR colouring in three spots: pos.z/-c5 in the inVec block, ballX/dist/ballZ in the apex block, pos.y/hitbox[3] in the final height test |
+| fielding_setStartingCoordinates | pending | 99.87 | r6/r7 swap in holdRunners stride |
+| selectFieldersForShallowPopUp | pending | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
+| wallJumpInitialization | pending | 99.79 | FPR colouring in three spots: pos.z/-c5 in the inVec block, ballX/dist/ballZ in the apex block, pos.y/hitbox[3] in the final height test |
 
 ## fielding_setStartingCoordinates
 dead ends:
@@ -44,22 +43,6 @@ worked:
 next: target colours the else-branch g_Fielders base after its mound/future temps (r6, mound r3, future r5) but the
   if-branch base first (r3); find what makes the else base a later vreg. Untried: setFielderAutoMovement expanded by
   hand in the else branch, outer if inverted, first-block (fielder 1) respellings.
-
-## ballThrownToEmptyBaseCatchAttempt
-dead ends:
-- decl-order walk (80 perms) and sweeps on both forms: inert; int locationThrownTo: 98.03; assign loc before fielder: 97.98
-- VecXZ* base pointer at top: 96.66 (94.03 initialised at decl); only in the else branch: 96.58; else z before x: no change
-- early return on the hitbox test: 97.57; distance in a local: no change; travelDist before remainingDist: 94.90
-- static inline helpers for ballDistCalculator(base[loc]), distanceToBases - rangeModifier, setFielderActionAngleType by pointer: no change
-- a static inline copy of initCatchAnimationState taking the fielder pointer (99.74 before the range-check fix): a duplicate of an existing function, not kept
-- on the 99.90 form, the velX/velZ block: `*= 1.1f` 99.89, one expression 97.86, divide into dx/dz first 98.87, velZ before velX 98.37; interleaved, 1.1f on the right, (dx / dist) * speed: no change
-- also on 99.90: a block-local speed, joggingSpeed read into velX or velZ first (97.0-97.5), dx or dz normalised in place (98.8), `*=` on one axis only (99.89-99.90), 1.1f folded into the final multiply (98.0-98.1), dx/dz reused for the velocities (99.84, 98.77), scaleValue() for either multiply (97.6-98.1)
-- decomp-permuter on the 99.90 form, 5,500 iterations (base 40): nothing
-- scoped pragma probes: none helps (opt_lifetimes 94.41)
-worked:
-- six catch-field inits duplicated into both branches; shared speedFactor: 87.62 -> 94.13
-- range check reads g_FieldingLogic.locationThrownTo, the local is used after it (permuter find): 98.85 -> 99.90; fielder now in r28 and the location in r30 as in target
-next: else branch only: target loads joggingSpeed into f3 and 1.1f into f5 and writes velZ over f3; ours the reverse. Try forms where joggingSpeed is read once into a temp that velZ reuses.
 
 ## wallJumpInitialization
 dead ends:

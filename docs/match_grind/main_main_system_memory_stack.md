@@ -4,7 +4,7 @@ Two-ended bump allocator over `memoryUsedOrStorage` (MemoryStack {freeSize, lo, 
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| _OSAllocFromHeap | exhausted | 95.00 | Register coloring only; instruction stream matches. Target: hi r0, -alignment r5, lis temp r5 then base r6, rounded/newLo r7, diff r4, `and r3, r5, r3` (-alignment first). Ours: -alignment r0, rounded/newLo r5, base r6 (lis coalesced), hi r7, diff r0, `and r3, r3, r0`. |
+| _OSAllocFromHeap | pending | 95.00 | Register coloring only; instruction stream matches. Target: hi r0, -alignment r5, lis temp r5 then base r6, rounded/newLo r7, diff r4, `and r3, r5, r3` (-alignment first). Ours: -alignment r0, rounded/newLo r5, base r6 (lis coalesced), hi r7, diff r0, `and r3, r3, r0`. |
 
 ## _OSAllocFromHeap
 

@@ -3,7 +3,7 @@
 | function | status | pct | what is left |
 | --- | --- | ---: | --- |
 | fn_2_4D194 | pending | 96.69 | The settings address loads two instructions early. |
-| fn_2_4C9C4 | exhausted | 94.70 | Pure scheduling: the target issues the tracker lwz before the mode store, and the 0x4420 read after the 1A824C lwz. |
+| fn_2_4C9C4 | pending | 94.70 | Pure scheduling: the target issues the tracker lwz before the mode store, and the 0x4420 read after the 1A824C lwz. |
 
 ## fn_2_4D194
 

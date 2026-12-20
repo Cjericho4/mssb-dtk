@@ -1,4 +1,4 @@
-# main/main/model/model  (unit 97.31%, .text 97.08%, 96/108 functions matched)
+# main/main/model/model  (unit 97.47%, .text 97.47%, 98/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
 applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
@@ -6,18 +6,16 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_80011CA8 | exhausted | 66.51 | 472 bytes short; copy-in recomputes the record base; write-back through 28 stacked addresses |
+| fn_80011CA8 | pending | 66.51 | 472 bytes short; copy-in recomputes the record base; write-back through 28 stacked addresses |
 | fn_8001500C | pending | 97.90 | r30/r31 registers; the effect search compares `(u8)typeId` in the target and keeps one copy of the table base |
-| practice_loadAllGraphics | exhausted | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
-| fn_80016344 | exhausted | 98.56 | saved registers and effect address order |
-| fn_80016710 | exhausted | 99.11 | r29/r30 swap and effect address order |
-| setupAnimationModelMemory | exhausted | 85.74 | target sets the zero register once before the toy-field branch; source-order stores |
+| practice_loadAllGraphics | pending | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
+| fn_80016344 | pending | 98.56 | saved registers and effect address order |
+| fn_80016710 | pending | 99.11 | r29/r30 swap and effect address order |
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
-| fn_80018B74 | exhausted | 97.72 | scan registers |
-| fn_80018DEC | exhausted | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
+| fn_80018DEC | pending | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
 | loadAndAnimateCharacter | pending | 99.70 | charObj/offset swap |
-| setupStadiumLights | exhausted | 97.94 | 4 bytes over: light pointer copied through r3 |
-| somethingFileHandlingLoadingRelated | exhausted | 95.51 | archive pointer reloads |
+| setupStadiumLights | pending | 97.94 | 4 bytes over: light pointer copied through r3 |
+| somethingFileHandlingLoadingRelated | pending | 95.51 | archive pointer reloads |
 
 ## fn_80011CA8
 dead ends:
@@ -25,7 +23,7 @@ dead ends:
 next: owner-form copy-in and write-back, with scalar reads via a recomputed record base.
 
 2026-12-10: record address recomputed from obj[0x254] in the copy-ins (51.7-61.7), copy-ins as a 6-iteration loop
-(45.5). Descriptor 0 alone addressed directly +0.36, worse at all six sites, not kept. Exhausted.
+(45.5). Descriptor 0 alone addressed directly +0.36, worse at all six sites, not kept.
 ## fn_8001500C
 dead ends: (u32) compare: 96.31.
 worked: effect step with goto done: 94.67; HA(index*MODEL_RECORD_SIZE) form: 96.83.
@@ -39,7 +37,7 @@ dead ends:
 - Shared tail block for the 0x2D7C==0 / !=0 branches instead of a duplicated tail: about 48%.
 next: zero-extend typeId before match loop.
 
-2026-12-10: the effect search as `static inline findPracticeEffect` 94.86. Exhausted.
+2026-12-10: the effect search as `static inline findPracticeEffect` 94.86.
 ## fn_80016344
 The results screen loads the MVP or captain. The modelData address lands in r26 instead of r30, shifting the three saved arguments.
 dead ends:
@@ -65,13 +63,6 @@ dead ends:
 - The index-0 variants listed under fn_80016344 were measured on both callers; none raised this function.
 next: review how the compiler treats the constant effect index across actRelated. Check both callers together.
 
-## setupAnimationModelMemory
-dead ends:
-- Unsigned loop variables (`u32 i` / `entry`): 63.01%, no gain (reverted).
-- Byte-offset `off` with `(u8*)lbl + off + k`: 63.07% (superseded).
-next: zero stores in source order.
-
-2026-12-10: the four record clears as one loop (84.93, same). Exhausted.
 ## animationInitializationRunnerRelated
 dead ends:
 - Three 54-record max scans rewritten as pointer-walk helpers with the 9/6 fields unrolled per group: 44.41% (reverted; the draft was 68.82%).
@@ -79,27 +70,21 @@ next: unroll shape (nine-slot carve, 13-slot clear).
 
 2026-12-10: the 13-slot clear with a second counter `t` (85.10 -> 85.32). Second counter on the carve loop
 77.50, on both 80.16, `u8 t` 84.77.
-## fn_80018B74
-worked: total sizeD + (sizeA + (sizeB + sizeC + sizeE)) * 4: 96.30; declaration orders: 97.50.
 
-2026-12-10: chained or separate zeroing of the five maxima (97.50-97.56); the sweep's maxD-initialiser win (97.59)
-treats one of five identical maxima differently, so its sweep_wins.json entry must not be applied. Exhausted.
-worked: maxima and mode declared maxD, maxE, mode, maxB, maxC, maxA: 97.72, the best of 437 of the 720 orders of
-the five maxima and mode (the rest unmeasured; the size declarations were not permuted).
 ## fn_80018DEC
 dead ends: first loop for (n = 15; n > 14; n--): 81.03 (folded).
 worked: do/while (j-- != 0) first loop and for (; n > K; n--): 80.09; *(u32*)(HA(n*4) + 0x2CA8): 84.18.
 next: first one-pass carve loop shape.
 
 2026-12-10: the one-pass loop as while / for / do-while, `n = 15` moved: the compiler folds every plain form
-(87.11); do-while 89.99. Exhausted.
+(87.11); do-while 89.99.
 ## loadAndAnimateCharacter
 dead ends: structured duplicated block: 88.88.
 worked: goto attach: 98.52.
 next: charObj/offset swap.
 
 2026-12-10: float reset reordered (95.9/96.2), declaration order (98.37), bone-track inline (96.78), threshold
-read directly (93.67). Exhausted.
+read directly (93.67).
 worked: literal 0.0f instead of lbl_803CC4B8 for the reset store: 99.70 (the load moves above the byte stores).
 dead ends: charObj, actor, firstBoneExtra and i declared at block top in all 24 orders, threshold inside or
 outside (no change before or after the literal); loop as while, `int i`, threshold declared first (99.70);
@@ -111,14 +96,14 @@ next: light pointer straight into r26.
 dead ends: literal 0.0f for lbl_803CC4B8 in the LITInitAttn calls (no change).
 
 2026-12-10: light loop as an inline (97.06/96.86); direct or `light[i]` indexing (97.38/97.53); `light++` before
-`i++` 97.89. Exhausted.
+`i++` 97.89.
 ## somethingFileHandlingLoadingRelated
 dead ends:
 - Effect count as a variable in both the alloc and loop 2 bound: 20.21%. The count in the alloc only gave 27.15%.
 - First draft with literal 30 and inline computed sources: 22.71%, superseded.
 next: table offset copied from i.
 
-2026-12-10: source setup as an inline, two shapes (94.37). Exhausted.
+2026-12-10: source setup as an inline, two shapes (94.37).
 ## Address-order reorder (2026-12-10, user-approved)
 model.c is built with `-inline auto`, so functions are emitted in source order; all 102 are now defined in ascending
 address order after the file's types, data, macros and helpers, with a forward-declaration block. Function-scoped
