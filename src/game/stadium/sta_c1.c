@@ -605,8 +605,8 @@ void loadBowserCastle(void** files) {
     }
 
     adjustInternalPointers(files[ids[10]]);
-    for (i = 0; i < fireCount; i++) {
-        ACTActorRelated(files[ids[10]], &hugeAnimStruct.actorTables[3]->entries[i + 3]);
+    for (j = 0; j < fireCount; j++) {
+        ACTActorRelated(files[ids[10]], &hugeAnimStruct.actorTables[3]->entries[j + 3]);
     }
     lbl_3_bss_9EB0.file = (u32)files[ids[11]];
     actRelated(files[ids[10]], &lbl_3_bss_9EB0);

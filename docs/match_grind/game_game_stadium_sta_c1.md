@@ -2,7 +2,7 @@
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| loadBowserCastle | pending | 96.83 | Frame and spill match. The target keeps padSlot as a 32-bit value; ours is u16. Register numbering differs throughout. |
+| loadBowserCastle | pending | 96.96 | Frame and spill match. The target keeps padSlot as a 32-bit value; ours is u16. Register numbering differs throughout. |
 
 ## loadBowserCastle
 The target computes the second pad slot once (`addi r14, r29, 1` at the sixth animateBallRelated call) and keeps it live until the pad loop, where both `idx * 0x90` and `padSlot * 0x90` are hoisted. That extra live value is what fills all eighteen saved registers and forces the g_d_GameSettings address into 8(r1).
@@ -21,6 +21,7 @@ dead ends:
 - Pad loop test written `!= 4` with the arms swapped: the block layout stays the same and, with a u32 padSlot, `padSlot * 0x90` is hoisted first as in the target, but padSlot is still spilled (94.83; 96.81 with u16).
 - With that form and a u32 padSlot: 30 random declaration orders (at most 94.99); a `GameInitVariables* settings` local set at the start, after the memsets, at `n = 0`, after padSlot or before the mode test (94.25 to 95.38).
 - permuter, 10 minutes at -j 2 on the 96.67 form: the best candidate hoisted a copy of o as a Control* before the mode test and used the stale copy in the thwomp loop (changes behaviour); the rest were noise (`lights[0, 2]`, `new_var = 3`).
+- On top of the j change: the hazard loops indexing their tables directly, or through a config pointer declared inside each loop, give the same .text (94.79 with a u32 padSlot). The `!= 4` arm swap: 96.93 (94.95 with u32).
 worked:
 - Store the file indices in the shared collision structure. Use a separate animation slot for the pad.
 - Keep the signed zero-fill loop and the table of prop offsets.
@@ -30,7 +31,8 @@ worked:
 - n counted up from 0 with `n++` after each object, as loadDKJungle does (96.10 -> 96.67): the target keeps n in a register for `lbl_3_bss_9DE4 = n` instead of storing the constant 2.
 - declarations in reverse order (96.67 -> 96.83).
 - `o->_90b1 = o->hasShadow && o->triangles != NULL`, as the other stadium loaders write it, in place of the shadowBit local: same .text, one local fewer.
-next: only two instructions differ: the u16 padSlot's extra `mr` and j's own `li` (the target's j shares the zero register of object 2's last stores). The target also hoists `padSlot * 0x90` ahead of `idx * 0x90` in the pad loop's preheader; ours hoists them in the other order with either padSlot width. The `!= 4` form fixes the hoist order; what is left is making the allocator spill the settings address temp instead of a 32-bit padSlot.
+- The ACTActorRelated loop counts with j instead of i (96.83 -> 96.96). j's first live range is then that loop, so the compiler splits the thwomp loop's `j = 0` into a temp, and that temp shares the zero register of object 2's last stores as in the target. j in the anim or storeActorDrawArgs loop instead: 96.41.
+next: only the u16 padSlot's extra `mr` differs at the opcode level. The target also hoists `padSlot * 0x90` ahead of `idx * 0x90` in the pad loop's preheader; ours hoists them in the other order with either padSlot width. The `!= 4` form fixes the hoist order; what is left is making the allocator spill the settings address temp instead of a 32-bit padSlot.
 
 ## Open questions
 - CastleFireObj.pos starts at 0x9C. StadiumObject.pos starts at 0xA0. Check which other hazards use the earlier offset.
