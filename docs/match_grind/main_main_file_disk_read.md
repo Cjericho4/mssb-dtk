@@ -18,6 +18,9 @@ dead ends:
   - Named `r0`/`r5` in the block, `tP` load/store inside or outside it: 78.91 to 82.28. Naming `r0` in an asm block stops MWCC from using r0 anywhere else in the function, but the target's C parts use r0 freely, so the original block (if any) did not name r0.
   - C locals for the temps (`subf src, lookBack, tP; lbz b, 0(src); stb b, 0(tP)`): 80.47, or 83.83 with `mtctr` in its own block before the `tP` load. The C parts then match apart from numbering, but r28-r30 are no longer saved, so lookBack lands in r30 and the frame is 0x10 instead of 0x20.
   - So a clean asm loop does not reproduce the target either. Only the fake `li r28-r30` clobbers make the saves appear.
+- `register` on any mix of dataFlag, repetition, lookBack, i and tP in the do/while (80.90) and `for` (11.93) forms: no change. The asm draft with `gDataDecompressorValues.` in place of `v->`: 90.52.
+- The copy loop in a `static inline` helper (do/while or `for`, returning tP or taking `v`): the same scores as the plain forms.
+- Observations, not yet used: the target's copy loop is exactly the remainder loop MWCC emits for `for (i = 0; i < repetition; i++)` (`mtctr; subf; lbz; stb; addi; bdnz`), minus the zero-trip guard and the 8x main loop. `stmw r27` saves r27-r31 as one range, so the real question is why lookBack got r27 rather than r30. The volatile registers are shifted too: the target loads into r5/r6 where ours uses r4/r5, and forms `v` with `lis r31` directly.
 next: none in C or clean asm. The open question is what makes the target save r28-r30 without using them; neither a C loop nor a clean asm block does. The plain C form above stays on record; the asm draft is kept by user decision.
 
 ## Open questions
