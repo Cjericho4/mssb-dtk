@@ -957,7 +957,7 @@ void IpicLineDec(HVQM4Work* w, u8* dst, s32 stride, HVQM4BlockCtx* ctx, s32 coun
 
 // Decodes a whole plane of blocks into `dst`.
 void fn_800E2AB0(HVQM4Work* w, s32 index, u8* dst) {
-    u16 stride = w->plane[index].width;
+    int stride = w->plane[index].width;
     s32 cols = w->plane[index].cols;
     s32 skip = w->plane[index].stride * 2;
     s32 step = w->plane[index].width << 2;
@@ -1005,7 +1005,6 @@ void initMCHandler(HVQM4Work* w, HVQM4PlaneCursor* cursor, u8* outY, u8* outU, u
 void fn_800E2C18(u8* dst, s32 dstStride, u8* src, s32 srcStride, s32 xFrac, s32 yFrac) {
     u8* s0;
     u8* s1;
-    u8* d;
 
     if (xFrac == 0 && yFrac == 0) {
         dst[0] = src[0];
@@ -1013,46 +1012,46 @@ void fn_800E2C18(u8* dst, s32 dstStride, u8* src, s32 srcStride, s32 xFrac, s32 
         dst[2] = src[2];
         dst[3] = src[3];
         s0 = src + srcStride;
-        d = dst + dstStride;
-        d[0] = s0[0];
-        d[1] = s0[1];
-        d[2] = s0[2];
-        d[3] = s0[3];
+        dst += dstStride;
+        dst[0] = s0[0];
+        dst[1] = s0[1];
+        dst[2] = s0[2];
+        dst[3] = s0[3];
         s0 += srcStride;
-        d += dstStride;
-        d[0] = s0[0];
-        d[1] = s0[1];
-        d[2] = s0[2];
-        d[3] = s0[3];
+        dst += dstStride;
+        dst[0] = s0[0];
+        dst[1] = s0[1];
+        dst[2] = s0[2];
+        dst[3] = s0[3];
         s0 += srcStride;
-        d += dstStride;
-        d[0] = s0[0];
-        d[1] = s0[1];
-        d[2] = s0[2];
-        d[3] = s0[3];
+        dst += dstStride;
+        dst[0] = s0[0];
+        dst[1] = s0[1];
+        dst[2] = s0[2];
+        dst[3] = s0[3];
     } else if (xFrac != 0 && yFrac == 0) {
         dst[0] = (src[0] + src[1] + 1) >> 1;
         dst[1] = (src[1] + src[2] + 1) >> 1;
         dst[2] = (src[2] + src[3] + 1) >> 1;
         dst[3] = (src[3] + src[4] + 1) >> 1;
         s0 = src + srcStride;
-        d = dst + dstStride;
-        d[0] = (s0[0] + s0[1] + 1) >> 1;
-        d[1] = (s0[1] + s0[2] + 1) >> 1;
-        d[2] = (s0[2] + s0[3] + 1) >> 1;
-        d[3] = (s0[3] + s0[4] + 1) >> 1;
+        dst += dstStride;
+        dst[0] = (s0[0] + s0[1] + 1) >> 1;
+        dst[1] = (s0[1] + s0[2] + 1) >> 1;
+        dst[2] = (s0[2] + s0[3] + 1) >> 1;
+        dst[3] = (s0[3] + s0[4] + 1) >> 1;
         s0 += srcStride;
-        d += dstStride;
-        d[0] = (s0[0] + s0[1] + 1) >> 1;
-        d[1] = (s0[1] + s0[2] + 1) >> 1;
-        d[2] = (s0[2] + s0[3] + 1) >> 1;
-        d[3] = (s0[3] + s0[4] + 1) >> 1;
+        dst += dstStride;
+        dst[0] = (s0[0] + s0[1] + 1) >> 1;
+        dst[1] = (s0[1] + s0[2] + 1) >> 1;
+        dst[2] = (s0[2] + s0[3] + 1) >> 1;
+        dst[3] = (s0[3] + s0[4] + 1) >> 1;
         s0 += srcStride;
-        d += dstStride;
-        d[0] = (s0[0] + s0[1] + 1) >> 1;
-        d[1] = (s0[1] + s0[2] + 1) >> 1;
-        d[2] = (s0[2] + s0[3] + 1) >> 1;
-        d[3] = (s0[3] + s0[4] + 1) >> 1;
+        dst += dstStride;
+        dst[0] = (s0[0] + s0[1] + 1) >> 1;
+        dst[1] = (s0[1] + s0[2] + 1) >> 1;
+        dst[2] = (s0[2] + s0[3] + 1) >> 1;
+        dst[3] = (s0[3] + s0[4] + 1) >> 1;
     } else if (xFrac == 0 && yFrac != 0) {
         s1 = src + srcStride;
         dst[0] = (src[0] + s1[0] + 1) >> 1;
@@ -1061,25 +1060,25 @@ void fn_800E2C18(u8* dst, s32 dstStride, u8* src, s32 srcStride, s32 xFrac, s32 
         dst[3] = (src[3] + s1[3] + 1) >> 1;
         s0 = s1;
         s1 += srcStride;
-        d = dst + dstStride;
-        d[0] = (s0[0] + s1[0] + 1) >> 1;
-        d[1] = (s0[1] + s1[1] + 1) >> 1;
-        d[2] = (s0[2] + s1[2] + 1) >> 1;
-        d[3] = (s0[3] + s1[3] + 1) >> 1;
+        dst += dstStride;
+        dst[0] = (s0[0] + s1[0] + 1) >> 1;
+        dst[1] = (s0[1] + s1[1] + 1) >> 1;
+        dst[2] = (s0[2] + s1[2] + 1) >> 1;
+        dst[3] = (s0[3] + s1[3] + 1) >> 1;
         s0 += srcStride;
         s1 += srcStride;
-        d += dstStride;
-        d[0] = (s0[0] + s1[0] + 1) >> 1;
-        d[1] = (s0[1] + s1[1] + 1) >> 1;
-        d[2] = (s0[2] + s1[2] + 1) >> 1;
-        d[3] = (s0[3] + s1[3] + 1) >> 1;
+        dst += dstStride;
+        dst[0] = (s0[0] + s1[0] + 1) >> 1;
+        dst[1] = (s0[1] + s1[1] + 1) >> 1;
+        dst[2] = (s0[2] + s1[2] + 1) >> 1;
+        dst[3] = (s0[3] + s1[3] + 1) >> 1;
         s0 += srcStride;
         s1 += srcStride;
-        d += dstStride;
-        d[0] = (s0[0] + s1[0] + 1) >> 1;
-        d[1] = (s0[1] + s1[1] + 1) >> 1;
-        d[2] = (s0[2] + s1[2] + 1) >> 1;
-        d[3] = (s0[3] + s1[3] + 1) >> 1;
+        dst += dstStride;
+        dst[0] = (s0[0] + s1[0] + 1) >> 1;
+        dst[1] = (s0[1] + s1[1] + 1) >> 1;
+        dst[2] = (s0[2] + s1[2] + 1) >> 1;
+        dst[3] = (s0[3] + s1[3] + 1) >> 1;
     } else if (xFrac != 0 && yFrac != 0) {
         s1 = src + srcStride;
         dst[0] = (src[0] + src[1] + s1[0] + s1[1] + 2) >> 2;
@@ -1088,25 +1087,25 @@ void fn_800E2C18(u8* dst, s32 dstStride, u8* src, s32 srcStride, s32 xFrac, s32 
         dst[3] = (src[3] + src[4] + s1[3] + s1[4] + 2) >> 2;
         s0 = s1;
         s1 += srcStride;
-        d = dst + dstStride;
-        d[0] = (s0[0] + s0[1] + s1[0] + s1[1] + 2) >> 2;
-        d[1] = (s0[1] + s0[2] + s1[1] + s1[2] + 2) >> 2;
-        d[2] = (s0[2] + s0[3] + s1[2] + s1[3] + 2) >> 2;
-        d[3] = (s0[3] + s0[4] + s1[3] + s1[4] + 2) >> 2;
+        dst += dstStride;
+        dst[0] = (s0[0] + s0[1] + s1[0] + s1[1] + 2) >> 2;
+        dst[1] = (s0[1] + s0[2] + s1[1] + s1[2] + 2) >> 2;
+        dst[2] = (s0[2] + s0[3] + s1[2] + s1[3] + 2) >> 2;
+        dst[3] = (s0[3] + s0[4] + s1[3] + s1[4] + 2) >> 2;
         s0 += srcStride;
         s1 += srcStride;
-        d += dstStride;
-        d[0] = (s0[0] + s0[1] + s1[0] + s1[1] + 2) >> 2;
-        d[1] = (s0[1] + s0[2] + s1[1] + s1[2] + 2) >> 2;
-        d[2] = (s0[2] + s0[3] + s1[2] + s1[3] + 2) >> 2;
-        d[3] = (s0[3] + s0[4] + s1[3] + s1[4] + 2) >> 2;
+        dst += dstStride;
+        dst[0] = (s0[0] + s0[1] + s1[0] + s1[1] + 2) >> 2;
+        dst[1] = (s0[1] + s0[2] + s1[1] + s1[2] + 2) >> 2;
+        dst[2] = (s0[2] + s0[3] + s1[2] + s1[3] + 2) >> 2;
+        dst[3] = (s0[3] + s0[4] + s1[3] + s1[4] + 2) >> 2;
         s0 += srcStride;
         s1 += srcStride;
-        d += dstStride;
-        d[0] = (s0[0] + s0[1] + s1[0] + s1[1] + 2) >> 2;
-        d[1] = (s0[1] + s0[2] + s1[1] + s1[2] + 2) >> 2;
-        d[2] = (s0[2] + s0[3] + s1[2] + s1[3] + 2) >> 2;
-        d[3] = (s0[3] + s0[4] + s1[3] + s1[4] + 2) >> 2;
+        dst += dstStride;
+        dst[0] = (s0[0] + s0[1] + s1[0] + s1[1] + 2) >> 2;
+        dst[1] = (s0[1] + s0[2] + s1[1] + s1[2] + 2) >> 2;
+        dst[2] = (s0[2] + s0[3] + s1[2] + s1[3] + 2) >> 2;
+        dst[3] = (s0[3] + s0[4] + s1[3] + s1[4] + 2) >> 2;
     }
 }
 
@@ -1115,17 +1114,20 @@ void fn_800E32E8(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
     s32 i, j;
 
     for (i = 0; i < 3; i++) {
+        HVQM4PlaneCursor* c = &cursor[i];
         s32* offset = w->plane[i].blockOffset;
-        u8* src = cursor->ref + ((x >> (w->plane[i].hShift + 1)) + (y >> (w->plane[i].vShift + 1)) * w->plane[i].width);
-        u8 scale = w->plane[i].scale;
+        s32 dx = x >> (w->plane[i].hShift + 1);
+        u8* src = c->ref + (dx + (y >> (w->plane[i].vShift + 1)) * w->plane[i].width);
+        s32 scale = w->plane[i].scale;
 
         for (j = 0; j < scale; j++) {
             s32 off = *offset++;
+            s32 width = w->plane[i].width;
+            u8* dst = c->dstBuf + off;
             u8* pred = src + off;
 
-            fn_800E2C18(cursor->dstBuf + off, w->plane[i].width, pred, w->plane[i].width, x & 1, y & 1);
+            fn_800E2C18(dst, width, pred, width, x & 1, y & 1);
         }
-        cursor++;
     }
 }
 
