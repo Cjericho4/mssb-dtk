@@ -250,7 +250,7 @@ void fn_800415A8(void) {
     s32 j;
     s32 k;
     s32 tableIdx;
-    s16 col;
+    s16 col = 0;
     s16 charID;
     u8 count;
     u8 hasEmpty;

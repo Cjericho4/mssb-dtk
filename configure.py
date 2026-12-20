@@ -676,7 +676,7 @@ config.libs = [
             Object(Matching, "main/graphics/shadow_blob.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/mcard/mcard_scene.c",
                    extra_cflags=["-cpp_exceptions on", f"-i build/{config.version}/include"]),
-            Object(NonMatching, "main/mcard/save_data.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "main/mcard/save_data.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/challenge/cap_application.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/team_management/orderchange.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/team_management/team_management.c", extra_cflags=["-cpp_exceptions on"]),
