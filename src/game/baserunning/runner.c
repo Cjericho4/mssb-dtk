@@ -11,6 +11,7 @@
 #include "game/camera/camera.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/sound/m_sound.h"
+#include "game/stats/result_stats.h"
 #include "game/match_setup/pause_menu.h"
 #include "game/minigame/chain_chomp_sprint.h"
 #include "HugeAnimStruct.h"
@@ -40,6 +41,17 @@ extern u32 minigame_getCcsAIControlledInd(int port);
 extern void QueueTextToDisplay(int code, int arg1);
 extern void endOfGameCheck(int arg);
 extern void processScoreChanges(int arg);
+
+// Common .bss owned by this TU (0x3223C-0x32B20). It is the only unit linked
+// between replay_state.c and m_sound.c, and mwld inflates the first common to
+// the group's 0x4DC. MWCC emits the commons in reverse definition order.
+StoredInningInfo storedInningInfo;
+PitchingInfo pitchingInfo_A_H[2][9];
+u8 abResultList[0x1B0];
+InputStruct g_Controls[4];
+u8 animRelated[0x124];
+lbl_3_common_bss_32718_struct g_UnkSound_32718;
+u8 lbl_3_common_bss_3223C[0xD4];
 
 
 static inline void runner_beginRunToDugout(InMemRunnerType* runner) {

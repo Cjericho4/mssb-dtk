@@ -190,30 +190,10 @@ game/replay/replay_state.c:
 	.text       start:0x0007CE90 end:0x0007D79C
 	.bss        start:0x00031ACC end:0x0003223C align:4 common
 
-common_bss_3223C.s:
-	.bss        start:0x0003223C end:0x00032718 align:4 common
-
-common_bss_32718.s:
-	.bss        start:0x00032718 end:0x00032724 align:4 common
-
-common_bss_32724.s:
-	.bss        start:0x00032724 end:0x00032848 align:4 common
-
-common_bss_32848.s:
-	.bss        start:0x00032848 end:0x00032888 align:4 common
-
-common_bss_32888.s:
-	.bss        start:0x00032888 end:0x00032A38 align:4 common
-
-common_bss_32A38.s:
-	.bss        start:0x00032A38 end:0x00032A94 align:4 common
-
-common_bss_32A94.s:
-	.bss        start:0x00032A94 end:0x00032B20 align:4 common
-
 game/baserunning/runner.c:
 	.text       start:0x0007D79C end:0x0008B094
 	.rodata     start:0x000013B8 end:0x00001508
+	.bss        start:0x0003223C end:0x00032B20 align:4 common
 
 game/sound/m_sound.c:
 	.text       start:0x0008B094 end:0x00090754
