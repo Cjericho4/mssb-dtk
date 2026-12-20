@@ -20,6 +20,10 @@
 #include "header_rep_data.h"
 #include "HugeAnimStruct.h"
 
+// Common .bss owned by this TU (0x34EF4-0x350E4): the first practice unit
+// after pause_menu.c and the main reader there.
+PracticeStruct g_Practice;
+
 extern u8 animRelated[0x124];
 extern u8 highLevelSimulationFlag[4];
 extern u8 lbl_80354768[];

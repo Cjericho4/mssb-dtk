@@ -31,6 +31,10 @@ extern struct {
     /* 0xCFA2 */ E(u8, TEAM_MENU_TYPE) teamMenuType[4];
 } g_TeamManagement;
 
+// Common .bss owned by this TU (0x34C90-0x34EF4): the pause menu is the main
+// user of the block, between m_sound.c's commons and g_Practice's.
+PauseControl pauseControl;
+
 extern u8 animRelated[0x124];
 extern u8 highLevelSimulationFlag[4];
 extern s8 lineUpInfoStruct[2][9][4];
