@@ -1,4 +1,4 @@
-# main/HVQM4/hvqm4dec  (.text 99.27%, 28/33 functions matched)
+# main/HVQM4/hvqm4dec  (.text 99.32%, 28/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -15,7 +15,7 @@ they are not the original names.
 | fn_800E3860 | pending | 97.09 | Frame 0x110 vs 0x100; the store loop's first column reads through an acc pointer set before the sum loop, ours through an offset counter |
 | fn_800E3E3C | pending | 92.47 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
 | fn_800E423C | pending | 98.48 | First tag bit: the target keeps the flag (and the shared constant 1) in its spill slot |
-| fn_800E46D4 | pending | 97.02 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above |
+| fn_800E46D4 | pending | 98.41 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above; callee-saved numbering |
 
 ## Shared helpers
 - SETUP_STREAM starts at the block base and advances by the header offset. The inline readTree takes the
@@ -125,6 +125,11 @@ worked:
   (target: `li r23/r24, 0` inside the change branch, `add r24, r24, r6`; reference getMVector accumulates) (94.85 -> 96.47).
 - `refSet` declared before `w` (match_sweep) (97.02).
 - `static inline readMV(reader, shift)`; shift and range in locals; cursor set-up after the two calls (83.7 -> 94.85).
+- The second and third plane starts come from a local pointer (`p = outY + plane 0 pixels`, then `p += plane 1
+  pixels`): the target chains them in r3 and keeps outY (97.02 -> 97.44; `outY +=` scores the same but
+  overwrites the parameter's register).
+- readMV adds `(!bit ? 0 : 1) << k`: the target loads 1, tests the bit and loads 0 on the zero arm with one
+  `bne`. `(bit ? 1 : 0)` gives `beq` + `b` (97.44 -> 98.31; with the pointer 98.41).
 dead ends:
 - The reference's `getMVector(&mv, reader, bits)` as a static inline (96.11, frame 0x108); calling readMV from it
   leaves readMV out of line (74.4).
@@ -132,6 +137,13 @@ dead ends:
   inlines): each one alone scores the same (reset 96.36), all together with getMVector 95.4; frame not reached.
 - getBit in readMV (87.4; with an `int bit` local 94.85, frame 0x110); range wrap in an inline (73.3, 93.2 with
   getBit; frames 0x100 / 0x118); match_sweep (2 rounds, nothing).
+- readMV with `bit << k` or `(bit != 0) << k` (89.2); an `s32 one` set by if/else in either order (96.9 to 97.8);
+  the u8 bit read written out in place of READ_BIT (same). `mvx + x * 2` as the argument: same code.
+next: the frame. An unused local array does reserve stack under GC/1.2.5 (a probe `s32 unused[9]` after the
+  declarations grew the frame and scored 98.70), so the target's 0x24 below the cursor array and 0x14 above are
+  most likely locals the function declares and never uses, or locals of helpers it inlines. Their real shape is not
+  known; the public decoder's BpicPlaneDec is the place to look. Until then every stack offset and most
+  callee-saved numbers differ.
 
 ## Open questions
 - Mode 6 is the raw block path in IntraAotBlock and fn_800E3E3C. No HVQM4 mode enum is in the headers.

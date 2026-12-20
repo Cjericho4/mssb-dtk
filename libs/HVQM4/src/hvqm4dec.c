@@ -1577,7 +1577,7 @@ static inline s32 readMV(HVQM4Reader* reader, s32 shift) {
         int bit;
 
         READ_BIT(reader, bit);
-        val += (bit ? 1 : 0) << k;
+        val += (!bit ? 0 : 1) << k;
     }
     return val;
 }
@@ -1592,6 +1592,7 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
     s32 y;
     s32 x;
     s32 i;
+    u8* p;
 
     initMCHandler(w, cursor, outY, outU, outV);
     fn_800E423C(seq, cursor);
@@ -1599,9 +1600,11 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
     y = 0;
     cursor[0].data2 = cursor[0].data = w->plane[0].data;
     refSet = -1;
-    cursor[1].outY = outY + w->plane[0].pixels;
+    p = outY + w->plane[0].pixels;
+    cursor[1].outY = p;
     cursor[1].data2 = cursor[1].data = w->plane[1].data;
-    cursor[2].outY = cursor[1].outY + w->plane[1].pixels;
+    p += w->plane[1].pixels;
+    cursor[2].outY = p;
     cursor[2].data2 = cursor[2].data = w->plane[2].data;
     for (; y < seq->height; y += 8) {
         cursor[0].dstBuf = cursor[0].outY;
