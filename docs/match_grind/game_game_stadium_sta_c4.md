@@ -1,8 +1,8 @@
-# game/game/stadium/sta_c4  (.text 99.91%, 26/27 functions matched)
+# game/game/stadium/sta_c4  (.text 99.93%, 26/27 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| loadPeachGarden | pending | 99.65 | GPR swaps only: slot/i in the block loop, k/seat pointer in the crowd loops, and volatile temps in the size calculation |
+| loadPeachGarden | pending | 99.75 | GPR swaps only: slot/i in the block loop, k/seat pointer in the crowd loops |
 
 ## loadPeachGarden
 worked:
@@ -11,9 +11,9 @@ worked:
 - Chain the allocation of _34. Index both crowd seat tables directly.
 - Hit functions, placement table (50 entries) and object type list as three separate statics, used directly with no `data` local: MWCC pools them on one .data base (offsets 0, 0x10, 0x3F8) and the .bss base moves to r27 (98.67 -> 99.49)
 - Shadow loop indexes `blocks[k]` instead of walking `cfg` (99.49 -> 99.65; a separate walking pointer gave 99.58)
+- Size calculation in the loadMarioStadium (sta_c0) shape: `s32 size`, count term first, computed before the objectCount store (99.65 -> 99.75). `s32` alone, or `s32` with the count first but the store before it: no change.
 dead ends (current code):
 - declaration order: every single move (156) and every placement of slot/i/k together (1320): none better
-- forms of the size expression (`!x`, `x != 0 ? 0 : 0xEC`, count first, objectCount read back) and objectCount store before or after it: none better
 - loop setup orders of slot/shadowsDone/nBlockObj and b->index/cfg: no change
 - `*slot++` split, `slot[0]`, store moved earlier or later in the debris branch: 98.9-99.65
 - `slot` or `shadowsDone` initialised in the declaration: 98.45 / 99.36
