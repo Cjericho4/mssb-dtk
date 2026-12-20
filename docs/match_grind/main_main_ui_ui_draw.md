@@ -1,58 +1,62 @@
-# main/main/ui/ui_draw  (.text 72.78%, 8/15 functions matched)
+# main/main/ui/ui_draw  (.text 94.35%, 8/15 functions matched)
 readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC, AddVec2iToQuad
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| updateMenuOrBackgroundUI | pending | 50.49 | keyframe search needs a structural rewrite; draft is untouched |
-| updateHUDRelatedUI | pending | 51.82 | needs a structural rewrite; no single open change recorded |
-| fn_8000CC4C | pending | 96.15 | loop registers and short-tail address |
-| triggerDefaultHUDAction | pending | 70.63 | keyframe search and the draw-op switch |
-| fn_8000D8A4 | pending | 78.66 | vertex-fill loop is unrolled x2 |
-| fn_8000DC9C | pending | 76.66 | vertex-fill loop is unrolled x2 |
-| fn_8000E2D4 | pending | 47.33 | register order of the 3x matrix rows |
+| updateMenuOrBackgroundUI | pending | 93.01 | registers in the inlined modulateColors loop and the part loop |
+| updateHUDRelatedUI | pending | 95.17 | registers in the inlined modulateColors loop |
+| fn_8000CC4C | pending | 96.33 | register numbering only |
+| triggerDefaultHUDAction | pending | 91.41 | target spills `mtx` to the stack; ours keeps it in r14 |
+| fn_8000D8A4 | pending | 93.01 | fill loop is a compare loop, target uses ctr; registers |
+| fn_8000DC9C | pending | 93.38 | same as fn_8000D8A4 |
+| fn_8000E2D4 | pending | 80.61 | float register order (w1 against px/py) and placement of hoisted addresses |
+
+The three element updaters share one skeleton (key search, then parts from last to second) and the `modulateColors` inline. A change to that inline moves all three, so measure all three.
 
 ## updateMenuOrBackgroundUI
-next: the keyframe search walks backwards with `lhzu -12`; the target needs a structural rewrite here.
+next: the diff is in the inlined `modulateColors` loop (stores and `mullw` order) and the part-loop registers. Try the permuter.
 
 ## updateHUDRelatedUI
-worked:
-- Session 2 (with the file-wide `#pragma opt_unroll_loops off` and the literal .sdata2 pool) took it 41.52 -> 49.13.
-next: structural rewrite; no single change is recorded.
+dead ends:
+- modulateColors with the tint read before the colour channels (the "mB" order): helps triggerDefaultHUDAction and updateMenuOrBackgroundUI, lowers this function because the stack arrays move. The colour channels come first in the target's stack layout, so the current order stays.
+- Permuter, 15 minutes at -j 4 from 3530 (best 3290): only a dead pointer to `block`.
+next: register order in the modulate loop.
 
 ## fn_8000CC4C
-worked:
-- Case 0 falls through into case 1's memcpy.
-- Cases 2 and 3 take `start = offset - 4` and `end = start + size` locals.
-- Record walk written as separate case 2 and case 3 bodies, result initialised to rec.
-- Compute the byte offset before adding it to src in type 3.
-next: Check the short tail against the caller buffer. Type 2 still uses the source end plus four.
+dead ends:
+- Permuter, about 15 minutes: the best (650 to 485) needed a dead `int` local. The readable part of it (`n = end - word` ahead of the compare) is applied.
+- Byte offset shared in a local across the two span-copy branches: 94.47.
+next: register numbering of part/size/src in the record loop.
 
 ## triggerDefaultHUDAction
-worked:
-- `modulateColors` with one local array per channel (58.46 to 67.94); two `[4][4]` arrays gave 61.70. updateMenuOrBackgroundUI and updateHUDRelatedUI inline the same helper.
-- `renderMode`, `drawOp` and the record flags read as bitfields of UIAnimRecord (67.94 to 70.63).
-next: the keyframe search, then the draw-op switch.
+dead ends:
+- Declaration order: moves nothing above 91.41.
+- Permuter, 10 minutes: only a dead `HUDSprite*` local.
+next: the target spills the `mtx` parameter to 0x8(r1) and keeps `layout` in r14, because its modulate loop uses r15-r19 where ours uses r12. Find the temporary that the target keeps live longer in the inline.
 
 ## fn_8000D8A4
-worked:
-- Angle form: `s16 angle; angle -= step;`, with the angle-to-radians product in its own float (as fn_8000E030).
 dead ends:
-- `opt_unroll_instr_count`, `opt_vectorize_loops`, `opt_loop_invariants`, `opt_strength_reduction`: the vertex-fill loop is still unrolled x2.
-next: the vertex-fill loop is unrolled x2 and the target is not; no loop form has avoided it.
+- Fill loop counters as `s32`, `u32` or `int` (any form): unrolled x2. `u16` 87.52, `u8` 86.60, `s16` 89.31 (kept).
+- Fill loop by `n / 2` index, `while`, pointer to the pair, `n++` twice in the body: none better than the s16 form.
+- Closing-copy index in `columns` (89.46) instead of `segments`.
+- `segments = block->discArcSegments; if (segments == 0) ...` form: 92.76.
+- Declaration order: best +0.10.
+- As a diagnostic only, `#pragma opt_unroll_loops off` on the function with `s32` counters: 81.05, so the gap is not only the unroll.
+next: the target's fill loop is `mtctr (columns + 1) >> 1` with no unroll; ours is a compare loop on an `s16`.
 
 ## fn_8000DC9C
-worked:
-- Same angle form as fn_8000E030 and fn_8000D8A4.
-dead ends:
-- Same pragma options as fn_8000D8A4; the vertex-fill loop is still unrolled x2.
-next: the vertex-fill loop is unrolled x2 and the target is not; no loop form has avoided it.
+next: same as fn_8000D8A4; it has the same body with its own matrix copy.
 
 ## fn_8000E2D4
 dead ends:
-- Zero-fill as a `for` loop: matches the target's fill but lowers the function score (unrolled for-loop 26%, pointer do-while 47%).
-next: register order of the 3x matrix rows.
+- Zero-fill as count-up `for` (unrolled x16), `do/while (--i)`, `do/while (++i < 257)`: the count-down `for` with a walking pointer is the only exact loop.
+- `pts[1]` stores and `colors[1]` in other orders: only the current one (x stored first, then colors[1] and step, then y and z) reaches 80.
+- `angle = 0` at the top, or in its declaration: lower.
+- `s16 step`, `u16 step`: lower.
+- Declaration order: px/py declared before w0/w1 is kept (+0.22); no other order helps.
+- Permuter, 17 minutes from 7445 (best 3975): only `m[1]`/`m[4]` loads hoisted into extra locals.
+next: the target holds w0/w1 in f26/f27 and px/py in f29/f28; ours gives w1 f29. It also hoists `0x10000`, `&colors[1]`, `&pts[1]` and `angle = 0` to just after the zero-fill.
 
 ## Open questions
-- The record types (UIKeyframe, UIAnimRecord, UIDrawBlock) are now in `ui/ui_keyframe.h`. updateMenuOrBackgroundUI, updateHUDRelatedUI and the disc draw functions still read keyframes and draw blocks as raw bytes; typing them is untried.
 - `fn_8000E2D4` reads two float locals (w0/w1) before any write. The draft keeps them uninitialised, as the original game does.
 - `.sdata2` pool order depends on function order and first use; compare again after the function bodies settle.
