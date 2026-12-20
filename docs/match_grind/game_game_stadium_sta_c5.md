@@ -1,9 +1,8 @@
-# game/game/stadium/sta_c5  (.text 99.81%, 70/73 functions matched)
+# game/game/stadium/sta_c5  (.text 99.91%, 71/73 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | loadDKJungle | pending | 99.39 | The first two loops use different registers and counter setup instructions. |
-| processJungleObjectCollisions | pending | 96.54 | The type test reads a different object on the first iteration. |
 | handleBarrelFiring | pending | 99.60 | The target keeps the cannon in r30. Our code keeps it in r29. |
 
 ## loadDKJungle
@@ -19,12 +18,6 @@ worked:
 - The actor index reusing klapCount, modelCount or barrelCount (99.03, or 99.06 with no block copy), the block copy removed (98.99) or reusing one of those locals (98.99).
 next: Before the barrel loop the target loads zero into the loop counter (r30), stores that register to objIndex and copies it to the actor index (r28) and the object byte offset (r14). Ours stores the offset's zero and loads a second zero for the actor index. The counter and actor index registers are also swapped through the loop.
 
-## processJungleObjectCollisions
-dead ends:
-- A shared last index for i and obj does not match. Reordering declarations does not help.
-- At +0xD0 the target tests byte 0x9D using the incoming view pointer. The loop sets the next object pointer at +0x16C. The donor reads an uninitialized pointer.
-next: Check the first shadow test at the caller. Do not assume a stadium object at the view address.
-
 ## handleBarrelFiring
 dead ends:
 - Direct flag subscripts or a byte pointer and the expanded fn_3_F4DAC body change the register allocation.
@@ -34,6 +27,10 @@ worked:
 - Split the launch lock and chance flags at AEE1 and AEE2. Read the contact position in mode 2 and the landing spot in mode 1.
 - Mode 2 tail order: sound before the mode store 98.66, mode before the barrel flag 98.71, sound first 97.25, sound ID through a local: same.
 next: In the target the helper's stadium ID is r29 in both launch paths and the settings base takes the cannon's r30 in mode 1 and r31 in mode 2. Ours gives the stadium ID r30 in mode 1.
+
+## Jungle draw order
+
+At game.rel .text+0xF6154, the first shadow test reads byte +0x9D from the incoming view address. At +0xF61F0, the loop sets the base for the next object. The only caller passes the view from getCameraByMode(0). The first read, if the last object has a shadow, is at cameras[1].proj + 0x35 in bytes. It does not identify a stadium object. Keep the incoming address until the loop advances.
 
 ## Open questions
 - Identify the enum names for the Klaptrap and cannon states.

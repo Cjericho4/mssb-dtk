@@ -708,113 +708,101 @@ TriangleGroup* dkJungle_getHazardTriangles(int offset, Mtx m) {
 }
 
 // .text:0x000F6084 size:0x480 mapped:0x80735118
-void processJungleObjectCollisions(Mtx view, struct _StadiumDrawOrder* order) {
+void processJungleObjectCollisions(Mtx view, StadiumDrawOrder* entries) {
     Vec pos;
-    StadiumDrawOrder swap;
-    StadiumDrawOrder* back;
-    StadiumDrawOrder* front;
-    StadiumDrawOrder* p;
-    StadiumDrawOrder* sorted;
-    int remaining;
-    StadiumObject* obj;
-    int count;
-    int i;
+    StadiumDrawOrder tmp;
+    /* The first shadow test uses the incoming view address. Later tests use the current object. */
+    u32 shadowBase = (u32)view;
+    StadiumObject* elem;
+    DKJungleCannon* cannon;
+    void* buf;
+    s32 i;
+    s32 count;
+    s32 back;
+    u32 a;
+    u32 b;
 
-    if (stadiumObjectCollision.gameStatusIsLiveBall) {
-        obj = &stadiumObjectCollision.objects[stadiumObjectCollision.objectCount - 1];
-        i = stadiumObjectCollision.objectCount - 1;
+    if (stadiumObjectCollision.gameStatusIsLiveBall != 0) {
         count = 0;
-        p = order;
-        do {
-            if (!obj->hasShadow) {
-                p->depth = -512.0f;
-                count++;
-                p->index = i;
-                p++;
-            }
-            obj--;
-        } while (i-- != 0);
-
+        elem = &stadiumObjectCollision.objects[stadiumObjectCollision.objectCount - 1];
         i = stadiumObjectCollision.objectCount - 1;
-        remaining = i;
-        obj = &stadiumObjectCollision.objects[i];
-        back = order + i;
-        front = order + count;
         do {
-            if (obj->hasShadow) {
-                if (obj->_9D[0] == 4) {
-                    order[stadiumObjectCollision.objectCount - 1].depth = -1.0f;
-                    order[stadiumObjectCollision.objectCount - 1].index = i;
-                } else if (obj->fadeByDepth) {
-                    CTRLGetTranslation((Control*)obj, &pos.x, &pos.y, &pos.z);
+            if (!elem->hasShadow) {
+                entries[count].depth = -512.0f;
+                entries[count].index = i;
+                count++;
+            }
+            elem--;
+        } while (i-- != 0);
+        elem = &stadiumObjectCollision.objects[stadiumObjectCollision.objectCount - 1];
+        i = stadiumObjectCollision.objectCount - 1;
+        back = i;
+        do {
+            if (elem->hasShadow) {
+                if (*(const u8*)(shadowBase + 0x9D) == 4) {
+                    entries[stadiumObjectCollision.objectCount - 1].depth = -1.0f;
+                    entries[stadiumObjectCollision.objectCount - 1].index = i;
+                } else if (elem->fadeByDepth) {
+                    CTRLGetTranslation((Control*)elem, &pos.x, &pos.y, &pos.z);
                     PSMTXMultVec(view, &pos, &pos);
-                    remaining--;
-                    back[-1].depth = pos.z;
-                    back[-1].index = i;
                     back--;
+                    entries[back].depth = pos.z;
+                    entries[back].index = i;
                 } else {
-                    front->depth = -512.0f;
-                    front->index = i;
-                    front++;
+                    entries[count].depth = -512.0f;
+                    entries[count].index = i;
+                    count++;
                 }
             }
-            obj--;
+            elem--;
+            shadowBase = (u32)elem;
         } while (i-- != 0);
-
-        sorted = allocateAlignedMemoryBlock(32, (stadiumObjectCollision.objectCount - remaining) * sizeof(StadiumDrawOrder));
-        mergeSort(order + remaining, sorted, stadiumObjectCollision.objectCount - remaining, sizeof(StadiumDrawOrder),
-                    (s32(*)(const f32*, const f32*))dkJungle_compareF32);
-        freeAlignedMemoryBlock(sorted);
-
+        buf = allocateAlignedMemoryBlock(32, (stadiumObjectCollision.objectCount - back) * sizeof(StadiumDrawOrder));
+        mergeSort(&entries[back], buf, stadiumObjectCollision.objectCount - back, sizeof(StadiumDrawOrder),
+                  (s32(*)(const f32*, const f32*))dkJungle_compareF32);
+        freeAlignedMemoryBlock(buf);
         for (i = 0; i < nBarrelLaunchers; i++) {
-            DKJungleCannon* cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[gFirstCannonPoolIndex + i];
-            u32 a = dkJungle_findObjectIndexById(cannon->_C5);
-            u32 b = dkJungle_findObjectIndexById(cannon->barrel->_C5);
-
+            cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[gFirstCannonPoolIndex + i];
+            a = dkJungle_findObjectIndexById(cannon->_C5);
+            b = dkJungle_findObjectIndexById(cannon->barrel->_C5);
             if (a > b) {
-                swap = order[a];
-                order[a] = order[b];
-                order[b] = swap;
+                tmp = entries[a];
+                entries[a] = entries[b];
+                entries[b] = tmp;
             }
         }
         fn_3_F5F4C(view);
     } else {
-        p = order;
-        obj = stadiumObjectCollision.objects;
-        for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
-            CTRLGetTranslation((Control*)obj, &pos.x, &pos.y, &pos.z);
-            p->depth = 1.0f;
-            p->index = i;
-            p++;
+        elem = stadiumObjectCollision.objects;
+        for (i = 0; i < (s32)stadiumObjectCollision.objectCount; i++) {
+            CTRLGetTranslation((Control*)elem, &pos.x, &pos.y, &pos.z);
+            entries[i].depth = 1.0f;
+            entries[i].index = i;
         }
     }
 }
 
 // .text:0x000F5F4C size:0x138 mapped:0x80734FE0
 void fn_3_F5F4C(Mtx view) {
-    Vec pos;
+    Vec ball;
+    StadiumDrawOrder* entry;
+    StadiumObject* elem;
     u32 i;
 
-    memcpy(&pos, &g_Ball, sizeof(Vec));
-    PSMTXMultVec(view, &pos, &pos);
+    memcpy(&ball, &g_Ball, sizeof(ball));
+    PSMTXMultVec(view, &ball, &ball);
     for (i = 0; i < stadiumObjectCollision.objectCount; i++) {
-        StadiumDrawOrder* entry = &stadiumObjectCollision.objectScratch[i];
-        StadiumObject* obj = &stadiumObjectCollision.objects[entry->index];
-
-        if (obj->hasShadow) {
-            if (obj->_9D[0] == 1) {
+        entry = &stadiumObjectCollision.objectScratch[i];
+        elem = &stadiumObjectCollision.objects[entry->index];
+        if (elem->hasShadow) {
+            if (elem->_9D[0] == 1) {
                 entry->depth = 1.0f;
+            } else if (entry->depth < 2.0f + ball.z) {
+                entry->depth = 1.0f;
+            } else if (entry->depth > 10.0f + ball.z) {
+                entry->depth = 0.25f;
             } else {
-                f32 depth = entry->depth;
-                f32 nearZ = 2.0f + pos.z;
-
-                if (depth < nearZ) {
-                    entry->depth = 1.0f;
-                } else if (depth > 10.0f + pos.z) {
-                    entry->depth = 0.25f;
-                } else {
-                    entry->depth = 1.0 - 0.75f * ((depth - nearZ) / 8.0f);
-                }
+                entry->depth = 1.0 - 0.75f * ((entry->depth - (2.0f + ball.z)) / 8.0f);
             }
         }
     }
@@ -840,11 +828,9 @@ int dkJungle_compareU32(const u32* a, const u32* b) {
 
 // .text:0x000F5E78 size:0x84 mapped:0x80734F0C
 int dkJungle_findObjectIndexById(u8 id) {
-    StadiumDrawOrder* p = stadiumObjectCollision.objectScratch + stadiumObjectCollision.objectCount;
     u32 i;
-
-    for (i = stadiumObjectCollision.objectCount; i != 0; p--, i--) {
-        if (id == p[-1].index) {
+    for (i = stadiumObjectCollision.objectCount; i != 0; i--) {
+        if (stadiumObjectCollision.objectScratch[i - 1].index == id) {
             return i - 1;
         }
     }
