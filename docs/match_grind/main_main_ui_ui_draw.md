@@ -1,26 +1,31 @@
-# main/main/ui/ui_draw  (.text 97.93%, 10/15 functions matched)
+# main/main/ui/ui_draw  (.text 98.21%, 10/15 functions matched)
 readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC, AddVec2iToQuad
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| updateMenuOrBackgroundUI | pending | 95.56 | saved-register numbers (tints r29-r26, target r31-r28) and the modulate loop's schedule |
-| updateHUDRelatedUI | pending | 97.62 | the case 3 span copy's two pointers take r30/r29 (target r16/r17), so the tints and loop pointers sit two lower |
+| updateMenuOrBackgroundUI | pending | 97.00 | `from`/`to` swapped (target r17/r18) and the modulate loop's volatile registers |
+| updateHUDRelatedUI | pending | 98.04 | the modulate loop's product schedule; `&block` set first for two calls |
 | fn_8000CC4C | pending | 96.92 | register numbering of the case 2 and case 3 temporaries |
 | triggerDefaultHUDAction | pending | 94.02 | target spills `mtx` to the stack; ours keeps it in r14 |
 | fn_8000E2D4 | pending | 98.51 | registers |
 
 The three element updaters share one skeleton (key search, then parts from last to second) and the `modulateColors` inline. A change to that inline moves all three, so measure all three.
 
-modulateColors worked: all four colour channels, then all four tint channels, then the products in the order R, B, A, G written `tintR * r`, `b * tintB`, `a * tintA`, `tintG * g` (best of 384 orders and operand spellings): +2.24, +0.89, +0.27 over the per-channel order. The loop's walking pointers are created in order of first use in the body, and the target's order is block, r, g, b, a, then the tints, so every colour channel statement comes before the first tint statement. The old note that this order "gives the same code" was measured while the m loops still had their `out` local. Dead ends: a channel loop over `[4][4]` arrays: 81 to 86; the tints read first: the exact pointer setup in updateHUDRelatedUI but a worse schedule. Search the product order again once the updaters' saved registers match.
+The two updaters with a keyframe loop write the case 2 and case 3 copies out in the loop. They share function-scope `n`, `values`, `indices`, `val` and `span`, count the loop with `i` from the key search, and copy case 3 through `keys`, which is free after the key search. A reused local's second live range gets its saved register before the other locals, in the order of each local's first use (docs/matching/registers.md, last section). That gives case 3's destination, the loop counter and case 3's count the target's order. `elem`, or `key` set before `i`, works as well as `keys`. fn_8000CEF0 keeps the `applyLayoutWords` and `applyLayoutSpans` inlines.
+
+modulateColors worked: all four colour channels, then all four tint channels, then the products in the order R, B, A, G written `tintR * r`, `b * tintB`, `a * tintA`, `tintG * g` (best of 384 orders and operand spellings, searched again after the case 2 and 3 change with the same winner): +2.24, +0.89, +0.27 over the per-channel order. The loop's walking pointers are created in order of first use in the body, and the target's order is block, r, g, b, a, then the tints, so every colour channel statement comes before the first tint statement. Dead ends: a channel loop over `[4][4]` arrays: 81 to 86; the tints read first: the exact pointer setup in updateHUDRelatedUI but a worse schedule; all four products as `tint * channel` in R, G, B, A order: 94.37, 96.42, 93.23. The three targets give the loop's volatile registers in three orders: updateHUDRelatedUI counter r0, constant r3, block r4 (ours the same); updateMenuOrBackgroundUI constant r0 (built in r17), block r3, counter r12; triggerDefaultHUDAction counter r0, block r3, constant r15 (built in r12).
 
 ## updateMenuOrBackgroundUI
 worked:
 - `&frames[m]` passed straight to the memset and memcpy calls (no `u8* out` local): the walking pointers for `sel` and `frames` are created in the target's order (93.32 to 93.33, and in updateHUDRelatedUI).
 - The modulateColors order above: 95.56.
+- Declarations: `rec`, `part` and `keys` later (hill climb): 96.39.
+- Case 2 and 3 written out with shared locals: 96.60; the keyframe loop counted with `i`: 96.93; case 3 copied through `keys`: 97.00.
 dead ends:
 - The m loop as `loadUIRecord(...)` calls: 88.79 (updateHUDRelatedUI 90.55); `sel[m]` read into a local first: 91.41.
 - Case 2 and 3 through `initLayoutDelta`: 95.38; without the `base` local: 95.44.
-next: a declaration order search like updateHUDRelatedUI's (not run yet); permuter not run on it (large).
+- `from` and `to`: declaration order swapped, both declared last, or `to` assigned first: no change or lower (96.48).
+next: `from` and `to` take r18/r17 (target r17/r18) and only the declaration order of other locals has moved them so far; then the modulate loop's register order. Permuter not run on it (large).
 
 ## updateHUDRelatedUI
 dead ends:
@@ -31,7 +36,11 @@ dead ends:
 worked:
 - Case 1 fills the quad in fn_8000E7BC's order with the constants written out, `b7E` cleared before the vertex copies and `h7C` set before the colours: 95.43 to 96.14 (with the pivot fix).
 - Declarations: `part` after `curTime` and `keys` after `i` (a hill climb over single moves, the other functions held): 97.04 to 97.62.
-next: the case 3 span copy (`applyLayoutSpans`) keeps its two pointers in r30/r29, above the tints; the target has them in r16/r17 and the tints in r30-r27.
+- Case 2 and 3 written out with shared locals: 97.75; the keyframe loop counted with `i`: 97.99; case 3 copied through `keys`: 98.04. Every saved register now matches.
+- With case 3 written out and a count used only there, the count loads into r4 and is copied (`mr r21, r4`), and the function grows by 4 bytes; sharing `n` with case 2 removes the copy.
+- Case 3's destination recomputed as `(u8*)&frames[i] + 4` at each use: 94.03. A parameter (`frame`, `arg6`) as the destination: 97.50 to 97.67.
+- `&block` for `AddVec2iToQuad` and `SetSpriteRect`: a block-scope `s32* vec2i = (s32*)&block;` at the top of case 1, `(void*)&block`, `(s32*)block.corners`, `&block.corners[0].x`: no change.
+next: the products in the modulate loop are scheduled in another order (rows 416-448), and the target sets `&block` (r5, r6) before the other address arguments of `AddVec2iToQuad` in case 1 and `SetSpriteRect` in cases 4-7.
 
 ## fn_8000CC4C
 dead ends:

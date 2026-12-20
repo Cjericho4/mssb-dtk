@@ -281,15 +281,15 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
                         break;
                     case 3:
                         memset(&frames[i], 0, layout->unk0[5] * 4);
-                        base = (u8*)&frames[i] + 4;
-                        memcpy(base, (u8*)part + 8, part->subSize - 4);
+                        keys = (HUDKeyList*)((u8*)&frames[i] + 4);
+                        memcpy((u8*)keys, (u8*)part + 8, part->subSize - 4);
                         memcpy(&frames[i], sel[i], 4);
                         n = ((UILayoutDelta*)sel[i])->count;
                         span = (UILayoutSpan*)(sel[i] + sizeof(UILayoutDelta));
                         val = (u8*)((n << 2) + (u32)sel[i]);
                         val += sizeof(UILayoutDelta);
                         while (n-- != 0) {
-                            memcpy(base + span->offset, val, span->length);
+                            memcpy((u8*)keys + span->offset, val, span->length);
                             val += span->length;
                             span++;
                         }
@@ -512,15 +512,15 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                         break;
                     case 3:
                         memset(&frames[i], 0, layout->unk0[5] * 4);
-                        base = (u8*)&frames[i] + 4;
-                        memcpy(base, (u8*)part + 8, part->subSize - 4);
+                        keys = (HUDKeyList*)((u8*)&frames[i] + 4);
+                        memcpy((u8*)keys, (u8*)part + 8, part->subSize - 4);
                         memcpy(&frames[i], sel[i], 4);
                         n = ((UILayoutDelta*)sel[i])->count;
                         span = (UILayoutSpan*)(sel[i] + sizeof(UILayoutDelta));
                         val = (u8*)((n << 2) + (u32)sel[i]);
                         val += sizeof(UILayoutDelta);
                         while (n-- != 0) {
-                            memcpy(base + span->offset, val, span->length);
+                            memcpy((u8*)keys + span->offset, val, span->length);
                             val += span->length;
                             span++;
                         }
