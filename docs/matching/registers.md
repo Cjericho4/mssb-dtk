@@ -390,3 +390,11 @@ Keep a local index and advance an entry pointer with it.
 Pass that pointer to the duplicate check. Return the index to the slot loop.
 This gives the entry pointer r8, the pool index r9 and the duplicate index r10.
 seen: game/game/minigame/minigame_framework
+
+## A byte load and a later word temporary
+
+In `fn_8005CCE4`, the stance and the game mode have separate lifetimes.
+One word local holds each in turn. Keep the fielding arm in a separate
+word and cast it to `u8` at the multiply. This gives the combined mask
+and shift. For the superstar icons, pass the selected base and the player
+index separately to the inline record lookup.

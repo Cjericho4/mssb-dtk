@@ -932,23 +932,30 @@ void fn_8005C830(MenuScene* scene, s32 port, s32 selection) {
     }
 }
 
+static inline UIRecord* teamManagementPlayerRecord(MenuScene* scene, s32 offset, s32 base) {
+    return (UIRecord*)graphicsRelatedArray[scene->firstHandle + base + offset].object;
+}
+
 void fn_8005CCE4(MenuScene* scene, s32 port) {
+    u8 swapSelection;
     s32 selection;
-    s32 swapSelection;
+    u32 stanceOrMode;
     s8 position;
     s8 swapPosition;
+    s8 lineupPosition;
     s32 player;
+    u8 isSuperstar;
+    s32 arm;
 
     if (!isAnimStepStart(gameSetUpStep.stepFlags[9][port])) {
         return;
     }
-    selection = g_TeamManagement.teamManagement_cursorPos[port] - 1;
     swapSelection = g_TeamManagement.charSelectedToBeSwappedCharID[port];
+    selection = g_TeamManagement.teamManagement_cursorPos[port] - 1;
     position = lineUpInfoStruct[port][selection][2];
     swapPosition = lineUpInfoStruct[port][swapSelection][2];
 
     if (g_TeamManagement.rosterView[port] == ROSTER_VIEW_BATTING_ORDER) {
-
         if (selection != swapSelection) {
             TEAM_MANAGEMENT_RECORD_C(scene, 0x1C, swapSelection + (port * 9))->frame = 0x000A0000;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x1C, swapSelection + (port * 9))->playMode = UI_PLAY_BACKWARD;
@@ -958,35 +965,40 @@ void fn_8005CCE4(MenuScene* scene, s32 port) {
         load_Icon(scene, 0x40 + swapSelection + (port * 9), 1, 0x83, inMemRoster[port][swapSelection].stats.CharID);
         TEAM_MANAGEMENT_RECORD_C(scene, 0xD0, selection + (port * 9))->frame = inMemRoster[port][selection].stats.CharacterClass << 16;
         TEAM_MANAGEMENT_RECORD_C(scene, 0xD0, swapSelection + (port * 9))->frame = inMemRoster[port][swapSelection].stats.CharacterClass << 16;
+        stanceOrMode = inMemRoster[port][selection].stats.BattingStance;
+        arm = inMemRoster[port][selection].stats.FieldingArm;
         TEAM_MANAGEMENT_RECORD_C(scene, 0xAC, selection + (port * 9))->frame =
-        (inMemRoster[port][selection].stats.FieldingArm * 2 + inMemRoster[port][selection].stats.BattingStance) << 16;
+            (stanceOrMode + (u8)arm * 2) << 16;
         TEAM_MANAGEMENT_RECORD_C(scene, 0xAC, swapSelection + (port * 9))->frame =
-        (inMemRoster[port][swapSelection].stats.FieldingArm * 2 + inMemRoster[port][swapSelection].stats.BattingStance) << 16;
+            (inMemRoster[port][swapSelection].stats.BattingStance + inMemRoster[port][swapSelection].stats.FieldingArm * 2) << 16;
         for (player = 0; player < 9; player++) {
-            BOOL isSuperstar;
             if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 isSuperstar = g_Challenge.charIsSuperstar[inMemRoster[port][player].stats.CharID];
             } else {
-                isSuperstar = ((u8*)&Static_Stats_Tables)[0x489B + (port * 9) + player];
+                isSuperstar = Static_Stats_Tables.charIsStarred[port][player];
             }
-            if ((u8)isSuperstar != 0) {
-                TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x7E : (port * 9) + 0x76), player)->flags |= UI_FLAG_VISIBLE;
-                TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x7E : (port * 9) + 0x76), player)->playMode = UI_PLAY_FORWARD;
-                TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x87 : (port * 9) + 0x88), player)->flags |= UI_FLAG_VISIBLE;
-                TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x87 : (port * 9) + 0x88), player)->frame = 0x000F0000;
-                TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x87 : (port * 9) + 0x88), player)->playMode = UI_PLAY_FORWARD;
+            if (isSuperstar != 0) {
+                teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x76 : 0x7E)->flags |= UI_FLAG_VISIBLE;
+                teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x76 : 0x7E)->playMode = UI_PLAY_FORWARD;
+                teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x88 : 0x87)->flags |= UI_FLAG_VISIBLE;
+                teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x88 : 0x87)->frame = 0x000F0000;
+                teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x88 : 0x87)->playMode = UI_PLAY_FORWARD;
             } else if (superstarUnlocked[inMemRoster[port][player].stats.CharID] != 0 &&
                 g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-                TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x7E : (port * 9) + 0x76), player)->flags |= UI_FLAG_VISIBLE;
-                TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x7E : (port * 9) + 0x76), player)->playMode = UI_PLAY_FORWARD;
-                TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x87 : (port * 9) + 0x88), player)->flags |= UI_FLAG_VISIBLE;
-                TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x87 : (port * 9) + 0x88), player)->frame = 0;
-                TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x87 : (port * 9) + 0x88), player)->playMode = UI_PLAY_STOP;
+                teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x76 : 0x7E)->flags |= UI_FLAG_VISIBLE;
+                teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x76 : 0x7E)->playMode = UI_PLAY_FORWARD;
+                teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x88 : 0x87)->flags |= UI_FLAG_VISIBLE;
+                teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x88 : 0x87)->frame = 0;
+                teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x88 : 0x87)->playMode = UI_PLAY_STOP;
             } else {
-                TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x7E : (port * 9) + 0x76), player)->flags &= ~UI_FLAG_VISIBLE;
-                TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x87 : (port * 9) + 0x88), player)->flags &= ~UI_FLAG_VISIBLE;
+                teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x76 : 0x7E)->flags &= ~UI_FLAG_VISIBLE;
+                teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x88 : 0x87)->flags &= ~UI_FLAG_VISIBLE;
             }
-            TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x75 : (port * 9) + 0x64), player)->flags &= ~UI_FLAG_VISIBLE;
+            if (g_d_GameSettings._06 != 2) {
+                TEAM_MANAGEMENT_RECORD_C(scene, 0x64, player + (port * 9))->flags &= ~UI_FLAG_VISIBLE;
+            } else {
+                TEAM_MANAGEMENT_RECORD_C(scene, 0x75, player)->flags &= ~UI_FLAG_VISIBLE;
+            }
         }
         TEAM_MANAGEMENT_RECORD_C(scene, 0x64, selection + (port * 9))->flags |= UI_FLAG_VISIBLE;
         TEAM_MANAGEMENT_RECORD_C(scene, 0x64, selection + (port * 9))->elementIndex = 0x2A;
@@ -1002,29 +1014,29 @@ void fn_8005CCE4(MenuScene* scene, s32 port) {
             TEAM_MANAGEMENT_RECORD_C(scene, 0x10A, swapPosition + (port * 9))->playMode = UI_PLAY_FORWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0xF8, swapPosition + (port * 9))->playMode = UI_PLAY_FORWARD;
             for (player = 0; player < 9; player++) {
-                BOOL isSuperstar;
-                s8 lineupPosition = lineUpInfoStruct[port][player][2];
-                if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+                stanceOrMode = g_d_GameSettings.GameModeSelected;
+                lineupPosition = lineUpInfoStruct[port][player][2];
+                if (stanceOrMode == GAME_TYPE_CHALLENGE) {
                     isSuperstar = g_Challenge.charIsSuperstar[inMemRoster[port][player].stats.CharID];
                 } else {
-                    isSuperstar = ((u8*)&Static_Stats_Tables)[0x489B + (port * 9) + player];
+                    isSuperstar = Static_Stats_Tables.charIsStarred[port][player];
                 }
-                if ((u8)isSuperstar != 0) {
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x3E : (port * 9) + 0x140), lineupPosition)->flags |= UI_FLAG_VISIBLE;
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x3E : (port * 9) + 0x140), lineupPosition)->playMode = UI_PLAY_FORWARD;
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x47 : (port * 9) + 0x152), lineupPosition)->flags |= UI_FLAG_VISIBLE;
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x47 : (port * 9) + 0x152), lineupPosition)->frame = 0x000F0000;
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x47 : (port * 9) + 0x152), lineupPosition)->playMode = UI_PLAY_FORWARD;
+                if (isSuperstar != 0) {
+                    teamManagementPlayerRecord(scene, lineupPosition, g_d_GameSettings._06 != 2 ? port * 9 + 0x140 : 0x3E)->flags |= UI_FLAG_VISIBLE;
+                    teamManagementPlayerRecord(scene, lineupPosition, g_d_GameSettings._06 != 2 ? port * 9 + 0x140 : 0x3E)->playMode = UI_PLAY_FORWARD;
+                    teamManagementPlayerRecord(scene, lineupPosition, g_d_GameSettings._06 != 2 ? port * 9 + 0x152 : 0x47)->flags |= UI_FLAG_VISIBLE;
+                    teamManagementPlayerRecord(scene, lineupPosition, g_d_GameSettings._06 != 2 ? port * 9 + 0x152 : 0x47)->frame = 0x000F0000;
+                    teamManagementPlayerRecord(scene, lineupPosition, g_d_GameSettings._06 != 2 ? port * 9 + 0x152 : 0x47)->playMode = UI_PLAY_FORWARD;
                 } else if (superstarUnlocked[inMemRoster[port][player].stats.CharID] != 0 &&
-                    g_d_GameSettings.GameModeSelected != GAME_TYPE_CHALLENGE) {
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x3E : (port * 9) + 0x140), lineupPosition)->flags |= UI_FLAG_VISIBLE;
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x3E : (port * 9) + 0x140), lineupPosition)->playMode = UI_PLAY_FORWARD;
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x47 : (port * 9) + 0x152), lineupPosition)->flags |= UI_FLAG_VISIBLE;
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x47 : (port * 9) + 0x152), lineupPosition)->frame = 0;
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x47 : (port * 9) + 0x152), lineupPosition)->playMode = UI_PLAY_STOP;
+                    stanceOrMode != GAME_TYPE_CHALLENGE) {
+                    teamManagementPlayerRecord(scene, lineupPosition, g_d_GameSettings._06 != 2 ? port * 9 + 0x140 : 0x3E)->flags |= UI_FLAG_VISIBLE;
+                    teamManagementPlayerRecord(scene, lineupPosition, g_d_GameSettings._06 != 2 ? port * 9 + 0x140 : 0x3E)->playMode = UI_PLAY_FORWARD;
+                    teamManagementPlayerRecord(scene, lineupPosition, g_d_GameSettings._06 != 2 ? port * 9 + 0x152 : 0x47)->flags |= UI_FLAG_VISIBLE;
+                    teamManagementPlayerRecord(scene, lineupPosition, g_d_GameSettings._06 != 2 ? port * 9 + 0x152 : 0x47)->frame = 0;
+                    teamManagementPlayerRecord(scene, lineupPosition, g_d_GameSettings._06 != 2 ? port * 9 + 0x152 : 0x47)->playMode = UI_PLAY_STOP;
                 } else {
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x3E : (port * 9) + 0x140), lineupPosition)->flags &= ~UI_FLAG_VISIBLE;
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x47 : (port * 9) + 0x152), lineupPosition)->flags &= ~UI_FLAG_VISIBLE;
+                    teamManagementPlayerRecord(scene, lineupPosition, g_d_GameSettings._06 != 2 ? port * 9 + 0x140 : 0x3E)->flags &= ~UI_FLAG_VISIBLE;
+                    teamManagementPlayerRecord(scene, lineupPosition, g_d_GameSettings._06 != 2 ? port * 9 + 0x152 : 0x47)->flags &= ~UI_FLAG_VISIBLE;
                 }
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x12E, player + (port * 9))->flags &= ~UI_FLAG_VISIBLE;
             }
@@ -1040,14 +1052,13 @@ void fn_8005CCE4(MenuScene* scene, s32 port) {
             TEAM_MANAGEMENT_RECORD_C(scene, 0x23, swapPosition)->playMode = UI_PLAY_FORWARD;
             TEAM_MANAGEMENT_RECORD_C(scene, 0x1A, swapPosition)->playMode = UI_PLAY_FORWARD;
             for (player = 0; player < 9; player++) {
-                BOOL isSuperstar;
-                s8 lineupPosition = lineUpInfoStruct[port][player][2];
+                lineupPosition = lineUpInfoStruct[port][player][2];
                 if (g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                     isSuperstar = g_Challenge.charIsSuperstar[inMemRoster[port][player].stats.CharID];
                 } else {
-                    isSuperstar = ((u8*)&Static_Stats_Tables)[0x489B + (port * 9) + player];
+                    isSuperstar = Static_Stats_Tables.charIsStarred[port][player];
                 }
-                if ((u8)isSuperstar != 0 && !(port == 1 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
+                if (isSuperstar != 0 && !(port == 1 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE)) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x3E, lineupPosition)->flags |= UI_FLAG_VISIBLE;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x3E, lineupPosition)->playMode = UI_PLAY_FORWARD;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x47, lineupPosition)->flags |= UI_FLAG_VISIBLE;
@@ -1073,8 +1084,8 @@ void fn_8005CCE4(MenuScene* scene, s32 port) {
                 } else {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x3E, lineupPosition)->flags &= ~UI_FLAG_VISIBLE;
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x47, lineupPosition)->flags &= ~UI_FLAG_VISIBLE;
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x7E : (port * 9) + 0x76), player)->flags &= ~UI_FLAG_VISIBLE;
-                    TEAM_MANAGEMENT_RECORD_C(scene, (g_d_GameSettings._06 == 2 ? 0x87 : (port * 9) + 0x88), player)->flags &= ~UI_FLAG_VISIBLE;
+                    teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x76 : 0x7E)->flags &= ~UI_FLAG_VISIBLE;
+                    teamManagementPlayerRecord(scene, player, g_d_GameSettings._06 != 2 ? port * 9 + 0x88 : 0x87)->flags &= ~UI_FLAG_VISIBLE;
                 }
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x35, player)->flags &= ~UI_FLAG_VISIBLE;
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x75, player)->flags &= ~UI_FLAG_VISIBLE;
