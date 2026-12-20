@@ -30,6 +30,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - Score and size disagree → compare our object size with every score
 - extab or extabindex stay 0% while .text is pending → check the unwind entry
 - Register colouring unexplained → micro TU, then the colouring simulator
+- Colouring order unclear → `scheduling off` and `once` separate it from scheduling
 - Diff reads a stale or failed object → run ninja first, gate on exit 0
 - Worker or agent runs checkout, restore or stash → lost work
 - Worker report has wrong numbers → check one line against the .s
@@ -151,6 +152,10 @@ seen: main/main/ui/match_transition, main/main/frontend/start_game, main/main/te
 ### Register colouring unexplained → micro TU, then the colouring simulator
 Cut the unit to the one function in a micro TU, and check that it reproduces our output (0 words different) before trusting it. The micro TU needs the `header_rep_data.h` weak local static. Break at `colorgraph` in GC/2.6 mwcceppc.exe (0x5089A9) to dump the GPR and FPR priority lists, then ask which node must survive to a later simplify pass.
 seen: debug/debug/skin_test, debug/debug/stadium_viewer/stadium_viewer, debug/debug/test_scenes, tooling (all units)
+
+### Colouring order unclear → `scheduling off` and `once` separate it from scheduling
+For a probe build only, wrap the function in `#pragma push`, `#pragma scheduling off` (or `once`) and `#pragma pop`. `off` shows the code generator's order after the global optimizer, coloured as it stands. `once` runs only the scheduler that follows colouring; in fn_2_C7DC its registers equalled `off`'s. In GC/2.6 a value whose interference degree reaches the register count is coloured first. The rest are coloured in descending virtual register number, and each takes the lowest free register. The global optimizer's common-subexpression temporaries (IRO_CommonSubs) are numbered below the code generator's values, in the order of their first repeats, so they are coloured last. In fn_2_C7DC `team*0x24`, `slot*4` and the zero-extended slot are such temporaries, which is why `slot*4` lands in r12. mwcc-tools' docs/oracle/cse.md describes how the temporaries are ordered.
+seen: menus/menus/character_select/character_select
 
 ### Diff reads a stale or failed object → run ninja first, gate on exit 0
 Skipping the build made a diff read an old object and show false differences. A diff taken after a failed build printed the old baseline. Run ninja on the object before every diff, and discard any reading taken after a failed build.
