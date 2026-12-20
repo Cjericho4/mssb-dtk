@@ -539,7 +539,7 @@ void loadPeachGarden(void** files) {
     GardenBlockObj* b;
     StadiumObject* f;
     u32* ids;
-    u32 size;
+    s32 size;
     s32 i;
     s32 k;
     s32 fountainIdx;
@@ -584,8 +584,8 @@ void loadPeachGarden(void** files) {
         actorRelated(&fountainEffect, 0, 0);
     }
 
+    size = GARDEN_BLOCK_COUNT * sizeof(StadiumObject) + (g_d_GameSettings.miniGameStadiumIndicator == 0 ? 0xEC : 0);
     stadiumObjectCollision.objectCount = GARDEN_BLOCK_COUNT;
-    size = (g_d_GameSettings.miniGameStadiumIndicator == 0 ? 0xEC : 0) + GARDEN_BLOCK_COUNT * sizeof(StadiumObject);
     stadiumObjectCollision.objects = _OSAllocFromHeap(0x20, size);
     memset(stadiumObjectCollision.objects, 0, size);
     stadiumObjectCollision.objectsRelated = _OSAllocFromHeap(0x20, size);
