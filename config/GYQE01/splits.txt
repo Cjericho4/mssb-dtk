@@ -5,7 +5,7 @@ Sections:
 	.text       type:code align:32
 	.ctors      type:rodata align:32
 	.dtors      type:rodata align:32
-	.data6      type:data align:32
+	.BINARY     type:rodata align:32
 	.rodata     type:rodata align:16
 	.data       type:data align:32
 	.bss        type:bss align:32

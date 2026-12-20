@@ -51,6 +51,8 @@ modules:
   hash: ae9bdc7539687948695e55e5287eab8d899ce46a
   symbols: config/GYQE01/menus/symbols.txt
   splits: config/GYQE01/menus/splits.txt
+  block_relocations:
+  - source: .text:0x00001480
 
 - object: orig/GYQE01/files/debug.rel
   hash: 1078bab4fa28a1ca4df173267205559de3fc0cb8

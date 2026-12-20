@@ -3403,3 +3403,17 @@ Generated objects with no provable owner:
   become common all at once), `.data 0x2E40`, `0x3BF8` (shared tables, left
   on 2026-12-13), `0x12298` (the first 0x10 is `text_37F04`'s or
   `text_3A8FC`'s).
+
+## 2026-12-20 GYQE01 section and relocation checks
+
+The build date at 0x800E6380 occupies a separate DOL section. Use
+`.BINARY` for this read-only section. The previous name was `.data6`.
+The file offset, address and 32-byte alignment stay the same.
+
+At menus.rel .text+0x1480, `40 82 FF DC` branches back 0x24 bytes.
+The destination is the first instruction of `glyphStringEquals` at
+0x145C. Both instructions belong to the same function. Block relocation
+inference for this instruction only. Keep the original branch displacement.
+
+The three common ranges at 0x803C5144, 0x803C5EA4 and 0x803C5EE0 use the
+original objects. Register them as NonMatching until their owners are known.
