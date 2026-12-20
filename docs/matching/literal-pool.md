@@ -19,6 +19,7 @@ This file covers constants that are right but sit at the wrong offset in `.rodat
 - Statics reached as `base + off` but ours uses `lis`/`addi` or an extra `addi` → split a struct into scalars (about three statics needed) or split symbols at the target's offsets
 - Caller's call codegen keeps an older signature → define the callee below the caller
 - Constant `lfs` and its arithmetic sit late, next to stores, with `extern f32` in source → write the float literal
+- Deferred inlining puts a later loop constant after an earlier double
 - Helper's constants head the pool but the target has no helper symbol → plain `static` helper defined first (auto-inlined)
 
 ### `.rodata`/`.sdata2` pool order differs from target → reorder function definitions by address, measuring both directions
@@ -90,3 +91,14 @@ seen: main/main/effects/particle_effects
 ### Helper's constants head the pool but the target has no helper symbol → plain `static` helper defined first (auto-inlined)
 Under `-inline auto`, a plain `static` helper is compiled standalone before its caller, so its literals enter the pool first; a `static inline` helper only adds literals at the caller's first use. salCalcVolume's `.sdata2` starts with CalcBus's 127.f, 1.f, 0.7079f. `static inline` CalcBus gave `.sdata2` 61.5; plain `static` gave the target's byte order (100 after trimming a 4-byte trailing pad in symbols.txt). The function score did not change. The standalone copies stay in our `.o` with no target counterpart; check the linked DOL before flipping such a unit.
 seen: main/Musyx/hw_volconv
+
+### Deferred inlining puts a later loop constant after an earlier double
+With `-inline deferred`, put a plain `static` helper immediately after the caller.
+Declare the helper before the caller. MWCC compiles the helper first and retains
+its literal when it inlines the call. Check for an extra function in the object.
+
+In `fn_8002B400`, the second loop uses `0.017453292f`. The first loop uses `-0.1`.
+Moving the float initializer before both loops left the double first in the pool.
+The helper puts the float at `0x803CC658` and the double at `0x803CC660`.
+This restores 16 load offsets across seven functions.
+seen: main/main/effects/particle_effects

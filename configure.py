@@ -661,7 +661,7 @@ config.libs = [
             Object(Matching, "main/system/sub.c", extra_cflags=["-cpp_exceptions on"]),
             Object(NonMatching, "main/model/actor_util.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/model/bone_look_at.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "main/effects/particle_effects.c", extra_cflags=["-cpp_exceptions on", "-inline deferred"]),
+            Object(Matching, "main/effects/particle_effects.c", extra_cflags=["-cpp_exceptions on", "-inline deferred"]),
             Object(Matching, "main/ui/spani_default.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/team_management/team_state.c"),
             Object(Matching, "main/team_management/roster_data.c"),
