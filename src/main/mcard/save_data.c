@@ -253,11 +253,13 @@ void fn_800415A8(void) {
     s16 col;
     s16 charID;
     u8 count;
-    u8 hasEmpty = FALSE;
+    u8 hasEmpty;
     u8 start;
 
     start = 0;
     count = 0;
+    // hasEmpty is never cleared, so a full roster tests whatever the flag
+    // already held, as the game does.
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         if (cursorPositions.roster.rosterCharID[1][i] == ROSTER_SLOT_EMPTY) {
             hasEmpty = TRUE;
