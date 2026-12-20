@@ -1,11 +1,15 @@
-# menus/menus/stadium_select/stadium_select  (.text 99.95%, 5/6 functions matched)
+# menus/menus/stadium_select/stadium_select  (.text 99.96%, 5/6 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| stadiumSelectControls | pending | 99.79 | right-wrap zero solved by default-then-override; remaining register differences not yet mapped on the combined text |
+| stadiumSelectControls | pending | 99.84 | two spots: input-address register (r5 vs r3) and the right wrap's copy direction (target `mr r4, r6` on ==6, ours `mr r6, r4` on !=6) |
 
 ## stadiumSelectControls
+remaining differences (objdiff, TARGET | OURS):
+- input reads: `add r5, r3, r5` + `lhz r4/r5, 0x4730/0x472e(r5)` | `add r3, r3, r5` + loads through r3. Only the address temp's register differs; the operands match.
+- right wrap: target `addi r4, r4, 1; cmpwi r4, 6; bne; mr r4, r6; stw r4` = `v = mc + 1; if (v == 6) v = Z; mc = v;` with Z a register holding 0 (the `li r6, 0` in the dispatch block). Ours `addi r4; cmpwi r4; beq; mr r6, r4; stw r6` (copy on the other arm). The plain `if (v == 6) v = next;` gives the target shape but MWCC folds `next` to `li r4, 0` (one reaching def, constant).
 worked:
+- `s32 v` (the type of menuCursors) puts the incremented cursor in r4 like the target (99.79 -> 99.84). Found by decomp-permuter as `long v`.
 - `if ((rerolling = lbl_803CBCD8[0]) != 0)` with the B-press reusing `rerolling`: puts the value in r0 like the target.
 - `mode` local for GameModeSelected reused by the R-trigger test.
 - A-press: `cursor = &menuCursors[0x11]; if (*cursor < 6)`, the lock test reads `cursorToStadIDMapping[*cursor]`, the success path reads `cursorToStadIDMapping[menuCursors[0x11]]` directly (the target's reload). Case 6 of selectStadiumScreen uses the same `cursor` pointer.
@@ -15,17 +19,25 @@ worked:
 - Port check written like the gameSettingsControllerInputs twin: `PlayerPorts[i] == Static_Stats_Tables.playerNumberByPort[idx]` in an `ARRAY_COUNT` loop, no port pointer or store-back; MWCC emits the store-back itself (98.62 -> 98.76)
 - menuCursors and both `cursor` pointers as s32 (captain_select_overlay.c and css_work.h already use s32), with fn_2_15A90 taking `s32 *` (98.76 -> 98.90)
 dead ends (current code):
+- `if (v == 6) v = next;` with `next = 0` at the dispatch: target shape, but MWCC folds `next` to `li r4, 0` (98.90). Same with `next` as u8/s8/u16/s16/u32/long/char, `next` also used as the left wrap's variable or as the left wrap's lower bound, `cur` or `flag` as the zero, `next = 0` before the mode test or at the top, `idx * 0`. Ternaries on the right wrap: 95.07.
+- `next = 0` assigned on both the loop path and the challenge path (two reaching defs): MWCC stops folding and emits `mr r4, r6` like the target, but puts a `li r6, 0` on each path (98.18). So the target's zero needs more than one reaching definition, or a definition MWCC cannot see as constant, while its `li` sits in the join block.
+- input address: a `controllerInputStruct *` local (99.22), reads straight from the struct in each test (98.79), reads swapped, `next = 0` after or between the reads, `(int)idx`, every int/u32/s32 mix for input0/input1: none moves the `add` register.
+- declaration order with s32 v: moving next, input0, input1 or v to any slot: tie or 99.67.
+- pragma probes on the current form and on the `v = next` form (opt_propagation, opt_lifetimes, opt_dead_assignments, opt_strength_reduction, opt_loop_invariants, peephole, opt_unroll_loops, optimization_level 3): none removes either difference, so a function-scoped pragma would not finish this function.
+- `static inline s32 wrapNext(s32 v, s32 first)` (++, ==6 -> first) called with `next` or 0: the zero is still folded (98.90).
+- matched twins checked: gameSettingsControllerInputs (wraps with a `limit` variable, constant 0), fn_2_15A90 and captain_select's cursor code; none keeps a zero in a register.
+- decomp-permuter, about 25 of the 30 minutes used (13 on the old base, 12 on the s32 base, -j 2): only `long v`, nothing after it.
 - `v = 0` before the input reads, `int v = 0`, `cur = 0` copied in the wrap: MWCC propagates the constant, same code
 - A-press value in `v` or `cur`, cursor declared in the block, `6 > *cursor`, `<= 5`, success path through the pointer: tie or 96.8
 - input struct copy like the twin (`controllerInputStruct inputs`, field-wise or whole): 98.46 / 96.26
 - 721 declaration orders after the twin loop: none above 98.76 (before the s32 change)
-- s32 for v, cur, r, i: no change
+- s32 for cur, r, i: no change
 - pragma probes (opt_propagation, opt_lifetimes, opt_dead_assignments, opt_dead_code, opt_strength_reduction, opt_loop_invariants, opt_unroll_loops, peephole, register_coloring, optimization_level 3): none fixes the zero, so the modding exception does not apply yet
 - decomp-permuter 5 minutes (before the twin loop): an inline `*port` reader and `(long)6`, both superseded by the twin loop and the s32 typing
 - older: the dead ends for the port pointer form, ternary wrap (89.83), `++v == 6` (96.33), in-memory ++/-- (worse), base-pointer caches (88.34)
 measured, not kept:
 - `v = 0;` before the input reads and `if (menuCursors[0x11] + 1 != 6) v = menuCursors[0x11] + 1;` in the right branch: 99.07 on the old text, gives the hoisted `li r6, 0`; unnatural.
-next: map the remaining differences on the combined text (objdiff) and log them here; the zero-holder search is done.
+next: needs a fresh reader. Find source where the right wrap's zero has two reaching definitions (or is not a visible constant) but is set once in the join block after the port check; the input-address register may follow from the same change. Permuter time is nearly spent (about 5 minutes left).
 
 ## Open questions
 - lbl_803CBCD8[0] is the randomizer-active flag and [1] the remaining re-roll count; no names yet.
