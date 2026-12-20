@@ -13,7 +13,7 @@ One run = one source file (`src/**/*.c`), all of its functions below 100%. Fixes
 3. Rebuild and record the baseline for every function and section.
 4. Run `tools/match_types.py UNIT` and fix what the evidence supports before any register work (see "Types first").
 5. Look for a matched twin of each unmatched function: similar code often already matches in a sibling file, and its source shows the types, helpers and statement shapes to use. `docs/matching/diagnostics.md` ("Stuck function may have a twin") says how to find one.
-6. Look for outside reference source. Library code often has a public decomp or source release built with a nearby compiler: MusyX (doldecomp/ttyd, the Star Fox Adventures and Pokémon Colosseum decomps), the Dolphin SDK (`os/`, `gx/`, `dvd/` and the rest in the SDK decomps), and HVQM4 (public decoders of the same format). Port the reference function, adapt it to this game's version, then match the differences. A full port is fine when it scores higher than the current draft: measure it, and keep the old text in `build/.match_grind/` until it does. Record the reference (repo and path) in the checkpoint's Open questions or worked lines. Porting MusyX's `salBuildCommandList` from TTYD took it from 30% to 82% in one step.
+6. Look for outside reference source. Library code often has a public decomp or source release built with a nearby compiler: MusyX (doldecomp/ttyd, the Star Fox Adventures and PokÃ©mon Colosseum decomps), the Dolphin SDK (`os/`, `gx/`, `dvd/` and the rest in the SDK decomps), and HVQM4 (public decoders of the same format). Port the reference function, adapt it to this game's version, then match the differences. A full port is fine when it scores higher than the current draft: measure it, and keep the old text in `build/.match_grind/` until it does. Record the reference (repo and path) in the checkpoint's Open questions or worked lines. Porting MusyX's `salBuildCommandList` from TTYD took it from 30% to 82% in one step.
 
 ## Building and measuring
 
@@ -25,25 +25,26 @@ One run = one source file (`src/**/*.c`), all of its functions below 100%. Fixes
 - `report generate` (used by `match_progress.py`) can fail project-wide while the per-unit diff still works; check each on its own.
 - Regression check for the whole project: save `build/GYQE01/report.json` (from `ninja all_source progress build/GYQE01/report.json`) before your first edit, then after your changes run `python tools/report_compare.py BEFORE.json build/GYQE01/report.json`. It must print `OK` with 0 regressed. It keys functions by address, so renames don't confuse it; `--same` expects zero change.
 
-## Tools, in this order
+## Tools
 
-1. `tools/match_survey.py scan` / `show FUNCTION [--unit UNIT]`: why each function differs (size, order, relocation, register swap), with TARGET | OURS rows. `show` re-diffs the function's unit before printing; `scan` reads the cache, so run `dump` after a rebuild.
-2. `tools/match_divisors.py UNIT`: decodes the integer divisions on both sides (MWCC turns `x / 7` into a multiply by a magic number). A different divisor, or a missing or extra division, means the draft's logic is wrong, so fix that before any register work.
-3. `tools/match_types.py UNIT`: variables and functions declared with different types in different files, and reads through casts and literal offsets. Without a unit it ranks every unfinished file.
-4. `tools/match_pool.py UNIT`: relocation-only failures are a file-level literal-pool problem; fix them first.
-5. `tools/match_families.py --no-pool`: functions failing in the same window share one cause; solve the smallest.
-6. `tools/match_sweep.py SRC FUNCTION`: automatic respellings. Run it only once types and structure are settled, and at most twice per function (once plain, once with `--perm`). Another run needs a structural change first. It logs to `<unit>.sweep.md` and skips what it already tried; don't read that file, and don't hand-retry what it covers.
-7. `tools/match_variants.py`: measure your own candidate rewrites in one run; it reports regressions and restores the file.
-8. `tools/match_classify.py`, `tools/match_progress.py`: category and score summaries. `ghidra_query.py name|decomp ADDR`: names and decompiler output.
+Pick what fits the problem. Run each with `--help` for usage.
 
-Run each with `--help` for usage.
+
+- `tools/match_survey.py scan` / `show FUNCTION [--unit UNIT]`: why each function differs (size, order, relocation, register swap), with TARGET | OURS rows. `show` re-diffs the function's unit before printing; `scan` reads the cache, so run `dump` after a rebuild.
+- `tools/match_divisors.py UNIT`: decodes the integer divisions on both sides (MWCC turns `x / 7` into a multiply by a magic number). A different divisor, or a missing or extra division, means the draft's logic is wrong, so fix that before any register work.
+- `tools/match_types.py UNIT`: variables and functions declared with different types in different files, and reads through casts and literal offsets. Without a unit it ranks every unfinished file.
+- `tools/match_pool.py UNIT`: relocation-only failures are a file-level literal-pool problem; fix them first.
+- `tools/match_families.py --no-pool`: functions failing in the same window share one cause; solve the smallest.
+- `tools/match_sweep.py SRC FUNCTION`: automatic respellings, most useful once types and structure are settled (`--perm` adds permutations). It logs to `<unit>.sweep.md` and skips what it already tried, so a rerun only helps after the code has changed.
+- `tools/match_variants.py`: measure your own candidate rewrites in one run; it reports regressions and restores the file.
+- `tools/match_classify.py`, `tools/match_progress.py`: category and score summaries. `ghidra_query.py name|decomp ADDR`: names and decompiler output.
 
 ## Register-only differences
 
-When a function's instructions, order, stack slots and constants already match and only register numbers differ, statement and declaration orders are usually spent. Do structural work first: a function at 95% with the wrong loop or block shape is a better use of time than a 99.9% register tie. Work through these, in order, and log each attempt in the checkpoint:
+When a function's instructions, order, stack slots and constants already match and only register numbers differ, statement and declaration orders are usually spent. Do structural work first: a function at 95% with the wrong loop or block shape is a better use of time than a 99.9% register tie. These are the levers that have worked; log each attempt in the checkpoint:
 
 1. **Inline helpers.** The original often called a small `static inline` accessor or vector helper whose inlined temporaries change the register numbering. Look for matched code that reads the same data and copy its helpers. The parameter type matters: `runner.c`'s `running_triggerSlideOrBodyCheck` matched only once its fielder getter took an `s32` index (`int` left one register pair swapped). Try the helper for one use as well as for all of them.
-2. **decomp-permuter.** Last, and only for a function whose structure already matches, at about 98% or more with only register or ordering differences left. Set it up with `tools/permuter/README.md` and start with a 5-minute test (`-j 4`). **Permuter time is capped at 30 minutes per function**, restarts included, in every file: no overnight runs. Stop your own runs by their process ids. Before trusting a run, check that its base score agrees with the real build (0 for a matched function, the same marked instructions as objdiff otherwise); `setup.py` keeps the bodies of the callees MWCC inlined, so `base.c` needs no hand edits. If a run finds a better candidate, copy it into the source by hand and confirm it in the real build: a lower permuter score doesn't always mean a higher objdiff %, because the permuter ignores literal-pool label names. Re-run `tools/permuter/setup.py` after any edit to the source or its headers.
+2. **decomp-permuter.** For a function whose structure already matches, at about 98% or more with only register or ordering differences left. Set it up with `tools/permuter/README.md` and start with a 5-minute test (`-j 4`). **Permuter time is capped at 30 minutes per function**, restarts included, in every file: no overnight runs. Stop your own runs by their process ids. Before trusting a run, check that its base score agrees with the real build (0 for a matched function, the same marked instructions as objdiff otherwise); `setup.py` keeps the bodies of the callees MWCC inlined, so `base.c` needs no hand edits. If a run finds a better candidate, copy it into the source by hand and confirm it in the real build: a lower permuter score doesn't always mean a higher objdiff %, because the permuter ignores literal-pool label names. Re-run `tools/permuter/setup.py` after any edit to the source or its headers.
    - **Read the best result even when it can't be used.** A candidate that changes what the code does (stadium_select's best stopped the cursor wrapping) still shows the register pattern the original has. Diff it against the source, work out which value it moves into which register, and write correct code that does the same. stadiumSelectControls went from 98.48% to 99.39% this way.
    - **Restart from the best, and stop stalled runs.** A run rarely builds on its own best candidate, so when a run stops improving, start a new one with that candidate (confirmed in the real build first) as the base, inside the same 30 minutes.
 3. **Combine near misses.** Before starting on a function, merge `main`: someone else may have improved it. When two changes each fix different registers, measure them together. pitchSetPhysicsConstants matched only when an identity inline found by the permuter (99.84%) met a separate change from another branch (99.85%).
@@ -66,7 +67,7 @@ A pragma probe (try one, learn from it, remove it) still helps to locate the cau
 - **Enums and names over literals.** Check every literal and mask against the headers: `CHAR_ID` / `CHAR_ID_NONE`, `INPUT_BUTTON`, the `E(storage, ENUM)` fields in `include/game/UnknownHomes_Game.h`, stadium/mini-game/ball/runner states. `E()` expands to the storage type, so retyping a field with it is free. Use a name only when the value plainly belongs to that enum; if a value looks enum-shaped and no enum exists, note it in the checkpoint. Official game names beat repo-invented ones.
 - **Write what the developer wrote, not what the compiler made of it.** Magic-number multiplies are `/` and `%`. Arithmetic on a clock, bit field or fixed-point value is often an expanded SDK macro (`OSTicksToMicroseconds(OSGetTime() - start)`), so grep `libs/Dolphin/include/Dolphin` for its constants. A local that only caches a global, a value stored back unchanged, a walking pointer or a hand-unrolled loop is usually the compiler's own work: try the plain form first.
 - **Booleans.** `BOOL` (int) for locals, parameters and returns; never bare `bool` (u8) in game code. A struct field's width comes from its access opcode (`lbz`/`stb` 1, `lhz`/`sth`/`lha` 2, `lwz`/`stw` 4); write a 1-byte flag as `E(u8, BOOL)`. Call something a boolean only if it demonstrably holds 0/1.
-- **goto** only where the target has one physical block reached from several places and every structured form duplicates or reorders it: exit-block threading (one return block reached from several conditions), or jumps between the arms of an if/else when each arm branches into a block of the other and that block exists once in the target; or a retry loop, where a check deep in the body jumps back to a label above the loop's first test and the do/while, for and flag forms score worse; or continuing an outer loop from inside an inner loop (`goto next;` to a label at the end of the outer loop's body), which C has no labelled `continue` for, when the break-and-test form scores worse. Measure the structured forms first and log their scores. Any other use of goto: report it, don't commit it.
+- **goto** where the target has one block reached from several places and every structured form duplicates or reorders it: a shared exit, jumps between the arms of an if/else, a retry loop, continuing an outer loop from an inner one, and the like. Measure the structured forms first and log their scores in the checkpoint; commit the goto in its own commit. `docs/matching/control-flow.md` has worked examples.
 
 ## Types first
 
@@ -86,14 +87,13 @@ Before register work, check that the C does what the target does: the direction 
 
 ## When logic matches but registers don't
 
-Once the types are settled, check in order:
+Once the types are settled, these are the usual causes:
 1. A temporary used once (remove it, or add one).
-2. A missed inline in either direction (wrap a repeated chain in `static inline`, or expand a helper by hand). This is the most common cause; compare the caller's size with the target's. Work smallest functions first.
+2. A missed inline in either direction (wrap a repeated chain in `static inline`, or expand a helper by hand). This is the most common cause; compare the caller's size with the target's.
 3. An implicit cast or width change in an operand.
-
 4. A local reused for several values, or several locals where the original reused one.
 
-Then statement order and declaration order.
+5. Statement order and declaration order.
 
 **Try changes in pairs.** Two changes are often needed together when neither helps alone. Before giving up on a function, use `tools/match_variants.py` to measure its logged dead ends combined with each other, starting with any that changed the diff without changing the score. A dead end is only ruled out for the code it was tried on, so retry it after a type or structure change.
 
@@ -139,7 +139,7 @@ When every function is 100%: check that the functions are defined in the right o
 
 ## Names and files
 
-- **Symbols**: rename a placeholder only after its function is 100%, with high confidence from more than one signal; follow [label-symbols.md](label-symbols.md) and [naming.md](../naming.md). Correct an existing real name only on evidence that contradicts it, and report it separately. A rename must leave every score unchanged.
+- **Symbols**: rename a placeholder at any match %, with high confidence from more than one signal; follow [label-symbols.md](label-symbols.md) and [naming.md](../naming.md). Correct an existing real name only on evidence that contradicts it, and report it separately. A rename must leave every score unchanged.
 - **Files**: move a `rep_XXXX` file to a real name only at the `high`/`med` tiers in `docs/file_map.md` ("How each entry was derived"); treat borderline cases as `inferred` (folder only, no name). Update the include guard, includes, `configure.py`, the `splits.txt` key, the checkpoint name and `docs/file_map.md`; the rebuild must be byte-identical.
 
 ## Commits and PRs
