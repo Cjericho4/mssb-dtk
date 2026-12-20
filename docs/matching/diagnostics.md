@@ -42,6 +42,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - Several agents in one tree corrupt .ninja_deps → recompact
 - Merged or parallel matching work lowers a function unseen → compare each with its own snapshot
 - Large function differs only in saved registers → read scopes off the target, then search scopes and order together
+- Saved register built by `lis rN, X@ha; addi rN, rN, X@l` → likely hand-written asm, not compiled C
 
 ### Compiler version sweep ties from GC/1.3.2 to 2.7 → version is not the lever
 Most units gave byte-identical output from GC/1.3.2 to 2.7. GC/1.2.5, 1.2.5n, 1.0 to 1.2.5 and 3.0a3 to 3.0a5 regressed many functions. A version counts as a win only if it helps the stuck functions and keeps every matched one. One 3.0 alpha lifted one function and dropped two others, so score every function for each version. GC/2.0p1 differs from 2.0 and 2.5 to 2.7: it broke 10 matched runner functions and one pitcher function.
@@ -198,3 +199,7 @@ seen: menus (origin merge audit), menus/text_7E380
 ### Large function differs only in saved registers → read scopes off the target, then search scopes and order together
 In DrawText the long-lived locals take saved registers in declaration order (first declared gets the highest), so the target's registers list the order directly. A short-lived local declared at function scope and used in several blocks is coloured with them. The same name local to one block then takes the lowest free saved register. Read which locals are which from that, then vary scope and order in one search. Rank variants by non-register differences first, then register differences.
 seen: main/main/text/text
+
+### Saved register built by `lis rN, X@ha; addi rN, rN, X@l` → likely hand-written asm, not compiled C
+GC/1.3.2 to 2.7 build a global's address for a saved register through a volatile temp (`lis r3; addi r31, r3`) in every C form tried: casts, `register`, a reference from an asm block, `register_coloring off`. In this binary the same-register pair lands in a saved register only in DecompressDiskData, which also has the only guardless variable-count `mtctr` loop and a `stmw r27` with r28-r30 unused. GC/3.0a3 and later do emit the pair, but they drop the other functions of the file, and the whole-file sweep fixes the version. Unused registers inside a stmw range otherwise come from code deleted after register allocation, as after the infinite loop in fn_2_EAE0. Treat such a function as asm in the original and leave the decision to the user.
+seen: main/main/file/disk_read
