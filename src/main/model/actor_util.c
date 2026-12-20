@@ -191,7 +191,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     s32 e;
     s32 off;
     s32 k;
-    u32 j;
+    s32 j;
     ActMorphGroup* grp;
     ActMorphRecord* rec;
     ActMorphEntry* ent;
@@ -352,7 +352,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                     if (rec->kind == 3) {
                         s32 stride = elemSize * comps;
                         for (k = 0; rec->spans[k].count != 0; k++) {
-                            u16 start = rec->spans[k].start;
+                            s32 start = rec->spans[k].start;
                             for (j = 0; j < rec->spans[k].count; j++) {
                                 u16* d = (u16*)dst + comps * (start + j);
                                 u16 a = *(u16*)(srcB + off);
@@ -366,7 +366,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                         }
                     } else if (elemSize == 1) {
                         for (k = 0; rec->spans[k].count != 0; k++) {
-                            u16 start = rec->spans[k].start;
+                            s32 start = rec->spans[k].start;
                             for (j = 0; j < rec->spans[k].count; j++) {
                                 u8* d = dst + (start + j) * (comps * elemSize);
                                 s32 c;
@@ -378,7 +378,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                         }
                     } else if (elemSize == 2) {
                         for (k = 0; rec->spans[k].count != 0; k++) {
-                            u16 start = rec->spans[k].start;
+                            s32 start = rec->spans[k].start;
                             for (j = 0; j < rec->spans[k].count; j++) {
                                 s32 di = comps * (start + j);
                                 s16* pb = (s16*)(srcB + off);
