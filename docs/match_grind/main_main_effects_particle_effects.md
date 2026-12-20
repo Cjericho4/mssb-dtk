@@ -9,9 +9,9 @@ Functions are defined highest address first (`-inline deferred`), after the stat
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_80027968 | exhausted | 94.97 | `divwu` by 7 for the hop count; prologue frame; gfx+0x90 pointer form (3052 vs 3012) |
-| maybeTexOrSpriteRelated | exhausted | 98.64 | register assignment after the depth sort, 1436 bytes on both sides |
-| spawnDaisyStarEffect | exhausted | 99.15 | lifeLo/lifeRange/delayLo registers; float callee-saved groups; spill slots |
+| fn_80027968 | pending | 94.97 | `divwu` by 7 for the hop count; prologue frame; gfx+0x90 pointer form (3052 vs 3012) |
+| maybeTexOrSpriteRelated | pending | 98.64 | register assignment after the depth sort, 1436 bytes on both sides |
+| spawnDaisyStarEffect | pending | 99.15 | lifeLo/lifeRange/delayLo registers; float callee-saved groups; spill slots |
 
 ## fn_80027968
 dead ends:

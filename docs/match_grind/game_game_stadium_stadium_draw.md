@@ -2,7 +2,7 @@
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| inningScoreDisplayRelated | exhausted | 99.65 | The target forms the g_Scores base before it clears the home-row offset. |
+| inningScoreDisplayRelated | pending | 99.65 | The target forms the g_Scores base before it clears the home-row offset. |
 
 ## inningScoreDisplayRelated
 dead ends:

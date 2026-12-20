@@ -2,9 +2,9 @@
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fielding_setStartingCoordinates | exhausted | 99.87 | r6/r7 swap in holdRunners stride |
-| selectFieldersForShallowPopUp | exhausted | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
-| wallJumpInitialization | exhausted | 99.79 | FPR colouring in three spots: pos.z/-c5 in the inVec block, ballX/dist/ballZ in the apex block, pos.y/hitbox[3] in the final height test |
+| fielding_setStartingCoordinates | pending | 99.87 | r6/r7 swap in holdRunners stride |
+| selectFieldersForShallowPopUp | pending | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
+| wallJumpInitialization | pending | 99.79 | FPR colouring in three spots: pos.z/-c5 in the inVec block, ballX/dist/ballZ in the apex block, pos.y/hitbox[3] in the final height test |
 
 ## fielding_setStartingCoordinates
 dead ends:

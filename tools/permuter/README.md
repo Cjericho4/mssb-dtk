@@ -53,7 +53,8 @@ cd ../decomp-permuter
 python permuter.py -j 4 --best-only --stop-on-zero ../mssb-dtk/build/.match_grind/permuter/<function>
 ```
 
-- A 5-minute test with `-j 4` tries about 6,000 candidates. A long run uses more cores (`-j 12` on a 16-core machine) and stays on overnight. Two functions can run at once with half the cores each. `--speed 50` leaves the PC usable.
+- A 5-minute test with `-j 4` tries about 6,000 candidates. Permuter time is capped at 30 minutes per function ([match.md](../../docs/agents/match.md)); a run can use more cores (`-j 12` on a 16-core machine). Two functions can run at once with half the cores each, but several agents running permuters on one machine slow each other down. `--speed 50` leaves the PC usable.
+- Check the base score against the real build before trusting a run. `setup.py` drops the bodies of non-static functions MWCC inlines on its own and of the header inlines `__fpclassifyf`/`__fpclassifyd`: make those `static inline` in `base.c`.
 - `--stop-on-zero` ends the run at an exact match. Stop it any time with Ctrl+C.
 - The status line shows iterations, compile errors (about 5% is normal: invalid random C) and the last score.
 
