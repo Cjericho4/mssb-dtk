@@ -1,42 +1,29 @@
-# main/main/mcard/save_data  (.text 97.30%, 7/8 functions matched)
+# main/main/mcard/save_data  (.text 99.96%, 7/8 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_800415A8 | pending | 95.86 | Structured variant scan. Check the two empty-slot loops. |
+| fn_800415A8 | pending | 99.94 | the original keeps `col` live from function entry |
 
 ## fn_800415A8
-Keep the 2026-12-11 decision to avoid loop-continue gotos. The previous 99.94% form used three.
-Reset the column when the scan exceeds 5. Use the index at the break to detect this case.
-Test the two fill loops for equality with the team size. Keep the shared copy exit.
-
-The retail code only sets r5 when it sees an empty slot. Initialize hasEmpty in C.
-A PowerPC instruction test used 360 synthetic opponents and the retail variant lookup at 0x80067AC8.
-The model copied memory for memcpy and skipped the stack frame. Both versions gave identical rosters,
-selection flags and stat rows. With a full team and incoming r5 set to 1, retail made extra lookups.
-The copy skips bytes 0x1E–0x1F, 0x72–0x73 and 0x9E–0x9F of each 0xA0-byte row.
-
-Use IDs 0 through 4 and four empty slots. Set only ID 13 to ON_BJ_TEAM. The game appends 29 through 32.
-The next call requests column 5. This reads the first value of the next row at 0x80108EF0.
-The following base-ID check rejects that value. Keep the column limit at 5.
-
-Earlier experiments on the goto form follow.
+Phases 3 and 4 are retry loops: after a fill, the target jumps back to the top of the phase (label + goto, the form match.md allows). Their structured forms scored 95.86 (`if (j != 9) continue` in `while (TRUE)`) and 95.97 (placeInEmptySlot() inline + continue).
+hasEmpty is not initialised in the original: retail sets r5 only when it finds an empty slot and tests the incoming r5 otherwise. The C now does the same.
+The copy skips bytes 0x1E-0x1F, 0x72-0x73 and 0x9E-0x9F of each 0xA0-byte row.
+A full roster test (IDs 0-4 plus four empty slots, only ID 13 ON_BJ_TEAM) appends 29 through 32; the next call reads column 5, the first value of the next row at 0x80108EF0, which the base-ID check rejects. Keep the column limit at 5.
 
 dead ends:
-- reordering the leading local declarations (sweep decl rule, reverse, each var first): no change
+- reordering the leading local declarations: no change
 - final copy loop spellings (no id local, src pointer local, s8/s16 id): same or worse; reusing charID matched the extsb
-- phase-5 renames (i/j/k swaps, block-local slot/variant, s32 variant): same or worse
-- phase 5 as a static inline helper with its own locals and a limit parameter: 99.91
-- nested if form instead of `goto copy_roster` after the first two empty checks: same bytes (kept, fewer gotos)
-- `if (rosterHasEmptySlot()) break; goto copy_roster;` order in phases 3/4: same
-- structured forms for the continue-gotos: placeInEmptySlot() inline + continue 95.97, `if (j < 9) continue` 95.59, break + `if (col > 5)` after the j loop 98.87
-- match_sweep (decl, type, loop, invert rules): nothing improved
+- phase 1 and the last phase as a static inline helper with a limit parameter (s32/u8/int, both phases or last only): 95.96-99.91
+- index renames in the last phase and the copy loop (all permutations of i/j/k/tableIdx): no gain
+- block-local copies of i, col, charID or count in the last phase: same or worse
+- last phase init spellings (`i = count = 0`, `count = i = 0`, separate statements): same or worse
+- other variables as the first scan's index: worse (col 92.07, k 98.92)
+- `if (col > 5)` after the j loop instead of `j < 9`: 98.73
 worked:
-- typed cursorPositions.roster.rosterCharID[1][i] access instead of byte pointers (94.54 -> 98.29)
-- rosterHasEmptySlot() inline for the 2nd/3rd empty-slot checks (BOOL, no clrlwi)
-- copyCharacterStats inline helper (same body as orderchange/text_0323C)
-- (s32) cast on recruitmentStatus compares (repo convention) (-> 98.74)
-- g_Challenge.characters[i] indexed instead of a ChallengeTrackingStruct* cursor in phases 3/4 (-> 99.92)
-- charID reused for the roster id in the copy loop (-> 99.94)
-next: something before phase 5 that changes colouring order (phase-4 loop shape); the phase-5 body is instruction-identical
+- typed cursorPositions.roster.rosterCharID access, rosterHasEmptySlot() and copyCharacterStats inline helpers, (s32) on recruitmentStatus compares, indexed g_Challenge.characters[i], charID reused in the copy loop
+- retry gotos for phases 3 and 4 (95.86 -> 99.49), label + if/else with no `while`: same bytes
+- hasEmpty uninitialised (99.49 -> 99.64)
+- `goto next_char;` from the j loop to the end of the for-i body, continuing the outer loop (99.64 -> 99.94)
+next: a read of col at entry (permuter: `col++; col--;` before the first loop) makes it 100%, but that is junk. Find a real source shape that makes col live from function entry.
 
 ## Open questions
 - mcard callback status 0x11 (ok) / 0xB (bad CRC) have no enum; the same values appear in mcard.c and mcard/mcard_scene.c
