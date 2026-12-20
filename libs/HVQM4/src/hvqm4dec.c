@@ -513,25 +513,36 @@ static inline s32 getDeltaDC(HVQM4Work* w, s32 k, s32* run) {
 // Decodes the three DC planes: each cell is the previous row's neighbour plus a Huffman
 // delta (with escape sums), zero deltas run-length coded.
 void fn_800E10B4(HVQM4Work* w) {
+    u8* dst;
     s32 k;
 
     for (k = 0; k < 3; k++) {
+        s32 stride;
+        u8* prev;
+        s32 run;
+        int pred;
+        int cols;
+        int n;
+        int rows;
         HVQM4Plane* plane = &w->plane[k];
-        s32 cols = plane->cols;
-        u8* dst = plane->data;
-        s32 rows = plane->rows;
-        s32 stride2 = plane->stride * 2;
-        s32 run = 0;
+
+        cols = plane->cols;
+        dst = plane->data;
+        rows = plane->rows;
+        stride = plane->stride;
+        run = 0;
 
         while (rows > 0) {
-            s32 n = cols;
-            u8* prev = dst - stride2;
-            s32 pred = *prev;
+            prev = dst;
+            prev -= stride * 2;
+            pred = *prev;
+            n = cols;
 
             while (n > 0) {
-                s32 val = pred + getDeltaDC(w, k, &run);
+                int val = pred + getDeltaDC(w, k, &run);
+                s32 neighbor = *(prev += 2);
 
-                pred = (*(prev += 2) + (u8)val + 1) >> 1;
+                pred = (neighbor + (u8)val + 1) >> 1;
                 *dst = val;
                 n--;
                 dst += 2;

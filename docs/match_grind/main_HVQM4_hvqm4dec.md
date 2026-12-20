@@ -1,4 +1,4 @@
-# main/HVQM4/hvqm4dec  (.text 99.01%, 27/33 functions matched)
+# main/HVQM4/hvqm4dec  (.text 99.07%, 28/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -12,7 +12,6 @@ they are not the original names.
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800DFDD4 | pending | 96.62 | Header sample insert form; target hoists `channels - 8` into r10 |
-| fn_800E10B4 | pending | 94.28 | Callee-saved numbering; prev is computed into a temp and copied (target: straight into its register) |
 | fn_800E3860 | pending | 94.36 | Final store loop: target unrolls 2 rows per pass and indexes acc[i*4+1..3] with lwzx |
 | fn_800E3E3C | pending | 92.47 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
 | fn_800E423C | pending | 98.48 | First tag bit: the target keeps the flag (and the shared constant 1) in its spill slot |
@@ -42,19 +41,6 @@ worked:
 dead ends:
 - Header sample in every spelling (operand order, hi/lo locals and types, `+` vs `|`, src[1] twice, masked forms).
   The target builds it as rlwinm(lo & 0x80) + rlwimi(hi << 8).
-
-## fn_800E10B4
-worked:
-- fn_800E0CC8 kept out of line (see Build): 41.42 -> 94.13.
-- Readers addressed as `&w->dcReader[k]` and run reader through its own array; delta as `(s16)` of readEscaped;
-  `val = pred + delta`, next predictor loaded, then `*dst = val`; cols declared before dst/rows; `n` before `pred`
-  (70 -> 94.13).
-- The reference's getDeltaDC as `static inline s32 getDeltaDC(w, k, s32* run)` with an `s16 delta` inside (target's
-  extsh pair and k in r15 now match); n/prev/pred declared in the row block, n first (94.28).
-dead ends:
-- delta as s16 (87.5); prev/pred/n back in the row block (93.5); delta/val at top; for loop for n; u8 val.
-- getDeltaDC returning s16 (89.1) or with an s32 delta (92.0, 85.5); the reference's running u8/s32 `value` loop (85).
-- With getDeltaDC: other declaration orders for prev/pred/n (94.06); match_sweep (once, nothing).
 
 ## fn_800E3860
 worked:
