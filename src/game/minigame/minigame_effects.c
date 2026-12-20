@@ -3247,17 +3247,25 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
                 }
                 if (rampLength > duration - p->life) {
                     static const f32 sizeScale = 100000.0f;
+                    s32 row = 10;
 
+                    if (p->kind == 1) {
+                        row = 0;
+                    }
                     sizeStep = ((f32)piranhaPanic_bombExplosionParams[5 + mgFxTableRow(p)] / sizeScale -
-                                (f32)piranhaPanic_bombExplosionParams[4 + mgFxTableRow(p)] / sizeScale) /
+                                (f32)piranhaPanic_bombExplosionParams[4 + row] / sizeScale) /
                                (f32)rampLength * scale;
                     alphaFrom = piranhaPanic_bombExplosionParams[7 + mgFxTableRow(p)];
                     alphaStep = (piranhaPanic_bombExplosionParams[8 + mgFxTableRow(p)] - alphaFrom) / rampLength;
                 } else {
                     static const f32 sizeScale = 100000.0f;
+                    s32 row = 10;
 
+                    if (p->kind == 1) {
+                        row = 0;
+                    }
                     sizeStep = ((f32)piranhaPanic_bombExplosionParams[6 + mgFxTableRow(p)] / sizeScale -
-                                (f32)piranhaPanic_bombExplosionParams[5 + mgFxTableRow(p)] / sizeScale) /
+                                (f32)piranhaPanic_bombExplosionParams[5 + row] / sizeScale) /
                                (f32)(duration - rampLength) * scale;
                     alphaFrom = piranhaPanic_bombExplosionParams[8 + mgFxTableRow(p)];
                     alphaStep = (piranhaPanic_bombExplosionParams[9 + mgFxTableRow(p)] - alphaFrom) / (duration - rampLength);
