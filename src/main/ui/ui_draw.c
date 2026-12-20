@@ -1384,10 +1384,11 @@ void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     Vec center;
     Vec pt;
     Vec* v;
-    s32 i;
-    s32 n;
-    s32 step;
     s16 angle;
+    s32 step;
+    s32 i;
+    s32 j;
+    s32 n;
     f32 s;
     f32 a;
 
@@ -1397,7 +1398,7 @@ void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
         }
     }
     v = verts;
-    for (i = 257; i != 0; i--) {
+    for (j = 257; j != 0; j--) {
         v->x = 0.0f;
         v->y = 0.0f;
         v->z = 0.0f;
