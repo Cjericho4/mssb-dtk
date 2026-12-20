@@ -169,16 +169,12 @@ typedef struct UIRecordFlags {
 int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5,
                              u32* arg6, s16* path) {
     UIPartList* elem;
-    HUDKeyList* keys;
     HUDKeyEntry* key;
     UIPartHeader** partPtr;
-    UIPartHeader* part;
-    u8* rec;
     u8* sel[2];
     UIKeyframe frames[2];
     UIKeyframe* from;
     UIKeyframe* to;
-
     UIDrawBlock block;
     Mtx m1;
     Vec2f pathPos[2];
@@ -187,8 +183,11 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
     u32 childArg6;
     u32 result;
     u32 curTime;
+    UIPartHeader* part;
     s32 remaining;
+    u8* rec;
     s32 i;
+    HUDKeyList* keys;
     s32 m;
 
     if (path != NULL) {
