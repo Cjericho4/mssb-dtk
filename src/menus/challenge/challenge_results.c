@@ -203,10 +203,10 @@ void fn_2_4CB94(void) {
 void fn_2_4C9C4(void) {
     ChallengeState *challenge = challengeState;
 
-    g_d_GameSettings._35 = 0;
     g_d_GameSettings.GameModeSelected = GAME_TYPE_MINIGAMES;
     g_d_GameSettings.exhibitionMatchInd = FALSE;
     g_d_GameSettings._33 = lbl_2_data_2E64[challenge->_4420[0]];
+    g_d_GameSettings._35 = 0;
     g_d_GameSettings._36 = challenge->captainCharID;
     g_d_GameSettings.challengeDifficulty = challenge->difficulty;
     g_d_GameSettings.bJMatchRelated = challenge->_4416[2];
