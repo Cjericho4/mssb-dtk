@@ -1071,11 +1071,11 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
     s32 segments;
     u32 columns;
     s32 step;
-    s16 angle;
     s32 j;
     s32 k;
     u32 vtx;
     u32 pt;
+    s16 angle;
     s32 c;
     f32 sn;
     f32 f;
@@ -1189,11 +1189,11 @@ void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
     s32 segments;
     u32 columns;
     s32 step;
-    s16 angle;
     s32 j;
     s32 k;
     u32 vtx;
     u32 pt;
+    s16 angle;
     s32 c;
     f32 sn;
     f32 f;
