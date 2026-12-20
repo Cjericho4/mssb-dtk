@@ -26,7 +26,7 @@ You need your own copy of the game in `orig/GYQE01` (see [README.md](README.md))
 
 - Never commit game assets, or anything from `orig/` or `build/`.
 - A change must not lower any other function's score. A header edit can break a file that already matches, so rebuild everything after one.
-- No new `#pragma`, `asm` or per-file compiler flag to force a match. `docs/agents/match.md` has the one exception.
+- No new `#pragma`, `asm` or per-file compiler flag to force a match. A per-file flag that reproduces how the original file was built is allowed, with the evidence written down: for example `-common on` for a file whose globals sit in common `.bss` ([docs/common_bss.md](docs/common_bss.md)). `docs/agents/match.md` has the details and the modding-priority exception.
 - Never undo work with git (checkout, restore, stash, reset, clean): the tree may hold someone's uncommitted work.
 - Only one agent works on a source file at a time, and only one edits `splits.txt` and `symbols.txt` at a time.
 
