@@ -253,9 +253,9 @@ static inline f32 BezierAxis(f32 from, f32 to, f32 outgoing, f32 incoming, f32 t
 static inline void BezierVec(f32* result, const f32* from, const f32* to, const f32* outgoing,
                              const f32* incoming, f32 time) {
     s32 axis;
+    f32 tripleSquare;
     f32 tripleTime;
     f32 cube;
-    f32 tripleSquare;
     f32 inverseTime;
     f32 square = time * time;
 

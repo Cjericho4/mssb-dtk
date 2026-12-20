@@ -1,8 +1,8 @@
-# main/C3/anim/animPipe  (.text 99.91%, 7/8 functions matched)
+# main/C3/anim/animPipe  (.text 99.93%, 7/8 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| DoScaleAnimation | pending | 99.62 | Float register allocation in the three SlerpTrackQuat calls and the Bezier weights |
+| DoScaleAnimation | pending | 99.72 | Float registers for linear interpolation and the three SlerpTrackQuat calls |
 
 ## DoScaleAnimation
 
@@ -14,8 +14,9 @@ dead ends:
 worked:
 - Use SlerpTrackQuat for the three terminal samples. Keep SlerpQuat for Squad. The remaining register differences drop from 89 to 46.
 - Keep the time fraction by address. Cache the four target components in the dot product. A by-value call moves the angle product.
+- Declare tripleSquare before tripleTime and cube in BezierVec. This resolves all 12 coefficient differences. DoTranslationAnimation and DoEulerAnimation stay at 100%.
 
-next: Check the Bezier coefficient lifetimes separately. The opposite path needs f31 for the first product and f29 for the third. The order is currently reversed.
+next: Check the lifetime of 1.0f in the linear case. The target uses f7 and the compiler uses f6. Swapping toZ and toX cuts six differences in the scale sampler but loses six instructions in DoQuatAnimation. The opposite path needs f31 for the first product and f29 for the third. The order is currently reversed.
 
 ## Open questions
 
