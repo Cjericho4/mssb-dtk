@@ -1,20 +1,8 @@
-# menus/menus/text_42BE8  (.text 99.75%, 16/18 functions matched)
+# menus/menus/text_42BE8  (.text 99.98%, 17/18 functions matched)
 readability pass pending: fn_2_44414, fn_2_44368, fn_2_44238, fn_2_44184
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_2_44504 | pending | 99.01 | addressing of recruitmentStatus in the recruited loop (target add+lbz 0x31, ours addi+lbzx), plus register numbering |
 | fn_2_430F4 | pending | 99.52 | shownOnPauseMenu test is cmplwi in ours, extsb. in the target |
-
-## fn_2_44504
-worked:
-- phase-8 pairs written to the 0x197458 base (SORTED_KEY(m)), `i < k + 1`, the non-sentinel branch first, and LIST_A(i) re-read for the value: 99.0
-- (s32) casts on the u8 recruitment and scout bytes (the target uses cmpwi): kept
-dead ends:
-- s16 or s32 typed index macros (((s16 *)p)[0x1977A2/2 + i]) in place of byte offsets: 76.4. Only the typed index form gives addis/addi/sthx.
-- recruitmentStatus displacement forms (&tr-> form, raw byte offset, inline isRecruited): no gain
-
-- Explicit state or candidate locals with signed recruitment reads reached 98.98 at best. An int counter for the entire function also changed the sort.
-next: Keep the status displacement at +0x31 while the three unrolled bodies advance by 0x34. Check how the scratch list aliases the tracking array.
 
 ## fn_2_430F4
 worked:
@@ -26,7 +14,11 @@ dead ends:
 - Every form that emits the extsb. ((s8)x == FALSE / == 0, !(s32)(s8)x, (int)(s8)x, (char)x, (s16)(s8)x, *(s8 *)&x, FALSE == (s8)x) puts type or mode in a volatile register: at most 93.97, across all 24 declaration orders x 24 read orders and all s16/s32 widths of the four locals.
 - With the extsb. form: continue for the outer test, a tracker pointer, a row local, a display-rule pointer, nested ifs in case 21, a default case, nested type test, cast-free recruitment test, swapped compare operands: none above 93.97.
 - fn_2_44238 body variants (direct loop, if/else returns, !!count, `return count != 0`) and an s16 parameter: no gain, and the last two break fn_2_439D0/fn_2_44238.
-next: Find what else in the target has one fewer virtual register than ours, so that the extsb. form colors like the `!x` form. An s8 field read (*(s8 *)&x) behaves like the cast, so retyping the field alone is unlikely to help.
+- `shownOnPauseMenu` retyped to s8 in the header with the `!x` test: 92.18, the same as the cast.
+- With the extsb. form: each saved-lineup test spelling (`count != 0`, `> 0`, the helper without `== TRUE`, the ternary): 92.18 to 94.16. Reading mode, minStars, minLevel or type from the table at the use instead of a local: 83 to 92.
+- decomp-permuter, about 25 minutes at -j 2 from the extsb. form (base 7240): its only better candidate put a statement before the first case label, which never runs.
+- Diagnosis: with the extsb. form the starMissionRequirementsTable address (a mission-loop invariant) takes r0, which frees r11, so mode lands in r11 and r28 is not saved. In the target every volatile register is busy while mode is live, so mode gets r30.
+next: needs a fresh reader. Look for a source shape that keeps r0 free of the requirements-table address in the extsb. form.
 
 ## Unit boundary
 

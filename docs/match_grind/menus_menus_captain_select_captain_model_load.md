@@ -17,9 +17,13 @@ dead ends:
 - A two-iteration loop over the buffers: 94.1-94.4. The actorRelated prototype as u32/u8/u16/s8 parameters (tested in the header, then restored): 97.9-98.63.
 - Pragma probes (opt_propagation, opt_lifetimes, opt_dead_assignments, opt_dead_code, opt_strength_reduction, opt_loop_invariants, peephole, register_coloring, optimization_level 3) all leave the pair swapped. With scheduling off, the call is emitted as addi, li, mr, so the swap comes from the scheduler.
 - match_sweep --perm (120 declaration orders): nothing; decomp-permuter 5 minutes at -j 4: nothing below the base score.
+- `_2C` retyped as `CapBuffer *` with `&obj->_2C->effect` in the first call: same code, not kept (no other evidence for the type).
+- Counting-down two-pass loops over the buffers (`i = 1; i >= 0`, `while (i-- > 0)`, `i != -1`, `bufs[1 - i]`): 92.3 to 94.4.
+- A block local for `obj->_2C` in the first call, alone or with an entry local for the second call: 98.63; with the entry local in both buffer calls: 96.99.
+- decomp-permuter 20 more minutes at -j 2 (about 10,600 candidates, 25 minutes in total with the earlier run): nothing below the base score.
 worked:
 - Use the two buffers at offsets 0x64 and 0. The effect in each starts at +4.
-next: calls 2 and 3 share one basic block (no label between them), so the scheduler sees both; every source change tried leaves that block's DAG identical, so the cause is probably outside it. Untested: changes to the block before (the `_CC` test) that keep its code, and a long permuter run (`python3 permuter.py -j 4 --best-only ../mssb-dtk/build/.match_grind/permuter/fn_2_16A98` after setup.py).
+next: needs a fresh reader. In the first call both orders put `mr r5` before `addi r3`; in the second the target puts `addi r3, r3, 0x68` first. One reading is that MWCC emits a "complex" argument first, so the target's first argument in call 2 still held a load or other operation when the arguments were ordered. Untested: forms of the first argument that keep an operation the optimizer removes later.
 
 ## Open questions
 - Identify the animation sequence 0x6B that marks the captain preview as settled.

@@ -171,12 +171,14 @@ int countCharacterStarMissions(int charIdx) {
 }
 
 void fn_2_44504(void) {
+    s16 charID;
     s32 i;
     s32 j;
     s32 k;
     s32 m;
     s32 n;
     s32 appended;
+    ChallengeTrackingStruct *character;
 
     // List A: every candidate character, STAR_SCRATCH_SENTINEL for an empty slot.
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
@@ -190,7 +192,8 @@ void fn_2_44504(void) {
     n = challenge_countRecruitedCharacters();
     k = 0;
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
-        if ((s32)(&challengeState->characters[i])->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED &&
+        character = &challengeState->characters[i];
+        if ((s32)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED &&
             i != challengeCaptainCharIDs[challengeState->captain]) {
             LIST_A(k) = i;
             k++;
@@ -200,8 +203,9 @@ void fn_2_44504(void) {
     appended = 0;
     for (j = 0; j < (s32)ARRAY_COUNT(challengeState->savedLineup); j++) {
         if (n + appended < 0x20) {
-            s16 charID = challengeState->savedLineup[j].charID;
-            if (challengeState->characters[charID].variantClassification == CHARACTER_VARIANT_CLASSIFICATION_SECONDARY_VARIANT) {
+            charID = challengeState->savedLineup[j].charID;
+            character = &challengeState->characters[charID];
+            if (character->variantClassification == CHARACTER_VARIANT_CLASSIFICATION_SECONDARY_VARIANT) {
                 LIST_A(k) = charID;
                 k++;
                 appended++;
@@ -211,9 +215,8 @@ void fn_2_44504(void) {
     // Entries whose scout flag record has _2 == 4 move to list C.
     m = 0;
     for (i = 0; i < k; i++) {
-        s16 v = LIST_A(i);
-        if (v != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[v].scoutFlagPointer->_2 == 4) {
-            LIST_C(m) = v;
+        if (LIST_A(i) != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[LIST_A(i)].scoutFlagPointer->_2 == 4) {
+            LIST_C(m) = LIST_A(i);
             m++;
             LIST_A(i) = STAR_SCRATCH_SENTINEL;
         }
@@ -222,9 +225,8 @@ void fn_2_44504(void) {
     if (n >= 10) {
         m = 0;
         for (i = 0; i < k; i++) {
-            s16 v = LIST_A(i);
-            if (v != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[v].scoutFlagPointer->_3 == 1) {
-                LIST_B(m) = v;
+            if (LIST_A(i) != STAR_SCRATCH_SENTINEL && (s32)challengeState->characters[LIST_A(i)].scoutFlagPointer->_3 == 1) {
+                LIST_B(m) = LIST_A(i);
                 m++;
                 LIST_A(i) = STAR_SCRATCH_SENTINEL;
             }
@@ -235,16 +237,14 @@ void fn_2_44504(void) {
         PAIR_KEY(i) = STAR_SCRATCH_SENTINEL;
         PAIR_VALUE(i) = STAR_SCRATCH_SENTINEL;
     }
-    m = 0;
     for (i = 0; i < k + 1; i++) {
         if (LIST_A(i) != STAR_SCRATCH_SENTINEL) {
-            SORTED_KEY(m) = (s8)challengeState->characters[LIST_A(i)].scoutFlagPointer->_2;
-            SORTED_VALUE(m) = LIST_A(i);
+            SORTED_KEY(i) = (s8)challengeState->characters[LIST_A(i)].scoutFlagPointer->_2;
+            SORTED_VALUE(i) = LIST_A(i);
         } else {
-            SORTED_KEY(m) = STAR_SCRATCH_SENTINEL;
-            SORTED_VALUE(m) = STAR_SCRATCH_SENTINEL;
+            SORTED_KEY(i) = STAR_SCRATCH_SENTINEL;
+            SORTED_VALUE(i) = STAR_SCRATCH_SENTINEL;
         }
-        m++;
     }
     sortEntriesByKey((SortEntry *)(menuWork + 0x197450));
     for (i = 0; i < NUM_CHOOSABLE_CHARACTERS; i++) {
