@@ -14,7 +14,11 @@ dead ends:
 - Every form that emits the extsb. ((s8)x == FALSE / == 0, !(s32)(s8)x, (int)(s8)x, (char)x, (s16)(s8)x, *(s8 *)&x, FALSE == (s8)x) puts type or mode in a volatile register: at most 93.97, across all 24 declaration orders x 24 read orders and all s16/s32 widths of the four locals.
 - With the extsb. form: continue for the outer test, a tracker pointer, a row local, a display-rule pointer, nested ifs in case 21, a default case, nested type test, cast-free recruitment test, swapped compare operands: none above 93.97.
 - fn_2_44238 body variants (direct loop, if/else returns, !!count, `return count != 0`) and an s16 parameter: no gain, and the last two break fn_2_439D0/fn_2_44238.
-next: Find what else in the target has one fewer virtual register than ours, so that the extsb. form colors like the `!x` form. An s8 field read (*(s8 *)&x) behaves like the cast, so retyping the field alone is unlikely to help.
+- `shownOnPauseMenu` retyped to s8 in the header with the `!x` test: 92.18, the same as the cast.
+- With the extsb. form: each saved-lineup test spelling (`count != 0`, `> 0`, the helper without `== TRUE`, the ternary): 92.18 to 94.16. Reading mode, minStars, minLevel or type from the table at the use instead of a local: 83 to 92.
+- decomp-permuter, about 25 minutes at -j 2 from the extsb. form (base 7240): its only better candidate put a statement before the first case label, which never runs.
+- Diagnosis: with the extsb. form the starMissionRequirementsTable address (a mission-loop invariant) takes r0, which frees r11, so mode lands in r11 and r28 is not saved. In the target every volatile register is busy while mode is live, so mode gets r30.
+next: needs a fresh reader. Look for a source shape that keeps r0 free of the requirements-table address in the extsb. form.
 
 ## Unit boundary
 
