@@ -1,25 +1,11 @@
-# game/game/camera/camera_script  (.text 99.61%, 49/54 functions matched)
+# game/game/camera/camera_script  (.text 99.79%, 51/54 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_3_101CC4 | pending | 99.48 | Inlined filter and rotation registers |
-| fn_3_1000D8 | pending | 99.43 | Inlined filter and rotation registers |
 | fn_3_FDB30 | pending | 99.71 | Initialisation and captain lookup registers |
 | fn_3_FCF24 | pending | 94.80 | ctx and the unkStructPtr address swap r3/r4; branch 2 loads -1.0f through addi and swaps the w1/w2 FPRs |
 | fn_3_FCE38 | pending | 98.33 | ctx/count register swap; second loop does not reuse the offset register |
-
-## fn_3_101CC4
-dead ends:
-- Splitting yaw and pitch into scalars, folding the trigonometry or offsets, and expanding position and view filters did not improve the pair.
-- The pitch sine declared before the cosines: under 0.01 higher. Not in the source.
-next: Compare the filter distance lifetime across the inlined calls. The target keeps it in f28.
-
-## fn_3_1000D8
-dead ends:
-- Splitting yaw and pitch into scalars, folding the trigonometry or offsets, and expanding position and view filters did not improve the pair.
-- The pitch sine declared before the cosines: under 0.01 higher. Not in the source.
-next: Compare the filter distance lifetime across the inlined calls. The target keeps it in f28.
 
 ## fn_3_FDB30
 dead ends:

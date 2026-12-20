@@ -59,6 +59,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Long sum adds its first term last → put the constant or pointer first in the sum
 - Strength-reduced walk pointer gets the lowest saved register, target gives it r31 → cast the scene local inside the loop
 - Equal call argument kept in a saved register across two calls, target recomputes it → give one copy other signedness
+- Two floating-point values swap registers in sibling cases → cache one operand inside the subtraction
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
@@ -307,3 +308,7 @@ seen: main/main/frontend/game_setup_screen
 ### Saved-register rotation from a long-lived cached local → read the global directly in one branch
 characterSelectBPress cached `Static_Stats_Tables.captainSelectedID[port]` in `cap` and used it again in a late branch, so `cap` lived across most of the function and pushed `port` out of r31. Reading the global directly in that branch shortened `cap`'s live range and fixed the whole rotation (98.67 to 99.67). When a rotation survives every declaration order, look for a cached value whose last use is far from its others.
 seen: menus/menus/character_select/character_select
+
+### Two floating-point values swap registers in sibling cases → cache one operand inside the subtraction
+In cases 5 and 7 of `fn_3_1000D8` and `fn_3_101CC4`, the target keeps the depth in f3 and the contact X coordinate in f4. Use `stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;`. Reuse `hitX` in the projection. A separate assignment to `hitX` leaves seven instruction differences per case. Compare each case independently. A candidate can fix one pair and move a different pair.
+seen: game/game/camera/camera_script
