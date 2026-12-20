@@ -9,7 +9,7 @@ readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC,
 | triggerDefaultHUDAction | pending | 91.93 | target spills `mtx` to the stack; ours keeps it in r14 |
 | fn_8000D8A4 | pending | 98.03 | saved-register numbering; segment count loaded through r0 and copied |
 | fn_8000DC9C | pending | 99.63 | same as fn_8000D8A4 |
-| fn_8000E2D4 | pending | 87.58 | the first two points: matrix rows loaded 1, 2, 0 where the target goes 0, 1, 2; angle and counter registers swapped |
+| fn_8000E2D4 | pending | 98.30 | registers |
 
 The three element updaters share one skeleton (key search, then parts from last to second) and the `modulateColors` inline. A change to that inline moves all three, so measure all three.
 
@@ -64,11 +64,12 @@ next: same as fn_8000D8A4.
 worked:
 - Ported from nlopez99/mssb-decomp (src/static/static_8000BA3C.c): `Vec center, pt` with a `MultVecRound` inline (the old w0/w1 are the never-set `z` of each Vec), the loop indexing `verts[i]` and `colors[i]` from the top down (80.61 to 87.50).
 - `MultVecRound(&center)` before pt is set (87.58).
+- Parameters typed `Mtx mtx, UIDrawBlock* block` in place of `void*` and a cast local: the matrix rows load in the target's order (98.30). The same retyping in fn_8000D8A4 and fn_8000DC9C changes nothing there.
 dead ends:
 - (old draft, before the port) zero-fill as count-up `for` or do/while: only the count-down `for` with a walking pointer is exact.
 - MultVecRound writing `dst->x = (s32)(...)` directly, or each result stored before the next is computed: 57.01. Separate declarations or the src fields read into locals first: no change.
 - Caller orders: angle first or last, pt.y before pt.x: no change; center.y before center.x 85.81; step before colors[1] 86.20.
-next: the target loads the matrix row by row (0, 1, 2) for both points and finishes verts[0] before pt; ours starts with row 1. Try the permuter.
+next: permuter.
 
 ## Open questions
 - `fn_8000E2D4` reads `center.z` and `pt.z` before any write. The source keeps them unset, as the original game does.

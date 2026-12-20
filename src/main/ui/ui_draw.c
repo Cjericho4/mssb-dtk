@@ -388,7 +388,7 @@ extern Mtx lbl_800E65D0;
 
 void fn_8000E030(u8* sprite, Mtx a, Mtx b);
 void fn_8000E030(u8* sprite, Mtx a, Mtx b);
-void fn_8000D8A4(u8* sprite, Mtx a, Mtx b);
+void fn_8000D8A4(u8* sprite, Mtx mtx, UIDrawBlock* block);
 void fn_800B117C(u8 flag);
 void fn_800B1188(void);
 
@@ -626,7 +626,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                             if (0.0f == block.discRadius) {
                                 fn_8000E030((u8*)from, m1, (MtxPtr)&block);
                             } else {
-                                fn_8000D8A4((u8*)from, m1, (MtxPtr)&block);
+                                fn_8000D8A4((u8*)from, m1, &block);
                             }
                         }
                         break;
@@ -807,8 +807,8 @@ typedef struct UIAnimPart {
 
 
 void fn_8000E7BC(UIAnimRecord* rec, void* mtxA, void* block, u32 arg4);
-void fn_8000E2D4(UIAnimRecord* rec, void* mtxA, void* block);
-void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* block);
+void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block);
+void fn_8000DC9C(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block);
 void fn_8000EC0C(UIAnimRecord* rec, TextureHeader* textures, void* mtxA, void* block, u32 arg4);
 
 s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5,
@@ -1056,8 +1056,7 @@ static void SetVertexPos(SpriteVertex* vtx, const f32* corner) {
 void drawSpriteFan(void* vtx, s32 count);
 void DrawNullSprite(void* vtx, s32 count);
 
-void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
-    UIDrawBlock* block = (UIDrawBlock*)blockMtx;
+void fn_8000D8A4(u8* sprite, Mtx mtx, UIDrawBlock* block) {
     SpriteVertex verts[516];
     f32 arrB[257][3];
     f32 arrA[257][3];
@@ -1174,8 +1173,7 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
     DrawNullSprite(verts, columns);
 }
 
-void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
-    UIDrawBlock* block = (UIDrawBlock*)blockArg;
+void fn_8000DC9C(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     SpriteVertex verts[516];
     f32 arrB[257][3];
     f32 arrA[257][3];
@@ -1205,7 +1203,7 @@ void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
         }
     }
 
-    PSMTXCopy((f32(*)[4])mtxA, m);
+    PSMTXCopy(mtx, m);
     if (block->discRadius > 128.0f) {
         v[1] = 128.0f;
         colorB = block->colors[1].rgba;
@@ -1368,8 +1366,7 @@ static inline void MultVecRound(Mtx m, Vec* src, Vec* dst) {
     dst->z = z;
 }
 
-void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
-    UIDrawBlock* block = (UIDrawBlock*)blockArg;
+void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     Vec verts[257];
     u32 colors[257];
     Vec center;
@@ -1398,12 +1395,12 @@ void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
     angle = 0;
     center.x = 128 - rec->pivot.x;
     center.y = 128 - rec->pivot.y;
-    MultVecRound(mtxArg, &center, &verts[0]);
+    MultVecRound(mtx, &center, &verts[0]);
     pt.x = 128.0f + center.x;
     pt.y = 128.0f + center.y;
     colors[1] = block->colors[1].rgba;
     step = 0x10000 / block->discSegments;
-    MultVecRound(mtxArg, &pt, &verts[1]);
+    MultVecRound(mtx, &pt, &verts[1]);
     n = block->discSegments;
     if (n != block->discArcSegments) {
         n = block->discArcSegments + 1;
@@ -1415,7 +1412,7 @@ void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
         s = sin(a);
         pt.x = 128.0f * (f32)cos(a) + center.x;
         pt.y = 128.0f * s + center.y;
-        MultVecRound(mtxArg, &pt, &verts[i]);
+        MultVecRound(mtx, &pt, &verts[i]);
         colors[i] = block->colors[1].rgba;
     } while (--i != 0);
     if (block->discSegments == block->discArcSegments) {
