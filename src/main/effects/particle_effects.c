@@ -317,7 +317,7 @@ typedef struct ParticleSortEntry {
 } ParticleSortEntry;
 
 static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
-    s32 n;
+    u32 n;
     u8* buf;
     u8* cursor;
     u8* node;
@@ -327,8 +327,8 @@ static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
 
     i = 0;
     n = count;
-    if (count != 0) {
-        buf = _OSAllocFromHeap(0x20, count * 16);
+    if ((s32)n != 0) {
+        buf = _OSAllocFromHeap(0x20, (int)count * 16);
         node = head;
         cursor = buf;
         while (node != NULL) {
@@ -1305,7 +1305,8 @@ s32 compareParticleZ(const f32* a, const f32* b) {
 }
 
 void* fn_80031F34(void* head, s32 count) {
-    return sortNodesByDepth(head, count, particleView);
+    int n = count;
+    return sortNodesByDepth(head, n, particleView);
 }
 
 void fn_80031CA4(s32 arg0, u8* arg1) {
@@ -2760,21 +2761,20 @@ void fn_8002B400(u8* group, u8* desc, Vec* src) {
 }
 
 BOOL fn_8002B014(u8* group) {
+    u32 count;
+    s32 alive = 0;
     u8* node;
     u8** link;
-    u8* removedHead;
-    u8* removedTail;
     u8* tail;
-    s32 alive = 0;
-    u32 count;
+    u8* removedTail;
+    u8* removedHead;
 
     count = *(u16*)(group + 0x14) & 0xFFF;
     if (count != 0) {
         node = fn_80031F34(*(u8**)(group + 0xC), *(u16*)(group + 0x14) & 0xFFF);
         *(u8**)(group + 0xC) = node;
+        removedHead = removedTail = NULL;
         link = (u8**)(group + 0xC);
-        removedHead = NULL;
-        removedTail = NULL;
         do {
             if (*(s16*)(node + 0x4A) != 0) {
                 if (*(s16*)(node + 0x48) <= 0) {
