@@ -1243,13 +1243,18 @@ void freeMenuModelData(void) {
 
 // .text:0x00047540 size:0x23C mapped:0x806865D4
 void fn_2_47540(void) {
-    u32 max1 = 0;
+    u32 max2;
+    u32 max1;
+    u32 max3;
+    u32 max0;
     s32 i;
-    u32 max0 = 0;
-    u32 max3 = 0;
-    u32 max2 = 0;
     u32 size;
     u8 *buf;
+
+    max1 = 0;
+    max0 = 0;
+    max3 = 0;
+    max2 = 0;
 
     for (i = 0; i < 4; i++) {
         size = CharacterCaptainSelectModelFiles_text42BE8[i * 19 + 4].flagsAndSize & 0x0FFFFFFF;
@@ -1269,14 +1274,11 @@ void fn_2_47540(void) {
             max0 = size;
         }
     }
-    max3 = OSRoundUp32B(max3);
-    max1 = OSRoundUp32B(max1);
-    max2 = OSRoundUp32B(max2);
-    max0 = OSRoundUp32B(max0);
-    hugeAnimStruct._2C94[1] = max2;
-    hugeAnimStruct._2C94[0] = max1;
-    hugeAnimStruct._2C94[2] = max3;
-    hugeAnimStruct._2C90 = max0;
+
+    hugeAnimStruct._2C94[1] = max2 = OSRoundUp32B(max2);
+    hugeAnimStruct._2C94[0] = max1 = OSRoundUp32B(max1);
+    hugeAnimStruct._2C94[2] = max3 = OSRoundUp32B(max3);
+    hugeAnimStruct._2C90 = max0 = OSRoundUp32B(max0);
     buf = _OSAllocFromHeap(0x20, (max2 + max1 + max3 + max0) * 4);
     hugeAnimStruct.animBank = buf;
     for (i = 0; i < 4; i++) {
