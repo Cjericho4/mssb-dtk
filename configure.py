@@ -703,7 +703,7 @@ config.libs = [
             Object(Matching, "main/graphics/camera_projection.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/frontend/menu_header.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/frontend/menu_state.c"),
-            Object(NonMatching, "main/frontend/game_setup_screen.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "main/frontend/game_setup_screen.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/frontend/menu_numbers.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/team_management/star_progression_menu.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/team_management/challenge_star_menu1.c", extra_cflags=["-cpp_exceptions on"]),
