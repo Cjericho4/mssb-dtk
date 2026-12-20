@@ -564,19 +564,17 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
 
                     switch (frames[0].mode) {
                     case 1: {
-                        f32 lo = 0.0f;
-                        f32 hi = 256.0f;
-
-                        quad[0] = lo;
-                        quad[1] = lo;
-                        quad[2] = hi;
-                        quad[3] = lo;
-                        quad[4] = lo;
-                        quad[5] = hi;
-                        quad[6] = hi;
-                        quad[7] = hi;
+                        quad[0] = 0.0f;
+                        quad[1] = 0.0f;
+                        quad[6] = 256.0f;
+                        quad[7] = 256.0f;
+                        quad[2] = 256.0f;
+                        quad[3] = 0.0f;
+                        quad[4] = 0.0f;
+                        quad[5] = 256.0f;
                         AddVec2iToQuad(quad, m1, (s32*)&block);
 
+                        HUD_SPRITE->b7E = 0;
                         HUD_SPRITE->v00 = quad[0];
                         HUD_SPRITE->v04 = quad[1];
                         HUD_SPRITE->v08 = quad[2];
@@ -589,12 +587,11 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                         HUD_SPRITE->v3C = quad[8];
                         HUD_SPRITE->v40 = quad[9];
                         HUD_SPRITE->v44 = quad[10];
-                        HUD_SPRITE->w0C = block.colors[0].rgba;
-                        HUD_SPRITE->w34 = block.colors[2].rgba;
-                        HUD_SPRITE->w20 = block.colors[3].rgba;
-                        HUD_SPRITE->w48 = block.colors[1].rgba;
                         HUD_SPRITE->h7C = arg4 | frames[0].flag20;
-                        HUD_SPRITE->b7E = 0;
+                        HUD_SPRITE->w0C = block.colors[0].rgba;
+                        HUD_SPRITE->w20 = block.colors[3].rgba;
+                        HUD_SPRITE->w34 = block.colors[2].rgba;
+                        HUD_SPRITE->w48 = block.colors[1].rgba;
                         drawIt = 1;
                         if (frames[0].useCallback && HUD_SPRITE->callback != NULL) {
                             drawIt = HUD_SPRITE->callback(HUD_SPRITE);
