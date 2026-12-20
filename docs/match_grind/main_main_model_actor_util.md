@@ -1,9 +1,9 @@
-# main/main/model/actor_util  (.text 96.42%, 7/8 functions matched)
+# main/main/model/actor_util  (.text 97.84%, 7/8 functions matched)
 readability pass pending: ACTActorRelated, fn_80026130
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_80024FA4 | pending | 94.35 | callee-saved numbering and spill-slot order (hold is at 0x68 in the target, 0x7c in ours); `size` local kept in a register, target stores it at each switch arm |
+| fn_80024FA4 | pending | 96.59 | callee-saved numbering and spill-slot order (the target has hold at 0x68, mode at 0x70, size at 0x88); one zero for both no-extra stores; u16 key index and signed `next` |
 
 ## fn_80024FA4
 dead ends:
@@ -22,8 +22,10 @@ worked:
 - The two NULL tests as one `if (set == NULL || set->entries == NULL) return;`: the target's `bne body; b end` (91.55 to 91.73).
 - The current key read as `keys[ctl->s0C]` at each use, with idx kept for the compare and for `idx + 1` (91.73 to 92.04). `keys[(u16)idx]` at every use 91.90, at the first use only 91.92; an s32 next with any of these 91.67 to 91.82; next from `ctl->s0C + 1` or a u16 count: same; an s32 idx 91.67.
 - nodes, extraPtr and extraVal declared in two other orders, the two zero assignments chained, swapped or copied from one another: same code. A u16 idx 91.54, an s32 next 91.13, both 91.44.
-- On the signed-`j` form: an s32 `next` (93.88), `keys[(u16)idx]` at the first use (93.94), both (94.13). The target does have `clrlslwi r7, r4, 16, 2` for the current key and `cmpw` for `next` against the count, so these are right in isolation; they move the allocation the wrong way.
-next: the three span loops now have the target's instructions. What is left is allocation: the target keeps set in r22 and ctl in r23 (ours r18 and r19), puts hold at 0x68(r1), extraVal at 0x90 and nodes at 0x8c (ours 0x7c, 0x80, 0x84), and in the no-extra branch stores one zero to both slots. The target stores the stack `size` (0x88(r1)) at every switch arm; ours keeps it in a register. Retry the s32 `next` and u16 index after the spill order is fixed.
+- Behaviour fix: the flush size is set only inside the kind switch (`elems = hi * lo;` first, then `size = elems * ...` in each case). The target stores the product to the stack slot of `size` in every case and loads the slot for DCFlushRangeNoSync, so for a kind of 8 or more it passes the size left by the previous record; ours passed `hi * lo` (94.35 -> 96.05). `... * elems` scores 96.00.
+- The entry search reads `set->entries[e]` directly, with no `entries` local: the target then reads the kind byte with `lbzx` from the entries base and its own offset counter, as ours now does (96.05 -> 96.59). The hoisted local, which earlier forms needed, folds the kind read into the index pointer.
+- On the current form: an s32 `next` (96.13), `keys[(u16)idx]` at the first use (96.31), both (96.38); the two zero stores swapped, chained either way or copied from one another (same code). The target does have `clrlslwi r7, r4, 16, 2` for the current key and `cmpw` for `next` against the count, so these are right in isolation; they move the allocation the wrong way.
+next: apart from three small items (one `li` for the two zero stores, `clrlslwi` for the current key index, `cmpw` for `next`), every remaining row is a register or spill-slot number. The target's slots: hold 0x68, mode 0x70, 0x74 the group counter, size 0x88, nodes 0x8c, extraVal 0x90; ours puts size at 0x68 and hold at 0x80, so the spill order is reversed for those two. Declaration order of the spilled locals is the first thing to try, then the s32 `next` and u16 index again.
 
 ## Open questions
 - lbl_803CC5B0 (0), 5B4 (1), 5BC (2^24) and 5C0 (2^16) are still extern. lbl_803CC5B8 is 100.0f. Defining them as const f32 would fix .sdata2, but it changes the literal pool order of the compiler-made magic doubles.

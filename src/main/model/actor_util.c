@@ -195,7 +195,6 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     ActMorphGroup* grp;
     ActMorphRecord* rec;
     ActMorphEntry* ent;
-    ActMorphEntry* entries;
     s32 comps;
     s32 elemSize;
     u8* dst;
@@ -203,6 +202,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     u8* srcB;
     u32 data;
     u32 size;
+    u32 elems;
 
     if (set == NULL || set->entries == NULL) {
         return;
@@ -313,10 +313,9 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                 continue;
             }
             ent = NULL;
-            entries = set->entries;
             do {
-                if (rec->id == entries[e].index && rec->kind == entries[e].kind) {
-                    ent = &entries[e];
+                if (rec->id == set->entries[e].index && rec->kind == set->entries[e].kind) {
+                    ent = &set->entries[e];
                     break;
                 }
                 e++;
@@ -395,13 +394,13 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                 }
             }
 
-            size = ent->hi * ent->lo;
+            elems = ent->hi * ent->lo;
             rec = (ActMorphRecord*)((u8*)rec + grp->recordStride);
             switch (ent->kind) {
             case 0: {
                 ActorBindNode* nd = &nodes[ent->index];
                 data = nd->value;
-                size *= nd->size;
+                size = elems * nd->size;
                 break;
             }
             case 1: {
@@ -412,19 +411,19 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                     a = skel->entries[ent->index].targets->a;
                     data = *a;
                 }
-                size *= *(u16*)((u8*)skel->entries[ent->index].targets->a + 4);
+                size = elems * *(u16*)((u8*)skel->entries[ent->index].targets->a + 4);
                 break;
             }
             case 2: {
                 u32* d = skel->entries[ent->index].targets->d;
                 data = *d;
-                size *= *(u16*)((u8*)d + 4);
+                size = elems * *(u16*)((u8*)d + 4);
                 break;
             }
             case 3: {
                 u32* b = skel->entries[ent->index].targets->b;
                 data = *b;
-                size *= *(u16*)((u8*)b + 4);
+                size = elems * *(u16*)((u8*)b + 4);
                 break;
             }
             case 4:
@@ -433,7 +432,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
             case 7: {
                 ActorBindSubTarget* c = &skel->entries[ent->index].targets->c[ent->kind - 4];
                 data = c->value;
-                size *= c->size;
+                size = elems * c->size;
                 break;
             }
             }
