@@ -18,6 +18,7 @@ Float problems where our instructions differ from the target in operand order, f
 - Double literal in float math or pool mismatch → add the f suffix, spell the value the pool shows
 - Extra double fsub or frsp → drop the (f64) cast and use an f32 operand
 - Int cast reused in several multiplies → write each product with its own cast
+- Target runs all three fctiwz of a point before any store → round into `s32` locals, then store them
 - Float literal operand commuted or loaded through addi → put the constant in an f32 local
 - Float expression order or FPR numbering differs → split into separate statements
 - Chained a = b = K gives one lfs → keep the chained initializer
@@ -157,3 +158,7 @@ seen: main/main/model/body_physics
 ### Target has `fmuls f1, f1, f0; fctiwz f0, f1`, ours `fmuls f0` / `fctiwz f0, f0` → convert into an f32 local, then `*=` it
 `lo + (s32)((f32)diff * mult)` put the product in a fresh FPR. `f32 x = hi - lo; x *= mult; value = lo + (s32)x;` keeps the product in the conversion's register. The same change also fixed a swap of two hoisted loop-invariant GPRs (r4/r5) that ~40 loop and declaration respellings had not moved: initFielders and resetInMemFielders 94.21/94.42 to 100. `x = diff; x *= mult` also matched; `x = diff;` followed by `(s32)(x * mult)` did not.
 seen: game/game/fielding/fielder
+
+### Target runs all three fctiwz of a point before any store → round into `s32` locals, then store them
+fn_8000E2D4 rounds each transformed point to whole units. `pts[0].x = (s32)(...)` per component converted and stored one component at a time. The target computes x, y and z, runs the three `fctiwz`, then converts each back and stores. `x = ...; y = ...; z = ...;` into `s32` locals, then `pts[0].x = x;` and so on, gave that order (47.42 to 70.91).
+seen: main/main/ui/ui_draw
