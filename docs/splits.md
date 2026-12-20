@@ -837,6 +837,12 @@ that sit at its end; the binary carries no file name for it.
 | `.sbss` | `0x803CBC70-0x803CBC90` | unowned (`lbl_803CBC70-lbl_803CBC84`) |
 | `.sdata2` | `0x803CC5F0-0x803CC6E8` | unowned (50 literals) |
 
+The list head at `0x803CBC84` holds two pointers. The initialization stores
+clear offsets 0 and 4. The list traversal reads the second pointer.
+The last four bytes before `diskReadState` at `0x803CBC90` align the next
+section. An eight-byte symbol matches the .sbss object and preserves all
+addresses in a test link. The section boundaries stay the same.
+
 Evidence:
 
 - **One `.sdata2` pool, no duplicates.** `0x803CC5F0-0x803CC6E8` is read by

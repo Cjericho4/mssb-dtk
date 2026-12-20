@@ -827,14 +827,15 @@ void fn_3_EC804(void) {
 // .text:0x000EC014 size:0x7F0
 void fn_3_EC014(void) {
     MinigameHudScene* scene = (MinigameHudScene*)currentDrawingItem;
+    u32* sound = &((MinigameHudScene*)currentDrawingItem)->sndHandle;
     u32 i;
     u32 count;
 
     if (animRelated[0x96] != 0 || g_GameLogic.gameStatus == GAME_STATUS_TRANSITION || scene->state == 7) {
-        if (scene->state != 0 && scene->sndHandle != SND_ID_ERROR) {
-            sndFXKeyOff(scene->sndHandle);
-            sndFXCtrl(scene->sndHandle, 7, 0);
-            scene->sndHandle = SND_ID_ERROR;
+        if (scene->state != 0 && *sound != SND_ID_ERROR) {
+            sndFXKeyOff(*sound);
+            sndFXCtrl(*sound, 7, 0);
+            *sound = SND_ID_ERROR;
         }
         removeGraphicsElementFromScene((DrawingSceneStruct*)scene);
         removeCurrentDrawingItem();
@@ -853,7 +854,7 @@ void fn_3_EC014(void) {
                 g_Minigame.toyField_reelHudStage[i] = 0;
                 i++;
             } while (i < 3);
-            scene->sndHandle = SND_ID_ERROR;
+            *sound = SND_ID_ERROR;
             scene->state = 1;
             break;
         case 1:
@@ -865,7 +866,7 @@ void fn_3_EC014(void) {
                 } while (i < 3);
                 OFFSCREEN_RECORD(scene, 13)->playMode = UI_PLAY_FORWARD;
                 OFFSCREEN_RECORD(scene, 14)->playMode = UI_PLAY_FORWARD;
-                scene->sndHandle = toyFieldPlayHazardSound(2, 4);
+                *sound = toyFieldPlayHazardSound(2, 4);
                 scene->state = 2;
             }
             break;
@@ -898,9 +899,9 @@ void fn_3_EC014(void) {
                                 g_Minigame.toyField_reelState[i] = 3;
                                 toyFieldPlayHazardSound(3, 6);
                                 if (i == 2) {
-                                    sndFXKeyOff(scene->sndHandle);
-                                    sndFXCtrl(scene->sndHandle, 7, 0);
-                                    scene->sndHandle = SND_ID_ERROR;
+                                    sndFXKeyOff(*sound);
+                                    sndFXCtrl(*sound, 7, 0);
+                                    *sound = SND_ID_ERROR;
                                 }
                                 g_Minigame.toyField_reelHudStage[i] = 3;
                             }
