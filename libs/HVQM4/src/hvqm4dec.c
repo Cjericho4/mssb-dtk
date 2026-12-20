@@ -1351,11 +1351,11 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, u8* base
     for (i = 0; i < 16; i++) {
         acc[i] = dc + contrast * diff[i] + acc[i];
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 16; i += 4) {
         u32 j;
 
         for (j = 0; j < 4; j++) {
-            dst[j] = tbl[pred[i * 4 + j] + (acc[i * 4 + j] >> shift) + 0x80];
+            dst[j] = tbl[pred[i + j] + (acc[i + j] >> shift) + 0x80];
         }
         dst += stride;
     }

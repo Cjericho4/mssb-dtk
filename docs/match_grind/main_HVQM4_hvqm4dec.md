@@ -1,4 +1,4 @@
-# main/HVQM4/hvqm4dec  (.text 99.07%, 28/33 functions matched)
+# main/HVQM4/hvqm4dec  (.text 99.22%, 28/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -12,7 +12,7 @@ they are not the original names.
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800DFDD4 | pending | 96.62 | Header sample insert form; target hoists `channels - 8` into r10 |
-| fn_800E3860 | pending | 94.36 | Final store loop: target unrolls 2 rows per pass and indexes acc[i*4+1..3] with lwzx |
+| fn_800E3860 | pending | 96.93 | Frame 0x110 vs 0x100; the store loop's first column reads through an acc pointer set before the sum loop, ours through an offset counter |
 | fn_800E3E3C | pending | 92.47 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
 | fn_800E423C | pending | 98.48 | First tag bit: the target keeps the flag (and the shared constant 1) in its spill slot |
 | fn_800E46D4 | pending | 97.02 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above |
@@ -48,9 +48,25 @@ worked:
 - Summed mean; unrolled diff/min/max pass; locals for shift and escape bounds; readEscaped; `mean` declared last
   (45 -> 93.77).
 - Store loop as nested `i`/`j` loops (u32 j) indexing pred/acc with `i * 4 + j` (93.77 -> 94.36).
+- Outer loop stepping the index (`for (i = 0; i < 16; i += 4)`, `pred[i + j]` / `acc[i + j]`): pred becomes one
+  pointer walked by 8 per pass with offsets 0..7 and the index counter steps by 8, as in the target
+  (94.36 -> 96.93). `(i << 2) + j` with `i < 4` gives the same code.
 dead ends:
 - Store-loop spellings (counters, row loops, sub-pointers, a storeBlock inline at 93.83 that still folds the indices).
 - Nested loops with s32 j (93.26) or `dst[i * stride + j]` (88.9); match_sweep (once, nothing).
+- The four stores written out per row, with `i += 4` or `i * 4`, u32 or s32 index, `1 + i`, `(s32)i + 1`: the
+  frame becomes 0x100 like the target, but every acc read folds to `lwz n(r5)`; the target keeps `lwzx` for
+  columns 1 to 3 (91.6 to 94.9).
+- s32 or int index with s32 or u32 j (93.9 to 96.3); u8 or u16 (85.6); inner do/while (83.3); outer do/while
+  (87.3); `*dst++` (95.5); the index advanced inside the inner loop (86.8, 93.3); j at function scope (same).
+- The diff/min/max pass as a loop: not fully unrolled (70.2).
+- GC/1.1 and 1.2.5n give the same code for this function; 1.3 and 1.3.2 break the unit.
+next: the target sets r5 to acc before the sum loop (`addi r5, r1, 0x88`, `addi r4, r5, 0`), leaves it alone
+  there, then reads column 0 with `lwz 0(r5)` / `lwz 0x10(r5)` and steps it by 0x20, while columns 1 to 3 use a
+  fresh acc base with `(i + n) << 2`. A probe with `p = acc;` before the sum loop, `dst[0]` read through `*p`,
+  the inner loop from `j = 1` and `p += 4` gives exactly that (98.59; only r5/r6 swapped and the frame left), but
+  nobody would write the loop that way. Find the natural form that makes column 0 a pointer; then the frame
+  (ours has 0xC more below diff) and `mr r31, r30` for `min = max = diff[0]` (ours `addi r31, r30, 0`).
 
 ## fn_800E3E3C
 worked:
