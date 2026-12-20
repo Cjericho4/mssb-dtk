@@ -1,4 +1,4 @@
-# main/main/model/model  (unit 99.76%, .text 99.76%, 104/108 functions matched)
+# main/main/model/model  (unit 99.79%, .text 99.79%, 105/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
 applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
@@ -7,8 +7,7 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 | function | status | pct | what is left |
 |---|---|---|---|
 | practice_loadAllGraphics | pending | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
-| fn_80016344 | pending | 98.56 | saved registers and effect address order |
-| fn_80016710 | pending | 99.11 | r29/r30 swap and effect address order |
+| fn_80016710 | pending | 99.58 | r29/r30 swap in both effect paths |
 | setupStadiumLights | pending | 97.94 | 4 bytes over: light pointer copied through r3 |
 
 ## practice_loadAllGraphics
@@ -17,30 +16,22 @@ dead ends:
 next: zero-extend typeId before match loop.
 
 2026-12-10: the effect search as `static inline findPracticeEffect` 94.86.
-## fn_80016344
-The results screen loads the MVP or captain. The modelData address lands in r26 instead of r30, shifting the three saved arguments.
-dead ends:
-- No exact twin. Compared fn_80016710 and loadPracticeEffect. Both share the busy flag, but the practice helper also clears a byte in the effect.
-- Tested ModelLoadObject, ModelSlotBlock and a typed model header. Expanded loadSlotEffect and split the attach call into its own inline.
-- Paired early and late object declarations with a cached file table or effect pointer. Passing the object from the caller also moves address calculation before the file check.
-- Index-0 copy as its own inline (measured with fn_80016710): effect pointer as the first local and used for the
-  loader argument and the final store 95.30; `slot`/`objIndex` stores swapped 98.57 here, 99.07 there; modelData or
-  modelData[4] read into a local before the stores 97.71-97.84; `_04` copy first 97.74.
-- The mulli result and the modelData field address are both compiler temporaries: dropping `slotOffset` for a direct
-  `poolObjects[slot].effect` store, or passing the effect pointer as an inline parameter, gives identical code.
-  A user pointer to the object or to the modelData field (declared first, last, or assigned in the condition)
-  93.20-97.78; pool-view or HA() addressing of modelData 96.76-97.78; slotOffset assigned in the final block 98.52.
-next: what makes the modelData field address the first saved temporary (r30) ahead of the slot offset; the late
-effect address (lis through r3) follows from the same allocation order.
-
 ## fn_80016710
-Only the practice branch differs. The target keeps the slot offset in r29 and the modelData address in r30. The effect address loads before the modelData reload.
+
+The practice path uses effect 0. Other modes use the slot number.
+The target keeps the model data address in r30 for practice and in r29 for the other modes.
+The slot offset uses the opposite register.
+
+worked:
+- A signed 16-bit character ID in loadSlotEffect fixes the order of the effect address and model data load. The table index and stored ID are still bytes.
+- Store the effect through poolObjects[slot]. This also matches fn_80016344, which shares the helper.
+
 dead ends:
-- No exact twin. Compared fn_80016344 and loadPracticeEffect. The non-practice branch matches with slotOffset calculated after the missing-file check.
-- Tested typed pool, file header and effect accesses, expanded loadSlotEffect, and separate inline helpers for the two paths.
-- Paired slotOffset with reuse of the effect pointer and a narrower file index. Moving the offset ahead of the mode test and passing a local zero index lost the non-practice match.
-- The index-0 variants listed under fn_80016344 were measured on both callers; none raised this function.
-next: review how the compiler treats the constant effect index across actRelated. Check both callers together.
+- A separate slotOffset after the file check gives 99.86 here but lowers fn_80016344 to 99.84.
+- Saving the effect pointer across actRelated instead of indexing the array again lowers both scores.
+- Splitting the two paths into separate helpers leaves six or nineteen register differences. The permuter found no exact match in five minutes.
+
+next: Check the lifetime of the slot offset in the variable-index path. Compare both callers after each change.
 
 ## setupStadiumLights
 dead ends: lbl_80367318[i]: 97.38.

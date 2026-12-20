@@ -1567,7 +1567,7 @@ BOOL loadBatterModelFromDisk(int index);
 int fn_8001500C(int team, int idx, int slot);
 int fn_80015468(int team);
 BOOL practice_loadAllGraphics(int team);
-int fn_80016344(int charId, int slot, int c, int d);
+int fn_80016344(int charId, int slot, int handedness, int lineupIndex);
 int fn_80016710(int charId, int slot);
 BOOL fn_80016B60(void* record);
 BOOL fn_80016F7C(void);
@@ -3037,8 +3037,7 @@ BOOL practice_loadAllGraphics(int team)
 #undef anim
 #undef hugeAnimStruct
 
-static inline u8 loadSlotEffect(int charId, int slot, int index) {
-    s32 slotOffset;
+static inline u8 loadSlotEffect(s16 charId, int slot, int index) {
     s32 fileIndex = lbl_800EEB18[(u8)charId];
 
     if (fileIndex == -1 || ((void**)hugeAnimStruct.poolObjects[slot].modelData)[4] == NULL) {
@@ -3046,119 +3045,117 @@ static inline u8 loadSlotEffect(int charId, int slot, int index) {
         return TRUE;
     }
 
-    slotOffset = slot * MODEL_RECORD_SIZE;
     if (lbl_803CBBFA == 0) {
         loadHandPoseEventSetFile(fileIndex, ((ModelSlotBlock*)lbl_80118220)[index].loaded);
         lbl_803CBBFA = 1;
     }
-    if ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+    if (MODEL_ANIM_READY) {
         ModelSlotBlock* effect = &((ModelSlotBlock*)lbl_80118220)[index];
 
         effect->slot = charId;
         effect->objIndex = slot;
         effect->_04 = effect->loaded;
         actRelated(((void**)hugeAnimStruct.poolObjects[slot].modelData)[4], &effect->_04);
-        ((ModelLoadObject*)((u8*)hugeAnimStruct.poolObjects + slotOffset))->effect =
-            &((ModelSlotBlock*)lbl_80118220)[index];
+        hugeAnimStruct.poolObjects[slot].effect = &((ModelSlotBlock*)lbl_80118220)[index];
         lbl_803CBBFA = 0;
         return TRUE;
     }
     return FALSE;
 }
 
-int fn_80016344(int charId, int slot, int c, int d) {
-    if (*HA(0x2D77) == 6) {
-        return 1;
+int fn_80016344(int charId, int slot, int handedness, int lineupIndex) {
+    if (hugeAnimStruct.loadState == 6) {
+        return TRUE;
     }
-    if (*HA(0x2D77) == 1) {
-        return 0;
+    if (hugeAnimStruct.loadState == 1) {
+        return FALSE;
     }
-    if (*HA(0x2D77) == 2) {
-        hugeAnimStruct.objects[slot] = HA_SLOTS.pool[slot];
-        ((u8*)hugeAnimStruct.objects[slot])[0x25A] = c;
-        ((u8*)hugeAnimStruct.objects[slot])[0x25B] = c;
-        *HA(0x2D8D) = 0;
-        *HA(0x2D77) = 3;
+    if (hugeAnimStruct.loadState == 2) {
+        hugeAnimStruct.objectPtrs[slot] = &hugeAnimStruct.poolObjects[slot];
+        hugeAnimStruct.objectPtrs[slot]->fieldingArm = handedness;
+        hugeAnimStruct.objectPtrs[slot]->battingStance = handedness;
+        hugeAnimStruct.bankLoadStep = 0;
+        hugeAnimStruct.loadState = 3;
     }
 
-    if (*HA(0x2D77) == 3) {
+    if (hugeAnimStruct.loadState == 3) {
         if (slot == 12) {
             if (!loadExtraSlotAnimBank(slot)) {
-                return 0;
+                return FALSE;
             }
         } else {
             if (!loadSlotAnimBank(slot)) {
-                return 0;
+                return FALSE;
             }
         }
-        *HA(0x2D77) = 4;
+        hugeAnimStruct.loadState = 4;
     }
 
-    if (*HA(0x2D77) == 4) {
+    if (hugeAnimStruct.loadState == 4) {
         if (!loadSlotEffect(charId, slot, 0)) {
-            return 0;
+            return FALSE;
         }
-        *HA(0x2D77) = 5;
+        hugeAnimStruct.loadState = 5;
     }
 
-    if (*HA(0x2D77) == 5) {
-        if (!(u8)animateModelArmsGlovesBats(HA_SLOTS.pool[slot])) {
-            return 0;
+    if (hugeAnimStruct.loadState == 5) {
+        if (!(u8)animateModelArmsGlovesBats(hugeAnimStruct.pool[slot])) {
+            return FALSE;
         }
-        *HA(0x2D77) = 0;
-        return 1;
+        hugeAnimStruct.loadState = 0;
+        return TRUE;
     }
-    fn_80017098(0, d, 1, slot, 1, charId);
-    return 0;
+    fn_80017098(0, lineupIndex, 1, slot, 1, charId);
+    return FALSE;
 }
 
 int fn_80016710(int charId, int slot) {
-    if (*HA(0x2D77) == 6) {
-        return 1;
+    if (hugeAnimStruct.loadState == 6) {
+        return TRUE;
     }
-    if (*HA(0x2D77) == 1) {
-        return 0;
+    if (hugeAnimStruct.loadState == 1) {
+        return FALSE;
     }
-    if (*HA(0x2D77) == 2) {
-        HA_SLOTS.objects[slot] = HA_SLOTS.pool[slot];
-        *HA(0x2D8D) = 0;
-        *HA(0x2D77) = 3;
+    if (hugeAnimStruct.loadState == 2) {
+        hugeAnimStruct.objectPtrs[slot] = &hugeAnimStruct.poolObjects[slot];
+        hugeAnimStruct.bankLoadStep = 0;
+        hugeAnimStruct.loadState = 3;
     }
 
-    if (*HA(0x2D77) == 3) {
+    if (hugeAnimStruct.loadState == 3) {
         if (!loadSlotAnimBank(slot)) {
-            return 0;
+            return FALSE;
         }
-        *HA(0x2D77) = 4;
+        hugeAnimStruct.loadState = 4;
     }
 
-    if (*HA(0x2D77) == 4) {
+    if (hugeAnimStruct.loadState == 4) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             if (!loadSlotEffect(charId, slot, 0)) {
-                return 0;
+                return FALSE;
             }
         } else {
             if (!loadSlotEffect(charId, slot, slot)) {
-                return 0;
+                return FALSE;
             }
         }
-        *HA(0x2D77) = 5;
+        hugeAnimStruct.loadState = 5;
     }
 
-    if (*HA(0x2D77) == 5) {
+    if (hugeAnimStruct.loadState == 5) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            if (!(u8)animateModelArmsGlovesBats(HA_SLOTS.pool[slot])) {
-                return 0;
+            if (!(u8)animateModelArmsGlovesBats(hugeAnimStruct.pool[slot])) {
+                return FALSE;
             }
         } else {
-            if (!(u8)loadCharacterHandItemSets(HA_SLOTS.pool[slot])) {
-                return 0;
+            if (!(u8)loadCharacterHandItemSets(hugeAnimStruct.pool[slot])) {
+                return FALSE;
             }
         }
-        return 1;
+        return TRUE;
     }
     fn_80017098(0, 0, 0, slot, 1, charId);
-    return 0;
+    return FALSE;
 }
 
 BOOL fn_80016B60(void* record) {
