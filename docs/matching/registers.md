@@ -324,3 +324,8 @@ In `maybeTexOrSpriteRelated`, typed particle nodes fixed most differences. The s
 ### A quaternion sample swaps the dot operands and the angle register → preserve the shared fraction only in Squad
 
 In `DoQuatAnimation`, cache the target components in the dot product. Declare them in Y, W, Z, X order. Use the cached values for the opposite quaternion. Pass the local time by address so the terminal sample can reuse it for the angle. Keep a separate step in `Squad`. Its first two calls need the same time fraction. Share the arc calculation at the call site. A separate inline arc function changed 21 instructions in `Squad`.
+
+### Two scout flag counts trade registers in a loop → separate the byte input from the signed difference
+
+In `teamManagementGraphics_battingOrderScreen`, keep the required flag count as an s8 in the caller. Pass it and the tracking record to an inline helper. Copy the count to an s32 local, then subtract the signed achieved count. This keeps the required count in r19 and the difference in r26. Moving the subtraction into the caller changes the registers for the global addresses as well.
+seen: main/main/team_management/team_management_screens

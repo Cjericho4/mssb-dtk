@@ -1,18 +1,13 @@
-# main/main/team_management/team_management_screens  (.text 99.37%, 18/21 functions matched)
+# main/main/team_management/team_management_screens  (.text 99.38%, 19/21 functions matched)
 readability pass pending: fn_80059458, teamManagementGraphics_fieldingAlignmentScreen, fn_8005B760, challengeTeamManagementRelated, teamManagementGraphics_fieldingAlignmentInfo, teamManagementGraphics_battingOrderInfo, fn_8005C5C4, fn_8005C830, fn_8005DE14, fn_8005EC88, fn_8005F734, fn_8005F9D0, fn_8005FCA0
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| teamManagementGraphics_battingOrderScreen | pending | 99.74 | Saved global bases differ |
 | fn_8005CCE4 | pending | 95.27 | Pointer-base reuse, register assignment and load scheduling in stat and superstar loops |
 | teamManagementGraphics_steadyState | pending | 99.88 | Volatile registers in the inlined teamManagementShowScoutFlags (playedFlag r4 vs r7) |
 
 ## Team state
 Use the local view through offset 0xCFA5. The compiler now reuses the port base across the team fields. A full-sized view changed the store order and the star menu reload.
-
-## teamManagementGraphics_battingOrderScreen
-Use a signed byte for the team that paused. The saved team and scene registers match. The global bases still differ. Check the lifetime of the player and scout flag operands.
-Sweep: the first `for (player = 0; player < 9; ...)` loop as do/while scores 99.80. Not kept, for the same reason as in fn_8005CCE4: one respelled fixed-count loop among several is not a believable form. `--perm` (60 orders of the leading locals): no gain.
 
 ## fn_8005CCE4
 dead ends:
