@@ -1364,14 +1364,14 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, u8* base
 }
 
 // Copies a raw 4x4 block from the byte stream.
-static inline void copyRaw(u8* dst, s32 stride, u8** stream) {
+static inline void copyRaw(u8* dst, s32 stride, HVQM4Stream* stream) {
     s32 i;
+    s32 j;
 
     for (i = 0; i < 4; i++) {
-        dst[0] = *(*stream)++;
-        dst[1] = *(*stream)++;
-        dst[2] = *(*stream)++;
-        dst[3] = *(*stream)++;
+        for (j = 0; j < 4; j++) {
+            dst[j] = *stream->ptr++;
+        }
         dst += stride;
     }
 }
@@ -1379,7 +1379,7 @@ static inline void copyRaw(u8* dst, s32 stride, u8** stream) {
 // Predicted-picture block decode: for each block of the macroblock at (x, y) either copy raw
 // bytes (mode 6), motion-compensate (mode 0) or run the full residual path (fn_800E3860).
 void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
-    u8* lumaBase = cursor[0].ref + (x >> 1) + (((y >> 1) - 0x10) * w->plane[0].width - 0x20);
+    u8* lumaBase = cursor->ref + ((x >> 1) - 0x20) + ((y >> 1) - 0x10) * w->plane[0].width;
     s32 i, j;
 
     for (i = 0; i < 3; i++) {
@@ -1387,16 +1387,17 @@ void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
         u8* src = c->ref + ((x >> (w->plane[i].hShift + 1)) + (y >> (w->plane[i].vShift + 1)) * w->plane[i].width);
         u16* index = w->plane[i].blockIndex;
         s32* offset = w->plane[i].blockOffset;
-        u8 scale = w->plane[i].scale;
-        u8** stream = &w->stream[i].ptr;
+        s32 scale = w->plane[i].scale;
 
         for (j = 0; j < scale; j++) {
             s32 idx = *index++;
             s32 off = *offset++;
-            u8* dst = c->dstBuf + off;
             u8 mode = c->data[idx * 2 + 1] & 0xF;
+            u8* dst = c->dstBuf + off;
 
             if (mode == 6) {
+                HVQM4Stream* stream = &w->stream[i];
+
                 copyRaw(dst, w->plane[i].width, stream);
             } else {
                 u8* ref = src + off;

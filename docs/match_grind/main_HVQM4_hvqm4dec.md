@@ -1,4 +1,4 @@
-# main/HVQM4/hvqm4dec  (.text 99.60%, 28/33 functions matched)
+# main/HVQM4/hvqm4dec  (.text 99.69%, 29/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -13,7 +13,6 @@ they are not the original names.
 |---|---|---|---|
 | fn_800DFDD4 | pending | 99.88 | Nine register differences in the scalar header loop and its setup |
 | fn_800E3860 | pending | 97.09 | Frame 0x110 vs 0x100; the store loop's first column reads through an acc pointer set before the sum loop, ours through an offset counter |
-| fn_800E3E3C | pending | 96.56 | scale and the stream pointer swap r20 and r30; lumaBase is summed through r3 in the target |
 | fn_800E423C | pending | 98.48 | First tag bit: the target keeps the flag (and the shared constant 1) in its spill slot |
 | fn_800E46D4 | pending | 98.41 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above; callee-saved numbering |
 
@@ -76,29 +75,6 @@ next: the target sets r5 to acc before the sum loop (`addi r5, r1, 0x88`, `addi 
   the inner loop from `j = 1` and `p += 4` gives exactly that (98.59; only r5/r6 swapped and the frame left), but
   nobody would write the loop that way. Find the natural form that makes column 0 a pointer; then the frame
   (ours has 0xC more below diff; no local or reader spelling changes it).
-
-## fn_800E3E3C
-worked:
-- Same src form as fn_800E32E8; `static inline copyRaw` for the mode-6 copy (55.5 -> 92.18).
-- copyRaw as a 4-row loop stepping dst: frame 0x70 like the target (92.21).
-- No `plane` local, fields read as `w->plane[i].` (92.47).
-- The motion-compensated cases share one `u8* ref = src + off;` inside the `else` of the raw-copy test: the target
-  forms it once after the mode-6 branch (92.47 -> 93.68).
-- `HVQM4PlaneCursor* c = &cursor[i];` at the top of the plane loop, as fn_800E32E8 has it, with no `cursor++`:
-  w, the cursor and the plane pointer take the target's r31, r29 and r28 (93.68 -> 96.09). A walking `c` set
-  before the loop scores 95.2 to 95.4.
-- `s32 i, j;` at function scope and the loop locals declared src, index, offset, scale, stream: i, j, src, index
-  and offset take r25 down to r21 as in the target (96.09 -> 96.56).
-dead ends:
-- lumaBase in the reference's order (90.2) or with `/ 2` (89.8); `(x >> 1)` first (no change).
-- xOdd/yOdd locals (90); inline per-block or per-plane helpers (46, not inlined); a `src + off` temporary; copyRaw
-  with a second row pointer (87.8); match_sweep (2 rounds, nothing).
-- On the current form: the stream address passed without a local (94.3), an s32 scale (95.2), no scale local
-  (94.2), stream declared first (96.0), a `dx` local (93.7), lumaBase with x first, without the inner
-  parentheses or as an index into ref (94.0 to 96.56, none better).
-next: scale is in r20 and the stream pointer in r30 in the target; ours has them the other way round, in all 120
-  orders of the five loop locals and four spellings of the function-scope declarations. The target also adds `(x >> 1) + ref` into r3 before the row term; ours accumulates in
-  r19.
 
 ## fn_800E423C
 worked:
