@@ -2914,29 +2914,20 @@ BOOL fn_3_100018(void) {
     return CTX->_09B6 == 1;
 }
 
-static inline int findCaptainActorSlot(GameControlsStruct* gl, GameInitVariables* gs) {
-    int i;
-    int found = 0;
-
-    for (i = 0; i < 9; i++) {
-        if (gl->Team_CaptainRosterLoc[gs->humanTeamNumber] == ANIM_OBJ(i)->_257) {
-            found = i;
-        }
-    }
-    return found;
+static inline CamActor* camActorAt(int slot) {
+    return ANIM_OBJ(slot);
 }
 
-static inline int findCaptainCharId(GameControlsStruct* gl, GameInitVariables* gs) {
-    int i;
-    int found = 0;
-
-    for (i = 0; i < 9; i++) {
-        if (gl->Team_CaptainRosterLoc[gs->humanTeamNumber] == ANIM_OBJ(i)->_257) {
-            found = ANIM_OBJ(i)->_252;
-        }
-    }
-    return found;
-}
+#define CAM_FIND_CAPTAIN(value, idx, actor, match) \
+    do { \
+        value = 0; \
+        for (idx = 0; idx < PLAYERS_PER_TEAM; idx++) { \
+            actor = ANIM_OBJ(idx); \
+            if (gl->Team_CaptainRosterLoc[gs->humanTeamNumber] == actor->_257) { \
+                value = (match); \
+            } \
+        } \
+    } while (0)
 
 // .text:0x000FDB30 size:0x24E8 mapped:0x8073CBC4
 BOOL fn_3_FDB30(void) {
@@ -2947,10 +2938,11 @@ BOOL fn_3_FDB30(void) {
     u8* anim = animRelated;
     int trackerB = g_Challenge.captain;
     int trackerA = g_Challenge.difficulty;
-    int i;
-    int found;
-    s32* table;
+    int value;
     int idx;
+    int i;
+    CamActor* captainActor;
+    s32* table;
 
     CAMF(s16, 0xA72) += 1;
     if (CAMF(s16, 0xA72) == 10000) {
@@ -2972,7 +2964,7 @@ BOOL fn_3_FDB30(void) {
         switch (ctx->_0000[0]) {
         case 1:
             idx = g_pCamera->_28A8;
-            CAMSCRIPT(idx)._0118 = 0;
+            ((CamGlobal*)g_pCamera)->scripts[idx]._0118 = 0;
             CAMSCRIPT(idx)._011C = 0;
             CAMSCRIPT(idx)._0946 = 14;
             CAMSCRIPT(idx)._0100 = 9.0f;
@@ -3374,7 +3366,8 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 1;
             continue;
         case 47:
-            CTX->_0940 = CAM_SCRIPT_TABLE(ctx->_0000[1] + CTX->_0934 % ctx->_0000[2])[ctx->_0000[3]];
+            value = CTX->_0934 % ctx->_0000[2];
+            CTX->_0940 = CAM_SCRIPT_TABLE(ctx->_0000[1] + value)[ctx->_0000[3]];
             CTX->_0118 = 0;
             fn_3_FC938();
             ctx->_0000 += 4;
@@ -3583,7 +3576,7 @@ BOOL fn_3_FDB30(void) {
             continue;
         case 72:
             if (gl->Team_CaptainRosterLoc[gs->humanTeamNumber] ==
-                ANIM_OBJ(animSetupEntries[ctx->_0000[1]].slot)->_257) {
+                camActorAt(animSetupEntries[ctx->_0000[1]].slot)->_257) {
                 animSetup_applyEntry(ctx->_0000[1], 0);
                 ctx->_0000 += 3;
             } else {
@@ -3592,10 +3585,10 @@ BOOL fn_3_FDB30(void) {
             }
             continue;
         case 73:
-            found = findCaptainActorSlot(gl, gs);
+            CAM_FIND_CAPTAIN(value, idx, captainActor, idx);
             CTX->_09AA = 0;
             CTX->_09B5 = 0;
-            CTX->_0946 = found;
+            CTX->_0946 = value;
             ctx->_0000 += 1;
             continue;
         case 74:
@@ -3646,8 +3639,8 @@ BOOL fn_3_FDB30(void) {
         }
         case 85:
         case 86:
-            found = findCaptainCharId(gl, gs);
-            switch (found) {
+            CAM_FIND_CAPTAIN(value, idx, captainActor, captainActor->_252);
+            switch (value) {
             case 0:
                 idx = 0;
                 break;
@@ -3680,13 +3673,13 @@ BOOL fn_3_FDB30(void) {
             ctx->_0000 += 1;
             continue;
         case 88:
-            found = findCaptainActorSlot(gl, gs);
-            fn_80011358(found, trackerA);
+            CAM_FIND_CAPTAIN(value, idx, captainActor, idx);
+            fn_80011358(value, trackerA);
             ctx->_0000 += 1;
             continue;
         case 89:
-            found = findCaptainActorSlot(gl, gs);
-            fn_80011358(found, 4);
+            CAM_FIND_CAPTAIN(value, idx, captainActor, idx);
+            fn_80011358(value, 4);
             ctx->_0000 += 1;
             continue;
         case 90:
@@ -3758,6 +3751,8 @@ BOOL fn_3_FDB30(void) {
         return FALSE;
     }
 }
+
+#undef CAM_FIND_CAPTAIN
 
 // .text:0x000FDA1C size:0x114 mapped:0x8073CAB0
 void manageDrawingItemState(void) {

@@ -1,19 +1,10 @@
-# game/game/camera/camera_script  (.text 99.79%, 51/54 functions matched)
+# game/game/camera/camera_script  (.text 99.85%, 52/54 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_3_FDB30 | pending | 99.71 | Initialisation and captain lookup registers |
 | fn_3_FCF24 | pending | 94.80 | ctx and the unkStructPtr address swap r3/r4; branch 2 loads -1.0f through addi and swaps the w1/w2 FPRs |
 | fn_3_FCE38 | pending | 98.33 | ctx/count register swap; second loop does not reuse the offset register |
-
-## fn_3_FDB30
-dead ends:
-- Reordering the captain helper locals and caching the captain slot or actor pointer did not fix the loop counters.
-- The interpreter's index and result shared across both captain lookups, and the index local used for the case 47 remainder and the case 72 roster slot: 99.79. Not in the source (a 0.08 gain). The lines below were measured on that form.
-- CAM_FIND_CAPTAIN initialisation: chained either way (95.80, 99.40), slot copied from result, result copied from slot (99.65), both in the `for` initialiser in either order, both before the loop in either order: none give the target's `li` for the result followed by a copy into the slot.
-- Case 73 with the slot and result in other function locals: (idx, found) 99.62, (i, idx) 99.60, (found, i) 99.76, (idx, i) 99.60, (found, idx) 99.62. Cases 88 and 89 already give `li` and `mr` from the same macro and the same locals, so the variable is not the lever here.
-next: In case 73 the target puts the result's `li r0, 0` before the team number's `slwi` (the team number then takes r3) and copies r0 into the slot counter; ours loads the slot's zero first and the result's last. What differs from cases 88 and 89 is the consumer: a halfword store after two zero byte stores, not a call argument. (Older note:) In case 73 the target loads zero for the result and copies that register into the slot counter. Ours loads zero twice, slot first. minigames_pickOpponentsAndLoadStats in minigame_framework has the same symptom.
 
 ## fn_3_FCF24
 dead ends:
