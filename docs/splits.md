@@ -2630,6 +2630,7 @@ start at the beginning of each section.
 | `stadium/sta_c0.c` | `.bss 0x9F38-0x9FD8` | The final stadium object starts at `0x9FCC` and occupies `0xC` bytes. |
 | `pitching/pitcher_fire_effect.c` | `.bss 0x9FD8-0xA018` | The first word precedes the texture array at `0x9FDC`. Starting the unit at the array adds an alignment word. |
 | `minigame/bobomb_derby.c` | `.bss 0xB698-0xB6A0` | The unused byte at `0xB698` and firework toggle at `0xB699` take eight bytes with alignment. Leave `0xB6A0-0xB6B8` in a generated object until its owner is known. |
+| `minigame/star_dash.c` | `.rodata 0x3520-0x36D4`, `.bss 0xB700-0xB788` | The last constant ends at `0x36D4`, and `chain_chomp_sprint.c`'s 8-aligned pool starts at `0x36D8`. The last `.bss` objects, `sD_thwompCount` and `sD_thwompDifficulty`, end at `0xB782`, but dtk refuses an auto split at the 2-aligned `0xB782`, so the split ends at the 8-aligned `0xB788`. Leave `0xB788-0xB790` in a generated object: nothing references it, and it may end this unit or start `chain_chomp_sprint.c`. `align:16` on `chain_chomp_sprint.c` satisfies dtk but fails the sha1 check, because the compiled object's `.bss` stays 8-aligned and links at `0xB788`. |
 | `batting/star_effect_glow.c` | `.data 0x271A8-0x273DC` | The last eight-byte object starts at `0x273D4`. The compiled section ends at `0x273DC`. |
 | `stats/stat_book.c` | `.data 0x273E0-0x27C98` | The first UI record starts at `0x273E0`. An explicit four-byte pad in this unit shifts every record. Leave `0x273DC-0x273E0` unassigned so both compiled sections match. |
 
