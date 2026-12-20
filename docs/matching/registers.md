@@ -313,3 +313,7 @@ seen: menus/menus/character_select/character_select
 ### Target copies a zero from a register (`mr rX, rY`), ours folds it to `li` → give the zero more than one reaching definition
 stadiumSelectControls' right wrap is `if (v == 6) v = next;` where the target copies `next` from a register that got its zero earlier. A local set to a constant once is folded into a `li` at the use, even under `#pragma opt_propagation off`. Setting it on both incoming paths stops the fold and gives the `mr`, but adds a `li` on each path. So when a target keeps a constant in a register, look for a source shape where the variable has two definitions that meet before the use, with one `li` after the paths join.
 seen: menus/menus/stadium_select/stadium_select
+
+### Float load order and registers far off in a function that casts a `void*` parameter → type the parameter instead
+fn_8000E2D4 took `void*` parameters and cast them into locals (`Mtx` and a draw-block pointer). Typing the parameters as `Mtx mtx, UIDrawBlock* block` and dropping the cast locals moved it from 87.58 to 98.30, because the extra copies changed float load order and allocation. In fn_8000CC4C, using the data parameter directly instead of a local copy put the parameters in the target's registers. Before chasing registers, check that parameters have their real types and are used directly.
+seen: main/main/ui/ui_draw
