@@ -1986,16 +1986,16 @@ static inline void teamManagementCancelSwap(MenuScene* scene, s32 port) {
 }
 
 static inline void teamManagementShowScoutFlags(MenuScene* scene) {
-    BOOL playedFlag;
-    s32 flags;
     s32 flag;
     s32 player;
+    BOOL playedFlag;
+    s8 flags;
 
     playedFlag = FALSE;
 
     if (isAnimStepStart(gameSetUpStep.stepFlags[9][0])) {
         for (player = 0; player < 9; player++) {
-            flags = (s8)g_Challenge.characters[inMemRoster[1][player].stats.CharID].scoutFlagsAchieved;
+            flags = *(s8*)&g_Challenge.characters[inMemRoster[1][player].stats.CharID].scoutFlagsAchieved;
             for (flag = 0; flag < flags; flag++) {
                 TEAM_MANAGEMENT_RECORD_C(scene, 0x16D, flag + player * 5)->playMode = UI_PLAY_FORWARD;
                 playedFlag = TRUE;

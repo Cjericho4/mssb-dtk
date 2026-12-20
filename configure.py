@@ -713,7 +713,7 @@ config.libs = [
             Object(Matching, "main/team_management/scout_flag_menu.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/team_management/z_menu.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/team_management/menu_layouts.c"),
-            Object(NonMatching, "main/team_management/team_management_screens.c", extra_cflags=["-cpp_exceptions on"]),
+            Object(Matching, "main/team_management/team_management_screens.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/team_management/team_management_load.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/frontend/set_menu_number.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/frontend/process_code.c"),

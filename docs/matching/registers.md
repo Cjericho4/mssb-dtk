@@ -398,3 +398,11 @@ One word local holds each in turn. Keep the fielding arm in a separate
 word and cast it to `u8` at the multiply. This gives the combined mask
 and shift. For the superstar icons, pass the selected base and the player
 index separately to the inline record lookup.
+
+## Signed loop bounds in an inline helper
+
+In `teamManagementShowScoutFlags`, the compiler loads the flag count
+and extends its sign in the same register. Read the byte through an
+`s8` view and store it in an `s8` local. Casting the value after an
+unsigned read uses a second register. Declare the two loop indices
+before the flag and the count to keep the outer loop registers in order.
