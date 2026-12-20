@@ -561,7 +561,6 @@ static inline BOOL castleGfxFinished(CastleGfxScene* scene, s32 i) {
 // .text:0x000C8650 size:0xD2C mapped:0x807076E4
 void loadBowserCastle(void** files) {
     CastleFireballEmitter* emitter;
-    u32 shadowBit;
     s32 n;
     s32 k;
     s32 j;
@@ -635,11 +634,7 @@ void loadBowserCastle(void** files) {
     o->callback = (void (*)(StadiumObject*))fn_3_C4068;
     o->func = NULL;
     o->hasShadow = 1;
-    shadowBit = 0;
-    if (o->hasShadow && o->triangles != NULL) {
-        shadowBit = 1;
-    }
-    o->_90b1 = shadowBit;
+    o->_90b1 = o->hasShadow && o->triangles != NULL;
     ((Control*)o)->type = 0;
     CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
@@ -660,11 +655,7 @@ void loadBowserCastle(void** files) {
     o->callback = (void (*)(StadiumObject*))fn_3_C3F70;
     o->func = NULL;
     o->hasShadow = 1;
-    shadowBit = 0;
-    if (o->hasShadow && o->triangles != NULL) {
-        shadowBit = 1;
-    }
-    o->_90b1 = shadowBit;
+    o->_90b1 = o->hasShadow && o->triangles != NULL;
     ((Control*)o)->type = 0;
     CTRLSetTranslation((Control*)o, 0.0f, 0.0f, 0.0f);
     CTRLSetRotation((Control*)o, 0.0f, 0.0f, 0.0f);
@@ -698,11 +689,7 @@ void loadBowserCastle(void** files) {
             o->callback = (void (*)(StadiumObject*))thwomp_slamControl;
             o->func = (int (*)(int, int, void*))thwomp_bounceOffSoundAndVisualFx;
             o->hasShadow = thwompCfg->visible;
-            shadowBit = 0;
-            if (o->hasShadow && o->triangles != NULL) {
-                shadowBit = 1;
-            }
-            o->_90b1 = shadowBit;
+            o->_90b1 = o->hasShadow && o->triangles != NULL;
             ((Control*)o)->type = 0;
             CTRLSetTranslation((Control*)o, thwompCfg->x, thwompCfg->y, thwompCfg->z);
             CTRLSetRotation((Control*)o, 0.0f, thwompCfg->rotation, 0.0f);
@@ -746,11 +733,7 @@ void loadBowserCastle(void** files) {
             o->callback = (void (*)(StadiumObject*))flameControl;
             o->func = NULL;
             o->hasShadow = fireCfg->visible;
-            shadowBit = 0;
-            if (o->hasShadow && o->triangles != NULL) {
-                shadowBit = 1;
-            }
-            o->_90b1 = shadowBit;
+            o->_90b1 = o->hasShadow && o->triangles != NULL;
             ((CastleFireObj*)o)->launchTimer = rng(240) + 1;
             ((CastleFireObj*)o)->state = FLAME_IDLE;
             ((CastleFireObj*)o)->velo.z = 0.0f;
@@ -806,11 +789,7 @@ void loadBowserCastle(void** files) {
             o->callback = NULL;
             o->func = (int (*)(int, int, void*))bowserCastleStarPadsContaactFn;
             o->hasShadow = padCfg->visible;
-            shadowBit = 0;
-            if (o->hasShadow && o->triangles != NULL) {
-                shadowBit = 1;
-            }
-            o->_90b1 = shadowBit;
+            o->_90b1 = o->hasShadow && o->triangles != NULL;
             ((Control*)o)->type = 0;
             CTRLSetTranslation((Control*)o, padCfg->x, padCfg->y, padCfg->z);
             CTRLSetRotation((Control*)o, 0.0f, padCfg->rotation, 0.0f);

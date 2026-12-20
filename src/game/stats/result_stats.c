@@ -489,8 +489,7 @@ void winningPitcher(void) {
         if (pitcherAtLeadChange == -1 || pitcherAtLeadChange == g_Scores._AF[winner]) {
             starterSlot = &g_Scores._AF[winner];
             starter = readStarter(starterSlot);
-            candidate = pitchers;
-            for (j = 0; j < PLAYERS_PER_TEAM; candidate++, j++) {
+            for (j = 0; j < PLAYERS_PER_TEAM; j++) {
                 if (starter != j && pitcherAtLeadChange != j) {
                     if (bestSlot == -1) {
                         if (pitchingInfo_A_H[winner][j].outsWhileLeading != 0 && bestOuts == 0) {
@@ -502,6 +501,7 @@ void winningPitcher(void) {
                         bestOuts = pitchingInfo_A_H[winner][j].outsWhileLeading;
                     } else if (bestOuts == pitchingInfo_A_H[winner][j].outsWhileLeading) {
                         incumbent = &pitchers[bestSlot];
+                        candidate = &pitchers[j];
                         if (candidate->earnedRunsAllowed < incumbent->earnedRunsAllowed) {
                             bestSlot = j;
                         } else if (candidate->earnedRunsAllowed == incumbent->earnedRunsAllowed) {
