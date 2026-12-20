@@ -164,19 +164,20 @@ void fn_800B0D38(s32 index, s32 mode) {
     }
 }
 
-s32 AllocateSprite(s32 index, s32 size) {
-    u8* flushEnd;
-    u8* src;
+s32 AllocateSprite(s32 indexArg, s32 size) {
     s32 amount;
-    s32 need;
+    s32 i;
+    u8* src;
+    u8* dst;
     s32 lo;
     s32 hi;
-    u8* flushStart;
-    s32 last;
-    s32 avail;
     s32 moved;
-    s32 i;
-    u8* dst;
+    s32 last;
+    u8* flushStart;
+    s32 index = indexArg;
+    s32 avail;
+    u8* flushEnd;
+    s32 need;
 
     if (size <= 0) {
         return 0;
@@ -505,16 +506,19 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
     lbl_803CC1C0->pDisplayListData += size;
 }
 
-s32 fn_800B1EBC(SpriteTexObj* tex, s32 id, u32 width, u32 height) {
+s32 fn_800B1EBC(SpriteTexObj* tex, s32 idArg, u32 width, u32 height) {
     u16 v;
-    u32 map = id + 1;
+    u32 map;
     u32 tmem;
     s32 dirty;
     u32 blocks;
     s32 wrapS;
     s32 wrapT;
     u16 bits;
+    u32 id;
 
+    id = idArg;
+    map = id + 1;
     currentSpriteRenderState->lastUse[id] = currentSpriteRenderState->serial;
     dirty = FALSE;
     currentSpriteRenderState->serial++;

@@ -317,7 +317,7 @@ typedef struct ParticleSortEntry {
 } ParticleSortEntry;
 
 static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
-    s32 n;
+    u32 n;
     u8* buf;
     u8* cursor;
     u8* node;
@@ -327,8 +327,8 @@ static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
 
     i = 0;
     n = count;
-    if (count != 0) {
-        buf = _OSAllocFromHeap(0x20, count * 16);
+    if ((s32)n != 0) {
+        buf = _OSAllocFromHeap(0x20, (int)count * 16);
         node = head;
         cursor = buf;
         while (node != NULL) {
@@ -1305,7 +1305,8 @@ s32 compareParticleZ(const f32* a, const f32* b) {
 }
 
 void* fn_80031F34(void* head, s32 count) {
-    return sortNodesByDepth(head, count, particleView);
+    int n = count;
+    return sortNodesByDepth(head, n, particleView);
 }
 
 void fn_80031CA4(s32 arg0, u8* arg1) {
@@ -1392,6 +1393,47 @@ void fn_800317C4(ParticleGroup* g, Vec* pos, u8* cfg) {
     }
 }
 
+static inline SwirlParticle* sortSwirlParticles(SwirlParticle* head, int count) {
+    s32 n;
+    ParticleSortEntry* buf;
+    ParticleSortEntry* cursor;
+    SwirlParticle* node;
+    s32 i;
+    ParticleSortEntry* p;
+    Vec tmp;
+
+    i = 0;
+    n = count;
+    if (count != 0) {
+        buf = _OSAllocFromHeap(0x20, count * 2 * sizeof(ParticleSortEntry));
+        node = head;
+        cursor = buf;
+        while (node != NULL) {
+            if (i >= count) {
+                OSReport(lbl_800E688C);
+                break;
+            }
+            cursor->node = (u8*)node;
+            PSMTXMultVec(particleView, &node->pos, &tmp);
+            cursor->z = tmp.z;
+            cursor++;
+            i++;
+            node = node->next;
+        }
+        mergeSort(buf, buf + count, count, sizeof(ParticleSortEntry), compareParticleZ);
+        head = (SwirlParticle*)buf->node;
+
+        p = buf;
+        while (--n != 0) {
+            ((SwirlParticle*)p->node)->next = (SwirlParticle*)p[1].node;
+            p++;
+        }
+        ((SwirlParticle*)p->node)->next = NULL;
+        freeMemoryBlock(buf);
+    }
+    return head;
+}
+
 BOOL fn_80031034(u8* group) {
     ParticleGroup* e = (ParticleGroup*)group;
     s32 alive = 0;
@@ -1410,7 +1452,10 @@ BOOL fn_80031034(u8* group) {
     GXLoadPosMtxImm(particleView, GX_PNMTX0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, e->_18);
     blend = -1;
-    p = (SwirlParticle*)sortNodesByDepth(e->nodes, e->count, particleView);
+    {
+        s32 count = e->count;
+        p = sortSwirlParticles((SwirlParticle*)e->nodes, count);
+    }
     e->nodes = (ParticleNode*)p;
     link = (SwirlParticle**)&e->nodes;
     tail = NULL;
@@ -2645,14 +2690,13 @@ void fn_8002B7F8(Vec* src, u8* desc, u8 flag) {
 
 void fn_8002B400(u8* group, u8* desc, Vec* src) {
     u8* node;
-    s32 delay;
     s32 i;
     f32 w;
     f64 base1;
     s32* c = (s32*)desc;
     f32* d = (f32*)desc;
 
-    delay = i = 0;
+    i = 0;
     node = *(u8**)(group + 0xC);
     base1 = -0.1;
     do {
@@ -2676,7 +2720,7 @@ void fn_8002B400(u8* group, u8* desc, Vec* src) {
         *(s16*)(node + 0x18) = (s16)((c[25] - c[24]) / *(s16*)(node + 0x1C));
         *(f32*)(node + 0x14) = (d[23] - d[22]) / (f32)(*(s16*)(node + 0x1E) - *(s16*)(node + 0x1C));
         *(s16*)(node + 0x1A) = (s16)((c[26] - c[25]) / (*(s16*)(node + 0x1E) - *(s16*)(node + 0x1C)));
-        *(s16*)(node + 0x48) = delay;
+        *(s16*)(node + 0x48) = 0;
     } while ((node = *(u8**)node) != NULL);
 
     {
@@ -2707,8 +2751,7 @@ void fn_8002B400(u8* group, u8* desc, Vec* src) {
         *(f32*)(node + 0x14) = (d[7] - d[6]) / (f32)(*(s16*)(node + 0x26) - *(s16*)(node + 0x24));
         *(f32*)(node + 0x1C) = (d[10] - d[9]) / (f32)(*(s16*)(node + 0x26) - *(s16*)(node + 0x24));
         *(s16*)(node + 0x22) = (s16)((c[13] - c[12]) / (*(s16*)(node + 0x26) - *(s16*)(node + 0x24)));
-        *(s16*)(node + 0x48) = delay;
-        delay += 2;
+        *(s16*)(node + 0x48) = i * 2;
         i++;
         node = *(u8**)node;
     }
@@ -2716,21 +2759,20 @@ void fn_8002B400(u8* group, u8* desc, Vec* src) {
 }
 
 BOOL fn_8002B014(u8* group) {
+    u32 count;
+    s32 alive = 0;
     u8* node;
     u8** link;
-    u8* removedHead;
-    u8* removedTail;
     u8* tail;
-    s32 alive = 0;
-    u32 count;
+    u8* removedTail;
+    u8* removedHead;
 
     count = *(u16*)(group + 0x14) & 0xFFF;
     if (count != 0) {
         node = fn_80031F34(*(u8**)(group + 0xC), *(u16*)(group + 0x14) & 0xFFF);
         *(u8**)(group + 0xC) = node;
+        removedHead = removedTail = NULL;
         link = (u8**)(group + 0xC);
-        removedHead = NULL;
-        removedTail = NULL;
         do {
             if (*(s16*)(node + 0x4A) != 0) {
                 if (*(s16*)(node + 0x48) <= 0) {

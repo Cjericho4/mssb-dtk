@@ -1,4 +1,4 @@
-# main/HVQM4/hvqm4dec  (.text 98.79%, 24/33 functions matched)
+# main/HVQM4/hvqm4dec  (.text 99.07%, 28/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -12,10 +12,6 @@ they are not the original names.
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800DFDD4 | pending | 96.62 | Header sample insert form; target hoists `channels - 8` into r10 |
-| fn_800E10B4 | pending | 94.28 | Callee-saved numbering; prev is computed into a temp and copied (target: straight into its register) |
-| fn_800E2AB0 | pending | 91.27 | Target keeps &plane->data in r30; callee-saved numbering |
-| fn_800E2C18 | pending | 98.39 | Row pointer d is r9 and s1 r8 in the target, swapped here (all four cases) |
-| fn_800E32E8 | pending | 94.80 | Callee-saved numbering: target cursor r31 / scale r24, ours scale r31 / cursor r22 |
 | fn_800E3860 | pending | 94.36 | Final store loop: target unrolls 2 rows per pass and indexes acc[i*4+1..3] with lwzx |
 | fn_800E3E3C | pending | 92.47 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
 | fn_800E423C | pending | 98.48 | First tag bit: the target keeps the flag (and the shared constant 1) in its spill slot |
@@ -45,49 +41,6 @@ worked:
 dead ends:
 - Header sample in every spelling (operand order, hi/lo locals and types, `+` vs `|`, src[1] twice, masked forms).
   The target builds it as rlwinm(lo & 0x80) + rlwimi(hi << 8).
-
-## fn_800E10B4
-worked:
-- fn_800E0CC8 kept out of line (see Build): 41.42 -> 94.13.
-- Readers addressed as `&w->dcReader[k]` and run reader through its own array; delta as `(s16)` of readEscaped;
-  `val = pred + delta`, next predictor loaded, then `*dst = val`; cols declared before dst/rows; `n` before `pred`
-  (70 -> 94.13).
-- The reference's getDeltaDC as `static inline s32 getDeltaDC(w, k, s32* run)` with an `s16 delta` inside (target's
-  extsh pair and k in r15 now match); n/prev/pred declared in the row block, n first (94.28).
-dead ends:
-- delta as s16 (87.5); prev/pred/n back in the row block (93.5); delta/val at top; for loop for n; u8 val.
-- getDeltaDC returning s16 (89.1) or with an s32 delta (92.0, 85.5); the reference's running u8/s32 `value` loop (85).
-- With getDeltaDC: other declaration orders for prev/pred/n (94.06); match_sweep (once, nothing).
-
-## fn_800E2AB0
-worked:
-- `u16 stride` copy, `skip = plane->stride * 2`, `step = width << 2`, every field read as `w->plane[index].` (91.27).
-dead ends:
-- `u8** data = &plane->data` (91.27, unnatural); mixed plane-local and indexed access (91.55, reads as an artefact).
-
-## fn_800E2C18
-worked:
-- Four half-pel cases spelled out row by row (45.5 -> 94.3).
-- Vertical and bilinear cases: row 1 starts with `s0 = s1; s1 += srcStride;` (94.3 -> 98.39).
-dead ends:
-- Bilinear case as a row loop with pointers (61.1) or as the reference's nested i/j loop (68.2).
-- The reference's helper layer: four static inline per-case helpers behind the same if chain (98.07); behind the
-  reference's nested `if (yFrac == 0)` dispatch (95.72, and 2C18 then inlines into its callers).
-- Copy case as a static inline helper (98.20); s0/s1/d declaration orders (no change or 98.20); d set before s0 (97.5).
-- match_sweep (1 round after the row-reuse change, nothing).
-next: The d/s1 swap is the same in every case, so look for one shared cause (yFrac live into the cases, or per-case
-  inline helpers as in the reference's _MotionComp_00..11).
-
-## fn_800E32E8
-worked:
-- `s32 off = *offset++` before the call; `x & 1` / `y & 1` at the call; `s32 i, j;` at the top;
-  `u8* pred = src + off;` before the call (70.8 -> 93.88).
-- No `plane` local: every field read as `w->plane[i].` (93.88 -> 94.80).
-dead ends:
-- The reference's MotionComp shape (per-plane px/py, `(py >> 1) * width + (px >> 1)`, indexed blockOffset[j]),
-  with or without hpel locals (48.6, 58.1); src terms in y-then-x order (81.9).
-- Declaration order of plane/offset/src/scale (no change); `s32 scale` (91.2); cursor[i] (92.1, 93.0 without plane);
-  match_sweep with --perm (nothing).
 
 ## fn_800E3860
 worked:
