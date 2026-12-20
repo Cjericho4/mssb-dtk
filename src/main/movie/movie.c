@@ -370,17 +370,19 @@ void fn_800AD500(MovieDecoder* player, u8* data) {
 
 u32 fn_800AD6BC(MovieDecoder* player) {
     u32 audio;
-    u32 sample;
-    u32 pixels;
     u32 blocks;
+    u32 pixels;
     u32 size;
+    u32 sample;
 
     sample = player->video.hSampling * player->video.vSampling;
     pixels = player->video.width * player->video.height;
     audio = ALIGN32(player->audioCapacity);
-    blocks = lbl_803CBAE4 * ((audio + lbl_803CBAE4 - 1) / lbl_803CBAE4);
+    size = lbl_803CBAE4;
+    blocks = size * ((audio + size - 1) / size);
 
-    size = ALIGN32(player->videoCapacity);
+    size = player->videoCapacity;
+    size = ALIGN32(size);
     size += ALIGN32(pixels << (player->format + 1)) * 2;
     size += audio;
     size += blocks * 0x1C;
