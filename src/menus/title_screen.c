@@ -15,16 +15,17 @@ typedef struct TitleScreenWork {
     u16 state;
     u8 unk12[6];
     u16 cardStep;
-} TitleScreenWork;
+    u8 unk1A[0xBA8 - 0x1A];
+} TitleScreenWork; // size 0xBA8
 
 typedef struct TitlePrompt {
     u8 unk0[0x3B];
     u8 result;
 } TitlePrompt;
 
-extern TitleScreenWork titleScreenWork;
+TitleScreenWork titleScreenWork;
 static u8 lbl_2_bss_B2C4[0x37C];
-TitlePrompt *lbl_2_bss_B2C0;
+static TitlePrompt *lbl_2_bss_B2C0;
 extern menuControlStruct *menuControlVariables;
 extern u8 cardCheck[];
 extern u8 lbl_80366158[];

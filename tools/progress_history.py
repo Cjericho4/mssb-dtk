@@ -25,6 +25,9 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from progress_badges import file_counts  # noqa: E402
+
 # Measures kept per entry: name -> (matched key, total key) in report["measures"].
 MEASURES = {
     "functions": ("matched_functions", "total_functions"),
@@ -68,6 +71,8 @@ def entry_from_report(report: Dict[str, Any], commit: str, date: str) -> Dict[st
     entry: Dict[str, Any] = {"date": date, "commit": commit}
     for name, (matched, total) in MEASURES.items():
         entry[name] = [int(measures.get(matched, 0) or 0), int(measures.get(total, 0) or 0)]
+    # Files leave out placeholder units, as the Files badge does.
+    entry["files"] = list(file_counts(report))
     return entry
 
 

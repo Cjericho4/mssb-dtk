@@ -290,6 +290,7 @@ extern StadiumLightParams inputParams[14];
 extern StadiumLightInput lbl_80367318[4];
 
 static void (*cleanupFunction[4])(void);
+StadiumObjectCollision stadiumObjectCollision;
 static u8 lbl_3_bss_1940[0x8000];
 static StadiumBounds minX;
 static s32 lbl_3_bss_190C;

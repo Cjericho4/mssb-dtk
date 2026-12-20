@@ -31,7 +31,8 @@
 #define CHAR_SELECT_BYTE(off) (((u8 *)&charSelectStruct)[off])
 #define CSS_S8(off) (((s8 *)&charSelectStruct)[off])
 
-extern Unk803C5F74 lbl_803C5F74;
+Unk803C5F74 lbl_803C5F74;
+CharSelectState charSelectStruct;
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_800E854C[12];
 s32 getUIPartColor(void *scene, s32 a, s32 b, s32 c);

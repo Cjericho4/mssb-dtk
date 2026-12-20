@@ -59,6 +59,7 @@ debug/rep_7920.c:
 	.rodata     start:0x00007920 end:0x00007978
 	.data       start:0x000108E0 end:0x000108E8
 	.bss        start:0x00047050 end:0x00047058
+	.bss        start:0x0004BC30 end:0x0004C720 align:4 common
 
 debug/debug_camera.c:
 	.text       start:0x00026D28 end:0x00027560

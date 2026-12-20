@@ -21,7 +21,7 @@
 extern u8 lbl_2_bss_33FBCC[];
 extern u8 *lbl_2_bss_3401BC;
 extern u8 menuCursors[];
-extern u8 lbl_2_bss_34009C[];
+u8 lbl_2_bss_34009C[0xA4];
 extern struct {
     /* 0x0000 */ ChallengeState files[3];
     /* 0xCF18 */ u8 _CF18[0xCF5E - 0xCF18];

@@ -62,8 +62,8 @@ extern void selectSpriteRenderState(int a);
 extern void addDrawCallback(s32 phase, DrawCallbackNode* node);
 extern u8 drawBufferIndex;
 
-u8 UITexture[0x96000] __attribute__((aligned(32)));
-extern UIBlurState lbl_803C5090;
+static u8 UITexture[0x96000] __attribute__((aligned(32)));
+UIBlurState lbl_803C5090;
 void fn_80039FF8(DrawCallbackNode* node);
 
 UITextureObj lbl_800F7A40 = {UITexture, 0, 0x1C0, 0x280, 0x101, 0, 4, 0, 0};

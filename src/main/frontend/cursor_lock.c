@@ -1,8 +1,8 @@
 #include "main/frontend/cursor_lock.h"
 #include "static/UnknownHomes_Static.h"
 
-extern GameSetUpStep gameSetUpStep;
-extern s32 framesUntilCursorMovable[4];
+GameSetUpStep gameSetUpStep;
+s32 framesUntilCursorMovable[4];
 
 void makeCursorMovable(int channel) {
     framesUntilCursorMovable[channel]--;

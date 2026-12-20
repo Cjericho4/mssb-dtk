@@ -54,8 +54,8 @@ extern u8 lbl_80366158[0x30];
 extern UnkSimulationRelatedStruct g_UnkSimulation_31AC0;
 extern u8 highLevelSimulationFlag[4];
 extern u8 animRelated[0x124];
-extern void* lbl_3_common_bss_1323C[];
-extern u8 lbl_3_common_bss_134C4[];
+u8 lbl_3_common_bss_134C4[0x284];
+void* lbl_3_common_bss_1323C[1];
 
 extern void unkPauseSimulationCheck(void);
 extern void soundBank_unloadMinigamePlayers(void);

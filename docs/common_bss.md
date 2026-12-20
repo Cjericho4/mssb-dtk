@@ -67,3 +67,22 @@ In this example, `mPadList__10JUTGamePad` is the first common symbol in the TU, 
 This can be useful to determine if symbols are in the same TU without a map: if a `.bss` symbol is much larger than expected, it could be the first common symbol in a TU. One can subtract the sizes of following symbols to find the true size of the symbol, along with the end of the TU's common symbols.
 
 To reproduce this behavior, the `.comment` section must be present in the object. See [`.comment` section](comment_section.md) for more details.
+
+## Using the inflation to group symbols
+
+The inflation also works the other way: it can prove that several symbols
+are one TU's commons. If a symbol's slot equals its real size plus the sizes
+of the symbols after it, those symbols are one object, and the first one
+carries its real size in `symbols.txt`. A pointer is the best case, since
+its real size is 4. In menus.rel `lbl_2_bss_340140` is a pointer whose slot
+is `0x7C = 4 + 4 + 0x74`, so it and the next two symbols are one TU
+(`challenge_map_models.c`). The same check groups `lbl_803C50B0` +
+`lbl_803C50DC` (a `GXTexObj`, `0x2C = 0x20 + 0xC`),
+`framesUntilCursorMovable` + `gameSetUpStep` (`s32[4]`, `0x74 = 0x10 + 0x64`)
+and game.rel's `lbl_3_common_bss_1323C` + `134C4` (a pointer,
+`0x288 = 4 + 0x284`). A symbol whose slot is exactly its own size shows
+nothing either way.
+
+Commons are placed in link order, so a common's owner sits between the
+owners of the commons around it. A reader linked before the previous
+common's owner reads it as an `extern`.

@@ -50,7 +50,7 @@ MatchFileDescriptor skyPanoramaFileDescriptorChallengeMap[1] = {
     { ASSET_TEX_SKY_AND_STADIUM_BACKGROUND_PANORAMAS },
 };
 
-extern s16 lbl_2_bss_9E08;
+s16 lbl_2_bss_9E08;
 extern u8 lbl_2_bss_33FBCC[];
 extern u8 lbl_2_bss_33FB4C[];
 extern u8 menuCursors[];

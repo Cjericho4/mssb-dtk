@@ -24,8 +24,8 @@ extern struct {
 
 extern u8 g_PadSettings[0x10];
 
-extern s32 s32ProgId;
-extern s32 s32DataId;
+s32 s32ProgId;
+s32 s32DataId;
 
 // The loader node's view of its scratch area (see DrawingSceneStruct).
 typedef struct {

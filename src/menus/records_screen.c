@@ -51,8 +51,8 @@ extern struct {
 extern u8 lbl_800EFBA4[0x10];
 extern u8 lbl_8037169C[0x1C];
 extern u8 lbl_2_data_20C68[];
-extern u8 lbl_2_bss_A168;
-extern u8 lbl_2_bss_A169;
+u8 lbl_2_bss_A169;
+u8 lbl_2_bss_A168;
 extern u8 lbl_803616CC[];
 extern u8 *lbl_2_bss_340140;
 extern u8 *lbl_2_bss_3401BC;

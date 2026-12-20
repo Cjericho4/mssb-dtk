@@ -1,9 +1,16 @@
 #include "main/system/scene_task_list.h"
+#include "main/system/loader_files.h"
 
 // DSS_Head1 starts with a head and tail sentinel for each list; the rest are free items.
 #define DRAWING_ITEM_COUNT 64
 #define DRAWING_LIST_COUNT 3
 #define DRAWING_SENTINEL_COUNT (DRAWING_LIST_COUNT * 2)
+
+DrawingSceneStruct relLoaderNode = { PrepFilesToBeLoaded };
+u16 DrawingStructArray_Count2 = 0;
+u16 DrawingStructArray_Count1 = 0;
+volatile u16 DrawingStructArray_SearchIndex = 0;
+DrawingSceneStruct *currentDrawingItem = NULL;
 
 DrawingSceneStruct DSS_Head1[DRAWING_ITEM_COUNT];
 

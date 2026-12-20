@@ -21,21 +21,6 @@ menus/records_flags.c:
 common_bss_33FBF8.s:
 	.bss        start:0x0033FBF8 end:0x0034009C align:4 common
 
-common_bss_34009C.s:
-	.bss        start:0x0034009C end:0x00340140 align:4 common
-
-common_bss_340140.s:
-	.bss        start:0x00340140 end:0x003401BC align:4 common
-
-common_bss_3401BC.s:
-	.bss        start:0x003401BC end:0x003401C0 align:4 common
-
-common_bss_3401C0.s:
-	.bss        start:0x003401C0 end:0x00340234 align:4 common
-
-common_bss_340234.s:
-	.bss        start:0x00340234 end:0x00340DDC align:4 common
-
 menus/menu_rel.c:
 	.text       start:0x00000000 end:0x00000110
 	.rodata     start:0x00000000 end:0x00000010
@@ -222,9 +207,11 @@ menus/challenge/challenge_message.c:
 menus/text_50898.c:
 	.text       start:0x0005163C end:0x00053408
 	.data       start:0x0001F4D8 end:0x0001F8F0
+	.bss        start:0x00009E08 end:0x00009E10
 
 menus/text_53408.c:
 	.text       start:0x00053408 end:0x000549B4
+	.bss        start:0x00009E10 end:0x0000A168
 
 menus/dictionary.c:
 	.text       start:0x000549B4 end:0x000579B4
@@ -239,6 +226,7 @@ menus/records_screen.c:
 	.text       start:0x0005979C end:0x0006832C
 	.rodata     start:0x00000AB0 end:0x00000B08
 	.data       start:0x00029768 end:0x0002A1E4
+	.bss        start:0x0000A168 end:0x0000A170
 
 menus/challenge/challenge_map_actors.c:
 	.text       start:0x0006832C end:0x00071EC4
@@ -308,12 +296,14 @@ menus/rep_0F10.c:
 menus/challenge/challenge_map_hud.c:
 	.text       start:0x0008782C end:0x0008ACE0
 	.data       start:0x0002E9F8 end:0x0002F98C
+	.bss        start:0x0034009C end:0x00340140 align:4 common
 
 menus/challenge/challenge_map_models.c:
 	.text       start:0x0008ACE0 end:0x0008ED4C
 	.rodata     start:0x00000F60 end:0x00000FD8
 	.data       start:0x0002F990 end:0x0002FFF8
 	.bss        start:0x0000B2B8 end:0x0000B2C0
+	.bss        start:0x00340140 end:0x00340234 align:4 common
 
 menus/rep_0FD8.c:
 	.rodata     start:0x00000FD8 end:0x00001028
@@ -322,6 +312,7 @@ menus/title_screen.c:
 	.text       start:0x0008ED4C end:0x0008F0F4
 	.data       start:0x0002FFF8 end:0x000307EC
 	.bss        start:0x0000B2C0 end:0x0000B640
+	.bss        start:0x00340234 end:0x00340DDC align:4 common
 
 menus/challenge/challenge_map_objects.c:
 	.text       start:0x0008F0F4 end:0x00092394

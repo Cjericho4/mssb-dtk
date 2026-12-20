@@ -12,7 +12,7 @@
 // (appendShadowCaptureStage/captureShadowTexture/queueShadowBlob/fn_8003AE54/fn_8003AE5C) and the display-object
 // state setup (fn_8003A538 onwards).
 
-TexSlotTable g_ShadowBlobTable;
+static TexSlotTable g_ShadowBlobTable;
 
 u8 lbl_803CB828[3] = {0, 0, 0};
 f32 lbl_803CB82C = -0.001f;
@@ -101,8 +101,8 @@ void queueShadowBlob(int idx, Vec* pos, Vec* dir, u8 flag) {
     }
 }
 
-extern GXTexObj lbl_803C50B0;
-extern GXTlutObj lbl_803C50DC;
+GXTexObj lbl_803C50B0;
+GXTlutObj lbl_803C50DC;
 
 void setShadowBlobTexScale(int slot, f32 scaleS, f32 scaleT) {
     g_ShadowBlobTable.texScale[slot][0] = scaleS / 2;
