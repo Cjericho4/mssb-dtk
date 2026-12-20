@@ -173,26 +173,27 @@ void fn_800DFDD4(u8* src, s16* dst, s32 channels, u32 mode, u32 count, HVQM4Audi
     s32 high;
     s32 i;
 
-    if (src == NULL) {
+    if (src != NULL) {
+        if (mode == 1) {
+            for (i = 0; i < channels; i++) {
+                u8 lo = src[1];
+
+                state[i].sample = (u16)(src[0] << 8) | (u8)(lo & ~0x7F);
+                state[i].index = lo & 0x7F;
+                src += 2;
+            }
+            for (i = channels - 1; i >= 0; i--) {
+                *dst++ = state[i].sample;
+                if (state[i].ringEnd != NULL && dst > state[i].ringEnd) {
+                    dst = state[i].ringStart;
+                }
+            }
+            count--;
+        }
+        high = 1;
+    } else {
         return;
     }
-    if (mode == 1) {
-        for (i = 0; i < channels; i++) {
-            u8 lo = src[1];
-
-            state[i].sample = (lo & 0x80) | (src[0] << 8);
-            state[i].index = lo & 0x7F;
-            src += 2;
-        }
-        for (i = channels - 1; i >= 0; i--) {
-            *dst++ = state[i].sample;
-            if (state[i].ringEnd != NULL && dst > state[i].ringEnd) {
-                dst = state[i].ringStart;
-            }
-        }
-        count--;
-    }
-    high = 1;
     for (i = 0; i < channels; i++) {
         sample[i] = state[i].sample;
         index[i] = state[i].index;

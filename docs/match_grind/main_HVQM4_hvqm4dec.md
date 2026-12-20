@@ -1,4 +1,4 @@
-# main/HVQM4/hvqm4dec  (.text 99.43%, 28/33 functions matched)
+# main/HVQM4/hvqm4dec  (.text 99.60%, 28/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -11,7 +11,7 @@ they are not the original names.
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_800DFDD4 | pending | 97.24 | Header sample insert form; a dead `b`/`b` pair after `high = 1` |
+| fn_800DFDD4 | pending | 99.88 | Nine register differences in the scalar header loop and its setup |
 | fn_800E3860 | pending | 97.09 | Frame 0x110 vs 0x100; the store loop's first column reads through an acc pointer set before the sum loop, ours through an offset counter |
 | fn_800E3E3C | pending | 96.56 | scale and the stream pointer swap r20 and r30; lumaBase is summed through r3 in the target |
 | fn_800E423C | pending | 98.48 | First tag bit: the target keeps the flag (and the shared constant 1) in its spill slot |
@@ -41,18 +41,10 @@ worked:
 - Behaviour fix: the frame loop is `while (count != 0) { ...; count--; }`. The target enters at the bottom test
   (`b` to `cmplwi r7, 0`) and decrements with a separate `subi`, so a count of 0 (mode 1 with one sample) decodes
   nothing; the do/while ran the body first (96.62 -> 97.24).
-dead ends:
-- Header sample in every spelling (operand order, hi/lo locals and types, `+` vs `|`, src[1] twice, masked forms).
-  The target builds it as rlwinm(lo & 0x80) + rlwimi(hi << 8).
-- The frame loop as `for (;;)` or `while (TRUE)` with a break or return on the count, `do { ...; count--; }
-  while (count != 0)`, or `for (;; count--)`: same code as the old do/while or worse.
-- For the dead branch pair: `if (high == 0) return;`, `while (FALSE)`, the mode test as a switch with a default
-  (96.8 to 97.2).
-next: after `li r27, 1` the target has `b +8` then an unreachable `b` to the function's end, before the
-  sample/index copy loop. A loop that is false on entry reproduces it (`while (high == 0) { return; }`: 97.70),
-  so the source has a loop there whose condition MWCC folds from `high = 1` and whose body only leaves the
-  function. The public decoder checks the step index against 88 at that point and exits on error. Find the real
-  loop; then the header sample insert.
+- Put header parsing and the high-nibble reset inside `if (src != NULL)`. Return in the else arm. MWCC keeps the two branches after the reset. There is no need for a loop there.
+- Use `(u16)(src[0] << 8) | (u8)(lo & ~0x7F)`. The low seven bits hold the index. The two casts and the complement mask make MWCC insert the high byte into the masked low byte in all eight unrolled iterations. A direct 0x80 mask reverses the insert.
+- The scalar loop uses r10 for the state pointer and r9/r6 for the bytes. Retail uses r6 and r10/r9. There are nine register differences including the pointer setup. Separate channel counters, byte locals and a walking state pointer did not fix them.
+next: compare the scalar pointer setup after loop unrolling with the state write-back loop. Keep the unrolled loads and the frame size.
 
 ## fn_800E3860
 worked:
@@ -77,6 +69,7 @@ dead ends:
   four columns: every read becomes `lwz n(r5)` (93.4).
 - The diff/min/max pass as a loop: not fully unrolled (70.2).
 - GC/1.1 and 1.2.5n give the same code for this function; 1.3 and 1.3.2 break the unit.
+- A 4 by 4 accumulator, pointer aliases in the sum loop and separate row pointers in the output loop did not improve the score.
 next: the target sets r5 to acc before the sum loop (`addi r5, r1, 0x88`, `addi r4, r5, 0`), leaves it alone
   there, then reads column 0 with `lwz 0(r5)` / `lwz 0x10(r5)` and steps it by 0x20, while columns 1 to 3 use a
   fresh acc base with `(i + n) << 2`. A probe with `p = acc;` before the sum loop, `dst[0]` read through `*p`,
