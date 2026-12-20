@@ -86,3 +86,43 @@ nothing either way.
 Commons are placed in link order, so a common's owner sits between the
 owners of the commons around it. A reader linked before the previous
 common's owner reads it as an `extern`.
+
+## What MWCC and mwld do with commons in this game
+
+Tested on 2026-12-20 with the project's compilers (small test files and
+builds of the real units).
+
+- Order of one object's commons. The DOL compiler (`-inline auto`, every
+  version from 1.2.5 to 2.7) lists them in the order the compiled code
+  first uses them; commons the code never uses come last, in reverse
+  definition order. `extern` declarations, in a header or not, change
+  nothing, and neither does the order of the definitions. With
+  `-inline deferred` (the REL flags, and a few DOL files) the commons come
+  out in reverse definition order, used or not. A DOL file whose commons
+  are not in first-use order therefore had a function that mwld stripped,
+  or was built with `-inline deferred`.
+- Inflation goes to the first common in the object's symbol table, even
+  when that common is defined for real in another object. The inflation is
+  then lost, and the next common keeps its own size. In `team_management.c`
+  tentative definitions of `inMemRoster` and `lineUpInfoStruct` (both
+  defined in `roster_data.c`, and both used before `lbl_803C5144`) left
+  `lbl_803C5144` at `0x140` with no inflation. A tentative definition that
+  counts toward a common's inflation must come after it in the symbol table.
+- objdiff counts no common symbols. Moving a matched ordinary `.bss` range
+  into common takes its bytes out of both the data total and the matched
+  data, so the matched figure drops without anything getting worse.
+- Ordinary `.bss` with the DOL compiler: objects defined before their users
+  come out in first-use order; objects defined after all their users come
+  out in reverse definition order. A `static` defined after its users needs
+  an earlier declaration, and MWCC accepts `extern` followed by `static`
+  for the same object (no diagnostic), which keeps reverse definition
+  order (`mcard.c`'s card buffers). Two `static` tentative definitions, one
+  at the top and one at the end, give first-use order.
+- With `-common on`, initialised data stays where it was, except that the
+  REL compiler (`-sdata 0`) makes a zero-initialised scalar such as
+  `short x = 0;` common too. In the DOL, globals of 8 bytes or less stay in
+  `.sbss`.
+- Before treating a gap after a unit's last object as someone else's data,
+  check that object's real type size. debug.rel's "4 unreferenced bytes"
+  before `gStadiumView` were the callback field of `gBatSimCamera`, a
+  `DbgCam` (`0xDC`) that had been declared as `0xD8` bytes.

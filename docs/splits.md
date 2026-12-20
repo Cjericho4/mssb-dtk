@@ -3210,7 +3210,7 @@ bytes from the report total.
 | `menus/text_744C8.c` | `.bss 0xA840–0xABC0` | The cursor code reads a word and the next array. The two allocations span 0x380 bytes as in the title screen. |
 | `menus/character_select/grid_state.c` | `.bss 0xF410–0x100B4` | The cursor block takes 0x58 bytes. Only offsets through 0x66 have known uses in the 0xC4C-byte CSS block. See the common allocation analysis above. |
 | `menus/captain_select/captain_state.c` | `.bss 0x100B8–0x1034C` | The select state, camera and light block precede four 0x64-byte buffers and 0x10 bytes of options state. |
-| `debug/viewer_state.c` | `.bss 0x47698–0x4BC30` | The 2D viewer reset covers the first 13 bytes of the 0x22D8-byte allocation. The listener, emitter and sound state precede a 0x21B8-byte selection block. Only its first 0x50 bytes have identified fields. |
+| `debug/viewer_state.c` (removed 2026-12-20: these are `sound_test.c`'s commons, see the third pass below) | `.bss 0x47698–0x4BC30` | The 2D viewer reset covers the first 13 bytes of the 0x22D8-byte allocation. The listener, emitter and sound state precede a 0x21B8-byte selection block. Only its first 0x50 bytes have identified fields. |
 
 This updates the earlier instruction to leave 0xB644–0x1034C generated.
 Keep 0xB644–0xF410 and 0x100B4–0x100B8 generated. The physical
@@ -3308,37 +3308,63 @@ Lessons from this pass:
   commons. Some types had been padded to the slot (`Unk803C5F74`,
   `ViewerResetState`); the real struct is smaller.
 
+### Third pass (round 5)
+
+Twenty more placeholders and `debug/viewer_state.c` are folded. Each
+owner builds with `-common on` unless noted; the commits on `match/r5-15`
+give the evidence per fold.
+
+| Range | Owner | Evidence |
+|---|---|---|
+| game `0x3223C-0x32B20` (seven commons) | `baserunning/runner.c` | only unit between `replay_state.c` and `m_sound.c`, so it owns them whoever reads them (`star_hit_sprites.c`, the only reader of the first, is linked later); `lbl_3_common_bss_3223C` takes `0x4DC = 0xD4 + 0x408` (the other six) |
+| game `pauseControl` | `match_setup/pause_menu.c` | slot = `PauseControl` size; main reader |
+| game `g_Practice` | `practice/batting_fielding_practice.c` | slot = `PracticeStruct` size; first and main reader after `pause_menu.c` |
+| game `g_Minigame` | `minigame/minigame_framework.c` | only common between `scene_effects.c` and `star_missions.c`; main reader |
+| menus `lbl_2_bss_33FB4C` + `33FBCC` | `text_53408.c` | `0x80 = 0x5C + 0x24`; `text_50898.c` can't take the flag (its `lbl_2_bss_9E08` is read here) |
+| menus `lbl_2_bss_33FBF8` | `challenge/challenge_map_hud.c` | `0x4A4 = 0x400 + 0xA4` (`lbl_2_bss_34009C`); no reader, so the 0x400 size is inferred |
+| debug `0x472B0-0x472B4` | `bat_sim.c` (ordinary `.bss`) | `gBatSimCamera` is a `DbgCam`, `0xDC` bytes |
+| debug `gStadiumView`, `gViewer2D` | `stadium_viewer/stadium_viewer.c`, `viewer_2d.c` | lone commons; main and only reader |
+| debug `0x47698-0x4BC30` (five commons) | `sound_test.c` | `0x22D8 = 0x18 + 0x10 + 0x14 + 0xE4 + 0x21B8`; replaces `viewer_state.c` |
+| DOL `cardCheck` | `mcard/save_data.c` | lone common; reader in the slot (`mcard_scene.c` can't take the flag, see below) |
+| DOL `gameSettings` | `frontend/game_settings_values.c` | lone common; first and main reader after `File_0x80049878.c` |
+| DOL `lbl_803C6CF8` | `file/dvdsys.c` | lone `LoadState` (`0x724`, then 4 bytes aligning `g_Graphic`); only reader in the slot |
+| DOL `mcardState` | `mcard/mcard.c` | lone common; only reader in the slot |
+| DOL `.rodata 0x800E81A8`, `.sdata2 0x803CD268` | `Musyx/snd_service.c` (no flag) | only reader; the sqrt constants are one 12-byte array, read as `(lbl_800E81A8+8)@l` |
+
+Notes:
+
+- `cardCheck` could also be `mcard_scene.c`'s if `g_SaveImage` moved to
+  `save_data.c` and `mcard_scene.c`'s two other buffers became `static`
+  with the extern-then-static idiom. Nothing in the binary picks between
+  the two layouts; the one used changes no other definition.
+- `mcard.c`'s card buffers are only read there, so they are `static`. They
+  keep reverse definition order through `extern` declarations at the top
+  and `static` definitions at the end (docs/common_bss.md).
+- The previous pass's `viewer_2d`/`viewer_state` option lost `0x4598`
+  bytes of matched data only because objdiff doesn't count commons:
+  `viewer_state.c`'s matched `.bss` left both totals.
+- The three ordering leaves (`camera_projection.c`, `movie_stream.c`,
+  `DisplayObject.c`) stay. Tests found no header or declaration-order
+  cause: the DOL compiler orders commons by first use in code, so an
+  order that differs means a stripped function (what the leaves model) or
+  a file built with `-inline deferred`, whose source would then be in
+  reverse address order. That was not tried.
+
 ### What is left, and why
 
 Commons still generated:
 
-- DOL `cardCheck` (`0x803C50E8`) -> likely `mcard/mcard_scene.c`, but that
-  file's `g_SaveImage` is large, uninitialised and also read by
-  `save_data.c`, so `-common on` would make it common too.
-- DOL `lbl_803C5144` + `g_MatchInfo` -> `team_management.c`: as one TU the
-  slot needs `0xD60`, but `CharacterStats[21]` + `MatchInfo_s` is `0xD5C`.
-  The build put `g_MatchInfo` 4 bytes early. The missing 4 bytes are
-  unknown, so it stays.
-- DOL `mcardState` (`0x803C7838`) -> `mcard/mcard.c`: with `-common on` its
-  five card buffers (some read elsewhere) turn common, and making them
-  `static` changes their `.bss` order and alignment (`mcardWorkArea` moved
-  to `0x20`).
-- DOL `lbl_803C5EE0`, `gameSettings`, `0x803C6CF8` (`dvdsys.c` or
-  `dvd_cancel.c`): several readers in the slot.
-- menus `lbl_2_bss_33FB4C` -> `text_50898.c` (only reader): the flag also
-  makes `lbl_2_bss_9E08` (read by `text_53408.c`) common, with or without
-  `= 0`, so it can't stay in `.bss`. `lbl_2_bss_33FBCC` (several readers)
-  and `0x33FBF8` (no reader) are open.
-- game: the commons between `replay_state.c` and `m_sound.c` (`0x3223C` to
-  `0x32B20`), `pauseControl`, `g_Practice`, `g_Minigame`: several candidate
-  readers each. `lbl_3_common_bss_3223C` is read only by
-  `star_hit_sprites.c`, which isn't in that link slot.
-- debug `0x472B0-0x47698`: 4 unreferenced bytes at `0x472B0` come before
-  `gStadiumView`, so its TU isn't provable. `gViewer2D` -> `viewer_2d.c`
-  works only if `viewer_state.c` also takes `-common on`. That is
-  consistent (`lbl_1_common_bss_47698` is then `0x18`, inflated by
-  `0x22C0`), but it drops `0x4598` bytes from matched data in the report, so
-  it is not committed.
+- DOL `lbl_803C5144` + `g_MatchInfo` + `lbl_803C5EE0`. `team_management.c`
+  uses `lbl_803C5144` as `CharacterStats[2]` (`0x140`, stride `0xA0`), not
+  `CharacterStats[21]`. Its slot `0xD60` is `0x140` + `g_MatchInfo`
+  (`0x3C`) + `0xBE4`, and `0xBE4` is the same extra that inflates menus
+  `cssWork` (the `lbl_2_bss_DCE8` group). So `team_management.c` probably
+  owns both and also has `0xBE4` bytes of tentative definitions of
+  globals defined elsewhere. They must come after `lbl_803C5144` in its
+  symbol table (docs/common_bss.md), which rules out `inMemRoster`; which
+  globals they are is unknown. `lbl_803C5EE0` (lone, read by `start_game.c`
+  and `game_settings_input.c`) waits for this, since `g_MatchInfo` might
+  instead be `start_game.c`'s.
 
 Generated objects with no provable owner:
 
@@ -3348,21 +3374,31 @@ Generated objects with no provable owner:
   before `text.c`, and its readers (`sub.c`, `orderchange.c`, game, menus)
   are not candidates.
 - `.sbss 0x803CBC48` (read by `mcard_scene`/`save_data`, slot after
-  `sound_setup.c`), `.sbss 0x803CBCD8` (read only by menus code),
-  `.sbss 0x803CC1E8` (`act.c` writes, `control.c` reads), `.bss 0x802E4BC0`
-  (three readers, none decides): readers are outside the slot.
-- `.rodata 0x800E81A8`, `.sdata2 0x803CD268`: `Musyx/snd_service.c` is the
-  only reader and fits the slot, but its asm reads them at hard-coded
-  offsets, and 4-byte constants written in C go to `.sdata2`.
-- `.data 0x801101B0`: 16 zero bytes before `movie.c`; its first table needs
-  no alignment, so it is not proven padding.
+  `sound_setup.c`), `.sbss 0x803CBCD8` (read only by menus code; slot holds
+  `create_team_management_ingame/pregame.c`), `.bss 0x802E4BC0` (three
+  readers, none decides): no reader in the slot.
+- `.sbss 0x803CC1E8` (an `s32` plus 4 bytes of alignment): both readers sit
+  in the slot (`act.c` stores `actor->unk99` just before calling
+  `CTRLBuildMatrix`, `control.c` tests it there), and nothing picks one.
+- `.data 0x801101B0`: 16 zero bytes before `movie.c`. They would be
+  alignment padding if `movie.c`'s `.data` were 32-aligned, but nothing in
+  it shows that.
 - `.bss 0x80366158`, `0x80367318`: inside the old common block that still
   links as ordinary `.bss`.
-- debug `.data 0x1F0` (see 2026-12-13); game `.bss 0xB6A0` (24 unreferenced
-  bytes between `bobomb_derby` and `minigame_models`).
+- debug `.data 0x1F0` (see 2026-12-13). Untested idea: a function-local
+  `static` array is emitted when its function is compiled, after the
+  file-level data, so it could follow `debug_menu.c`'s jump tables; but
+  nothing reads these bytes.
+- game `.bss 0xB6A0` (24 unreferenced bytes between `bobomb_derby` and
+  `minigame_models`). `minigame_models.c` already has two unreferenced
+  statics there (`lbl_3_bss_B6B8`, `lbl_3_bss_B6C0`), so this could be a
+  third one declared last; it could also be `wall_ball.c`'s only `.bss`
+  or an 8-aligned tail of `bobomb_derby.c`'s. Revisit when
+  `minigame_models.c` is matched.
 - menus `.bss 0x0` (`0x8-0x18` could end `menu_boot` or start `menu_music`),
   `0x758` (`0x1224` is 4 mod 8, so the teamselect / captain units' split is
   unknown), `0xA170` (`challenge_map_actors` reads only the first f32),
-  `0xB2A8`, `0xB644`, `0x100B4` (see 2026-12-17/19), `.data 0x2E40`,
-  `0x3BF8` (shared tables, left on 2026-12-13), `0x12298` (the first 0x10 is
-  `text_37F04`'s or `text_3A8FC`'s).
+  `0xB2A8`, `0xB644`, `0x100B4` (see 2026-12-17/19; `0xB644-0x1034C` has to
+  become common all at once), `.data 0x2E40`, `0x3BF8` (shared tables, left
+  on 2026-12-13), `0x12298` (the first 0x10 is `text_37F04`'s or
+  `text_3A8FC`'s).
