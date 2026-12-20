@@ -26,6 +26,12 @@ void restoreSoundOutputMode(u8 mode);
 
 u16 lbl_803CBCC0;
 
+// Common .bss owned by this TU (0x803C50E8). It is the first common after
+// shadow_blob.c's and its slot is its own size, so it is the only common of
+// its object. mcard_scene.c reads it more, but -common on there would also
+// make g_SaveImage, which this file reads, common.
+MessageBoxOwner cardCheck;
+
 // Memory card write callback: stamps the CRC of the options block and of every
 // Challenge slot into the image before it is written.
 u32 stampSaveDataCrc(void* buffer, s32 size, u32 arg) {

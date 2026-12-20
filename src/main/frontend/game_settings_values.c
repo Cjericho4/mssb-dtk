@@ -7,6 +7,11 @@
 /* Byte at offset off of gameSettings, whose fields past 0x33 are not yet named. */
 #define GS(off) gameSettings.unk33[(off) - 0x33]
 
+// Common .bss owned by this TU (0x803C5F04): the first unit after
+// File_0x80049878.c that uses it, and its main reader before character_select.c.
+// Its slot is its own size, so it is the only common of its object.
+GameSettingsScreenState gameSettings;
+
 void fn_80049D3C(void) {
     int i;
 

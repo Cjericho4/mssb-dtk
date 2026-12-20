@@ -230,18 +230,6 @@ main/graphics/shadow_blob.c:
 	.sbss       start:0x803CBCA8 end:0x803CBCB8
 	.sdata2     start:0x803CC7D8 end:0x803CC7E8
 
-common_bss_803C50E8.s:
-	.bss        start:0x803C50E8 end:0x803C5144 align:4 common
-
-common_bss_803C5144.s:
-	.bss        start:0x803C5144 end:0x803C5EA4 align:4 common
-
-common_bss_803C5EA4.s:
-	.bss        start:0x803C5EA4 end:0x803C5EE0 align:4 common
-
-common_bss_803C5EE0.s:
-	.bss        start:0x803C5EE0 end:0x803C5EF8 align:4 common
-
 main/mcard/mcard_scene.c:
 	extab       start:0x80005F60 end:0x80005FB0
 	extabindex  start:0x80007A70 end:0x80007AE8
@@ -256,7 +244,17 @@ main/mcard/save_data.c:
 	extab       start:0x80005FB0 end:0x80005FD8
 	extabindex  start:0x80007AE8 end:0x80007B24
 	.text       start:0x80040FE0 end:0x8004207C
+	.bss        start:0x803C50E8 end:0x803C5144 align:4 common
 	.sbss       start:0x803CBCC0 end:0x803CBCC8
+
+common_bss_803C5144.s:
+	.bss        start:0x803C5144 end:0x803C5EA4 align:4 common
+
+common_bss_803C5EA4.s:
+	.bss        start:0x803C5EA4 end:0x803C5EE0 align:4 common
+
+common_bss_803C5EE0.s:
+	.bss        start:0x803C5EE0 end:0x803C5EF8 align:4 common
 
 main/challenge/cap_application.c:
 	extab       start:0x80005FD8 end:0x80005FE0
@@ -319,9 +317,6 @@ main/frontend/File_0x80049878.c:
 	.text       start:0x80049878 end:0x80049C80
 	.bss        start:0x803C5EF8 end:0x803C5F04 align:4 common
 
-common_bss_803C5F04.s:
-	.bss        start:0x803C5F04 end:0x803C5F74 align:4 common
-
 main/frontend/stadium_select_dol.c:
 	extab       start:0x80006080 end:0x80006088
 	extabindex  start:0x80007C20 end:0x80007C2C
@@ -331,6 +326,7 @@ main/frontend/game_settings_values.c:
 	extab       start:0x80006088 end:0x80006090
 	extabindex  start:0x80007C2C end:0x80007C38
 	.text       start:0x80049D3C end:0x8004A1BC
+	.bss        start:0x803C5F04 end:0x803C5F74 align:4 common
 
 main/frontend/game_settings_related.c:
 	extab       start:0x80006090 end:0x80006098
@@ -1368,6 +1364,7 @@ main/file/dvdsys.c:
 	.rodata     start:0x800E7730 end:0x800E77C8
 	.data       start:0x8010F420 end:0x8010F454
 	.bss        start:0x802EAF80 end:0x802ECFC0
+	.bss        start:0x803C6CF8 end:0x803C7420 align:4 common
 
 main/graphics/debug_font.c:
 	extab       start:0x80006688 end:0x80006698

@@ -26,6 +26,11 @@ static DVDFileInfo loaderFileInfo;
 static u8 readThreadStack[0x1000];
 static u8 thread2Stack[0x1000];
 
+// Common .bss owned by this TU (0x803C6CF8). It is the only common between
+// disk_read.c's and graphic.c's, and debug_font.c (the other unit there)
+// does not use it. The 4 bytes after it align g_Graphic to 8.
+LoadState lbl_803C6CF8;
+
 void resumeDiskReadThread(u32 ptrToRequest);
 void fn_800A6890(u32 request);
 s32 OSWaitSemaphore(OSSemaphore* sem);
