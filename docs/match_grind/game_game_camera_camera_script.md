@@ -1,9 +1,8 @@
-# game/game/camera/camera_script  (.text 99.61%, 48/54 functions matched)
+# game/game/camera/camera_script  (.text 99.61%, 49/54 functions matched)
 readability pass pending: not recorded per function; check each 100% function before relying on it
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_3_104B20 | pending | 98.29 | Scalar copy and argument order; no variant beat the current form |
 | fn_3_101CC4 | pending | 99.48 | Inlined filter and rotation registers |
 | fn_3_1000D8 | pending | 99.43 | Inlined filter and rotation registers |
 | fn_3_FDB30 | pending | 99.71 | Initialisation and captain lookup registers |
@@ -29,23 +28,6 @@ dead ends:
 - CAM_FIND_CAPTAIN initialisation: chained either way (95.80, 99.40), slot copied from result, result copied from slot (99.65), both in the `for` initialiser in either order, both before the loop in either order: none give the target's `li` for the result followed by a copy into the slot.
 - Case 73 with the slot and result in other function locals: (idx, found) 99.62, (i, idx) 99.60, (found, i) 99.76, (idx, i) 99.60, (found, idx) 99.62. Cases 88 and 89 already give `li` and `mr` from the same macro and the same locals, so the variable is not the lever here.
 next: In case 73 the target puts the result's `li r0, 0` before the team number's `slwi` (the team number then takes r3) and copies r0 into the slot counter; ours loads the slot's zero first and the result's last. What differs from cases 88 and 89 is the consumer: a halfword store after two zero byte stores, not a call argument. (Older note:) In case 73 the target loads zero for the result and copies that register into the slot counter. Ours loads zero twice, slot first. minigames_pickOpponentsAndLoadStats in minigame_framework has the same symptom.
-
-## fn_3_104B20
-dead ends:
-- Vector assignment instead of scalar temporaries: 96.71 -> 48.57.
-- Direct component copy: 41.43.
-- Explicit reverse load order: 97.43 -> 96.14.
-- Named vector temporary copied component by component: 96.71.
-- Scalar declaration orders other than reverse (x,y,z and the other orders tried): 96.71 or 97.43 at best.
-- Double scalar locals: 96.71. Double scalar inline parameters: no change.
-- Vector-returning getter inlined: 0.0.
-- Quaternion-size scalar aggregate: 96.71.
-- Helper parameters declared and passed as (z, y, x) with stores in x, y, z order: 97.43 (loads y, z, x). The same with stores in z, y, x order: same as now. (x, y, z) parameters with stores reversed: 97.29. Locals declared z, y, x and assigned x, y, z: 97.43. A two-level helper with locals, or a statement macro with its own temporaries: 96.71. In every form the value stored first is loaded last, into f0; the target loads x first into f2 and stores it first.
-- Other inline argument orders: 97.43 or lower; current order kept.
-worked:
-- Scalar temporaries declared in reverse order, then x, y, z loaded (96.71 -> 97.43).
-- Inline scalar copy helper (97.43 -> 98.29).
-next: None logged.
 
 ## fn_3_FCF24
 dead ends:

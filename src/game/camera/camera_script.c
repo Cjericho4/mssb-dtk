@@ -2202,14 +2202,18 @@ void fn_3_104B3C(u8* script, u32 time, s16 channel, u8 depth, CamEval* view) {
 }
 
 // .text:0x00104B20 size:0x1C mapped:0x80743BB4
-static inline void camCopyAxis(Vec* out, f32 x, f32 y, f32 z) {
+void fn_3_104B20(Vec* out, CamView* view) {
+    const volatile VecXYZ* axis = &view->axes[2];
+    f32 z;
+    f32 y;
+    f32 x;
+
+    x = axis->x;
+    y = axis->y;
+    z = axis->z;
     out->x = x;
     out->y = y;
     out->z = z;
-}
-
-void fn_3_104B20(Vec* out, CamView* view) {
-    camCopyAxis(out, view->axes[2].x, view->axes[2].y, view->axes[2].z);
 }
 
 // .text:0x00104AD4 size:0x4C mapped:0x80743B68

@@ -465,6 +465,10 @@ void fn_3_1C684(void) {
     fn_3_1C8AC_inline(&v, _f31, _f6);
 }
 
+static inline f32 cameraInterpolate(f32 a, f32 b, f32 t) {
+    return (b - a) * t + a;
+}
+
 // .text:0x0001C1B0 size:0x4D4 mapped:0x8065B244
 void camera_matchLiveBall(void) {
     int i;
@@ -488,11 +492,12 @@ void camera_matchLiveBall(void) {
             break;
         }
     }
-    // regswap here
     {
+        f32 weight;
         t1 = (lbl_3_data_12CC._00[i + 1] - lbl_3_data_12CC._00[i]);
         f0 = (g_pCamera->_0018.z - lbl_3_data_12CC._00[i]) / t1;
-        g_pCamera->_0018.z = -((((lbl_3_data_12E8[i + 1].z - lbl_3_data_12E8[i].z) * ((g_pCamera->_0018.z - lbl_3_data_12CC._00[i]) / t1) + lbl_3_data_12E8[i].z) * (g_pCamera->_0018.z - lbl_3_data_12CC._14)) - g_pCamera->_0018.z);
+        weight = cameraInterpolate(lbl_3_data_12E8[i].z, lbl_3_data_12E8[i + 1].z, ((g_pCamera->_0018.z - lbl_3_data_12CC._00[i]) / t1));
+        g_pCamera->_0018.z = -((weight * (g_pCamera->_0018.z - lbl_3_data_12CC._14)) - g_pCamera->_0018.z);
     }
     g_pCamera->_0018.x *= lbl_3_data_12CC._18;
     if (g_Ball.currentStarSwing == 0 && g_pCamera->_0E3 != 0) {
@@ -517,7 +522,6 @@ void camera_matchLiveBall(void) {
     getComponentsFromRad(g_pCamera->_0C4.z, &sp10, &sp14);
     getComponentsFromRad(g_pCamera->_0C4.y, &spC, &sp18);
 
-    // regswap here
     tmp = (sp10 / spC);
     sp18 *= tmp;
     tmp = SQ(sp18) + SQ(sp14) + SQ(sp10);
