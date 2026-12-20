@@ -389,6 +389,24 @@ void fn_2_8EA80(void) {
     }
 }
 
+static inline void bindMapModel(s32 i, s32 slot) {
+    lbl_2_bss_340140->objects[i] = &hugeAnimStruct.records[i];
+    lbl_2_bss_340140->objects[i]->slotIndex = slot;
+    lbl_2_bss_340140->objects[i]->slot = slot;
+}
+
+static inline void loadToadsworthModels(void) {
+    s32 i;
+    s16 modelSlot;
+
+    for (i = 0; i < menuWork->modelCount; i++) {
+        bindMapModel(i, i);
+        lbl_2_bss_340140->objects[i]->character = CHAR_ID_TOADSWORTH;
+        modelSlot = i;
+        fn_2_8D270(modelSlot);
+    }
+}
+
 // .text:0x0008E8A4 size:0x1DC mapped:0x806CD938
 void fn_2_8E8A4(void) {
     u8 *item = (u8 *)currentDrawingItem;
@@ -415,7 +433,7 @@ void fn_2_8E8A4(void) {
         }
         break;
     case 5:
-        fn_2_8D9DC(1);
+        loadToadsworthModels();
         item[0x28] = 6;
         break;
     case 6:
@@ -634,9 +652,7 @@ void fn_2_8D9DC(s32 mode) {
     s16 modelSlot;
 
     for (i = 0; i < menuWork->modelCount; i++) {
-        lbl_2_bss_340140->objects[i] = &hugeAnimStruct.records[i];
-        lbl_2_bss_340140->objects[i]->slotIndex = i;
-        lbl_2_bss_340140->objects[i]->slot = i;
+        bindMapModel(i, (s16)i);
         switch (mode) {
         case 0:
             lbl_2_bss_340140->objects[i]->character = lbl_2_data_3CD0[i];
