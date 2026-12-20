@@ -16,6 +16,7 @@ typedef struct UILayout {
     /* 0x0 */ u8 unk0[0x6];
     /* 0x6 */ u16 unk6;
     /* 0x8 */ u8* elementTable;
+    /* 0xC */ struct UIColorTable* colorTable; // the corner colours of triggerDefaultHUDAction's records
 } UILayout;
 
 int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5, u32* arg6, s16* path);
@@ -24,7 +25,7 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
 s32 handleUIAction(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5, u32* arg6,
                     TextureHeader* textures);
 void fn_8000CC4C(UILayout* layout, u8* part, const void* data, u32 offset, u32 size);
-void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u16 flagBits);
+void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u32 flagBits);
 void AddVec2iToQuad(f32* quad, Mtx mtx, s32* vec2i);
 
 #endif // !__UI_UI_DRAW_H_

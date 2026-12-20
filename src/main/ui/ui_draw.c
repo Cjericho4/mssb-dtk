@@ -1555,7 +1555,7 @@ static inline SpriteTextureImage* spriteImage(SpriteTextureFile* file, u16 index
     return (SpriteTextureImage*)((u8*)file + file->entries[index].index * sizeof(TextureRecord) + 4);
 }
 
-void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u16 flagBits) {
+void SetSpriteRect(u8* sprite, u8* base, Mtx mtx, s32* vec2i, u32 flagBits) {
     SpriteTextureFile* file = (SpriteTextureFile*)base;
     f32 quad[16];
     SpriteTextureImage* rect;
