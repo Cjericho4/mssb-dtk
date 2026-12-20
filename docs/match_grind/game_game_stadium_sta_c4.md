@@ -19,8 +19,10 @@ dead ends (current code):
 - `slot` or `shadowsDone` initialised in the declaration: 98.45 / 99.36
 - shadow loop with `k++, cfg++` order, init inside the for, incrementing i after o: 99.46
 - crowd loops: sta_c0 twin forms (`fans[i * 3]`, `crowd` local for the rand branch): tie; roles of i/k swapped, `j` counter, separate counter for the block loop: 99.1-99.58; seat pointer `&tbl[i]` tie, seat walked in the for: 98.6
-- decomp-permuter, 5 minutes at -j 4 twice: only volatile/temp junk, nothing usable
-next: the block-loop slot/i swap and crowd-loop k/pointer swap are colour order only; try the sta_c0 twin crowd form combined with declaration moves of k and wave, or a long permuter run (`python3 permuter.py -j 4 --best-only ../mssb-dtk/build/.match_grind/permuter/loadPeachGarden` after setup.py).
+- decomp-permuter, 5 minutes at -j 4 twice: only volatile/temp junk, nothing usable; about 29 minutes at -j 1 (about 3,650 tries from the 99.75 base, base score 225): nothing below the base
+- on the 99.75 base: sta_c0 crowd form (`fans[i * 3]`, `crowd` local in the rand branch, any declaration slot) 99.69: gives the target's order (seat pointer < fan index < i) but one register too high; the same with `k` as the counter 99.40; `k` initialised or stepped first 99.21-99.54; walking seat pointer 98.71; `slot` declared in the block 99.10; `*slot = 0xFF; slot++;` or `cfg` set before `b->index`: no change
+- permuter setup: fn_3_F8D00 and peachGardenSomething are inlined in the real build, so base.c needs them as `static inline` bodies before loadPeachGarden (base score 8685 without, 225 with); the permuter's printer turns `sizeof(StadiumObject) + (...)` into a cast, so write `0xE8U` there
+next: the twin shapes moved the size calculation, so look for a matched loader with a conditional slot pointer and an index counter in one loop (sta_c2/sta_c3/sta_c5 object loops) for the block-loop slot/i swap; the crowd-loop order already comes out right in the sta_c0 form but one register high, so look for what frees r17 there; permuter time for this function is spent
 
 ## Open questions
 - The spray pause flag ends at .bss 0xB665. The use of the next four words at 0xB668 is unknown.
