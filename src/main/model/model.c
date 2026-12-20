@@ -152,7 +152,8 @@ typedef struct ModelLoadTask {
 typedef struct ModelLoadObject {
     /* 0x000 */ u8 _000[8];
     /* 0x008 */ void* modelData;
-    /* 0x00C */ u8 _00C[0x14 - 0xC];
+    /* 0x00C */ void* secondaryModelData;
+    /* 0x010 */ u8 _010[4];
     /* 0x014 */ ANIMBank* runnerBank;
     /* 0x018 */ ANIMBank* fielderBank;
     /* 0x01C */ u8 _01C[0x2C - 0x1C];
@@ -683,59 +684,6 @@ static inline u8 stepPracticeArms(void)
 
 #undef lbl_803C6CF8
 #undef hugeAnimStruct
-typedef struct CompressedFileEntry_80018024 {
-    /*0x00*/ u8 _00[0x04];
-    /*0x04*/ u32 _04;
-    /*0x08*/ u8 _08[0x08];
-} CompressedFileEntry_80018024;
-typedef CompressedFileEntry_80018024* lbl_803CB790_view_80018024;
-
-#define lbl_803CB790 (*(lbl_803CB790_view_80018024*)&lbl_803CB790)
-typedef struct AnimModelMemory {
-    /*0x0000*/ u8 _0000[0x0C0C];
-    /*0x0C0C*/ u8* _0C0C;
-    /*0x0C10*/ u8* _0C10;
-    /*0x0C14*/ u8 _0C14[0x0C30 - 0x0C14];
-    /*0x0C30*/ u8* _0C30;
-    /*0x0C34*/ u8* _0C34;
-    /*0x0C38*/ u8 _0C38[0x0E88 - 0x0C38];
-    /*0x0E88*/ u8* _0E88;
-    /*0x0E8C*/ u8* _0E8C;
-    /*0x0E90*/ u8 _0E90[0x0EAC - 0x0E90];
-    /*0x0EAC*/ u8* _0EAC;
-    /*0x0EB0*/ u8* _0EB0;
-    /*0x0EB4*/ u8 _0EB4[0x1104 - 0x0EB4];
-    /*0x1104*/ u8* _1104;
-    /*0x1108*/ u8* _1108;
-    /*0x110C*/ u8 _110C[0x1128 - 0x110C];
-    /*0x1128*/ u8* _1128;
-    /*0x112C*/ u8* _112C;
-    /*0x1130*/ u8 _1130[0x1380 - 0x1130];
-    /*0x1380*/ u8* _1380;
-    /*0x1384*/ u8* _1384;
-    /*0x1388*/ u8 _1388[0x13A4 - 0x1388];
-    /*0x13A4*/ u8* _13A4;
-    /*0x13A8*/ u8* _13A8;
-    /*0x13AC*/ u8 _13AC[0x1620 - 0x13AC];
-    /*0x1620*/ u8* _1620;
-    /*0x1624*/ u8* _1624;
-    /*0x1628*/ u8 _1628[0x189C - 0x1628];
-    /*0x189C*/ u8* _189C;
-    /*0x18A0*/ u8* _18A0;
-    /*0x18A4*/ u8 _18A4[0x1B18 - 0x18A4];
-    /*0x1B18*/ u8* _1B18;
-    /*0x1B1C*/ u8* _1B1C;
-    /*0x1B20*/ u8 _1B20[0x1D94 - 0x1B20];
-    /*0x1D94*/ u8* _1D94;
-    /*0x1D98*/ u8* _1D98;
-    /*0x1D9C*/ u8 _1D9C[0x2C8C - 0x1D9C];
-    /*0x2C8C*/ u8* _2C8C;
-    /*0x2C90*/ u8 _2C90[0x2D64 - 0x2C90];
-    /*0x2D64*/ u32 _2D64;
-} AnimModelMemory;
-typedef AnimModelMemory hugeAnimStruct_view_80018024;
-
-#undef lbl_803CB790
 extern void *_OSAllocFromHeap(s32 alignment, s32 size);
 typedef u8 hugeAnimStruct_view_80018270[];
 /* Node of the challenge map drawing script (the object currentDrawingItem points at). */
@@ -3860,98 +3808,52 @@ void fn_80017DBC(ModelOffsetObject* obj, int slot) {
     }
 }
 
-#define lbl_803CB790 (*(lbl_803CB790_view_80018024*)&lbl_803CB790)
-#define hugeAnimStruct (*(hugeAnimStruct_view_80018024*)&hugeAnimStruct)
-
 void setupAnimationModelMemory(void) {
-    s32 entry;
-    u32 maxA;
-    s32 i;
-    u32 maxB;
-    u32 v;
-    u32 sizeA;
-    u32 sizeB;
-    u8* p;
+    u32 modelSize;
+    u32 i;
+    u32 j;
+    u32 size;
+    u32 secondarySize;
+    u8* cursor;
+    u32 entry;
 
-    maxA = 0;
-    maxB = 0;
-    entry = 0;
-    for (i = 0; i < 54; i++) {
-        v = *(u32*)((u8*)lbl_803CB790 + entry * 16 + 4) & 0x0FFFFFFF;
-        if (maxA < v) {
-            maxA = v;
+    modelSize = 0;
+    secondarySize = 0;
+    for (i = 0; i < CHAR_RECORD_COUNT; i++) {
+        entry = i * CHARACTER_FILE_COUNT;
+        size = *(u32*)((u8*)lbl_803CB790 + entry * 16 + 4) & 0x0FFFFFFF;
+        if (modelSize < size) {
+            modelSize = size;
         }
-        v = *(u32*)((u8*)lbl_803CB790 + (entry + 1) * 16 + 4) & 0x0FFFFFFF;
-        if (maxB < v) {
-            maxB = v;
+        size = *(u32*)((u8*)lbl_803CB790 + (entry + 1) * 16 + 4) & 0x0FFFFFFF;
+        if (secondarySize < size) {
+            secondarySize = size;
         }
-        entry += 19;
     }
 
-    sizeA = (maxA + 0x1F) & ~0x1F;
-    sizeB = (maxB + 0x1F) & ~0x1F;
-    hugeAnimStruct._2D64 = sizeA;
-
+    hugeAnimStruct._2D64 = modelSize = ROUND_UP_32(modelSize);
+    secondarySize = ROUND_UP_32(secondarySize);
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        hugeAnimStruct._2C8C = _OSAllocFromHeap(0x20, (sizeA + sizeB) * 4);
+        hugeAnimStruct.modelData = _OSAllocFromHeap(0x20, (modelSize + secondarySize) * TOY_FIELD_PLAYER_COUNT);
     } else {
-        hugeAnimStruct._2C8C = _OSAllocFromHeap(0x20, sizeA * 4);
+        hugeAnimStruct.modelData = _OSAllocFromHeap(0x20, modelSize * TOY_FIELD_PLAYER_COUNT);
     }
 
-    p = hugeAnimStruct._2C8C;
-    if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
-        hugeAnimStruct._0C0C = p;
-        p += sizeA;
-        hugeAnimStruct._0C30 = 0;
-        hugeAnimStruct._0C34 = 0;
-        hugeAnimStruct._0C10 = p;
-        p += sizeB;
-        hugeAnimStruct._1620 = 0;
-        hugeAnimStruct._1624 = 0;
-        hugeAnimStruct._0E88 = p;
-        p += sizeA;
-        hugeAnimStruct._0EAC = 0;
-        hugeAnimStruct._0EB0 = 0;
-        hugeAnimStruct._0E8C = p;
-        p += sizeB;
-        hugeAnimStruct._189C = 0;
-        hugeAnimStruct._18A0 = 0;
-        hugeAnimStruct._1104 = p;
-        p += sizeA;
-        hugeAnimStruct._1128 = 0;
-        hugeAnimStruct._112C = 0;
-        hugeAnimStruct._1108 = p;
-        p += sizeB;
-        hugeAnimStruct._1B18 = 0;
-        hugeAnimStruct._1B1C = 0;
-        hugeAnimStruct._1380 = p;
-        p += sizeA;
-        hugeAnimStruct._13A4 = 0;
-        hugeAnimStruct._13A8 = 0;
-        hugeAnimStruct._1384 = p;
-        hugeAnimStruct._1D94 = 0;
-        hugeAnimStruct._1D98 = 0;
-    } else {
-        hugeAnimStruct._0C0C = p;
-        p += sizeA;
-        hugeAnimStruct._0C30 = 0;
-        hugeAnimStruct._0C34 = 0;
-        hugeAnimStruct._0E88 = p;
-        p += sizeA;
-        hugeAnimStruct._0EAC = 0;
-        hugeAnimStruct._0EB0 = 0;
-        hugeAnimStruct._1104 = p;
-        p += sizeA;
-        hugeAnimStruct._1128 = 0;
-        hugeAnimStruct._112C = 0;
-        hugeAnimStruct._1380 = p;
-        hugeAnimStruct._13A4 = 0;
-        hugeAnimStruct._13A8 = 0;
+    cursor = hugeAnimStruct.modelData;
+    for (j = 0; j < TOY_FIELD_PLAYER_COUNT; j++) {
+        hugeAnimStruct.poolObjects[j].modelData = cursor;
+        cursor += modelSize;
+        hugeAnimStruct.poolObjects[j].effect = NULL;
+        hugeAnimStruct.poolObjects[j].owner = NULL;
+        if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
+            hugeAnimStruct.poolObjects[j].secondaryModelData = cursor;
+            cursor += secondarySize;
+            hugeAnimStruct.poolObjects[j + TOY_FIELD_PLAYER_COUNT].effect = NULL;
+            hugeAnimStruct.poolObjects[j + TOY_FIELD_PLAYER_COUNT].owner = NULL;
+        }
     }
 }
 
-#undef lbl_803CB790
-#undef hugeAnimStruct
 #define hugeAnimStruct (*(hugeAnimStruct_view_80018270*)&hugeAnimStruct)
 
 void animationInitializationRunnerRelated(int mode) {
@@ -4136,20 +4038,21 @@ void fn_80018B38(void) {
 }
 
 void fn_80018B74(void) {
-    u32 maxD = 0;
-    u32 maxE = 0;
     u8 mode = g_d_GameSettings.GameModeSelected;
-    u32 maxB = 0;
-    u32 maxC = 0;
-    u32 maxA = 0;
-    u32 sizeE;
-    u32 sizeB;
-    u32 sizeD;
-    u32 sizeC;
-    u32 sizeA;
+    u32 maxA;
+    u32 maxB;
+    u32 maxC;
+    u32 maxD;
+    u32 maxE;
     s32 i;
     u32 v;
     u32 cursor;
+
+    maxE = 0;
+    maxB = 0;
+    maxD = 0;
+    maxC = 0;
+    maxA = 0;
 
     for (i = 0; i < 54; i++) {
         if (mode == GAME_TYPE_MINIGAMES) {
@@ -4195,38 +4098,33 @@ void fn_80018B74(void) {
         }
     }
 
-    sizeB = ROUND_UP_32(maxB);
-    sizeC = ROUND_UP_32(maxC);
-    sizeE = ROUND_UP_32(maxE);
-    sizeA = ROUND_UP_32(maxA);
-    sizeD = ROUND_UP_32(maxD);
-    HA_U32(0x2C98) = sizeA;
-    HA_U32(0x2C94) = sizeB;
-    HA_U32(0x2C9C) = sizeC;
-    HA_U32(0x2C90) = sizeD;
-    HA_U32(0x2CA4) = sizeE;
-    HA_U32(0x2D60) = sizeD + (sizeA + (sizeB + sizeC + sizeE)) * 4;
-    cursor = (u32)_OSAllocFromHeap(0x20, HA_U32(0x2D60));
-    HA_U32(0x2C88) = cursor;
+    hugeAnimStruct._2C94[1] = maxA = ROUND_UP_32(maxA);
+    hugeAnimStruct._2C94[0] = maxB = ROUND_UP_32(maxB);
+    hugeAnimStruct._2C94[2] = maxC = ROUND_UP_32(maxC);
+    hugeAnimStruct._2C90 = maxD = ROUND_UP_32(maxD);
+    hugeAnimStruct._2C94[4] = maxE = ROUND_UP_32(maxE);
+    hugeAnimStruct._2D60 = maxD + (maxA + maxB + maxC + maxE) * 4;
+    hugeAnimStruct.animBank = _OSAllocFromHeap(0x20, hugeAnimStruct._2D60);
+    cursor = (u32)hugeAnimStruct.animBank;
 
     for (i = 0; i < 4; i++) {
         u8* set = HA(i * 0x14);
         u8* rec = HA(i * MODEL_RECORD_SIZE);
 
         *(u32*)(set + 0x2CEC) = cursor;
-        cursor += sizeA;
+        cursor += maxA;
         *(u32*)(set + 0x2CF0) = cursor;
-        cursor += sizeB;
+        cursor += maxB;
         *(u32*)(set + 0x2CF4) = cursor;
-        cursor += sizeC;
+        cursor += maxC;
         if (i == 0) {
             *(u32*)(set + 0x2CF8) = cursor;
-            cursor += sizeD;
+            cursor += maxD;
         } else {
             *(u32*)(set + 0x2CF8) = HA_U32(0x2CF8);
         }
         *(u32*)(set + 0x2CFC) = cursor;
-        cursor += sizeE;
+        cursor += maxE;
         *(u32*)(rec + MODEL_RECORD_BASE + 0x10) = 0;
         *(u32*)(rec + MODEL_RECORD_BASE + 0x1C) = 0;
         *(u32*)(rec + MODEL_RECORD_BASE + 0x20) = 0;

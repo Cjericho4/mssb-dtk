@@ -75,7 +75,8 @@ seen: debug/debug/stadium_viewer/stadium_viewer, debug/debug/character_viewer, d
 
 ### Byte or halfword local typed u8, s8, int or s32 → match the type the target loads and extends
 A u8 local with `(s8)` casts at each use scored 76.5, and an s8 local scored 80.58. When every use casts, retype the field to s8 and drop the casts. Identical code with only the extsb register swapped can also mean an s8 field: `int vol = field; vol = (s8)vol;` scored 99.82, and an s8 field assigned to the int local scored 100 (m_sound). An int local gives lbz and cmpwi, and s8 adds extsb. A u8 flag tested in each branch gave 100%, while s32 and BOOL gave 98.1%.
-seen: game/pitching/pitcher, game/game/stadium/sta_c4, game/game/stats/stat_lookups, main/Unknown/File_0x80012b90, and 10 more
+In fn_800E2AB0 the plane width is u16. Test the type of the local that passes the stride to IpicLineDec separately. With GC/1.2.5, u16 scored 91.27%, s32 scored 92.55% and int matched. In this project s32 is signed long. Both long and int occupy four bytes.
+seen: main/HVQM4/hvqm4dec, game/pitching/pitcher, game/game/stadium/sta_c4, game/game/stats/stat_lookups, main/Unknown/File_0x80012b90, and 10 more
 
 ### clrlwi at parameter entry, present or missing → set the parameter width from the target's entry code; measure u8, u16, s32 and int
 A u16 parameter dropped a clrlwi the target has (70.81% to 75.97% as s32). A parameter masked at every use is narrow. A raw parameter is wide (fn_2_EC54 97.06% to 100% as s32). Two texture dimensions as int gave 99.67%.
