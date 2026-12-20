@@ -33,7 +33,6 @@ void fn_2_49DB8(s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8, 
 void fn_2_49E5C(s32 p1, s32 p2, s32 p3, s32 p4, s32 p5, s32 p6, s32 p7, s32 p8, s32 p9);
 s32 glyphStringPixelWidth(u16 *str, u16 idx);
 u16 *fn_2_49F7C(u16 *str, s32 capacity, u16 ch, s32 pos);
-void fn_2_4A064(void);
 s32 glyphStrlen(u16 *str);
 u16 *glyphStrcpy(u16 *dst, u16 *src);
 s32 glyphStrcmp(u16 *a, u16 *b);

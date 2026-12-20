@@ -1913,17 +1913,36 @@ void minigames_loadCharStats(int slot, int charID) {
     }
 }
 
-static inline int minigameFindDuplicate(int* pool, int j, int* used) {
+static inline int minigameFindDuplicate(int* entry, int* used) {
     int k;
     int candidate;
 
     for (k = 0; k < 4; k++) {
-        candidate = pool[j];
+        candidate = *entry;
         if (candidate == used[k] && candidate >= 0) {
             break;
         }
     }
     return k;
+}
+
+static inline int minigameNextOpponent(int* pool, int* cursor, int* used) {
+    int j;
+    int k;
+    int* cur;
+
+    j = *cursor;
+    cur = pool + j;
+    while (j < 6) {
+        k = minigameFindDuplicate(cur, used);
+        if (k >= 4) {
+            break;
+        }
+        (*cursor)++;
+        cur++;
+        j++;
+    }
+    return j;
 }
 
 void minigames_pickOpponentsAndLoadStats(void) {
@@ -2009,19 +2028,12 @@ void minigames_pickOpponentsAndLoadStats(void) {
 
     {
         int j;
-        int k;
 
         i = 0;
         idx = 0;
         for (; i < 4; i++) {
             if (g_Minigame.selectSlotState[i] != 0 && g_Minigame.selectSlots[i].confirmedInd == 0) {
-                for (j = idx; j < 6; j++) {
-                    k = minigameFindDuplicate(pool, j, used);
-                    if (k >= 4) {
-                        break;
-                    }
-                    idx++;
-                }
+                j = minigameNextOpponent(pool, &idx, used);
                 g_Minigame.selectSlots[i].charID = pool[j];
                 g_Minigame.charChangeFrames[i] = 20;
                 g_Minigame.battingHandedness[i] =
