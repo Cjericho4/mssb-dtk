@@ -1,21 +1,7 @@
-# game/game/camera/camera  (.text 99.71%, 73/76 functions matched)
+# game/game/camera/camera  (.text 99.72%, 75/76 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| cameraRelated | pending | 99.94 | Elevation and yaw registers in the inlined minigame and results views |
-| cameraControl | pending | 99.91 | Elevation and yaw registers in three inlined view setups |
 | fn_3_19FA4 | pending | 97.35 | The second fn_3_19B3C copy re-forms the buffer address and both zoom blends schedule the conversions differently |
-
-## cameraRelated
-dead ends:
-- all 719 declaration orders of the float locals in helper fn_3_1785C (match_sweep --perm --with cameraRelated): best 99.97, the same as the baseline. No ordering of this helper's float locals helps.
-- Sharing pitch and yaw and permuting the remaining locals regresses the standalone helpers. Moving the macro to a static inline, splitting cosPitch and reusing angle locals for sine also fail.
-- CAM_AIM_FROM_VIEW_ANGLES wrapped in a static inline function, at all six uses or any one: cameraRelated and cameraControl unchanged, the helper that uses it regresses. (In fn_3_19FA4 the opposite change, inline function to macro, fixed the same pitch and radius pairing.)
-- Sine and cosine through `static inline f32` wrappers in CAM_AIM_FROM_VIEW_ANGLES (all 15 combinations of the four calls): wrappers for the radius, cosYaw or sinYaw give the same code; any combination with the sinPitch wrapper regresses six helpers (cameraRelated 99.91, cameraControl 99.85). Every copy in the target, standalone or inlined, has the pitch and radius in f30 and the yaw in f28; ours has that in the standalone helpers only.
-next: add or reorder the locals in cameraRelated itself. They change the colouring of every inlined copy at once, so sweep them with --perm once a candidate exists. Also teach match_sweep's perm rule to permute declarations that open a nested block. The `else { f32 ... }` block in fn_3_16900 currently gives 0 variants.
-
-## cameraControl
-The direct secondary mode checks match. Keep the script array stride at sizeof(CamScript). Inlining the view angle setup in both branches moved the same register differences to the next copy. Reusing one set of host locals did not fix them. Sharing a pitch and yaw local in the common macro also regresses the standalone helpers. Check the first copy independently of the second.
-
 
 ## fn_3_19FA4
 dead ends:

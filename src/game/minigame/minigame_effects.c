@@ -1872,14 +1872,19 @@ void starDash_stopSparks2(s8 index) {
     }
 }
 
+static inline void starDash_stopPlayerSparks(void) {
+    s8 index;
+    u32 i;
+
+    for (i = 0; i < MG_PLAYER_COUNT; i++) {
+        index = i;
+        starDash_stopSparks2(index);
+    }
+}
+
 // .text:0x14E894 size:0x8C
 void starDash_stopAllSparks(void) {
-    u32 i[1];
-
-    for (i[0] = 0; i[0] < MG_PLAYER_COUNT; i[0]++) {
-        s8 index = i[0];
-        starDash_stopSparks(index);
-    }
+    starDash_stopPlayerSparks();
     freeParticleGroupsOfType(0x1E);
 }
 

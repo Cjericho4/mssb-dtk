@@ -191,20 +191,24 @@ void fn_2_4ACF8(void) {
 
 // .text:0x0004AB1C size:0x1DC mapped:0x80689BB0
 void fn_2_4AB1C(void) {
-    s32 score0;
-    s32 score1;
+    s32 score[2];
+    int i;
 
     fn_2_4B2D0();
-    score0 = StatsScreenScores.scores[0].total;
-    score1 = StatsScreenScores.scores[1].total;
-    if (score0 < 0) {
-        score0 = 0;
+    score[1] = StatsScreenScores.scores[0].total;
+    score[0] = StatsScreenScores.scores[1].total;
+    if (score[1] < 0) {
+        score[1] = 0;
     }
-    if (score0 > 99) {
-        score0 = 99;
+    if (score[1] > 99) {
+        score[1] = 99;
     }
-    if (score1 > 99) {
-        score1 = 99;
+    if (score[0] > 99) {
+        score[0] = 99;
+    }
+
+    for (i = 0; i < 2; i++) {
+        score[i] = (score[i] == 99);
     }
 
     if (*(s8 *)(menuWork + 0x197843) == 0) {

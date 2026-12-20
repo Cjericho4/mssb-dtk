@@ -1,9 +1,8 @@
-# main/C3/anim/animPipe  (.text 99.78%, 6/8 functions matched)
+# main/C3/anim/animPipe  (.text 99.93%, 7/8 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| DoScaleAnimation | pending | 99.26 | Float register allocation in the three SlerpQuat calls and the Bezier weights |
-| DoQuatAnimation | pending | 99.75 | Float register allocation in the dot product and opposite-quaternion path |
+| DoScaleAnimation | pending | 99.72 | Float registers for linear interpolation and the three SlerpTrackQuat calls |
 
 ## DoScaleAnimation
 
@@ -12,17 +11,12 @@ dead ends:
 - Copying quaternion components into separate scalar locals changes the instruction order.
 - Moving the step variable after the angle changes Squad and both samplers.
 
-next: Compare how the function passes the time parameter to each SlerpQuat call. The opposite-quaternion path reuses f31 on the first call only.
+worked:
+- Use SlerpTrackQuat for the three terminal samples. Keep SlerpQuat for Squad. The remaining register differences drop from 89 to 46.
+- Keep the time fraction by address. Cache the four target components in the dot product. A by-value call moves the angle product.
+- Declare tripleSquare before tripleTime and cube in BezierVec. This resolves all 12 coefficient differences. DoTranslationAnimation and DoEulerAnimation stay at 100%.
 
-## DoQuatAnimation
-
-dead ends:
-- A separate inline dot product, a temporary for each component, and reassociating the dot product do not improve the result.
-- Reusing time for the half-pi product changes Squad (99.86), and raises this function to 99.77 and DoScaleAnimation to 99.31. With it, Squad's h declared first, initialised at declaration or copied into t: same. SlerpQuat local orders: Squad 99.41 to 99.86. Time reused in both paths with no step local: same code as the step local.
-- The product in angle, reciprocal, second, a block local, or written twice with no local: same code. In first: 97.09.
-- Slerp called with easedTime, or the eased value kept only in easedTime: same code.
-
-next: Check the lifetime of the time parameter across the interpolation switch. Inspect the argument order of SlerpQuat before changing its math.
+next: Check the lifetime of 1.0f in the linear case. The target uses f7 and the compiler uses f6. Swapping toZ and toX cuts six differences in the scale sampler but loses six instructions in DoQuatAnimation. The opposite path needs f31 for the first product and f29 for the third. The order is currently reversed.
 
 ## Open questions
 

@@ -1512,6 +1512,7 @@ void minigameCharSelectUpdate(void) {
         } else if (g_GameLogic.framesInGameStatus_copy > 45) {
             for (i = 0; i < 4; i++) {
                 if (g_Minigame.selectSlotState[i] != 1 || g_Minigame.selectSlots[i].confirmedInd == 1) {
+                    ready = g_Minigame.selectSlots[i].confirmedInd == 1 ? TRUE : FALSE;
                     continue;
                 }
                 SATURATING_INCREMENT_U16(g_Minigame.charChangeFrames[i]);

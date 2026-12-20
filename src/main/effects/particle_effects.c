@@ -4046,89 +4046,98 @@ void fn_80026998(ParticleSpawnParams* src) {
     }
 }
 
-BOOL maybeTexOrSpriteRelated(u8* group) {
-    s32 alive = 0;
+static inline ParticleNode* sortParticleNodes(ParticleNode* node, s32* remaining) {
+    ParticleSortEntry* buf;
     Vec tmp;
-    u8* node;
-    u8** link;
-    u8* removedHead;
-    u8* removedTail;
-    s32 count;
+    ParticleSortEntry* pos;
+    ParticleSortEntry* cursor;
     s32 i;
-    s32 c;
 
-    count = *(u16*)(group + 0x14) & 0xFFF;
-    node = *(u8**)(group + 0xC);
     i = 0;
-    if (count != 0) {
-        u8* buf = _OSAllocFromHeap(0x20, count * 16);
-        u8* cursor = buf;
-        u8* p;
+    if (*remaining != 0) {
+        buf = _OSAllocFromHeap(0x20, *remaining * 2 * sizeof(ParticleSortEntry));
+        cursor = buf;
 
         while (node != NULL) {
-            if (i >= count) {
+            if (i >= *remaining) {
                 OSReport(lbl_800E688C);
                 break;
             }
-            *(u8**)cursor = node;
-            PSMTXMultVec(particleView, (Vec*)(node + 0x4), &tmp);
-            *(f32*)(cursor + 0x4) = tmp.z;
-            cursor += 0x8;
+            cursor->node = (u8*)node;
+            PSMTXMultVec(particleView, &node->pos, &tmp);
+            cursor->z = tmp.z;
+            cursor++;
             i++;
-            node = *(u8**)node;
+            node = node->next;
         }
-        mergeSort(buf, buf + count * 8, count, 8, compareParticleZ);
-        node = *(u8**)buf;
+        mergeSort(buf, buf + *remaining, *remaining, sizeof(ParticleSortEntry), compareParticleZ);
+        node = (ParticleNode*)buf->node;
 
-        p = buf;
-        while (--count != 0) {
-            *(u8**)(*(u8**)p) = *(u8**)(p + 0x8);
-            p += 0x8;
+        pos = buf;
+        while (--(*remaining) != 0) {
+            ((ParticleNode*)pos->node)->next = (ParticleNode*)pos[1].node;
+            pos++;
         }
-        *(u8**)(*(u8**)p) = NULL;
+        ((ParticleNode*)pos->node)->next = NULL;
         freeMemoryBlock(buf);
     }
-    *(u8**)(group + 0xC) = node;
-    link = (u8**)(group + 0xC);
-    removedHead = NULL;
-    removedTail = NULL;
-    GXSetZMode(1, 3, 0);
-    GXSetBlendMode(1, 4, 6, 0);
+
+    return node;
+}
+
+BOOL maybeTexOrSpriteRelated(u8* group) {
+    ParticleGroup* e = (ParticleGroup*)group;
+    ParticleNode* node;
+    ParticleNode** link;
+    s32 count;
+    ParticleNode* removedHead;
+    ParticleNode* removedTail;
+    s32 alive;
+    s32 c;
+
+    count = e->count;
+    alive = 0;
+    node = sortParticleNodes(e->nodes, &count);
+    e->nodes = node;
+    link = &e->nodes;
+    removedHead = removedTail = NULL;
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
 
     do {
-        if (*(s16*)(node + 0x4A) != 0) {
-            fn_8003403C(*(f32*)(node + 0x38), *(f32*)(node + 0x3C));
+        if (node->life != 0) {
+            fn_8003403C(node->sizeX, node->sizeY);
+            fn_80033CC8(node, e->texture);
 
-            fn_80033CC8(node, *(int*)(group + 0x10));
-
-            *(f32*)(node + 0x38) = *(f32*)(node + 0x38) + *(f32*)(node + 0x50);
-            *(f32*)(node + 0x3C) = *(f32*)(node + 0x38);
-            c = node[0x43] + *(s32*)(node + 0x54);
+            node->sizeX = node->sizeX + node->sizeStep;
+            node->sizeY = node->sizeX;
+            c = node->alpha;
+            c += node->alphaStep;
             if (c > 0xFF) {
                 c = 0xFF;
             } else if (c < 0) {
                 c = 0;
             }
-            node[0x43] = c;
-            *(f32*)(node + 0x4) = *(f32*)(node + 0x4) + *(f32*)(node + 0x10);
-            *(f32*)(node + 0x8) = *(f32*)(node + 0x8) - *(f32*)(node + 0x14);
-            *(f32*)(node + 0xC) = *(f32*)(node + 0xC) + *(f32*)(node + 0x18);
-            *(f32*)(node + 0x10) = *(f32*)(node + 0x10) + *(f32*)(node + 0x1C);
-            *(f32*)(node + 0x14) = *(f32*)(node + 0x14) + *(f32*)(node + 0x20);
-            *(f32*)(node + 0x18) = *(f32*)(node + 0x18) + *(f32*)(node + 0x24);
-            *(s16*)(node + 0x4A) -= 1;
-            if (*(s16*)(node + 0x4A) == 0) {
-                *link = *(u8**)node;
+            node->alpha = c;
+            node->pos.x = node->pos.x + node->vel.x;
+            node->pos.y = node->pos.y - node->vel.y;
+            node->pos.z = node->pos.z + node->vel.z;
+            node->vel.x = node->vel.x + node->acc.x;
+            node->vel.y = node->vel.y + node->acc.y;
+            node->vel.z = node->vel.z + node->acc.z;
+            node->life -= 1;
+            if (node->life == 0) {
+                *link = node->next;
                 if (removedTail != NULL) {
-                    *(u8**)removedTail = node;
+                    removedTail->next = node;
                 } else {
                     removedHead = node;
                 }
                 removedTail = node;
-                *(u8**)node = NULL;
-                ((ParticleGroup*)group)->count -= 1;
+                node->next = NULL;
+                e->count -= 1;
             } else {
-                link = (u8**)node;
+                link = &node->next;
                 alive++;
             }
         }
@@ -4137,9 +4146,9 @@ BOOL maybeTexOrSpriteRelated(u8* group) {
     if (removedHead != NULL) {
         node = removedHead;
         do {
-            node[0x4C] = 0;
-            *(s16*)(node + 0x48) = 0;
-            node = *(u8**)node;
+            node->kind = 0;
+            node->delay = 0;
+            node = node->next;
         } while (node != NULL);
         freeParticleList(removedHead);
     }

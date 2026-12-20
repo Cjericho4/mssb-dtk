@@ -581,13 +581,20 @@ void teamManagementGraphics_fieldingAlignmentScreen(MenuScene* scene) {
     }
 }
 
+static inline s32 teamManagementRemainingScoutFlags(s8 requiredFlags, const ChallengeTrackingStruct* tracking) {
+    s32 remaining = requiredFlags;
+
+    remaining -= (s8)tracking->scoutFlagsAchieved;
+    return remaining;
+}
+
 void teamManagementGraphics_battingOrderScreen(MenuScene* scene) {
-    s32 remainingFlags;
+    s8 requiredFlags;
     s32 player;
     s8 team = (s8)g_TeamManagement.playerWhoPaused;
     ChallengeTrackingStruct* tracking;
-    s32 requiredFlags;
     s32 flag;
+    s32 remainingFlags;
 
     for (player = 0; player < 9; player++) {
         BOOL isSuperstar;
@@ -604,7 +611,7 @@ void teamManagementGraphics_battingOrderScreen(MenuScene* scene) {
             load_Icon(scene, 0x63 + player, 1, 0x83, inMemRoster[1][player].stats.CharID);
             tracking = &g_Challenge.characters[inMemRoster[1][player].stats.CharID];
             requiredFlags = (s8)tracking->scoutFlagPointer->flagsRequired[g_Challenge.difficulty][g_Challenge.captain];
-            remainingFlags = requiredFlags - (s8)tracking->scoutFlagsAchieved;
+            remainingFlags = teamManagementRemainingScoutFlags(requiredFlags, tracking);
             for (flag = 0; flag < 5; flag++) {
                 if (flag < requiredFlags && remainingFlags > flag) {
                     TEAM_MANAGEMENT_RECORD_C(scene, 0x13D, flag + player * 5)->frame = 0;

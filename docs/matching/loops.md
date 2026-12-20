@@ -3,6 +3,7 @@
 Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and loop guards that the target keeps or drops.
 
 ## Index
+- Unused clamps disappear → check for a discarded pass over both scores
 - A projected distance misses the next frame → check when the velocity changes
 - Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
 - Hand-written copies or unrolled statements score below the target's unrolled loop → write one plain `for` loop over the range
@@ -33,12 +34,12 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Unchanged byte stored back after a short loop (`lbz; extsb ... stb`) → read the global in the loop condition
 - Our small loop over parallel values is unrolled, target keeps it rolled with many stack stores and reloads → one local array per value
 - Saved registers of an outer loop's hoisted addresses and an inner loop's walker are swapped → write the outer loop as do/while
-- Loop that fills two entries per pass is unrolled x2 in ours, rolled ctr loop in the target → copy the fields with a short inner `for` loop
 - Constant-count clear (prime count) unrolls or uses compare-and-branch, target has mtctr/bdnz → `for (i = N; i != 0; i--)` with a walking pointer
 - Inner-loop handle `j + k + C` becomes an extra induction variable the target lacks → write `j + C + k`
 - Record frame stores at fixed handles fold the handle into the displacement, target adds it → two-step loop
 - Unrolled loop folds a member offset into the index (`addi r0, iv, off; lbzx`), target has `add; lbz off(r)` → element pointer local set in several places
 - Two strength-reduced walkers step in the wrong order at the loop bottom → take `&a[i]` where the body first uses it
+- Paired vertex fill unrolls twice or uses a compare loop → loop over the three coordinates inside the pair
 
 ### Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
 In `fn_8000CEF0`, `applyLayoutWords` reads a halfword index and a word value. Use `while (n-- != 0)` with `indices[n + 4]` and `values[n]`. The four halfwords before the indices form the header. A repeated index tests the write order. The earlier value must win. In contrast, `applyLayoutSpans` counts down but advances both pointers.
@@ -163,10 +164,6 @@ seen: main/main/ui/ui_draw
 checkPlaneIntersection's 12-edge `for` loop holds four hoisted stack addresses and an inner 4-step loop with a strength-reduced walker. Ours gave the walker r30 and the hoisted values r26-r29; the target has them the other way round. Rewriting the outer loop as `i = 0; do { ... } while (++i < 12);` matched (99.58 to 100). A `while` or count-down form scored lower. Every respelling of the inner loop and its locals had been tried first without effect.
 seen: main/C3/control/frustum
 
-### Loop that fills two entries per pass is unrolled x2 in ours, rolled ctr loop in the target → copy the fields with a short inner `for` loop
-fn_8000D8A4 and fn_8000DC9C write a vertex pair per pass, with a `mtctr (columns + 1) >> 1` loop in the target. A flat body (six float copies and two colours) unrolled by two with every counter width, pointer walk and `while` form; even `#pragma optimization_level 3` did not stop it, so the unroller judges the body before later passes shrink it. Writing the xyz copy as `for (c = 0; c < 3; c++) { verts[vtx].pos[c] = arrB[pt][c]; verts[vtx + 1].pos[c] = arrA[pt][c]; }` kept the outer loop rolled, gave the ctr count and guard, and the inner loop unrolled fully into the target's interleaved order (93.01 to 97.93, 93.38 to 98.84). An `s16` counter had kept it rolled but as a compare loop (89.31). When a target loop looks too big a body to stay rolled under MWCC's unroller, look for an inner loop the original had.
-seen: main/main/ui/ui_draw
-
 ### Constant-count clear (prime count) unrolls or uses compare-and-branch, target has mtctr/bdnz → `for (i = N; i != 0; i--)` with a walking pointer
 fn_8000E2D4 clears 257 Vecs with `li r0, 0x101; mtctr; bdnz`. A count-up `for` over the index unrolled by 16 (26%). `do { } while (--i != 0)` gave `subic.`/`bne`, and `do { } while (++i < 257)` gave `cmpwi`/`blt`. `dst = pts; for (i = 257; i != 0; i--) { ...; dst++; }` matched the loop exactly.
 seen: main/main/ui/ui_draw
@@ -186,3 +183,11 @@ seen: menus/menus/text_42BE8
 ### Two strength-reduced walkers step in the wrong order at the loop bottom → take `&a[i]` where the body first uses it
 MWCC turns each `&a[i]` in a loop into its own walking pointer and steps them in the order it first meets them in the body. In winningPitcher the target steps the `pitchingInfo_A_H[winner][j]` walker before the pitcher-stats walker. An explicit `candidate++` walk, or `candidate = &pitchers[j]` at the top of the body, put the pitcher walker first (99.69, 99.87). Assigning `candidate = &pitchers[j]` inside the tie-break branch that reads it, after the `pitchingInfo_A_H[winner][j]` reads, gave 100%. The order also fixed a saved-register swap that 30,000 permuter tries had not.
 seen: game/game/stats/result_stats
+
+### Paired vertex fill unrolls twice or uses a compare loop → loop over the three coordinates inside the pair
+In `fn_8000D8A4` and `fn_8000DC9C`, the target sets CTR to `(columns + 1) >> 1`. It writes two vertices per iteration. Six separate coordinate assignments made MWCC unroll the outer loop twice with wide counters. An `s16` counter kept a compare and branch. Use two `f32[257][3]` arrays. For each axis, write both vertices in a three-iteration inner loop. Write the two colors after that loop. MWCC unrolls the axis loop and keeps the outer `bdnz`. To close the circle, copy all three coordinates of the inner point before the outer point. Both functions match.
+seen: main/main/ui/ui_draw
+
+### Unused clamps disappear → check for a discarded pass over both scores
+
+In `fn_2_4AB1C`, MWCC removed both loads and three clamps when the code ended with two unused scalars. Store the two totals in a local array. Keep the asymmetric clamps outside the loop. A two-iteration loop that tests each result against the cap keeps the loads and clamps. MWCC discards the loop itself. The output proves the clamps, but cannot identify the discarded test. Record this uncertainty in the checkpoint.

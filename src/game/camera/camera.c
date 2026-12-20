@@ -229,8 +229,59 @@ inline void camLoadView(lbl_3_data_A40_s* p) {
     g_pCamera->_2878 = p->_0C;
 }
 
+void inline fn_3_1C8AC_inline(Vec* v, f32 c, f32 s);
+
+#define CAM_AIM_CALCULATE(pitch, radius, sinPitch, yaw, sinYaw, cosYaw, offset) \
+    do { \
+        pitch = shortAngleToRad_Capped(g_pCamera->_289E); \
+        radius = COSF(pitch) * 20.0f; \
+        sinPitch = SINF(pitch); \
+        yaw = shortAngleToRad_Capped(g_pCamera->_289C); \
+        cosYaw = COSF(yaw); \
+        sinYaw = SINF(yaw); \
+        offset.x = cosYaw * radius; \
+        offset.z = sinYaw * radius; \
+        offset.y = sinPitch * 20.0f; \
+        fn_3_1C8AC_inline(&offset, cosYaw, sinYaw); \
+    } while (0)
+
+#define CAM_AIM_FROM_VIEW_ANGLES() \
+    do { \
+        f32 cosYaw; \
+        f32 radius; \
+        f32 pitch; \
+        f32 sinPitch; \
+        f32 yaw; \
+        f32 sinYaw; \
+        Vec offset; \
+        CAM_AIM_CALCULATE(pitch, radius, sinPitch, yaw, sinYaw, cosYaw, offset); \
+    } while (0)
+
+// The two sites share the pitch and radius temporaries in reverse order.
+#define CAM_AIM_PRIMARY(pitch, radius) \
+    do { \
+        Vec offset; \
+        f32 sinPitch; \
+        f32 yaw; \
+        f32 sinYaw; \
+        f32 cosYaw; \
+        CAM_AIM_CALCULATE(pitch, radius, sinPitch, yaw, sinYaw, cosYaw, offset); \
+    } while (0)
+
+#define CAM_AIM_SECONDARY(pitch, radius) \
+    do { \
+        Vec offset; \
+        f32 sinYaw; \
+        f32 yaw; \
+        f32 sinPitch; \
+        f32 cosYaw; \
+        CAM_AIM_CALCULATE(pitch, radius, sinPitch, yaw, sinYaw, cosYaw, offset); \
+    } while (0)
+
 // .text:0x0001CE90 size:0x9DC mapped:0x8065BF24
 void cameraControl(void) {
+    f32 temp1;
+    f32 temp2;
     u8 status;
 
     g_pCamera = &g_Camera;
@@ -257,20 +308,23 @@ rescan:
             }
         } else if (g_GameLogic.gameStatus >= GAME_STATUS_0x1B &&
                    g_GameLogic.gameStatus <= GAME_STATUS_MINIGAME_READY) {
-            fn_3_166F4();
+            camLoadView(&cameraData_homePlateViews[88]);
+            CAM_AIM_PRIMARY(temp2, temp1);
         } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_NONE ||
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_TOY_FIELD ||
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_BAT_AND_RUNNING ||
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_FREE_FIELDING) {
             cameraRelated();
         } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_MENU) {
-            fn_3_166F4();
+            camLoadView(&cameraData_homePlateViews[88]);
+            CAM_AIM_SECONDARY(temp1, temp2);
         } else if ((u8)(g_GameLogic.secondaryGameMode - SECONDARY_GAME_MODE_BOBOMB_DERBY) <= 3 ||
                    (u8)(g_GameLogic.secondaryGameMode - SECONDARY_GAME_MODE_STAR_DASH) <= 1 ||
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PIRANHA_PANIC) {
             cameraRelated();
         } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_BASERUNNING) {
-            fn_3_17110();
+            camLoadView(&cameraData_homePlateViews[87]);
+            CAM_AIM_SECONDARY(temp1, temp2);
         } else if ((u8)(g_GameLogic.secondaryGameMode - SECONDARY_GAME_MODE_PRACTICE_PITCHING) <= 1 ||
                    g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PRACTICE_FIELDING) {
             cameraRelated();
@@ -373,27 +427,6 @@ static inline void camSelectAtBatView(void) {
     }
     camLoadView(&cameraData_homePlateViews[g_pCamera->_0000]);
 }
-
-#define CAM_AIM_FROM_VIEW_ANGLES() \
-    do { \
-        f32 cosYaw; \
-        f32 radius; \
-        f32 pitch; \
-        f32 sinPitch; \
-        f32 yaw; \
-        f32 sinYaw; \
-        Vec offset; \
-        pitch = shortAngleToRad_Capped(g_pCamera->_289E); \
-        radius = COSF(pitch) * 20.0f; \
-        sinPitch = SINF(pitch); \
-        yaw = shortAngleToRad_Capped(g_pCamera->_289C); \
-        cosYaw = COSF(yaw); \
-        sinYaw = SINF(yaw); \
-        offset.x = cosYaw * radius; \
-        offset.z = sinYaw * radius; \
-        offset.y = sinPitch * 20.0f; \
-        fn_3_1C8AC_inline(&offset, cosYaw, sinYaw); \
-    } while (0)
 
 // .text:0x0001C8AC size:0x214 mapped:0x8065B940
 void fn_3_1C8AC(BOOL b) {
@@ -1305,6 +1338,46 @@ void fn_3_18FF8(void) {
     }
 }
 
+#define CAM_RESULTS_VIEW(aim) \
+    do { \
+        if (g_d_GameSettings.minigamesEnabled == FALSE) { \
+            if (g_GameLogic._125 == 3) { \
+                camera_switchScene(0x68); \
+            } \
+            camScript_update(); \
+        } else { \
+            lbl_3_data_A40_s* p = &lbl_3_data_1594[g_Minigame.GameMode_MiniGame]; \
+            if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_Minigame.soloPlayerSlot >= 0) { \
+                if (g_GameLogic._125 == 1 && g_GameLogic.framesInGameStatus_copy == 0) { \
+                    camera_switchScene(0x69); \
+                } \
+                camScript_update(); \
+            } else { \
+                camLoadView(p); \
+                aim; \
+            } \
+        } \
+    } while (0)
+
+static inline void camSelectMinigameHomePlateView(void) {
+    lbl_3_data_A40_s* p;
+    if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_0x9) {
+        p = &cameraData_homePlateViews[81];
+    } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
+        p = &cameraData_homePlateViews[82];
+    } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PIRANHA_PANIC) {
+        p = &cameraData_homePlateViews[83];
+    } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_STAR_DASH) {
+        p = &cameraData_homePlateViews[84];
+    } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_BARREL_BATTER) {
+        p = &cameraData_homePlateViews[85];
+    } else {
+        p = &cameraData_homePlateViews[86];
+    }
+
+    camLoadView(p);
+}
+
 // .text:0x0001850C size:0xAEC mapped:0x806575A0
 static inline void resetCameraScene(void) {
     g_GameLogic.sceneID = SCENE_ID_0;
@@ -1314,12 +1387,14 @@ static inline void resetCameraScene(void) {
 }
 
 void cameraRelated(void) {
+    f32 temp1;
+    f32 temp2;
     u8 status = g_GameLogic.gameStatus;
     u8 secondaryMode;
 
     if (status == GAME_STATUS_MVP_END_GAME || status == GAME_STATUS_MINIGAME_POST_MENU ||
         status == GAME_STATUS_0x26 || status == GAME_STATUS_0x24 || status == GAME_STATUS_0x27) {
-        fn_3_16900();
+        CAM_RESULTS_VIEW(CAM_AIM_PRIMARY(temp2, temp1));
     } else if (status == GAME_STATUS_LOAD_GAME) {
         resetCameraScene();
     } else if (status == GAME_STATUS_GAME_START_MOVIE) {
@@ -1345,7 +1420,8 @@ void cameraRelated(void) {
         if (secondaryMode == SECONDARY_GAME_MODE_WALLBALL ||
             (u8)(secondaryMode - SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) <= 3 ||
             secondaryMode == SECONDARY_GAME_MODE_BARREL_BATTER) {
-            camera_loadMinigameHomePlateView();
+            camSelectMinigameHomePlateView();
+            CAM_AIM_SECONDARY(temp1, temp2);
         } else {
             gameplay_Camera();
         }
@@ -1450,22 +1526,7 @@ void camera_matchLiveBall_regular_replay(void) {
 
 // .text:0x0001785C size:0x294 mapped:0x806568F0
 void camera_loadMinigameHomePlateView(void) {
-    lbl_3_data_A40_s* p;
-    if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_0x9) {
-        p = &cameraData_homePlateViews[81];
-    } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_CHAINCHOMP_SPRINT) {
-        p = &cameraData_homePlateViews[82];
-    } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_PIRANHA_PANIC) {
-        p = &cameraData_homePlateViews[83];
-    } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_STAR_DASH) {
-        p = &cameraData_homePlateViews[84];
-    } else if (g_GameLogic.secondaryGameMode == SECONDARY_GAME_MODE_BARREL_BATTER) {
-        p = &cameraData_homePlateViews[85];
-    } else {
-        p = &cameraData_homePlateViews[86];
-    }
-
-    camLoadView(p);
+    camSelectMinigameHomePlateView();
     CAM_AIM_FROM_VIEW_ANGLES();
 }
 
@@ -1639,23 +1700,7 @@ void fn_3_16BA0(void) {
 
 // .text:0x00016900 size:0x2A0 mapped:0x80655994
 void fn_3_16900(void) {
-    if (g_d_GameSettings.minigamesEnabled == FALSE) {
-        if (g_GameLogic._125 == 3) {
-            camera_switchScene(0x68);
-        }
-        camScript_update();
-    } else {
-        lbl_3_data_A40_s* p = &lbl_3_data_1594[g_Minigame.GameMode_MiniGame];
-        if (g_GameLogic.gameStatus == GAME_STATUS_0x27 && g_Minigame.soloPlayerSlot >= 0) {
-            if (g_GameLogic._125 == 1 && g_GameLogic.framesInGameStatus_copy == 0) {
-                camera_switchScene(0x69);
-            }
-            camScript_update();
-        } else {
-            camLoadView(p);
-            CAM_AIM_FROM_VIEW_ANGLES();
-        }
-    }
+    CAM_RESULTS_VIEW(CAM_AIM_FROM_VIEW_ANGLES());
 }
 
 // .text:0x000166F4 size:0x20C mapped:0x80655788

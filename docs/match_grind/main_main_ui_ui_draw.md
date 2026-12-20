@@ -1,4 +1,4 @@
-# main/main/ui/ui_draw  (.text 97.01%, 8/15 functions matched)
+# main/main/ui/ui_draw  (.text 97.18%, 10/15 functions matched)
 readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC, AddVec2iToQuad
 
 | function | status | pct | what is left (one line) |
@@ -7,8 +7,6 @@ readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC,
 | updateHUDRelatedUI | pending | 95.43 | registers in the inlined modulateColors loop |
 | fn_8000CC4C | pending | 96.92 | register numbering of the case 2 and case 3 temporaries |
 | triggerDefaultHUDAction | pending | 93.75 | target spills `mtx` to the stack; ours keeps it in r14 |
-| fn_8000D8A4 | pending | 98.03 | saved registers one lower than the target's; segment count loaded through r0 and copied |
-| fn_8000DC9C | pending | 99.63 | loop counter and angle registers (k r20, angle r21, second k r19 in the target) |
 | fn_8000E2D4 | pending | 98.51 | registers |
 
 The three element updaters share one skeleton (key search, then parts from last to second) and the `modulateColors` inline. A change to that inline moves all three, so measure all three.
@@ -46,29 +44,6 @@ worked:
 - `remaining = idx = part->count` (permuter): 93.75.
 - Permuter, 21 minutes after the colorTable move (best 2960): only dead copies (`flags = arg4` passed in place of arg4 scores 94.08, `UIColor* = block.colors`), which all add one more live value; not applied.
 next: the target spills the `mtx` parameter to 0x8(r1) and keeps `layout` in r14, because its modulate loop uses r15-r19 where ours uses r12. Find the temporary that the target keeps live longer in the inline.
-
-## fn_8000D8A4
-dead ends:
-- Fill loop counters as `s16`, `u16`, `u8`, `s32`, `u32` or `int` with a flat body: `s16` stays a compare loop, the wider ones unroll x2 (with pointers or indices, `while`, `SetVertexPos`).
-- `#pragma opt_unroll_loops off`, `opt_unroll_count`, even `optimization_level 3` (probes only): the flat body still unrolls x2.
-- Inner `for (kk < 2)` loop over the vertex pair with an if/else: outer loop right, inner keeps its branches (89.33).
-- Closing-copy as a 3-step `c` loop: 94.63.
-- `segments = cond ? a : b`, `segments = arc; if (segments == 0)`: lower; `step` computed first: 92.58.
-- colorA/colorB declaration order swapped: -0.06 here (helps fn_8000DC9C).
-worked:
-- Arrays as `f32 [257][3]` and the fill loop's xyz copy as an inner `for (c = 0; c < 3; c++)` loop: the inner loop keeps the outer one from unrolling, and gives the target's ctr loop and x,x,y,y,z,z order (93.01 to 97.93).
-- Permuter, 10 minutes (525 to 490): declaration-order ties and dead locals only. `step`/`columns` or `segments` declared elsewhere: no change.
-next: the segment count goes through r0 and an `mr`; the target loads `discArcSegments` straight into its own saved register (ours shares r28 with the first k-loop walker over `v`).
-
-## fn_8000DC9C
-worked:
-- Same fill loop as fn_8000D8A4 (93.38 to 98.84); colorB declared before colorA (98.97).
-- The flag test at the top reads the bit into `segments` first (from the permuter): 99.52. A separate `BOOL arc` local scores 98.97, and using it for all three tests 96.83. The same change does nothing in fn_8000D8A4.
-- `angle` declared after `pt` (permuter): 99.63; the same in fn_8000D8A4 gives 98.03.
-dead ends:
-- Same segment-count and closing-copy forms as fn_8000D8A4: lower.
-- Permuter, 23 minutes in all: the best left is the closing copy ordered A0, A1, B0, B1, A2, B2 (99.67, not applied: reads as a typo).
-next: the first and second `k` loops get different registers in the target; try a second counter variable for the ring loop.
 
 ## fn_8000E2D4
 worked:

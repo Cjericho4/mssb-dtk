@@ -78,8 +78,11 @@ BOOL decideScoutFlagMission(void) {
             return FALSE;
         }
         switch (scout->scoutMissionID) {
-        case SCOUT_MISSION_TURN_DOUBLE_PLAY:
-        case SCOUT_MISSION_STRIKE_OUT_CAPTAIN:
+        case SCOUT_MISSION_RETIRE_FLAGGED_BATTER:
+        case SCOUT_MISSION_REACH_BASE_VS_FLAGGED_PITCHER:
+        case SCOUT_MISSION_SCORE_IN_CAPTAIN_DUEL:
+        case SCOUT_MISSION_TAKE_THE_LEAD:
+        case SCOUT_MISSION_HOLD_SCORELESS_INNING:
             break;
         case SCOUT_MISSION_RETIRE_SIDE_IN_ORDER:
             if (storedInningInfo.nBattersThisInning2 >= 4 ||

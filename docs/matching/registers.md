@@ -3,6 +3,8 @@
 Register numbers, stack slots, saved-register counts, and load or store order that differ from the target while the opcodes otherwise match.
 
 ## Index
+- A quaternion sample swaps the dot operands and the angle register → preserve the shared fraction only in Squad
+- An inlined sort moves one cursor to the wrong register → pass the local count by address
 - Statement, load, or store order differs from target → move one statement at a time
 - Same statements, different register numbers or stack slots → change local declaration order
 - Global or pointer local used in several places → measure cached local against direct access
@@ -59,6 +61,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Long sum adds its first term last → put the constant or pointer first in the sum
 - Strength-reduced walk pointer gets the lowest saved register, target gives it r31 → cast the scene local inside the loop
 - Equal call argument kept in a saved register across two calls, target recomputes it → give one copy other signedness
+- Two floating-point values swap registers in sibling cases → cache one operand inside the subtraction
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
@@ -166,7 +169,7 @@ seen: game/game/fielding/fielder, game/pitching/pitcher_stamina.c, game/game/pit
 - If the target loads a model record after storing its three pointers, check the loop over model sources. In `somethingFileHandlingLoadingRelated`, the loader processes one model and initializes 30 actors. A loop over the single source record retains all three loads. Reuse the index in the actor loop to get `li r27, 0; mr r28, r27` (95.51% to 100%).
 The target loads zero once and copies it (`li r5, 0; mr r6, r5`) into a second counter, or into a strength-reduced offset, where ours loads a second `li`. Give the second counter to a function-scope local that already had a real use earlier in the function (`idx`, `count`) instead of a fresh one: `i = 0; idx = 0;` gave the `mr` in `minigames_pickOpponentsAndLoadStats` (99.57 to 99.75). A fresh local keeps its own `li` at block or function scope, in any declaration order, and with an earlier dead `= 0`. The same reuse changes scheduling too: in `freeFieldingPracticeSwitcher` a nested index written as one expression computed `mulli team, 0x50` early; `batter = cur[team]; batter = map[team][batter][0];` with one reused local moved it after the first index's address (95.37 to 98.63), where a second local for the slot scored the same as one expression. In `palaceMinigameObjectLoading` a fresh counter for the last loop got its own `li` while the phase's running value reused the previous loop's zero register; counting that loop with the function's `i` gave the target's `mr` for the running value (98.29 to 98.48). In shadow_map `fn_800BEC30` the last loop's `i` got its own `li` after three strength-reduced offsets had copied each other's zero; using `i` for the earlier TLUT fill loop as well put `li` for `i` first with three `mr` (98.17 to 98.70). It did not carry to `fn_3_FDB30` case 73 (camera_script), where the same macro on the same locals already gives `li` and `mr` in cases 88 and 89, or to `loadDKJungle`. In minigame_hud `minigameHudCcsScoreboard` the reuse gives the `mr` but also moves the counter's colour: sharing the update loop's `i` with the startup loops in another `switch` case brings back `li r19, 0; mr r24, r19`, yet swaps `i` with `scene` across the whole function, so the fresh counter (97.84) and the shared one (99.31) each get half of the target.
 
-When the copied zero is a constant hoisted out of an inlined callee (`li r30, 0; mr r31, r30` where r31 is the callee's `p->life = 0` and r30 the caller's loop counter), no scalar spelling of the counter worked in `starDash_stopAllSparks` (about 40 forms, see its git history). The permuter found that a counter held in an aggregate gives the copy: `u32 i[1];` with `i[0]` everywhere, or a one-field struct, took it from 94.29 to 100. MWCC promotes the element to a register later than a scalar, so the hoisted zero is CSE'd against the counter's start value. It reads oddly; try it only after the scalar forms.
+When the copied zero is a constant hoisted out of an inlined callee (`li r30, 0; mr r31, r30` where r31 is the callee's `p->life = 0` and r30 the caller's loop counter), no scalar spelling of the counter worked in `starDash_stopAllSparks` (about 40 forms, see its git history). Two forms reach 100. The one in the source (#164) moves the loop into a `static inline` helper that calls the `s8` callee `starDash_stopSparks2`, with the counter copied to an `s8 index` local. The permuter also found that a counter held in an aggregate (`u32 i[1];` with `i[0]` everywhere) gives the copy, because MWCC promotes the element to a register later than a scalar. Try the inline-helper form first.
 seen: game/game/minigame/minigame_framework, game/game/practice/free_fielding_practice, game/game/stadium/sta_c2, main/main/graphics/shadow_map
 
 ### Saved float register order differs with the same instructions → move the value's first store or use earlier
@@ -317,3 +320,22 @@ seen: menus/menus/stadium_select/stadium_select
 ### Float load order and registers far off in a function that casts a `void*` parameter → type the parameter instead
 fn_8000E2D4 took `void*` parameters and cast them into locals (`Mtx` and a draw-block pointer). Typing the parameters as `Mtx mtx, UIDrawBlock* block` and dropping the cast locals moved it from 87.58 to 98.30, because the extra copies changed float load order and allocation. In fn_8000CC4C, using the data parameter directly instead of a local copy put the parameters in the target's registers. Before chasing registers, check that parameters have their real types and are used directly.
 seen: main/main/ui/ui_draw
+
+### Two floating-point values swap registers in sibling cases → cache one operand inside the subtraction
+In cases 5 and 7 of `fn_3_1000D8` and `fn_3_101CC4`, the target keeps the depth in f3 and the contact X coordinate in f4. Use `stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;`. Reuse `hitX` in the projection. A separate assignment to `hitX` leaves seven instruction differences per case. Compare each case independently. A candidate can fix one pair and move a different pair.
+
+Use the same pattern for a shared divisor. In `wallJumpInitialization`, store the apex coordinates first. Keep X in a block local. Assign the path distance inside the X division and use it again for Z. Keep the two quotients in locals on the left of the scale products. Reversing the multiply operands changes two `fmadds` instructions. Reading every apex value straight from `getBallFuturePath()[frame]` also matches (floats.md), and that is the form in the source.
+seen: game/game/camera/camera_script, game/game/fielding/fielder
+
+### An inlined sort moves one cursor to the wrong register → pass the local count by address
+
+In `maybeTexOrSpriteRelated`, typed particle nodes fixed most differences. The sort cursor still used r22 instead of r26. A static inline sort with a count parameter moved the cursor to r26 but moved the count to r29. Pass the address of the caller's local count instead. The countdown then uses r21. Keep the live group count separate. Only the particle removal loop changes that field.
+
+### A quaternion sample swaps the dot operands and the angle register → preserve the shared fraction only in Squad
+
+In `DoQuatAnimation`, cache the target components in the dot product. Declare them in Y, W, Z, X order. Use the cached values for the opposite quaternion. Pass the local time by address so the terminal sample can reuse it for the angle. Keep a separate step in `Squad`. Its first two calls need the same time fraction. Share the arc calculation at the call site. A separate inline arc function changed 21 instructions in `Squad`.
+
+### Two scout flag counts trade registers in a loop → separate the byte input from the signed difference
+
+In `teamManagementGraphics_battingOrderScreen`, keep the required flag count as an s8 in the caller. Pass it and the tracking record to an inline helper. Copy the count to an s32 local, then subtract the signed achieved count. This keeps the required count in r19 and the difference in r26. Moving the subtraction into the caller changes the registers for the global addresses as well.
+seen: main/main/team_management/team_management_screens
