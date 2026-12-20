@@ -31,6 +31,7 @@ game/stadium/stadium_draw.c:
 	.rodata     start:0x000001C0 end:0x00000540
 	.data       start:0x00000228 end:0x00000A18
 	.bss        start:0x00000018 end:0x00000030
+	.bss        start:0x0000D714 end:0x0000DE94 align:4 common
 
 game/ball/ball_physics.c:
 	.text       start:0x00006530 end:0x000102C8
@@ -235,15 +236,6 @@ common_bss_34EF4.s:
 common_bss_350E4.s:
 	.bss        start:0x000350E4 end:0x00035154 align:4 common
 
-common_bss_35154.s:
-	.bss        start:0x00035154 end:0x000355D4 align:4 common
-
-common_bss_355D4.s:
-	.bss        start:0x000355D4 end:0x00037400 align:4 common
-
-common_bss_37400.s:
-	.bss        start:0x00037400 end:0x0003744E align:4 common
-
 game/sound/sound_bank_loading.c:
 	.text       start:0x00090754 end:0x000910F4
 
@@ -341,6 +333,10 @@ game/animation/scene_effects.c:
 	.rodata     start:0x00001E08 end:0x00001F58
 	.data       start:0x000111A8 end:0x00017248
 	.bss        start:0x00009950 end:0x00009D20
+	.bss        start:0x00035154 end:0x000355D4 align:4 common
+
+common_bss_355D4.s:
+	.bss        start:0x000355D4 end:0x00037400 align:4 common
 
 game/batting/charge_effects.c:
 	.text       start:0x000C0854 end:0x000C1964
@@ -537,6 +533,7 @@ game/challenge/star_missions.c:
 	.text       start:0x001608F0 end:0x00166448
 	.rodata     start:0x00003DA8 end:0x00003E00
 	.data       start:0x00028418 end:0x000284E8
+	.bss        start:0x00037400 end:0x0003744E align:4 common
 
 game/practice/practice_model_load.c:
 	.text       start:0x00166448 end:0x001666B0

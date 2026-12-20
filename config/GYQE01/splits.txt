@@ -108,7 +108,7 @@ main/ui/ui_draw.c:
 	extabindex  start:0x80006CF0 end:0x80006DA4
 	.text       start:0x8000BA3C end:0x8000F150
 	.rodata     start:0x800E65D0 end:0x800E6600
-	.sbss       start:0x803CBBD8 end:0x803CBBDC
+	.sbss       start:0x803CBBD8 end:0x803CBBE8
 	.sdata2     start:0x803CC458 end:0x803CC490
 
 main/text/text.c:
@@ -218,7 +218,7 @@ main/model/actor_util.c:
 	extab       start:0x80005BA0 end:0x80005BC0
 	extabindex  start:0x800074D0 end:0x80007500
 	.text       start:0x80024D2C end:0x80026134
-	.sdata      start:0x803CB7F0 end:0x803CB7F8
+	.sdata      start:0x803CB7E8 end:0x803CB7F8
 	.sbss       start:0x803CBC68 end:0x803CBC70
 	.sdata2     start:0x803CC5A8 end:0x803CC5D8
 
