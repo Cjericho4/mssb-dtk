@@ -1,4 +1,4 @@
-# main/main/effects/particle_effects  (.text 99.65%, 65/69 functions matched)
+# main/main/effects/particle_effects  (.text 99.68%, 66/69 functions matched)
 readability pass pending: fn_800340F4, fn_80034120, fn_800335EC; GX enum names in every draw function except minigamesGXStuff, fn_80033CC8 and fn_80033B58 (codegen-neutral, do in one sweep)
 
 The 0x79A40-byte .bss now matches. The 1025 cosine entries end at 0x8017FD6C. The next 0x20C bytes have no known type. The rotation, inverse and view matrices start at 0x8017FF78, 0x8017FFA8 and 0x8017FFE0. The view matrix has 32-byte alignment. The four corners start at 0x80180010. Use the per-array declarations and check the symbols with nm. The layout follows nlopez99/mssb-decomp at 07169dc9d, a94c3534b and a84a9760d.
@@ -11,7 +11,6 @@ Functions are defined highest address first (`-inline deferred`), after the stat
 |---|---|---|---|
 | fn_80027968 | exhausted | 94.97 | `divwu` by 7 for the hop count; prologue frame; gfx+0x90 pointer form (3052 vs 3012) |
 | maybeTexOrSpriteRelated | exhausted | 98.64 | register assignment after the depth sort, 1436 bytes on both sides |
-| fn_8002B400 | exhausted | 98.78 | node[0x4E] zero from delay's register; delay/node register swap (1020 vs 1016) |
 | spawnDaisyStarEffect | exhausted | 99.15 | lifeLo/lifeRange/delayLo registers; float callee-saved groups; spill slots |
 
 ## fn_80027968
@@ -31,15 +30,6 @@ dead ends:
 worked:
 - Keep the explicit sort. Call fn_8003403C and fn_80033CC8 inside the loop. Both inline. All 359 instruction mnemonics now agree.
 next: check the live ranges at the sort. The target assigns alive to r24 and the node to r28. The current build uses r28 and r27.
-
-## fn_8002B400
-dead ends:
-- node[0x4E] = delay with every init spelling (`delay = i = 0`, `i = delay = 0`, separate, at declaration, after base1): 97.42 to 97.62.
-- Block-local node for loop 2, a for loop: same. Sweep: nothing.
-worked:
-- desc fields signed (divw); second loop's angle steps by 1 and delay by 2 (behaviour fix); loop 1 do/while.
-- Loop 1's 0x48 store written `= delay` with `delay = i = 0;`, and `s32 delay` declared before `s32 i`: 98.70.
-next: none. Target zeroes node[0x4E] from delay's register r30; delay r29 vs r30 and loop-2 node r30 vs r29.
 
 ## spawnDaisyStarEffect
 dead ends:

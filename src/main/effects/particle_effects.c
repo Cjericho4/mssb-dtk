@@ -2690,14 +2690,13 @@ void fn_8002B7F8(Vec* src, u8* desc, u8 flag) {
 
 void fn_8002B400(u8* group, u8* desc, Vec* src) {
     u8* node;
-    s32 delay;
     s32 i;
     f32 w;
     f64 base1;
     s32* c = (s32*)desc;
     f32* d = (f32*)desc;
 
-    delay = i = 0;
+    i = 0;
     node = *(u8**)(group + 0xC);
     base1 = -0.1;
     do {
@@ -2721,7 +2720,7 @@ void fn_8002B400(u8* group, u8* desc, Vec* src) {
         *(s16*)(node + 0x18) = (s16)((c[25] - c[24]) / *(s16*)(node + 0x1C));
         *(f32*)(node + 0x14) = (d[23] - d[22]) / (f32)(*(s16*)(node + 0x1E) - *(s16*)(node + 0x1C));
         *(s16*)(node + 0x1A) = (s16)((c[26] - c[25]) / (*(s16*)(node + 0x1E) - *(s16*)(node + 0x1C)));
-        *(s16*)(node + 0x48) = delay;
+        *(s16*)(node + 0x48) = 0;
     } while ((node = *(u8**)node) != NULL);
 
     {
@@ -2752,8 +2751,7 @@ void fn_8002B400(u8* group, u8* desc, Vec* src) {
         *(f32*)(node + 0x14) = (d[7] - d[6]) / (f32)(*(s16*)(node + 0x26) - *(s16*)(node + 0x24));
         *(f32*)(node + 0x1C) = (d[10] - d[9]) / (f32)(*(s16*)(node + 0x26) - *(s16*)(node + 0x24));
         *(s16*)(node + 0x22) = (s16)((c[13] - c[12]) / (*(s16*)(node + 0x26) - *(s16*)(node + 0x24)));
-        *(s16*)(node + 0x48) = delay;
-        delay += 2;
+        *(s16*)(node + 0x48) = i * 2;
         i++;
         node = *(u8**)node;
     }
