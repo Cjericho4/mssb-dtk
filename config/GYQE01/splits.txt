@@ -457,7 +457,7 @@ main/frontend/game_setup_screen.c:
 	extab       start:0x80006240 end:0x80006278
 	extabindex  start:0x80007EC0 end:0x80007F14
 	.text       start:0x800542C4 end:0x800569C8
-	.data       start:0x800FF540 end:0x801000A8
+	.data       start:0x800FF540 end:0x801000A4
 	.bss        start:0x802E4BB0 end:0x802E4BC0
 
 main/team_management/menu_layouts.c:

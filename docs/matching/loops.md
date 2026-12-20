@@ -35,6 +35,9 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Saved registers of an outer loop's hoisted addresses and an inner loop's walker are swapped → write the outer loop as do/while
 - Loop that fills two entries per pass is unrolled x2 in ours, rolled in the target → step an `s16` counter by two
 - Constant-count clear (prime count) unrolls or uses compare-and-branch, target has mtctr/bdnz → `for (i = N; i != 0; i--)` with a walking pointer
+- Inner-loop handle `j + k + C` becomes an extra induction variable the target lacks → write `j + C + k`
+- Record frame stores at fixed handles fold the handle into the displacement, target adds it → two-step loop
+- Unrolled loop folds a member offset into the index (`addi r0, iv, off; lbzx`), target has `add; lbz off(r)` → element pointer local set in several places
 
 ### Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
 In `fn_8000CEF0`, `applyLayoutWords` reads a halfword index and a word value. Use `while (n-- != 0)` with `indices[n + 4]` and `values[n]`. The four halfwords before the indices form the header. A repeated index tests the write order. The earlier value must win. In contrast, `applyLayoutSpans` counts down but advances both pointers.
@@ -166,3 +169,15 @@ seen: main/main/ui/ui_draw
 ### Constant-count clear (prime count) unrolls or uses compare-and-branch, target has mtctr/bdnz → `for (i = N; i != 0; i--)` with a walking pointer
 fn_8000E2D4 clears 257 Vecs with `li r0, 0x101; mtctr; bdnz`. A count-up `for` over the index unrolled by 16 (26%). `do { } while (--i != 0)` gave `subic.`/`bne`, and `do { } while (++i < 257)` gave `cmpwi`/`blt`. `dst = pts; for (i = 257; i != 0; i--) { ...; dst++; }` matched the loop exactly.
 seen: main/main/ui/ui_draw
+
+### Inner-loop handle `j + k + C` becomes an extra induction variable the target lacks → write `j + C + k`
+newMenuRelated's slot loop passes `j + i * 4 + 0x33` to load_Icon. Ours turned `j + i * 4` into its own induction variable (an extra `addi rN, rN, 1` per pass, and a spill elsewhere from the extra register); the target computes `add r15, j, i4; addi r15, 0x33` in each branch. Writing it `j + 0x33 + i * 4` matched the loop (94.69 to 99.21). `i * 4 + j + 0x33` and `0x33 + i * 4 + j` scored lower.
+seen: main/main/frontend/game_setup_screen
+
+### Record frame stores at fixed handles fold the handle into the displacement, target adds it → two-step loop
+newMenuRelated writes the two team-name frames to records 0x18 and 0x19. `setupRecord(scene, 0x18)` folds the handle into `lwz r3, 0xc0(r4)`; the target has `addi r0, r4, 0x18; slwi; lwzx`. `for (i = 0; i < 2; i++) MENU_REC_AT(scene, 0x18, i)->frame = teamName[i] << 16;` unrolls to the target's form (90.14 to 92.56). The same file's selected-row copy matched only as one `for` loop over all four entries after the other copies (92.78 to 94.69).
+seen: main/main/frontend/game_setup_screen
+
+### Unrolled loop folds a member offset into the index (`addi r0, iv, off; lbzx`), target has `add; lbz off(r)` → element pointer local set in several places
+In fn_2_44504 the target's 3x-unrolled scan of `challengeState->characters[i].recruitmentStatus` forms `add r5, base, iv; lbz r0, 0x31(r5)` and steps the `i * 0x34` register in every copy. Ours folded the copies into `addi r0, iv, 0x31/0x65/0x99; lbzx`. Every spelling of the access (cast pointer, `&a[i]->`, inline getters, a block-scope pointer local) gave the folded form. A function-scope `ChallengeTrackingStruct *character` assigned in this loop and again in a later loop gave the target's form (99.01 to 99.78). Assigned in this loop only, it was copy-propagated away.
+seen: menus/menus/text_42BE8
