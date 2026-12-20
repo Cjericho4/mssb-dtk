@@ -20,8 +20,8 @@ typedef struct Unk803C5F74 {
     /* 0x1C */ u8 unk1C;
     /* 0x1D */ u8 unk1D;
     /* 0x1E */ u8 unk1E;
-    /* 0x1F */ u8 _1F[0xB4 - 0x1F];
-} Unk803C5F74; // size 0xB4
+    /* 0x1F */ u8 _1F;
+} Unk803C5F74; // size 0x20; the linker's common inflation gives it 0xB4
 
 void fn_8004CC18(void);
 void set803c5f77(void);

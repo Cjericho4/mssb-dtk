@@ -322,12 +322,6 @@ main/frontend/File_0x80049878.c:
 common_bss_803C5F04.s:
 	.bss        start:0x803C5F04 end:0x803C5F74 align:4 common
 
-common_bss_803C5F74.s:
-	.bss        start:0x803C5F74 end:0x803C6028 align:4 common
-
-common_bss_803C6028.s:
-	.bss        start:0x803C6028 end:0x803C60BC align:4 common
-
 main/frontend/stadium_select_dol.c:
 	extab       start:0x80006080 end:0x80006088
 	extabindex  start:0x80007C20 end:0x80007C2C
@@ -404,6 +398,7 @@ main/frontend/character_select.c:
 	extabindex  start:0x80007D58 end:0x80007E30
 	.text       start:0x8004C9FC end:0x800521B0
 	.data       start:0x800FCA60 end:0x800FEB08
+	.bss        start:0x803C5F74 end:0x803C60BC align:4 common
 	.sdata      start:0x803CB870 end:0x803CB880
 
 main/model/actor_fade.c:
