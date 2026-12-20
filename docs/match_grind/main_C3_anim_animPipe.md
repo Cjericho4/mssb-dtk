@@ -16,6 +16,8 @@ worked:
 - Keep the time fraction by address. Cache the four target components in the dot product. A by-value call moves the angle product.
 - Declare tripleSquare before tripleTime and cube in BezierVec. This resolves all 12 coefficient differences. DoTranslationAnimation and DoEulerAnimation stay at 100%.
 
+A separate scale-only version of SlerpTrackQuat also reduced the raw differences from 34 to 28. The isolated object score rose by only 0.07 points. Keep the shared helper.
+
 next: Check the lifetime of 1.0f in the linear case. The target uses f7 and the compiler uses f6. Swapping toZ and toX cuts six differences in the scale sampler but loses six instructions in DoQuatAnimation. The opposite path needs f31 for the first product and f29 for the third. The order is currently reversed.
 
 ## Open questions
