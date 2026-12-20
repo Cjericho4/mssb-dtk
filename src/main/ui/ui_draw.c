@@ -113,17 +113,17 @@ static inline void modulateColors(UIDrawBlock* block, u32 tint) {
 
     for (i = 0; i < 4; i++) {
         r[i] = block->colors[i].rgba >> 24;
-        g[i] = (block->colors[i].rgba >> 16) & 0xFF;
-        b[i] = (block->colors[i].rgba >> 8) & 0xFF;
-        a[i] = block->colors[i].rgba & 0xFF;
         tintR[i] = tint >> 24;
+        tintR[i] = r[i] * tintR[i] / 255;
+        g[i] = (block->colors[i].rgba >> 16) & 0xFF;
         tintG[i] = (tint >> 16) & 0xFF;
+        tintG[i] = g[i] * tintG[i] / 255;
+        b[i] = (block->colors[i].rgba >> 8) & 0xFF;
         tintB[i] = (tint >> 8) & 0xFF;
+        tintB[i] = b[i] * tintB[i] / 255;
+        a[i] = block->colors[i].rgba & 0xFF;
         tintA[i] = tint & 0xFF;
-        tintR[i] = tintR[i] * r[i] / 255;
-        tintG[i] = tintG[i] * g[i] / 255;
-        tintB[i] = tintB[i] * b[i] / 255;
-        tintA[i] = tintA[i] * a[i] / 255;
+        tintA[i] = a[i] * tintA[i] / 255;
 
         block->colors[i].rgba = (tintR[i] << 24) | (tintG[i] << 16) | (tintB[i] << 8) | tintA[i];
     }

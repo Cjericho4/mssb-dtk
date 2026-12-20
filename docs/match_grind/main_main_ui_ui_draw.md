@@ -3,15 +3,17 @@ readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC,
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| updateMenuOrBackgroundUI | pending | 93.01 | registers in the inlined modulateColors loop and the part loop |
-| updateHUDRelatedUI | pending | 95.17 | registers in the inlined modulateColors loop |
+| updateMenuOrBackgroundUI | pending | 93.32 | registers in the inlined modulateColors loop and the part loop |
+| updateHUDRelatedUI | pending | 95.43 | registers in the inlined modulateColors loop |
 | fn_8000CC4C | pending | 96.33 | register numbering only |
-| triggerDefaultHUDAction | pending | 91.41 | target spills `mtx` to the stack; ours keeps it in r14 |
+| triggerDefaultHUDAction | pending | 91.93 | target spills `mtx` to the stack; ours keeps it in r14 |
 | fn_8000D8A4 | pending | 97.93 | saved-register numbering; segment count loaded through r0 and copied |
 | fn_8000DC9C | pending | 98.97 | same as fn_8000D8A4 |
 | fn_8000E2D4 | pending | 80.61 | float register order (w1 against px/py) and placement of hoisted addresses |
 
 The three element updaters share one skeleton (key search, then parts from last to second) and the `modulateColors` inline. A change to that inline moves all three, so measure all three.
+
+modulateColors worked: each channel read, tinted and multiplied in turn (r, tintR, r * tintR, then g ...), with the colour operand first in the multiply: +0.31, +0.28, +0.52. Dead ends: the old order (all colour channels, all tints, all products) with any order of the tint and product statements, or one declaration line, gives the same code; a channel loop over `[4][4]` arrays: 81 to 86. The target sets up the eight stack pointers in r, g, b, a, tint order (ours now interleaves them) and keeps the 255 magic number in r0.
 
 ## updateMenuOrBackgroundUI
 next: the diff is in the inlined `modulateColors` loop (stores and `mullw` order) and the part-loop registers. Try the permuter.
