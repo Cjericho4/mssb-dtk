@@ -156,13 +156,14 @@ static inline f64 mgFabs(f64 x) {
     return __fabs(x);
 }
 
-static inline s32 mgFxTableRow(MGParticle* p) {
-    s32 row = 10;
+/* Start of each particle kind's 10-entry block in piranhaPanic_bombExplosionParams. */
+enum {
+    MG_BOMB_PARAMS_BURST = 0, /* kind 1 */
+    MG_BOMB_PARAMS_RING = 10  /* kind 2 */
+};
 
-    if (p->kind == 1) {
-        row = 0;
-    }
-    return row;
+static inline s32 mgBombParamsRow(MGParticle* p) {
+    return p->kind == 1 ? MG_BOMB_PARAMS_BURST : MG_BOMB_PARAMS_RING;
 }
 
 static inline void mgInitFollowParticle(MGFollowParticle* p) {
@@ -3246,29 +3247,17 @@ int piranhaPanic_updateBombExplosion(MGEffect* effect) {
                     scale = 1.0f;
                 }
                 if (rampLength > duration - p->life) {
-                    static const f32 sizeScale = 100000.0f;
-                    s32 row = 10;
-
-                    if (p->kind == 1) {
-                        row = 0;
-                    }
-                    sizeStep = ((f32)piranhaPanic_bombExplosionParams[5 + mgFxTableRow(p)] / sizeScale -
-                                (f32)piranhaPanic_bombExplosionParams[4 + row] / sizeScale) /
+                    sizeStep = ((f32)piranhaPanic_bombExplosionParams[5 + mgBombParamsRow(p)] / 100000.0f -
+                                (f32)piranhaPanic_bombExplosionParams[4 + mgBombParamsRow(p)] / 100000.0f) /
                                (f32)rampLength * scale;
-                    alphaFrom = piranhaPanic_bombExplosionParams[7 + mgFxTableRow(p)];
-                    alphaStep = (piranhaPanic_bombExplosionParams[8 + mgFxTableRow(p)] - alphaFrom) / rampLength;
+                    alphaFrom = piranhaPanic_bombExplosionParams[7 + mgBombParamsRow(p)];
+                    alphaStep = (piranhaPanic_bombExplosionParams[8 + mgBombParamsRow(p)] - alphaFrom) / rampLength;
                 } else {
-                    static const f32 sizeScale = 100000.0f;
-                    s32 row = 10;
-
-                    if (p->kind == 1) {
-                        row = 0;
-                    }
-                    sizeStep = ((f32)piranhaPanic_bombExplosionParams[6 + mgFxTableRow(p)] / sizeScale -
-                                (f32)piranhaPanic_bombExplosionParams[5 + row] / sizeScale) /
+                    sizeStep = ((f32)piranhaPanic_bombExplosionParams[6 + mgBombParamsRow(p)] / 100000.0f -
+                                (f32)piranhaPanic_bombExplosionParams[5 + mgBombParamsRow(p)] / 100000.0f) /
                                (f32)(duration - rampLength) * scale;
-                    alphaFrom = piranhaPanic_bombExplosionParams[8 + mgFxTableRow(p)];
-                    alphaStep = (piranhaPanic_bombExplosionParams[9 + mgFxTableRow(p)] - alphaFrom) / (duration - rampLength);
+                    alphaFrom = piranhaPanic_bombExplosionParams[8 + mgBombParamsRow(p)];
+                    alphaStep = (piranhaPanic_bombExplosionParams[9 + mgBombParamsRow(p)] - alphaFrom) / (duration - rampLength);
                 }
                 alpha += alphaStep;
                 if (alpha < 0) {
