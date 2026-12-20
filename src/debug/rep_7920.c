@@ -1,12 +1,12 @@
 #include "debug/rep_7920.h"
 #include "header_rep_data.h"
 
-extern RepSlot lbl_1_common_bss_4BC30[];
-extern RepRef lbl_1_common_bss_4C6F8[];
+RepRef lbl_1_common_bss_4C6F8[5];
+RepSlot lbl_1_common_bss_4BC30[0x55];
 u8 lbl_1_data_108E0[2] = {TRUE, TRUE};
 /* MWCC lays .bss out in reverse declaration order: 47050 must be declared last. */
-u16 lbl_1_bss_47052;
-u16 lbl_1_bss_47050;
+static u16 lbl_1_bss_47052;
+static u16 lbl_1_bss_47050;
 
 // .text:0x00026C2C size:0xFC
 RepSlot *fn_1_26C2C(RepSrc *src, s32 idx) {

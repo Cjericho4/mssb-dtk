@@ -1047,7 +1047,7 @@ config.libs = [
             Object(Matching, "debug/character_viewer.c"),
             Object(Matching, "debug/skin_test.c"),
             Object(Matching, "debug/test_scenes.c"),
-            Object(Matching, "debug/rep_7920.c"),
+            Object(Matching, "debug/rep_7920.c", extra_cflags=["-common on"]),
             Object(Matching, "debug/debug_camera.c"),
             Object(Matching, "debug/particle_editor.c"),
             Object(Matching, "debug/movie_player.c"),
