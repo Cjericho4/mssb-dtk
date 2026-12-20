@@ -1405,11 +1405,13 @@ void minigameCharSelectUpdate(void) {
                 g_Minigame.charSelectState = 2;
                 g_Minigame.targetParticipantCount = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4];
             } else if (g_Minigame.joinedPlayerCount >= minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4]) {
+                u8 joined;
                 g_Minigame.charSelectState = 1;
-                if (minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4] <= g_Minigame.joinedPlayerCount) {
+                joined = g_Minigame.joinedPlayerCount;
+                if (joined >= minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4]) {
                     g_Minigame.minExtraOpponents = 0;
                 } else {
-                    g_Minigame.minExtraOpponents = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4] - g_Minigame.joinedPlayerCount;
+                    g_Minigame.minExtraOpponents = minigameParticipantCounts[g_Minigame.GameMode_MiniGame * 5 + 4] - joined;
                 }
                 g_Minigame.maxExtraOpponents = 4 - g_Minigame.joinedPlayerCount;
                 g_Minigame.extraOpponentCursor = g_Minigame.minExtraOpponents;
@@ -1470,8 +1472,8 @@ void minigameCharSelectUpdate(void) {
             if (g_Minigame.charSelectOpponentSlot >= 0) {
                 g_Minigame.charSelectOpponentSlot = -1;
             } else {
-                for (k = 0; k < 12; k++) {
-                    used[k] = 0;
+                for (j = 0; j < 12; j++) {
+                    used[j] = 0;
                 }
                 remaining = 12;
                 for (i = 0; i < 4; i++) {
