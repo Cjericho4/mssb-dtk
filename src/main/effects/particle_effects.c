@@ -2278,9 +2278,6 @@ BOOL fn_8002D82C(u8* group) {
 }
 
 void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
-    f32 scaleLo;
-    f32 velLo;
-    f32 velRange;
     s32* c = (s32*)desc;
     ParticleGroup* g;
     u8* gb;
@@ -2294,28 +2291,31 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
     s32 delayRange;
     s32 angle;
     s32 v;
+    f32 scaleLo;
     f32 scaleRange;
     f32 turnLo1;
     f32 turnHi1;
     f32 turnLo2;
     f32 turnHi2;
+    f32 velLo;
+    f32 velRange;
     f32 spinLo;
     f32 spinRange;
-    f32 aLo;
-    f32 aRange;
-    f32 bLo;
-    f32 bRange;
     f32 radLo;
     f32 radRange;
     f32 cLo;
     f32 cRange;
+    f32 aLo;
+    f32 aRange;
+    f32 bLo;
+    f32 bRange;
     f32 dLo;
     f32 dRange;
     f32 posLo;
     f32 posRange;
     f32 val;
+    f32 width;
     f32 radius;
-    f32 cs;
     f32 sn;
     s32 sign = 1;
 
@@ -2324,12 +2324,12 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
         gb = (u8*)g;
         lo = (s32)((f32)c[4] * ((f32)c[5] / 100000.0f));
         range = (s32)((f32)c[4] * ((f32)c[6] / 100000.0f) - (f32)lo);
+        scaleLo = (f32)c[7] / 100000.0f;
+        scaleRange = (f32)(c[8] - c[7]) / 100000.0f;
         lifeLo = c[9];
         lifeRange = c[10] - lifeLo;
         delayLo = c[11];
         delayRange = c[12] - delayLo;
-        scaleLo = (f32)c[7] / 100000.0f;
-        scaleRange = (f32)(c[8] - c[7]) / 100000.0f;
         turnLo1 = (f32)c[15] / 100000.0f;
         turnHi1 = (f32)c[16] / 100000.0f;
         turnLo2 = (f32)c[17] / 100000.0f;
@@ -2383,9 +2383,9 @@ void spawnDaisyStarEffect(Vec* from, Vec* to, u8* desc) {
             val = spinLo + spinRange * (f32)rand() / 32767.0f;
             angle = (s32)(0.5f + 2048.0f * val / 360.0f);
             radius = 1.4142135f * ((radLo + radRange * (f32)rand() / 32767.0f) / 2.0f);
-            cs = particleCos(angle - 0x600);
+            width = radius * particleCos(angle - 0x600);
             sn = particleCos(angle);
-            *(f32*)(node + 0x1C) = radius * cs;
+            *(f32*)(node + 0x1C) = width;
             *(f32*)(node + 0x20) = radius * sn;
             *(s32*)(node + 0x30) = -1;
             *(s16*)(node + 0x38) = (rand() & 1) ? 0x123 : 0x321;
