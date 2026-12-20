@@ -1,4 +1,4 @@
-# main/main/model/model  (unit 99.35%, .text 99.35%, 102/108 functions matched)
+# main/main/model/model  (unit 99.71%, .text 99.71%, 103/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
 applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
@@ -9,7 +9,6 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 | practice_loadAllGraphics | pending | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
 | fn_80016344 | pending | 98.56 | saved registers and effect address order |
 | fn_80016710 | pending | 99.11 | r29/r30 swap and effect address order |
-| fn_80018DEC | pending | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
 | setupStadiumLights | pending | 97.94 | 4 bytes over: light pointer copied through r3 |
 | somethingFileHandlingLoadingRelated | pending | 95.51 | archive pointer reloads |
 
@@ -44,13 +43,6 @@ dead ends:
 - The index-0 variants listed under fn_80016344 were measured on both callers; none raised this function.
 next: review how the compiler treats the constant effect index across actRelated. Check both callers together.
 
-## fn_80018DEC
-dead ends: first loop for (n = 15; n > 14; n--): 81.03 (folded).
-worked: do/while (j-- != 0) first loop and for (; n > K; n--): 80.09; *(u32*)(HA(n*4) + 0x2CA8): 84.18.
-next: first one-pass carve loop shape.
-
-2026-12-10: the one-pass loop as while / for / do-while, `n = 15` moved: the compiler folds every plain form
-(87.11); do-while 89.99.
 ## setupStadiumLights
 dead ends: lbl_80367318[i]: 97.38.
 worked: else-if dispatch and overlay addressing: 97.94.

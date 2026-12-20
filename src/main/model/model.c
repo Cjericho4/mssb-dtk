@@ -4054,122 +4054,113 @@ void fn_80018B74(void) {
 }
 
 void fn_80018DEC(int mode) {
-    u32 m3 = 0;
-    u32 m4 = 0;
-    u32 m5 = 0;
-    u32 m6 = 0;
-    u32 m7 = 0;
-    u32 m8 = 0;
-    u8* files = lbl_803CB790;
-    s32 i;
-    s32 j;
-    s32 n;
-    u32 sizeA;
-    u32 sizeB;
-    u32 sizeC;
-    u32 sizeD;
-    u32 sizeE;
-    u32 sizeG;
+    u32 bankSize = 0;
+    u32 runnerSize = 0;
+    u32 playerSize = 0;
+    u32 bank14Size = 0;
+    u32 bank15Size = 0;
+    u32 specialSize = 0;
     u32 total;
-    u32 cursor;
+    u8* files;
+    u8* cursor;
+    s32 i;
+    int k;
 
     if (mode == 2) {
-        u8* rec = files;
-
-        for (i = 0; i < 54; i++, rec += 0x130) {
-            TRACK_MAX(m3, rec, 0xA4);
-            TRACK_MAX(m4, rec, 0xB4);
-            TRACK_MAX(m6, rec, 0x124);
-            TRACK_MAX(m8, rec, 0x44);
+        for (k = 0; k < CHAR_RECORD_COUNT; k++) {
+            files = (u8*)lbl_803CB790 + k * CHARACTER_FILE_COUNT * 16;
+            TRACK_MAX(bankSize, files, 0xA4);
+            TRACK_MAX(runnerSize, files, 0xB4);
+            TRACK_MAX(bank14Size, files, 0x124);
+            TRACK_MAX(specialSize, files, 0x44);
         }
-        for (i = 1; i < 9; i++) {
-            u8* ch = files + *(s16*)((u8*)&inMemRoster[0][i] + 0x24) * 0x130;
-
-            TRACK_MAX(m5, ch, 0x44);
-            TRACK_MAX(m7, ch, 0x64);
+        for (i = 1; i < PLAYERS_PER_TEAM; i++) {
+            files = (u8*)lbl_803CB790 + inMemRoster[0][i].stats.CharID * CHARACTER_FILE_COUNT * 16;
+            TRACK_MAX(playerSize, files, 0x44);
+            TRACK_MAX(bank15Size, files, 0x64);
         }
     } else if (mode == 0) {
-        for (i = 0; i < 2; i++) {
-            for (j = 0; j < 9; j++) {
-                u8* ch = files + *(s16*)((u8*)&inMemRoster[i][j] + 0x24) * 0x130;
-
-                TRACK_MAX(m3, ch, 0x24);
-                TRACK_MAX(m4, ch, 0x34);
-                TRACK_MAX(m5, ch, 0x44);
-                TRACK_MAX(m6, ch, 0x54);
-                TRACK_MAX(m7, ch, 0x64);
+        for (k = 0; k < TEAMS_PER_GAME; k++) {
+            for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+                files = (u8*)lbl_803CB790 + inMemRoster[k][i].stats.CharID * CHARACTER_FILE_COUNT * 16;
+                TRACK_MAX(bankSize, files, 0x24);
+                TRACK_MAX(runnerSize, files, 0x34);
+                TRACK_MAX(playerSize, files, 0x44);
+                TRACK_MAX(bank14Size, files, 0x54);
+                TRACK_MAX(bank15Size, files, 0x64);
             }
         }
     } else {
-        u8* rec = files;
-
-        for (i = 0; i < 54; i++, rec += 0x130) {
-            TRACK_MAX(m3, rec, 0x24);
-            TRACK_MAX(m4, rec, 0x34);
-            TRACK_MAX(m5, rec, 0x44);
-            TRACK_MAX(m6, rec, 0x54);
-            TRACK_MAX(m7, rec, 0x64);
+        for (k = 0; k < CHAR_RECORD_COUNT; k++) {
+            files = (u8*)lbl_803CB790 + k * CHARACTER_FILE_COUNT * 16;
+            TRACK_MAX(bankSize, files, 0x24);
+            TRACK_MAX(runnerSize, files, 0x34);
+            TRACK_MAX(playerSize, files, 0x44);
+            TRACK_MAX(bank14Size, files, 0x54);
+            TRACK_MAX(bank15Size, files, 0x64);
         }
     }
 
-    sizeA = (m3 + 0x1F) & ~0x1F;
-    sizeB = (m4 + 0x1F) & ~0x1F;
-    sizeC = (m6 + 0x1F) & ~0x1F;
-    sizeG = (m7 + 0x1F) & ~0x1F;
-    sizeE = (m5 + 0x1F) & ~0x1F;
-    sizeD = (m8 + 0x1F) & ~0x1F;
-    HA_U32(0x2C90) = sizeA;
-    HA_U32(0x2C94) = sizeB;
-    HA_U32(0x2C9C) = sizeC;
-    HA_U32(0x2CA0) = sizeG;
-    HA_U32(0x2C98) = sizeE;
+    bankSize = ROUND_UP_32(bankSize);
+    runnerSize = ROUND_UP_32(runnerSize);
+    hugeAnimStruct._2C90 = bankSize;
+    bank14Size = ROUND_UP_32(bank14Size);
+    bank15Size = ROUND_UP_32(bank15Size);
+    playerSize = ROUND_UP_32(playerSize);
+    hugeAnimStruct._2C94[0] = runnerSize;
+    hugeAnimStruct._2C94[2] = bank14Size;
+    hugeAnimStruct._2C94[3] = bank15Size;
+    specialSize = ROUND_UP_32(specialSize);
+    hugeAnimStruct._2C94[1] = playerSize;
     if (mode == 2) {
-        total = sizeB * 4 + sizeE * 8 + sizeD + sizeC + sizeG + sizeA + sizeA;
-        HA_U32(0x2C88) = (u32)_OSAllocFromHeap(0x20, total);
+        total = bankSize + runnerSize * HUGE_ANIM_RUNNER_COUNT + playerSize * (PLAYERS_PER_TEAM - 1) +
+                specialSize + bank14Size + bank15Size;
+        total += bankSize;
+        hugeAnimStruct.animBank = _OSAllocFromHeap(32, total);
     } else {
-        total = sizeB * 4 + sizeE * 9 + sizeC + sizeG + sizeA + sizeA;
-        HA_U32(0x2C88) = (u32)_OSAllocFromHeap(0x20, total);
+        total = bankSize + runnerSize * HUGE_ANIM_RUNNER_COUNT + playerSize * PLAYERS_PER_TEAM + bank14Size + bank15Size;
+        total += bankSize;
+        hugeAnimStruct.animBank = _OSAllocFromHeap(32, total);
     }
-    HA_U32(0x2D60) = total;
+    hugeAnimStruct._2D60 = total;
 
-    cursor = HA_U32(0x2C88);
-    HA_U32(0x2CE8) = cursor;
-    cursor += sizeG;
-    n = 15;
-    j = 0;
-    do {
-        *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
-        cursor += sizeC;
-        n--;
-    } while (j-- != 0);
+    cursor = hugeAnimStruct.animBank;
+    for (i = HUGE_ANIM_BANK_COUNT; i > HUGE_ANIM_BANK_COUNT - 1; i--) {
+        hugeAnimStruct.animBanks[i - 1] = (ANIMBank*)cursor;
+        cursor += bank15Size;
+    }
+    for (; i > HUGE_ANIM_BANK_COUNT - 2; i--) {
+        hugeAnimStruct.animBanks[i - 1] = (ANIMBank*)cursor;
+        cursor += bank14Size;
+    }
     if (mode == 2) {
-        for (; n > 6; n--) {
-            *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
-            cursor += sizeE;
+        for (; i > 6; i--) {
+            hugeAnimStruct.animBanks[i - 1] = (ANIMBank*)cursor;
+            cursor += playerSize;
         }
-        n--;
-        *(u32*)(HA((n + 1) * 4) + 0x2CA8) = cursor;
-        cursor += sizeD;
+        i--;
+        hugeAnimStruct.animBanks[i] = (ANIMBank*)cursor;
+        cursor += specialSize;
     } else {
-        for (; n > 5; n--) {
-            *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
-            cursor += sizeE;
+        for (; i > 5; i--) {
+            hugeAnimStruct.animBanks[i - 1] = (ANIMBank*)cursor;
+            cursor += playerSize;
         }
     }
-    for (; n > 1; n--) {
-        *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
-        cursor += sizeB;
+    for (; i > 1; i--) {
+        hugeAnimStruct.animBanks[i - 1] = (ANIMBank*)cursor;
+        cursor += runnerSize;
     }
-    for (; n > 0; n--) {
-        *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
-        cursor += sizeA;
+    for (; i > 0; i--) {
+        hugeAnimStruct.animBanks[i - 1] = (ANIMBank*)cursor;
+        cursor += bankSize;
     }
-    HA_U32(0x2D48) = cursor;
-    HA_U32(0x2D4C) = sizeA;
-    *(s16*)HA(0x2D50) = -1;
-    *HA(0x2D52) = 0;
+    hugeAnimStruct.loadSlots[1].dest = cursor;
+    hugeAnimStruct.loadSlots[1]._4 = bankSize;
+    hugeAnimStruct.loadSlots[1].index = -1;
+    hugeAnimStruct.loadSlots[1].state = 0;
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         u8* rec = HA(i * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE;
 
         *(u32*)(rec + 0x10) = 0;
@@ -4179,7 +4170,7 @@ void fn_80018DEC(int mode) {
         *(u32*)(rec + 0x18) = 0;
         *(u32*)(rec + 0x24) = 0;
     }
-    *(s16*)HA(0x2D68) = -1;
+    hugeAnimStruct._2D68 = -1;
 }
 
 void fn_800196D8(void) {
