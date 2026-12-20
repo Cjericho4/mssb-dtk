@@ -8,7 +8,7 @@ readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC,
 | fn_8000CC4C | pending | 96.33 | register numbering only |
 | triggerDefaultHUDAction | pending | 91.93 | target spills `mtx` to the stack; ours keeps it in r14 |
 | fn_8000D8A4 | pending | 97.93 | saved-register numbering; segment count loaded through r0 and copied |
-| fn_8000DC9C | pending | 98.97 | same as fn_8000D8A4 |
+| fn_8000DC9C | pending | 99.52 | same as fn_8000D8A4 |
 | fn_8000E2D4 | pending | 87.58 | the first two points: matrix rows loaded 1, 2, 0 where the target goes 0, 1, 2; angle and counter registers swapped |
 
 The three element updaters share one skeleton (key search, then parts from last to second) and the `modulateColors` inline. A change to that inline moves all three, so measure all three.
@@ -51,6 +51,7 @@ next: the segment count goes through r0 and an `mr`; the target loads `discArcSe
 ## fn_8000DC9C
 worked:
 - Same fill loop as fn_8000D8A4 (93.38 to 98.84); colorB declared before colorA (98.97).
+- The flag test at the top reads the bit into `segments` first (from the permuter): 99.52. A separate `BOOL arc` local scores 98.97, and using it for all three tests 96.83. The same change does nothing in fn_8000D8A4.
 dead ends:
 - Same segment-count and closing-copy forms as fn_8000D8A4: lower.
 next: same as fn_8000D8A4.

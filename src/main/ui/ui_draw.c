@@ -1199,7 +1199,8 @@ void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
     f32 f;
     f32 cs;
 
-    if (((SpriteFlagByte*)((u8*)rec + 0x25))->b80) {
+    segments = ((SpriteFlagByte*)((u8*)rec + 0x25))->b80;
+    if (segments) {
         if (block->discArcSegments == 0) {
             return;
         }
