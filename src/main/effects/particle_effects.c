@@ -20,19 +20,7 @@ static Vec particlePositions[18];
 static u32 particleColors[18];
 static f32 particleWidths[18];
 
-extern u8 lbl_803CBC84[8];
-extern void* lbl_803CBC74;
 extern u8 lbl_80366158[];
-extern char lbl_800E688C[];
-extern f32 lbl_803CC5F0;
-extern f32 lbl_803CC5F4;
-extern f32 lbl_803CC650;
-extern s32 lbl_803CB800;
-extern s32 lbl_803CB808;
-extern f32 lbl_803CB7FC;
-extern s32 lbl_803CB7F8;
-extern f32 lbl_803CB804;
-extern f32 lbl_803CB80C;
 f32 particleSin(s32 angle);
 f32 particleCos(s32 angle);
 void* fn_80031F34(void* head, s32 count);
@@ -50,32 +38,28 @@ BOOL fn_8002F9FC(u8* group);
 BOOL fn_8002E828(u8* group);
 BOOL fn_80027968(u8* group);
 BOOL maybeTexOrSpriteRelated(u8* group);
-extern f32 lbl_803CC658;
-extern f32 lbl_803CC628;
-extern f64 lbl_803CC660;
-extern f32 lbl_800F78C0[];
-extern u32 lbl_800E685C[];
-extern u8 lbl_800E67C0[];
-extern u8 lbl_800E67F0[];
-extern f32 lbl_803CC624;
-extern f32 lbl_803CC608;
 extern u8 inputParams[];
 extern u8 lbl_80367318[];
 extern u8 lbl_803C5090[0x20];
-extern u8* lbl_803CBC70;
-extern f32 lbl_803CC608;
 void characterLightingRelated(void* input, void* output);
-extern void* lbl_803CBC80;
-extern E(u8, BOOL) lbl_803CBC78;
-extern u32 lbl_803CBC7C;
-extern u8 lbl_800F7840[];
-extern f64 lbl_803CC6E0;
 void SetFogNone(void);
 u32 returnsCurrentMode(void);
 void* returnFloatFromModeIndex(int mode);
-extern f32 lbl_803CC6D0;
-extern f32 lbl_803CC6D4;
 BOOL fn_800328E0(u8* group);
+
+u8 lbl_803CBC84[8];
+void* lbl_803CBC80;
+u32 lbl_803CBC7C;
+E(u8, BOOL) lbl_803CBC78;
+void* lbl_803CBC74;
+u8* lbl_803CBC70;
+
+s32 lbl_803CB7F8 = 63;
+f32 lbl_803CB7FC = 0.05f;
+s32 lbl_803CB800 = 10;
+f32 lbl_803CB804 = 10.0f;
+s32 lbl_803CB808 = 1;
+f32 lbl_803CB80C = 10.0f;
 
 typedef struct ParticleTextures {
     u16 count;
@@ -223,11 +207,22 @@ typedef struct FlareParams {
     /*0x0C*/ s32 endSize;
     /*0x10*/ s32 peakAlpha;
     /*0x14*/ s32 life;
-    /*0x18*/ u8 _18[0x38 - 0x18];
+    /*0x18*/ u32 _18[8];
     /*0x38*/ u32 red;
     /*0x3C*/ u32 green;
     /*0x40*/ u32 blue;
 } FlareParams;
+
+u16 lbl_800F7840[4][4] __attribute__((aligned(32))) = {
+    {0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF},
+    {0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF},
+    {0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF},
+    {0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF},
+};
+u16 lbl_800F7860[] = {0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1};
+FlareParams lbl_800F787C = {
+    0, 6, 0, 1000000, 200, 20, {0, 10, 20, 0, 0, 20, 40, 1}, 200, 255, 64,
+};
 
 typedef struct FlareNode {
     /*0x00*/ struct FlareNode* next;
@@ -252,16 +247,13 @@ typedef struct FlareNode {
     /*0x4F*/ u8 subtract;
 } FlareNode;
 
-extern FlareParams lbl_800F787C;
 extern u32 lbl_803CBD0C;
-extern f32 lbl_803CC614;
 void fn_8002A1CC();
 BOOL fn_8002E3DC(u8* group);
 BOOL fn_80031034(u8* group);
 void fn_800297F0(void* group, Vec* origin, Vec* dirIn, u8* cfg);
 void fn_8002BC84(void* group, Vec* pos, Vec* dir, u8* cfg);
 BOOL updateAndDrawRotatingParticles(u8* group);
-extern u8 lbl_800F7860[];
 #include "Dolphin/GX/GXFifo.h"
 #include "Dolphin/GX/GXGeometry.h"
 #include "Dolphin/GX/GXLight.h"
@@ -269,12 +261,6 @@ extern u8 lbl_800F7860[];
 #include "HugeAnimStruct.h"
 void fn_80027300(u8* group, Vec* pos, s32 value, u8* cfg, f32 scale);
 BOOL fn_80026E58(u8* group);
-extern u8 lbl_800E6778[];
-extern f32 lbl_803CC654;
-extern f32 lbl_803CC60C;
-extern f32 lbl_803CC618;
-extern f32 lbl_803CC61C;
-extern f32 lbl_803CC600;
 void fn_80030720(void* group, Vec* pos, Vec* dir, u8* cfg);
 void fn_8002FDB8(void* group, Vec* pos, Vec* dir, Vec* vel, u8* cfg);
 BOOL fn_8002ECA0(u8* group);
@@ -377,7 +363,7 @@ static inline void* sortNodesByDepth(void* head, s32 count, Mtx m) {
         cursor = buf;
         while (node != NULL) {
             if (i >= count) {
-                OSReport(lbl_800E688C);
+                OSReport("zsort particle err.\n");
                 break;
             }
             *(u8**)cursor = node;
@@ -411,7 +397,7 @@ static inline void drawQuadVerts(u8* node, Vec* quad) {
 
         GXPosition3f32(*(f32*)(node + 0x4) + quad[k].x, *(f32*)(node + 0x8) + quad[k].y, *(f32*)(node + 0xC) + quad[k].z);
         GXColor1u32(*(u32*)(node + 0x40));
-        uv = (u16*)(lbl_800F7860 + (node[0x4E] + k) * 4);
+        uv = &lbl_800F7860[(node[0x4E] + k) * 2];
         GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
     }
 }
@@ -462,6 +448,8 @@ typedef struct ParticleUV {
     f32 u;
     f32 v;
 } ParticleUV;
+
+ParticleUV lbl_800F78C0[] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}};
 
 static inline f32 easeCos(f32 t) {
     f32 fr = t - (f32)(s32)t;
@@ -532,6 +520,8 @@ static inline void initCosTable(void) {
         particleCosine[i] = (f32)cos(3.141592654 * (double)i / 1025.0);
     }
 }
+
+static f32 particleRadiansPerDegree(void);
 
 /* Forward declarations: definitions are in reverse address order (-inline deferred). */
 void minigamesSetSomePointers2(void);
@@ -667,7 +657,7 @@ void minigamesGXStuff(void) {
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetCullMode(GX_CULL_NONE);
     GXInitTexObj(&texObj, lbl_800F7840, 4, 4, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
-    GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, lbl_803CC5F4, lbl_803CC5F4, lbl_803CC5F4, GX_FALSE, GX_FALSE, 0);
+    GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, 0);
     GXLoadTexObj(&texObj, GX_TEXMAP0);
     GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_RASC, GX_CC_TEXC, GX_CC_ZERO);
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
@@ -790,7 +780,7 @@ void fn_80033CC8(void* particle, int texture) {
 
         GXPosition3f32(item->pos.x + particleQuad[k].x, item->pos.y + particleQuad[k].y, item->pos.z + particleQuad[k].z);
         GXColor1u32(item->color);
-        uv = (u16*)(lbl_800F7860 + (item->uvIndex + k) * 4);
+        uv = &lbl_800F7860[(item->uvIndex + k) * 2];
         GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
     }
 }
@@ -1018,7 +1008,7 @@ f32 particleSin(s32 angle) {
 #pragma dont_inline on
 void fn_800332B8(Vec* in, Vec* out, f32 minElevation, f32 maxElevation, f32 minAzimuth, f32 maxAzimuth) {
     Vec axis;
-    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec referenceAxis = {1.0f, 0.0f, 0.0f};
     Vec direction;
     Quaternion quat;
     Mtx rot;
@@ -1052,8 +1042,8 @@ void fn_800332B8(Vec* in, Vec* out, f32 minElevation, f32 maxElevation, f32 minA
     out->x *= particleCosine[azimuth];
 
     if (in != NULL && PSVECMag(in)) {
-        quat.w = (f32)acos(PSVECDotProduct(&up, in));
-        PSVECCrossProduct(&up, in, &axis);
+        quat.w = (f32)acos(PSVECDotProduct(&referenceAxis, in));
+        PSVECCrossProduct(&referenceAxis, in, &axis);
         if (PSVECMag(&axis)) {
             C_QUATRotAxisRad(&quat, &axis, quat.w);
             PSMTXQuat(rot, &quat);
@@ -1116,7 +1106,7 @@ BOOL fn_800328E0(u8* group) {
     s32 index;
     s32 sineIndex;
     Quaternion q;
-    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec referenceAxis = {0.0f, -1.0f, 0.0f};
     Vec direction;
     Vec axis;
     Vec velocity;
@@ -1130,8 +1120,8 @@ BOOL fn_800328E0(u8* group) {
 
     fn_8003403C(p->w, p->h);
     memcpy(&direction, &emitter->direction, sizeof(Vec));
-    angle = acos(PSVECDotProduct(&up, &direction));
-    PSVECCrossProduct(&up, &direction, &axis);
+    angle = acos(PSVECDotProduct(&referenceAxis, &direction));
+    PSVECCrossProduct(&referenceAxis, &direction, &axis);
     angle *= 0.5f;
     halfSin = sin(angle);
     q.w = cos(angle);
@@ -1454,7 +1444,7 @@ static inline SwirlParticle* sortSwirlParticles(SwirlParticle* head, int count) 
         cursor = buf;
         while (node != NULL) {
             if (i >= count) {
-                OSReport(lbl_800E688C);
+                OSReport("zsort particle err.\n");
                 break;
             }
             cursor->node = (u8*)node;
@@ -1648,7 +1638,7 @@ void fn_80030720(void* group, Vec* pos, Vec* dir, u8* cfg) {
     Mtx xform;
     Vec tmp;
     Vec axis;
-    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec referenceAxis = {0.0f, -1.0f, 0.0f};
     Vec cross;
     Quaternion quat;
     f32 mag;
@@ -1662,7 +1652,7 @@ void fn_80030720(void* group, Vec* pos, Vec* dir, u8* cfg) {
 
     *(s32*)(g + 0x10) = c[0];
     PSVECNormalize(dir, &axis);
-    PSVECCrossProduct(&up, &axis, &cross);
+    PSVECCrossProduct(&referenceAxis, &axis, &cross);
     mag = PSVECMag(&cross);
 
     for (i = 0; i < (*(u16*)(g + 0x14) & 0xFFF); i++) {
@@ -1754,7 +1744,7 @@ void fn_8002FDB8(void* group, Vec* pos, Vec* dir, Vec* vel, u8* cfg) {
     Vec side;
     Vec axis;
     Vec cross;
-    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec referenceAxis = {0.0f, -1.0f, 0.0f};
     Quaternion quat;
     f32 mag;
     f32 spin;
@@ -1768,7 +1758,7 @@ void fn_8002FDB8(void* group, Vec* pos, Vec* dir, Vec* vel, u8* cfg) {
 
     *(s32*)(g + 0x10) = c[0];
     PSVECNormalize(dir, &axis);
-    PSVECCrossProduct(&up, &axis, &cross);
+    PSVECCrossProduct(&referenceAxis, &axis, &cross);
     mag = PSVECMag(&cross);
 
     node = *(u8**)(g + 0xC);
@@ -1993,7 +1983,7 @@ BOOL fn_8002ECA0(u8* group) {
     removedHead = NULL;
     GXSetBlendMode(1, 4, 5, 0);
     GXSetZMode(1, 3, 0);
-    zero = lbl_803CC5F4;
+    zero = 0.0f;
 
     do {
         PSVECSubtract((Vec*)(node + 0x4), (Vec*)(node + 0x10), &dir);
@@ -2017,12 +2007,12 @@ BOOL fn_8002ECA0(u8* group) {
         mag = PSVECMag(&dir);
         if (mag != zero) {
             PSVECNormalize(&dir, &dir);
-            PSVECScale(&dir, *(f32*)(node + 0x1C) * lbl_803CC5F0, &dir);
+            PSVECScale(&dir, *(f32*)(node + 0x1C) / 2.0f, &dir);
             prim = GX_TRIANGLESTRIP;
         } else {
             dir.x = zero;
             dir.y = zero;
-            dir.z = -(*(f32*)(node + 0x1C)) * lbl_803CC5F0;
+            dir.z = -(*(f32*)(node + 0x1C)) / 2.0f;
             prim = GX_QUADS;
         }
         a = *(s32*)(node + 0x24) * *(s16*)(node + 0x4A) / *(s32*)(node + 0x28);
@@ -2222,7 +2212,7 @@ BOOL fn_8002D82C(u8* group) {
     Vec eye;
     GXTlutObj tlutObj;
     Mtx ident;
-    ParticleUV* uvs = (ParticleUV*)lbl_800F78C0;
+    ParticleUV* uvs = lbl_800F78C0;
     ParticleUV* uv;
     u8* paused;
     u8* node;
@@ -2457,7 +2447,7 @@ BOOL fn_8002C56C(u8* group) {
     u8* base;
     u8* tex;
     u8* paused;
-    ParticleUV* uvs = (ParticleUV*)lbl_800F78C0;
+    ParticleUV* uvs = lbl_800F78C0;
     ParticleUV* uv;
     Vec v2;
     Vec delta;
@@ -2603,7 +2593,7 @@ void fn_8002BC84(void* group, Vec* pos, Vec* dir, u8* cfg) {
     s32* c = (s32*)cfg;
     u8* node = *(u8**)((u8*)group + 0xC);
     Mtx rot;
-    Vec vs[2] = {{0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 0.0f}};
+    Vec vs[2] = {{1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}};
     f32 angle;
     f32 base;
     f32 range;
@@ -2768,7 +2758,7 @@ void fn_8002B400(u8* group, u8* desc, Vec* src) {
     } while ((node = *(u8**)node) != NULL);
 
     {
-    f32 half = 0.017453292f;
+    f32 radiansPerDegree = particleRadiansPerDegree();
     f64 base = -0.1;
     f32 k = 0.5f;
 
@@ -2784,9 +2774,9 @@ void fn_8002B400(u8* group, u8* desc, Vec* src) {
         node[0x40] = 0xFF;
         node[0x43] = (u8)c[11];
         node[0x4C] = 1;
-        *(f32*)(node + 0x4) = d[14] * (f32)cos((half * d[15] + (f32)i * (half * (d[16] / (f32)c[2])))) + src->x;
+        *(f32*)(node + 0x4) = d[14] * (f32)cos((radiansPerDegree * d[15] + (f32)i * (radiansPerDegree * (d[16] / (f32)c[2])))) + src->x;
         *(f32*)(node + 0x8) = base + (-src->y - *(f32*)(node + 0x3C) * k);
-        *(f32*)(node + 0xC) = d[14] * (f32)sin((half * d[15] + (f32)i * (half * (d[16] / (f32)c[2])))) + src->z;
+        *(f32*)(node + 0xC) = d[14] * (f32)sin((radiansPerDegree * d[15] + (f32)i * (radiansPerDegree * (d[16] / (f32)c[2])))) + src->z;
         *(s16*)(node + 0x24) = (s16)c[4];
         *(s16*)(node + 0x26) = (s16)c[3];
         *(f32*)(node + 0x10) = (d[6] - d[5]) / (f32)*(s16*)(node + 0x24);
@@ -2800,6 +2790,10 @@ void fn_8002B400(u8* group, u8* desc, Vec* src) {
         node = *(u8**)node;
     }
     }
+}
+
+static f32 particleRadiansPerDegree(void) {
+    return 0.017453292f;
 }
 
 BOOL fn_8002B014(u8* group) {
@@ -2945,7 +2939,7 @@ u8 fn_8002AC68(u8* group, u8* item) {
 
         GXPosition3f32(p->pos.x + corners[k].x, p->pos.y + corners[k].y, p->pos.z + corners[k].z);
         GXColor1u32(*(u32*)(item + 0x40));
-        uv = (u16*)(lbl_800F7860 + (item[0x4E] + k) * 4);
+        uv = &lbl_800F7860[(item[0x4E] + k) * 2];
         GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
     }
 
@@ -3284,6 +3278,7 @@ void fn_8002955C(Vec* pos, Vec* dirIn, u8* cfg) {
 BOOL updateAndDrawRotatingParticles(u8* group) {
     GXTexObj texObj;
     MtxBlob mtx;
+    static const MtxBlob identity = {{{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}}};
     u8** link;
     u8* removedHead;
     u8* removedTail;
@@ -3309,7 +3304,7 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
     prevZ = -1;
     prevTex = -1;
 
-    mtx = *(MtxBlob*)lbl_800E67F0;
+    mtx = identity;
     GXLoadPosMtxImm(mtx.m, GX_PNMTX0);
     GXSetZMode(GX_TRUE, GX_ALWAYS, GX_TRUE);
 
@@ -3393,13 +3388,13 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
             GXTexCoord2f32(0.0f, 0.0f);
             GXPosition3f32(pos.x + hc, pos.y - hs, pos.z);
             GXColor1u32(*(u32*)(node + 0x34));
-            GXTexCoord2f32(1.0f, 0.0f);
+            GXTexCoord2f32(0.0f, 1.0f);
             GXPosition3f32(pos.x - hs, pos.y - hc, pos.z);
             GXColor1u32(*(u32*)(node + 0x34));
             GXTexCoord2f32(1.0f, 1.0f);
             GXPosition3f32(pos.x - hc, pos.y + hs, pos.z);
             GXColor1u32(*(u32*)(node + 0x34));
-            GXTexCoord2f32(0.0f, 1.0f);
+            GXTexCoord2f32(1.0f, 0.0f);
 
             *(s16*)(node + 0x3A) -= (lbl_80366158[0x28] == 0);
         }
@@ -3453,7 +3448,7 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
     u8* cur;
     u8* item;
     Mtx rot;
-    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec referenceAxis = {0.0f, 0.0f, -1.0f};
     Vec side;
     Vec axis;
     Vec dir;
@@ -3483,7 +3478,7 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
         side.y = 0.0f;
         if (PSVECMag(&side)) {
             PSVECNormalize(&side, &side);
-            PSVECCrossProduct(&up, &side, &axis);
+            PSVECCrossProduct(&referenceAxis, &side, &axis);
             if (!PSVECMag(&axis) || axis.y > 0.0f) {
                 axis.x = 0.0f;
                 axis.y = 1.0f;
@@ -3493,7 +3488,7 @@ void fn_80028628(Vec* from, Vec* to, u8* desc, FireworkPoint* ids, u32* colors, 
                 axis.y = -1.0f;
                 axis.z = 0.0f;
             }
-            C_QUATRotAxisRad(&quat, &axis, (f32)acos(PSVECDotProduct(&up, &side)));
+            C_QUATRotAxisRad(&quat, &axis, (f32)acos(PSVECDotProduct(&referenceAxis, &side)));
             PSMTXQuat(rot, &quat);
         } else {
             PSMTXRotRad(rot, 'x', 1.5707964f);
@@ -3628,7 +3623,7 @@ void fn_8002852C(void) {
 
         out = lbl_803C5090;
         out[0x1D] = 9;
-        *(f32*)out = lbl_803CC608;
+        *(f32*)out = 1.0f;
         *(u16*)(out + 0x14) = 0x1C0;
         out[0x19] = item[0x22];
         out[0x18] = 1;
@@ -3893,12 +3888,12 @@ void fn_80027300(u8* group, Vec* pos, s32 value, u8* cfg, f32 scale) {
     step = 360.0f / (f32)(s32)(f32)sqrt((f64)c[2]);
     pitchRange = c[5] - c[4];
     lifeRange = c[7] - c[6];
+    pitch = -180.0f;
     xLo = (f32)c[8] / 100000.0f;
     xRange = (f32)c[9] / 100000.0f - xLo;
     yLo = (f32)c[10] / 100000.0f;
     yRange = (f32)c[11] / 100000.0f - yLo;
     zVal = (f32)c[3] / 100000.0f;
-    pitch = -180.0f;
     yaw = pitch;
     do {
         fn_800332B8(NULL, (Vec*)(node + 0x4), yaw, yaw + step, pitch, pitch + step);
@@ -4060,7 +4055,7 @@ static inline ParticleNode* sortParticleNodes(ParticleNode* node, s32* remaining
 
         while (node != NULL) {
             if (i >= *remaining) {
-                OSReport(lbl_800E688C);
+                OSReport("zsort particle err.\n");
                 break;
             }
             cursor->node = (u8*)node;

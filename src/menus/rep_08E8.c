@@ -560,12 +560,7 @@ s32 glyphStrlen(u16 *str) {
     return p - str;
 }
 
-// .text:0x0004A064 size:0x4 mapped:0x806890F8
-void fn_2_4A064(void) {
-    return;
-}
-
-// .text:0x00049F7C size:0xE8 mapped:0x80689010
+// .text:0x00049F7C size:0xEC mapped:0x80689010
 u16 *fn_2_49F7C(u16 *str, s32 capacity, u16 ch, s32 pos) {
     s32 len = glyphStrlen(str);
     if (len < pos || ch == 0x4000 || len + 2 > capacity) {

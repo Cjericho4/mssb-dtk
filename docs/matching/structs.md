@@ -2,6 +2,7 @@
 Use this when a function has the right logic but the wrong struct layout, copy form, array shape, or stack slot.
 
 ## Index
+- Menu descriptor reads use a larger stride than the asset table
 - Stack array sits below a matrix local in ours and above it in the target → two smaller arrays, not one
 - Vec or struct copy is lwz/stw where the target uses lfs/stfs → copy each float field on its own, or measure scalar temporaries
 - Indexed load shape differs (addis/addi/lwzx vs folded lwz) → measure the typed index against the byte-offset form
@@ -187,3 +188,11 @@ seen: main/main/model/body_physics
 ### Target has lwzu on a table element's field → repeat `table[i].field` with a local index, no element pointer
 fn_8000F534 reads `textureContainerSlots[slot].layout` three times. A pointer to the slot gives plain `lwz 0x38(r)`. `int slot = graphics->textureSlot;` with the full expression at each use makes MWCC share the address and load the first with `lwzu`.
 seen: main/main/text/text
+
+### Menu descriptor reads use a larger stride than the asset table
+The retail menus REL stores 54 consecutive 0x10-byte asset descriptors at .data 0x12EC0 through 0x1321F. Each descriptor has a size and flags at +4. The next two words at 0x13220 are zero.
+
+The loop in fn_2_477C0 reads 54 words at 0x12EC4 + i * 0x130. Retail uses nine iterations with six reads each. The fourth read lands outside that list at 0x13254. It reads 0x18ED7000 and keeps 0x08ED7000 after the mask. Keep the stride for the code match. Do not use this loop to infer the spacing of character descriptors.
+
+The same allocation code appears inline in fn_2_478F4 and fn_2_481F4. No named call sites for these three functions appeared in the retail menus disassembly. Runtime use remains unverified.
+seen: menus/menus/rep_08E8

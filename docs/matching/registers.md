@@ -3,6 +3,9 @@
 Register numbers, stack slots, saved-register counts, and load or store order that differ from the target while the opcodes otherwise match.
 
 ## Index
+- A setter uses the wrong registers → name the signed difference in the caller
+- A HUD loop swaps its index and leader pointer → separate scene state from record access
+- Three registers rotate in a nested search → pass the cursor by address and advance an entry pointer
 - A quaternion sample swaps the dot operands and the angle register → preserve the shared fraction only in Squad
 - An inlined sort moves one cursor to the wrong register → pass the local count by address
 - Statement, load, or store order differs from target → move one statement at a time
@@ -62,6 +65,37 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Strength-reduced walk pointer gets the lowest saved register, target gives it r31 → cast the scene local inside the loop
 - Equal call argument kept in a saved register across two calls, target recomputes it → give one copy other signedness
 - Two floating-point values swap registers in sibling cases → cache one operand inside the subtraction
+
+### A setter uses the wrong registers → name the signed difference in the caller
+
+Check the expression before the call. In `selectFieldersForShallowPopUp`,
+read the far fielder's time first. At each shortstop test, store the
+pitcher's time minus the shortstop's time in an `s32` before the comparison.
+An `int` local gives different registers with this compiler. Keep the same
+movement setter for all positions.
+
+### A HUD loop swaps its index and leader pointer → separate scene state from record access
+
+Keep the same counter for setup and update. Read both scores directly by
+index. Take a separate view of `currentDrawingItem` for the scratch flags
+at function entry. Use the original scene pointer for the records.
+In `minigameHudCcsScoreboard` and `minigameHudWallBallScoreboard`, MWCC
+shares the scene load and keeps the initial counter copy.
+
+Check nearby state when a different global uses the wrong base.
+In `minigameHudBodPitchRoulette`, take the address of the scene timer
+at entry. Read the AI flag through `g_Minigame`. The add at +0x574
+then uses the same base as the roster ID load.
+
+In `fn_3_EC014`, take the address of `sndHandle` from `currentDrawingItem`
+at entry. Use that pointer for all sound operations. This keeps the
+stadium ID in r28 across the first hazard sound call.
+
+In `handleBarrelFiring`, the launcher choice and both sound calls use
+one integer local. Pass it by address to the inline helpers. Read the
+launcher count after the random roll. Keep the roll and threshold as
+unsigned bytes. Reusing the roll for the stadium ID changes the division.
+Check the standalone launcher routine as well as its inlined copy.
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
@@ -166,6 +200,11 @@ In `fn_800415A8`, initialise the column counter at its declaration. MWCC removes
 seen: game/game/fielding/fielder, game/pitching/pitcher_stamina.c, game/game/pitching/perfect_pitch_gfx, main/main/frontend/stat_rating, main/main/mcard/save_data and 3 more
 
 ### Second zero is its own `li` where the target copies the first (`li; mr`) → count with a local that was already used
+- In `starMissionsMinigamesTotalPoints`, reuse the mode index and both mode flags for the opponent search.
+  Pass them to the mode check by address. Clear the two counts before the player loop.
+  MWCC then copies one zero to the other count and the loop index.
+  Fresh counters kept the player pointer in r27 instead of r30.
+
 - If the target loads a model record after storing its three pointers, check the loop over model sources. In `somethingFileHandlingLoadingRelated`, the loader processes one model and initializes 30 actors. A loop over the single source record retains all three loads. Reuse the index in the actor loop to get `li r27, 0; mr r28, r27` (95.51% to 100%).
 The target loads zero once and copies it (`li r5, 0; mr r6, r5`) into a second counter, or into a strength-reduced offset, where ours loads a second `li`. Give the second counter to a function-scope local that already had a real use earlier in the function (`idx`, `count`) instead of a fresh one: `i = 0; idx = 0;` gave the `mr` in `minigames_pickOpponentsAndLoadStats` (99.57 to 99.75). A fresh local keeps its own `li` at block or function scope, in any declaration order, and with an earlier dead `= 0`. The same reuse changes scheduling too: in `freeFieldingPracticeSwitcher` a nested index written as one expression computed `mulli team, 0x50` early; `batter = cur[team]; batter = map[team][batter][0];` with one reused local moved it after the first index's address (95.37 to 98.63), where a second local for the slot scored the same as one expression. In `palaceMinigameObjectLoading` a fresh counter for the last loop got its own `li` while the phase's running value reused the previous loop's zero register; counting that loop with the function's `i` gave the target's `mr` for the running value (98.29 to 98.48). In shadow_map `fn_800BEC30` the last loop's `i` got its own `li` after three strength-reduced offsets had copied each other's zero; using `i` for the earlier TLUT fill loop as well put `li` for `i` first with three `mr` (98.17 to 98.70). It did not carry to `fn_3_FDB30` case 73 (camera_script), where the same macro on the same locals already gives `li` and `mr` in cases 88 and 89, or to `loadDKJungle`. In minigame_hud `minigameHudCcsScoreboard` the reuse gives the `mr` but also moves the counter's colour: sharing the update loop's `i` with the startup loops in another `switch` case brings back `li r19, 0; mr r24, r19`, yet swaps `i` with `scene` across the whole function, so the fresh counter (97.84) and the shared one (99.31) each get half of the target.
 
@@ -339,3 +378,31 @@ In `DoQuatAnimation`, cache the target components in the dot product. Declare th
 
 In `teamManagementGraphics_battingOrderScreen`, keep the required flag count as an s8 in the caller. Pass it and the tracking record to an inline helper. Copy the count to an s32 local, then subtract the signed achieved count. This keeps the required count in r19 and the difference in r26. Moving the subtraction into the caller changes the registers for the global addresses as well.
 seen: main/main/team_management/team_management_screens
+
+### Three registers rotate in a nested search → pass the cursor by address and advance an entry pointer
+In `minigames_pickOpponentsAndLoadStats`, the outer loop assigns each slot.
+The middle loop skips opponents that the inner loop finds in the list of used characters.
+Inlining only the duplicate check gave the duplicate index r8.
+The entry pointer and the pool index used r9 and r10.
+
+Put the middle loop in a second inline helper. Pass the pool cursor by address.
+Keep a local index and advance an entry pointer with it.
+Pass that pointer to the duplicate check. Return the index to the slot loop.
+This gives the entry pointer r8, the pool index r9 and the duplicate index r10.
+seen: game/game/minigame/minigame_framework
+
+## A byte load and a later word temporary
+
+In `fn_8005CCE4`, the stance and the game mode have separate lifetimes.
+One word local holds each in turn. Keep the fielding arm in a separate
+word and cast it to `u8` at the multiply. This gives the combined mask
+and shift. For the superstar icons, pass the selected base and the player
+index separately to the inline record lookup.
+
+## Signed loop bounds in an inline helper
+
+In `teamManagementShowScoutFlags`, the compiler loads the flag count
+and extends its sign in the same register. Read the byte through an
+`s8` view and store it in an `s8` local. Casting the value after an
+unsigned read uses a second register. Declare the two loop indices
+before the flag and the count to keep the outer loop registers in order.
