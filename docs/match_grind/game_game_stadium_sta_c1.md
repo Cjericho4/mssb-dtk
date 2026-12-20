@@ -22,6 +22,11 @@ dead ends:
 - With that form and a u32 padSlot: 30 random declaration orders (at most 94.99); a `GameInitVariables* settings` local set at the start, after the memsets, at `n = 0`, after padSlot or before the mode test (94.25 to 95.38).
 - permuter, 10 minutes at -j 2 on the 96.67 form: the best candidate hoisted a copy of o as a Control* before the mode test and used the stale copy in the thwomp loop (changes behaviour); the rest were noise (`lights[0, 2]`, `new_var = 3`).
 - On top of the j change: the hazard loops indexing their tables directly, or through a config pointer declared inside each loop, give the same .text (94.79 with a u32 padSlot). The `!= 4` arm swap: 96.93 (94.95 with u32).
+- The old named shadowBit local in objects 1 and 2 (one shared or one each), with u16 or u32 padSlot: the frontend turns it back into the same temps, so the same .text and spill choice.
+- Casts on the insertSceneTask and addGraphicsElementToScene arguments: no change.
+- A second variable for the slot (a u16 copy for the call and a u32 for the pad loop, a copy made before the pad loop, or one variable per call argument): the copies are folded and a u32 padSlot is still spilled.
+- The sixth call with `idx + 1` in one or both arguments, padSlot set after the call: no gain. `padSlot = idx; padSlot++`: 95.51, no spill.
+- The settings address in a local forced to memory: volatile gives a single colouring round with a different register order (95.90); a one-element array or an inline that takes its address still spills padSlot.
 worked:
 - Store the file indices in the shared collision structure. Use a separate animation slot for the pad.
 - Keep the signed zero-fill loop and the table of prop offsets.
@@ -32,7 +37,12 @@ worked:
 - declarations in reverse order (96.67 -> 96.83).
 - `o->_90b1 = o->hasShadow && o->triangles != NULL`, as the other stadium loaders write it, in place of the shadowBit local: same .text, one local fewer.
 - The ACTActorRelated loop counts with j instead of i (96.83 -> 96.96). j's first live range is then that loop, so the compiler splits the thwomp loop's `j = 0` into a temp, and that temp shares the zero register of object 2's last stores as in the target. j in the anim or storeActorDrawArgs loop instead: 96.41.
-next: only the u16 padSlot's extra `mr` differs at the opcode level. The target also hoists `padSlot * 0x90` ahead of `idx * 0x90` in the pad loop's preheader; ours hoists them in the other order with either padSlot width. The `!= 4` form fixes the hoist order; what is left is making the allocator spill the settings address temp instead of a 32-bit padSlot.
+next: reordering will not do it. The target's saved-register order cannot come from our allocation graph (see allocator notes below). Find a structure that gives files, idx, n and ids one more live neighbour than o and the fire-loop values in the final colouring round, then give padSlot the target's 32-bit form with a spill cost of 6 to 16.
+allocator notes (measured by tracing mwcceppc GC/2.6 on this function):
+- Opcodes: only the u16 padSlot's extra `mr` differs. With a u32 padSlot the `!= 4` arm swap also gives the target's pad preheader order (`padSlot * 0x90` before `idx * 0x90`).
+- Round 1: the fire loop holds 19 long-lived values for 18 saved registers. The spill candidate is the lowest cost/degree. padSlot has degree 36 and the settings address 33, because padSlot is live across four coalesced temps that settings is not (the insertSceneTask and addGraphicsElementToScene argument temps and the && results of objects 1 and 2). u16 padSlot costs 7 (the extra `mr` is a third read), so settings (cost 5) is pushed first and spilled, as in the target. A u32 padSlot costs 5 and is spilled instead.
+- Round 2: the 18 values left form a clique, each of degree 29 (17 values and 12 machine registers; the spill code makes r1 live). After the padSlot candidate the rest are pushed in vreg order, so registers run from r31 down in reverse vreg order: ours is C54D0 r31 ... fireCfg r16, files r15, padSlot r14. The target has ids r31, n r30, idx r29, files r28, C54D0 r27 down to data r19, then fireCfg r18, j r17, done r16, o r15, padSlot r14. files is the argument and has the lowest vreg, so in the target files, idx, n and ids were still blocked by a neighbour when the others were pushed.
+- Indexing the fire loop's table directly makes fireCfg a frontend temp numbered after done and j, the target's relative order for those three. Indexing only the pad loop's table changes only pad-loop registers (96.97 in objdiff, not built).
 
 ## Open questions
 - CastleFireObj.pos starts at 0x9C. StadiumObject.pos starts at 0xA0. Check which other hazards use the earlier offset.
