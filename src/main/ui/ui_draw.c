@@ -1060,8 +1060,8 @@ void DrawNullSprite(void* vtx, s32 count);
 void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
     UIDrawBlock* block = (UIDrawBlock*)blockMtx;
     SpriteVertex verts[516];
-    Vec arrB[257];
-    Vec arrA[257];
+    f32 arrB[257][3];
+    f32 arrA[257][3];
     Vec out;
     Vec p;
     f32 v[2];
@@ -1074,8 +1074,9 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
     s16 angle;
     s32 j;
     s32 k;
-    s16 vtx;
-    s16 pt;
+    u32 vtx;
+    u32 pt;
+    s32 c;
     f32 sn;
     f32 f;
     f32 cs;
@@ -1105,13 +1106,13 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
         p.z = *(s16*)(sprite + 0x18) + zOffset;
         PSMTXMultVec(mtx, &p, &out);
         if (k != 0) {
-            arrA[0].x = out.x;
-            arrA[0].y = out.y;
-            arrA[0].z = out.z;
+            arrA[0][0] = out.x;
+            arrA[0][1] = out.y;
+            arrA[0][2] = out.z;
         } else {
-            arrB[0].x = out.x;
-            arrB[0].y = out.y;
-            arrB[0].z = out.z;
+            arrB[0][0] = out.x;
+            arrB[0][1] = out.y;
+            arrB[0][2] = out.z;
         }
     }
 
@@ -1134,13 +1135,13 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
             p.z = *(s16*)(sprite + 0x18) + zOffset;
             PSMTXMultVec(mtx, &p, &out);
             if (k != 0) {
-                arrA[j].x = out.x;
-                arrA[j].y = out.y;
-                arrA[j].z = out.z;
+                arrA[j][0] = out.x;
+                arrA[j][1] = out.y;
+                arrA[j][2] = out.z;
             } else {
-                arrB[j].x = out.x;
-                arrB[j].y = out.y;
-                arrB[j].z = out.z;
+                arrB[j][0] = out.x;
+                arrB[j][1] = out.y;
+                arrB[j][2] = out.z;
             }
         }
         j++;
@@ -1148,12 +1149,12 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
 
     if (!((SpriteFlagByte*)(sprite + 0x29))->b80) {
         segments = block->discSegments;
-        arrA[segments].x = arrA[0].x;
-        arrB[segments].x = arrB[0].x;
-        arrA[segments].y = arrA[0].y;
-        arrB[segments].y = arrB[0].y;
-        arrA[segments].z = arrA[0].z;
-        arrB[segments].z = arrB[0].z;
+        arrA[segments][0] = arrA[0][0];
+        arrB[segments][0] = arrB[0][0];
+        arrA[segments][1] = arrA[0][1];
+        arrB[segments][1] = arrB[0][1];
+        arrA[segments][2] = arrA[0][2];
+        arrB[segments][2] = arrB[0][2];
     }
 
     if (((SpriteFlagByte*)(sprite + 0x29))->b80) {
@@ -1164,13 +1165,11 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
     }
     memset(verts, 0, sizeof(verts));
     for (vtx = 0, pt = 0; vtx < columns; vtx += 2, pt++) {
-        verts[vtx].pos[0] = arrB[pt].x;
-        verts[vtx].pos[1] = arrB[pt].y;
-        verts[vtx].pos[2] = arrB[pt].z;
+        for (c = 0; c < 3; c++) {
+            verts[vtx].pos[c] = arrB[pt][c];
+            verts[vtx + 1].pos[c] = arrA[pt][c];
+        }
         verts[vtx].color = colorA;
-        verts[vtx + 1].pos[0] = arrA[pt].x;
-        verts[vtx + 1].pos[1] = arrA[pt].y;
-        verts[vtx + 1].pos[2] = arrA[pt].z;
         verts[vtx + 1].color = colorB;
     }
     DrawNullSprite(verts, columns);
@@ -1179,22 +1178,23 @@ void fn_8000D8A4(u8* sprite, Mtx mtx, Mtx blockMtx) {
 void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
     UIDrawBlock* block = (UIDrawBlock*)blockArg;
     SpriteVertex verts[516];
-    Vec arrB[257];
-    Vec arrA[257];
+    f32 arrB[257][3];
+    f32 arrA[257][3];
     Mtx m;
     Vec out;
     Vec p;
     f32 v[2];
-    u32 colorA;
     u32 colorB;
+    u32 colorA;
     s32 segments;
     u32 columns;
     s32 step;
     s16 angle;
     s32 j;
     s32 k;
-    s16 vtx;
-    s16 pt;
+    u32 vtx;
+    u32 pt;
+    s32 c;
     f32 sn;
     f32 f;
     f32 cs;
@@ -1224,13 +1224,13 @@ void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
         p.z = 0.0f;
         PSMTXMultVec(m, &p, &out);
         if (k != 0) {
-            arrA[0].x = out.x;
-            arrA[0].y = out.y;
-            arrA[0].z = out.z;
+            arrA[0][0] = out.x;
+            arrA[0][1] = out.y;
+            arrA[0][2] = out.z;
         } else {
-            arrB[0].x = out.x;
-            arrB[0].y = out.y;
-            arrB[0].z = out.z;
+            arrB[0][0] = out.x;
+            arrB[0][1] = out.y;
+            arrB[0][2] = out.z;
         }
     }
 
@@ -1253,13 +1253,13 @@ void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
             p.z = 0.0f;
             PSMTXMultVec(m, &p, &out);
             if (k != 0) {
-                arrA[j].x = out.x;
-                arrA[j].y = out.y;
-                arrA[j].z = out.z;
+                arrA[j][0] = out.x;
+                arrA[j][1] = out.y;
+                arrA[j][2] = out.z;
             } else {
-                arrB[j].x = out.x;
-                arrB[j].y = out.y;
-                arrB[j].z = out.z;
+                arrB[j][0] = out.x;
+                arrB[j][1] = out.y;
+                arrB[j][2] = out.z;
             }
         }
         j++;
@@ -1267,12 +1267,12 @@ void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
 
     if (!((SpriteFlagByte*)((u8*)rec + 0x25))->b80) {
         segments = block->discSegments;
-        arrA[segments].x = arrA[0].x;
-        arrB[segments].x = arrB[0].x;
-        arrA[segments].y = arrA[0].y;
-        arrB[segments].y = arrB[0].y;
-        arrA[segments].z = arrA[0].z;
-        arrB[segments].z = arrB[0].z;
+        arrA[segments][0] = arrA[0][0];
+        arrB[segments][0] = arrB[0][0];
+        arrA[segments][1] = arrA[0][1];
+        arrB[segments][1] = arrB[0][1];
+        arrA[segments][2] = arrA[0][2];
+        arrB[segments][2] = arrB[0][2];
     }
 
     if (((SpriteFlagByte*)((u8*)rec + 0x25))->b80) {
@@ -1281,13 +1281,11 @@ void fn_8000DC9C(UIAnimRecord* rec, void* mtxA, void* blockArg) {
         columns = (block->discSegments + 1) * 2;
     }
     for (vtx = 0, pt = 0; vtx < columns; vtx += 2, pt++) {
-        verts[vtx].pos[0] = arrB[pt].x;
-        verts[vtx].pos[1] = arrB[pt].y;
-        verts[vtx].pos[2] = arrB[pt].z;
+        for (c = 0; c < 3; c++) {
+            verts[vtx].pos[c] = arrB[pt][c];
+            verts[vtx + 1].pos[c] = arrA[pt][c];
+        }
         verts[vtx].color = colorA;
-        verts[vtx + 1].pos[0] = arrA[pt].x;
-        verts[vtx + 1].pos[1] = arrA[pt].y;
-        verts[vtx + 1].pos[2] = arrA[pt].z;
         verts[vtx + 1].color = colorB;
     }
     DrawNullSprite(verts, columns);
