@@ -121,7 +121,8 @@ seen: main/main/system/merge_sort
 
 ### Read-modify-write differs from target → split into two statements, or test +=, -=, and x = x op k
 `x = (x & ~m) | b;` gave one load and one store, where the target does `x &= ~m;` then `x |= b;`. That split moved one function from 80.4 to 88.2. Writing `delta.y` as one `=` followed by `-=` matched the target's statement shape. For a field, `frameToStartSwing -= 4` emitted an extra store and scored 94.65, while `x = x - 4` did not. But `p->sizeA += 0.38` beat `p->sizeA = p->sizeA + 0.38` by about 4.5 points on two functions. Measure all three forms on each site.
-seen: debug/debug/test_scenes, debug/debug/debug_camera, game/game/stadium/sta_c2, game/game/batting/batter_ai
+In `_OSAllocFromHeap`, the target adds the rounded size to two values. Use `used = block - lo; used += rounded;` before `rounded += (u32)block;`. A single expression for `used` changes both destination registers. The split keeps the header size in r4 and the new low address in r7.
+seen: debug/debug/test_scenes, debug/debug/debug_camera, game/game/stadium/sta_c2, game/game/batting/batter_ai, main/main/system/memory_stack
 
 ### Commutative expression uses the same opcodes in other registers → swap the operands
 For `x = (x & MASK) | value`, the same opcodes landed in other registers. Writing `x = value | (x & MASK)` put the loaded value in an allocatable register. It fixed four functions, from 99.27 to 99.47 up to 100, and an adjacent block with them. Try operand swaps of commutative operators (`|`, `&`, `^`, `+`, `*`) before declaration sweeps. A swap inside a pointer-plus-int subscript made no difference. A common subexpression in a shared inputs block ranked last in the target. Check that block's commutative expressions before a declaration sweep.

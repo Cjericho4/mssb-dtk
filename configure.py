@@ -743,7 +743,7 @@ config.libs = [
             Object(Matching, "main/system/controller.c", extra_cflags=["-cpp_exceptions on", "-common on"]),
             Object(Matching, "main/system/controller_init.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/mcard/mcard.c", extra_cflags=["-cpp_exceptions on"]),
-            Object(NonMatching, "main/system/memory_stack.c"),
+            Object(Matching, "main/system/memory_stack.c", extra_cflags=["-common on"]),
             Object(NonMatching, "main/movie/movie.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/movie/movie_stream.c", extra_cflags=["-cpp_exceptions on"]),
             Object(Matching, "main/sound/sound.c", extra_cflags=["-cpp_exceptions on", "-inline deferred"]),
