@@ -3222,3 +3222,98 @@ The section address, size, alignment and all 32 instruction bytes stay the same.
 The preceding function ends at `0x80095CAC`.
 Aligning each function to 16 bytes inserts gaps between entries.
 Removing the section alignment loses the four bytes of padding before the unit.
+
+## 2026-12-20: data-only placeholders folded into their units
+
+The report had 77 data-only units with no source: 37 `auto_*` gaps and 40
+`common_bss_*` objects. 14 are gone (9 `auto_*`, 5 `common_bss_*`), and
+menus `0x9E08` shrank to `0xA170-0xA840`; the commits on `splits/fold-placeholders` give the evidence
+for each. In short:
+
+| Placeholder | Now in | Evidence |
+|---|---|---|
+| `.sdata 0x803CB7E8` | `model/actor_util.c` | only reader; its `.sdata` starts right after |
+| `.sbss 0x803CBBDC-0x803CBBE8` | `ui/ui_draw.c` | `0x803CBBDC` is 4 mod 8, so it cannot start a TU; the three objects are set together |
+| `.sbss 0x803CBBD0` (`s32DataId`, `s32ProgId`) | `system/loader_files.c` (C) | `PrepFilesToBeLoaded` sets and prints them; its declaration order gives the target order |
+| `.sdata 0x803CBA88` (`__float_nan`) | new `Dolphin/MSL_C/MSL_Common/float.c` | MSL's own object; mwld strips the rest of `float.c` |
+| `.data 0x80111300`, `.sbss 0x803CC1B0` | `system/scene_task_list.c` (C) | only the draw list reads them; it inits the counters and roots every list at `relLoaderNode` |
+| `.data 0x800F7830`, `.data 0x801133C8` | padding before `particle_effects.c` and `Musyx/hw_dspctrl.c` | both start with an object that needs 32-byte alignment (a GX texture, a DSP DMA table); the splits say `align:32` |
+| menus `.bss 0x9E08-0xA170` | `text_50898.c`, `text_53408.c`, `records_screen.c` (C) | each run is read only by its unit, starts 8-aligned and is in link order |
+| game `.bss 0xD714` (`g_UNK_StadiumDetails`) | `stadium/stadium_draw.c`, common | it comes before `camera.c`'s commons, so its TU links earlier; `stadium_draw` is its main reader there |
+| menus commons `0x340140`, `0x3401BC`, `0x3401C0` | `challenge/challenge_map_models.c`, common | inflation: the pointer at `0x340140` takes `0x7C = 4 + 4 + 0x74` |
+| game commons `g_SceneEffects`, `scoutState` | `scene_effects.c`, `star_missions.c`, common | first and main reader after `m_sound.c`'s commons; `scoutState` is the last common |
+
+### Lessons
+
+- A placeholder can be removed without a new owner when it is alignment
+  padding. If the next unit's first object needs 32-byte alignment (a GX
+  texture, anything handed to the DSP or DMA), give that unit's split
+  `align:32`, and for a `Matching` unit add `ATTRIBUTE_ALIGN(32)` to the
+  object. dtk then treats the gap as padding.
+- When a `Matching` owner defines `.bss`/`.sbss` objects, uninitialised
+  globals come out in reverse declaration order (`s32DataId` is declared
+  after `s32ProgId` and comes first), and `= 0` ones in declaration order.
+  In a unit built with `-common on`, an uninitialised global becomes common,
+  so `.sbss` objects there need `= 0`.
+- Trim each folded symbol to its real size. The padding to the next unit's
+  8-aligned start was counted in the old symbol and costs the data score.
+- A `Matching` unit can only take a common range if it is built with
+  `-common on`. Adding that flag was out of scope for this pass, so the
+  commons below stay generated even where the owner is known.
+
+### What is left, and why
+
+Commons whose owner is known, but the owner is `Matching` without
+`-common on`:
+
+- DOL: `lbl_803C50B0` + `lbl_803C50DC` -> `graphics/shadow_blob.c` (a
+  `GXTexObj` takes `0x2C = 0x20 + 0xC`, one TU); `lbl_803C5144` ->
+  `team_management.c`, `lbl_803C5EF8` -> `File_0x80049878.c`, `cameras` +
+  `lbl_803C60BC` -> `camera_projection.c`, `framesUntilCursorMovable` +
+  `gameSetUpStep` -> `cursor_lock.c` (`s32[4]` takes `0x74 = 0x10 + 0x64`),
+  `menuMusic` -> `menu_music.c`, `cursorPositions` -> `mb_subfunc.c` (each the
+  only or first reader in its slot). `lbl_803C5090`, `cardCheck`,
+  `g_MatchInfo`, `lbl_803C5EE0`, `gameSettings`, `lbl_803C5F74` and
+  `charSelectStruct` have several readers in their slot.
+- menus: `lbl_2_bss_33FB4C` -> `text_50898.c`, `lbl_2_bss_34009C` ->
+  `challenge_map_hud.c`, `titleScreenWork` -> `title_screen.c` (only
+  readers). `lbl_2_bss_33FBCC` (several readers) and `0x33FBF8` (no reader)
+  are open.
+- game: `lbl_3_common_bss_1323C` + `134C4` are one TU (a pointer that takes
+  `0x288 = 4 + 0x284`), likely `match_main.c`; `stadiumObjectCollision` ->
+  `stadium_framework.c` (only reader before `scene_effects.c`). The commons
+  between `replay_state.c` and `m_sound.c` fall to `runner.c` if no other TU
+  links there, also `Matching`. `pauseControl`, `g_Practice` and `g_Minigame`
+  have several candidate readers.
+- debug: the commons from `0x472B0` and `0x4BC30` need `-common on` in
+  `Matching` units.
+
+Generated objects with no provable owner:
+
+- `.data6 0x800E6380`: a build-date string in its own DOL section, no
+  references.
+- `.sdata 0x803CB740`: the first `.sdata`; it belongs to some TU linked
+  before `text.c`, and its readers (`sub.c`, `orderchange.c`, game, menus)
+  are not candidates.
+- `.sbss 0x803CBC48` (read by `mcard_scene`/`save_data`, slot after
+  `sound_setup.c`), `.sbss 0x803CBCD8` (read only by menus code),
+  `.sbss 0x803CC1E8` (`act.c` writes, `control.c` reads), `.bss 0x802E4BC0`
+  (three readers, none decides): readers are outside the slot.
+- `.rodata 0x800E81A8`, `.sdata2 0x803CD268`: `Musyx/snd_service.c` is the
+  only reader and fits the slot, but its asm reads them at hard-coded
+  offsets, and 4-byte constants written in C go to `.sdata2`.
+- `.bss 0x803C6CF8` (`dvdsys.c` or `dvd_cancel.c`), `0x803C7838`
+  (`mcard.c`), `0x803C78C4` (the movie streaming commons), `0x803CB49C`
+  (`DisplayObject.c`): commons with `Matching` owners, as above.
+- `.data 0x801101B0`: 16 zero bytes before `movie.c`; its first table needs
+  no alignment, so it is not proven padding.
+- `.bss 0x80366158`, `0x80367318`: inside the old common block that still
+  links as ordinary `.bss`.
+- debug `.data 0x1F0` (see 2026-12-13); game `.bss 0xB6A0` (24 unreferenced
+  bytes between `bobomb_derby` and `minigame_models`).
+- menus `.bss 0x0` (`0x8-0x18` could end `menu_boot` or start `menu_music`),
+  `0x758` (`0x1224` is 4 mod 8, so the teamselect / captain units' split is
+  unknown), `0xA170` (`challenge_map_actors` reads only the first f32),
+  `0xB2A8`, `0xB644`, `0x100B4` (see 2026-12-17/19), `.data 0x2E40`,
+  `0x3BF8` (shared tables, left on 2026-12-13), `0x12298` (the first 0x10 is
+  `text_37F04`'s or `text_3A8FC`'s).
