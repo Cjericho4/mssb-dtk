@@ -1,7 +1,7 @@
-# main/main/mcard/save_data  (.text 99.76%, 7/8 functions matched)
+# main/main/mcard/save_data  (.text 99.96%, 7/8 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_800415A8 | pending | 99.64 | Phase 3: `col > 5` jumps straight to the for-i increment; ours breaks and tests `j < 9`. |
+| fn_800415A8 | pending | 99.94 | the original keeps `col` live from function entry |
 
 ## fn_800415A8
 Phases 3 and 4 are retry loops: after a fill, the target jumps back to the top of the phase (label + goto, the form match.md allows). Their structured forms scored 95.86 (`if (j != 9) continue` in `while (TRUE)`) and 95.97 (placeInEmptySlot() inline + continue).
@@ -22,7 +22,8 @@ worked:
 - typed cursorPositions.roster.rosterCharID access, rosterHasEmptySlot() and copyCharacterStats inline helpers, (s32) on recruitmentStatus compares, indexed g_Challenge.characters[i], charID reused in the copy loop
 - retry gotos for phases 3 and 4 (95.86 -> 99.49), label + if/else with no `while`: same bytes
 - hasEmpty uninitialised (99.49 -> 99.64)
-next: the remaining jump is a goto from inside the j loop to the end of the for-i body (`goto next_char;` with `next_char:;` as the body's last statement). With it, the function is 99.94; adding a read of col at entry (permuter: `col++; col--;` before the first loop) makes it 100%. Neither is committable. Find a real source shape that makes col live from entry and a structured form for the continue, or have a reviewer decide on the goto.
+- `goto next_char;` from the j loop to the end of the for-i body, continuing the outer loop (99.64 -> 99.94)
+next: a read of col at entry (permuter: `col++; col--;` before the first loop) makes it 100%, but that is junk. Find a real source shape that makes col live from function entry.
 
 ## Open questions
 - mcard callback status 0x11 (ok) / 0xB (bad CRC) have no enum; the same values appear in mcard.c and mcard/mcard_scene.c

@@ -301,13 +301,10 @@ void fn_800415A8(void) {
                             col++;
                             if (col > 5) {
                                 col = 1;
-                                break;
+                                goto next_char;
                             }
                             charID = fn_80067AC8(i, col);
                         }
-                    }
-                    if (j < PLAYERS_PER_TEAM) {
-                        continue;
                     }
                     if (charID != -1) {
                         for (k = 0; k < 9; k++) {
@@ -321,6 +318,7 @@ void fn_800415A8(void) {
                         break;
                     }
                 }
+            next_char:;
             }
             if (i == NUM_CHOOSABLE_CHARACTERS) {
                 start = 0;
