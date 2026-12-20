@@ -235,7 +235,7 @@ main/effects/particle_effects.c:
 	extabindex  start:0x8000750C end:0x800077C4
 	.text       start:0x800263FC end:0x80034BCC
 	.rodata     start:0x800E6778 end:0x800E68A8
-	.data       start:0x800F7840 end:0x800F78E0
+	.data       start:0x800F7840 end:0x800F78E0 align:32
 	.bss        start:0x8017EC00 end:0x801F8640
 	.sdata      start:0x803CB7F8 end:0x803CB810
 	.sbss       start:0x803CBC70 end:0x803CBC90
@@ -1690,7 +1690,7 @@ Musyx/s_data.c:
 Musyx/hw_dspctrl.c:
 	.text       start:0x800D3A34 end:0x800D70A4
 	.rodata     start:0x800E8060 end:0x800E8092
-	.data       start:0x801133E0 end:0x80114E32
+	.data       start:0x801133E0 end:0x80114E32 align:32
 	.bss        start:0x8031DCF0 end:0x8031E3D0
 	.sbss       start:0x803CC338 end:0x803CC378
 
