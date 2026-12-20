@@ -61,6 +61,9 @@ main/ui/ui_draw.c:
 	.sbss       start:0x803CBBD8 end:0x803CBBE8
 	.sdata2     start:0x803CC458 end:0x803CC490
 
+main/model/y_scale.c:
+	.rodata     start:0x800E6600 end:0x800E6660
+
 main/text/text.c:
 	extab       start:0x800056D8 end:0x80005720
 	extabindex  start:0x80006DA4 end:0x80006E10
@@ -82,7 +85,7 @@ main/model/model.c:
 	extab       start:0x80005728 end:0x800059D0
 	extabindex  start:0x80006E1C end:0x80007218
 	.text       start:0x80011000 end:0x8001FE00
-	.rodata     start:0x800E6600 end:0x800E6698
+	.rodata     start:0x800E6660 end:0x800E6698
 	.data       start:0x800EE800 end:0x800EEFD0
 	.bss        start:0x80118220 end:0x80118740
 	.sdata      start:0x803CB790 end:0x803CB7C8

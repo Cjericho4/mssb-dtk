@@ -3417,3 +3417,22 @@ inference for this instruction only. Keep the original branch displacement.
 
 The three common ranges at 0x803C5144, 0x803C5EA4 and 0x803C5EE0 use the
 original objects. Register them as NonMatching until their owners are known.
+
+### Model Y scale matrices
+
+| Range in main.dol | Source | Evidence |
+|---|---|---|
+| 0x800E6600–0x800E6630 | `main/model/y_scale.c` | 3-by-4 matrix for scale 15/14 |
+| 0x800E6630–0x800E6660 | `main/model/y_scale.c` | 3-by-4 matrix for scale 14/15 |
+| 0x800E6660–0x800E6698 | `main/model/model.c` | The LoadModel strings follow the matrices. |
+
+Range ends are exclusive. Both .rodata objects match byte for byte. The
+boundary at 0x800E6660 is a reconstruction. The link proves the placement
+of the data. It cannot prove the original source file boundary.
+
+The definitions are const. The consumer uses unqualified external matrix
+declarations and copies through const views. Do not write to the matrices.
+The different qualifications are a limitation of this reconstruction.
+Declaring the external matrices const in the consumer lets MWCC move the
+first three loads ahead of the argument moves. A writable definition in
+.rodata produces a section permission warning.
