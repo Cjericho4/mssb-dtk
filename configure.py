@@ -1000,7 +1000,7 @@ config.libs = [
             Object(Matching, "menus/challenge/challenge_results.c"),
             Object(Matching, "menus/challenge/challenge_message.c"),
             Object(Matching, "menus/text_50898.c"),
-            Object(Matching, "menus/text_53408.c"),
+            Object(Matching, "menus/text_53408.c", extra_cflags=["-common on"]),
             Object(Matching, "menus/dictionary.c"),
             Object(Matching, "menus/text_579B4.c"),
             Object(Matching, "menus/records_screen.c"),
