@@ -1,4 +1,4 @@
-# main/HVQM4/hvqm4dec  (.text 99.69%, 29/33 functions matched)
+# main/HVQM4/hvqm4dec  (.text 99.76%, 29/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -12,7 +12,7 @@ they are not the original names.
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800DFDD4 | pending | 99.88 | Nine register differences in the scalar header loop and its setup |
-| fn_800E3860 | pending | 97.09 | Frame 0x110 vs 0x100; the store loop's first column reads through an acc pointer set before the sum loop, ours through an offset counter |
+| fn_800E3860 | pending | 98.25 | Frame 0x110 vs 0x100; the store loop's first column reads through an acc pointer set before the sum loop, ours through an offset counter |
 | fn_800E423C | pending | 98.48 | First tag bit: the target keeps the flag (and the shared constant 1) in its spill slot |
 | fn_800E46D4 | pending | 98.41 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above; callee-saved numbering |
 
@@ -56,6 +56,8 @@ worked:
 - Outer loop stepping the index (`for (i = 0; i < 16; i += 4)`, `pred[i + j]` / `acc[i + j]`): pred becomes one
   pointer walked by 8 per pass with offsets 0..7 and the index counter steps by 8, as in the target
   (94.36 -> 96.93). `(i << 2) + j` with `i < 4` gives the same code.
+- Start a walking prediction pointer before the sum loop. Use signed row and column counters for the stores.
+  The pointer advances four pixels per row (97.09 to 98.25). Starting it after the sum loop gives 96.28.
 dead ends:
 - Store-loop spellings (counters, row loops, sub-pointers, a storeBlock inline at 93.83 that still folds the indices).
 - Nested loops with s32 j (93.26) or `dst[i * stride + j]` (88.9); match_sweep (once, nothing).
@@ -86,6 +88,7 @@ worked:
 dead ends:
 - No type conflicts or raw reads. The closest matched instruction runs in fn_800E0904 and fn_800E0CC8
   cover bit refill, not the initial mode flag.
+- Changing the tag constants to an enum, naming the flag and moving the shifts did not recover the spill.
 - First bit via READ_BIT, getBit, flag-return and out-parameter inlines, ternary or if/else with int/s32/u32
   flags, and reader locals. The target reuses the 1 stored at sp+0x84 as the mask shift. Ours keeps it in r5.
 - DC loop in the body: declaration and load order, counter scope and widths, explicit reader pointer. Cursor pointer

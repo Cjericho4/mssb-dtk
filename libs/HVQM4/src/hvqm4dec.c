@@ -1248,7 +1248,10 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, u8* base
     s32 dc;
     s32 contrast;
     u8 shift;
+    s32 rowOffset;
+    s32 col;
     u32 i;
+    u8* pixels;
     s32 mean;
 
     weighted = GetMCAotSum(w, acc, count - 1, base, blockStride, k);
@@ -1350,15 +1353,15 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, u8* base
     shift = w->shift;
     dc = ((readEscaped(w, reader) >> w->shift2) << shift) - weighted;
     contrast = ((s32*)(tbl + 0x240))[max - min] * (readEscaped(w, reader) >> w->shift2);
+    pixels = pred;
     for (i = 0; i < 16; i++) {
         acc[i] = dc + contrast * diff[i] + acc[i];
     }
-    for (i = 0; i < 16; i += 4) {
-        u32 j;
-
-        for (j = 0; j < 4; j++) {
-            dst[j] = tbl[pred[i + j] + (acc[i + j] >> shift) + 0x80];
+    for (rowOffset = 0; rowOffset < 16; rowOffset += 4) {
+        for (col = 0; col < 4; col++) {
+            dst[col] = tbl[pixels[col] + (acc[rowOffset + col] >> shift) + 0x80];
         }
+        pixels += 4;
         dst += stride;
     }
 }
