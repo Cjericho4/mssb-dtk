@@ -4,7 +4,7 @@ readability pass pending: fn_80055798
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800559EC | pending | 99.19 | Register numbering only: target walk pointer r31, item r30, port r29; ours port r31, item r30, walk r25 |
-| newMenuRelated | pending | 95.39 | Ours CSEs `i + 2` in the icon loop and strength-reduces `j + i * 4` in the slot loop; the target recomputes both |
+| newMenuRelated | pending | 99.23 | Ours keeps `i + 2` in a saved register across the two icon calls; the target recomputes it |
 
 ## fn_800559EC
 dead ends:
@@ -32,7 +32,9 @@ worked:
 - selected[0..3] copied in one loop after the valueA copy: the whole prologue matches
 - teamName frames written in a two-step loop, so the record index is not folded into the displacement
 - slot handle written inline in each load_Icon call instead of a local set before the if
-next: find why the target recomputes `i + 2` and `j + i * 4 + 0x33`; register pressure (the target spills only g_Challenge, ours also g_d_GameSettings) is the likely link
+- slot handle as `j + 0x33 + i * 4`: `j + i * 4 + 0x33` becomes an extra induction variable
+- opponent captain read through the signed union member instead of a cast
+next: make the two `i + 2` frame arguments differ in signedness so they are not CSEd
 
 ## Open questions
 - `.data` is 4 bytes short. The target has a 4-byte object `gap_08_801000A4` after the jump table.

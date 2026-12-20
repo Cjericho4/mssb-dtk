@@ -695,7 +695,7 @@ void newMenuRelated(void) {
             useOpponentCaptain = TRUE;
         }
         if (useOpponentCaptain) {
-            captain = (s8)g_Challenge.opponentCaptainCharID;
+            captain = g_Challenge.signedOpponentCaptainCharID;
         } else {
             captain = Static_Stats_Tables.captainSelectedID[i];
         }
@@ -706,16 +706,16 @@ void newMenuRelated(void) {
         load_Icon(scene, i * 4 + 0x2E, 1, 0x11A, 3);
         for (j = 0; j < 4; j++) {
             if (j == 0) {
-                load_Icon(scene, j + i * 4 + 0x33, 1, 0x116, 1);
-                load_Icon(scene, j + i * 4 + 0x33, 2, 0x116, 0);
+                load_Icon(scene, j + 0x33 + i * 4, 1, 0x116, 1);
+                load_Icon(scene, j + 0x33 + i * 4, 2, 0x116, 0);
                 MENU_REC_AT(scene, 0x33, j + i * 4)->frame = gameSettings.slotsA[i][j] * (10 << 16);
             } else if (j == 3) {
-                load_Icon(scene, j + i * 4 + 0x33, 1, 0x116, 2);
-                load_Icon(scene, j + i * 4 + 0x33, 2, 0x116, 3);
+                load_Icon(scene, j + 0x33 + i * 4, 1, 0x116, 2);
+                load_Icon(scene, j + 0x33 + i * 4, 2, 0x116, 3);
                 MENU_REC_AT(scene, 0x33, j + i * 4)->frame = (gameSettings.slotsA[i][j] ^ 1) * (10 << 16);
             } else {
-                load_Icon(scene, j + i * 4 + 0x33, 1, 0x116, 1);
-                load_Icon(scene, j + i * 4 + 0x33, 2, 0x116, 0xE);
+                load_Icon(scene, j + 0x33 + i * 4, 1, 0x116, 1);
+                load_Icon(scene, j + 0x33 + i * 4, 2, 0x116, 0xE);
                 MENU_REC_AT(scene, 0x33, j + i * 4)->frame = gameSettings.slotsA[i][j] * (10 << 16);
             }
             if (gameSettings.slotsA[i][j] != 0) {
