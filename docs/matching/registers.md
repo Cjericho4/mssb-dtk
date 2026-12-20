@@ -298,3 +298,7 @@ seen: main/main/frontend/game_setup_screen
 ### Equal call argument kept in a saved register across two calls, target recomputes it → give one copy other signedness
 newMenuRelated passes `i + 2` to two `load_Icon` calls in a row. Ours computed it once into a saved register; the target has `addi r7, r15, 2` before each call. Operand order, `2 + i` and splitting the loop did not change it. Writing one of them `i + 2U` (or `(u32)(i + 2)`) keeps MWCC from merging them (99.23 to 100). Both unsigned merges them again. Look for a cleaner source that gives the two expressions different types before using this.
 seen: main/main/frontend/game_setup_screen
+
+### Saved-register rotation from a long-lived cached local → read the global directly in one branch
+characterSelectBPress cached `Static_Stats_Tables.captainSelectedID[port]` in `cap` and used it again in a late branch, so `cap` lived across most of the function and pushed `port` out of r31. Reading the global directly in that branch shortened `cap`'s live range and fixed the whole rotation (98.67 to 99.67). When a rotation survives every declaration order, look for a cached value whose last use is far from its others.
+seen: menus/menus/character_select/character_select
