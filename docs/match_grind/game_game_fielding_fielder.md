@@ -1,30 +1,9 @@
-# game/game/fielding/fielder  (.text 99.99%, 222/225 functions matched)
+# game/game/fielding/fielder  (.text 99.99%, 223/225 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fielding_setStartingCoordinates | pending | 99.87 | r6/r7 swap in holdRunners stride |
 | selectFieldersForShallowPopUp | pending | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
 | wallJumpInitialization | pending | 99.79 | FPR colouring in three spots: pos.z/-c5 in the inVec block, ballX/dist/ballZ in the apex block, pos.y/hitbox[3] in the final height test |
-
-## fielding_setStartingCoordinates
-dead ends:
-- An inline hold-position lookup with signed or unsigned word indices, with the row adjustment inside or outside the helper, leaves the swap or adds instructions.
-- holdRunnersSlot forms: 2-(x!=0) 90.20; (x!=0)?1:2 89.30; 2-(x<1) 94.19
-- holdRow pointer 96.14 (88.36 hoisted); int holdRow index 94.26
-- flattened VecXZ[12] with manual index: 86.36
-- types: holdRunners declared f32[4][3][2] as in gameplay_tables.c, f32[4][6], or a row struct: no change; holdIndex/holdRunnersSlot as s32/u32 no change, u8/s8/s16/u16 97.2-98.3
-- holdIndex at function scope (any declaration order with useBunt/holdRunnersSlot): no change, or 98.09 with holdRunnersSlot first; initialised at declaration 95.67; set after the bunt check 98.52
-- useBunt assigned instead of initialised: 95.50; bunt/holdRunners as if/else: no change
-- row index local (fielderIndex - 2) at block top 92.72, before the lookup 95.37-96.01; element pointer 96.95; pointer-arithmetic spellings: no change
-- outZ stored before outX: 99.79; sweep (7 variants): nothing
-worked:
-- drop const from six extern coordinate tables: 90.60 -> 99.05
-- explicit if (pitchTotalTimeCounter <= 0) slot=1; else slot=2: 99.87
-- fielderIndex 2/4 runner check as one || of && terms
-- decomp-permuter, 7,800 iterations (base score 20): nothing
-- scoped pragma probes (opt_propagation, opt_common_subs, opt_lifetimes, opt_loop_invariants, opt_strength_reduction, opt_dead_code, opt_dead_assignments, peephole, scheduling, optimization_level 2/3, unroll, global_optimizer off): none fixes the swap, so the modding-priority pragma exception does not help
-next: r6/r7 swap of mulli row stride vs slwi column stride (4 rows); every spelling of the lookup compiles to the same
-  colouring, so the cause is earlier (the order holdIndex/holdRunnersSlot/useBunt are created), not the lookup itself.
 
 ## selectFieldersForShallowPopUp
 dead ends:
@@ -39,7 +18,7 @@ worked:
 - near local declared before far (t2 before t3, t4 before t5): 98.96 -> 99.07 (t3/t5 now r8 as in target)
 - outer if inverted (>= 0x400 first): 92.54
 - decomp-permuter, 10,800 iterations (base 330): nothing
-- scoped pragma probes (same list as fielding_setStartingCoordinates): none helps
+- scoped pragma probes (propagation, common subs, lifetimes, loop invariants, strength reduction, dead code and assignments, peephole, scheduling, optimization levels 2 and 3, unroll and global optimizer): none helps
 next: target colours the else-branch g_Fielders base after its mound/future temps (r6, mound r3, future r5) but the
   if-branch base first (r3); find what makes the else base a later vreg. Untried: setFielderAutoMovement expanded by
   hand in the else branch, outer if inverted, first-block (fielder 1) respellings.

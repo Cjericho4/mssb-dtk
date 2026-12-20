@@ -1,4 +1,4 @@
-# main/main/effects/particle_effects  (.text 99.68%, 66/69 functions matched)
+# main/main/effects/particle_effects  (.text 99.97%, 68/69 functions matched)
 readability pass pending: fn_800340F4, fn_80034120, fn_800335EC; GX enum names in every draw function except minigamesGXStuff, fn_80033CC8 and fn_80033B58 (codegen-neutral, do in one sweep)
 
 The 0x79A40-byte .bss now matches. The 1025 cosine entries end at 0x8017FD6C. The next 0x20C bytes have no known type. The rotation, inverse and view matrices start at 0x8017FF78, 0x8017FFA8 and 0x8017FFE0. The view matrix has 32-byte alignment. The four corners start at 0x80180010. Use the per-array declarations and check the symbols with nm. The layout follows nlopez99/mssb-decomp at 07169dc9d, a94c3534b and a84a9760d.
@@ -9,17 +9,7 @@ Functions are defined highest address first (`-inline deferred`), after the stat
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_80027968 | pending | 94.97 | `divwu` by 7 for the hop count; prologue frame; gfx+0x90 pointer form (3052 vs 3012) |
 | maybeTexOrSpriteRelated | pending | 98.64 | register assignment after the depth sort, 1436 bytes on both sides |
-| spawnDaisyStarEffect | pending | 99.15 | lifeLo/lifeRange/delayLo registers; float callee-saved groups; spill slots |
-
-## fn_80027968
-dead ends:
-- Every C form of the hop count divides by a constant through mulhw/mulhwu: u32 q, u32 hops, a `period = 7` local, `while (m--)`, `q += hops * -7` (93.81), a divCount(a, 7) helper as static or static inline. See docs/matching/unsolved.md.
-- Half read straight into the vertices: 87.09. No second half computation: 91.71.
-worked:
-- `cur = *(u8**)(node + 4)` read before the node[0x59] ring update (from fn_80028628): 93.84 to 94.09.
-next: a non-constant divisor read from memory (struct field or non-const static) is untested. Also open: target keeps gfx in r27 and the identity blob base in r20 with a 0x10 smaller frame, and walks pts/colors/widths with `addi` from gfx+0x90 (ours copies with `mr`).
 
 ## maybeTexOrSpriteRelated
 dead ends:
@@ -30,14 +20,6 @@ dead ends:
 worked:
 - Keep the explicit sort. Call fn_8003403C and fn_80033CC8 inside the loop. Both inline. All 359 instruction mnemonics now agree.
 next: check the live ranges at the sort. The target assigns alive to r24 and the node to r28. The current build uses r28 and r27.
-
-## spawnDaisyStarEffect
-dead ends:
-- Float declaration orders: fully reversed 78.59; c/d/pos first 78.75; rad/c/d/pos first 78.27; a/b group last 98.84; turn group last 89.55. Whole list reversed or each group moved first/last (19 variants): 98.65.
-- 24 orders of the life/delay declarations: inert. Angle as `2048 * (val / 360) + 0.5`: 98.07.
-worked:
-- velRange, velLo, scaleLo declared first and `sign` last; cs/sn locals; the radius form from spawnPeachStarEffect; ranges from the lo locals (`lifeRange = c[10] - lifeLo`).
-next: none. Very order-sensitive; the current order is the best seen.
 
 ## Open questions
 - Particle group type ids (0xF, 0xC, 0xA, 9, 6, 5, 4, ...) and priorities (0x80, 0x11, 0x12, 0x10) are enum-shaped; no enum exists.

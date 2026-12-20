@@ -617,6 +617,14 @@ void fn_2_432EC(void) {
     }
 }
 
+static inline StarMissionRequirement *missionRequirementsForRow(u8 row) {
+    return starMissionRequirementsTable[row];
+}
+
+static inline StarMissionDisplayRule *missionDisplayRule(E(int, CHAR_ID) charID, s32 mission) {
+    return &starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission];
+}
+
 void fn_2_430F4(void) {
     E(int, CHAR_ID) charID;
     s32 mission;
@@ -631,11 +639,14 @@ void fn_2_430F4(void) {
             character = &challengeState->characters[charID];
             if ((s8)character->recruitmentStatus == CHALLENGE_RECRUITMENT_CD_RECRUITED) {
                 for (mission = 0; mission < STAR_MISSIONS_PER_CHARACTER; mission++) {
-                    type = starMissionRequirementsTable[characterStaticIndexes[charID].requirementRow][mission].type;
-                    minStars = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minStars;
-                    minLevel = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].minScoutRow;
-                    mode = starMissionDisplayRules[characterStaticIndexes[charID].requirementRow][mission].mode;
-                    if (mode != -1 && !character->inGameMissionTracker[mission].shownOnPauseMenu) {
+                    StarMissionDisplayRule *rule;
+
+                    type = missionRequirementsForRow(characterStaticIndexes[charID].requirementRow)[mission].type;
+                    rule = missionDisplayRule(charID, mission);
+                    minStars = rule->minStars;
+                    minLevel = rule->minScoutRow;
+                    mode = rule->mode;
+                    if (mode != -1 && (s8)character->inGameMissionTracker[mission].shownOnPauseMenu == FALSE) {
                         switch (mode) {
                         case 2:
                             if (challengeState->difficulty >= minStars) {

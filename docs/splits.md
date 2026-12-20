@@ -2737,6 +2737,11 @@ number of participants and the player slot. Both units remain `NonMatching`.
 `NonMatching`. Keep their data claims separate from the link evidence
 for the adjacent compiled units.
 
+Update 2026-12-19. `text_42BE8.c` now links from C with these boundaries.
+The 18 functions and the data match. The descriptor block has a relocation at
+`0x13320` to `fn_2_481B8`. Its pointer at `0x13374` refers to the particle record
+at `0x13324`. All four retail checksums pass.
+
 ## 2026-12-13: debug `movie_player.c` owns `.data 0x112D8-0x11300`
 
 `movie1FileDescriptorDebug` (one 16-byte movie descriptor) is read only by

@@ -523,6 +523,9 @@ void fielding_setStartingCoordinates(int fielderIndex, f32* outX, f32* outZ) {
 
     if (fielderIndex <= 5) {
         int holdIndex;
+        int rowOffset;
+        int colOffset;
+        VecXZ* coord;
 
         if (g_Runners[1].runnerStatus != RUNNER_STATUS_NONE &&
             g_Runners[1].steal_forcedBaseToGoToOnWalk != STEAL_FORCED_BASE_NONE &&
@@ -578,8 +581,12 @@ void fielding_setStartingCoordinates(int fielderIndex, f32* outX, f32* outZ) {
             return;
         }
 
-        *outX = fielderStartingCoords_holdRunners[fielderIndex - 2][holdIndex].x;
-        *outZ = fielderStartingCoords_holdRunners[fielderIndex - 2][holdIndex].z;
+        rowOffset = fielderIndex * sizeof(fielderStartingCoords_holdRunners[0]);
+        colOffset = holdIndex * sizeof(VecXZ);
+        coord = (VecXZ*)((u32)fielderStartingCoords_holdRunners + rowOffset -
+                         2 * sizeof(fielderStartingCoords_holdRunners[0]) + colOffset);
+        *outX = coord->x;
+        *outZ = coord->z;
         return;
     }
 

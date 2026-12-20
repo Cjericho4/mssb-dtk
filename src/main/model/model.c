@@ -111,13 +111,18 @@ s32 lbl_803CBBF0;
 
 typedef struct ModelSlotBlock {
     /* 0x00 */ void** loaded; // relocated part table: four offsets at [0..3]
-    /* 0x04 */ void* _04;
-    /* 0x08 */ u8 _08[0x10 - 0x08];
-    /* 0x10 */ ActRelatedCtl control;
-    /* 0x30 */ void* file;
-    /* 0x34 */ u8 _34[0x5C - 0x34];
-    /* 0x5C */ s8 _5C;
-    /* 0x5D */ u8 _5D[3];
+    /* 0x04 */ union {
+        ActRelatedEffect effect;
+        struct {
+            void* _04;
+            u8 _08[0x10 - 0x08];
+            ActRelatedCtl control;
+            void* file;
+            u8 _34[0x5C - 0x34];
+            s8 _5C;
+            u8 _5D[3];
+        };
+    };
     /* 0x60 */ u8 slot;
     /* 0x61 */ s8 objIndex;
     /* 0x62 */ u8 _62[2];
@@ -153,7 +158,7 @@ typedef struct ModelLoadObject {
     /* 0x000 */ u8 _000[8];
     /* 0x008 */ void* modelData;
     /* 0x00C */ void* secondaryModelData;
-    /* 0x010 */ u8 _010[4];
+    /* 0x010 */ ANIMBank* animBank;
     /* 0x014 */ ANIMBank* runnerBank;
     /* 0x018 */ ANIMBank* fielderBank;
     /* 0x01C */ u8 _01C[0x2C - 0x1C];
@@ -326,32 +331,6 @@ u8 lbl_803CB7C1 = 0xFF;
 u8 lbl_803CB7C2 = 1;
 u8 lbl_803CB7C4[4] = { 0, 1, 2, 3 };
 
-#define MODEL_ENTRY_SIZE 0x90
-#define NO_BONE          0xFFFF
-
-typedef struct ModelLinkNode {
-    /* 0x00 */ u8 _00[0x14];
-    /* 0x14 */ void* link;
-} ModelLinkNode;
-
-typedef struct ModelPartList {
-    /* 0x00 */ u8 _00[0x06];
-    /* 0x06 */ u16 count;
-    /* 0x08 */ u8 _08[0x18 - 0x08];
-    /* 0x18 */ ModelLinkNode** nodes;
-} ModelPartList;
-
-typedef struct ModelEntry {
-    /* 0x00 */ u8 _00[0x34];
-    /* 0x34 */ ModelPartList* parts;
-    /* 0x38 */ u8 _38[MODEL_ENTRY_SIZE - 0x38];
-} ModelEntry;
-
-typedef struct ModelActor {
-    /* 0x00 */ u8 _00[0x18];
-    /* 0x18 */ ModelLinkNode** nodes;
-} ModelActor;
-
 typedef struct ModelObject {
     /* 0x000 */ void* actors[1];
     /* 0x004 */ u8 _004[0x30 - 0x04];
@@ -476,16 +455,11 @@ extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
         } \
         return TRUE; \
     }
-#define HUGE_U32(off) (*(u32 *)(hugeAnimStruct + (off)))
-#define HUGE_S16(off) (*(s16 *)(hugeAnimStruct + (off)))
-#define HUGE_U8(off) (*(u8 *)(hugeAnimStruct + (off)))
-#define CHAR_RECORD_U32(id, off) (*(u32 *)((u8 *)lbl_803CB790 + (id) * 0x130 + (off)))
 #define CHAR_RECORD_COUNT 54
 #define HAND_FILES_PER_CHARACTER 6
 #define CHARACTER_FILE_COUNT 19
 #define FIRST_RUNNER_SLOT 9
 #define TOY_FIELD_PLAYER_COUNT 4
-#define OBJECT_SLOT_STRIDE 0x27C
 #define STADIUM_POOL_OBJECT_SIZE 0x27C
 #define STADIUM_POOL_COUNT 13
 #define BALL_MODEL_COUNT 25
@@ -542,13 +516,9 @@ extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
             sknRelated(overlay, CAMERA_VIEW(0));                                               \
         }                                                                                      \
     }
-#define BANK_DESC_SIZE 0x64
-#define BANK_DESC_AT(rec, k) ((rec) + 0x140 + ((k) >> 1) * 0xD4 + ((k) & 1) * BANK_DESC_SIZE)
 
-#undef MODEL_ENTRY_SIZE
 #undef lbl_803CB7C4
 #undef lbl_803716B8
-#undef NO_BONE
 extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
 extern u8 lbl_803CBBFB;
 extern u8 lbl_803CBBFC;
@@ -685,7 +655,6 @@ static inline u8 stepPracticeArms(void)
 #undef lbl_803C6CF8
 #undef hugeAnimStruct
 extern void *_OSAllocFromHeap(s32 alignment, s32 size);
-typedef u8 hugeAnimStruct_view_80018270[];
 /* Node of the challenge map drawing script (the object currentDrawingItem points at). */
 typedef struct ChallengeMapNode {
     /* 0x00 */ u8 _00[0x0C];
@@ -803,9 +772,6 @@ typedef struct {
 typedef CompressedFileEntry* lbl_803CB790_view_8001c588;
 
 #undef hugeAnimStruct
-typedef u8 hugeAnimStruct_view_8001c67c[0x3154];
-
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001c67c*)&hugeAnimStruct)
 typedef u32 lbl_803CB790_view_8001c67c;
 
 #define lbl_803CB790 (*(lbl_803CB790_view_8001c67c*)&lbl_803CB790)
@@ -1003,6 +969,51 @@ static inline void copyLastDispObj(sBone* bone, Actor* src) {
     } while (n != 0);
 }
 
+static inline void linkHandAttachBone(s32 index, s32 which) {
+    ModelLoadObject* obj;
+    s16 handIndex;
+    s32 boneCount;
+    Actor* parts;
+    sBone* node;
+    u32 actorAddr;
+    Actor* act;
+    s32 bone;
+    s32 actorIndex;
+    sBone* candidate;
+
+    obj = hugeAnimStruct.objectPtrs[index];
+    if (obj != NULL) {
+        bone = obj->partBones[handAttachBoneIDs[which]];
+    } else {
+        bone = NO_BONE;
+    }
+    if (bone != NO_BONE) {
+        handIndex = lbl_800EEAAC[obj->charId];
+        actorAddr = (u32)obj;
+        actorIndex = 0;
+        do {
+            act = *(Actor**)actorAddr;
+            if (handIndex >= 0 && obj->owner != NULL) {
+                node = act->boneArray[bone];
+                parts = hugeAnimStruct.modelEntries[obj->owner->blocks[which].slot].actor;
+                if (parts != NULL) {
+                    boneCount = parts->totalBones;
+                    do {
+                        candidate = parts->boneArray[boneCount - 1];
+                        boneCount--;
+                        if (candidate->dispObj != NULL) {
+                            node->dispObj = candidate->dispObj;
+                            break;
+                        }
+                    } while (boneCount != 0);
+                }
+                return;
+            }
+            actorAddr -= sizeof(Actor*);
+        } while (actorIndex-- != 0);
+    }
+}
+
 #undef NO_BONE
 #undef lbl_800EEAAC
 extern u8 drawBufferIndex;
@@ -1092,7 +1103,7 @@ typedef struct {
 } PMModelSource;
 typedef struct {
     u8 _0000[0x68];
-    u8* modelTable;
+    ActorObjectTable* modelTable;
     u8 _006C[0xAC - 0x6C];
     void* _AC[4];
     u8 _00BC[0x2D94 - 0xBC];
@@ -1389,56 +1400,22 @@ extern int fn_80024C6C(void* obj, int which);
 extern void ACTGetBoneMtx(Actor* actor, u16 bone, Mtx out);
 extern void GXSetCurrentGXThread(void);
 extern void fn_8003414C(MtxPtr camera);
-static inline void copyBankDesc(u8* dst, u8* src) {
-    *(u32*)(dst + 0x0) = *(u32*)(src + 0x0);
-    dst[0x60] = src[0x60];
-    *(u32*)(dst + 0x4) = *(u32*)(src + 0x4);
-    *(u32*)(dst + 0x8) = *(u32*)(src + 0x8);
-    *(u32*)(dst + 0xC) = *(u32*)(src + 0xC);
-    *(u32*)(dst + 0x30) = *(u32*)(src + 0x30);
-    dst[0x5C] = src[0x5C];
-    memcpy(dst + 0x10, src + 0x10, 0x20);
-    memcpy(dst + 0x34, src + 0x34, 0x28);
+static inline void copyBankDesc(ModelSlotBlock* dst, ModelSlotBlock* src) {
+    dst->loaded = src->loaded;
+    dst->slot = src->slot;
+    dst->effect.header = src->effect.header;
+    dst->effect.tracks = src->effect.tracks;
+    dst->effect.categories = src->effect.categories;
+    dst->effect.file = src->effect.file;
+    dst->effect.cur = src->effect.cur;
+    memcpy(&dst->effect.ctl, &src->effect.ctl, sizeof(dst->effect.ctl));
+    memcpy(dst->effect.seqTables, src->effect.seqTables, sizeof(dst->effect.seqTables));
 }
-static inline void linkHandPartNode(ModelObject* cur, s32 which) {
-    s32 bone;
 
-    if (cur != NULL) {
-        bone = cur->partBones[handAttachBoneIDs[which]];
-    } else {
-        bone = 0xFFFF;
-    }
-    if (bone != 0xFFFF) {
-        s16 n = lbl_800EEAAC[cur->charId];
-        s32 j = 0;
-
-        do {
-            ModelActor* actor = (ModelActor*)cur->actors[j];
-
-            if (n >= 0 && cur->owner != NULL) {
-                ModelLinkNode* node = (ModelLinkNode*)actor->nodes[bone];
-                ModelPartList* parts =
-                    ((ModelEntry*)hugeAnimStruct.modelEntries)[cur->owner->blocks[which].slot].parts;
-
-                if (parts != NULL) {
-                    s32 i = parts->count;
-                    ModelLinkNode** p = parts->nodes + i;
-
-                    do {
-                        ModelLinkNode* cand = *--p;
-
-                        i--;
-                        if (cand->link != NULL) {
-                            node->link = cand->link;
-                            break;
-                        }
-                    } while (i != 0);
-                }
-                return;
-            }
-        } while (j-- != 0);
-    }
+static inline void saveBankDesc(ModelSlotBlock* bankCopy, ModelSlotBlock* src) {
+    copyBankDesc(&bankCopy[src->slot % 6], src);
 }
+
 extern u8 lbl_803CBC04;
 extern u32 lbl_803CBC08;
 static inline u8 finishHandItemLoad(u32 tex) {
@@ -1590,7 +1567,7 @@ BOOL loadBatterModelFromDisk(int index);
 int fn_8001500C(int team, int idx, int slot);
 int fn_80015468(int team);
 BOOL practice_loadAllGraphics(int team);
-int fn_80016344(int charId, int slot, int c, int d);
+int fn_80016344(int charId, int slot, int handedness, int lineupIndex);
 int fn_80016710(int charId, int slot);
 BOOL fn_80016B60(void* record);
 BOOL fn_80016F7C(void);
@@ -2078,32 +2055,31 @@ void fn_80011BE4(int index) {
 }
 
 BOOL fn_80011CA8(void* objPtr, s32 kind, s32 seq) {
-    u8* obj = objPtr;
-    u8 bankCopy[6][BANK_DESC_SIZE];
+    ModelLoadObject* obj = objPtr;
+    ModelSlotBlock bankCopy[6];
     u8 used[6] = {0, 0, 0, 0, 0, 0};
-    u8* rec = HA((s8)obj[0x254] * 0x27C);
-    u8* effect;
+    int idx = obj->objIndex;
     s32 i;
     s32 first;
     s32 second;
     s32 spare;
 
-    copyBankDesc(bankCopy[BANK_DESC_AT(rec, 0)[0x60] % 6], BANK_DESC_AT(rec, 0));
-    copyBankDesc(bankCopy[BANK_DESC_AT(rec, 1)[0x60] % 6], BANK_DESC_AT(rec, 1));
-    copyBankDesc(bankCopy[BANK_DESC_AT(rec, 2)[0x60] % 6], BANK_DESC_AT(rec, 2));
-    copyBankDesc(bankCopy[BANK_DESC_AT(rec, 3)[0x60] % 6], BANK_DESC_AT(rec, 3));
-    copyBankDesc(bankCopy[BANK_DESC_AT(rec, 4)[0x60] % 6], BANK_DESC_AT(rec, 4));
-    copyBankDesc(bankCopy[BANK_DESC_AT(rec, 5)[0x60] % 6], BANK_DESC_AT(rec, 5));
+    saveBankDesc(bankCopy, &hugeAnimStruct.recordObjects[idx * 3].blocks[0]);
+    saveBankDesc(bankCopy, &hugeAnimStruct.recordObjects[idx * 3].blocks[1]);
+    saveBankDesc(bankCopy, &hugeAnimStruct.recordObjects[idx * 3 + 1].blocks[0]);
+    saveBankDesc(bankCopy, &hugeAnimStruct.recordObjects[idx * 3 + 1].blocks[1]);
+    saveBankDesc(bankCopy, &hugeAnimStruct.recordObjects[idx * 3 + 2].blocks[0]);
+    saveBankDesc(bankCopy, &hugeAnimStruct.recordObjects[idx * 3 + 2].blocks[1]);
 
     if ((u32)(kind - 2) > 2) {
-        if (obj[0x25B] != 0) {
+        if (obj->battingStance != 0) {
             first = 2;
             second = 3;
         } else {
             first = 4;
             second = 5;
         }
-    } else if (obj[0x25A] != 0) {
+    } else if (obj->fieldingArm != 0) {
         first = 4;
         second = 1;
     } else {
@@ -2111,9 +2087,8 @@ BOOL fn_80011CA8(void* objPtr, s32 kind, s32 seq) {
         second = 3;
     }
 
-    effect = *(u8**)(obj + 0x30);
-    copyBankDesc(effect, bankCopy[first]);
-    copyBankDesc(effect + BANK_DESC_SIZE, bankCopy[second]);
+    copyBankDesc(&obj->owner->blocks[0], &bankCopy[first]);
+    copyBankDesc(&obj->owner->blocks[1], &bankCopy[second]);
     used[first] = 1;
     used[second] = 1;
 
@@ -2122,27 +2097,27 @@ BOOL fn_80011CA8(void* objPtr, s32 kind, s32 seq) {
         if (used[i] == 0) {
             switch (spare) {
             case 0:
-                copyBankDesc(BANK_DESC_AT(rec, 2), bankCopy[i]);
+                copyBankDesc(&hugeAnimStruct.recordObjects[idx * 3 + 1].blocks[0], &bankCopy[i]);
                 break;
             case 1:
-                copyBankDesc(BANK_DESC_AT(rec, 3), bankCopy[i]);
+                copyBankDesc(&hugeAnimStruct.recordObjects[idx * 3 + 1].blocks[1], &bankCopy[i]);
                 break;
             case 2:
-                copyBankDesc(BANK_DESC_AT(rec, 4), bankCopy[i]);
+                copyBankDesc(&hugeAnimStruct.recordObjects[idx * 3 + 2].blocks[0], &bankCopy[i]);
                 break;
             case 3:
-                copyBankDesc(BANK_DESC_AT(rec, 5), bankCopy[i]);
+                copyBankDesc(&hugeAnimStruct.recordObjects[idx * 3 + 2].blocks[1], &bankCopy[i]);
                 break;
             }
             spare++;
         }
     }
 
-    linkHandPartNode(hugeAnimStruct.objects[(s8)obj[0x254]], 0);
-    linkHandPartNode(hugeAnimStruct.objects[(s8)obj[0x254]], 1);
+    linkHandAttachBone(obj->objIndex, 0);
+    linkHandAttachBone(obj->objIndex, 1);
 
-    actorRelated(*(u8**)(obj + 0x30) + 4, kind, seq);
-    actorRelated(*(u8**)(obj + 0x30) + 0x68, kind, seq);
+    actorRelated(&obj->owner->blocks[0].effect, kind, seq);
+    actorRelated(&obj->owner->blocks[1].effect, kind, seq);
     return TRUE;
 }
 
@@ -2422,51 +2397,6 @@ static inline u8 loadOddHandItem(s32 lowPart, u8 selSet) {
         loadCharacterHandItem(sub->charId, kind, ((ModelSlotBlock*)lbl_803CBC1C)->loaded);
     }
     return finishHandItemLoad(tex);
-}
-
-static inline void linkHandAttachBone(s32 index, s32 which) {
-    ModelLoadObject* obj;
-    s16 handIndex;
-    s32 boneCount;
-    Actor* parts;
-    sBone* node;
-    u32 actorAddr;
-    Actor* act;
-    s32 bone;
-    s32 actorIndex;
-    sBone* candidate;
-
-    obj = hugeAnimStruct.objectPtrs[index];
-    if (obj != NULL) {
-        bone = obj->partBones[handAttachBoneIDs[which]];
-    } else {
-        bone = NO_BONE;
-    }
-    if (bone != NO_BONE) {
-        handIndex = lbl_800EEAAC[obj->charId];
-        actorAddr = (u32)obj;
-        actorIndex = 0;
-        do {
-            act = *(Actor**)actorAddr;
-            if (handIndex >= 0 && obj->owner != NULL) {
-                node = act->boneArray[bone];
-                parts = hugeAnimStruct.modelEntries[obj->owner->blocks[which].slot].actor;
-                if (parts != NULL) {
-                    boneCount = parts->totalBones;
-                    do {
-                        candidate = parts->boneArray[boneCount - 1];
-                        boneCount--;
-                        if (candidate->dispObj != NULL) {
-                            node->dispObj = candidate->dispObj;
-                            break;
-                        }
-                    } while (boneCount != 0);
-                }
-                return;
-            }
-            actorAddr -= sizeof(Actor*);
-        } while (actorIndex-- != 0);
-    }
 }
 
 BOOL animateModelArmsGlovesBats(void* actorPtr) {
@@ -2836,8 +2766,42 @@ BOOL loadBatterModelFromDisk(int index) {
 #undef lbl_803CB790
 #undef hugeAnimStruct
 
+static inline u8 findOrLoadPracticeEffect(ModelLoadObject* obj, int slot) {
+    u8 found;
+    u8 typeId = obj->charId;
+    int i;
+
+    if (lbl_803CBBF9 == 0) {
+        for (i = 0; ((ModelSlotBlock*)lbl_80118220)[i].objIndex != -2; i++) {
+            if (typeId == (s8)((ModelSlotBlock*)lbl_80118220)[i].slot && ((ModelSlotBlock*)lbl_80118220)[i].objIndex == -1) {
+                ModelSlotBlock* entry = &((ModelSlotBlock*)lbl_80118220)[i];
+                obj->effect = entry;
+                found = TRUE;
+                entry->slot = typeId;
+                entry->objIndex = slot;
+                entry->file = ((void**)obj->modelData)[4];
+                return found;
+            }
+        }
+        lbl_803CBBF9 = 1;
+        for (i = 0; ((ModelSlotBlock*)lbl_80118220)[i].objIndex != -2; i++) {
+            if (((ModelSlotBlock*)lbl_80118220)[i].objIndex == -1) {
+                break;
+            }
+        }
+        lbl_803CBC28 = i;
+    }
+    if (loadPracticeEffect((u8*)obj, typeId, slot)) {
+        lbl_803CBBF9 = 0;
+        found = TRUE;
+    } else {
+        found = FALSE;
+    }
+    return found;
+}
+
 int fn_8001500C(int team, int idx, int slot) {
-    u8 result;
+    s32 result;
 
     if (*HA(0x2D77) == 1) {
         return 0;
@@ -2871,43 +2835,7 @@ int fn_8001500C(int team, int idx, int slot) {
     }
 
     if (*HA(0x2D77) == 4) {
-        u8* obj = (u8*)hugeAnimStruct.objects[slot];
-        u8 typeId = obj[0x252];
-        u8 found;
-
-        if (lbl_803CBBF9 == 0) {
-            u8* q = lbl_80118220;
-            u8* p;
-            s32 i;
-            s32 count;
-            u8 c61;
-
-            for (i = 0, p = q; (s8)(c61 = p[0x61]) != -2; p += 0x64, i++) {
-                if ((s8)typeId == (s8)p[0x60] && (s8)c61 == -1) {
-                    *(ModelSlotBlock**)(obj + 0x2C) = &((ModelSlotBlock*)lbl_80118220)[i];
-                    ((ModelSlotBlock*)lbl_80118220)[i].slot = typeId;
-                    ((ModelSlotBlock*)lbl_80118220)[i].objIndex = slot;
-                    ((ModelSlotBlock*)lbl_80118220)[i].file = *(void**)(*(u8**)(obj + 0x08) + 0x10);
-                    found = TRUE;
-                    goto done;
-                }
-            }
-            lbl_803CBBF9 = 1;
-            for (count = 0; (s8)(c61 = q[0x61]) != -2; q += 0x64, count++) {
-                if ((s8)c61 == -1) {
-                    break;
-                }
-            }
-            lbl_803CBC28 = count;
-        }
-        if (loadPracticeEffect(obj, typeId, slot)) {
-            lbl_803CBBF9 = 0;
-            found = TRUE;
-        } else {
-            found = FALSE;
-        }
-    done:
-        if (found) {
+        if (findOrLoadPracticeEffect((ModelLoadObject*)hugeAnimStruct.objects[slot], slot)) {
             if (*HA(0x2D78) != 0 && *(u32*)((u8*)hugeAnimStruct.objects[slot] + 0x30) != 0) {
                 *HA(0x2D77) = 0;
                 return 1;
@@ -2932,7 +2860,7 @@ int fn_8001500C(int team, int idx, int slot) {
         *HA(0x2D78) = fn_80017098(team, idx, 1, slot, 0, CHAR_ID_NONE);
     }
     result = *HA(0x2D78);
-    if (result != 0) {
+    if (*HA(0x2D78) != 0) {
         if (slot == 9) {
             *HA(0x2D77) = 2;
             return 0;
@@ -3109,8 +3037,7 @@ BOOL practice_loadAllGraphics(int team)
 #undef anim
 #undef hugeAnimStruct
 
-static inline u8 loadSlotEffect(int charId, int slot, int index) {
-    s32 slotOffset;
+static inline u8 loadSlotEffect(s16 charId, int slot, int index) {
     s32 fileIndex = lbl_800EEB18[(u8)charId];
 
     if (fileIndex == -1 || ((void**)hugeAnimStruct.poolObjects[slot].modelData)[4] == NULL) {
@@ -3118,119 +3045,117 @@ static inline u8 loadSlotEffect(int charId, int slot, int index) {
         return TRUE;
     }
 
-    slotOffset = slot * MODEL_RECORD_SIZE;
     if (lbl_803CBBFA == 0) {
         loadHandPoseEventSetFile(fileIndex, ((ModelSlotBlock*)lbl_80118220)[index].loaded);
         lbl_803CBBFA = 1;
     }
-    if ((s8)((u8*)&lbl_803C6CF8)[0x715] == 1) {
+    if (MODEL_ANIM_READY) {
         ModelSlotBlock* effect = &((ModelSlotBlock*)lbl_80118220)[index];
 
         effect->slot = charId;
         effect->objIndex = slot;
         effect->_04 = effect->loaded;
         actRelated(((void**)hugeAnimStruct.poolObjects[slot].modelData)[4], &effect->_04);
-        ((ModelLoadObject*)((u8*)hugeAnimStruct.poolObjects + slotOffset))->effect =
-            &((ModelSlotBlock*)lbl_80118220)[index];
+        hugeAnimStruct.poolObjects[slot].effect = &((ModelSlotBlock*)lbl_80118220)[index];
         lbl_803CBBFA = 0;
         return TRUE;
     }
     return FALSE;
 }
 
-int fn_80016344(int charId, int slot, int c, int d) {
-    if (*HA(0x2D77) == 6) {
-        return 1;
+int fn_80016344(int charId, int slot, int handedness, int lineupIndex) {
+    if (hugeAnimStruct.loadState == 6) {
+        return TRUE;
     }
-    if (*HA(0x2D77) == 1) {
-        return 0;
+    if (hugeAnimStruct.loadState == 1) {
+        return FALSE;
     }
-    if (*HA(0x2D77) == 2) {
-        hugeAnimStruct.objects[slot] = HA_SLOTS.pool[slot];
-        ((u8*)hugeAnimStruct.objects[slot])[0x25A] = c;
-        ((u8*)hugeAnimStruct.objects[slot])[0x25B] = c;
-        *HA(0x2D8D) = 0;
-        *HA(0x2D77) = 3;
+    if (hugeAnimStruct.loadState == 2) {
+        hugeAnimStruct.objectPtrs[slot] = &hugeAnimStruct.poolObjects[slot];
+        hugeAnimStruct.objectPtrs[slot]->fieldingArm = handedness;
+        hugeAnimStruct.objectPtrs[slot]->battingStance = handedness;
+        hugeAnimStruct.bankLoadStep = 0;
+        hugeAnimStruct.loadState = 3;
     }
 
-    if (*HA(0x2D77) == 3) {
+    if (hugeAnimStruct.loadState == 3) {
         if (slot == 12) {
             if (!loadExtraSlotAnimBank(slot)) {
-                return 0;
+                return FALSE;
             }
         } else {
             if (!loadSlotAnimBank(slot)) {
-                return 0;
+                return FALSE;
             }
         }
-        *HA(0x2D77) = 4;
+        hugeAnimStruct.loadState = 4;
     }
 
-    if (*HA(0x2D77) == 4) {
+    if (hugeAnimStruct.loadState == 4) {
         if (!loadSlotEffect(charId, slot, 0)) {
-            return 0;
+            return FALSE;
         }
-        *HA(0x2D77) = 5;
+        hugeAnimStruct.loadState = 5;
     }
 
-    if (*HA(0x2D77) == 5) {
-        if (!(u8)animateModelArmsGlovesBats(HA_SLOTS.pool[slot])) {
-            return 0;
+    if (hugeAnimStruct.loadState == 5) {
+        if (!(u8)animateModelArmsGlovesBats(hugeAnimStruct.pool[slot])) {
+            return FALSE;
         }
-        *HA(0x2D77) = 0;
-        return 1;
+        hugeAnimStruct.loadState = 0;
+        return TRUE;
     }
-    fn_80017098(0, d, 1, slot, 1, charId);
-    return 0;
+    fn_80017098(0, lineupIndex, 1, slot, 1, charId);
+    return FALSE;
 }
 
 int fn_80016710(int charId, int slot) {
-    if (*HA(0x2D77) == 6) {
-        return 1;
+    if (hugeAnimStruct.loadState == 6) {
+        return TRUE;
     }
-    if (*HA(0x2D77) == 1) {
-        return 0;
+    if (hugeAnimStruct.loadState == 1) {
+        return FALSE;
     }
-    if (*HA(0x2D77) == 2) {
-        HA_SLOTS.objects[slot] = HA_SLOTS.pool[slot];
-        *HA(0x2D8D) = 0;
-        *HA(0x2D77) = 3;
+    if (hugeAnimStruct.loadState == 2) {
+        hugeAnimStruct.objectPtrs[slot] = &hugeAnimStruct.poolObjects[slot];
+        hugeAnimStruct.bankLoadStep = 0;
+        hugeAnimStruct.loadState = 3;
     }
 
-    if (*HA(0x2D77) == 3) {
+    if (hugeAnimStruct.loadState == 3) {
         if (!loadSlotAnimBank(slot)) {
-            return 0;
+            return FALSE;
         }
-        *HA(0x2D77) = 4;
+        hugeAnimStruct.loadState = 4;
     }
 
-    if (*HA(0x2D77) == 4) {
+    if (hugeAnimStruct.loadState == 4) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
             if (!loadSlotEffect(charId, slot, 0)) {
-                return 0;
+                return FALSE;
             }
         } else {
             if (!loadSlotEffect(charId, slot, slot)) {
-                return 0;
+                return FALSE;
             }
         }
-        *HA(0x2D77) = 5;
+        hugeAnimStruct.loadState = 5;
     }
 
-    if (*HA(0x2D77) == 5) {
+    if (hugeAnimStruct.loadState == 5) {
         if (g_d_GameSettings.GameModeSelected == GAME_TYPE_PRACTICE) {
-            if (!(u8)animateModelArmsGlovesBats(HA_SLOTS.pool[slot])) {
-                return 0;
+            if (!(u8)animateModelArmsGlovesBats(hugeAnimStruct.pool[slot])) {
+                return FALSE;
             }
         } else {
-            if (!(u8)loadCharacterHandItemSets(HA_SLOTS.pool[slot])) {
-                return 0;
+            if (!(u8)loadCharacterHandItemSets(hugeAnimStruct.pool[slot])) {
+                return FALSE;
             }
         }
-        return 1;
+        return TRUE;
     }
     fn_80017098(0, 0, 0, slot, 1, charId);
-    return 0;
+    return FALSE;
 }
 
 BOOL fn_80016B60(void* record) {
@@ -3854,123 +3779,113 @@ void setupAnimationModelMemory(void) {
     }
 }
 
-#define hugeAnimStruct (*(hugeAnimStruct_view_80018270*)&hugeAnimStruct)
-
 void animationInitializationRunnerRelated(int mode) {
-    u32 maxA = 0;
-    u32 maxB = 0;
-    int i;
-    u32 n;
-    u32 v;
-    u32 base;
-    u32 aUp;
-    u32 bUp;
+    u32 fixedBlockSize;
+    u32 secondarySize;
     u32 size;
-    int t;
-    int p;
-    u8 slot;
+    u32 entry;
+    u32 modelSize;
+    s32 i;
+    u8* cursor;
+    int k;
+    u32 blockSize;
+
+    secondarySize = modelSize = 0;
 
     if (mode == 2) {
-        base = (u32)_OSAllocFromHeap(0x20, 0x13E80);
-        HUGE_U32(0x2C8C) = base;
-        HUGE_U32(0xC0C) = base;
-        for (i = 1; i < 9; i++) {
-            HUGE_U32(0xC0C + i * OBJECT_SLOT_STRIDE) = (u32)_OSAllocFromHeap(0x20, 0x12C40);
+        cursor = _OSAllocFromHeap(32, 0x13E80);
+        hugeAnimStruct.modelData = cursor;
+        hugeAnimStruct.poolObjects[0].modelData = cursor;
+        for (i = 1; i < PLAYERS_PER_TEAM; i++) {
+            hugeAnimStruct.poolObjects[i].modelData = _OSAllocFromHeap(32, 0x12C40);
         }
 
-        for (n = 0; n < CHAR_RECORD_COUNT; n++) {
-            v = CHAR_RECORD_U32(n, 0x4) & 0x0FFFFFFF;
-            if (maxA < v) {
-                maxA = v;
+        for (k = 0; k < CHAR_RECORD_COUNT; k++) {
+            size = *(u32*)((u8*)lbl_803CB790 + (k * CHARACTER_FILE_COUNT) * 16 + 4) & 0x0FFFFFFF;
+            if (modelSize < size) {
+                modelSize = size;
             }
         }
-
-        aUp = (maxA + 0x1F) & ~0x1F;
-        size = aUp * 4 + 0x13E80;
-        base = (u32)_OSAllocFromHeap(0x20, size);
-        HUGE_U32(0x2268) = base;
-        base += aUp;
-        HUGE_U32(0x24E4) = base;
-        base += aUp;
-        HUGE_U32(0x2760) = base;
-        base += aUp;
-        HUGE_U32(0x29DC) = base;
-        base += aUp;
-        HUGE_U32(0x2D64) = size;
-        HUGE_U32(0x2D3C) = base;
-        HUGE_U32(0x2D40) = 0x13E80;
-        HUGE_S16(0x2D44) = -1;
-        HUGE_U8(0x2D46) = 0;
+        modelSize = ROUND_UP_32(modelSize);
+        fixedBlockSize = modelSize * HUGE_ANIM_RUNNER_COUNT + 0x13E80;
+        cursor = _OSAllocFromHeap(32, fixedBlockSize);
+        hugeAnimStruct._2D64 = fixedBlockSize;
+        hugeAnimStruct.poolObjects[PLAYERS_PER_TEAM].modelData = cursor;
+        for (k = PLAYERS_PER_TEAM + 1; k < HUGE_ANIM_OBJECT_COUNT; k++) {
+            cursor += modelSize;
+            hugeAnimStruct.poolObjects[k].modelData = cursor;
+        }
+        cursor += modelSize;
+        hugeAnimStruct.loadSlots[0].dest = cursor;
+        hugeAnimStruct.loadSlots[0]._4 = 0x13E80;
+        hugeAnimStruct.loadSlots[0].index = -1;
+        hugeAnimStruct.loadSlots[0].state = 0;
     } else {
         if (mode == 0) {
-            for (t = 0; t < TEAMS_PER_GAME; t++) {
-                for (p = 0; p < PLAYERS_PER_TEAM; p++) {
-                    v = *(u32 *)((u8 *)lbl_803CB790 + (inMemRoster[t][p].stats.CharID * 19) * 16 + 4) & 0x0FFFFFFF;
-                    if (maxA < v) {
-                        maxA = v;
+            for (i = 0; i < TEAMS_PER_GAME; i++) {
+                for (k = 0; k < PLAYERS_PER_TEAM; k++) {
+                    size = *(u32*)((u8*)lbl_803CB790 + (inMemRoster[i][k].stats.CharID * CHARACTER_FILE_COUNT) * 16 + 4) & 0x0FFFFFFF;
+                    if (modelSize < size) {
+                        modelSize = size;
                     }
                 }
             }
-            for (t = 0; t < TEAMS_PER_GAME; t++) {
-                for (p = 0; p < PLAYERS_PER_TEAM; p++) {
-                    v = *(u32 *)((u8 *)lbl_803CB790 + (inMemRoster[t][p].stats.CharID * 19 + 1) * 16 + 4) & 0x0FFFFFFF;
-                    if (maxB < v) {
-                        maxB = v;
+            for (i = 0; i < TEAMS_PER_GAME; i++) {
+                for (k = 0; k < PLAYERS_PER_TEAM; k++) {
+                    entry = inMemRoster[i][k].stats.CharID * CHARACTER_FILE_COUNT + 1;
+                    size = *(u32*)((u8*)lbl_803CB790 + entry * 16 + 4) & 0x0FFFFFFF;
+                    if (secondarySize < size) {
+                        secondarySize = size;
                     }
                 }
             }
         } else {
-            for (n = 0; n < CHAR_RECORD_COUNT; n++) {
-                v = CHAR_RECORD_U32(n, 0x4) & 0x0FFFFFFF;
-                if (maxA < v) {
-                    maxA = v;
+            for (i = 0; i < CHAR_RECORD_COUNT; i++) {
+                size = *(u32*)((u8*)lbl_803CB790 + (i * CHARACTER_FILE_COUNT) * 16 + 4) & 0x0FFFFFFF;
+                if (modelSize < size) {
+                    modelSize = size;
                 }
             }
-            for (n = 0; n < CHAR_RECORD_COUNT; n++) {
-                v = *(u32 *)((u8 *)lbl_803CB790 + (n * 19 + 1) * 16 + 4) & 0x0FFFFFFF;
-                if (maxB < v) {
-                    maxB = v;
+            for (i = 0; i < CHAR_RECORD_COUNT; i++) {
+                entry = i * CHARACTER_FILE_COUNT + 1;
+                size = *(u32*)((u8*)lbl_803CB790 + entry * 16 + 4) & 0x0FFFFFFF;
+                if (secondarySize < size) {
+                    secondarySize = size;
                 }
             }
         }
-
-        bUp = (maxB + 0x1F) & ~0x1F;
-        aUp = (maxA + 0x1F) & ~0x1F;
-        size = bUp * 9 + aUp * 4 + aUp + bUp;
-        base = (u32)_OSAllocFromHeap(0x20, size);
-        HUGE_U32(0x2C8C) = base;
-        HUGE_U32(0x2D64) = size;
-        for (slot = 0; slot < 9; slot++) {
-            *(u32*)((u8*)&hugeAnimStruct + slot * OBJECT_SLOT_STRIDE + 0xC0C) = base;
-            base += bUp;
+        modelSize = ROUND_UP_32(modelSize);
+        secondarySize = ROUND_UP_32(secondarySize);
+        blockSize = PLAYERS_PER_TEAM * secondarySize;
+        blockSize += HUGE_ANIM_RUNNER_COUNT * modelSize;
+        blockSize += modelSize;
+        blockSize += secondarySize;
+        cursor = _OSAllocFromHeap(32, blockSize);
+        hugeAnimStruct.modelData = cursor;
+        hugeAnimStruct._2D64 = blockSize;
+        for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+            hugeAnimStruct.poolObjects[i].modelData = cursor;
+            cursor += secondarySize;
         }
-        HUGE_U32(0x2268) = base;
-        base += aUp;
-        HUGE_U32(0x24E4) = base;
-        base += aUp;
-        HUGE_U32(0x2760) = base;
-        base += aUp;
-        HUGE_U32(0x29DC) = base;
-        base += aUp;
-        HUGE_U32(0x2D54) = base;
-        base += aUp;
-        HUGE_U32(0x2D58) = aUp;
-        HUGE_S16(0x2D5C) = -1;
-        HUGE_U8(0x2D5E) = 0;
-        HUGE_U32(0x2D3C) = base;
-        HUGE_U32(0x2D40) = bUp;
-        HUGE_S16(0x2D44) = -1;
-        HUGE_U8(0x2D46) = 0;
+        for (k = PLAYERS_PER_TEAM; k < HUGE_ANIM_OBJECT_COUNT; k++) {
+            hugeAnimStruct.poolObjects[k].modelData = cursor;
+            cursor += modelSize;
+        }
+        hugeAnimStruct.loadSlots[2].dest = cursor;
+        cursor += modelSize;
+        hugeAnimStruct.loadSlots[2]._4 = modelSize;
+        hugeAnimStruct.loadSlots[2].index = -1;
+        hugeAnimStruct.loadSlots[2].state = 0;
+        hugeAnimStruct.loadSlots[0].dest = cursor;
+        hugeAnimStruct.loadSlots[0]._4 = secondarySize;
+        hugeAnimStruct.loadSlots[0].index = -1;
+        hugeAnimStruct.loadSlots[0].state = 0;
     }
-
-    t = 0;
-    for (i = 0; i < 13; i++, t++) {
-        HUGE_U32(0xC30 + t * OBJECT_SLOT_STRIDE) = 0;
-        HUGE_U32(0xC34 + t * OBJECT_SLOT_STRIDE) = 0;
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
+        hugeAnimStruct.poolObjects[i].effect = NULL;
+        hugeAnimStruct.poolObjects[i].owner = NULL;
     }
 }
-
-#undef hugeAnimStruct
 
 void fn_800188C0(void) {
     DrawingSceneStruct* item = currentDrawingItem;
@@ -4136,122 +4051,113 @@ void fn_80018B74(void) {
 }
 
 void fn_80018DEC(int mode) {
-    u32 m3 = 0;
-    u32 m4 = 0;
-    u32 m5 = 0;
-    u32 m6 = 0;
-    u32 m7 = 0;
-    u32 m8 = 0;
-    u8* files = lbl_803CB790;
-    s32 i;
-    s32 j;
-    s32 n;
-    u32 sizeA;
-    u32 sizeB;
-    u32 sizeC;
-    u32 sizeD;
-    u32 sizeE;
-    u32 sizeG;
+    u32 bankSize = 0;
+    u32 runnerSize = 0;
+    u32 playerSize = 0;
+    u32 bank14Size = 0;
+    u32 bank15Size = 0;
+    u32 specialSize = 0;
     u32 total;
-    u32 cursor;
+    u8* files;
+    u8* cursor;
+    s32 i;
+    int k;
 
     if (mode == 2) {
-        u8* rec = files;
-
-        for (i = 0; i < 54; i++, rec += 0x130) {
-            TRACK_MAX(m3, rec, 0xA4);
-            TRACK_MAX(m4, rec, 0xB4);
-            TRACK_MAX(m6, rec, 0x124);
-            TRACK_MAX(m8, rec, 0x44);
+        for (k = 0; k < CHAR_RECORD_COUNT; k++) {
+            files = (u8*)lbl_803CB790 + k * CHARACTER_FILE_COUNT * 16;
+            TRACK_MAX(bankSize, files, 0xA4);
+            TRACK_MAX(runnerSize, files, 0xB4);
+            TRACK_MAX(bank14Size, files, 0x124);
+            TRACK_MAX(specialSize, files, 0x44);
         }
-        for (i = 1; i < 9; i++) {
-            u8* ch = files + *(s16*)((u8*)&inMemRoster[0][i] + 0x24) * 0x130;
-
-            TRACK_MAX(m5, ch, 0x44);
-            TRACK_MAX(m7, ch, 0x64);
+        for (i = 1; i < PLAYERS_PER_TEAM; i++) {
+            files = (u8*)lbl_803CB790 + inMemRoster[0][i].stats.CharID * CHARACTER_FILE_COUNT * 16;
+            TRACK_MAX(playerSize, files, 0x44);
+            TRACK_MAX(bank15Size, files, 0x64);
         }
     } else if (mode == 0) {
-        for (i = 0; i < 2; i++) {
-            for (j = 0; j < 9; j++) {
-                u8* ch = files + *(s16*)((u8*)&inMemRoster[i][j] + 0x24) * 0x130;
-
-                TRACK_MAX(m3, ch, 0x24);
-                TRACK_MAX(m4, ch, 0x34);
-                TRACK_MAX(m5, ch, 0x44);
-                TRACK_MAX(m6, ch, 0x54);
-                TRACK_MAX(m7, ch, 0x64);
+        for (k = 0; k < TEAMS_PER_GAME; k++) {
+            for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+                files = (u8*)lbl_803CB790 + inMemRoster[k][i].stats.CharID * CHARACTER_FILE_COUNT * 16;
+                TRACK_MAX(bankSize, files, 0x24);
+                TRACK_MAX(runnerSize, files, 0x34);
+                TRACK_MAX(playerSize, files, 0x44);
+                TRACK_MAX(bank14Size, files, 0x54);
+                TRACK_MAX(bank15Size, files, 0x64);
             }
         }
     } else {
-        u8* rec = files;
-
-        for (i = 0; i < 54; i++, rec += 0x130) {
-            TRACK_MAX(m3, rec, 0x24);
-            TRACK_MAX(m4, rec, 0x34);
-            TRACK_MAX(m5, rec, 0x44);
-            TRACK_MAX(m6, rec, 0x54);
-            TRACK_MAX(m7, rec, 0x64);
+        for (k = 0; k < CHAR_RECORD_COUNT; k++) {
+            files = (u8*)lbl_803CB790 + k * CHARACTER_FILE_COUNT * 16;
+            TRACK_MAX(bankSize, files, 0x24);
+            TRACK_MAX(runnerSize, files, 0x34);
+            TRACK_MAX(playerSize, files, 0x44);
+            TRACK_MAX(bank14Size, files, 0x54);
+            TRACK_MAX(bank15Size, files, 0x64);
         }
     }
 
-    sizeA = (m3 + 0x1F) & ~0x1F;
-    sizeB = (m4 + 0x1F) & ~0x1F;
-    sizeC = (m6 + 0x1F) & ~0x1F;
-    sizeG = (m7 + 0x1F) & ~0x1F;
-    sizeE = (m5 + 0x1F) & ~0x1F;
-    sizeD = (m8 + 0x1F) & ~0x1F;
-    HA_U32(0x2C90) = sizeA;
-    HA_U32(0x2C94) = sizeB;
-    HA_U32(0x2C9C) = sizeC;
-    HA_U32(0x2CA0) = sizeG;
-    HA_U32(0x2C98) = sizeE;
+    bankSize = ROUND_UP_32(bankSize);
+    runnerSize = ROUND_UP_32(runnerSize);
+    hugeAnimStruct._2C90 = bankSize;
+    bank14Size = ROUND_UP_32(bank14Size);
+    bank15Size = ROUND_UP_32(bank15Size);
+    playerSize = ROUND_UP_32(playerSize);
+    hugeAnimStruct._2C94[0] = runnerSize;
+    hugeAnimStruct._2C94[2] = bank14Size;
+    hugeAnimStruct._2C94[3] = bank15Size;
+    specialSize = ROUND_UP_32(specialSize);
+    hugeAnimStruct._2C94[1] = playerSize;
     if (mode == 2) {
-        total = sizeB * 4 + sizeE * 8 + sizeD + sizeC + sizeG + sizeA + sizeA;
-        HA_U32(0x2C88) = (u32)_OSAllocFromHeap(0x20, total);
+        total = bankSize + runnerSize * HUGE_ANIM_RUNNER_COUNT + playerSize * (PLAYERS_PER_TEAM - 1) +
+                specialSize + bank14Size + bank15Size;
+        total += bankSize;
+        hugeAnimStruct.animBank = _OSAllocFromHeap(32, total);
     } else {
-        total = sizeB * 4 + sizeE * 9 + sizeC + sizeG + sizeA + sizeA;
-        HA_U32(0x2C88) = (u32)_OSAllocFromHeap(0x20, total);
+        total = bankSize + runnerSize * HUGE_ANIM_RUNNER_COUNT + playerSize * PLAYERS_PER_TEAM + bank14Size + bank15Size;
+        total += bankSize;
+        hugeAnimStruct.animBank = _OSAllocFromHeap(32, total);
     }
-    HA_U32(0x2D60) = total;
+    hugeAnimStruct._2D60 = total;
 
-    cursor = HA_U32(0x2C88);
-    HA_U32(0x2CE8) = cursor;
-    cursor += sizeG;
-    n = 15;
-    j = 0;
-    do {
-        *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
-        cursor += sizeC;
-        n--;
-    } while (j-- != 0);
+    cursor = hugeAnimStruct.animBank;
+    for (i = HUGE_ANIM_BANK_COUNT; i > HUGE_ANIM_BANK_COUNT - 1; i--) {
+        hugeAnimStruct.animBanks[i - 1] = (ANIMBank*)cursor;
+        cursor += bank15Size;
+    }
+    for (; i > HUGE_ANIM_BANK_COUNT - 2; i--) {
+        hugeAnimStruct.animBanks[i - 1] = (ANIMBank*)cursor;
+        cursor += bank14Size;
+    }
     if (mode == 2) {
-        for (; n > 6; n--) {
-            *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
-            cursor += sizeE;
+        for (; i > 6; i--) {
+            hugeAnimStruct.animBanks[i - 1] = (ANIMBank*)cursor;
+            cursor += playerSize;
         }
-        n--;
-        *(u32*)(HA((n + 1) * 4) + 0x2CA8) = cursor;
-        cursor += sizeD;
+        i--;
+        hugeAnimStruct.animBanks[i] = (ANIMBank*)cursor;
+        cursor += specialSize;
     } else {
-        for (; n > 5; n--) {
-            *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
-            cursor += sizeE;
+        for (; i > 5; i--) {
+            hugeAnimStruct.animBanks[i - 1] = (ANIMBank*)cursor;
+            cursor += playerSize;
         }
     }
-    for (; n > 1; n--) {
-        *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
-        cursor += sizeB;
+    for (; i > 1; i--) {
+        hugeAnimStruct.animBanks[i - 1] = (ANIMBank*)cursor;
+        cursor += runnerSize;
     }
-    for (; n > 0; n--) {
-        *(u32*)(HA(n * 4) + 0x2CA8) = cursor;
-        cursor += sizeA;
+    for (; i > 0; i--) {
+        hugeAnimStruct.animBanks[i - 1] = (ANIMBank*)cursor;
+        cursor += bankSize;
     }
-    HA_U32(0x2D48) = cursor;
-    HA_U32(0x2D4C) = sizeA;
-    *(s16*)HA(0x2D50) = -1;
-    *HA(0x2D52) = 0;
+    hugeAnimStruct.loadSlots[1].dest = cursor;
+    hugeAnimStruct.loadSlots[1]._4 = bankSize;
+    hugeAnimStruct.loadSlots[1].index = -1;
+    hugeAnimStruct.loadSlots[1].state = 0;
 
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
         u8* rec = HA(i * MODEL_RECORD_SIZE) + MODEL_RECORD_BASE;
 
         *(u32*)(rec + 0x10) = 0;
@@ -4261,7 +4167,7 @@ void fn_80018DEC(int mode) {
         *(u32*)(rec + 0x18) = 0;
         *(u32*)(rec + 0x24) = 0;
     }
-    *(s16*)HA(0x2D68) = -1;
+    hugeAnimStruct._2D68 = -1;
 }
 
 void fn_800196D8(void) {
@@ -5327,7 +5233,6 @@ BOOL loadFielderActors(int charID) {
 #undef lbl_803CB790
 #undef hugeAnimStruct
 #define lbl_803CB790 (*(lbl_803CB790_view_8001c67c*)&lbl_803CB790)
-#define hugeAnimStruct (*(hugeAnimStruct_view_8001c67c*)&hugeAnimStruct)
 
 int loadAndAnimateCharacter(int charSlot, int objSlot) {
     if (highLevelSimulationFlag[2] == 0) {
@@ -5335,20 +5240,22 @@ int loadAndAnimateCharacter(int charSlot, int objSlot) {
             return 0;
         }
         {
-            u8* charObj = *(u8**)(hugeAnimStruct + 0x64);
-            Actor* actor = *(Actor**)(charObj + 0x274);
-            u8* firstBoneExtra = *(u8**)((u8*)actor->boneArray[0] + 0xE8);
+            ActorObjectTable* table = hugeAnimStruct.actorTables[1];
+            int offset;
+            Actor* actor = table->entries[4].actor;
+            struct ANIMPipe* pipe = actor->boneArray[0]->animPipe;
 
-            if (firstBoneExtra != NULL && *(u32*)(firstBoneExtra + 0xC) != 0) {
-                s32 i;
+            if (pipe != NULL && pipe->currentTrack != NULL) {
+                int i;
                 f32 threshold = 1.0f;
-                for (i = 0; i < actor->totalBones; i++) {
-                    ACTSetBoneTrack(actor->boneArray[i], NULL, 0.0f, actor->unk8C < threshold);
+
+                for (i = 0, offset = 0; i < actor->totalBones; offset += sizeof(*actor->boneArray), i++) {
+                    ACTSetBoneTrack(*(sBone**)((u8*)actor->boneArray + offset), NULL, 0.0f, actor->unk8C < threshold);
                 }
-                charObj[0x2CC] = 0;
-                charObj[0x2CD] = 0;
-                charObj[0x2CE] = 0;
-                *(f32*)(charObj + 0x2D4) = 0.0f;
+                table->entries[4].animPending = 0;
+                table->entries[4].framePending = 0;
+                table->entries[4].speedPending = 0;
+                table->entries[4].blendTime = 0.0f;
             }
         }
         highLevelSimulationFlag[2] = 1;
@@ -5362,9 +5269,9 @@ int loadAndAnimateCharacter(int charSlot, int objSlot) {
             } else {
                 idx = charSlot * 0x13 + 2;
             }
-            ARAMTransfer((void*)(lbl_803CB790 + (idx << 4)), *(s32*)(hugeAnimStruct + 0x2CF8), 0, 0);
-        } else if (charSlot == *(s16*)(hugeAnimStruct + 0x2D50)) {
-            memcpy(*(void**)(hugeAnimStruct + 0x2CAC), *(void**)(hugeAnimStruct + 0x2D48), *(u32*)(hugeAnimStruct + 0x2D4C));
+            ARAMTransfer((void*)(lbl_803CB790 + (idx << 4)), hugeAnimStruct._2CEC[3], 0, 0);
+        } else if (charSlot == hugeAnimStruct.loadSlots[1].index) {
+            memcpy(hugeAnimStruct.animBanks[0], hugeAnimStruct.loadSlots[1].dest, hugeAnimStruct.loadSlots[1]._4);
             goto attach;
         } else {
             s32 idx;
@@ -5373,29 +5280,29 @@ int loadAndAnimateCharacter(int charSlot, int objSlot) {
             } else {
                 idx = charSlot * 0x13 + 2;
             }
-            ARAMTransfer((void*)(lbl_803CB790 + (idx << 4)), *(s32*)(hugeAnimStruct + 0x2CAC), 0, 0);
+            ARAMTransfer((void*)(lbl_803CB790 + (idx << 4)), (s32)hugeAnimStruct.animBanks[0], 0, 0);
         }
         highLevelSimulationFlag[2] = 2;
     } else if (highLevelSimulationFlag[2] == 2 && lbl_803C6CF8.cancel.bytes[1] == 1) {
         if (g_d_GameSettings.minigamesEnabled) {
-            ANIMGet(*(ANIMBank**)(hugeAnimStruct + 0x2CF8));
+            ANIMGet((ANIMBank*)hugeAnimStruct._2CEC[3]);
             {
-                u8* obj = ((u8**)(hugeAnimStruct + 0x2C50))[objSlot];
-                if (*(void**)(obj + 0x10) == NULL) {
-                    *(void**)(obj + 0x10) = *(void**)(hugeAnimStruct + 0x2CF8);
+                ModelLoadObject* obj = hugeAnimStruct.objectPtrs[objSlot];
+                if (obj->animBank == NULL) {
+                    obj->animBank = (ANIMBank*)hugeAnimStruct._2CEC[3];
                 }
             }
         } else {
         attach:
-            ANIMGet(*(ANIMBank**)(hugeAnimStruct + 0x2CAC));
+            ANIMGet(hugeAnimStruct.animBanks[0]);
             {
-                u8* obj = ((u8**)(hugeAnimStruct + 0x2C50))[objSlot];
-                if (*(void**)(obj + 0x10) == NULL) {
-                    *(void**)(obj + 0x10) = *(void**)(hugeAnimStruct + 0x2CAC);
+                ModelLoadObject* obj = hugeAnimStruct.objectPtrs[objSlot];
+                if (obj->animBank == NULL) {
+                    obj->animBank = hugeAnimStruct.animBanks[0];
                 }
             }
         }
-        *(s16*)(hugeAnimStruct + 0x2D68) = (s16)charSlot;
+        hugeAnimStruct._2D68 = (s16)charSlot;
         return 1;
     }
 
@@ -6184,6 +6091,7 @@ void challengeMapMaybe(void) {
 #define hugeAnimStruct (*(hugeAnimStruct_view_8001f5e8*)&hugeAnimStruct)
 
 void somethingFileHandlingLoadingRelated(void) {
+    enum { MODEL_COUNT = 1, EFFECT_COUNT = 30 };
     u32* archive;
     void* data;
     void* geo;
@@ -6191,30 +6099,33 @@ void somethingFileHandlingLoadingRelated(void) {
     int i;
     s32 count;
 
-    count = hugeAnimStruct.effectCount = 30;
+    count = hugeAnimStruct.effectCount = EFFECT_COUNT;
 
     archive = hugeAnimStruct.archive;
     hugeAnimStruct.sources[0].data = (u8*)archive + archive[0];
     hugeAnimStruct.sources[0].geo = (u8*)archive + archive[1];
     hugeAnimStruct.sources[0].tex = (u8*)archive + archive[2];
-    data = hugeAnimStruct.sources[0].data;
-    geo = hugeAnimStruct.sources[0].geo;
-    tex = hugeAnimStruct.sources[0].tex;
 
-    LoadActorLayout(data);
-    convertGeometryAndSknHeader(geo, 0);
-    haveActLayoutPointToGeoHeader(data, geo);
-    convertTextureHeader(tex);
-    UpdateTexturePalettePointers(geo, tex);
+    for (i = 0; i < MODEL_COUNT; i++) {
+        data = hugeAnimStruct.sources[i].data;
+        geo = hugeAnimStruct.sources[i].geo;
+        tex = hugeAnimStruct.sources[i].tex;
+
+        LoadActorLayout(data);
+        convertGeometryAndSknHeader(geo, 0);
+        haveActLayoutPointToGeoHeader(data, geo);
+        convertTextureHeader(tex);
+        UpdateTexturePalettePointers(geo, tex);
+    }
 
     hugeAnimStruct.modelTable = ActorObjectInitTable(count);
 
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < EFFECT_COUNT; i++) {
         animateBallRelated(hugeAnimStruct.modelTable, i, i, hugeAnimStruct.sources[0].data, 0, 0);
-        storeActorDrawArgs(hugeAnimStruct.modelTable + i * 0x90 + 0x34, 4, hugeAnimStruct._AC[0], hugeAnimStruct._AC[1],
-                    hugeAnimStruct._AC[2], hugeAnimStruct._AC[3]);
-        CTRLSetTranslation((Control*)(hugeAnimStruct.modelTable + i * 0x90 + 0x44), 0.0f, 0.0f, 0.0f);
-        CTRLSetRotation((Control*)(hugeAnimStruct.modelTable + i * 0x90 + 0x44), 0.0f, 0.0f, 0.0f);
+        storeActorDrawArgs(&hugeAnimStruct.modelTable->entries[i], 4, hugeAnimStruct._AC[0], hugeAnimStruct._AC[1],
+                           hugeAnimStruct._AC[2], hugeAnimStruct._AC[3]);
+        CTRLSetTranslation(&hugeAnimStruct.modelTable->entries[i].control, 0.0f, 0.0f, 0.0f);
+        CTRLSetRotation(&hugeAnimStruct.modelTable->entries[i].control, 0.0f, 0.0f, 0.0f);
     }
 
     hugeAnimStruct.effects = _OSAllocFromHeap(0x20, count * sizeof(PMEffect));
