@@ -20,6 +20,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Cached local scores worse than re-reading the field → re-read the field at each use
 - Struct passed or assigned by value gives a different copy or register → pass or assign by value
 - Huge global object load moves past stores, or a just-stored field is forwarded where the target reloads it → file-local view under 0xFFFF bytes
+- Stack field loaded ahead of global stores that the target loads after → read it past the end of the local below it
 - Stores come out in the wrong order → write the stores in the target's order
 - Constant offset folds into the base the wrong way → keep the offset in the load
 - Raw byte offset into a struct array reassociates → take the element address, add the field offset, then index
@@ -110,6 +111,10 @@ seen: game/game/stadium/sta_c1, stadium_draw, menus/challenge/challenge_screen, 
 ### Huge global object load moves past stores, or a just-stored field is forwarded where the target reloads it → file-local view under 0xFFFF bytes
 MWCC 2.6 schedules a load past stores into a .bss object only when its declared size is 0xFFFF bytes or more. With the full-size struct every shape hoisted the load (68%). Any size from 0xFFFE down gave 100%. In starMenuCursor, `prev = cur; cur -= n;` forwarded `cur` from a register, and the smaller view gave 87.1 to 99.95. The view also changes CSE: with the full g_TeamManagement, `zMenuPageLoaded[port]` came out as `lbzu` and the cursor read re-added the port; with the view both shared one `base + port` register (91.4 to 93.4, 95.6 to 97.6). The reverse symptom has the same cause: where the target stores a g_TeamManagement field and reloads it (`sth; lha` on one address) and ours forwards the register (`extsh`), the view gave the reload (drawStarProgressionMenu 83.56 to 96.02).
 seen: game/game/match_setup/createTeamManagementScreen_inGame, team_management/orderchange.c, main/main/team_management/z_menu, main/main/team_management/star_progression_menu
+
+### Stack field loaded ahead of global stores that the target loads after → read it past the end of the local below it
+MWCC 2.6 gives a load whose offset lies past the end of its base object no alias of its own (Alias.c, make_alias), so the scheduler keeps it behind every store to a global. A named stack field is tracked and can move ahead of the stores, which also changes the register allocation. In sD_UpdateStar the target loads `probe.src.z` after the inlined reflection's stores to g_Minigame. Reading `probe.src.z` directly, through a cast or a Vec pointer, or as volatile scheduled it into the reflection (96.69). With `probe` directly above `hit` in the frame, `((VecSrcDst*)(&hit + 1))->src.z` gave 100. Check the target's frame offsets before using it.
+seen: game/game/minigame/star_dash
 
 ### Stores come out in the wrong order → write the stores in the target's order
 Reordering record field stores to the target's order took one function from 77.18 to 85.43. A fade record built with raw offsets scored 84, and the same stores in order through a struct view reached 100. A chained `a = b = v` stores the right-hand member first, so `p->_38 = p->_3C = 10.0f` matched.
