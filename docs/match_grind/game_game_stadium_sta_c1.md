@@ -36,6 +36,7 @@ worked:
 - n counted up from 0 with `n++` after each object, as loadDKJungle does (96.10 -> 96.67): the target keeps n in a register for `lbl_3_bss_9DE4 = n` instead of storing the constant 2.
 - declarations in reverse order (96.67 -> 96.83).
 - `o->_90b1 = o->hasShadow && o->triangles != NULL`, as the other stadium loaders write it, in place of the shadowBit local: same .text, one local fewer.
+- A separate u16 argument for the sixth animation call, a saved first slot, a shared zero for the thwomp counter and alternative settings pointer lifetimes did not fix the spill. Keep the 16-bit slot until the settings address spills at stack offset 8.
 - The ACTActorRelated loop counts with j instead of i (96.83 -> 96.96). j's first live range is then that loop, so the compiler splits the thwomp loop's `j = 0` into a temp, and that temp shares the zero register of object 2's last stores as in the target. j in the anim or storeActorDrawArgs loop instead: 96.41.
 next: reordering will not do it. The target's saved-register order cannot come from our allocation graph (see allocator notes below). Find a structure that gives files, idx, n and ids one more live neighbour than o and the fire-loop values in the final colouring round, then give padSlot the target's 32-bit form with a spill cost of 6 to 16.
 allocator notes (measured by tracing mwcceppc GC/2.6 on this function):
