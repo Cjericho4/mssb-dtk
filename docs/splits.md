@@ -3209,3 +3209,16 @@ bytes from the report total.
 This updates the earlier instruction to leave 0xB644–0x1034C generated.
 Keep 0xB644–0xF410 and 0x100B4–0x100B8 generated. The physical
 extents do not establish the original common groups.
+
+## 2026-12-20 — MetroTRK file traps
+
+Keep the DOL range `[0x80095CB0, 0x80095CD0)` in one unit.
+The source is `Dolphin/TRK_MINNOW_DOLPHIN/targsupp.s`.
+Align the section to 16 bytes. Each of the four entry points occupies eight bytes.
+
+The C wrapper emitted one 32-byte function and four labels of type `NOTYPE`.
+The assembly source gives each existing trap and return pair its own function symbol.
+The section address, size, alignment and all 32 instruction bytes stay the same.
+The preceding function ends at `0x80095CAC`.
+Aligning each function to 16 bytes inserts gaps between entries.
+Removing the section alignment loses the four bytes of padding before the unit.

@@ -861,6 +861,11 @@ translation unit (see `docs/splits.md`, "The text engine is one unit"); 9 of its
 | `src/main/ui/spani_default.c` | 1 | the UI graphics-slot / icon TU (`removeGraphicsElementFromScene`, `addGraphicsElementToScene`, `allocateGraphicsSlot`, `maybeProcessUIUpdates`, `diskReadRelated`, `unregisterObjectByID`, `load_Icon`, `setIndicatorSlotState`; main.dol `.text` `0x80034BCC-0x80036C88`, `NonMatching`); named by its own `OSPanic` file string; replaces eight `Unknown/File_0x*.c` units, whose headers it gathers. |
 | `src/main/system`, `file`, `graphics`, `model`, `effects`, `ui`, `sound`, `movie`, `mcard`, `frontend`, `team_management` | 105 | the game's own DOL code, sorted by subsystem in the 2026-12-17 naming round (the table of renamed units above lists each file with its old `Unknown/` name): `system` (boot, main loop, REL loader, scene task list, memory stack, controllers), `file` (DVD/ARAM loading and file tables), `graphics` (render setup, sprites, shadows, screen capture, camera projection), `model` (models, actors, bones, lighting), `effects` (particles and effect spawners), `ui` (the 2D UI record pool, keyframes, scene transitions), `sound` (MusyX wrapper, sound setup, jukebox, menu sound and music), `movie` (movie playback), `mcard` (memory card and save data), `frontend` (DOL-side menu and set-up screens shared by the RELs; menus.rel itself is `src/menus`) and `team_management` (pause and team management screens with the Challenge star and scout menus). `challenge/cap_application.c` joined `src/main/challenge`. Two keep their address names because their purpose is unclear: `frontend/File_0x80049878.c` and `file/File_0x800a6304.c`. The SDK GD library and the HVQM4 decoder moved to `libs/Dolphin/src/gd/GDTexture.c` and `libs/HVQM4/src/hvqm4dec.c`. |
 
+The MetroTRK file traps are in `libs/TRK_MINNOW_DOLPHIN/src/targsupp.s`.
+The DOL entry points are `TRKAccessFile` at `0x80095CB0`, `TRKOpenFile` at `0x80095CB8`,
+`TRKCloseFile` at `0x80095CC0` and `TRKPositionFile` at `0x80095CC8`.
+Each entry contains one trap and one return. See [the split notes](splits.md#2026-12-20--metrotrk-file-traps).
+
 ---
 
 ### The DOL
