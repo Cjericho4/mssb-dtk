@@ -1,25 +1,13 @@
-# main/main/effects/particle_effects  (.text 99.97%, 68/69 functions matched)
-readability pass pending: fn_800340F4, fn_80034120, fn_800335EC; GX enum names in every draw function except minigamesGXStuff, fn_80033CC8 and fn_80033B58 (codegen-neutral, do in one sweep)
+# main/main/effects/particle_effects  (.text 100.00%, 69/69 functions matched)
+readability pass pending: fn_800340F4, fn_80034120, fn_800335EC; GX enum names in every draw function except maybeTexOrSpriteRelated, minigamesGXStuff, fn_80033CC8 and fn_80033B58 (codegen-neutral, do in one sweep)
 
 The 0x79A40-byte .bss now matches. The 1025 cosine entries end at 0x8017FD6C. The next 0x20C bytes have no known type. The rotation, inverse and view matrices start at 0x8017FF78, 0x8017FFA8 and 0x8017FFE0. The view matrix has 32-byte alignment. The four corners start at 0x80180010. Use the per-array declarations and check the symbols with nm. The layout follows nlopez99/mssb-decomp at 07169dc9d, a94c3534b and a84a9760d.
 
-Before linking, recover .data, .sdata and .sbss. The float pools, extab and extabindex still differ. The group and node pools occupy 0x600 and 0x78000 bytes. Both use 0x60-byte records.
+Before linking, recover .data, .sdata and .sbss. Check .rodata (85.33%) and .sdata2 (93.55%). Both exception tables match. The group and node pools occupy 0x600 and 0x78000 bytes. Both use 0x60-byte records.
 
 Functions are defined highest address first (`-inline deferred`), after the static inline helpers, the data and a forward-declaration block for all 69 functions. Insert new code at its address position. Each function that was inside a `#pragma dont_inline` range has its own on/reset pair; fn_800332B8 must stay `dont_inline` (callers lose 25 to 60 points when it inlines).
 
-| function | status | pct | what is left |
-|---|---|---|---|
-| maybeTexOrSpriteRelated | pending | 98.64 | register assignment after the depth sort, 1436 bytes on both sides |
-
-## maybeTexOrSpriteRelated
-dead ends:
-- Sort through sortNodesByDepth / fn_80031F34: 91.79 to 96.70. The sort is written out here (no inner count re-test or copy in the target).
-- drawQuadVerts: 97.75 to 97.03. TextureBody index form: -1.65 (the target uses lhzx here).
-- Corner stores through gfx->quad or q in any split: the compiler still folds every store to gfx+offset.
-- tlutObj and sort temp declaration positions: no change.
-worked:
-- Keep the explicit sort. Call fn_8003403C and fn_80033CC8 inside the loop. Both inline. All 359 instruction mnemonics now agree.
-next: check the live ranges at the sort. The target assigns alive to r24 and the node to r28. The current build uses r28 and r27.
+Status: all functions match. Keep this unit NonMatching until the remaining data sections match.
 
 ## Open questions
 - Particle group type ids (0xF, 0xC, 0xA, 9, 6, 5, 4, ...) and priorities (0x80, 0x11, 0x12, 0x10) are enum-shaped; no enum exists.

@@ -3,6 +3,7 @@
 Register numbers, stack slots, saved-register counts, and load or store order that differ from the target while the opcodes otherwise match.
 
 ## Index
+- An inlined sort moves one cursor to the wrong register → pass the local count by address
 - Statement, load, or store order differs from target → move one statement at a time
 - Same statements, different register numbers or stack slots → change local declaration order
 - Global or pointer local used in several places → measure cached local against direct access
@@ -312,3 +313,7 @@ seen: menus/menus/character_select/character_select
 ### Two floating-point values swap registers in sibling cases → cache one operand inside the subtraction
 In cases 5 and 7 of `fn_3_1000D8` and `fn_3_101CC4`, the target keeps the depth in f3 and the contact X coordinate in f4. Use `stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;`. Reuse `hitX` in the projection. A separate assignment to `hitX` leaves seven instruction differences per case. Compare each case independently. A candidate can fix one pair and move a different pair.
 seen: game/game/camera/camera_script
+
+### An inlined sort moves one cursor to the wrong register → pass the local count by address
+
+In `maybeTexOrSpriteRelated`, typed particle nodes fixed most differences. The sort cursor still used r22 instead of r26. A static inline sort with a count parameter moved the cursor to r26 but moved the count to r29. Pass the address of the caller's local count instead. The countdown then uses r21. Keep the live group count separate. Only the particle removal loop changes that field.
