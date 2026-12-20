@@ -974,7 +974,7 @@ config.libs = [
             Object(Matching, "menus/captain_select/teamselect.c"),
             Object(Matching, "menus/captain_select/debug_unlocks.c"),
             Object(Matching, "menus/captain_select/captain_select.c"),
-            Object(NonMatching, "menus/captain_select/captain_model_load.c"),
+            Object(Matching, "menus/captain_select/captain_model_load.c"),
             Object(Matching, "menus/options/options_screen.c"),
             Object(Matching, "menus/settings_reset.c"),
             Object(Matching, "menus/challenge/challenge_file_select.c"),

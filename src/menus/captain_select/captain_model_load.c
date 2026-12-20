@@ -2,6 +2,7 @@
 #include "main/challenge/unlocks.h"
 #include "menus/captain_select/captain_select.h"
 #include "menus/yd_step.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_captainModelLoad
 #include "header_rep_data.h"
 #include "menus/debug_menu_text.h"
 #include "static/UnknownHomes_Static.h"
@@ -986,6 +987,13 @@ void fn_2_16CE0(void) {
     }
 }
 
+static inline void checkCaptainEffect(const ActRelatedEffect *effect) {
+    if (effect == NULL) {
+        return;
+    }
+    ASSERT(effect->seqTables[5] != NULL);
+}
+
 // .text:0x00016A98 size:0x248 mapped:0x80655B2C
 void fn_2_16A98(s32 idx, s32 anim, u8 loop, s8 val, s16 frameScale, s32 unused, u8 speedDiv) {
     CapSlot *obj;
@@ -1017,7 +1025,9 @@ void fn_2_16A98(s32 idx, s32 anim, u8 loop, s8 val, s16 frameScale, s32 unused, 
             actorRelated(obj->_2C + 4, 5, seq);
         }
         if (obj->entry != NULL && obj->entry->_CC != 0) {
+            checkCaptainEffect(&obj->entry->bufs[1].effect);
             actorRelated(&obj->entry->bufs[1].effect, 5, seq);
+            checkCaptainEffect(&obj->entry->bufs[0].effect);
             actorRelated(&obj->entry->bufs[0].effect, 5, seq);
         }
         if (idx < capSelectState.modelSlotCount) {
@@ -1029,7 +1039,7 @@ void fn_2_16A98(s32 idx, s32 anim, u8 loop, s8 val, s16 frameScale, s32 unused, 
                 e->anim = bank;
                 e->seqNum = animIdx;
                 e->frame = 0.0f;
-                e->animPending = 1;
+                e->animPending = TRUE;
                 e->framePending = bank != NULL;
                 e->speedPending = bank != NULL;
                 e->blendTime = speed;
@@ -1041,7 +1051,7 @@ void fn_2_16A98(s32 idx, s32 anim, u8 loop, s8 val, s16 frameScale, s32 unused, 
             e->boneParam = 2;
         }
         e->frame = frameScale * obj->_4C;
-        e->framePending = 1;
+        e->framePending = TRUE;
         obj->_268 = val;
     }
 }
