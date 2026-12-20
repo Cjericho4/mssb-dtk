@@ -1,27 +1,8 @@
-# game/game/minigame/minigame_framework  (.text 99.97%, 57/59 functions matched)
+# game/game/minigame/minigame_framework  (.text 99.99%, 58/59 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| minigameCharSelectUpdate | pending | 99.93 | The confirmed test in the state-3 slot loop branches `bne body; b next` in the target, `beq next` in ours. |
 | minigames_pickOpponentsAndLoadStats | pending | 99.75 | The pool pointer, pool index and duplicate index rotate through r8, r9 and r10. |
-
-## minigameCharSelectUpdate
-worked:
-- Minimum-opponent test written `joined >= counts` (the target's `cmplw joined, counts; blt`), with the joined count read into a block-local `u8` after the state store: counts gets r4 as in the target.
-- The 12-entry clear loop indexed with `j`: its zero and the stored zero share r0 as in the target.
-dead ends:
-- Minimum-opponent test: ternary 98.89, `-(joined - counts)`, s32/int casts, `!(joined < counts)`, `counts - joined <= 0`, against targetParticipantCount, a `u8 limit` local for counts (any type), static inline helpers returning the count or doing the store: all lower or the same.
-- Clear loop indexed with i 99.91, with pick or remaining 99.19, memset 99.10.
-- Slot loop as `if (state == 1 && confirmed != 1) { body; break; }`, nested with an empty then-arm and the body in the else, `continue` on state then empty then-arm on confirmed: all the same code as the continue guard. A switch on selectSlotState with the confirmed test in `case 1` 99.87; a range test `>= 1 && <= 1` 99.90.
-- Reversing the comparison changes the branch but keeps the registers swapped. Splitting the continue tests leaves the branch merged.
-- A two-dimensional cast changes the addressing mode. A separate index for the clear loop also changes later code.
-- Nesting the two tests or using an empty positive arm before continue produces the same branch pair as the combined guard.
-- The participant limit cached in a byte local for the inner comparison, and `i` used for both the clear loop and the slot loop after it: 99.93; the opponent loop then still combines the two branches after confirmedInd. Not in the source (a 0.08 gain). The lines below were measured on that form.
-- Negated `&&`, De Morgan forms, a comparison of the `&&` with FALSE (99.75), a ternary (99.69), a one-case switch, `else if`, an explicit goto over the continue, and a dead statement, empty block or `do {} while (0)` before the continue: all merge the branch.
-- A redundant second test (`if (confirmedInd != 1) {} else if (confirmedInd == 1) continue;`) gives `bne body; beq next` (99.96). The target has `bne body; b next`. Other second tests (non-zero, `>= 1`, the slot state, a cast) score the same or lower. Not kept: the shape is not credible source.
-- Static inline predicates with early returns: one for both tests 99.00 (three shapes), one for the confirmed test alone (four shapes) same as now.
-- An empty static inline call (no argument, or the slot) before the `continue`, with the tests split or combined; `pad = pad;` or `i = i;` there; a switch on confirmedInd with `case 1: continue;` alone or with a `default: break;` before or after it: same code. `case 0: break; case 1: continue;`: 99.87.
-next: The target keeps a block holding only the jump to the loop increment between the second test and the body. Look for a statement on the confirmed path that leaves no instruction after register allocation. Matched `bne X; b Y; X:` pairs in other files are mostly switch range tests (a scan of the asm finds about 470).
 
 ## minigames_pickOpponentsAndLoadStats
 dead ends:
@@ -42,3 +23,7 @@ worked:
 - Duplicate lookup: condition read twice instead of a candidate local 99.71, a while loop, s32 k, `used[k] == candidate` first: same code; a return inside the loop 96.63. Lookup on `idx` instead of j 99.69; assigning `pool[idx]` after the loop 95.90. Caller testing `k == 4` 99.73; the lookup result tested directly without k, or `if (k < 4) idx++; else break;`: same code.
 - decomp-permuter, 30 minutes at -j 1 (about 5,000 candidates) from the current source: nothing below the base score.
 next: Only registers differ now. The target gives the pool entry pointer r8, the pool index r9 and the duplicate index r10; ours gives the duplicate index r8 and shifts the other two up.
+
+## Open questions
+
+- The skipped slot in minigameCharSelectUpdate has a separate jump to the loop increment. The readiness assignment reproduces that branch. It has no observable result. The original expression is unknown.

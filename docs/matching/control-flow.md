@@ -39,8 +39,10 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Return-only loop one blr too long, 4-byte blr symbol after it → the blr is its epilogue: delete the stub
 
 ### Target has `bne body; b end` for the second of two early-return tests → one `if (a || b) return;`
-Two separate `if (x == NULL) return;` statements compile to two `beq end`. The combined `if (set == NULL || set->entries == NULL) return;` keeps the shared return block: `beq end` for the first test, `bne body; b end` for the second (fn_80024FA4). The same pair before a `continue` in a loop is still merged to `beq` (minigameCharSelectUpdate, see unsolved.md).
-seen: main/main/model/actor_util
+Two separate `if (x == NULL) return;` statements compile to two `beq end`. The combined `if (set == NULL || set->entries == NULL) return;` keeps the shared return block: `beq end` for the first test, `bne body; b end` for the second (fn_80024FA4).
+
+For a loop, check the branch to the increment separately. A plain `continue` after the combined guard gives one `beq next` in minigameCharSelectUpdate (99.93%). A ternary that records the confirmation flag before the `continue` keeps `bne body; b next` (100%). The compiler removes the assignment itself. Several ternaries give the same bytes. The extra jump identifies the block, but cannot identify the original expression.
+seen: main/main/model/actor_util, game/game/minigame/minigame_framework
 
 ### Switch case bodies out of order → write case bodies in the target's jump-table order
 MWCC emits switch case bodies in source-text order, not case-value order. The jump table still dispatches by value, so the labels can be reordered. Read the physical order from the table: each `.4byte fn+0xNN` reloc in the unit's data gives one case body's offset. Reordering moved one switch from 58.38% to 94.50% and another from 47% to 91%, with no logic change.

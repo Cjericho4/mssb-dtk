@@ -100,8 +100,7 @@ The target keeps 1 to 2 byte counters (`dataSmpSDirNum`, `dataCurveNum`) and sta
 
 ### Branch shape at a shared tail, or a bne plus b pair → no lever yet
 In `updateFielderMovementIfNoBall` (98.82%) the target has `blt` to the store block and `b` to the epilogue. Ours has `bge` to the epilogue and falls into the store block. A plain if/else, and gotos on one or both arms, compiled byte-identically. Duplicating the shared tail gave 95.59. In the qsort comparators the target keeps `subf` hoisted under a `bnelr`, and a peephole pragma did not change it.
-In `minigameCharSelectUpdate` the target has `bne body; b next` with the body right after the `b`. A second redundant test gives `bne; beq` (99.96, not kept). An empty static inline call, a self-assignment, or a one-case switch with `continue` on the skipped path all merge into `beq next`.
-seen: game/game/fielding/fielder, minigame_framework
+seen: game/game/fielding/fielder
 
 ### Target divides by a constant with `divwu` against `li rN, k`, ours uses a magic multiply → no C spelling found
 In particle_effects fn_80027968 the target computes a hop count with `li r0,7; divwu`. `(u32)q / 7`, u32 locals, a `period = 7` local, and a `divCount(a, b)` helper called with 7 (static or static inline) all became `mulhw`/`mulhwu` under `-O4,p`, because the constant propagates. A divisor read from memory (a struct field or a non-const static) is untested.
