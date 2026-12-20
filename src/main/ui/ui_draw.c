@@ -736,11 +736,15 @@ void fn_8000CC4C(UILayout* layout, u8* part, const void* data, u32 offset, u32 s
                             n = size;
                         }
                         memcpy(blk + (start - word), src, n);
-                    } else if (end < word + len) {
-                        memcpy(blk, src + (word - start), end - word);
                     } else {
-                        memcpy(blk, src + (word - start), len);
+                        n = end - word;
+                        if (end < word + len) {
+                            memcpy(blk, src + (word - start), n);
+                        } else {
+                            memcpy(blk, src + (word - start), len);
+                        }
                     }
+
                 }
                 blk += len;
                 idx += 4;
@@ -1372,7 +1376,8 @@ void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
     s32 y;
     s32 z;
     s32 step;
-    s32 angle;
+    s16 angle;
+
     s32 count;
     s32 n;
     s32 i;
@@ -1426,7 +1431,7 @@ void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
     do {
         f32 f;
 
-        angle = (s16)(angle - step);
+        angle -= step;
         f = angle * 0.0000958738f;
         sn = sin(f);
         cs = cos(f);
