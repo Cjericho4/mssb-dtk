@@ -7,6 +7,7 @@ Problems that show up when a unit reaches 100% and is flipped to Object(Matching
 - `sha1 fails with .rodata 0x50 bytes short in a second flipped unit → define REP_HEADER_DATA_FN per unit`
 - `REL unit with out-of-order functions or .rodata → write the definitions in reverse address order`
 - `sha1 fails with .data 0x10 bytes short → end the .data split at the last real byte`
+- `dtk "Invalid alignment for split" on a split ending at a 2-mod-4 address → end it at the next 8-aligned address`
 - `section sizes agree but sha1 fails with relocation addends off by 2 or 4 → check the .bss array type and size`
 - `objdiff shows 100% but sha1 fails → the layout is wrong, not the code → diff the linked REL against orig`
 - `flipped unit has .rodata 0x60 bytes more than the target → drop the unused include before flipping`
@@ -46,6 +47,10 @@ seen: menus/captain_select/captain_select, menus/challenge/challenge_board, menu
 MWCC does not emit trailing alignment padding, and our linker does not insert it. A split that covers the padding comes out 0x10 bytes short. End the split at the last real byte (0x273DC, not 0x273E0) and shrink dtk's gap symbol to match. After the flip, objdiff can stay near 99% because our relocations use `...data.0+off` and the target uses `lbl_3_data_*+off`. Trust the sha1 check.
 For adjacent linked objects, leave alignment outside both splits. In game.rel, end star_effect_glow at 0x273DC and start stat_book at 0x273E0. Assigning the four bytes to stat_book scores 99.91% for its .data. The gap gives both objects 100% and all four hashes pass.
 seen: data_only/rep_3B70, data_only/rep_3C80, main/main/frontend/game_setup_screen (4-byte gap after its jump table), debug REL (debug_menu), main/Musyx/hw_dspctrl (.data and .rodata in the DOL: shrinking the symbols to 0x12 and ending both splits at the last real byte took them to 100%, sha1 unchanged)
+
+### `dtk "Invalid alignment for split" on a split ending at a 2-mod-4 address → end it at the next 8-aligned address`
+dtk starts an auto split where the previous split ends, and that address must be at least 4-aligned. star_dash's last `.bss` object ends at `0xB782`, and chain_chomp_sprint starts at `0xB790`. Ending the split at `0xB782` stopped configure. `align:16` on chain_chomp_sprint passed configure but failed the sha1 check: our compiled object's `.bss` is 8-aligned, so it linked at `0xB788`. Ending the split at `0xB788` covers the unit's alignment padding and leaves `0xB788-0xB790` to an 8-aligned generated object, and all four hashes pass. menus rep_0DE0 ends at `0xB2A8` for the same reason.
+seen: game/game/minigame/star_dash, menus rep_0DE0
 
 ### `section sizes agree but sha1 fails with relocation addends off by 2 or 4 → check the .bss array type and size`
 The relocation addends are what differs in the linked REL. A `.bss` array that dtk sized from a gap gives this result. In one case the real object was a plain `u16`, and the last 4 bytes were inter-unit padding. The compiler lays `.bss` out in reverse declaration order, so check the declaration order too.
