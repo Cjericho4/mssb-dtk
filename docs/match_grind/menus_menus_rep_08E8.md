@@ -1,10 +1,9 @@
-# menus/menus/rep_08E8  (.text 99.66%, 42/45 functions matched)
+# menus/menus/rep_08E8  (.text 99.68%, 43/45 functions matched)
 
 | function | status | pct | what is left |
 | --- | --- | ---: | --- |
 | fn_2_4AB1C | pending | 89.03 | The unused score clamps disappear. |
 | fn_2_49F7C | pending | 98.28 | Unreachable blr after the loop preheader. |
-| fn_2_47540 | pending | 99.27 | The loop counter and third size swap r5 and r8. |
 
 ## fn_2_4AB1C
 dead ends:
@@ -26,10 +25,6 @@ dead ends:
 - Loop shapes: pointer walk, `while`, `pos <= i`, if/else wrap, positive condition: no gain.
 - `str = NULL`, if/else and positive nested returns (with the two worked changes): no gain.
 next: none recorded. Residual is the extra trailing `blr` after the out-of-line preheader.
-
-## fn_2_47540
-
-The four allocation sizes use the same 19-entry stride as fn_2_477C0. The body is 0x23C bytes. Round the sizes in the order 3, 1, 2, 0. Add them in the buffer order 2, 1, 3, 0. Separating declaration order from zero initialization and changing the rounding order did not resolve the counter swap. Check the type of the buffer table at HugeAnimStruct +0x2CEC.
 
 ## Number formatting
 

@@ -134,6 +134,12 @@ seen: game/game/batting/charge_effects, game/game/batting/batter, main/main/ui/s
 
 ### Load or store order inside a condition or chained assignment differs → assign inside the expression
 `if (x <= (p = bound))` loads `x` first and keeps `p` in the same register. The embedded form gave 100 where the separate form gave 98.97. The same idea covers `switch (NODE_U16(item = cur, 0x1C))` (100 against 92.98 for a plain initialiser) and `if ((st = g.gameStatus) == X)` with the local declared last. Chained stores match a target that writes one value into two fields: `a->x = a->y = expr;` took one function from 92.74 to 99.28. `count = hugeAnimStruct.effectCount = 30;` kept `count` live and matched the target's `li`, while `count = 30; effectCount = count;` folded the constant away.
+
+Check the stores after a loop when a maximum and the loop counter use the wrong registers. In menus/rep_08E8 `fn_2_47540`, declare the maxima in buffer order (2, 1, 3, 0). Set them to zero in the order 1, 0, 3, 2. Use `field = max = OSRoundUp32B(max);` for each buffer. This puts the counter in r8 and max2 in r5 during the scan (99.27% to 100%). Separate rounding and store blocks gave the opposite registers.
+
+Use the same pattern for the five maxima in main/model/model `fn_80018B74` (97.72% to 100%). Add the four per-slot sizes before multiplying by four. Add the shared size once. Store the allocator result in `hugeAnimStruct.animBank` and read the cursor from that field. Assigning the cursor first moved the store past the first pointer copy.
+
+In `setupAnimationModelMemory`, derive the file index from the character index in the scan. Use a separate counter for the four model slots. Test Toy Field mode inside that loop. MWCC moves the test ahead of the loop and reuses one zero register for both paths (85.74% to 100%).
 seen: game/game/minigame/toy_field_hud, menus/menus/records_screen, debug/debug/debug_camera, game/game/stadium/sta_c2 and 6 more
 
 ### Stack offsets of locals or stack-passed arguments are reversed → declare locals in reverse of the target's stack order
