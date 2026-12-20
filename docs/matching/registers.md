@@ -65,6 +65,8 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Strength-reduced walk pointer gets the lowest saved register, target gives it r31 → cast the scene local inside the loop
 - Equal call argument kept in a saved register across two calls, target recomputes it → give one copy other signedness
 - Two floating-point values swap registers in sibling cases → cache one operand inside the subtraction
+- Loop counter, count and base pointer in the wrong saved-register order, declaration order changes nothing → reuse an earlier local for the later live range
+- Loop pointers and bounds of a record walk take saved registers in the wrong order → index the record and write loop-invariant bounds inline
 
 ### A setter uses the wrong registers → name the signed difference in the caller
 
@@ -407,3 +409,21 @@ and extends its sign in the same register. Read the byte through an
 `s8` view and store it in an `s8` local. Casting the value after an
 unsigned read uses a second register. Declare the two loop indices
 before the flag and the count to keep the outer loop registers in order.
+
+### Loop counter, count and base pointer in the wrong saved-register order, declaration order changes nothing → reuse an earlier local for the later live range
+
+MWCC gives a local's second, separate live range its saved register before the function's other locals. When several locals have a second live range, those ranges go in the order of each local's first use in the function. Their declaration order and the order of the second ranges do not matter. Locals with one live range follow in declaration order. The first live range of a reused local comes after them and takes the lowest saved register that is free. Scratch tests with two to four locals, each used twice, showed this.
+
+In ui_draw's two element updaters, the target keeps case 3's destination, the keyframe loop counter and case 3's count in r23, r22 and r21 (updateHUDRelatedUI), above `frameVal`, `curTime` and `part`. Writing the case 2 and case 3 copies in the loop with one function-scope `n` put the count in that group. It also removed an `mr`: with a count used only in case 3, the count was loaded into r4 and copied. Counting the keyframe loop with `i` from the earlier key search put the counter in the group, above the count. Case 3's destination needs a local whose first use comes before `i`. The `keys` pointer, free after the key search, gave the target's order: 97.62 to 98.04 in updateHUDRelatedUI, 96.39 to 97.00 in updateMenuOrBackgroundUI. The destination recomputed as `(u8*)&frames[i] + 4` at each use gave 94.03.
+seen: main/main/ui/ui_draw
+
+### Loop pointers and bounds of a record walk take saved registers in the wrong order → index the record and write loop-invariant bounds inline
+
+MWCC gives its own temporaries saved registers before the declared locals: strength-reduced pointers and loop-invariant values moved out of a loop. A walking pointer (`idx += 2`) or a bound (`end = start + size`) declared as a local is coloured with the locals, so it lands below them. In fn_8000CC4C (ui_draw), the target colours the index pointer, the value pointer and `start + size` above the hoisted parameter sums. Each of these changes gave one of them its register:
+- Read the record by index, `((u16*)rec)[k + 4]`, in place of a walking pointer. The code is the same (`mr rX, rec` and a load at offset 8); only the register differs.
+- Write `start + size` at each use in place of an `end` local.
+- Index the value array off the record, `&((u32*)(rec + sizeof(UILayoutDelta) + indexBytes))[k]`, with only the byte count in a local. A `u32* values` local adds an `mr` that copies it into the loop pointer.
+- Count the second loop with its own counter. A shared counter's second live range is coloured early (the section above), and the target colours this counter late.
+- For `memcpy(blk, src + (word - start), end - word)`, the target computes the size first and keeps `word` in r4. `n = end - word; word -= start; memcpy(blk, (const u8*)src + word, n);` gives that order. Computing the size into `n` before the call without changing `word` still computes it last.
+fn_8000CC4C went from 96.92 to 100.
+seen: main/main/ui/ui_draw

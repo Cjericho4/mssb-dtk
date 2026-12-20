@@ -113,17 +113,17 @@ static inline void modulateColors(UIDrawBlock* block, u32 tint) {
 
     for (i = 0; i < 4; i++) {
         r[i] = block->colors[i].rgba >> 24;
-        tintR[i] = tint >> 24;
-        tintR[i] = r[i] * tintR[i] / 255;
         g[i] = (block->colors[i].rgba >> 16) & 0xFF;
-        tintG[i] = (tint >> 16) & 0xFF;
-        tintG[i] = g[i] * tintG[i] / 255;
         b[i] = (block->colors[i].rgba >> 8) & 0xFF;
-        tintB[i] = (tint >> 8) & 0xFF;
-        tintB[i] = b[i] * tintB[i] / 255;
         a[i] = block->colors[i].rgba & 0xFF;
+        tintR[i] = tint >> 24;
+        tintG[i] = (tint >> 16) & 0xFF;
+        tintB[i] = (tint >> 8) & 0xFF;
         tintA[i] = tint & 0xFF;
+        tintR[i] = tintR[i] * r[i] / 255;
+        tintB[i] = b[i] * tintB[i] / 255;
         tintA[i] = a[i] * tintA[i] / 255;
+        tintG[i] = tintG[i] * g[i] / 255;
 
         block->colors[i].rgba = (tintR[i] << 24) | (tintG[i] << 16) | (tintB[i] << 8) | tintA[i];
     }
@@ -169,16 +169,12 @@ typedef struct UIRecordFlags {
 int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5,
                              u32* arg6, s16* path) {
     UIPartList* elem;
-    HUDKeyList* keys;
     HUDKeyEntry* key;
     UIPartHeader** partPtr;
-    UIPartHeader* part;
-    u8* rec;
     u8* sel[2];
     UIKeyframe frames[2];
     UIKeyframe* from;
     UIKeyframe* to;
-
     UIDrawBlock block;
     Mtx m1;
     Vec2f pathPos[2];
@@ -187,9 +183,17 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
     u32 childArg6;
     u32 result;
     u32 curTime;
+    UIPartHeader* part;
     s32 remaining;
+    u8* rec;
     s32 i;
-    s32 m;
+    HUDKeyList* keys;
+    u8* base;
+    s32 n;
+    u8* val;
+    UILayoutSpan* span;
+    u32* values;
+    u16* indices;
 
     if (path != NULL) {
         path[0] = elementIndex;
@@ -254,37 +258,42 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
                     }
                 }
 
-                for (m = 0; m < 2; m++) {
-                    u8* out = (u8*)&frames[m];
-
-                    switch (*(u16*)sel[m] & 0x7FFF) {
+                for (i = 0; i < 2; i++) {
+                    switch (*(u16*)sel[i] & 0x7FFF) {
                     case 0:
-                        memset(out, 0, layout->unk0[5] * 4);
-                        memcpy(out, part + 1, part->subSize);
+                        memset(&frames[i], 0, layout->unk0[5] * 4);
+                        memcpy(&frames[i], part + 1, part->subSize);
                         break;
                     case 1:
-                        memcpy(out, sel[m], layout->unk0[5] * 4);
+                        memcpy(&frames[i], sel[i], layout->unk0[5] * 4);
                         break;
-                    case 2: {
-                        u8* base;
-
-                        memset(out, 0, layout->unk0[5] * 4);
-                        base = out + 4;
+                    case 2:
+                        memset(&frames[i], 0, layout->unk0[5] * 4);
+                        base = (u8*)&frames[i] + 4;
                         memcpy(base, (u8*)part + 8, part->subSize - 4);
-                        memcpy(out, sel[m], 4);
-                        applyLayoutWords(sel[m], base);
+                        memcpy(&frames[i], sel[i], 4);
+                        n = ((UILayoutDelta*)sel[i])->count;
+                        values = (u32*)sel[i] + ((UILayoutDelta*)sel[i])->words - n;
+                        indices = (u16*)sel[i];
+                        while (n-- != 0) {
+                            ((u32*)base)[indices[n + 4]] = values[n];
+                        }
                         break;
-                    }
-                    case 3: {
-                        u8* base;
-
-                        memset(out, 0, layout->unk0[5] * 4);
-                        base = out + 4;
-                        memcpy(base, (u8*)part + 8, part->subSize - 4);
-                        memcpy(out, sel[m], 4);
-                        applyLayoutSpans(sel[m], base);
+                    case 3:
+                        memset(&frames[i], 0, layout->unk0[5] * 4);
+                        keys = (HUDKeyList*)((u8*)&frames[i] + 4);
+                        memcpy((u8*)keys, (u8*)part + 8, part->subSize - 4);
+                        memcpy(&frames[i], sel[i], 4);
+                        n = ((UILayoutDelta*)sel[i])->count;
+                        span = (UILayoutSpan*)(sel[i] + sizeof(UILayoutDelta));
+                        val = (u8*)((n << 2) + (u32)sel[i]);
+                        val += sizeof(UILayoutDelta);
+                        while (n-- != 0) {
+                            memcpy((u8*)keys + span->offset, val, span->length);
+                            val += span->length;
+                            span++;
+                        }
                         break;
-                    }
                     }
                 }
 
@@ -395,10 +404,8 @@ void fn_800B1188(void);
 s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5, u32* arg6,
                        TextureHeader* textures) {
     UIPartList* elem;
-    HUDKeyList* keys;
     HUDKeyEntry* key;
     UIPartHeader** partPtr;
-    UIPartHeader* part;
     u8* sel[2];
     UIKeyframe frames[2];
     UIKeyframe* from;
@@ -413,10 +420,17 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
     u32 childArg6;
     u32 result;
     u32 curTime;
+    UIPartHeader* part;
     s32 i;
-    s32 m;
+    HUDKeyList* keys;
     s32 remaining;
     u8* rec;
+    u8* val;
+    UILayoutSpan* span;
+    u8* base;
+    s32 n;
+    u32* values;
+    u16* indices;
 
     elem = *(UIPartList**)(layout->elementTable + elementIndex * 4 + 8);
     frameVal = *frame;
@@ -475,37 +489,42 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                     }
                 }
 
-                for (m = 0; m < 2; m++) {
-                    u8* out = (u8*)&frames[m];
-
-                    switch (*(u16*)sel[m] & 0x7FFF) {
+                for (i = 0; i < 2; i++) {
+                    switch (*(u16*)sel[i] & 0x7FFF) {
                     case 0:
-                        memset(out, 0, layout->unk0[5] * 4);
-                        memcpy(out, part + 1, part->subSize);
+                        memset(&frames[i], 0, layout->unk0[5] * 4);
+                        memcpy(&frames[i], part + 1, part->subSize);
                         break;
                     case 1:
-                        memcpy(out, sel[m], layout->unk0[5] * 4);
+                        memcpy(&frames[i], sel[i], layout->unk0[5] * 4);
                         break;
-                    case 2: {
-                        u8* base;
-
-                        memset(out, 0, layout->unk0[5] * 4);
-                        base = out + 4;
+                    case 2:
+                        memset(&frames[i], 0, layout->unk0[5] * 4);
+                        base = (u8*)&frames[i] + 4;
                         memcpy(base, (u8*)part + 8, part->subSize - 4);
-                        memcpy(out, sel[m], 4);
-                        applyLayoutWords(sel[m], base);
+                        memcpy(&frames[i], sel[i], 4);
+                        n = ((UILayoutDelta*)sel[i])->count;
+                        values = (u32*)sel[i] + ((UILayoutDelta*)sel[i])->words - n;
+                        indices = (u16*)sel[i];
+                        while (n-- != 0) {
+                            ((u32*)base)[indices[n + 4]] = values[n];
+                        }
                         break;
-                    }
-                    case 3: {
-                        u8* base;
-
-                        memset(out, 0, layout->unk0[5] * 4);
-                        base = out + 4;
-                        memcpy(base, (u8*)part + 8, part->subSize - 4);
-                        memcpy(out, sel[m], 4);
-                        applyLayoutSpans(sel[m], base);
+                    case 3:
+                        memset(&frames[i], 0, layout->unk0[5] * 4);
+                        keys = (HUDKeyList*)((u8*)&frames[i] + 4);
+                        memcpy((u8*)keys, (u8*)part + 8, part->subSize - 4);
+                        memcpy(&frames[i], sel[i], 4);
+                        n = ((UILayoutDelta*)sel[i])->count;
+                        span = (UILayoutSpan*)(sel[i] + sizeof(UILayoutDelta));
+                        val = (u8*)((n << 2) + (u32)sel[i]);
+                        val += sizeof(UILayoutDelta);
+                        while (n-- != 0) {
+                            memcpy((u8*)keys + span->offset, val, span->length);
+                            val += span->length;
+                            span++;
+                        }
                         break;
-                    }
                     }
                 }
 
@@ -564,19 +583,17 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
 
                     switch (frames[0].mode) {
                     case 1: {
-                        f32 lo = 0.0f;
-                        f32 hi = 256.0f;
-
-                        quad[0] = lo;
-                        quad[1] = lo;
-                        quad[2] = hi;
-                        quad[3] = lo;
-                        quad[4] = lo;
-                        quad[5] = hi;
-                        quad[6] = hi;
-                        quad[7] = hi;
+                        quad[0] = 0.0f;
+                        quad[1] = 0.0f;
+                        quad[6] = 256.0f;
+                        quad[7] = 256.0f;
+                        quad[2] = 256.0f;
+                        quad[3] = 0.0f;
+                        quad[4] = 0.0f;
+                        quad[5] = 256.0f;
                         AddVec2iToQuad(quad, m1, (s32*)&block);
 
+                        HUD_SPRITE->b7E = 0;
                         HUD_SPRITE->v00 = quad[0];
                         HUD_SPRITE->v04 = quad[1];
                         HUD_SPRITE->v08 = quad[2];
@@ -589,12 +606,11 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                         HUD_SPRITE->v3C = quad[8];
                         HUD_SPRITE->v40 = quad[9];
                         HUD_SPRITE->v44 = quad[10];
-                        HUD_SPRITE->w0C = block.colors[0].rgba;
-                        HUD_SPRITE->w34 = block.colors[2].rgba;
-                        HUD_SPRITE->w20 = block.colors[3].rgba;
-                        HUD_SPRITE->w48 = block.colors[1].rgba;
                         HUD_SPRITE->h7C = arg4 | frames[0].flag20;
-                        HUD_SPRITE->b7E = 0;
+                        HUD_SPRITE->w0C = block.colors[0].rgba;
+                        HUD_SPRITE->w20 = block.colors[3].rgba;
+                        HUD_SPRITE->w34 = block.colors[2].rgba;
+                        HUD_SPRITE->w48 = block.colors[1].rgba;
                         drawIt = 1;
                         if (frames[0].useCallback && HUD_SPRITE->callback != NULL) {
                             drawIt = HUD_SPRITE->callback(HUD_SPRITE);
@@ -614,8 +630,8 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                             memcpy(HUD_SPRITE, m1, sizeof(Mtx));
                             HUD_SPRITE->w48 = block.colors[0].rgba;
                             HUD_SPRITE->w4C = block.colors[1].rgba;
-                            HUD_SPRITE->s50 = frames[0].scale.x;
-                            HUD_SPRITE->s52 = frames[0].scale.y;
+                            HUD_SPRITE->s50 = frames[0].pivot.x;
+                            HUD_SPRITE->s52 = frames[0].pivot.y;
                             HUD_SPRITE->v40 = 128.0f;
                             HUD_SPRITE->v44 = block.discRadius;
                             HUD_SPRITE->b54 = block.discSegments;
@@ -662,15 +678,14 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
 
 
 void fn_8000CC4C(UILayout* layout, u8* part, const void* src, u32 offset, u32 size) {
-    u8* blk;
-    u32 word;
+    u32 n;
     u8* rec;
-    u8* val;
     s32 i;
-    u8* idx;
     u32 len;
     s32 k;
-    u32 n;
+    s32 j;
+    u32 word;
+    u8* blk;
 
     rec = part + 4;
     for (i = 0; i < *(u16*)part; i++) {
@@ -683,14 +698,15 @@ void fn_8000CC4C(UILayout* layout, u8* part, const void* src, u32 offset, u32 si
             memcpy(rec + offset, src, size);
             break;
         case 2: {
-            u32 start = offset - 4;
-            u32 end = start + size;
+            /* count u16 word indices, padded to 4 bytes, then the u32 values */
+            u32 start;
+            u32 indexBytes;
 
-            idx = rec;
-            val = rec + (((((UILayoutDelta*)rec)->count + 1) << 1) & ~3) + 8;
+            indexBytes = ((((UILayoutDelta*)rec)->count + 1) << 1) & ~3;
+            start = offset - 4;
             for (k = 0; k < ((UILayoutDelta*)rec)->count; k++) {
-                word = *(u16*)(idx + 8) * 4;
-                if (word >= end) {
+                word = ((u16*)rec)[k + 4] * 4;
+                if (word >= start + size) {
                     break;
                 }
                 if (word + 4 > start) {
@@ -699,53 +715,54 @@ void fn_8000CC4C(UILayout* layout, u8* part, const void* src, u32 offset, u32 si
                         if (n > size) {
                             n = size;
                         }
-                        memcpy(val + 4 - n, src, n);
+                        memcpy((u8*)&((u32*)(rec + sizeof(UILayoutDelta) + indexBytes))[k] + 4 - n, src, n);
                     } else {
-                        n = end - word;
+                        n = start + size - word;
                         if (n < 4) {
-                            memcpy(val, (const u8*)src + size + 4 - n, n);
+                            memcpy(&((u32*)(rec + sizeof(UILayoutDelta) + indexBytes))[k],
+                                   (const u8*)src + size + 4 - n, n);
                         } else {
-                            memcpy(val, (const u8*)src + word - start, 4);
+                            memcpy(&((u32*)(rec + sizeof(UILayoutDelta) + indexBytes))[k],
+                                   (const u8*)src + word - start, 4);
                         }
                     }
                 }
-                idx += 2;
-                val += 4;
             }
             break;
         }
         case 3: {
-            u32 start = offset - 4;
-            u32 end = start + size;
+            /* count spans, then their bytes back to back */
+            u32 skip;
+            u32 start;
 
-            idx = rec;
-            blk = rec + ((UILayoutDelta*)rec)->count * 4 + 8;
-            for (k = 0; k < ((UILayoutDelta*)rec)->count; k++) {
-                word = *(u16*)(idx + 8);
-                len = *(u16*)(idx + 10);
-                if (word >= end) {
+            blk = rec + ((UILayoutDelta*)rec)->count * 4 + sizeof(UILayoutDelta);
+            start = offset - 4;
+            for (j = 0; j < ((UILayoutDelta*)rec)->count; j++) {
+                word = ((UILayoutSpan*)rec)[j + 2].offset;
+                len = ((UILayoutSpan*)rec)[j + 2].length;
+                if (word >= start + size) {
                     break;
                 }
                 if (word + len > start) {
-                    n = start - word;
-                    if (n < len) {
-                        n = len - n;
+                    skip = start - word;
+                    if (skip < len) {
+                        n = len - skip;
                         if (n > size) {
                             n = size;
                         }
-                        memcpy(blk + (start - word), src, n);
+                        memcpy(blk + skip, src, n);
                     } else {
-                        n = end - word;
-                        if (end < word + len) {
-                            memcpy(blk, (const u8*)src + (word - start), n);
+                        if (start + size < word + len) {
+                            n = start + size - word;
+                            word -= start;
+                            memcpy(blk, (const u8*)src + word, n);
                         } else {
-                            memcpy(blk, (const u8*)src + (word - start), len);
+                            word -= start;
+                            memcpy(blk, (const u8*)src + word, len);
                         }
                     }
-
                 }
                 blk += len;
-                idx += 4;
             }
             break;
         }
@@ -1367,10 +1384,11 @@ void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     Vec center;
     Vec pt;
     Vec* v;
-    s32 i;
-    s32 n;
-    s32 step;
     s16 angle;
+    s32 step;
+    s32 i;
+    s32 j;
+    s32 n;
     f32 s;
     f32 a;
 
@@ -1380,7 +1398,7 @@ void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
         }
     }
     v = verts;
-    for (i = 257; i != 0; i--) {
+    for (j = 257; j != 0; j--) {
         v->x = 0.0f;
         v->y = 0.0f;
         v->z = 0.0f;
@@ -1431,12 +1449,12 @@ void fn_8000E7BC(UIAnimRecord* rec, void* mtxA, void* block, u32 flagBits) {
 
     quad[0] = 0.0f;
     quad[1] = 0.0f;
-    quad[6] = 1.0f;
-    quad[7] = 1.0f;
-    quad[2] = 1.0f;
+    quad[6] = 256.0f;
+    quad[7] = 256.0f;
+    quad[2] = 256.0f;
     quad[3] = 0.0f;
     quad[4] = 0.0f;
-    quad[5] = 1.0f;
+    quad[5] = 256.0f;
     AddVec2iToQuad(quad, (f32(*)[4])mtxA, vec2i);
 
     buf = (SpriteRectBuf*)lbl_80366188;
