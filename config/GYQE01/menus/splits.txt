@@ -205,9 +205,6 @@ menus/text_53408.c:
 menus/records_flags.c:
 	.bss        start:0x0033FBF0 end:0x0033FBF8 align:4 common
 
-common_bss_33FBF8.s:
-	.bss        start:0x0033FBF8 end:0x0034009C align:4 common
-
 menus/dictionary.c:
 	.text       start:0x000549B4 end:0x000579B4
 	.rodata     start:0x00000A58 end:0x00000AB0
@@ -291,7 +288,7 @@ menus/rep_0F10.c:
 menus/challenge/challenge_map_hud.c:
 	.text       start:0x0008782C end:0x0008ACE0
 	.data       start:0x0002E9F8 end:0x0002F98C
-	.bss        start:0x0034009C end:0x00340140 align:4 common
+	.bss        start:0x0033FBF8 end:0x00340140 align:4 common
 
 menus/challenge/challenge_map_models.c:
 	.text       start:0x0008ACE0 end:0x0008ED4C
