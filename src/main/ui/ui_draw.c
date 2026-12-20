@@ -1395,9 +1395,9 @@ void fn_8000E2D4(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     angle = 0;
     center.x = 128 - rec->pivot.x;
     center.y = 128 - rec->pivot.y;
-    MultVecRound(mtx, &center, &verts[0]);
     pt.x = 128.0f + center.x;
     pt.y = 128.0f + center.y;
+    MultVecRound(mtx, &center, &verts[0]);
     colors[1] = block->colors[1].rgba;
     step = 0x10000 / block->discSegments;
     MultVecRound(mtx, &pt, &verts[1]);
