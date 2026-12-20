@@ -3,6 +3,8 @@
 Register numbers, stack slots, saved-register counts, and load or store order that differ from the target while the opcodes otherwise match.
 
 ## Index
+- A quaternion sample swaps the dot operands and the angle register → preserve the shared fraction only in Squad
+- An inlined sort moves one cursor to the wrong register → pass the local count by address
 - Statement, load, or store order differs from target → move one statement at a time
 - Same statements, different register numbers or stack slots → change local declaration order
 - Global or pointer local used in several places → measure cached local against direct access
@@ -59,6 +61,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Long sum adds its first term last → put the constant or pointer first in the sum
 - Strength-reduced walk pointer gets the lowest saved register, target gives it r31 → cast the scene local inside the loop
 - Equal call argument kept in a saved register across two calls, target recomputes it → give one copy other signedness
+- Two floating-point values swap registers in sibling cases → cache one operand inside the subtraction
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
@@ -307,3 +310,22 @@ seen: main/main/frontend/game_setup_screen
 ### Saved-register rotation from a long-lived cached local → read the global directly in one branch
 characterSelectBPress cached `Static_Stats_Tables.captainSelectedID[port]` in `cap` and used it again in a late branch, so `cap` lived across most of the function and pushed `port` out of r31. Reading the global directly in that branch shortened `cap`'s live range and fixed the whole rotation (98.67 to 99.67). When a rotation survives every declaration order, look for a cached value whose last use is far from its others.
 seen: menus/menus/character_select/character_select
+
+### Two floating-point values swap registers in sibling cases → cache one operand inside the subtraction
+In cases 5 and 7 of `fn_3_1000D8` and `fn_3_101CC4`, the target keeps the depth in f3 and the contact X coordinate in f4. Use `stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;`. Reuse `hitX` in the projection. A separate assignment to `hitX` leaves seven instruction differences per case. Compare each case independently. A candidate can fix one pair and move a different pair.
+
+Use the same pattern for a shared divisor. In `wallJumpInitialization`, store the apex coordinates first. Keep X in a block local. Assign the path distance inside the X division and use it again for Z. Keep the two quotients in locals on the left of the scale products. Reversing the multiply operands changes two `fmadds` instructions.
+seen: game/game/camera/camera_script, game/game/fielding/fielder
+
+### An inlined sort moves one cursor to the wrong register → pass the local count by address
+
+In `maybeTexOrSpriteRelated`, typed particle nodes fixed most differences. The sort cursor still used r22 instead of r26. A static inline sort with a count parameter moved the cursor to r26 but moved the count to r29. Pass the address of the caller's local count instead. The countdown then uses r21. Keep the live group count separate. Only the particle removal loop changes that field.
+
+### A quaternion sample swaps the dot operands and the angle register → preserve the shared fraction only in Squad
+
+In `DoQuatAnimation`, cache the target components in the dot product. Declare them in Y, W, Z, X order. Use the cached values for the opposite quaternion. Pass the local time by address so the terminal sample can reuse it for the angle. Keep a separate step in `Squad`. Its first two calls need the same time fraction. Share the arc calculation at the call site. A separate inline arc function changed 21 instructions in `Squad`.
+
+### Two scout flag counts trade registers in a loop → separate the byte input from the signed difference
+
+In `teamManagementGraphics_battingOrderScreen`, keep the required flag count as an s8 in the caller. Pass it and the tracking record to an inline helper. Copy the count to an s32 local, then subtract the signed achieved count. This keeps the required count in r19 and the difference in r26. Moving the subtraction into the caller changes the registers for the global addresses as well.
+seen: main/main/team_management/team_management_screens

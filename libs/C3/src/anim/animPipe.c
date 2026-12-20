@@ -47,43 +47,78 @@ static inline f32 sinF(f32 angle) {
     return sin(angle);
 }
 
-static inline void SlerpQuat(Quaternion* from, Quaternion* to, Quaternion* out, f32 time) {
-    f32 cosine = from->x * to->x + from->y * to->y + from->z * to->z + from->w * to->w;
-    f32 step;
-    f32 angle;
-    f32 reciprocal;
+static inline void BlendQuat(Quaternion* from, Quaternion* to, Quaternion* out, f32 first, f32 second) {
+    out->x = first * from->x + second * to->x;
+    out->y = first * from->y + second * to->y;
+    out->z = first * from->z + second * to->z;
+    out->w = first * from->w + second * to->w;
+}
+
+static inline void SlerpOpposite(Quaternion* from, Quaternion* out, f32 time, f32* step) {
     f32 first;
     f32 second;
 
+    *step = 1.5707964f * time;
+    first = sinF(1.5707964f - *step);
+    second = sinF(*step);
+    BlendQuat(from, out, out, first, second);
+}
+
+#define SLERP_ARC(from, to, out, cosine, time, step) do {                    \
+    f32 angle;                                                               \
+    f32 reciprocal;                                                          \
+    f32 first;                                                               \
+    f32 second;                                                              \
+    if (1.0f - (cosine) > 0.000001f) {                                       \
+        angle = (f32)acos(cosine);                                           \
+        (step) = (time) * angle;                                             \
+        reciprocal = 1.0f / sinF(angle);                                     \
+        first = reciprocal * sinF(angle - (step));                           \
+        second = reciprocal * sinF((step));                                  \
+    } else {                                                                 \
+        first = 1.0f - (time);                                               \
+        second = (time);                                                     \
+    }                                                                        \
+    BlendQuat((from), (to), (out), first, second);                           \
+} while (0)
+
+static inline void SlerpQuat(Quaternion* from, Quaternion* to, Quaternion* out, f32 time) {
+    f32 cosine = from->x * to->x + from->y * to->y + from->z * to->z + from->w * to->w;
+    f32 step;
+
     if (1.0f + cosine > 0.000001f) {
-        if (1.0f - cosine > 0.000001f) {
-            angle = (f32)acos(cosine);
-            step = time * angle;
-            reciprocal = 1.0f / sinF(angle);
-            first = reciprocal * sinF(angle - step);
-            second = reciprocal * sinF(step);
-        } else {
-            first = 1.0f - time;
-            second = time;
-        }
-        out->x = first * from->x + second * to->x;
-        out->y = first * from->y + second * to->y;
-        out->z = first * from->z + second * to->z;
-        out->w = first * from->w + second * to->w;
+        SLERP_ARC(from, to, out, cosine, time, step);
     } else {
         out->x = -to->y;
         out->y = to->x;
         out->z = -to->w;
         out->w = to->z;
-        step = 1.5707964f * time;
-        first = sinF(1.5707964f - step);
-        second = sinF(step);
-        out->x = first * from->x + second * out->x;
-        out->y = first * from->y + second * out->y;
-        out->z = first * from->z + second * out->z;
-        out->w = first * from->w + second * out->w;
+        SlerpOpposite(from, out, time, &step);
     }
 }
+
+/* The sampler consumes its time fraction. Squad still needs the fraction for its second pair. */
+static inline void SlerpTrackQuat(Quaternion* from, Quaternion* to, Quaternion* out, f32* time) {
+    f32 toY;
+    f32 toW;
+    f32 toZ;
+    f32 toX;
+    f32 cosine;
+
+    cosine = from->x * (toX = to->x) + from->y * (toY = to->y) +
+             from->z * (toZ = to->z) + from->w * (toW = to->w);
+    if (1.0f + cosine > 0.000001f) {
+        SLERP_ARC(from, to, out, cosine, *time, *time);
+    } else {
+        out->x = -toY;
+        out->y = toX;
+        out->z = -toW;
+        out->w = toZ;
+        SlerpOpposite(from, out, *time, time);
+    }
+}
+
+#undef SLERP_ARC
 
 void Squad(Quaternion* q0, Quaternion* a, Quaternion* b, Quaternion* q1, Quaternion* out, f32 t) {
     Quaternion tmp0;
@@ -218,9 +253,9 @@ static inline f32 BezierAxis(f32 from, f32 to, f32 outgoing, f32 incoming, f32 t
 static inline void BezierVec(f32* result, const f32* from, const f32* to, const f32* outgoing,
                              const f32* incoming, f32 time) {
     s32 axis;
+    f32 tripleSquare;
     f32 tripleTime;
     f32 cube;
-    f32 tripleSquare;
     f32 inverseTime;
     f32 square = time * time;
 
@@ -398,7 +433,7 @@ void DoScaleAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next, 
         result[1] = time * to[1] + inverseTime * from[1];
         result[2] = time * to[2] + inverseTime * from[2];
         if (pipe->currentTrack->animType & ANIM_TYPE_SCALE_QUAT) {
-            SlerpQuat(&fromQuat, &toQuat, &resultQuat, time);
+            SlerpTrackQuat(&fromQuat, &toQuat, &resultQuat, &time);
         }
         break;
     }
@@ -407,7 +442,7 @@ void DoScaleAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next, 
         GetData(type, next->interpolation, incoming, scale, 3);
         BezierVec(result, from, to, outgoing, incoming, time);
         if (pipe->currentTrack->animType & ANIM_TYPE_SCALE_QUAT) {
-            SlerpQuat(&fromQuat, &toQuat, &resultQuat, time);
+            SlerpTrackQuat(&fromQuat, &toQuat, &resultQuat, &time);
         }
         break;
     case ANIM_HERMITE:
@@ -419,7 +454,7 @@ void DoScaleAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next, 
         time = EaseTime(time, currentEase, nextEase);
         HermiteVec(result, from, to, outgoing, incoming, time);
         if (pipe->currentTrack->animType & ANIM_TYPE_SCALE_QUAT) {
-            SlerpQuat(&fromQuat, &toQuat, &resultQuat, time);
+            SlerpTrackQuat(&fromQuat, &toQuat, &resultQuat, &time);
         }
         break;
     default:
@@ -530,7 +565,7 @@ void DoQuatAnimation(struct ANIMPipe* pipe, KeyFrame* current, KeyFrame* next) {
         Squad(&from, &outgoing, &incoming, &to, &result, easedTime);
         break;
     case ANIM_SLERP:
-        SlerpQuat(&from, &to, &result, time);
+        SlerpTrackQuat(&from, &to, &result, &time);
         break;
     case ANIM_HOLD:
         result.x = from.x;

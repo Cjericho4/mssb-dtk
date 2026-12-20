@@ -39,8 +39,10 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - Return-only loop one blr too long, 4-byte blr symbol after it → the blr is its epilogue: delete the stub
 
 ### Target has `bne body; b end` for the second of two early-return tests → one `if (a || b) return;`
-Two separate `if (x == NULL) return;` statements compile to two `beq end`. The combined `if (set == NULL || set->entries == NULL) return;` keeps the shared return block: `beq end` for the first test, `bne body; b end` for the second (fn_80024FA4). The same pair before a `continue` in a loop is still merged to `beq` (minigameCharSelectUpdate, see unsolved.md).
-seen: main/main/model/actor_util
+Two separate `if (x == NULL) return;` statements compile to two `beq end`. The combined `if (set == NULL || set->entries == NULL) return;` keeps the shared return block: `beq end` for the first test, `bne body; b end` for the second (fn_80024FA4).
+
+For a loop, check the branch to the increment separately. A plain `continue` after the combined guard gives one `beq next` in minigameCharSelectUpdate (99.93%). A ternary that records the confirmation flag before the `continue` keeps `bne body; b next` (100%). The compiler removes the assignment itself. Several ternaries give the same bytes. The extra jump identifies the block, but cannot identify the original expression.
+seen: main/main/model/actor_util, game/game/minigame/minigame_framework
 
 ### Switch case bodies out of order → write case bodies in the target's jump-table order
 MWCC emits switch case bodies in source-text order, not case-value order. The jump table still dispatches by value, so the labels can be reordered. Read the physical order from the table: each `.4byte fn+0xNN` reloc in the unit's data gives one case body's offset. Reordering moved one switch from 58.38% to 94.50% and another from 47% to 91%, with no logic change.
@@ -84,6 +86,7 @@ seen: main/main/movie/movie, game/game/fielding/fielder, game/game/baserunning/r
 An empty `case N: break;` changes the compare tree. Empty labels for skipped values force a linear compare chain, while a sparse set (real cases plus the boundary) gives a jump table. Listing every intermediate value turned a jump table into a chain. Cases 0 to 7 with empty breaks for 1, 3, 4 and 0x25 matched a 15-function group.
 An extra leaf hurts: the target had 6 as the only label between 5 and 0x25, so an extra `case 7:` cost two functions. Removing it took both from 98.89% to 100%. An empty `case 0x25: break;` at the end of a switch is dropped, so group it with the other no-op labels. Root of a unit switch was wrong without empty `case 4`. A stray empty `case 3:` beside `case 1:` added one compare to the tree; dropping it took fn_2_34F6C from 95.62% to 100%.
 In `fn_2_978`, keep separate breaks for 2 and 8. Let 3 through 6 take the default. All six reach the same store. Grouping 2 through 6 generates a comparison tree. Check both ten-entry tables after the roster descriptor at `.data+0xC8`. The inlined copy in `fn_2_794` uses `0xD8` and `fn_2_978` uses `0x100`.
+In `decideScoutFlagMission`, the compare against 6 marks the end of a range. Group cases 1 through 5 under one `break`. Let 6 and 7 take the default. This emits `cmpwi r0,6`, `bge`, then `b`. Both branches reach the same return. Grouping 6 and 7 instead removes the compare. Case 6 alone emits `beq`.
 seen: menus/menus/menu_boot, menus/menus/challenge/challenge_board, menus/menus/records_screen (former text_5E84C and text_636A4), menus/text_35EC0, menus/text_33E70, and 4 more
 
 ### Target repeats a block in each arm → copy the block into each arm

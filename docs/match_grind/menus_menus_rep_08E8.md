@@ -1,20 +1,14 @@
-# menus/menus/rep_08E8  (.text 99.68%, 43/45 functions matched)
+# menus/menus/rep_08E8  (.text 99.98%, 44/45 functions matched)
 
 | function | status | pct | what is left |
 | --- | --- | ---: | --- |
-| fn_2_4AB1C | pending | 89.03 | The unused score clamps disappear. |
 | fn_2_49F7C | pending | 98.28 | Unreachable blr after the loop preheader. |
 
 ## fn_2_4AB1C
-dead ends:
-- Plain `s32` locals, a static inline clamp helper, an empty inline sink, an `if (debug)` dead call, a local array: all removed by the compiler (88.95 diff view).
-- `volatile` locals keep the clamps but add stack stores.
-- Removed outright (88.95): `(void)x`, bare `x;`, self-assign, empty `if`/`switch`, `if (x != x)` and `if (load != load)` around a call, `s32 dbg = 0; if (dbg) OSReport(...)`, dead `&x` pointers, `s16`/`u16`/`int`/`register` locals, ternary clamps, inline clamps called with the result discarded (multi-return, else-if, ternary, `s32 *` out-param), empty helpers defined before or after the caller (static, static inline, plain: all auto-inlined), uses in a later unrolled loop, dead stores to a local struct or s16 array.
-- Kept but with extra code: zero-trip `for` (92.05, loop residue), `for (i = score0; i < score1; i++) {}` (95.46, ctr loop), dead stores folded into a real field (86.93).
-- `s32 score[2]` filled and clamped (`if/else if` or ternary) in `for (i = 0; i < 2; i++)`: 95.83. Unrolling keeps the loads and compares but drops the `li` clamp values, and it clamps team 1 below 0, which the target does not. Not kept: the target's asymmetric clamp rules out a loop. Fill loop with clamp outside: 88.95; variable index outside a loop: stack stores (94.12).
-- Diagnosis only (removed): `#pragma opt_dead_assignments off` gives 96.55, so the target's clamps are dead assignments that survived; `opt_dead_code off` changes nothing.
-- The target puts team 1 in r4 rather than the free r3, so in the original its value seems to stay live past `lis r3, lbl_2_bss_1A824C@ha`: some use survived register allocation and was removed after it.
-next: find a use of both values that survives IRO and register allocation but emits no code (for example a compare the backend folds after allocation, see loops.md "Target repeats an identical compare"); otherwise park it.
+
+Status: complete
+
+Open question: The target reads the two totals and clamps them to 99. Only the first total has a lower bound check. The final use of the totals is unknown. The local loop tests the cap in reverse team order. MWCC removes the loop. Several different tests give identical output, so do not infer a scoring rule from the loop.
 
 ## fn_2_49F7C
 
