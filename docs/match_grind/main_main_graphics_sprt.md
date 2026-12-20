@@ -1,18 +1,10 @@
-# main/main/graphics/sprt  (.text 95.57%, 19/23 functions matched)
+# main/main/graphics/sprt  (.text 95.80%, 20/23 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| AllocateSprite | pending | 98.30 | The layer index and both bounds use different saved registers. |
 | DrawSprite | pending | 94.53 | Retail compares vertex positions after the state updates. |
 | fn_800B251C | pending | 92.91 | The compiler forms the pool member addresses in a different order. |
 | fn_800B2854 | pending | 74.57 | The compiler hoists the projection column selection out of the layer loop. |
-
-## AllocateSprite
-worked:
-- Round the size before assigning the remaining byte count. Use GDCurrentDL for both banks.
-dead ends:
-- Local order alone does not fix the rotation. Moving the entire grow loop into an inline helper leaves a call.
-next: Check each memory move separately. The target keeps the layer index in r25 and the search bounds in r31 and r30.
 
 ## DrawSprite
 worked:

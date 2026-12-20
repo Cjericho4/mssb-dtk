@@ -164,19 +164,20 @@ void fn_800B0D38(s32 index, s32 mode) {
     }
 }
 
-s32 AllocateSprite(s32 index, s32 size) {
-    u8* flushEnd;
-    u8* src;
+s32 AllocateSprite(s32 indexArg, s32 size) {
     s32 amount;
-    s32 need;
+    s32 i;
+    u8* src;
+    u8* dst;
     s32 lo;
     s32 hi;
-    u8* flushStart;
-    s32 last;
-    s32 avail;
     s32 moved;
-    s32 i;
-    u8* dst;
+    s32 last;
+    u8* flushStart;
+    s32 index = indexArg;
+    s32 avail;
+    u8* flushEnd;
+    s32 need;
 
     if (size <= 0) {
         return 0;
