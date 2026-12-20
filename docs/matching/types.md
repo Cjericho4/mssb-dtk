@@ -38,6 +38,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - u64 field read as f32 calls __cvt routines, or a u64 argument → raw f32 pointer read, or a u64 parameter
 - Sign-bit or negative test (< 0, >= 0, >> 31) → write the test the target shows, since the spellings are not interchangeable
 - Field read again after a store, or a global read in each test → re-read the struct field at each use
+- Byte copies match but one load or store is scheduled a slot off → check the signedness of the destination field
 - Table or array read signed by the target → type the table s8, or read it through an s8 row
 - Sentinel compare on an unsigned value (-1, 0xFF, 0xFFFF) → compare the target's immediate form, and return BOOL
 - Signed value compared with an unsigned frame, global or threshold → keep the threshold signed, or sign-extend the stored value
@@ -240,3 +241,7 @@ seen: main/main/text/text
 ### Value assigned once is folded into its later use and swaps the divides → give the variable two assignments
 DrawText computes `col = cell % 46; t = cell / 46 * h; s = col * w;` in three blocks. With `col` local to a block (one assignment) MWCC moves the `%` past the next statement into `s`. One function-scope `u16 col` assigned in all three blocks is not folded.
 seen: main/main/text/text
+
+### Byte copies match but one load or store is scheduled a slot off → check the signedness of the destination field
+A u8 to s8 copy emits the same lbz/stb as u8 to u8, but the implicit conversion changes MWCC's scheduling. Two settings setters in challenge_results kept one lis or one stb a slot off through every statement order; declaring GameInitVariables.bJMatchRelated s8 (it is copied from a u8) took both from 96.69 and 94.70 to 100 and changed no other function in the project. An `(s8)` cast on any one byte copy in the block had the same effect, which pointed at a field type.
+seen: menus/menus/challenge/challenge_results

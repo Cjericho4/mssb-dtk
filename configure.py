@@ -997,7 +997,7 @@ config.libs = [
             Object(NonMatching, "menus/rep_08E8.c"),
             Object(Matching, "menus/rep_09B8.c"),
             Object(Matching, "menus/rep_0A08.c"),
-            Object(NonMatching, "menus/challenge/challenge_results.c"),
+            Object(Matching, "menus/challenge/challenge_results.c"),
             Object(Matching, "menus/challenge/challenge_message.c"),
             Object(Matching, "menus/text_50898.c"),
             Object(Matching, "menus/text_53408.c"),

@@ -17,7 +17,9 @@ worked:
 - findChargeSlot as `int i = 1; do { ... } while (i-- != 0);`.
 - fn_3_C11CC auto-inlines into this loop through the extern struct view `hugeAnimStruct.actors[i]`.
 - In chargeEffect_end, the effect id as a ternary in the call (five spellings), as an if/else around two calls, or with the call before the slot store: fn_3_C0854 77.80 to 91.05 and chargeEffect_end itself 85.11 to 93.93. The id assigned to slot, actorIndex or immediate before the call: same code. getChargeEffectId as an if/else, with two returns or reusing its parameter: C0854 85.74, C1004 90.53, chargeEffect_end 87.23.
-next: check the actor lookup type. Effect ID locals and changes to the inlined slot release do not fix the register rotation.
+- getChargeEffectId return type u8/u32, local u32/s32, parameter s32: no change; parameter u32 or s16: C0854 98.56/93.39 and regresses chargeEffect_end.
+- loop forms: `s16`/`int actorIndex` local before the test (99.47/98.56), `ChargeSlot* s` local (98.83), do/while, s32 i: no change.
+next: check the actor lookup type. Effect ID locals and changes to the inlined slot release do not fix the register rotation. decomp-permuter 15 min at -j 2 (chargeEffect_end made static inline in base.c, base 75): no candidate below base. Neither chargeTex_setRowColor parameter types (u32/s32 row, s8 or int colours) nor s32 in findChargeSlot help. needs a fresh reader.
 
 ## fn_3_C1004
 dead ends:
@@ -26,7 +28,11 @@ dead ends:
 - `i = (row + 2) * 16` for the second half in fn_3_C0D10: this function rose 1.23, but fn_3_C0D10 fell 10.66 (rejected).
 worked:
 - fn_3_C0D10 second half uses `int j = i + 0x20;` for the byte stores and copy source only, with destinations still `i + 0x22`, `i + 0x24`, `i + 0x28`: 93.18 to 99.65.
-next: caller-side changes: precompute `node->alpha * node->timer / 10` into a local, and `u8* color = chargeColor[slot]`.
+- caller-side locals: `u8`/`int alpha` local and `int row = slot`: no change; `u8* color = chargeColor[slot]`: 88.63.
+- chargeTex_setRowColor first-half spellings (`1 + row`, `(chargeTexData + 1)[row]`, pointer form, `row + 0`): identical code; storing r before a or a `u8* p` row pointer breaks chargeTex_setRowColor itself.
+- match_sweep plain: nothing.
+- decomp-permuter, 15 min at -j 2 (chargeTex_setRowColor made static inline in base.c, base 100): no candidate below base.
+next: the swap is between row*16 and &chargeTexData[1] inside the inlined chargeTex_setRowColor, and applyChargeAnimationEffect has the same swap; a body change that keeps chargeTex_setRowColor at 100 and fixes both is the lead. needs a fresh reader.
 
 ## applyChargeAnimationEffect
 dead ends:
@@ -42,7 +48,11 @@ worked:
 - fn_3_C0D10 inline: `row *= 16;` reusing the parameter instead of `int i = row * 16;`: 96.40 to 97.45.
 - fn_3_C0D10 second-half body as in fn_3_C1004 above: 86.84 to 91.89.
 - Config data labels split at object boundaries (see lessons): 91.89 to 92.00.
-next: check the declaration of fn_80027674 against its owner. Explicit charge slot and position pointers match the branch but move the saved registers.
+- the effect-id ternary as `slot < 1`, `slot > 0`, `!slot`, `slot >= 1`, `slot != 1`, `(u8)` arms or a `(u8)` cast, nested, `0x18 - 1`, int/u8 locals as arms, expression-inline helpers (`return slot == 0 ? 0x18 : 0x17;`): all branchless (91.25-97.45). MWCC turns every if/else diamond of two adjacent constants into cntlzw or subfic; only the if-without-else triangle in getChargeEffectId keeps the branch.
+- the triangle helper as the last argument (90.91), as a non-inline static helper defined after use (90.91): branch hoisted before all arguments.
+- static inline wrappers around fn_80027674 taking (origin, pos, [params,] scale, slot), (entry, params, scale, slot) or (slot, params), with or without the burstTimer store inside: 93.99-95.79. In the best (95.79) the float argument is computed before the branch as in the target, but the three pointer arguments are rematerialised after the join.
+- `getBurstScale()` inline for the float argument plus getChargeEffectId: 95.79, same shape.
+next: the target evaluates all five arguments in order and branches only for the last (li 0x18; beq; li 0x17; clrlwi), so the last argument is a triangle whose earlier arguments were already in r3-r5; find a construct that keeps the pointer arguments in registers across the branch. Check the declaration of fn_80027674 against its owner. needs a fresh reader.
 
 ## Open questions
 - Effect ids 0x17 and 0x18 are raw literals in calls to fn_80027674 and fn_80027918. No enum was checked.
