@@ -1069,13 +1069,12 @@ done:
 // .text:0x0000CE44 size:0x1168 mapped:0x8064BED8
 void characterSelectBPress(s32 port) {
     s32 used = 0;
-    u32 pad = port;
     s8 freeCount = 0;
     s32 cap;
     s32 i;
     s32 c;
     s32 t;
-    s32 cursor;
+    s32 prev;
     s32 slot;
     E(s8, CHAR_ID) id;
 
@@ -1088,8 +1087,8 @@ void characterSelectBPress(s32 port) {
         updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_TOGGLE_GRID);
     } else {
         cap = Static_Stats_Tables.captainSelectedID[port];
-        for (i = 0; i < 9; i++) {
-            if (cursorPositions.roster.rosterCharID[port][i] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[port][i] != NUM_CHOOSABLE_CHARACTERS && cursorPositions.roster.rosterCharID[port][i] != cap) {
+        for (t = 0; t < 9; t++) {
+            if (cursorPositions.roster.rosterCharID[port][t] != CHAR_ID_NONE && cursorPositions.roster.rosterCharID[port][t] != NUM_CHOOSABLE_CHARACTERS && cursorPositions.roster.rosterCharID[port][t] != cap) {
                 used++;
             }
         }
@@ -1104,7 +1103,7 @@ void characterSelectBPress(s32 port) {
                 return;
             }
         }
-        cssWork.lineupCursorPrev[pad] = cssWork.lineupCursor[port];
+        cssWork.lineupCursorPrev[port] = cssWork.lineupCursor[port];
         if (used == 0) {
             cssWork.rosterComplete[port] = FALSE;
             if (cssWork.lineupCursor[port] == CSS_LINEUP_CURSOR_DONE) {
@@ -1127,7 +1126,7 @@ void characterSelectBPress(s32 port) {
             if (cssWork.lineupCursor[port] != CSS_LINEUP_CURSOR_DONE && cssWork.lineupCursor[port] != CSS_LINEUP_CURSOR_RANDOM && used != 0) {
                 fn_2_4970(port, cap);
             } else if (cssWork.lineupCursor[port] == CSS_LINEUP_CURSOR_DONE) {
-                cssWork.lineupCursorPrev[pad] = cssWork.lineupCursor[port];
+                cssWork.lineupCursorPrev[port] = cssWork.lineupCursor[port];
                 cssWork.lineupCursor[port]--;
                 if (cap == cursorPositions.roster.rosterCharID[port][8]) {
                     cssWork.lineupCursor[port]--;
@@ -1156,7 +1155,7 @@ void characterSelectBPress(s32 port) {
                     }
                     fn_2_EC54(port);
                 } else {
-                    cssWork.lineupCursorPrev[pad] = cssWork.lineupCursor[port];
+                    cssWork.lineupCursorPrev[port] = cssWork.lineupCursor[port];
                     cssWork.lineupCursor[port] = 8;
                     if (cap == cursorPositions.roster.rosterCharID[port][8]) {
                         cssWork.lineupCursor[port]--;
@@ -1202,18 +1201,16 @@ void characterSelectBPress(s32 port) {
                     fn_2_EC54(port);
                     return;
                 }
-                cursor = cssWork.lineupCursor[port];
                 for (i = 0; i < 9; i++) {
-                    if (cursorPositions.roster.signedPositionSwapMapping[port][i] == cursor) {
+                    if (cursorPositions.roster.signedPositionSwapMapping[port][i] == cssWork.lineupCursor[port]) {
                         slot = i;
                     }
                 }
-                cssWork.lineupCursor[port] = cursor;
                 if (cursorPositions.roster.rosterCharID[port][slot] == cap) {
                     sndFXStartEx(0x1BA, lbl_800EFBA4[3], 0x3F, 0);
                     return;
                 }
-                cssWork.lineupCursorPrev[pad] = cssWork.lineupCursor[port];
+                cssWork.lineupCursorPrev[port] = cssWork.lineupCursor[port];
                 cssWork.lineupCursor[port]--;
                 if (cssWork.lineupCursor[port] < 0) {
                     cssWork.lineupCursor[port] = 8;
@@ -1224,8 +1221,9 @@ void characterSelectBPress(s32 port) {
                         cssWork.lineupCursor[port] = 8;
                     }
                 }
+                prev = cssWork.lineupCursorPrev[port];
                 for (i = 0; i < 9; i++) {
-                    if (cursorPositions.roster.signedPositionSwapMapping[port][i] == cssWork.lineupCursorPrev[pad]) {
+                    if (cursorPositions.roster.signedPositionSwapMapping[port][i] == prev) {
                         slot = i;
                     }
                 }
@@ -1234,10 +1232,10 @@ void characterSelectBPress(s32 port) {
                     addOrRemoveCharacterToTeam(port, cursorPositions.roster.rosterCharID[port][slot], FALSE);
                     addRemoveCharVariantRelated(port, cursorPositions.roster.rosterCharID[port][slot], FALSE);
                     id = cursorPositions.roster.rosterCharID[port][slot];
+                    Static_Stats_Tables.charOnCharacterGridSelected[id] = FALSE;
                     cursorPositions.roster.chemWCaptain[port][slot] = 0;
                     cursorPositions.roster.rosterCharID[port][slot] = CHAR_ID_NONE;
                     cssWork._3D[0] = 0;
-                    Static_Stats_Tables.charOnCharacterGridSelected[id] = FALSE;
                     cursorPositions.roster.rosterSpotFilledInd[port][slot] = FALSE;
                     cssWork.rosterComplete[port] = FALSE;
                 }
@@ -1249,9 +1247,9 @@ void characterSelectBPress(s32 port) {
                     cursorSndFx(0x200);
                     return;
                 } else if (used != 0) {
-                    cssWork.lineupCursorPrev[pad] = cssWork.lineupCursor[port];
+                    cssWork.lineupCursorPrev[port] = cssWork.lineupCursor[port];
                     cssWork.lineupCursor[port] = 8;
-                    if (cap == cursorPositions.roster.rosterCharID[port][8]) {
+                    if (Static_Stats_Tables.captainSelectedID[port] == cursorPositions.roster.rosterCharID[port][8]) {
                         cssWork.lineupCursor[port]--;
                     }
                     updateCharacterSelectProcessCode(port, CHAR_SELECT_PROCESS_CSS_CURSOR_BACK_FROM_DONE);

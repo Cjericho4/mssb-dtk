@@ -1,10 +1,9 @@
-# menus/menus/character_select/character_select  (.text 99.69%, 65/67 functions matched)
+# menus/menus/character_select/character_select  (.text 99.8%, 66/67 functions matched)
 The roster copy, character controls, class selection and variant paths use the menu and roster types. See the verification notes below.
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | fn_2_C7DC | pending | 93.63 | retry-label form committed; store order and one shared zero-extension left |
-| characterSelectBPress | pending | 97.27 | Keep the previous cursor address live |
 
 ## cssUnloadScreen
 Use the same roster helpers as the standalone code. The retail routine tests the music state first. It then waits for each file load in turn. Only resume the saved teams when the Challenge flag at +0x4445 is set. The other path selects the opponent and copies the saved lineup. The target loads superstarUnlocked[0xE4] after both stores at +0x4445 and +0xCFA1.
@@ -34,12 +33,6 @@ The exit timer is signed. Clear the four completion flags and challengeMusicRest
 Keep cases 1 and 2 separate. Read controllerInputs.newInput. Keep the 8-byte state area at .bss 0x3A0. A single u8 places the following array four bytes early. Check the object symbols with readelf -sW. The handedness array starts at 0x3A8. The next four bytes start at 0x3E0. The two rows of nine saved character IDs start at 0x3E4. The remaining 0x350 bytes start at 0x408.
 
 Compare the storage with nlopez99/mssb-decomp commits 10f1a9c08, 6bf82b40f, a3cac945e and 10cd89125. See commits 094f09f9c, ec07e4a93 and 15c6c7e31 for the menu fields.
-
-## characterSelectBPress
-Keep fn_2_EC54 inline. Its two nested loops remove four extra calls. Read the low byte of the BOOL from cssChallengeLocked before testing bit 0. See the lock check in nlopez99/mssb-decomp commit dcd7a6da1. The retail code uses a full register for the slot and masks the low byte in fn_2_C698. The position map must contain each position once. Retail assumes the position exists, so `slot` is left uninitialized (initialising it to zero added a register: 97.18%). The target keeps the previous cursor address live through the removal path.
-Retail computes port*4 once (r6) for captainSelectedID, lineupCursor and lineupCursorPrev, keeps &lineupCursorPrev[port] in r7 (stwu) and reads it again in the 2-player removal path; port is in r31 and the capSelectState+0x2E base (shared by the inlined fn_2_EC54) in r18. Ours puts that base in r31 and shifts every saved register by one.
-dead ends: `pad` replaced by `port` 95.10 (the CSE comes back but registers shift); `s32 *prev = &cssWork.lineupCursorPrev[port]` at declaration 90.40, at first use 91.46, from pad 92.36. Scoped pragma probes (opt_propagation, opt_common_subs, opt_lifetimes, opt_loop_invariants, opt_strength_reduction, opt_dead_code, opt_dead_assignments, peephole, scheduling, optimization_level 2/3, unroll, global_optimizer, inline_depth(0)) on characterSelectBPress and fn_2_C7DC: none raises either.
-permuter note: base.c differs from the real build by 5 instructions even with cssChallengeLocked, fn_2_EC54, fn_2_EC34 and fn_2_C698 kept, so a run would mislead.
 
 ## cssRandomFillRoster
 Use an s32 team for the roster index. Use `(u32)port ^ 1` for the other port. The unsigned expression keeps the input byte live until the logo and process calls.
