@@ -3,7 +3,7 @@ The roster copy, character controls, class selection and variant paths use the m
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_2_C7DC | pending | 93.63 | retry-label form committed; store order and one shared zero-extension left |
+| fn_2_C7DC | pending | 93.73 | cmpw operand order, slot-0 mulli schedule, random-path store order and registers |
 
 ## cssUnloadScreen
 Use the same roster helpers as the standalone code. The retail routine tests the music state first. It then waits for each file load in turn. Only resume the saved teams when the Challenge flag at +0x4445 is set. The other path selects the opponent and copies the saved lineup. The target loads superstarUnlocked[0xE4] after both stores at +0x4445 and +0xCFA1.
@@ -13,15 +13,12 @@ The character select tables occupy .data 0x720 through 0xFFF. The 4 bytes at 0x7
 Adapted the table layout and unload sequence from nlopez99/mssb-decomp commits 094f09f9c and ec07e4a93.
 
 ## fn_2_C7DC
-The two lineup arrays have a 0x24-byte team stride. Each entry has a roster slot at +0, batting order at +1 and fielding position at +2. The captain and random picks use different store orders. Set the character ID first on both paths.
-
-The retail duplicate check branches directly to the slot test. The structured loop uses a common test after the scan. A retry label scores 93.63% with the separate stores and is now committed (match.md allows retry loops). A flag and a separate scan helper both add branches.
-
-Retry-label form (committed; fn_2_A1A0 and fn_2_9F70 use the same retry label): `retry:` above the slot-0 test, the duplicate scan does `goto retry`, no do/while. It gives the exact loop (ctr only, no j test) and hoists the three table addresses above the slot test as in retail: 90.96 -> 93.60.
-On the retry form, still different: (1) the first duplicate compare is `cmpw r3, r0` where retail has `cmpw r0, r3`; swapping either operand order changes nothing. (2) The random-path stores: retail emits lineUp.bo, lineUp.rs, lbl.bo, lbl.rs, lineUp.fp, CharID, lbl.fp, and shares one zero-extension of slot between the inMemRoster index and the inlined fn_2_C698 (ours does it twice).
-dead ends on the retry form: 13 store orders and chain shapes (separate, rs=bo, four-way chains, CharID moved, fp chained) 87.5-93.6; casts on the inMemRoster slot index; fn_2_C698 taking s32 idx (drops fn_2_C698 to 95.11 and 9 others); the permuter's best (fp chain passed to fn_2_C698) scored 93.48 in the real build.
-permuter note: the permuter build does not reproduce the real one here: base.c makes fn_2_C698 static inline, which drops a clrlwi that the auto-inlined call keeps, so its scores do not carry over.
-Compare the first cmpw operands and the order of the indexed stores. See nlopez99/mssb-decomp 094f09f9c and cd5acd9fc for the layouts and a300f23c1, 8f18c86c7 and a1a8e1fa3 for the stores.
+The two lineup arrays have a 0x24-byte team stride. Each entry has a roster slot at +0, batting order at +1 and fielding position at +2. Set the character ID first on both paths. The retry label (`retry:` above the slot-0 test, `goto retry` from the duplicate scan) gives the exact loop and hoists the three table addresses as in retail. The duplicate scan is a nested `for (k = 0; k < 2; k++)` over both rosters, as in fn_2_A1A0; it fixes the scan's pointer register (93.63 -> 93.73).
+Still different: (1) both duplicate compares are `cmpw r3, r0` where retail has `cmpw r0, r3`; operand order, `int`/`u32`/enum types for pick and casts don't change it. (2) The slot-0 path schedules `mulli r0, r31, 0xa0` one store early, so the captain load lands in r7, not r6. (3) The random path's stores: retail emits lu.bo, lu.rs, lbl.bo, lbl.rs, lu.fp, CharID, lbl.fp, with team in r0, slot in r11 and slot*4 in r12. The zero-extension of slot is already shared with the inlined fn_2_C698.
+`lu.rs = lu.bo = slot; lbl.rs = lbl.bo = slot; lu.fp = slot; CharID = pick; lbl.fp = slot;` gives the exact retail store order, but slot*4 then needs a saved register (r26) and the volatile registers shift: 87.7.
+dead ends: every order of the seven random-path stores as separate statements; every per-table chain form (bo/rs separate, rs=bo, bo=rs) with fp separate or cross-chained and CharID at every position (256 variants, none above 93.70); cross-table chains per field in every field order; an inline helper filling one LineUpInfo for both tables; pointers to the team rows (`LineUpInfo *a = lineUpInfoStruct[team]`) in three store forms, best 91.34; all 120 orders of the slot-0 statements. A duplicated `lbl.fp = slot` store first scores 95.68 (it moves the lbl address computation first); not usable.
+permuter: 30 minutes with the whole unit kept (local copy of decomp-permuter with extract_fn's body stripping disabled, objdump filtered to the function); best usable change was the k-loop.
+next: needs a fresh reader. The retail order looks like the chain form above with less register pressure; look for what frees one volatile register there (an address formed once and reused), or a different source shape for the whole tail, such as the inlined fn_2_C698 taking its row pointers from the caller.
 
 ## cssResetRosterStruct
 The saved position is signed in the comparison with slot 0. The target reads the resume flag once per team. Use TEAM_MANAGEMENT_LOCAL_VIEW. The full 0x24C98-byte declaration lets MWCC move that load above the team loop. The menu reads only through +0xCFA1. The same view keeps the store order in cssUnloadScreen, cssChangeScreens and cssTransitionToNewScreen_maybe.

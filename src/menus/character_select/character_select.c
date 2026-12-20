@@ -1354,6 +1354,7 @@ void fn_2_CA60(u8 slot, u8 team) {
 void fn_2_C7DC(u8 slot, u8 team) {
     s32 pick;
     s32 j;
+    s32 k;
 
 retry:
     if (slot == 0) {
@@ -1370,8 +1371,10 @@ retry:
     } while (Static_Stats_Tables.charOnCharacterGridSelected[characterIconsOnCSS[pick]] != FALSE);
 
     for (j = 0; j < slot; j++) {
-        if (inMemRoster[0][j].stats.CharID == pick || inMemRoster[1][j].stats.CharID == pick) {
-            goto retry;
+        for (k = 0; k < 2; k++) {
+            if (inMemRoster[k][j].stats.CharID == pick) {
+                goto retry;
+            }
         }
     }
 
