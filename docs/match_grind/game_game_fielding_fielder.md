@@ -3,7 +3,7 @@
 | function | status | pct | what is left |
 |---|---|---|---|
 | selectFieldersForShallowPopUp | pending | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
-| wallJumpInitialization | pending | 99.90 | FPR colouring in the apex block: X/dist ratio and c12 swapped (fmadds operand order), ballY/ballZ/2.0 shifted |
+| wallJumpInitialization | pending | 99.91 | FPR colouring in the apex block: fmadds operand order now right; dist, ballZ, 2.0 and the Z ratio coloured differently |
 
 ## selectFieldersForShallowPopUp
 dead ends:
@@ -68,8 +68,19 @@ worked:
   stores, ball locals as a Vec, dx/dz reused for ballX/ballZ: all compile to the same operand order or worse.
   MWCC orders fmadds operands itself, so the ratio vs c12 order comes from vreg numbering, not the source order.
 - probe: c12 in the backtrack changed to [11]: apex order unchanged, so the apex c12 is not a CSE of the backtrack load
-next: apex block only. The target colours the X/dist ratio last (f5) and the c12 reload low (f1); look for what makes
-  the ratio a later vreg (the hack `ballX = path[idx].dist` matters, so local reuse does).
+- ratio held in a local that already has another assignment (normOffX = ballX / dist; dist = ballZ / dist), not
+  copy-propagated: both fmadds now take the ratio first and c12 in f1, as in the target: 99.90 -> 99.91. A fresh
+  local (dirX/dirZ, any declaration spot) is propagated away (99.88). Probe: c12 is first even when each fmadds
+  loads its own constant, so the order follows variable vs temporary, not CSE.
+- all 140 (ratioX holder, ratioZ holder) pairs over the function's float locals: normOffX/dist best (99.91);
+  then Z read into dx/dz/limit/hitboxZ, dist read into any other local, ratioZ in dx/dz/normOffZ/limit/
+  magnitude/ballX/ballY: 99.78-99.91; declaration order of normOffX before ballX or at the top: 99.88
+- c12 in a local (limit) at five spots, ratio from direct path reads (with/without ball locals, 16 splits):
+  no gain; helpers (addScaled pointer, projectOut, pushApexOut, wallJumpReach getter, ratio()): 99.88-99.90
+- decomp-permuter on the 99.91 base (score 60), 5,300 iterations: nothing
+next: apex block only. With the ratio in a reused local, what is left: target dist f4, ballZ f0, 2.0 f2, Z ratio f3
+  (ours f2, f4, f0, f2; the Z ratio shares dist's register because it reuses that local). Look for which local the
+  original reused for the Z ratio and for ballZ/dist, with the variable-vs-temporary rule above.
 
 ## Open questions
 - Identify the standingStillInd and clamberStatus values used by updateFielderDirectionFacing. The field types are bytes.

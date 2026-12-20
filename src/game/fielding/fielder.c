@@ -15057,8 +15057,10 @@ int wallJumpInitialization(int fielderIndex) {
     fielder->wallJumpApexY = ballY - 2.0f;
     fielder->wallJumpApexZ = ballZ;
 
-    fielder->wallJumpApexX = (ballX / dist) * fielderActionConstants[12] + fielder->wallJumpApexX;
-    fielder->wallJumpApexZ = (ballZ / dist) * fielderActionConstants[12] + fielder->wallJumpApexZ;
+    normOffX = ballX / dist;
+    dist = ballZ / dist;
+    fielder->wallJumpApexX = normOffX * fielderActionConstants[12] + fielder->wallJumpApexX;
+    fielder->wallJumpApexZ = dist * fielderActionConstants[12] + fielder->wallJumpApexZ;
 
     dx = fielder->wallActionLocationX - fielder->pos.x;
     dz = fielder->wallactionLocationZ - fielder->pos.z;
