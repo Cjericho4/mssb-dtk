@@ -445,7 +445,7 @@ void fn_80055798(MenuScene *scene, int port) {
             for (i = 0; i < 3; i++) {
                 setupRecord(scene, i + 0x20)->playMode = UI_PLAY_FORWARD;
             }
-            if (*(u8 *)((u8 *)&g_d_GameSettings + 6) != 2 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
+            if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
                 setupRecord(scene, 87)->frame = 30 << 16;
                 setupRecord(scene, 87)->playMode = UI_PLAY_BACKWARD;
             }
@@ -514,7 +514,7 @@ void fn_800559EC(void) {
                 setupRecord((MenuScene*)item, 0x17)->playMode = UI_PLAY_BACKWARD;
                 setupRecord((MenuScene*)item, 0x1C)->playMode = UI_PLAY_BACKWARD;
                 if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
-                    setupRecord((MenuScene*)item, 0x57)->frame = 0x140000;
+                    setupRecord((MenuScene*)item, 0x57)->frame = 20 << 16;
                     setupRecord((MenuScene*)item, 0x57)->playMode = UI_PLAY_FORWARD;
                 }
                 makeCursorUnmovable(port);
@@ -571,11 +571,11 @@ void fn_800559EC(void) {
                 setupRecord((MenuScene*)item, 0x2A)->playMode = UI_PLAY_BACKWARD;
                 setupRecord((MenuScene*)item, 11)->flags |= UI_FLAG_VISIBLE;
                 setupRecord((MenuScene*)item, 11)->playMode = UI_PLAY_FORWARD;
-                rowRecord((MenuScene*)item, (s8)sel, 0x2B)->frame = 0xA0000;
+                rowRecord((MenuScene*)item, (s8)sel, 0x2B)->frame = 10 << 16;
                 rowRecord((MenuScene*)item, (s8)sel, 0x2B)->playMode = UI_PLAY_BACKWARD;
                 rowRecord((MenuScene*)item, (s8)sel * 2, 0x3F)->playMode = UI_PLAY_BACKWARD;
                 if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
-                    rowRecord((MenuScene*)item, (s8)sel2, 0x2F)->frame = 0xA0000;
+                    rowRecord((MenuScene*)item, (s8)sel2, 0x2F)->frame = 10 << 16;
                     rowRecord((MenuScene*)item, (s8)sel2, 0x2F)->playMode = UI_PLAY_BACKWARD;
                     rowRecord((MenuScene*)item, (s8)sel2 * 2, 0x40)->playMode = UI_PLAY_BACKWARD;
                 }
@@ -603,7 +603,7 @@ void fn_800559EC(void) {
             if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_START) {
                 setupRecord((MenuScene*)item, 0)->playMode = UI_PLAY_BACKWARD;
                 setupRecord((MenuScene*)item, 6)->playMode = UI_PLAY_BACKWARD;
-                setupRecord((MenuScene*)item, 11)->frame = 0xA0000;
+                setupRecord((MenuScene*)item, 11)->frame = 10 << 16;
                 setupRecord((MenuScene*)item, 11)->playMode = UI_PLAY_BACKWARD;
                 setupRecord((MenuScene*)item, 0x1B)->playMode = UI_PLAY_FORWARD;
                 if (gameSettings.mode == 0) {

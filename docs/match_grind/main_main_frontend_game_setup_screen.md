@@ -1,5 +1,4 @@
 # main/main/frontend/game_setup_screen  (6/7 functions matched)
-readability pass pending: fn_80055798, newMenuRelated
 
 | function | status | pct | what is left |
 |---|---|---|---|
