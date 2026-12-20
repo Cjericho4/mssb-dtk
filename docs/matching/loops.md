@@ -83,7 +83,8 @@ seen: game/game/fielding/fielder, main/main/frontend/character_select, main/main
 
 ### Loop setup has an extra `mr` or `addi r0` copy the target lacks → index the array, or use an integer index
 A user walking pointer left a phantom `mr rHome, r0` in about 40 variants of a copy loop. An integer index, `dst[i] = src[i]`, let MWCC build both pointers, and it matched at once (initTextRendering). Deleting a walking pointer and indexing the array removed an offset cascade of 4 (text_draw_conditional). Two strength-reduced pointers for one byte access got separate induction registers; writing both through the struct put them on one pointer (97.21 to 98.89).
-seen: text/text_init, text/text_draw_conditional, game/game/minigame/minigame_fielder_anim, game/game/fielding/fielder
+Check for a second counter that advances by a fixed multiple of the first. In fn_8002B400, the angle index advances by one and the delay advances by two. Write the delay as i * 2. MWCC generates the increment by two and reuses the zero from the preceding loop. A separate delay variable adds a load and swaps the two saved registers.
+seen: main/main/effects/particle_effects, text/text_init, text/text_draw_conditional, game/game/minigame/minigame_fielder_anim, game/game/fielding/fielder
 
 ### Loop of 13 entries with 12 unrolled groups and one bdnz step in the target → write 12 unrolled groups and one extra step
 A fully looped version of the 13-entry pool loop gave 72.58. Four unrolled groups in a 4-iteration loop gave 92.64. A flat 13-trip loop stays `mtctr 13` and rolled. `for (attr = GX_VA_POS; attr <= GX_VA_TEX7; attr++, shift += 2)` over the enum range let MWCC unroll 6x (69.27 to 96.78). For the target's `mtctr 2` with six copies and a peeled 13th step, `shift = 2` in the `for` initialiser fixed a `li` order.
