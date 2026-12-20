@@ -505,16 +505,19 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
     lbl_803CC1C0->pDisplayListData += size;
 }
 
-s32 fn_800B1EBC(SpriteTexObj* tex, s32 id, u32 width, u32 height) {
+s32 fn_800B1EBC(SpriteTexObj* tex, s32 idArg, u32 width, u32 height) {
     u16 v;
-    u32 map = id + 1;
+    u32 map;
     u32 tmem;
     s32 dirty;
     u32 blocks;
     s32 wrapS;
     s32 wrapT;
     u16 bits;
+    u32 id;
 
+    id = idArg;
+    map = id + 1;
     currentSpriteRenderState->lastUse[id] = currentSpriteRenderState->serial;
     dirty = FALSE;
     currentSpriteRenderState->serial++;
