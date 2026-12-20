@@ -193,7 +193,8 @@ seen: main/main/frontend/character_select, game/game/fielding/fielder, twelve-sm
 
 ### Global load or table access moves with a static inline helper boundary → move the boundary or pass the global straight in
 A static inline helper changes which CSE or LICM temp a struct global's load joins. Moving the boundary changed a base register and fixed every register number in one function. A global passed straight to a static inline loads with one lwz, while a local initialiser gives addi plus lwz. An accessor such as `sceneRecord(node, idx)` that returns `graphicsRelatedArray[firstHandle + idx]` gained 20 to 25 points on three callbacks. When the target computes a table address first, pass the table first to a static inline helper (86 to 100).
-seen: game/game/minigame/bobomb_derby, menus/menus/challenge/challenge_map_hud, eleven-small pass (playPlayerSelectedSound), twelve-small-DOL-files pass (model/actor_object)
+In `fn_2_430F4`, the signed pause-menu flag test needs `extsb.`. A cast alone changes the saved registers. Return the requirement row from one inline helper and the display rule for the character and mission from another. Check the relocations too. Two row pointers can give the correct test but reverse the table loads.
+seen: game/game/minigame/bobomb_derby, menus/menus/challenge/challenge_map_hud, eleven-small pass (playPlayerSelectedSound), twelve-small-DOL-files pass (model/actor_object), menus/menus/text_42BE8
 
 ### Call sits in the wrong place relative to locals or loads → move the call up to where the target has it
 The target runs a call before a read or a local that comes after it in source. Moving `getOverlay()` ahead of the locals took one routine from 90.3 to 97.0. Writing a random roll as its own statement before the jitter fields took a function from 93.62 to 97.15, because the target does not keep the jitter in a register once rand runs. Check the call order in the asm before changing locals.
