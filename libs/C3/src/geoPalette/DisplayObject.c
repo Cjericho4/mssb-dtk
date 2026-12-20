@@ -16,6 +16,14 @@ static const GXColor lbl_803CCFF8 = {0, 0, 0, 0x80};
 
 FogSettings fogSettings = {GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, {0, 0, 0, 0}};
 
+GXTlutObj lbl_803CB49C[8];
+GXTexObj lbl_803CB5FC[8];
+
+// mwld lays out a file's commons in first-use order. This unreferenced leaf
+// uses the TLUT array before any function uses the texture array; mwld
+// dead-strips it.
+static GXTlutObj* DOCommonOrder(void) { return lbl_803CB49C; }
+
 void DOClearTevSetupCallback(void) {
     sTevSetupCallback = NULL;
 }

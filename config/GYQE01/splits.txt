@@ -1436,6 +1436,7 @@ main/movie/movie_stream.c:
 	extab       start:0x800068A8 end:0x800068E8
 	extabindex  start:0x8000885C end:0x800088BC
 	.text       start:0x800AFBF0 end:0x800B0724
+	.bss        start:0x803C78C4 end:0x803C7A24 align:4 common
 	.sbss       start:0x803CC1A8 end:0x803CC1B0
 
 main/graphics/look_at.c:
@@ -1531,6 +1532,7 @@ C3/geoPalette/DisplayObject.c:
 	.text       start:0x800B993C end:0x800BCB44
 	.rodata     start:0x800E7E78 end:0x800E7FC8
 	.data       start:0x80111700 end:0x80111750
+	.bss        start:0x803CB49C end:0x803CB6FC align:4 common
 	.sdata      start:0x803CBB58 end:0x803CBB60
 	.sbss       start:0x803CC1F0 end:0x803CC220
 	.sdata2     start:0x803CCFF8 end:0x803CD058

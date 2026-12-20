@@ -6,6 +6,21 @@
 u8 lbl_803CC1A8 = 0;
 u32 lbl_803CC1AC = 0;
 
+ARQRequest lbl_803C78C4[2];
+ARQRequest lbl_803C7994[2];
+MovieRing lbl_803C79D4;
+MovieBuffer lbl_803C7A00;
+
+// mwld lays out a file's commons in first-use order. This unreferenced leaf
+// uses them in the target's order before any other function; mwld
+// dead-strips it.
+static void movieStream_commonOrder(void) {
+    lbl_803C78C4[0].owner = 0;
+    lbl_803C7994[0].owner = 0;
+    lbl_803C79D4.busy = 0;
+    lbl_803C7A00.streamSize = 0;
+}
+
 void fn_800AFBF0(void) {
     fn_800A63C8();
 }
