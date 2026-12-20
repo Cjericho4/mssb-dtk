@@ -38,6 +38,7 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Inner-loop handle `j + k + C` becomes an extra induction variable the target lacks → write `j + C + k`
 - Record frame stores at fixed handles fold the handle into the displacement, target adds it → two-step loop
 - Unrolled loop folds a member offset into the index (`addi r0, iv, off; lbzx`), target has `add; lbz off(r)` → element pointer local set in several places
+- Two strength-reduced walkers step in the wrong order at the loop bottom → take `&a[i]` where the body first uses it
 
 ### Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
 In `fn_8000CEF0`, `applyLayoutWords` reads a halfword index and a word value. Use `while (n-- != 0)` with `indices[n + 4]` and `values[n]`. The four halfwords before the indices form the header. A repeated index tests the write order. The earlier value must win. In contrast, `applyLayoutSpans` counts down but advances both pointers.
@@ -181,3 +182,7 @@ seen: main/main/frontend/game_setup_screen
 ### Unrolled loop folds a member offset into the index (`addi r0, iv, off; lbzx`), target has `add; lbz off(r)` → element pointer local set in several places
 In fn_2_44504 the target's 3x-unrolled scan of `challengeState->characters[i].recruitmentStatus` forms `add r5, base, iv; lbz r0, 0x31(r5)` and steps the `i * 0x34` register in every copy. Ours folded the copies into `addi r0, iv, 0x31/0x65/0x99; lbzx`. Every spelling of the access (cast pointer, `&a[i]->`, inline getters, a block-scope pointer local) gave the folded form. A function-scope `ChallengeTrackingStruct *character` assigned in this loop and again in a later loop gave the target's form (99.01 to 99.78). Assigned in this loop only, it was copy-propagated away.
 seen: menus/menus/text_42BE8
+
+### Two strength-reduced walkers step in the wrong order at the loop bottom → take `&a[i]` where the body first uses it
+MWCC turns each `&a[i]` in a loop into its own walking pointer and steps them in the order it first meets them in the body. In winningPitcher the target steps the `pitchingInfo_A_H[winner][j]` walker before the pitcher-stats walker. An explicit `candidate++` walk, or `candidate = &pitchers[j]` at the top of the body, put the pitcher walker first (99.69, 99.87). Assigning `candidate = &pitchers[j]` inside the tie-break branch that reads it, after the `pitchingInfo_A_H[winner][j]` reads, gave 100%. The order also fixed a saved-register swap that 30,000 permuter tries had not.
+seen: game/game/stats/result_stats

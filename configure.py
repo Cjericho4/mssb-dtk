@@ -876,7 +876,7 @@ config.libs = [
             Object(Matching, "game/stats/stat_lookups.c"),
             Object(Matching, "game/match_setup/roster_init.c"),
             Object(Matching, "game/pitching/pitcher.c"),
-            Object(NonMatching, "game/stats/result_stats.c"),
+            Object(Matching, "game/stats/result_stats.c"),
             Object(Matching, "game/baserunning/play_result_tracking.c"),
             Object(Matching, "game/stats/stat_tracking.c"),
             Object(Matching, "game/replay/replay_inputs.c", extra_cflags=["-common on"]),
