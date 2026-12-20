@@ -1,9 +1,8 @@
-# game/game/fielding/fielder  (.text 99.99%, 223/225 functions matched)
+# game/game/fielding/fielder  (.text 99.99%, 224/225 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | selectFieldersForShallowPopUp | pending | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
-| wallJumpInitialization | pending | 99.91 | FPR colouring in the apex block: fmadds operand order now right; dist, ballZ, 2.0 and the Z ratio coloured differently |
 
 ## selectFieldersForShallowPopUp
 dead ends:
@@ -35,52 +34,6 @@ worked:
 next: make the else-branch g_Fielders base (lbz 0xb7a) colour after the li 3 / base_MoundCoordinates temps in that
   branch, as the target does; the if branch colours its base first. Look for a source difference between the two
   branches beyond s16 t4 and the runner test (an extra variable or copy that coalesces away).
-
-## wallJumpInitialization
-dead ends:
-- BOOL useFarWall flag with nested if/else: 28.30
-- conditional override for apex/autoCatch0: 29.78; removed store of wallJumpApexY: 30.05
-- k != 0 guard on the 5-iteration loop: tips the 10-iteration loop
-- inVec block: every placement of dz/dx among src.x, dst.y, src.y, src.z (30 orders) tops at 99.21; chained `src.y = dst.y =` no change
-- 10-iteration loop: idx directly (no j) 98.99; j kept after the loop 98.51; `for (j = idx, ...)` no change; separate threshold local: no change
-- 5-iteration loop: k != 0 first 96.21, `k > 0` 99.17, c9 + hitboxZ 99.19; frame declared before idx 99.21 (any later spot 99.45)
-- no dxSq/dzSq locals 98.82; no ballX/Y/Z locals 99.44; ball locals in other orders 99.13-99.18; hitbox[3] + c9 in final test 99.20
-- f32 declaration order (limit at every spot, ball/dx-dz order): no change; sweep (69 variants) found nothing
-worked:
-- nearWall falls through; farWall is goto target at end; farWall facing is game_atan2(normOffX, normOffZ)
-- wallActionLocation stores X, Z, Y; height-check polarity fixed: 31.21 -> 82.92 (combined)
-- inVec block: magnitude from dx * dx + dz * dz, the two y stores before src.x/src.z: 98.60 -> 99.21
-- separate `frame` local for the backtracked frame (idx stays the search frame used by farWall): 99.45
-- `limit` local for wallAndBallIntersectionDistFromHome - c10 before the search loop: 99.75
-- Both apex direction ratios computed into dx and dz before the offset is applied: 99.79 on the old base. Not in the source; retry with the ballX change.
-- velX/backtrack: `ballX = future[idx].dist; dist = ballX - c12` (permuter find) 99.79, kept. The same value through dx, magnitude, limit or a second dist assignment: 99.67-99.75
-- inVec block: the four inVec stores (dst.y, src.y, src.x, src.z) first, then dx and dz (direction computed after the vector is set up): 99.79 -> 99.85; fixes the pos.z/-c5 spot
-- every future-path read through a `static inline CoordAndDist* getBallFuturePath(void)` accessor (permuter find,
-  base 100 -> 70): 99.85 -> 99.90; fixes the pos.y/hitbox[3] spot. An indexed accessor returning `&path[i]`: 92.81
-- with the accessor: natural backtrack threshold (`dist = path[idx].dist - c12`) 99.85; apex without ball locals 99.85
-- decomp-permuter, 6,800 iterations (base 170): only the find above; 3,600 more (base 100): the accessor find above;
-  2,300 more on the accessor base (70): nothing
-- with the accessor: Y and Z read into any other float local (dx, dz, dxSq, dzSq, magnitude, limit, hitboxZ,
-  normOffX/Z; 63 pairs): no change; mulAdd(a, b, c) inline for the apex terms puts the ratio first as in the target
-  but colours it f3 (99.88), with any order of the four ball reads; other helper shapes 98.95-99.90
-- scoped pragma probes: none helps (opt_lifetimes 99.15, opt_propagation 98.44)
-- apex: c12 * ratio, apex + ratio * c12, `+=`, ratios in dx/dz or normOffX/normOffZ locals before or after the
-  stores, ball locals as a Vec, dx/dz reused for ballX/ballZ: all compile to the same operand order or worse.
-  MWCC orders fmadds operands itself, so the ratio vs c12 order comes from vreg numbering, not the source order.
-- probe: c12 in the backtrack changed to [11]: apex order unchanged, so the apex c12 is not a CSE of the backtrack load
-- ratio held in a local that already has another assignment (normOffX = ballX / dist; dist = ballZ / dist), not
-  copy-propagated: both fmadds now take the ratio first and c12 in f1, as in the target: 99.90 -> 99.91. A fresh
-  local (dirX/dirZ, any declaration spot) is propagated away (99.88). Probe: c12 is first even when each fmadds
-  loads its own constant, so the order follows variable vs temporary, not CSE.
-- all 140 (ratioX holder, ratioZ holder) pairs over the function's float locals: normOffX/dist best (99.91);
-  then Z read into dx/dz/limit/hitboxZ, dist read into any other local, ratioZ in dx/dz/normOffZ/limit/
-  magnitude/ballX/ballY: 99.78-99.91; declaration order of normOffX before ballX or at the top: 99.88
-- c12 in a local (limit) at five spots, ratio from direct path reads (with/without ball locals, 16 splits):
-  no gain; helpers (addScaled pointer, projectOut, pushApexOut, wallJumpReach getter, ratio()): 99.88-99.90
-- decomp-permuter on the 99.91 base (score 60), 5,300 iterations: nothing
-next: apex block only. With the ratio in a reused local, what is left: target dist f4, ballZ f0, 2.0 f2, Z ratio f3
-  (ours f2, f4, f0, f2; the Z ratio shares dist's register because it reuses that local). Look for which local the
-  original reused for the Z ratio and for ballZ/dist, with the variable-vs-temporary rule above.
 
 ## Open questions
 - Identify the standingStillInd and clamberStatus values used by updateFielderDirectionFacing. The field types are bytes.
