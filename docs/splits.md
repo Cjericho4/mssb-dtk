@@ -3253,40 +3253,86 @@ for each. In short:
 - When a `Matching` owner defines `.bss`/`.sbss` objects, uninitialised
   globals come out in reverse declaration order (`s32DataId` is declared
   after `s32ProgId` and comes first), and `= 0` ones in declaration order.
-  In a unit built with `-common on`, an uninitialised global becomes common,
-  so `.sbss` objects there need `= 0`.
+  `-common on` is covered in the second pass below.
 - Trim each folded symbol to its real size. The padding to the next unit's
   8-aligned start was counted in the old symbol and costs the data score.
 - A `Matching` unit can only take a common range if it is built with
-  `-common on`. Adding that flag was out of scope for this pass, so the
-  commons below stay generated even where the owner is known.
+  `-common on`. AGENTS.md now allows that per-file flag with evidence; the
+  second pass below uses it.
+
+### Second pass: `-common on` per file
+
+Each owner below now builds with `extra_cflags=["-common on"]` and its
+splits entry has a `.bss ... common` line. The commits on
+`splits/fold-placeholders` give the evidence per fold.
+
+| Common | Owner | Evidence |
+|---|---|---|
+| DOL `lbl_803C5090` | `graphics/screen_capture.c` | only reader in its slot |
+| DOL `lbl_803C50B0` + `lbl_803C50DC` | `graphics/shadow_blob.c` | `GXTexObj` takes `0x2C = 0x20 + 0xC`; only reader |
+| DOL `lbl_803C5EF8` | `frontend/File_0x80049878.c` | only reader |
+| DOL `lbl_803C5F74` + `charSelectStruct` | `frontend/character_select.c` | `0xB4 = 0x20 + 0x94`; only unit reading both |
+| DOL `lbl_803C60BC` + `cameras` | `graphics/camera_projection.c` | `0x2E0 = 0x40 + 0x2A0`; only reader |
+| DOL `framesUntilCursorMovable` + `gameSetUpStep` | `frontend/cursor_lock.c` | `0x74 = 0x10 + 0x64` |
+| DOL `menuMusic` | `frontend/menu_music.c` | only reader |
+| DOL `cursorPositions` | `frontend/mb_subfunc.c` | only reader after `menu_music.c` |
+| DOL movie ring commons (`0x803C78C4`) | `movie/movie_stream.c` | `0xD0 = 0x40 + 0x40 + 0x2C + 0x24`; reads all four |
+| DOL `lbl_803CB49C` + `lbl_803CB5FC` | `C3/geoPalette/DisplayObject.c` | `0x160 = 0x60 + 0x100`; only reader |
+| menus `lbl_2_bss_34009C` | `challenge/challenge_map_hud.c` | only reader, between the neighbours' owners |
+| menus `titleScreenWork` | `title_screen.c` | only reader; last common |
+| game `lbl_3_common_bss_1323C` + `134C4` | `match_setup/match_main.c` | `0x288 = 4 + 0x284`; sets the pointer to the block |
+| game `stadiumObjectCollision` | `stadium/stadium_framework.c` | only reader between `m_sound.c` and `scene_effects.c` |
+| debug `lbl_1_common_bss_4BC30` + `4C6F8` | `rep_7920.c` | `0xAC8 = 0xAA0 + 0x28`; only reader |
+
+Lessons from this pass:
+
+- `-common on` makes every large uninitialised non-static global in the
+  file a common, which moves the file's other `.bss`. Make globals read
+  only in that file `static` (screen_capture's `UITexture`, shadow_blob's
+  `g_ShadowBlobTable`, mb_subfunc's `lbl_802E4CE8`, rep_7920's u16 pair,
+  title_screen's `lbl_2_bss_B2C0`). In the DOL, globals of 8 bytes or less
+  stay in `.sbss`. The RELs have no small data, so there every
+  non-static global turns common.
+- Commons in one object come out of mwld in first-use order for the DOL
+  compiler. When the first common isn't the first one used, an unreferenced
+  `static` leaf near the top that uses them in target order fixes it; mwld
+  dead-strips the leaf. With the REL compiler (`match_main.c`) the commons
+  came out in reverse declaration order.
+- The inflated first common's real size is the slot minus the later
+  commons. Some types had been padded to the slot (`Unk803C5F74`,
+  `ViewerResetState`); the real struct is smaller.
 
 ### What is left, and why
 
-Commons whose owner is known, but the owner is `Matching` without
-`-common on`:
+Commons still generated:
 
-- DOL: `lbl_803C50B0` + `lbl_803C50DC` -> `graphics/shadow_blob.c` (a
-  `GXTexObj` takes `0x2C = 0x20 + 0xC`, one TU); `lbl_803C5144` ->
-  `team_management.c`, `lbl_803C5EF8` -> `File_0x80049878.c`, `cameras` +
-  `lbl_803C60BC` -> `camera_projection.c`, `framesUntilCursorMovable` +
-  `gameSetUpStep` -> `cursor_lock.c` (`s32[4]` takes `0x74 = 0x10 + 0x64`),
-  `menuMusic` -> `menu_music.c`, `cursorPositions` -> `mb_subfunc.c` (each the
-  only or first reader in its slot). `lbl_803C5090`, `cardCheck`,
-  `g_MatchInfo`, `lbl_803C5EE0`, `gameSettings`, `lbl_803C5F74` and
-  `charSelectStruct` have several readers in their slot.
-- menus: `lbl_2_bss_33FB4C` -> `text_50898.c`, `lbl_2_bss_34009C` ->
-  `challenge_map_hud.c`, `titleScreenWork` -> `title_screen.c` (only
-  readers). `lbl_2_bss_33FBCC` (several readers) and `0x33FBF8` (no reader)
-  are open.
-- game: `lbl_3_common_bss_1323C` + `134C4` are one TU (a pointer that takes
-  `0x288 = 4 + 0x284`), likely `match_main.c`; `stadiumObjectCollision` ->
-  `stadium_framework.c` (only reader before `scene_effects.c`). The commons
-  between `replay_state.c` and `m_sound.c` fall to `runner.c` if no other TU
-  links there, also `Matching`. `pauseControl`, `g_Practice` and `g_Minigame`
-  have several candidate readers.
-- debug: the commons from `0x472B0` and `0x4BC30` need `-common on` in
-  `Matching` units.
+- DOL `cardCheck` (`0x803C50E8`) -> likely `mcard/mcard_scene.c`, but that
+  file's `g_SaveImage` is large, uninitialised and also read by
+  `save_data.c`, so `-common on` would make it common too.
+- DOL `lbl_803C5144` + `g_MatchInfo` -> `team_management.c`: as one TU the
+  slot needs `0xD60`, but `CharacterStats[21]` + `MatchInfo_s` is `0xD5C`.
+  The build put `g_MatchInfo` 4 bytes early. The missing 4 bytes are
+  unknown, so it stays.
+- DOL `mcardState` (`0x803C7838`) -> `mcard/mcard.c`: with `-common on` its
+  five card buffers (some read elsewhere) turn common, and making them
+  `static` changes their `.bss` order and alignment (`mcardWorkArea` moved
+  to `0x20`).
+- DOL `lbl_803C5EE0`, `gameSettings`, `0x803C6CF8` (`dvdsys.c` or
+  `dvd_cancel.c`): several readers in the slot.
+- menus `lbl_2_bss_33FB4C` -> `text_50898.c` (only reader): the flag also
+  makes `lbl_2_bss_9E08` (read by `text_53408.c`) common, with or without
+  `= 0`, so it can't stay in `.bss`. `lbl_2_bss_33FBCC` (several readers)
+  and `0x33FBF8` (no reader) are open.
+- game: the commons between `replay_state.c` and `m_sound.c` (`0x3223C` to
+  `0x32B20`), `pauseControl`, `g_Practice`, `g_Minigame`: several candidate
+  readers each. `lbl_3_common_bss_3223C` is read only by
+  `star_hit_sprites.c`, which isn't in that link slot.
+- debug `0x472B0-0x47698`: 4 unreferenced bytes at `0x472B0` come before
+  `gStadiumView`, so its TU isn't provable. `gViewer2D` -> `viewer_2d.c`
+  works only if `viewer_state.c` also takes `-common on`. That is
+  consistent (`lbl_1_common_bss_47698` is then `0x18`, inflated by
+  `0x22C0`), but it drops `0x4598` bytes from matched data in the report, so
+  it is not committed.
 
 Generated objects with no provable owner:
 
@@ -3302,9 +3348,6 @@ Generated objects with no provable owner:
 - `.rodata 0x800E81A8`, `.sdata2 0x803CD268`: `Musyx/snd_service.c` is the
   only reader and fits the slot, but its asm reads them at hard-coded
   offsets, and 4-byte constants written in C go to `.sdata2`.
-- `.bss 0x803C6CF8` (`dvdsys.c` or `dvd_cancel.c`), `0x803C7838`
-  (`mcard.c`), `0x803C78C4` (the movie streaming commons), `0x803CB49C`
-  (`DisplayObject.c`): commons with `Matching` owners, as above.
 - `.data 0x801101B0`: 16 zero bytes before `movie.c`; its first table needs
   no alignment, so it is not proven padding.
 - `.bss 0x80366158`, `0x80367318`: inside the old common block that still
