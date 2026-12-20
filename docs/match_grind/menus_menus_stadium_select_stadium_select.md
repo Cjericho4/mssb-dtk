@@ -43,6 +43,7 @@ dead ends (current code):
 - pragma probes, also `opt_common_subs` (82.18 / 84.44) and `global_optimizer`: no change to either difference.
 measured, not kept:
 - `v = 0;` before the input reads and `if (menuCursors[0x11] + 1 != 6) v = menuCursors[0x11] + 1;` in the right branch: 99.07 on the old text, gives the hoisted `li r6, 0`; unnatural.
+- Using STADIUM_ID_MARIO_STADIUM for zero here still gives a literal load or a copy in the wrong direction.
 next: find source where the right wrap's zero has two reaching definitions (or is not a visible constant) but is set once in the join block after the port check. One mechanism would explain both differences: code removed after register allocation, like the dead arm in captainSelect_handleInputs, that keeps r3 busy past the `add` and gives the zero a second definition. The target shows no folded test or extra store, so there is no candidate for it yet. Permuter time is nearly spent (about 5 minutes left).
 
 ## Open questions
