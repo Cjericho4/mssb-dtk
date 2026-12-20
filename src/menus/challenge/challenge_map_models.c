@@ -2,6 +2,7 @@
 #include "menus/rep_08E8.h"
 #include "menus/menu_actor.h"
 #include "stl/math.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_challengeMapModels
 #include "header_rep_data.h"
 #include "main/model/actor_array.h"
 #include "C3/anim.h"
@@ -116,7 +117,6 @@ typedef struct Rep0F60Huge {
 } Rep0F60Huge;
 
 extern Rep0F60Huge hugeAnimStruct;
-extern Rep0F60Huge *lbl_2_bss_340140;
 
 typedef struct Rep0F60ChallengeFile {
     u32 _00;
@@ -319,11 +319,13 @@ typedef struct Rep0F60AnimSet {
     ANIMBank *anims2C[2];
     ANIMBank *anims34[7];
     u8 unk50[0x1D];
+    u8 unk6D[0x7];
 } Rep0F60AnimSet;
 
-extern Rep0F60AnimSet lbl_2_bss_3401C0;
-extern Rep0F60AnimSet *lbl_2_bss_3401BC;
-f32 lbl_2_bss_B2B8;
+Rep0F60AnimSet lbl_2_bss_3401C0;
+Rep0F60AnimSet *lbl_2_bss_3401BC;
+Rep0F60Huge *lbl_2_bss_340140;
+static f32 lbl_2_bss_B2B8;
 void *memcpy(void *dst, const void *src, u32 size);
 void storeActorDrawArgs(void *actor, int mode, ...);
 
@@ -395,13 +397,16 @@ static inline void bindMapModel(s32 i, s32 slot) {
     lbl_2_bss_340140->objects[i]->slot = slot;
 }
 
-static inline void loadToadsworthModels(void) {
+static inline void loadMapModels(BOOL useToadsworth) {
     s32 i;
     s16 modelSlot;
+    CHAR_ID character;
+    CHAR_ID toadsworth = CHAR_ID_TOADSWORTH;
 
     for (i = 0; i < menuWork->modelCount; i++) {
-        bindMapModel(i, i);
-        lbl_2_bss_340140->objects[i]->character = CHAR_ID_TOADSWORTH;
+        bindMapModel(i, (s16)i);
+        character = useToadsworth ? toadsworth : recordsCharacterToCharID[menuWork->selectedRow];
+        lbl_2_bss_340140->objects[i]->character = (u8)character;
         modelSlot = i;
         fn_2_8D270(modelSlot);
     }
@@ -433,7 +438,7 @@ void fn_2_8E8A4(void) {
         }
         break;
     case 5:
-        loadToadsworthModels();
+        loadMapModels(TRUE);
         item[0x28] = 6;
         break;
     case 6:
@@ -472,7 +477,7 @@ void fn_2_8E6A4(void) {
         }
         break;
     case 5:
-        fn_2_8D9DC(2);
+        loadMapModels(FALSE);
         item[0x28] = 6;
         break;
     case 6:
