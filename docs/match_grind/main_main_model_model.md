@@ -1,4 +1,4 @@
-# main/main/model/model  (unit 97.48%, .text 97.48%, 99/108 functions matched)
+# main/main/model/model  (unit 98.92%, .text 98.92%, 100/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
 applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
@@ -6,7 +6,6 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_80011CA8 | pending | 66.51 | 472 bytes short; copy-in recomputes the record base; write-back through 28 stacked addresses |
 | fn_8001500C | pending | 97.90 | r30/r31 registers; the effect search compares `(u8)typeId` in the target and keeps one copy of the table base |
 | practice_loadAllGraphics | pending | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
 | fn_80016344 | pending | 98.56 | saved registers and effect address order |
@@ -16,13 +15,6 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 | setupStadiumLights | pending | 97.94 | 4 bytes over: light pointer copied through r3 |
 | somethingFileHandlingLoadingRelated | pending | 95.51 | archive pointer reloads |
 
-## fn_80011CA8
-dead ends:
-- First draft with a loop over snap pointers: 49.61%. Replaced by unrolled copies.
-next: owner-form copy-in and write-back, with scalar reads via a recomputed record base.
-
-2026-12-10: record address recomputed from obj[0x254] in the copy-ins (51.7-61.7), copy-ins as a 6-iteration loop
-(45.5). Descriptor 0 alone addressed directly +0.36, worse at all six sites, not kept.
 ## fn_8001500C
 dead ends: (u32) compare: 96.31.
 worked: effect step with goto done: 94.67; HA(index*MODEL_RECORD_SIZE) form: 96.83.

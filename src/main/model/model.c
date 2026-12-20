@@ -111,13 +111,18 @@ s32 lbl_803CBBF0;
 
 typedef struct ModelSlotBlock {
     /* 0x00 */ void** loaded; // relocated part table: four offsets at [0..3]
-    /* 0x04 */ void* _04;
-    /* 0x08 */ u8 _08[0x10 - 0x08];
-    /* 0x10 */ ActRelatedCtl control;
-    /* 0x30 */ void* file;
-    /* 0x34 */ u8 _34[0x5C - 0x34];
-    /* 0x5C */ s8 _5C;
-    /* 0x5D */ u8 _5D[3];
+    /* 0x04 */ union {
+        ActRelatedEffect effect;
+        struct {
+            void* _04;
+            u8 _08[0x10 - 0x08];
+            ActRelatedCtl control;
+            void* file;
+            u8 _34[0x5C - 0x34];
+            s8 _5C;
+            u8 _5D[3];
+        };
+    };
     /* 0x60 */ u8 slot;
     /* 0x61 */ s8 objIndex;
     /* 0x62 */ u8 _62[2];
@@ -326,32 +331,6 @@ u8 lbl_803CB7C1 = 0xFF;
 u8 lbl_803CB7C2 = 1;
 u8 lbl_803CB7C4[4] = { 0, 1, 2, 3 };
 
-#define MODEL_ENTRY_SIZE 0x90
-#define NO_BONE          0xFFFF
-
-typedef struct ModelLinkNode {
-    /* 0x00 */ u8 _00[0x14];
-    /* 0x14 */ void* link;
-} ModelLinkNode;
-
-typedef struct ModelPartList {
-    /* 0x00 */ u8 _00[0x06];
-    /* 0x06 */ u16 count;
-    /* 0x08 */ u8 _08[0x18 - 0x08];
-    /* 0x18 */ ModelLinkNode** nodes;
-} ModelPartList;
-
-typedef struct ModelEntry {
-    /* 0x00 */ u8 _00[0x34];
-    /* 0x34 */ ModelPartList* parts;
-    /* 0x38 */ u8 _38[MODEL_ENTRY_SIZE - 0x38];
-} ModelEntry;
-
-typedef struct ModelActor {
-    /* 0x00 */ u8 _00[0x18];
-    /* 0x18 */ ModelLinkNode** nodes;
-} ModelActor;
-
 typedef struct ModelObject {
     /* 0x000 */ void* actors[1];
     /* 0x004 */ u8 _004[0x30 - 0x04];
@@ -542,13 +521,9 @@ extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
             sknRelated(overlay, CAMERA_VIEW(0));                                               \
         }                                                                                      \
     }
-#define BANK_DESC_SIZE 0x64
-#define BANK_DESC_AT(rec, k) ((rec) + 0x140 + ((k) >> 1) * 0xD4 + ((k) & 1) * BANK_DESC_SIZE)
 
-#undef MODEL_ENTRY_SIZE
 #undef lbl_803CB7C4
 #undef lbl_803716B8
-#undef NO_BONE
 extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
 extern u8 lbl_803CBBFB;
 extern u8 lbl_803CBBFC;
@@ -1000,6 +975,51 @@ static inline void copyLastDispObj(sBone* bone, Actor* src) {
     } while (n != 0);
 }
 
+static inline void linkHandAttachBone(s32 index, s32 which) {
+    ModelLoadObject* obj;
+    s16 handIndex;
+    s32 boneCount;
+    Actor* parts;
+    sBone* node;
+    u32 actorAddr;
+    Actor* act;
+    s32 bone;
+    s32 actorIndex;
+    sBone* candidate;
+
+    obj = hugeAnimStruct.objectPtrs[index];
+    if (obj != NULL) {
+        bone = obj->partBones[handAttachBoneIDs[which]];
+    } else {
+        bone = NO_BONE;
+    }
+    if (bone != NO_BONE) {
+        handIndex = lbl_800EEAAC[obj->charId];
+        actorAddr = (u32)obj;
+        actorIndex = 0;
+        do {
+            act = *(Actor**)actorAddr;
+            if (handIndex >= 0 && obj->owner != NULL) {
+                node = act->boneArray[bone];
+                parts = hugeAnimStruct.modelEntries[obj->owner->blocks[which].slot].actor;
+                if (parts != NULL) {
+                    boneCount = parts->totalBones;
+                    do {
+                        candidate = parts->boneArray[boneCount - 1];
+                        boneCount--;
+                        if (candidate->dispObj != NULL) {
+                            node->dispObj = candidate->dispObj;
+                            break;
+                        }
+                    } while (boneCount != 0);
+                }
+                return;
+            }
+            actorAddr -= sizeof(Actor*);
+        } while (actorIndex-- != 0);
+    }
+}
+
 #undef NO_BONE
 #undef lbl_800EEAAC
 extern u8 drawBufferIndex;
@@ -1386,56 +1406,22 @@ extern int fn_80024C6C(void* obj, int which);
 extern void ACTGetBoneMtx(Actor* actor, u16 bone, Mtx out);
 extern void GXSetCurrentGXThread(void);
 extern void fn_8003414C(MtxPtr camera);
-static inline void copyBankDesc(u8* dst, u8* src) {
-    *(u32*)(dst + 0x0) = *(u32*)(src + 0x0);
-    dst[0x60] = src[0x60];
-    *(u32*)(dst + 0x4) = *(u32*)(src + 0x4);
-    *(u32*)(dst + 0x8) = *(u32*)(src + 0x8);
-    *(u32*)(dst + 0xC) = *(u32*)(src + 0xC);
-    *(u32*)(dst + 0x30) = *(u32*)(src + 0x30);
-    dst[0x5C] = src[0x5C];
-    memcpy(dst + 0x10, src + 0x10, 0x20);
-    memcpy(dst + 0x34, src + 0x34, 0x28);
+static inline void copyBankDesc(ModelSlotBlock* dst, ModelSlotBlock* src) {
+    dst->loaded = src->loaded;
+    dst->slot = src->slot;
+    dst->effect.header = src->effect.header;
+    dst->effect.tracks = src->effect.tracks;
+    dst->effect.categories = src->effect.categories;
+    dst->effect.file = src->effect.file;
+    dst->effect.cur = src->effect.cur;
+    memcpy(&dst->effect.ctl, &src->effect.ctl, sizeof(dst->effect.ctl));
+    memcpy(dst->effect.seqTables, src->effect.seqTables, sizeof(dst->effect.seqTables));
 }
-static inline void linkHandPartNode(ModelObject* cur, s32 which) {
-    s32 bone;
 
-    if (cur != NULL) {
-        bone = cur->partBones[handAttachBoneIDs[which]];
-    } else {
-        bone = 0xFFFF;
-    }
-    if (bone != 0xFFFF) {
-        s16 n = lbl_800EEAAC[cur->charId];
-        s32 j = 0;
-
-        do {
-            ModelActor* actor = (ModelActor*)cur->actors[j];
-
-            if (n >= 0 && cur->owner != NULL) {
-                ModelLinkNode* node = (ModelLinkNode*)actor->nodes[bone];
-                ModelPartList* parts =
-                    ((ModelEntry*)hugeAnimStruct.modelEntries)[cur->owner->blocks[which].slot].parts;
-
-                if (parts != NULL) {
-                    s32 i = parts->count;
-                    ModelLinkNode** p = parts->nodes + i;
-
-                    do {
-                        ModelLinkNode* cand = *--p;
-
-                        i--;
-                        if (cand->link != NULL) {
-                            node->link = cand->link;
-                            break;
-                        }
-                    } while (i != 0);
-                }
-                return;
-            }
-        } while (j-- != 0);
-    }
+static inline void saveBankDesc(ModelSlotBlock* bankCopy, ModelSlotBlock* src) {
+    copyBankDesc(&bankCopy[src->slot % 6], src);
 }
+
 extern u8 lbl_803CBC04;
 extern u32 lbl_803CBC08;
 static inline u8 finishHandItemLoad(u32 tex) {
@@ -2075,32 +2061,31 @@ void fn_80011BE4(int index) {
 }
 
 BOOL fn_80011CA8(void* objPtr, s32 kind, s32 seq) {
-    u8* obj = objPtr;
-    u8 bankCopy[6][BANK_DESC_SIZE];
+    ModelLoadObject* obj = objPtr;
+    ModelSlotBlock bankCopy[6];
     u8 used[6] = {0, 0, 0, 0, 0, 0};
-    u8* rec = HA((s8)obj[0x254] * 0x27C);
-    u8* effect;
+    int idx = obj->objIndex;
     s32 i;
     s32 first;
     s32 second;
     s32 spare;
 
-    copyBankDesc(bankCopy[BANK_DESC_AT(rec, 0)[0x60] % 6], BANK_DESC_AT(rec, 0));
-    copyBankDesc(bankCopy[BANK_DESC_AT(rec, 1)[0x60] % 6], BANK_DESC_AT(rec, 1));
-    copyBankDesc(bankCopy[BANK_DESC_AT(rec, 2)[0x60] % 6], BANK_DESC_AT(rec, 2));
-    copyBankDesc(bankCopy[BANK_DESC_AT(rec, 3)[0x60] % 6], BANK_DESC_AT(rec, 3));
-    copyBankDesc(bankCopy[BANK_DESC_AT(rec, 4)[0x60] % 6], BANK_DESC_AT(rec, 4));
-    copyBankDesc(bankCopy[BANK_DESC_AT(rec, 5)[0x60] % 6], BANK_DESC_AT(rec, 5));
+    saveBankDesc(bankCopy, &hugeAnimStruct.recordObjects[idx * 3].blocks[0]);
+    saveBankDesc(bankCopy, &hugeAnimStruct.recordObjects[idx * 3].blocks[1]);
+    saveBankDesc(bankCopy, &hugeAnimStruct.recordObjects[idx * 3 + 1].blocks[0]);
+    saveBankDesc(bankCopy, &hugeAnimStruct.recordObjects[idx * 3 + 1].blocks[1]);
+    saveBankDesc(bankCopy, &hugeAnimStruct.recordObjects[idx * 3 + 2].blocks[0]);
+    saveBankDesc(bankCopy, &hugeAnimStruct.recordObjects[idx * 3 + 2].blocks[1]);
 
     if ((u32)(kind - 2) > 2) {
-        if (obj[0x25B] != 0) {
+        if (obj->battingStance != 0) {
             first = 2;
             second = 3;
         } else {
             first = 4;
             second = 5;
         }
-    } else if (obj[0x25A] != 0) {
+    } else if (obj->fieldingArm != 0) {
         first = 4;
         second = 1;
     } else {
@@ -2108,9 +2093,8 @@ BOOL fn_80011CA8(void* objPtr, s32 kind, s32 seq) {
         second = 3;
     }
 
-    effect = *(u8**)(obj + 0x30);
-    copyBankDesc(effect, bankCopy[first]);
-    copyBankDesc(effect + BANK_DESC_SIZE, bankCopy[second]);
+    copyBankDesc(&obj->owner->blocks[0], &bankCopy[first]);
+    copyBankDesc(&obj->owner->blocks[1], &bankCopy[second]);
     used[first] = 1;
     used[second] = 1;
 
@@ -2119,27 +2103,27 @@ BOOL fn_80011CA8(void* objPtr, s32 kind, s32 seq) {
         if (used[i] == 0) {
             switch (spare) {
             case 0:
-                copyBankDesc(BANK_DESC_AT(rec, 2), bankCopy[i]);
+                copyBankDesc(&hugeAnimStruct.recordObjects[idx * 3 + 1].blocks[0], &bankCopy[i]);
                 break;
             case 1:
-                copyBankDesc(BANK_DESC_AT(rec, 3), bankCopy[i]);
+                copyBankDesc(&hugeAnimStruct.recordObjects[idx * 3 + 1].blocks[1], &bankCopy[i]);
                 break;
             case 2:
-                copyBankDesc(BANK_DESC_AT(rec, 4), bankCopy[i]);
+                copyBankDesc(&hugeAnimStruct.recordObjects[idx * 3 + 2].blocks[0], &bankCopy[i]);
                 break;
             case 3:
-                copyBankDesc(BANK_DESC_AT(rec, 5), bankCopy[i]);
+                copyBankDesc(&hugeAnimStruct.recordObjects[idx * 3 + 2].blocks[1], &bankCopy[i]);
                 break;
             }
             spare++;
         }
     }
 
-    linkHandPartNode(hugeAnimStruct.objects[(s8)obj[0x254]], 0);
-    linkHandPartNode(hugeAnimStruct.objects[(s8)obj[0x254]], 1);
+    linkHandAttachBone(obj->objIndex, 0);
+    linkHandAttachBone(obj->objIndex, 1);
 
-    actorRelated(*(u8**)(obj + 0x30) + 4, kind, seq);
-    actorRelated(*(u8**)(obj + 0x30) + 0x68, kind, seq);
+    actorRelated(&obj->owner->blocks[0].effect, kind, seq);
+    actorRelated(&obj->owner->blocks[1].effect, kind, seq);
     return TRUE;
 }
 
@@ -2419,51 +2403,6 @@ static inline u8 loadOddHandItem(s32 lowPart, u8 selSet) {
         loadCharacterHandItem(sub->charId, kind, ((ModelSlotBlock*)lbl_803CBC1C)->loaded);
     }
     return finishHandItemLoad(tex);
-}
-
-static inline void linkHandAttachBone(s32 index, s32 which) {
-    ModelLoadObject* obj;
-    s16 handIndex;
-    s32 boneCount;
-    Actor* parts;
-    sBone* node;
-    u32 actorAddr;
-    Actor* act;
-    s32 bone;
-    s32 actorIndex;
-    sBone* candidate;
-
-    obj = hugeAnimStruct.objectPtrs[index];
-    if (obj != NULL) {
-        bone = obj->partBones[handAttachBoneIDs[which]];
-    } else {
-        bone = NO_BONE;
-    }
-    if (bone != NO_BONE) {
-        handIndex = lbl_800EEAAC[obj->charId];
-        actorAddr = (u32)obj;
-        actorIndex = 0;
-        do {
-            act = *(Actor**)actorAddr;
-            if (handIndex >= 0 && obj->owner != NULL) {
-                node = act->boneArray[bone];
-                parts = hugeAnimStruct.modelEntries[obj->owner->blocks[which].slot].actor;
-                if (parts != NULL) {
-                    boneCount = parts->totalBones;
-                    do {
-                        candidate = parts->boneArray[boneCount - 1];
-                        boneCount--;
-                        if (candidate->dispObj != NULL) {
-                            node->dispObj = candidate->dispObj;
-                            break;
-                        }
-                    } while (boneCount != 0);
-                }
-                return;
-            }
-            actorAddr -= sizeof(Actor*);
-        } while (actorIndex-- != 0);
-    }
 }
 
 BOOL animateModelArmsGlovesBats(void* actorPtr) {
