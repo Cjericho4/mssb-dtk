@@ -271,7 +271,7 @@ void loadDKJungle(void** files) {
     animateBallRelated(hugeAnimStruct.actorTables[3], (u8)(idx + 1), (u8)(idx + 1), files[ids[3]], 0, 0);
     idx += 2;
     klapAnim = idx;
-    for (i = 0; i < (u8)klapCount; i++, idx++) {
+    for (i = 0; i < (u8)klapCount; idx++, i++) {
         animateBallRelated(hugeAnimStruct.actorTables[3], idx, idx, files[ids[4]], 0, (int)files[ids[4] + 2]);
         fn_3_B98E8((StadiumAnimData*)getJungleActor(idx));
     }
