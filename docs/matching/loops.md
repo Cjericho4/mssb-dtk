@@ -35,6 +35,7 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Saved registers of an outer loop's hoisted addresses and an inner loop's walker are swapped → write the outer loop as do/while
 - Loop that fills two entries per pass is unrolled x2 in ours, rolled in the target → step an `s16` counter by two
 - Constant-count clear (prime count) unrolls or uses compare-and-branch, target has mtctr/bdnz → `for (i = N; i != 0; i--)` with a walking pointer
+- Unrolled loop folds a member offset into the index (`addi r0, iv, off; lbzx`), target has `add; lbz off(r)` → element pointer local set in several places
 
 ### Reverse delta loop unrolls or changes write order → count down and use the decremented value as the index
 In `fn_8000CEF0`, `applyLayoutWords` reads a halfword index and a word value. Use `while (n-- != 0)` with `indices[n + 4]` and `values[n]`. The four halfwords before the indices form the header. A repeated index tests the write order. The earlier value must win. In contrast, `applyLayoutSpans` counts down but advances both pointers.
@@ -166,3 +167,7 @@ seen: main/main/ui/ui_draw
 ### Constant-count clear (prime count) unrolls or uses compare-and-branch, target has mtctr/bdnz → `for (i = N; i != 0; i--)` with a walking pointer
 fn_8000E2D4 clears 257 Vecs with `li r0, 0x101; mtctr; bdnz`. A count-up `for` over the index unrolled by 16 (26%). `do { } while (--i != 0)` gave `subic.`/`bne`, and `do { } while (++i < 257)` gave `cmpwi`/`blt`. `dst = pts; for (i = 257; i != 0; i--) { ...; dst++; }` matched the loop exactly.
 seen: main/main/ui/ui_draw
+
+### Unrolled loop folds a member offset into the index (`addi r0, iv, off; lbzx`), target has `add; lbz off(r)` → element pointer local set in several places
+In fn_2_44504 the target's 3x-unrolled scan of `challengeState->characters[i].recruitmentStatus` forms `add r5, base, iv; lbz r0, 0x31(r5)` and steps the `i * 0x34` register in every copy. Ours folded the copies into `addi r0, iv, 0x31/0x65/0x99; lbzx`. Every spelling of the access (cast pointer, `&a[i]->`, inline getters, a block-scope pointer local) gave the folded form. A function-scope `ChallengeTrackingStruct *character` assigned in this loop and again in a later loop gave the target's form (99.01 to 99.78). Assigned in this loop only, it was copy-propagated away.
+seen: menus/menus/text_42BE8
