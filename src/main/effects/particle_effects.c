@@ -1392,6 +1392,47 @@ void fn_800317C4(ParticleGroup* g, Vec* pos, u8* cfg) {
     }
 }
 
+static inline SwirlParticle* sortSwirlParticles(SwirlParticle* head, int count) {
+    s32 n;
+    ParticleSortEntry* buf;
+    ParticleSortEntry* cursor;
+    SwirlParticle* node;
+    s32 i;
+    ParticleSortEntry* p;
+    Vec tmp;
+
+    i = 0;
+    n = count;
+    if (count != 0) {
+        buf = _OSAllocFromHeap(0x20, count * 2 * sizeof(ParticleSortEntry));
+        node = head;
+        cursor = buf;
+        while (node != NULL) {
+            if (i >= count) {
+                OSReport(lbl_800E688C);
+                break;
+            }
+            cursor->node = (u8*)node;
+            PSMTXMultVec(particleView, &node->pos, &tmp);
+            cursor->z = tmp.z;
+            cursor++;
+            i++;
+            node = node->next;
+        }
+        mergeSort(buf, buf + count, count, sizeof(ParticleSortEntry), compareParticleZ);
+        head = (SwirlParticle*)buf->node;
+
+        p = buf;
+        while (--n != 0) {
+            ((SwirlParticle*)p->node)->next = (SwirlParticle*)p[1].node;
+            p++;
+        }
+        ((SwirlParticle*)p->node)->next = NULL;
+        freeMemoryBlock(buf);
+    }
+    return head;
+}
+
 BOOL fn_80031034(u8* group) {
     ParticleGroup* e = (ParticleGroup*)group;
     s32 alive = 0;
@@ -1410,7 +1451,10 @@ BOOL fn_80031034(u8* group) {
     GXLoadPosMtxImm(particleView, GX_PNMTX0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, e->_18);
     blend = -1;
-    p = (SwirlParticle*)sortNodesByDepth(e->nodes, e->count, particleView);
+    {
+        s32 count = e->count;
+        p = sortSwirlParticles((SwirlParticle*)e->nodes, count);
+    }
     e->nodes = (ParticleNode*)p;
     link = (SwirlParticle**)&e->nodes;
     tail = NULL;
