@@ -255,33 +255,31 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
                 }
 
                 for (m = 0; m < 2; m++) {
-                    u8* out = (u8*)&frames[m];
-
                     switch (*(u16*)sel[m] & 0x7FFF) {
                     case 0:
-                        memset(out, 0, layout->unk0[5] * 4);
-                        memcpy(out, part + 1, part->subSize);
+                        memset(&frames[m], 0, layout->unk0[5] * 4);
+                        memcpy(&frames[m], part + 1, part->subSize);
                         break;
                     case 1:
-                        memcpy(out, sel[m], layout->unk0[5] * 4);
+                        memcpy(&frames[m], sel[m], layout->unk0[5] * 4);
                         break;
                     case 2: {
                         u8* base;
 
-                        memset(out, 0, layout->unk0[5] * 4);
-                        base = out + 4;
+                        memset(&frames[m], 0, layout->unk0[5] * 4);
+                        base = (u8*)&frames[m] + 4;
                         memcpy(base, (u8*)part + 8, part->subSize - 4);
-                        memcpy(out, sel[m], 4);
+                        memcpy(&frames[m], sel[m], 4);
                         applyLayoutWords(sel[m], base);
                         break;
                     }
                     case 3: {
                         u8* base;
 
-                        memset(out, 0, layout->unk0[5] * 4);
-                        base = out + 4;
+                        memset(&frames[m], 0, layout->unk0[5] * 4);
+                        base = (u8*)&frames[m] + 4;
                         memcpy(base, (u8*)part + 8, part->subSize - 4);
-                        memcpy(out, sel[m], 4);
+                        memcpy(&frames[m], sel[m], 4);
                         applyLayoutSpans(sel[m], base);
                         break;
                     }
@@ -476,33 +474,31 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                 }
 
                 for (m = 0; m < 2; m++) {
-                    u8* out = (u8*)&frames[m];
-
                     switch (*(u16*)sel[m] & 0x7FFF) {
                     case 0:
-                        memset(out, 0, layout->unk0[5] * 4);
-                        memcpy(out, part + 1, part->subSize);
+                        memset(&frames[m], 0, layout->unk0[5] * 4);
+                        memcpy(&frames[m], part + 1, part->subSize);
                         break;
                     case 1:
-                        memcpy(out, sel[m], layout->unk0[5] * 4);
+                        memcpy(&frames[m], sel[m], layout->unk0[5] * 4);
                         break;
                     case 2: {
                         u8* base;
 
-                        memset(out, 0, layout->unk0[5] * 4);
-                        base = out + 4;
+                        memset(&frames[m], 0, layout->unk0[5] * 4);
+                        base = (u8*)&frames[m] + 4;
                         memcpy(base, (u8*)part + 8, part->subSize - 4);
-                        memcpy(out, sel[m], 4);
+                        memcpy(&frames[m], sel[m], 4);
                         applyLayoutWords(sel[m], base);
                         break;
                     }
                     case 3: {
                         u8* base;
 
-                        memset(out, 0, layout->unk0[5] * 4);
-                        base = out + 4;
+                        memset(&frames[m], 0, layout->unk0[5] * 4);
+                        base = (u8*)&frames[m] + 4;
                         memcpy(base, (u8*)part + 8, part->subSize - 4);
-                        memcpy(out, sel[m], 4);
+                        memcpy(&frames[m], sel[m], 4);
                         applyLayoutSpans(sel[m], base);
                         break;
                     }
