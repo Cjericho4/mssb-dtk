@@ -18,7 +18,7 @@ worked:
 - near local declared before far (t2 before t3, t4 before t5): 98.96 -> 99.07 (t3/t5 now r8 as in target)
 - outer if inverted (>= 0x400 first): 92.54
 - decomp-permuter, 10,800 iterations (base 330): nothing
-- scoped pragma probes (same list as fielding_setStartingCoordinates): none helps
+- scoped pragma probes (opt_propagation, opt_common_subs, opt_lifetimes, scheduling, optimization levels 2 and 3, and others): none helps
 - twin determineSelectedfielderOnIFHit_Dribbler order (far first: int t3, int t2; int t5, s16 t4): 98.96, but every
   register in the if branch is then the target's minus one (g_Ball r6/t3 r7/t2 r8 vs r7/r8/r9), and the else branch
   the same; the one real difference left is the else-branch g_Fielders base (ours r3, target r6), which pushes g_Ball
