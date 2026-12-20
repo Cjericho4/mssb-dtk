@@ -10,6 +10,10 @@ Usage:
     python tools/report_compare.py BEFORE.json AFTER.json --same     # renames, moves
 
 Default: prints improvements and regressions, exits 1 on any regression.
+         A function that is gone because the function before it now covers
+         its address (a false split folded back in) is listed as "absorbed"
+         and is not an error; the function that took it in is still checked.
+         A function that is gone with nothing covering its address is.
 --same: any score change at all, or a function missing or added, is an error
         (a rename or file move changes no code); also lists every name change.
 
@@ -35,8 +39,20 @@ def load(path):
         for fn in unit.get("functions", []):
             addr = fn.get("metadata", {}).get("virtual_address", fn.get("address"))
             key = (module, int(addr)) if addr is not None else (unit["name"], fn["name"])
-            funcs[key] = (unit["name"], fn["name"], float(fn.get("fuzzy_match_percent", 0)))
+            funcs[key] = (unit["name"], fn["name"], float(fn.get("fuzzy_match_percent", 0)),
+                          int(fn.get("size", 0)))
     return report.get("measures", {}), funcs
+
+
+def covering(funcs, key):
+    """The function in funcs whose address range holds key's address, if any."""
+    module, addr = key
+    if not isinstance(addr, int):
+        return None
+    for (m, start), value in funcs.items():
+        if m == module and isinstance(start, int) and start < addr < start + value[3]:
+            return value
+    return None
 
 
 def main():
@@ -51,12 +67,20 @@ def main():
     errors = 0
     improved = regressed = renamed = 0
 
-    for key, (unit_b, name_b, pct_b) in sorted(before.items(), key=lambda kv: str(kv[0])):
+    absorbed = 0
+    for key, (unit_b, name_b, pct_b, _) in sorted(before.items(), key=lambda kv: str(kv[0])):
         if key not in after:
-            print(f"MISSING  {unit_b} {name_b}")
-            errors += 1
+            host = covering(after, key)
+            if host:
+                print(f"absorbed {unit_b} {name_b} -> {host[0]} {host[1]}")
+                absorbed += 1
+                if args.same:
+                    errors += 1
+            else:
+                print(f"MISSING  {unit_b} {name_b}")
+                errors += 1
             continue
-        unit_a, name_a, pct_a = after[key]
+        unit_a, name_a, pct_a, _ = after[key]
         if (unit_a, name_a) != (unit_b, name_b):
             renamed += 1
             if args.same:
@@ -72,7 +96,7 @@ def main():
                 errors += 1
 
     added = [v for k, v in after.items() if k not in before]
-    for unit_a, name_a, pct_a in added:
+    for unit_a, name_a, pct_a, _ in added:
         print(f"NEW      {unit_a} {name_a} {pct_a:.4f}")
     if args.same:
         errors += len(added)
@@ -86,7 +110,8 @@ def main():
                     errors += 1
 
     print(f"\n{len(before)} functions: {improved} improved, {regressed} regressed, "
-          f"{renamed} renamed or moved, {len(added)} new")
+          f"{renamed} renamed or moved, {len(added)} new"
+          + (f", {absorbed} absorbed" if absorbed else ""))
     if errors:
         print("FAIL" + (" (expected no score change)" if args.same else ""))
         return 1
