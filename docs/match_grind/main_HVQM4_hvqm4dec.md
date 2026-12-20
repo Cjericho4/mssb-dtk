@@ -124,6 +124,7 @@ dead ends:
   through pointers or an RLDecoder struct): 85 to 89, the values go to memory. A `getBit` returning `bit ? 1 : 0` as
   s16 (the reference's 1.3 form) adds an extsh and shrinks the frame; as int/s32 it is neutral or loses the frame.
 - `tagFlag = !tagFlag` / `1 - tagFlag`; readRun inline for the run sums; match_sweep after the decode_PB_dc change.
+- Direct mask reads, a tagFlag shift count and inline output pointers did not reproduce the first spill. The direct forms also changed the frame or the branch order.
 next: The target's ternary result is the spilled flag itself (li 1, stw, lwz as the shift count; only the zero arm
   stores). Ours keeps it in r5 and stores at the join. Look for what lets the copy into the flag coalesce.
 
