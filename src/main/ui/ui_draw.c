@@ -1356,104 +1356,75 @@ void fn_8000E030(u8* rec, Mtx mtx, Mtx blockMtx) {
 
 void fn_800B13C0(Vec* pts, u32* colors, s32 count);
 
-void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
-    f32* m = (f32*)mtxArg;
-    UIDrawBlock* block = (UIDrawBlock*)blockArg;
-    Vec pts[257];
-    u32 colors[257];
-    f32 px;
-    f32 py;
-    f32 w0;
-    f32 w1;
-    f32 qx;
-    f32 qy;
+/* Transforms a point by a matrix and rounds each result toward zero. src->z scales the
+ * translation column; fn_8000E2D4 never sets it, as in the original game. */
+static inline void MultVecRound(Mtx m, Vec* src, Vec* dst) {
+    s32 x = m[0][0] * src->x + m[0][1] * src->y + m[0][3] * src->z;
+    s32 y = m[1][0] * src->x + m[1][1] * src->y + m[1][3] * src->z;
+    s32 z = m[2][0] * src->x + m[2][1] * src->y + m[2][3] * src->z;
 
-    f32 sn;
-    f32 cs;
-    s32 x;
-    s32 y;
-    s32 z;
+    dst->x = x;
+    dst->y = y;
+    dst->z = z;
+}
+
+void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
+    UIDrawBlock* block = (UIDrawBlock*)blockArg;
+    Vec verts[257];
+    u32 colors[257];
+    Vec center;
+    Vec pt;
+    Vec* v;
+    s32 i;
+    s32 n;
     s32 step;
     s16 angle;
-
-    s32 count;
-    s32 n;
-    s32 i;
-    Vec* dst;
-    u32* col;
+    f32 s;
+    f32 a;
 
     if (((SpriteFlagByte*)((u8*)rec + 0x25))->b80) {
         if (block->discArcSegments == 0) {
             return;
         }
     }
-
-    dst = pts;
+    v = verts;
     for (i = 257; i != 0; i--) {
-        dst->x = 0.0f;
-        dst->y = 0.0f;
-        dst->z = 0.0f;
-        dst++;
+        v->x = 0.0f;
+        v->y = 0.0f;
+        v->z = 0.0f;
+        v++;
     }
-
     colors[0] = block->colors[0].rgba;
-    px = 128 - rec->pivot.x;
-    py = 128 - rec->pivot.y;
-    x = m[0] * px + m[1] * py + m[3] * w0;
-    y = m[4] * px + m[5] * py + m[7] * w0;
-    z = m[8] * px + m[9] * py + m[11] * w0;
-    pts[0].x = x;
-    pts[0].y = y;
-    pts[0].z = z;
-    qy = 128.0f + py;
-    qx = 128.0f + px;
-    x = m[0] * qx + m[1] * qy + m[3] * w1;
-    pts[1].x = x;
-    y = m[4] * qx + m[5] * qy + m[7] * w1;
-    z = m[8] * qx + m[9] * qy + m[11] * w1;
+    angle = 0;
+    center.x = 128 - rec->pivot.x;
+    center.y = 128 - rec->pivot.y;
+    MultVecRound(mtxArg, &center, &verts[0]);
+    pt.x = 128.0f + center.x;
+    pt.y = 128.0f + center.y;
     colors[1] = block->colors[1].rgba;
     step = 0x10000 / block->discSegments;
-    pts[1].y = y;
-    pts[1].z = z;
-
-
-
+    MultVecRound(mtxArg, &pt, &verts[1]);
     n = block->discSegments;
     if (n != block->discArcSegments) {
         n = block->discArcSegments + 1;
     }
-    dst = &pts[n];
-    col = &colors[n];
-    angle = 0;
-    count = n;
+    i = n;
     do {
-        f32 f;
-
         angle -= step;
-        f = angle * 0.0000958738f;
-        sn = sin(f);
-        cs = cos(f);
-
-        qy = 128.0f * sn + py;
-        qx = 128.0f * cs + px;
-        x = m[0] * qx + m[1] * qy + m[3] * w1;
-        y = m[4] * qx + m[5] * qy + m[7] * w1;
-        z = m[8] * qx + m[9] * qy + m[11] * w1;
-        dst->x = x;
-        dst->y = y;
-        dst->z = z;
-        dst--;
-        *col = block->colors[1].rgba;
-        col--;
-    } while (--count != 0);
-
+        a = 0.0000958738f * angle;
+        s = sin(a);
+        pt.x = 128.0f * (f32)cos(a) + center.x;
+        pt.y = 128.0f * s + center.y;
+        MultVecRound(mtxArg, &pt, &verts[i]);
+        colors[i] = block->colors[1].rgba;
+    } while (--i != 0);
     if (block->discSegments == block->discArcSegments) {
-        pts[block->discArcSegments + 1].x = pts[1].x;
-        pts[block->discArcSegments + 1].y = pts[1].y;
-        pts[block->discArcSegments + 1].z = pts[1].z;
+        verts[block->discArcSegments + 1].x = verts[1].x;
+        verts[block->discArcSegments + 1].y = verts[1].y;
+        verts[block->discArcSegments + 1].z = verts[1].z;
         colors[block->discArcSegments + 1] = block->colors[1].rgba;
     }
-    fn_800B13C0(pts, colors, block->discArcSegments + 2);
+    fn_800B13C0(verts, colors, block->discArcSegments + 2);
 }
 
 void getSinCos(f32 angle, f32* out) {
