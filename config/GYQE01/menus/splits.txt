@@ -21,9 +21,6 @@ menus/records_flags.c:
 common_bss_33FBF8.s:
 	.bss        start:0x0033FBF8 end:0x0034009C align:4 common
 
-common_bss_34009C.s:
-	.bss        start:0x0034009C end:0x00340140 align:4 common
-
 menus/menu_rel.c:
 	.text       start:0x00000000 end:0x00000110
 	.rodata     start:0x00000000 end:0x00000010
@@ -299,6 +296,7 @@ menus/rep_0F10.c:
 menus/challenge/challenge_map_hud.c:
 	.text       start:0x0008782C end:0x0008ACE0
 	.data       start:0x0002E9F8 end:0x0002F98C
+	.bss        start:0x0034009C end:0x00340140 align:4 common
 
 menus/challenge/challenge_map_models.c:
 	.text       start:0x0008ACE0 end:0x0008ED4C
