@@ -789,29 +789,28 @@ BOOL anyScoutFlagIncomplete(void) {
 
 // .text:0x00163A7C size:0x158 mapped:0x807A2B10
 BOOL isScoutTargetFlagAvailable(void) {
-    s16 ids[PLAYERS_PER_TEAM];
-    BOOL found;
     ChallengeState* cs = &g_Challenge;
     ScoutState* scout = &scoutState;
-    InMemBatterType* batter = &g_Batter;
-    InMemPitcherType* pitcher = &g_Pitcher;
     u8 captain = cs->captain;
     u8 difficulty = cs->difficulty;
-    int cid;
-    int i;
+    InMemBatterType* batter = &g_Batter;
+    InMemPitcherType* pitcher = &g_Pitcher;
+    s16 ids[PLAYERS_PER_TEAM];
+    s32 i;
+    BOOL found;
+    s32 cid;
 
-    fillRosterCharIDs(ids);
+    for (i = 0; i < PLAYERS_PER_TEAM; i++) {
+        ids[i] = inMemRoster[1][i].stats.CharID;
+    }
     if (scout->scoutMissionID == SCOUT_MISSION_REACH_BASE_VS_FLAGGED_PITCHER) {
         cid = pitcher->charID;
     } else if (scout->scoutMissionID == SCOUT_MISSION_RETIRE_FLAGGED_BATTER) {
         cid = batter->charID;
     }
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
-        if (cid == ids[i]) {
-            ChallengeTrackingStruct* t = &cs->characters[ids[i]];
-            if (SCOUT_FLAG_MAX(t, difficulty, captain) != 0) {
-                found = TRUE;
-            }
+        if (cid == ids[i] && SCOUT_FLAG_MAX(&cs->characters[ids[i]], difficulty, captain) != 0) {
+            found = TRUE;
         }
     }
     return found;
