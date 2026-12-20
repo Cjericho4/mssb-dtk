@@ -1,4 +1,4 @@
-# main/main/model/model  (unit 97.47%, .text 97.47%, 98/108 functions matched)
+# main/main/model/model  (unit 97.48%, .text 97.48%, 99/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
 applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
@@ -13,7 +13,6 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 | fn_80016710 | pending | 99.11 | r29/r30 swap and effect address order |
 | animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
 | fn_80018DEC | pending | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
-| loadAndAnimateCharacter | pending | 99.70 | charObj/offset swap |
 | setupStadiumLights | pending | 97.94 | 4 bytes over: light pointer copied through r3 |
 | somethingFileHandlingLoadingRelated | pending | 95.51 | archive pointer reloads |
 
@@ -78,17 +77,6 @@ next: first one-pass carve loop shape.
 
 2026-12-10: the one-pass loop as while / for / do-while, `n = 15` moved: the compiler folds every plain form
 (87.11); do-while 89.99.
-## loadAndAnimateCharacter
-dead ends: structured duplicated block: 88.88.
-worked: goto attach: 98.52.
-next: charObj/offset swap.
-
-2026-12-10: float reset reordered (95.9/96.2), declaration order (98.37), bone-track inline (96.78), threshold
-read directly (93.67).
-worked: literal 0.0f instead of lbl_803CC4B8 for the reset store: 99.70 (the load moves above the byte stores).
-dead ends: charObj, actor, firstBoneExtra and i declared at block top in all 24 orders, threshold inside or
-outside (no change before or after the literal); loop as while, `int i`, threshold declared first (99.70);
-`u32 i` 99.35; walking bone pointer 98.71.
 ## setupStadiumLights
 dead ends: lbl_80367318[i]: 97.38.
 worked: else-if dispatch and overlay addressing: 97.94.
