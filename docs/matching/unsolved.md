@@ -93,7 +93,8 @@ seen: debug/debug/skin_test, main/main/model/model, main/main/frontend/game_setu
 
 ### Store or instruction placement in the schedule differs → no source lever; reordering did not move it
 In `setDefaultInMemFielder` one store (`0xc0`) sits after `lis`, `addi` and `cmpwi` in ours, and before them in the target. Three placements scored 99.47%. In `fn_3_CD968` (`stadium_wario_palace.c`) the target stores one value in reverse order. `mulli` is scheduled late in the target and early in ours, and locals and helpers did not move it.
-seen: game/game/fielding/fielder, game/game/stadium/sta_c1, game/game/practice/free_fielding_practice
+Independent call-argument moves come out as `mr`, `addi`, `li` whatever their order in the source, because the scheduler that runs before register colouring breaks ties by opcode rank (mr 0, addi and other integer ops 2, li 4). So `addi r3; mr r5; li r4` before a call (fn_2_16A98) means the block held one more instruction when it was scheduled, which a later pass removed, such as a copy that colouring coalesced. A u8 parameter's `clrlwi` in the block gives that order but stays in the output. No tried C form left an instruction that disappears later.
+seen: game/game/fielding/fielder, game/game/stadium/sta_c1, game/game/practice/free_fielding_practice, menus/menus/captain_select/captain_model_load
 
 ### Data object order in .bss, .sbss or .rodata differs → cause not known
 The target keeps 1 to 2 byte counters (`dataSmpSDirNum`, `dataCurveNum`) and static `key` and `result` locals in `.sbss`. Ours puts them in `.bss`, and `.sbss` stayed at 91.43%. Two 18-byte `u8[2][9]` arrays 0x14 apart come out in the opposite order, whichever order they are declared in. `sta_c3` needs an unreferenced `const Vec` at the head of `.rodata`, and no source shape placed it.seen: main/Musyx/synthdata, main/main/team_management/team_management, game/game/stadium/sta_c3
