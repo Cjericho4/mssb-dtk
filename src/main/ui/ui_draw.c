@@ -1357,7 +1357,7 @@ void fn_800B13C0(Vec* pts, u32* colors, s32 count);
 
 void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
     f32* m = (f32*)mtxArg;
-    u8* block = (u8*)blockArg;
+    UIDrawBlock* block = (UIDrawBlock*)blockArg;
     Vec pts[257];
     u32 colors[257];
     f32 w0;
@@ -1368,6 +1368,9 @@ void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
     f32 qy;
     f32 sn;
     f32 cs;
+    s32 x;
+    s32 y;
+    s32 z;
     s32 step;
     s32 angle;
     s32 count;
@@ -1376,38 +1379,45 @@ void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
     Vec* dst;
     u32* col;
 
-    if (((u8*)rec)[0x25] & 0x80) {
-        if (block[0x36] == 0) {
+    if (((SpriteFlagByte*)((u8*)rec + 0x25))->b80) {
+        if (block->discArcSegments == 0) {
             return;
         }
     }
 
     dst = pts;
-    i = 257;
-    do {
+    for (i = 257; i != 0; i--) {
         dst->x = 0.0f;
         dst->y = 0.0f;
         dst->z = 0.0f;
         dst++;
-    } while (--i != 0);
+    }
 
-    colors[0] = *(u32*)(block + 0x20);
-    px = 128 - *(s16*)((u8*)rec + 0x14);
-    py = 128 - *(s16*)((u8*)rec + 0x16);
-    pts[0].x = (s32)(m[0] * px + m[1] * py + m[3] * w0);
-    pts[0].y = (s32)(m[4] * px + m[5] * py + m[7] * w0);
-    pts[0].z = (s32)(m[8] * px + m[9] * py + m[11] * w0);
+    colors[0] = block->colors[0].rgba;
+    px = 128 - rec->pivot.x;
+    py = 128 - rec->pivot.y;
+    x = m[0] * px + m[1] * py + m[3] * w0;
+    y = m[4] * px + m[5] * py + m[7] * w0;
+    z = m[8] * px + m[9] * py + m[11] * w0;
+    pts[0].x = x;
+    pts[0].y = y;
+    pts[0].z = z;
     qy = 128.0f + py;
     qx = 128.0f + px;
-    pts[1].x = (s32)(m[0] * qx + m[1] * qy + m[3] * w1);
-    pts[1].y = (s32)(m[4] * qx + m[5] * qy + m[7] * w1);
-    pts[1].z = (s32)(m[8] * qx + m[9] * qy + m[11] * w1);
-    colors[1] = *(u32*)(block + 0x24);
-    step = 0x10000 / *(u16*)(block + 0x34);
+    x = m[0] * qx + m[1] * qy + m[3] * w1;
+    pts[1].x = x;
+    y = m[4] * qx + m[5] * qy + m[7] * w1;
+    z = m[8] * qx + m[9] * qy + m[11] * w1;
+    colors[1] = block->colors[1].rgba;
+    step = 0x10000 / block->discSegments;
+    pts[1].y = y;
+    pts[1].z = z;
 
-    n = *(u16*)(block + 0x34);
-    if (n != block[0x36]) {
-        n = block[0x36] + 1;
+
+
+    n = block->discSegments;
+    if (n != block->discArcSegments) {
+        n = block->discArcSegments + 1;
     }
     dst = &pts[n];
     col = &colors[n];
@@ -1423,21 +1433,24 @@ void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
 
         qy = 128.0f * sn + py;
         qx = 128.0f * cs + px;
-        dst->x = (s32)(m[1] * qy + m[0] * qx + m[3] * w1);
-        dst->y = (s32)(m[5] * qy + m[4] * qx + m[7] * w1);
-        dst->z = (s32)(m[9] * qy + m[8] * qx + m[11] * w1);
+        x = m[0] * qx + m[1] * qy + m[3] * w1;
+        y = m[4] * qx + m[5] * qy + m[7] * w1;
+        z = m[8] * qx + m[9] * qy + m[11] * w1;
+        dst->x = x;
+        dst->y = y;
+        dst->z = z;
         dst--;
-        *col = *(u32*)(block + 0x24);
+        *col = block->colors[1].rgba;
         col--;
     } while (--count != 0);
 
-    if (*(u16*)(block + 0x34) == block[0x36]) {
-        pts[block[0x36] + 1].x = pts[1].x;
-        pts[block[0x36] + 1].y = pts[1].y;
-        pts[block[0x36] + 1].z = pts[1].z;
-        colors[block[0x36] + 1] = *(u32*)(block + 0x24);
+    if (block->discSegments == block->discArcSegments) {
+        pts[block->discArcSegments + 1].x = pts[1].x;
+        pts[block->discArcSegments + 1].y = pts[1].y;
+        pts[block->discArcSegments + 1].z = pts[1].z;
+        colors[block->discArcSegments + 1] = block->colors[1].rgba;
     }
-    fn_800B13C0(pts, colors, block[0x36] + 2);
+    fn_800B13C0(pts, colors, block->discArcSegments + 2);
 }
 
 void getSinCos(f32 angle, f32* out) {
