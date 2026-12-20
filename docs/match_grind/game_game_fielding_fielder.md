@@ -4,7 +4,7 @@
 |---|---|---|---|
 | fielding_setStartingCoordinates | pending | 99.87 | r6/r7 swap in holdRunners stride |
 | selectFieldersForShallowPopUp | pending | 99.07 | else-branch g_Fielders base coloured r3 (target r6), shifts g_Ball/t2/t4 |
-| wallJumpInitialization | pending | 99.85 | FPR colouring in two spots: ballX/dist/ballZ in the apex block, pos.y/hitbox[3] in the final height test |
+| wallJumpInitialization | pending | 99.90 | FPR colouring in the apex block: X/dist ratio and c12 swapped (fmadds operand order), ballY/ballZ/2.0 shifted |
 
 ## fielding_setStartingCoordinates
 dead ends:
@@ -40,9 +40,17 @@ worked:
 - outer if inverted (>= 0x400 first): 92.54
 - decomp-permuter, 10,800 iterations (base 330): nothing
 - scoped pragma probes (same list as fielding_setStartingCoordinates): none helps
-next: target colours the else-branch g_Fielders base after its mound/future temps (r6, mound r3, future r5) but the
-  if-branch base first (r3); find what makes the else base a later vreg. Untried: setFielderAutoMovement expanded by
-  hand in the else branch, outer if inverted, first-block (fielder 1) respellings.
+- twin determineSelectedfielderOnIFHit_Dribbler order (far first: int t3, int t2; int t5, s16 t4): 98.96, but every
+  register in the if branch is then the target's minus one (g_Ball r6/t3 r7/t2 r8 vs r7/r8/r9), and the else branch
+  the same; the one real difference left is the else-branch g_Fielders base (ours r3, target r6), which pushes g_Ball
+  off r7. The 99.07 near-first order is a partial cancel of that, not the source. Keep twin order as the base for new work.
+- with twin order: a `diff` local as in the twin, function-scope t2..t5 (4 orders), a function-scope `future`/`dist`
+  for all three lookups, a `g_Fielders` pointer local (84-92), canCatchFlyBall/framesToLandingSpot inline getters
+  (all or else only), `g_Fielders[4].framesToGetToBallLandingSpot > 0` in the runner test: no fix
+- replacing the whole if branch with one call still leaves the else-branch base in r3, so the cause is inside the else branch
+next: make the else-branch g_Fielders base (lbz 0xb7a) colour after the li 3 / base_MoundCoordinates temps in that
+  branch, as the target does; the if branch colours its base first. Look for a source difference between the two
+  branches beyond s16 t4 and the runner test (an extra variable or copy that coalesces away).
 
 ## wallJumpInitialization
 dead ends:
@@ -63,10 +71,17 @@ worked:
 - Both apex direction ratios computed into dx and dz before the offset is applied: 99.79 on the old base. Not in the source; retry with the ballX change.
 - velX/backtrack: `ballX = future[idx].dist; dist = ballX - c12` (permuter find) 99.79, kept. The same value through dx, magnitude, limit or a second dist assignment: 99.67-99.75
 - inVec block: the four inVec stores (dst.y, src.y, src.x, src.z) first, then dx and dz (direction computed after the vector is set up): 99.79 -> 99.85; fixes the pos.z/-c5 spot
+- every future-path read through a `static inline CoordAndDist* getBallFuturePath(void)` accessor (permuter find,
+  base 100 -> 70): 99.85 -> 99.90; fixes the pos.y/hitbox[3] spot. An indexed accessor returning `&path[i]`: 92.81
+- with the accessor: natural backtrack threshold (`dist = path[idx].dist - c12`) 99.85; apex without ball locals 99.85
 - decomp-permuter, 6,800 iterations (base 170): only the find above
 - scoped pragma probes: none helps (opt_lifetimes 99.15, opt_propagation 98.44)
-next: in all three FPR spots the target gives the value loaded first the lower register and ours the reverse; look for
-  one cause (an extra or missing float temporary earlier in the function) rather than three local fixes.
+- apex: c12 * ratio, apex + ratio * c12, `+=`, ratios in dx/dz or normOffX/normOffZ locals before or after the
+  stores, ball locals as a Vec, dx/dz reused for ballX/ballZ: all compile to the same operand order or worse.
+  MWCC orders fmadds operands itself, so the ratio vs c12 order comes from vreg numbering, not the source order.
+- probe: c12 in the backtrack changed to [11]: apex order unchanged, so the apex c12 is not a CSE of the backtrack load
+next: apex block only. The target colours the X/dist ratio last (f5) and the c12 reload low (f1); look for what makes
+  the ratio a later vreg (the hack `ballX = path[idx].dist` matters, so local reuse does).
 
 ## Open questions
 - Identify the standingStillInd and clamberStatus values used by updateFielderDirectionFacing. The field types are bytes.

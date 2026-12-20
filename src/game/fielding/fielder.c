@@ -116,6 +116,10 @@ static inline f32 fielderSqrt(f32 x) {
         return x;
 }
 
+static inline CoordAndDist* getBallFuturePath(void) {
+    return g_Ball.physicsSubstruct.futureCoordsAndDist;
+}
+
 static inline void setFielderAutoMovement(int fielderIndex, int autoMovementIndex) {
     InMemFielder* f = &g_Fielders[fielderIndex];
     f->autoMovementFunctionIndex = autoMovementIndex;
@@ -14955,7 +14959,7 @@ int wallJumpInitialization(int fielderIndex) {
     limit = g_Ball.wallAndBallIntersectionDistFromHome - fielderActionConstants[10];
     idx = specialFielderActionConstants.wallJumpSearchMinFrame - 1;
     for (; idx < specialFielderActionConstants.wallJumpSearchMaxFrame; idx++) {
-        if (g_Ball.physicsSubstruct.futureCoordsAndDist[idx].dist > limit) {
+        if (getBallFuturePath()[idx].dist > limit) {
             break;
         }
     }
@@ -14964,7 +14968,7 @@ int wallJumpInitialization(int fielderIndex) {
         return 0;
     }
 
-    if (g_Ball.physicsSubstruct.futureCoordsAndDist[idx].pos.y <
+    if (getBallFuturePath()[idx].pos.y <
         fielderActionConstants[8] + hitboxZ) {
         return 0;
     }
@@ -14973,16 +14977,16 @@ int wallJumpInitialization(int fielderIndex) {
         goto farWall;
     }
 
-    dx = g_Ball.physicsSubstruct.futureCoordsAndDist[idx].pos.x - fielder->pos.x;
-    dz = g_Ball.physicsSubstruct.futureCoordsAndDist[idx].pos.z - fielder->pos.z;
+    dx = getBallFuturePath()[idx].pos.x - fielder->pos.x;
+    dz = getBallFuturePath()[idx].pos.z - fielder->pos.z;
     angleToLandingSpot = calculateAngleFromCoordinates(dx, dz);
 
     if (getDifferenceInAngle(angleToLandingSpot, fielder->runningAngle) > 0x300) {
         goto farWall;
     }
 
-    fielder->wallActionLocationX = g_Ball.physicsSubstruct.futureCoordsAndDist[idx].pos.x;
-    fielder->wallactionLocationZ = g_Ball.physicsSubstruct.futureCoordsAndDist[idx].pos.z;
+    fielder->wallActionLocationX = getBallFuturePath()[idx].pos.x;
+    fielder->wallactionLocationZ = getBallFuturePath()[idx].pos.z;
     fielder->wallActionLocationY = fielderActionConstants[5];
 
     dx = fielder->pos.x - fielder->wallActionLocationX;
@@ -15013,10 +15017,10 @@ int wallJumpInitialization(int fielderIndex) {
     }
 
     j = idx;
-    ballX = g_Ball.physicsSubstruct.futureCoordsAndDist[idx].dist;
+    ballX = getBallFuturePath()[idx].dist;
     dist = ballX - fielderActionConstants[12];
     for (k = 0; k < 10; k++) {
-        if (dist < g_Ball.physicsSubstruct.futureCoordsAndDist[j].dist) {
+        if (dist < getBallFuturePath()[j].dist) {
             break;
         }
         j--;
@@ -15027,7 +15031,7 @@ int wallJumpInitialization(int fielderIndex) {
         if (frame < specialFielderActionConstants.wallJumpSearchMinFrame) {
             break;
         }
-        if (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y > hitboxZ + fielderActionConstants[9] &&
+        if (getBallFuturePath()[frame].pos.y > hitboxZ + fielderActionConstants[9] &&
             k != 0) {
             frame++;
             break;
@@ -15037,10 +15041,10 @@ int wallJumpInitialization(int fielderIndex) {
 
     fielder->catchAnimationFramesCountDown = frame;
 
-    ballX = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x;
-    ballY = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y;
-    ballZ = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z;
-    dist = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].dist;
+    ballX = getBallFuturePath()[frame].pos.x;
+    ballY = getBallFuturePath()[frame].pos.y;
+    ballZ = getBallFuturePath()[frame].pos.z;
+    dist = getBallFuturePath()[frame].dist;
 
     fielder->wallJumpApexX = ballX;
     fielder->wallJumpApexY = ballY - 2.0f;
@@ -15055,21 +15059,21 @@ int wallJumpInitialization(int fielderIndex) {
     fielder->wallActionFacingAngle = game_atan2(-fielder->wallActionLocationX, -fielder->wallactionLocationZ);
     fielder->wallActionCurrentHeight = 0.0f;
 
-    if (g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y >
+    if (getBallFuturePath()[frame].pos.y >
         fielderActionConstants[9] + fielder->hitbox[3]) {
         fielder->wallJumpApexY = fielderActionConstants[9];
         initCatchAnimationState(fielderIndex, CATCH_ANIMATION_WALL_JUMP, frame, TRUE, FALSE);
     } else {
-        fielder->wallJumpApexY = g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y - fielder->hitbox[3];
+        fielder->wallJumpApexY = getBallFuturePath()[frame].pos.y - fielder->hitbox[3];
         initCatchAnimationState(fielderIndex, CATCH_ANIMATION_WALL_JUMP, frame, FALSE, FALSE);
     }
     fielder->wallJumpFramesTillTopOfWallContact = specialFielderActionConstants.wallJumpFramesToWallTop;
 
     camera_zoomInDuringFielderAction_slide_clamber_wallJump(
         2, 0,
-        g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.x,
-        g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.y,
-        g_Ball.physicsSubstruct.futureCoordsAndDist[frame].pos.z);
+        getBallFuturePath()[frame].pos.x,
+        getBallFuturePath()[frame].pos.y,
+        getBallFuturePath()[frame].pos.z);
 
     return 1;
 
