@@ -125,7 +125,6 @@ static inline void modulateColors(UIDrawBlock* block, u32 tint) {
         tintB[i] = tintB[i] * b[i] / 255;
         tintA[i] = tintA[i] * a[i] / 255;
 
-
         block->colors[i].rgba = (tintR[i] << 24) | (tintG[i] << 16) | (tintB[i] << 8) | tintA[i];
     }
 }
@@ -1364,12 +1363,13 @@ void fn_8000E2D4(UIAnimRecord* rec, void* mtxArg, void* blockArg) {
     UIDrawBlock* block = (UIDrawBlock*)blockArg;
     Vec pts[257];
     u32 colors[257];
-    f32 w0;
-    f32 w1;
     f32 px;
     f32 py;
+    f32 w0;
+    f32 w1;
     f32 qx;
     f32 qy;
+
     f32 sn;
     f32 cs;
     s32 x;
