@@ -313,7 +313,9 @@ seen: menus/menus/character_select/character_select
 
 ### Two floating-point values swap registers in sibling cases → cache one operand inside the subtraction
 In cases 5 and 7 of `fn_3_1000D8` and `fn_3_101CC4`, the target keeps the depth in f3 and the contact X coordinate in f4. Use `stepX = (hitX = g_Ball.AtBat_Contact_BallPos.x) - g_Ball.pastCoordinates[0].x;`. Reuse `hitX` in the projection. A separate assignment to `hitX` leaves seven instruction differences per case. Compare each case independently. A candidate can fix one pair and move a different pair.
-seen: game/game/camera/camera_script
+
+Use the same pattern for a shared divisor. In `wallJumpInitialization`, store the apex coordinates first. Keep X in a block local. Assign the path distance inside the X division and use it again for Z. Keep the two quotients in locals on the left of the scale products. Reversing the multiply operands changes two `fmadds` instructions.
+seen: game/game/camera/camera_script, game/game/fielding/fielder
 
 ### An inlined sort moves one cursor to the wrong register → pass the local count by address
 

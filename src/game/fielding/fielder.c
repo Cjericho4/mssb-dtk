@@ -14950,7 +14950,7 @@ int wallJumpInitialization(int fielderIndex) {
     f32 magnitude;
     f32 dist;
     f32 limit;
-    f32 ballX, ballY, ballZ;
+    f32 pathDistance;
     f32 normOffX, normOffZ;
     int idx;
     int j;
@@ -15024,8 +15024,8 @@ int wallJumpInitialization(int fielderIndex) {
     }
 
     j = idx;
-    ballX = getBallFuturePath()[idx].dist;
-    dist = ballX - fielderActionConstants[12];
+    pathDistance = getBallFuturePath()[idx].dist;
+    dist = pathDistance - fielderActionConstants[12];
     for (k = 0; k < 10; k++) {
         if (dist < getBallFuturePath()[j].dist) {
             break;
@@ -15048,17 +15048,21 @@ int wallJumpInitialization(int fielderIndex) {
 
     fielder->catchAnimationFramesCountDown = frame;
 
-    ballX = getBallFuturePath()[frame].pos.x;
-    ballY = getBallFuturePath()[frame].pos.y;
-    ballZ = getBallFuturePath()[frame].pos.z;
-    dist = getBallFuturePath()[frame].dist;
+    {
+        f32 ballX;
+        f32 distance;
+        f32 unitX;
+        f32 unitZ;
 
-    fielder->wallJumpApexX = ballX;
-    fielder->wallJumpApexY = ballY - 2.0f;
-    fielder->wallJumpApexZ = ballZ;
-
-    fielder->wallJumpApexX = (ballX / dist) * fielderActionConstants[12] + fielder->wallJumpApexX;
-    fielder->wallJumpApexZ = (ballZ / dist) * fielderActionConstants[12] + fielder->wallJumpApexZ;
+        ballX = getBallFuturePath()[frame].pos.x;
+        fielder->wallJumpApexX = ballX;
+        fielder->wallJumpApexY = getBallFuturePath()[frame].pos.y - 2.0f;
+        fielder->wallJumpApexZ = getBallFuturePath()[frame].pos.z;
+        unitX = ballX / (distance = getBallFuturePath()[frame].dist);
+        unitZ = getBallFuturePath()[frame].pos.z / distance;
+        fielder->wallJumpApexX = unitX * fielderActionConstants[12] + fielder->wallJumpApexX;
+        fielder->wallJumpApexZ = unitZ * fielderActionConstants[12] + fielder->wallJumpApexZ;
+    }
 
     dx = fielder->wallActionLocationX - fielder->pos.x;
     dz = fielder->wallactionLocationZ - fielder->pos.z;
