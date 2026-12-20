@@ -940,7 +940,7 @@ config.libs = [
             Object(Matching, "game/ball/ball_collision_burst.c"),
             Object(Matching, "game/minigame/minigame_winner_spotlight.c"),
             Object(Matching, "game/batting/star_swing_wario_waluigi.c"),
-            Object(NonMatching, "game/challenge/star_missions.c"),
+            Object(Matching, "game/challenge/star_missions.c", extra_cflags=["-common on"]),
             Object(Matching, "game/practice/practice_model_load.c"),
             Object(Matching, "game/animation/star_sparks.c"),
             Object(Matching, "game/animation/actor_transform.c"),
