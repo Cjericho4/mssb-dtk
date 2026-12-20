@@ -671,7 +671,7 @@ void newMenuRelated(void) {
         } else {
             load_Icon(scene, i + 0xC, 1, 0x116, Static_Stats_Tables.playerNumberByPort[i] + 9);
         }
-        load_Icon(scene, i + 0xE, 1, 0x116, i + 2);
+        load_Icon(scene, i + 0xE, 1, 0x116, i + 2U);
         load_Icon(scene, i + 0x15, 1, 0x116, i + 2);
     }
     for (i = 0; i < 5; i++) {
