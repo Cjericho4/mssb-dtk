@@ -36,6 +36,7 @@ Use this when a function has the right logic but the wrong struct layout, copy f
 - Nested table lookup computes `idx*4+8` into its own register before loading the table (`addi; lwz; lwzx`) → getter that takes the entry's address, then loads through it
 - Table lookup uses the right instructions in the wrong registers just before a count is read from the result → one local for both the index and the count
 - Target makes the address of element 0 with `addi rD, rBase, 0` and the rest with `addi rD, rBase, n` → separate static objects, not one array
+- Challenge Map model records and the animation set
 
 ## Entries
 - Frame is larger than ours and a small local sits above a bigger one → the local is a field of a struct local
@@ -201,3 +202,27 @@ The loop in fn_2_477C0 reads 54 words at 0x12EC4 + i * 0x130. Retail uses nine i
 
 The same allocation code appears inline in fn_2_478F4 and fn_2_481F4. No named call sites for these three functions appeared in the retail menus disassembly. Runtime use remains unverified.
 seen: menus/menus/rep_08E8
+
+### Challenge Map model records and the animation set
+
+Use the common symbol sizes to check the end of a struct. In menus.rel, the map pointer at 0x340140 occupies 0x7C bytes in the link map. Subtract its four bytes and the four-byte pointer at 0x3401BC. The animation set at 0x3401C0 takes the remaining 0x74 bytes. Its last known control byte is at offset 0x6C. The purpose of the last seven bytes is unknown.
+
+Use `-common on` for this unit. The REL compiler emits these three objects in reverse definition order. Keep the orientation float at 0xB2B8 static so it stays in ordinary .bss. See [common symbol layout](../common_bss.md).
+
+#### Loading
+
+- fn_2_8DCD8 passes modelCount to initActorArray. The final loop comparison in fn_2_8DB14 leaves that signed halfword in r3. The allocator uses the count to reserve one 0x86A0-byte buffer per actor.
+- In fn_2_8C910 the 19 model triples precede three animation groups of 7, 2 and 7. Use an int source index and s32 indices for the last six offsets.
+- fn_2_8D270 relocates up to 15 nonzero archive words. A null layout at word 1 stops the load. A present word 5 initializes the animation state. The code uses that state without another null check.
+- Each model record at +0xC04 has a 0x27C stride. The lookup table at +0x162 stores 120 u16 indices. Read each bone ID through the bone pointer array. Skip 0xFFFF. The code has no upper-bound check on the other IDs.
+- The character byte at +0x252 selects attached hands. Monty uses 4 and 5. Petey uses 2 and 3. Goomba and Paragoomba use 6 and 7. Other characters use 1 and 0. Paragoomba also calls fn_800637D4 before initSpecialHandBones.
+- fn_2_8CCCC writes the sequence ID at +0x64 even if the transition mode is not 3. Mode 3 becomes 1.
+
+#### Orientation
+
+- The pointer at +0x2D94 addresses 0x28-byte actor entries. Position starts at +4 and rotation at +0x10. The setup loop also clears the callback at +0 and a byte at +0x26.
+- fn_2_8ACE0 negates the X and Z deltas. It passes Z in f1 and X in f2 to fn_2_4A1E8. The caller reloads only f1 after the zero tests. The X product remains live in f2. The same code appears inline in fn_2_8AEE0.
+
+#### Open questions
+- The item node (currentDrawingItem) is read through raw offsets: +0x14 s16 counter, +0x16 s16 file index, +0x28 s8 phase. MenuTableTask (text_53408.h) has the same +0x28 phase but a u16 at +0x14, so it does not fit.
+- lbl_2_data_2FE40 and lbl_2_data_2FE44 hold CharacterHandFiles and HandPoseEventSetFiles. Nothing in menus.rel references them; captain_model_load.c defines the same pair. Whether they are two pointers or one 2-element array is not known.
