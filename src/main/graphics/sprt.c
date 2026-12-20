@@ -150,6 +150,23 @@ static inline void spriteReserve(s32 size) {
     }
 }
 
+/* DrawSprite tests the first vertex colour and the quad's corner positions, then carries on the same way whatever
+ * the result. Each check returns the dirty flag it was given on both paths. */
+static inline s32 spriteCheckColor(s32 dirty, SpriteVertex* v) {
+    if (v[0].color == 0) {
+        return dirty;
+    }
+    return dirty;
+}
+
+static inline s32 spriteCheckCorners(s32 dirty, SpriteVertex* v) {
+    if ((v[0].pos.x == 0.0f && v[0].pos.y == 0.0f) || (v[1].pos.x == 0.0f && v[1].pos.y == 0.0f) ||
+        (v[2].pos.x == 0.0f && v[2].pos.y == 0.0f) || v[3].pos.x == 0.0f) {
+        return dirty;
+    }
+    return dirty;
+}
+
 /* ---- functions ---- */
 
 void fn_800B0D28(u32* sizes) {
@@ -469,8 +486,9 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
     if (changed == 0) {
         changed = updateSpriteZMode();
     }
-    dirty |= changed;
-    if ((currentSpriteRenderState->textured == 1) == (tex == NULL)) {
+    dirty = spriteCheckColor(dirty | changed, verts);
+    dirty = spriteCheckCorners(dirty, verts);
+    if ((currentSpriteRenderState->textured == 1) == !tex) {
         cmd = lbl_803CBB20;
         if (tex == NULL) {
             cmd = lbl_803CBB18;
@@ -485,7 +503,7 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
         hdr = lbl_803CC1C0->begin + currentSpriteRenderState->lastPrimitive;
         n = *(u16*)(hdr + 1);
         size = n * sizeof(SpriteVertex) + 3;
-        if (hdr[0] == GX_QUADS && prim == GX_QUADS && lbl_803CC1C0->pDisplayListData == hdr + size &&
+        if (hdr[0] == GX_QUADS && (s32)prim == GX_QUADS && lbl_803CC1C0->pDisplayListData == hdr + size &&
             n < 0xFFFF - count) {
             size = count * sizeof(SpriteVertex);
             spriteReserve(size);
