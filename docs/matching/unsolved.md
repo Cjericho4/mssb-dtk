@@ -24,6 +24,7 @@ Target asm differs from ours in ways that no tried source form has fixed.
 - Branch shape at a shared tail, or a bne plus b pair → no lever yet
 - Zero loaded twice where the target copies it (`li; mr`), cases the reused-local lever does not fix → no lever yet
 - Indexed load with the offset first and an unfolded base (`addi r0, rT, 0x34; lwzx rD, rOff, r0`) → no natural form
+- Call's pointer argument loads into r4 while a pool constant's `lis` holds r3 → no source lever yet
 
 ### Global or table base kept live in one place, rebuilt in another → no lever yet
 The direction changes by function. The target rebuilds a global address in later blocks in `processScoreChanges` and `setFielderValues`. In `roster_init` it keeps the base live instead. `&g_Minigame` stays in one callee-saved register across inlined helpers in the target and is rebuilt in ours. `castleFireballMaybe` recomputes `addi r4,r30,0x9c` each iteration, where MWCC hoists `&obj->anchorPos`.
@@ -113,3 +114,8 @@ seen: game/game/camera/camera_script, game/game/stadium/sta_c5, game/game/miniga
 ### Indexed load with the offset first and an unfolded base (`addi r0, rT, 0x34; lwzx rD, rOff, r0`) → no natural form
 Five `void f(int idx)` actor callbacks in minigame_models read the actor as `offset[table + 0x34]`; every other site in the unit reads `table[offset + 0x34]`. Any single expression folds the 0x34 into the displacement (48 to 74). A stepped entry pointer (`e = table->entries; e += idx;`) keeps the separate `addi` but puts the base first in the `lwzx` (99.58, 99.77). Only a pointer-typed offset added to an integer-typed, reassigned table local gives the target's operand order; it matches two callbacks and leaves the other three at 97 to 99.6 on register choice (the table should reuse the hugeAnimStruct address register and the entries address take r0).
 seen: game/game/minigame/minigame_models
+
+### Call's pointer argument loads into r4 while a pool constant's `lis` holds r3 → no source lever yet
+Before allocation a pooled float literal is `lis`, `addi @l`, `lfs 0`; the `addi` is folded only after allocation. The scheduler (Scheduler.c in doldecomp/mweppc) issues the `lis` first, then prefers the ready node that frees the most successors. A table `lwz` feeding the argument's `addi r3` frees one; an `lfs` whose `fmuls` also waits on the constant frees none. So the `lwz` issues early, overlaps the constant's registers and gets r4 (`lis r3; lwz r4; ...; addi r3, r4, k`).
+The target's `lwz r3` after the constant's `lfs` needs more nodes in that block at scheduling time. In a test, negating two of the three float arguments gave it (the floats then differ from the target); one negation, statement order, locals, inline helpers and pointer shapes did not. A pointer local's `addi` in the same block is folded before scheduling. Dead instructions stay until colouring, so a node missing from the final code can still steer it.
+seen: game/game/animation/scene_effects
