@@ -1,4 +1,4 @@
-# main/HVQM4/hvqm4dec  (.text 99.22%, 28/33 functions matched)
+# main/HVQM4/hvqm4dec  (.text 99.27%, 28/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -11,8 +11,8 @@ they are not the original names.
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_800DFDD4 | pending | 96.62 | Header sample insert form; target hoists `channels - 8` into r10 |
-| fn_800E3860 | pending | 96.93 | Frame 0x110 vs 0x100; the store loop's first column reads through an acc pointer set before the sum loop, ours through an offset counter |
+| fn_800DFDD4 | pending | 97.24 | Header sample insert form; a dead `b`/`b` pair after `high = 1` |
+| fn_800E3860 | pending | 97.09 | Frame 0x110 vs 0x100; the store loop's first column reads through an acc pointer set before the sum loop, ours through an offset counter |
 | fn_800E3E3C | pending | 92.47 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
 | fn_800E423C | pending | 98.48 | First tag bit: the target keeps the flag (and the shared constant 1) in its spill slot |
 | fn_800E46D4 | pending | 97.02 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above |
@@ -36,11 +36,23 @@ they are not the original names.
 ## fn_800DFDD4
 worked:
 - channels is an int parameter; header byte src[1] read once (85.7 -> 91.2).
-- The channel-state write-back loop moved inside the do/while; the target stores it after every frame, same final
+- The channel-state write-back loop moved inside the frame loop; the target stores it after every frame, same final
   result (96.62, frame matches).
+- Behaviour fix: the frame loop is `while (count != 0) { ...; count--; }`. The target enters at the bottom test
+  (`b` to `cmplwi r7, 0`) and decrements with a separate `subi`, so a count of 0 (mode 1 with one sample) decodes
+  nothing; the do/while ran the body first (96.62 -> 97.24).
 dead ends:
 - Header sample in every spelling (operand order, hi/lo locals and types, `+` vs `|`, src[1] twice, masked forms).
   The target builds it as rlwinm(lo & 0x80) + rlwimi(hi << 8).
+- The frame loop as `for (;;)` or `while (TRUE)` with a break or return on the count, `do { ...; count--; }
+  while (count != 0)`, or `for (;; count--)`: same code as the old do/while or worse.
+- For the dead branch pair: `if (high == 0) return;`, `while (FALSE)`, the mode test as a switch with a default
+  (96.8 to 97.2).
+next: after `li r27, 1` the target has `b +8` then an unreachable `b` to the function's end, before the
+  sample/index copy loop. A loop that is false on entry reproduces it (`while (high == 0) { return; }`: 97.70),
+  so the source has a loop there whose condition MWCC folds from `high = 1` and whose body only leaves the
+  function. The public decoder checks the step index against 88 at that point and exits on error. Find the real
+  loop; then the header sample insert.
 
 ## fn_800E3860
 worked:
@@ -48,6 +60,8 @@ worked:
 - Summed mean; unrolled diff/min/max pass; locals for shift and escape bounds; readEscaped; `mean` declared last
   (45 -> 93.77).
 - Store loop as nested `i`/`j` loops (u32 j) indexing pred/acc with `i * 4 + j` (93.77 -> 94.36).
+- `max = min = diff[0] = ...` gives the target's `mr r31, r30`; `min = max = ...` gives `addi r31, r30, 0`
+  (96.93 -> 97.09). Separate statements score 95.7 to 96.7.
 - Outer loop stepping the index (`for (i = 0; i < 16; i += 4)`, `pred[i + j]` / `acc[i + j]`): pred becomes one
   pointer walked by 8 per pass with offsets 0..7 and the index counter steps by 8, as in the target
   (94.36 -> 96.93). `(i << 2) + j` with `i < 4` gives the same code.
@@ -66,7 +80,7 @@ next: the target sets r5 to acc before the sum loop (`addi r5, r1, 0x88`, `addi 
   fresh acc base with `(i + n) << 2`. A probe with `p = acc;` before the sum loop, `dst[0]` read through `*p`,
   the inner loop from `j = 1` and `p += 4` gives exactly that (98.59; only r5/r6 swapped and the frame left), but
   nobody would write the loop that way. Find the natural form that makes column 0 a pointer; then the frame
-  (ours has 0xC more below diff) and `mr r31, r30` for `min = max = diff[0]` (ours `addi r31, r30, 0`).
+  (ours has 0xC more below diff; no local or reader spelling changes it).
 
 ## fn_800E3E3C
 worked:

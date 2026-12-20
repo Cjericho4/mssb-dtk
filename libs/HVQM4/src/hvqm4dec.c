@@ -197,7 +197,7 @@ void fn_800DFDD4(u8* src, s16* dst, s32 channels, u32 mode, u32 count, HVQM4Audi
         sample[i] = state[i].sample;
         index[i] = state[i].index;
     }
-    do {
+    while (count != 0) {
         for (i = 0; i < channels; i++) {
             s32 nibble;
 
@@ -253,7 +253,8 @@ void fn_800DFDD4(u8* src, s16* dst, s32 channels, u32 mode, u32 count, HVQM4Audi
             state[i].sample = sample[i];
             state[i].index = index[i];
         }
-    } while (--count != 0);
+        count--;
+    }
 }
 
 // Builds the saturation and reciprocal lookup tables.
@@ -1253,7 +1254,7 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, u8* base
     fn_800E2C18(pred, 4, ref, stride, xFrac, yFrac);
     mean = (pred[0] + pred[1] + pred[2] + pred[3] + pred[4] + pred[5] + pred[6] + pred[7] + pred[8] + pred[9] +
             pred[10] + pred[11] + pred[12] + pred[13] + pred[14] + pred[15] + 8) >> 4;
-    min = max = diff[0] = pred[0] - mean;
+    max = min = diff[0] = pred[0] - mean;
     if ((diff[1] = pred[1] - mean) < min) {
         min = diff[1];
     }
