@@ -1103,7 +1103,7 @@ typedef struct {
 } PMModelSource;
 typedef struct {
     u8 _0000[0x68];
-    u8* modelTable;
+    ActorObjectTable* modelTable;
     u8 _006C[0xAC - 0x6C];
     void* _AC[4];
     u8 _00BC[0x2D94 - 0xBC];
@@ -6094,6 +6094,7 @@ void challengeMapMaybe(void) {
 #define hugeAnimStruct (*(hugeAnimStruct_view_8001f5e8*)&hugeAnimStruct)
 
 void somethingFileHandlingLoadingRelated(void) {
+    enum { MODEL_COUNT = 1, EFFECT_COUNT = 30 };
     u32* archive;
     void* data;
     void* geo;
@@ -6101,30 +6102,33 @@ void somethingFileHandlingLoadingRelated(void) {
     int i;
     s32 count;
 
-    count = hugeAnimStruct.effectCount = 30;
+    count = hugeAnimStruct.effectCount = EFFECT_COUNT;
 
     archive = hugeAnimStruct.archive;
     hugeAnimStruct.sources[0].data = (u8*)archive + archive[0];
     hugeAnimStruct.sources[0].geo = (u8*)archive + archive[1];
     hugeAnimStruct.sources[0].tex = (u8*)archive + archive[2];
-    data = hugeAnimStruct.sources[0].data;
-    geo = hugeAnimStruct.sources[0].geo;
-    tex = hugeAnimStruct.sources[0].tex;
 
-    LoadActorLayout(data);
-    convertGeometryAndSknHeader(geo, 0);
-    haveActLayoutPointToGeoHeader(data, geo);
-    convertTextureHeader(tex);
-    UpdateTexturePalettePointers(geo, tex);
+    for (i = 0; i < MODEL_COUNT; i++) {
+        data = hugeAnimStruct.sources[i].data;
+        geo = hugeAnimStruct.sources[i].geo;
+        tex = hugeAnimStruct.sources[i].tex;
+
+        LoadActorLayout(data);
+        convertGeometryAndSknHeader(geo, 0);
+        haveActLayoutPointToGeoHeader(data, geo);
+        convertTextureHeader(tex);
+        UpdateTexturePalettePointers(geo, tex);
+    }
 
     hugeAnimStruct.modelTable = ActorObjectInitTable(count);
 
-    for (i = 0; i < 30; i++) {
+    for (i = 0; i < EFFECT_COUNT; i++) {
         animateBallRelated(hugeAnimStruct.modelTable, i, i, hugeAnimStruct.sources[0].data, 0, 0);
-        storeActorDrawArgs(hugeAnimStruct.modelTable + i * 0x90 + 0x34, 4, hugeAnimStruct._AC[0], hugeAnimStruct._AC[1],
-                    hugeAnimStruct._AC[2], hugeAnimStruct._AC[3]);
-        CTRLSetTranslation((Control*)(hugeAnimStruct.modelTable + i * 0x90 + 0x44), 0.0f, 0.0f, 0.0f);
-        CTRLSetRotation((Control*)(hugeAnimStruct.modelTable + i * 0x90 + 0x44), 0.0f, 0.0f, 0.0f);
+        storeActorDrawArgs(&hugeAnimStruct.modelTable->entries[i], 4, hugeAnimStruct._AC[0], hugeAnimStruct._AC[1],
+                           hugeAnimStruct._AC[2], hugeAnimStruct._AC[3]);
+        CTRLSetTranslation(&hugeAnimStruct.modelTable->entries[i].control, 0.0f, 0.0f, 0.0f);
+        CTRLSetRotation(&hugeAnimStruct.modelTable->entries[i].control, 0.0f, 0.0f, 0.0f);
     }
 
     hugeAnimStruct.effects = _OSAllocFromHeap(0x20, count * sizeof(PMEffect));

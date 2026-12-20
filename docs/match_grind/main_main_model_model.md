@@ -1,4 +1,4 @@
-# main/main/model/model  (unit 99.71%, .text 99.71%, 103/108 functions matched)
+# main/main/model/model  (unit 99.76%, .text 99.76%, 104/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
 applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
@@ -10,7 +10,6 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 | fn_80016344 | pending | 98.56 | saved registers and effect address order |
 | fn_80016710 | pending | 99.11 | r29/r30 swap and effect address order |
 | setupStadiumLights | pending | 97.94 | 4 bytes over: light pointer copied through r3 |
-| somethingFileHandlingLoadingRelated | pending | 95.51 | archive pointer reloads |
 
 ## practice_loadAllGraphics
 dead ends:
@@ -51,13 +50,6 @@ dead ends: literal 0.0f for lbl_803CC4B8 in the LITInitAttn calls (no change).
 
 2026-12-10: light loop as an inline (97.06/96.86); direct or `light[i]` indexing (97.38/97.53); `light++` before
 `i++` 97.89.
-## somethingFileHandlingLoadingRelated
-dead ends:
-- Effect count as a variable in both the alloc and loop 2 bound: 20.21%. The count in the alloc only gave 27.15%.
-- First draft with literal 30 and inline computed sources: 22.71%, superseded.
-next: table offset copied from i.
-
-2026-12-10: source setup as an inline, two shapes (94.37).
 ## Address-order reorder (2026-12-10, user-approved)
 model.c is built with `-inline auto`, so functions are emitted in source order; all 102 are now defined in ascending
 address order after the file's types, data, macros and helpers, with a forward-declaration block. Function-scoped
