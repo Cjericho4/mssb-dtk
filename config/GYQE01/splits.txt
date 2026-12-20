@@ -219,11 +219,16 @@ main/graphics/screen_capture.c:
 	.bss        start:0x803C5090 end:0x803C50B0 align:4 common
 	.sdata2     start:0x803CC7A0 end:0x803CC7D8
 
-common_bss_803C50B0.s:
-	.bss        start:0x803C50B0 end:0x803C50DC align:4 common
-
-common_bss_803C50DC.s:
-	.bss        start:0x803C50DC end:0x803C50E8 align:4 common
+main/graphics/shadow_blob.c:
+	extab       start:0x80005F20 end:0x80005F60
+	extabindex  start:0x80007A10 end:0x80007A70
+	.text       start:0x8003A37C end:0x8003AE64
+	.data       start:0x800F7AC0 end:0x800F7B00
+	.bss        start:0x802D3D80 end:0x802D4AC0
+	.bss        start:0x803C50B0 end:0x803C50E8 align:4 common
+	.sdata      start:0x803CB828 end:0x803CB830
+	.sbss       start:0x803CBCA8 end:0x803CBCB8
+	.sdata2     start:0x803CC7D8 end:0x803CC7E8
 
 common_bss_803C50E8.s:
 	.bss        start:0x803C50E8 end:0x803C5144 align:4 common
@@ -236,16 +241,6 @@ common_bss_803C5EA4.s:
 
 common_bss_803C5EE0.s:
 	.bss        start:0x803C5EE0 end:0x803C5EF8 align:4 common
-
-main/graphics/shadow_blob.c:
-	extab       start:0x80005F20 end:0x80005F60
-	extabindex  start:0x80007A10 end:0x80007A70
-	.text       start:0x8003A37C end:0x8003AE64
-	.data       start:0x800F7AC0 end:0x800F7B00
-	.bss        start:0x802D3D80 end:0x802D4AC0
-	.sdata      start:0x803CB828 end:0x803CB830
-	.sbss       start:0x803CBCA8 end:0x803CBCB8
-	.sdata2     start:0x803CC7D8 end:0x803CC7E8
 
 main/mcard/mcard_scene.c:
 	extab       start:0x80005F60 end:0x80005FB0
@@ -332,12 +327,6 @@ common_bss_803C5F74.s:
 
 common_bss_803C6028.s:
 	.bss        start:0x803C6028 end:0x803C60BC align:4 common
-
-common_bss_803C60BC.s:
-	.bss        start:0x803C60BC end:0x803C639C align:4 common
-
-common_bss_803C639C.s:
-	.bss        start:0x803C639C end:0x803C663C align:4 common
 
 main/frontend/stadium_select_dol.c:
 	extab       start:0x80006080 end:0x80006088
@@ -428,6 +417,7 @@ main/graphics/camera_projection.c:
 	extab       start:0x800061F0 end:0x80006228
 	extabindex  start:0x80007E48 end:0x80007E9C
 	.text       start:0x80052634 end:0x800531D0
+	.bss        start:0x803C60BC end:0x803C663C align:4 common
 	.sdata      start:0x803CB880 end:0x803CB888
 	.sbss       start:0x803CBD10 end:0x803CBD18
 	.sdata2     start:0x803CC870 end:0x803CC8D0
@@ -531,9 +521,6 @@ main/sound/menu_music.c:
 	.bss        start:0x803C6714 end:0x803C6724 align:4 common
 	.sdata      start:0x803CB888 end:0x803CB890
 
-common_bss_803C6724.s:
-	.bss        start:0x803C6724 end:0x803C6780 align:4 common
-
 main/effects/terrain_effects.c:
 	extab       start:0x800063E8 end:0x80006418
 	extabindex  start:0x8000813C end:0x80008184
@@ -573,6 +560,7 @@ main/frontend/mb_subfunc.c:
 	.rodata     start:0x800E69B8 end:0x800E6A00
 	.data       start:0x80108DB8 end:0x8010924C
 	.bss        start:0x802E4CE8 end:0x802E5200
+	.bss        start:0x803C6724 end:0x803C6780 align:4 common
 	.sdata      start:0x803CB8D0 end:0x803CB8D8
 	.sbss       start:0x803CBD18 end:0x803CBD30
 

@@ -20,7 +20,8 @@ extern u8 lineUpInfoStruct[2][9][4];
 extern u8 lbl_800E88A4[][2];
 extern u8 jukeboxWork[][0x50];
 
-u8 lbl_802E4CE8[16][0x50];
+static u8 lbl_802E4CE8[16][0x50];
+CursorPositions_s cursorPositions;
 
 /* .sbss, declared from the highest address down. */
 u16 lbl_803CBD24[4];

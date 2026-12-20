@@ -8,6 +8,14 @@
 #include "stl/math.h"
 #include "main/graphics/File_0x80052968.h"
 #include "main/graphics/File_0x80052f98.h"
+
+lbl_803c60bc_s lbl_803C60BC;
+camera_803c639c_s cameras[4];
+
+// The linker lays out a file's commons in first-use order, and lbl_803C60BC
+// comes first. This unreferenced leaf uses it before any function uses
+// cameras; mwld dead-strips it.
+static lbl_803c60bc_s* cameraProjection_firstCommon(void) { return &lbl_803C60BC; }
 #include "main/graphics/look_at.h"
 #include "C3/control/frustum.h"
 #include "Dolphin/stl.h"
