@@ -393,10 +393,8 @@ void fn_800B1188(void);
 s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, u32 arg4, u32 arg5, u32* arg6,
                        TextureHeader* textures) {
     UIPartList* elem;
-    HUDKeyList* keys;
     HUDKeyEntry* key;
     UIPartHeader** partPtr;
-    UIPartHeader* part;
     u8* sel[2];
     UIKeyframe frames[2];
     UIKeyframe* from;
@@ -411,7 +409,9 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
     u32 childArg6;
     u32 result;
     u32 curTime;
+    UIPartHeader* part;
     s32 i;
+    HUDKeyList* keys;
     s32 m;
     s32 remaining;
     u8* rec;
