@@ -612,10 +612,10 @@ void sD_UpdateStar(void) {
         probe.dst.z = SD.starPos.z;
         collision = checkCollision(&probe, &hit, 0, FALSE);
         if (collision == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
-            f32 startZ = probe.src.z;
             sD_ReflectStarArc(&hit);
             SD.starPos.x = hit.position.x;
-            SD.starPos.z = startZ;
+            /* probe follows hit in the stack frame, so this reads probe.src.z. */
+            SD.starPos.z = ((VecSrcDst*)(&hit + 1))->src.z;
         }
         if (SD.starPos.y <= lbl_3_data_21A14[4]) {
             SD.starPos.y = lbl_3_data_21A14[4];
