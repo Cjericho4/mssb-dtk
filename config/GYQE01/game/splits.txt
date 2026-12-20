@@ -50,12 +50,6 @@ game/camera/camera.c:
 	.bss        start:0x00000040 end:0x00000098
 	.bss        start:0x0000DE94 end:0x0001323C align:4 common
 
-common_bss_1323C.s:
-	.bss        start:0x0001323C end:0x000134C4 align:4 common
-
-common_bss_134C4.s:
-	.bss        start:0x000134C4 end:0x00013748 align:4 common
-
 game/match_setup/ai_tables.c:
 	.data       start:0x00001880 end:0x00001D28
 
@@ -108,6 +102,7 @@ game/data_only/gameplay_tables.c:
 game/match_setup/match_main.c:
 	.text       start:0x0005A684 end:0x0005B220
 	.rodata     start:0x00000D18 end:0x00000D68
+	.bss        start:0x0001323C end:0x00013748 align:4 common
 
 game/match_setup/match_end.c:
 	.text       start:0x0005B220 end:0x0005C418
@@ -233,9 +228,6 @@ common_bss_34C90.s:
 common_bss_34EF4.s:
 	.bss        start:0x00034EF4 end:0x000350E4 align:4 common
 
-common_bss_350E4.s:
-	.bss        start:0x000350E4 end:0x00035154 align:4 common
-
 game/sound/sound_bank_loading.c:
 	.text       start:0x00090754 end:0x000910F4
 
@@ -327,6 +319,7 @@ game/stadium/stadium_framework.c:
 	.rodata     start:0x00001D58 end:0x00001E08
 	.data       start:0x00010AB0 end:0x000111A8
 	.bss        start:0x00001900 end:0x00009950
+	.bss        start:0x000350E4 end:0x00035154 align:4 common
 
 game/animation/scene_effects.c:
 	.text       start:0x000BA150 end:0x000C0854
