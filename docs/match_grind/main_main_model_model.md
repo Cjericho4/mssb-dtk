@@ -1,4 +1,4 @@
-# main/main/model/model  (unit 98.92%, .text 98.92%, 100/108 functions matched)
+# main/main/model/model  (unit 98.96%, .text 98.96%, 101/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
 applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
@@ -6,7 +6,6 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_8001500C | pending | 97.90 | r30/r31 registers; the effect search compares `(u8)typeId` in the target and keeps one copy of the table base |
 | practice_loadAllGraphics | pending | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
 | fn_80016344 | pending | 98.56 | saved registers and effect address order |
 | fn_80016710 | pending | 99.11 | r29/r30 swap and effect address order |
@@ -15,14 +14,6 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 | setupStadiumLights | pending | 97.94 | 4 bytes over: light pointer copied through r3 |
 | somethingFileHandlingLoadingRelated | pending | 95.51 | archive pointer reloads |
 
-## fn_8001500C
-dead ends: (u32) compare: 96.31.
-worked: effect step with goto done: 94.67; HA(index*MODEL_RECORD_SIZE) form: 96.83.
-worked: the found effect block written as `((ModelSlotBlock*)lbl_80118220)[i].field` at each store, with no `entry` pointer local: 96.83 to 97.90. The same change in the STEP_PRACTICE_EFFECTS macro leaves its users unchanged.
-dead ends (with the indexed block): unsigned typeId compare 97.37, `i` stepped before `p` 97.54, both 97.01, `p = q` before `i = 0` with either: same.
-next: the target zero-extends typeId for the compare (`clrlwi`) and has one `mr` of the table base before the loop where ours has `extsb` and two copies.
-
-2026-12-10: unsigned typeId compare (96.29/95.95), HA_OBJ(slot) (95.32), `i` stepped before `p` (96.47).
 ## practice_loadAllGraphics
 dead ends:
 - Shared tail block for the 0x2D7C==0 / !=0 branches instead of a duplicated tail: about 48%.

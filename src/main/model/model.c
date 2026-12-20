@@ -2772,8 +2772,42 @@ BOOL loadBatterModelFromDisk(int index) {
 #undef lbl_803CB790
 #undef hugeAnimStruct
 
+static inline u8 findOrLoadPracticeEffect(ModelLoadObject* obj, int slot) {
+    u8 found;
+    u8 typeId = obj->charId;
+    int i;
+
+    if (lbl_803CBBF9 == 0) {
+        for (i = 0; ((ModelSlotBlock*)lbl_80118220)[i].objIndex != -2; i++) {
+            if (typeId == (s8)((ModelSlotBlock*)lbl_80118220)[i].slot && ((ModelSlotBlock*)lbl_80118220)[i].objIndex == -1) {
+                ModelSlotBlock* entry = &((ModelSlotBlock*)lbl_80118220)[i];
+                obj->effect = entry;
+                found = TRUE;
+                entry->slot = typeId;
+                entry->objIndex = slot;
+                entry->file = ((void**)obj->modelData)[4];
+                return found;
+            }
+        }
+        lbl_803CBBF9 = 1;
+        for (i = 0; ((ModelSlotBlock*)lbl_80118220)[i].objIndex != -2; i++) {
+            if (((ModelSlotBlock*)lbl_80118220)[i].objIndex == -1) {
+                break;
+            }
+        }
+        lbl_803CBC28 = i;
+    }
+    if (loadPracticeEffect((u8*)obj, typeId, slot)) {
+        lbl_803CBBF9 = 0;
+        found = TRUE;
+    } else {
+        found = FALSE;
+    }
+    return found;
+}
+
 int fn_8001500C(int team, int idx, int slot) {
-    u8 result;
+    s32 result;
 
     if (*HA(0x2D77) == 1) {
         return 0;
@@ -2807,43 +2841,7 @@ int fn_8001500C(int team, int idx, int slot) {
     }
 
     if (*HA(0x2D77) == 4) {
-        u8* obj = (u8*)hugeAnimStruct.objects[slot];
-        u8 typeId = obj[0x252];
-        u8 found;
-
-        if (lbl_803CBBF9 == 0) {
-            u8* q = lbl_80118220;
-            u8* p;
-            s32 i;
-            s32 count;
-            u8 c61;
-
-            for (i = 0, p = q; (s8)(c61 = p[0x61]) != -2; p += 0x64, i++) {
-                if ((s8)typeId == (s8)p[0x60] && (s8)c61 == -1) {
-                    *(ModelSlotBlock**)(obj + 0x2C) = &((ModelSlotBlock*)lbl_80118220)[i];
-                    ((ModelSlotBlock*)lbl_80118220)[i].slot = typeId;
-                    ((ModelSlotBlock*)lbl_80118220)[i].objIndex = slot;
-                    ((ModelSlotBlock*)lbl_80118220)[i].file = *(void**)(*(u8**)(obj + 0x08) + 0x10);
-                    found = TRUE;
-                    goto done;
-                }
-            }
-            lbl_803CBBF9 = 1;
-            for (count = 0; (s8)(c61 = q[0x61]) != -2; q += 0x64, count++) {
-                if ((s8)c61 == -1) {
-                    break;
-                }
-            }
-            lbl_803CBC28 = count;
-        }
-        if (loadPracticeEffect(obj, typeId, slot)) {
-            lbl_803CBBF9 = 0;
-            found = TRUE;
-        } else {
-            found = FALSE;
-        }
-    done:
-        if (found) {
+        if (findOrLoadPracticeEffect((ModelLoadObject*)hugeAnimStruct.objects[slot], slot)) {
             if (*HA(0x2D78) != 0 && *(u32*)((u8*)hugeAnimStruct.objects[slot] + 0x30) != 0) {
                 *HA(0x2D77) = 0;
                 return 1;
@@ -2868,7 +2866,7 @@ int fn_8001500C(int team, int idx, int slot) {
         *HA(0x2D78) = fn_80017098(team, idx, 1, slot, 0, CHAR_ID_NONE);
     }
     result = *HA(0x2D78);
-    if (result != 0) {
+    if (*HA(0x2D78) != 0) {
         if (slot == 9) {
             *HA(0x2D77) = 2;
             return 0;
