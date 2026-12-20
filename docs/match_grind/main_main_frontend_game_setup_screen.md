@@ -3,13 +3,23 @@ readability pass pending: fn_80055798
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_800559EC | pending | 94.26 | Target keeps r25 = &gameSetUpStep (used by the port-0 case 0x2C) and r31 = &stepFlags[...][port]; ours keeps an extra copy of port (mr r26, r23). |
+| fn_800559EC | pending | 99.19 | Register numbering only: target walk pointer r31, item r30, port r29; ours port r31, item r30, walk r25 |
 | newMenuRelated | pending | 91.24 | First option copy and icon register lifetimes |
 
 ## fn_800559EC
-
-The typed settings fields and inline record lookups let fn_80055798 stay out of line without a pragma.
-Check the lifetime of the port index across the step-flag dispatch. The target keeps the setup base in r25.
+dead ends:
+- declaring done/want inside each case block (98.23)
+- case 0x29 playing step as a static inline helper with its own locals: adds a second walk pointer (97.95)
+- scene local typed MenuScene* instead of casting the DrawingSceneStruct* at each use (98.09)
+- all 24 orders of the four function-scope declarations; `done, want, port, item` is best
+- `want = done = 0` and `done = want = 0` in cases 0x29 and 0x2A
+worked:
+- counters as `want++; done = ...` (first check) and `done += ...` (later checks), like fn_80054910
+- cases 0x2B and 0x2C use done/want too: the target compares `(x != FALSE) == 1`
+- case 0x2C record index as `firstHandle + 0x2B + sel` (rowRecord(scene, sel, 0x2B)) so it is not folded into the displacement
+- declaration order done, want, port, item
+types checked (typed SetUpSelection fields); no twin found in the other frontend files.
+next: permuter on the walk-pointer / port register order
 
 ## newMenuRelated
 

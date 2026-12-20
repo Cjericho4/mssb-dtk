@@ -464,10 +464,10 @@ void fn_80055798(MenuScene *scene, int port) {
 }
 
 void fn_800559EC(void) {
-    DrawingSceneStruct *item = currentDrawingItem;
-    s32 port;
     s32 done;
     s32 want;
+    s32 port;
+    DrawingSceneStruct *item = currentDrawingItem;
 
     for (port = 0; port < 2; port++) {
         switch (gameSetUpStep.currentCharacterSelectProcess[port]) {
@@ -478,10 +478,10 @@ void fn_800559EC(void) {
                 want = 0;
                 if (gameSettings.mode == 0) {
                     if (gameSettings.valueA[1] == 1) {
-                        want = 1;
+                        want++;
                         done = maybeCheckAndResetGrapicsElement((MenuScene *)item, 0x1A, 5) != FALSE;
                     } else {
-                        want = 1;
+                        want++;
                         done = maybeCheckAndResetGrapicsElement((MenuScene *)item, 0x1A, 0x19) != FALSE;
                     }
                     if (g_d_GameSettings._06 != 2 && g_d_GameSettings.GameModeSelected == GAME_TYPE_CHALLENGE) {
@@ -521,14 +521,14 @@ void fn_800559EC(void) {
                 gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_PLAYING;
             }
             if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_PLAYING) {
-                want = 0;
                 done = 0;
+                want = 0;
                 if (gameSettings.mode == 0) {
                     if (gameSettings.valueA[1] == 1) {
-                        want = 1;
+                        want++;
                         done = maybeCheckAndResetGrapicsElement((MenuScene *)item, 0x1A, 0) != FALSE;
                     } else {
-                        want = 1;
+                        want++;
                         done = maybeCheckAndResetGrapicsElement((MenuScene *)item, 0x1A, 0x1E) != FALSE;
                     }
                 }
@@ -548,7 +548,11 @@ void fn_800559EC(void) {
         case 0x2B:
             fn_80055374((MenuScene *)item, port);
             if (gameSetUpStep.stepFlags[8][port] == SET_UP_STEP_PLAYING) {
-                if ((maybeCheckAndResetGrapicsElement((MenuScene *)item, 0x58, 0x14) != FALSE) == TRUE) {
+                want = 0;
+                done = 0;
+                want++;
+                done += maybeCheckAndResetGrapicsElement((MenuScene *)item, 0x58, 0x14) != FALSE;
+                if (done == want) {
                     makeCursorMovable(port);
                     gameSetUpStep.stepFlags[8][port] = SET_UP_STEP_DONE;
                 }
@@ -567,13 +571,13 @@ void fn_800559EC(void) {
                 setupRecord((MenuScene*)item, 0x2A)->playMode = UI_PLAY_BACKWARD;
                 setupRecord((MenuScene*)item, 11)->flags |= UI_FLAG_VISIBLE;
                 setupRecord((MenuScene*)item, 11)->playMode = UI_PLAY_FORWARD;
-                setupRecord((MenuScene*)item, (s8)sel + 0x2B)->frame = 0xA0000;
-                setupRecord((MenuScene*)item, (s8)sel + 0x2B)->playMode = UI_PLAY_BACKWARD;
-                setupRecord((MenuScene*)item, (s8)sel * 2 + 0x3F)->playMode = UI_PLAY_BACKWARD;
+                rowRecord((MenuScene*)item, (s8)sel, 0x2B)->frame = 0xA0000;
+                rowRecord((MenuScene*)item, (s8)sel, 0x2B)->playMode = UI_PLAY_BACKWARD;
+                rowRecord((MenuScene*)item, (s8)sel * 2, 0x3F)->playMode = UI_PLAY_BACKWARD;
                 if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_2_PLAYER_GAME) {
-                    setupRecord((MenuScene*)item, (s8)sel2 + 0x2F)->frame = 0xA0000;
-                    setupRecord((MenuScene*)item, (s8)sel2 + 0x2F)->playMode = UI_PLAY_BACKWARD;
-                    setupRecord((MenuScene*)item, (s8)sel2 * 2 + 0x40)->playMode = UI_PLAY_BACKWARD;
+                    rowRecord((MenuScene*)item, (s8)sel2, 0x2F)->frame = 0xA0000;
+                    rowRecord((MenuScene*)item, (s8)sel2, 0x2F)->playMode = UI_PLAY_BACKWARD;
+                    rowRecord((MenuScene*)item, (s8)sel2 * 2, 0x40)->playMode = UI_PLAY_BACKWARD;
                 }
                 setupRecord((MenuScene*)item, 0)->playMode = UI_PLAY_FORWARD;
                 setupRecord((MenuScene*)item, 88)->playMode = UI_PLAY_BACKWARD;
@@ -581,7 +585,11 @@ void fn_800559EC(void) {
                 gameSetUpStep.stepFlags[8][0] = SET_UP_STEP_PLAYING;
             }
             if (gameSetUpStep.stepFlags[8][0] == SET_UP_STEP_PLAYING) {
-                if ((maybeCheckAndResetGrapicsElement((MenuScene *)item, 0x58, 0xA) != FALSE) == TRUE) {
+                want = 0;
+                done = 0;
+                want++;
+                done += maybeCheckAndResetGrapicsElement((MenuScene *)item, 0x58, 0xA) != FALSE;
+                if (done == want) {
                     makeCursorMovable(0);
                     gameSetUpStep.stepFlags[8][0] = SET_UP_STEP_DONE;
                 }
