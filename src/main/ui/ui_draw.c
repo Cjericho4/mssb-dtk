@@ -187,8 +187,14 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
     s32 remaining;
     u8* rec;
     s32 i;
-    HUDKeyList* keys;
     s32 m;
+    HUDKeyList* keys;
+    u8* base;
+    s32 n;
+    u8* val;
+    UILayoutSpan* span;
+    u32* values;
+    u16* indices;
 
     if (path != NULL) {
         path[0] = elementIndex;
@@ -262,26 +268,33 @@ int updateMenuOrBackgroundUI(u32* frame, struct UILayout* layout, int elementInd
                     case 1:
                         memcpy(&frames[m], sel[m], layout->unk0[5] * 4);
                         break;
-                    case 2: {
-                        u8* base;
-
+                    case 2:
                         memset(&frames[m], 0, layout->unk0[5] * 4);
                         base = (u8*)&frames[m] + 4;
                         memcpy(base, (u8*)part + 8, part->subSize - 4);
                         memcpy(&frames[m], sel[m], 4);
-                        applyLayoutWords(sel[m], base);
+                        n = ((UILayoutDelta*)sel[m])->count;
+                        values = (u32*)sel[m] + ((UILayoutDelta*)sel[m])->words - n;
+                        indices = (u16*)sel[m];
+                        while (n-- != 0) {
+                            ((u32*)base)[indices[n + 4]] = values[n];
+                        }
                         break;
-                    }
-                    case 3: {
-                        u8* base;
-
+                    case 3:
                         memset(&frames[m], 0, layout->unk0[5] * 4);
                         base = (u8*)&frames[m] + 4;
                         memcpy(base, (u8*)part + 8, part->subSize - 4);
                         memcpy(&frames[m], sel[m], 4);
-                        applyLayoutSpans(sel[m], base);
+                        n = ((UILayoutDelta*)sel[m])->count;
+                        span = (UILayoutSpan*)(sel[m] + sizeof(UILayoutDelta));
+                        val = (u8*)((n << 2) + (u32)sel[m]);
+                        val += sizeof(UILayoutDelta);
+                        while (n-- != 0) {
+                            memcpy(base + span->offset, val, span->length);
+                            val += span->length;
+                            span++;
+                        }
                         break;
-                    }
                     }
                 }
 
@@ -410,10 +423,16 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
     u32 curTime;
     UIPartHeader* part;
     s32 i;
-    HUDKeyList* keys;
     s32 m;
+    HUDKeyList* keys;
     s32 remaining;
     u8* rec;
+    u8* val;
+    UILayoutSpan* span;
+    u8* base;
+    s32 n;
+    u32* values;
+    u16* indices;
 
     elem = *(UIPartList**)(layout->elementTable + elementIndex * 4 + 8);
     frameVal = *frame;
@@ -481,26 +500,33 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                     case 1:
                         memcpy(&frames[m], sel[m], layout->unk0[5] * 4);
                         break;
-                    case 2: {
-                        u8* base;
-
+                    case 2:
                         memset(&frames[m], 0, layout->unk0[5] * 4);
                         base = (u8*)&frames[m] + 4;
                         memcpy(base, (u8*)part + 8, part->subSize - 4);
                         memcpy(&frames[m], sel[m], 4);
-                        applyLayoutWords(sel[m], base);
+                        n = ((UILayoutDelta*)sel[m])->count;
+                        values = (u32*)sel[m] + ((UILayoutDelta*)sel[m])->words - n;
+                        indices = (u16*)sel[m];
+                        while (n-- != 0) {
+                            ((u32*)base)[indices[n + 4]] = values[n];
+                        }
                         break;
-                    }
-                    case 3: {
-                        u8* base;
-
+                    case 3:
                         memset(&frames[m], 0, layout->unk0[5] * 4);
                         base = (u8*)&frames[m] + 4;
                         memcpy(base, (u8*)part + 8, part->subSize - 4);
                         memcpy(&frames[m], sel[m], 4);
-                        applyLayoutSpans(sel[m], base);
+                        n = ((UILayoutDelta*)sel[m])->count;
+                        span = (UILayoutSpan*)(sel[m] + sizeof(UILayoutDelta));
+                        val = (u8*)((n << 2) + (u32)sel[m]);
+                        val += sizeof(UILayoutDelta);
+                        while (n-- != 0) {
+                            memcpy(base + span->offset, val, span->length);
+                            val += span->length;
+                            span++;
+                        }
                         break;
-                    }
                     }
                 }
 
