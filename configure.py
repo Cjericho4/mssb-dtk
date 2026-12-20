@@ -905,7 +905,7 @@ config.libs = [
             Object(Matching, "game/ball/foul_detection.c"),
             Object(Matching, "game/stadium/stadium_framework.c", extra_cflags=["-common on"]),
             Object(NonMatching, "game/animation/scene_effects.c"),
-            Object(NonMatching, "game/batting/charge_effects.c"),
+            Object(Matching, "game/batting/charge_effects.c"),
             Object(NonMatching, "game/stadium/sta_c1.c"),
             Object(Matching, "game/animation/keyframed_sprite_effect.c"),
             Object(Matching, "game/stadium/sta_c0.c"),

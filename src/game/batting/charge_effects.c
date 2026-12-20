@@ -5,6 +5,7 @@
  * copy's _half/_three local statics in this TU's .rodata, pushing every
  * constant-pool entry past the offsets the linked module actually has. */
 #define SQRT2_LINKAGE static
+#define REP_HEADER_DATA_FN getRepHeaderData_chargeEffects
 #include "header_rep_data.h"
 #include "game/UnknownHomes_Game.h"
 #include "game/stadium/stadium_framework.h"
@@ -197,12 +198,13 @@ static inline void chargeTex_writeRow(u8* tex, int row, u8 r, u8 g, u8 b, u8 a) 
     DCStoreRange(tex, sizeof(chargeTexData));
 }
 
+enum {
+    CHARGE_EFFECT_SLOT_0 = 0x18,
+    CHARGE_EFFECT_SLOT_1 = 0x17
+};
+
 static inline int getChargeEffectId(int slot) {
-    int effectId = 0x18;
-    if (slot != 0) {
-        effectId = 0x17;
-    }
-    return effectId;
+    return slot != 0 ? CHARGE_EFFECT_SLOT_1 : CHARGE_EFFECT_SLOT_0;
 }
 
 // .text:0x000C1930 size:0x34
@@ -239,6 +241,8 @@ void maybeConfigureChargeEffectGraphics(int actorIndex) {
 void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fullyCharged) {
     ChargeAnimActor* actor;
     int slot;
+    int row;
+    u8 alpha;
 
     if (lbl_80366158._28 != 0) {
         return;
@@ -257,18 +261,20 @@ void applyChargeAnimationEffect(int actorIndex, f32 charge, f32 release, BOOL fu
         if (chargeSlots[slot].burstTimer-- == 0) {
             chargeSlots[slot].burstTimer = chargeBurstParams.lifetime;
             fn_80027674(&chargeSlots[slot].origin, &chargeSlots[slot].pos, &chargeBurstParams,
-                        chargeBurstSettings[0] / 100000.0f, slot <= 0 ? 0x18 : 0x17);
+                        chargeBurstSettings[0] / 100000.0f, getChargeEffectId(slot));
             actor->tevCallback = fn_3_C0DD8;
         }
     }
     sin(charge * chargeWaveFreq[slot] / 100.0f);
     if (charge < 100.0f) {
-        chargeTex_setRowColor(slot, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2],
-                   chargeAlpha[slot] * (0.5 * sin(charge * chargeWaveFreq[slot] / 100.0f) + 0.5));
+        alpha = chargeAlpha[slot] * (0.5 * sin(charge * chargeWaveFreq[slot] / 100.0f) + 0.5);
+        row = slot * 16;
+        chargeTex_writeRow(chargeTexData, row, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2], alpha);
         chargeSlots[slot].phase = charge;
     } else {
-        chargeTex_setRowColor(slot, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2],
-                   chargeAlpha[slot] * (0.5 * sin(release * chargeWaveFreq[slot] / 100.0f) + 0.5));
+        alpha = chargeAlpha[slot] * (0.5 * sin(release * chargeWaveFreq[slot] / 100.0f) + 0.5);
+        row = slot * 16;
+        chargeTex_writeRow(chargeTexData, row, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2], alpha);
         chargeSlots[slot].phase = release;
     }
     if (fullyCharged && g_SceneEffects.glowActive[slot] == FALSE) {
