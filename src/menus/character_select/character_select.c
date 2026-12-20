@@ -1372,7 +1372,8 @@ retry:
 
     for (j = 0; j < slot; j++) {
         for (k = 0; k < 2; k++) {
-            if (inMemRoster[k][j].stats.CharID == pick) {
+            s16 id = inMemRoster[k][j].stats.CharID;
+            if (id == pick) {
                 goto retry;
             }
         }
