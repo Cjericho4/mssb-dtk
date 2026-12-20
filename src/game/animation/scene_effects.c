@@ -2251,11 +2251,12 @@ void stadiumStar_installDrawHooks(void) {
 void fn_3_BD80C(int arg) {
     SceneStarMarker* star = &g_SceneEffects.starMarker;
     HugeAnimStruct* h = &hugeAnimStruct;
+    VecXYZ* rot = &star->rot;
 
     if (star->active != 0) {
         CTRLSetTranslation(&h->actorTables[4]->entries[0].control, star->pos.x, star->pos.y, star->pos.z);
-        CTRLSetRotation(&h->actorTables[4]->entries[0].control, 57.295776f * star->rot.x, 57.295776f * star->rot.y,
-                        57.295776f * star->rot.z);
+        CTRLSetRotation(&h->actorTables[4]->entries[0].control, 57.295776f * rot->x, 57.295776f * rot->y,
+                        57.295776f * rot->z);
         storeActorDrawArgs(&h->actorTables[4]->entries[0], 4, h->lights[0], h->lights[1], h->lights[2], h->lights[3]);
     }
     fn_800BD8C4(h->actorTables[4], arg);

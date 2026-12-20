@@ -389,6 +389,10 @@ void endOfGameStats_MVP(void) {
     }
 }
 
+static inline s8 readStarter(s8* slot) {
+    return *slot;
+}
+
 // .text:0x00076174 size:0x3E4 mapped:0x806B5208
 void winningPitcher(void) {
     s16 winner = g_Scores.winnerCd;
@@ -484,9 +488,9 @@ void winningPitcher(void) {
         pitchers = PitcherStats_P1_P2[team];
         if (pitcherAtLeadChange == -1 || pitcherAtLeadChange == g_Scores._AF[winner]) {
             starterSlot = &g_Scores._AF[winner];
-            starter = *starterSlot;
+            starter = readStarter(starterSlot);
             candidate = pitchers;
-            for (j = 0; j < PLAYERS_PER_TEAM; j++, candidate++) {
+            for (j = 0; j < PLAYERS_PER_TEAM; candidate++, j++) {
                 if (starter != j && pitcherAtLeadChange != j) {
                     if (bestSlot == -1) {
                         if (pitchingInfo_A_H[winner][j].outsWhileLeading != 0 && bestOuts == 0) {
