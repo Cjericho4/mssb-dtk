@@ -304,9 +304,6 @@ game/animation/scene_effects.c:
 	.bss        start:0x00009950 end:0x00009D20
 	.bss        start:0x00035154 end:0x000355D4 align:4 common
 
-common_bss_355D4.s:
-	.bss        start:0x000355D4 end:0x00037400 align:4 common
-
 game/batting/charge_effects.c:
 	.text       start:0x000C0854 end:0x000C1964
 	.rodata     start:0x00001F58 end:0x00001FD8
@@ -401,6 +398,7 @@ game/minigame/minigame_framework.c:
 	.text       start:0x00106EB0 end:0x001104A8
 	.rodata     start:0x000031A0 end:0x000031F0
 	.data       start:0x00021268 end:0x000224E8
+	.bss        start:0x000355D4 end:0x00037400 align:4 common
 
 game/minigame/bobomb_derby.c:
 	.text       start:0x001104A8 end:0x00113398

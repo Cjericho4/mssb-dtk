@@ -58,6 +58,11 @@
 #include "main/file/assets.h"
 #include "main/text/text.h"
 
+// Common .bss owned by this TU (0x355D4-0x37400): the only common between
+// scene_effects.c's and star_missions.c's, and its slot is its own size.
+// This file is its main reader.
+MiniGameStruct g_Minigame;
+
 #define SATURATING_INCREMENT(counter) \
     if ((counter) < 0x7FFE) {         \
         (counter)++;                  \
