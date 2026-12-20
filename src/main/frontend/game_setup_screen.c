@@ -634,11 +634,9 @@ void newMenuRelated(void) {
     MenuScene* scene;
     s32 i;
     s32 j;
-    s32 element;
     BOOL useOpponentCaptain;
     s32 captain;
 
-    lbl_803C5EE0.selected[0] = gameSettings.selected[0];
     for (i = 0; i < 4; i++) {
         lbl_802E4BB0[i * 4] = gameSettings.slotsA[i][0];
         lbl_802E4BB0[i * 4 + 1] = gameSettings.slotsA[i][1];
@@ -649,9 +647,9 @@ void newMenuRelated(void) {
     lbl_802E4BB0[2] = gameSettings.valueA[2];
     lbl_802E4BB0[3] = gameSettings.valueA[3];
     lbl_802E4BB0[4] = gameSettings.valueA[4];
-    lbl_803C5EE0.selected[1] = gameSettings.selected[1];
-    lbl_803C5EE0.selected[2] = gameSettings.selected[2];
-    lbl_803C5EE0.selected[3] = gameSettings.selected[3];
+    for (i = 0; i < 4; i++) {
+        lbl_803C5EE0.selected[i] = gameSettings.selected[i];
+    }
     addGraphicsElementToScene((DrawingSceneStruct*)scene, lbl_800FF540);
     for (i = 1; i < 5; i++) {
         load_Icon(scene, i + 1, 1, 0x110, i - 1);
@@ -679,8 +677,9 @@ void newMenuRelated(void) {
     for (i = 0; i < 5; i++) {
         load_Icon(scene, i + 0x10, 1, 0x116, i + 4);
     }
-    setupRecord(scene, 0x18)->frame = Static_Stats_Tables.teamName[0] << 16;
-    setupRecord(scene, 0x19)->frame = Static_Stats_Tables.teamName[1] << 16;
+    for (i = 0; i < 2; i++) {
+        MENU_REC_AT(scene, 0x18, i)->frame = Static_Stats_Tables.teamName[i] << 16;
+    }
     for (i = 0; i < 2; i++) {
         if (g_d_GameSettings.p2_CPU_match_code == P2_CPU_CODE_1_PLAYER_GAME && i != 0) {
             if (Static_Stats_Tables.playerNumberByPort[0] == 0) {
@@ -706,18 +705,17 @@ void newMenuRelated(void) {
         load_Icon(scene, i * 4 + 0x2D, 1, 0x11A, 2);
         load_Icon(scene, i * 4 + 0x2E, 1, 0x11A, 3);
         for (j = 0; j < 4; j++) {
-            element = j + i * 4 + 0x33;
             if (j == 0) {
-                load_Icon(scene, element, 1, 0x116, 1);
-                load_Icon(scene, element, 2, 0x116, 0);
+                load_Icon(scene, j + i * 4 + 0x33, 1, 0x116, 1);
+                load_Icon(scene, j + i * 4 + 0x33, 2, 0x116, 0);
                 MENU_REC_AT(scene, 0x33, j + i * 4)->frame = gameSettings.slotsA[i][j] * (10 << 16);
             } else if (j == 3) {
-                load_Icon(scene, element, 1, 0x116, 2);
-                load_Icon(scene, element, 2, 0x116, 3);
+                load_Icon(scene, j + i * 4 + 0x33, 1, 0x116, 2);
+                load_Icon(scene, j + i * 4 + 0x33, 2, 0x116, 3);
                 MENU_REC_AT(scene, 0x33, j + i * 4)->frame = (gameSettings.slotsA[i][j] ^ 1) * (10 << 16);
             } else {
-                load_Icon(scene, element, 1, 0x116, 1);
-                load_Icon(scene, element, 2, 0x116, 0xE);
+                load_Icon(scene, j + i * 4 + 0x33, 1, 0x116, 1);
+                load_Icon(scene, j + i * 4 + 0x33, 2, 0x116, 0xE);
                 MENU_REC_AT(scene, 0x33, j + i * 4)->frame = gameSettings.slotsA[i][j] * (10 << 16);
             }
             if (gameSettings.slotsA[i][j] != 0) {

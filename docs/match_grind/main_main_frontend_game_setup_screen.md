@@ -1,10 +1,10 @@
-# main/main/frontend/game_setup_screen  (.text 96.92%, 5/7 functions matched)
+# main/main/frontend/game_setup_screen  (5/7 functions matched)
 readability pass pending: fn_80055798
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800559EC | pending | 99.19 | Register numbering only: target walk pointer r31, item r30, port r29; ours port r31, item r30, walk r25 |
-| newMenuRelated | pending | 91.24 | First option copy and icon register lifetimes |
+| newMenuRelated | pending | 95.39 | Ours CSEs `i + 2` in the icon loop and strength-reduces `j + i * 4` in the slot loop; the target recomputes both |
 
 ## fn_800559EC
 dead ends:
@@ -22,10 +22,17 @@ types checked (typed SetUpSelection fields); no twin found in the other frontend
 next: permuter on the walk-pointer / port register order
 
 ## newMenuRelated
-
-Read the four options for each port together. A loop over all 16 bytes interleaves loads and stores.
-The target keeps more loads live before it stores the values. Check the order of the first selection store and the option loads.
-Use the opponent captain only on the second side in Challenge. The other captain IDs come from Static_Stats_Tables.
+dead ends:
+- the 16-byte option copy as one struct copy, as Slots4 copies, as memcpy, as a 16-step loop or a nested loop
+- valueA copy as a loop over 2..4; selected[1..3] as a loop
+- slot handle as a block-scoped `element`, in-branch `element`, `i * 4 + 0x33 + j`, `0x33 + (j + i * 4)`, an s16 cast, a two-call static inline helper, or a switch on j
+- icon loop: `2 + i`, reordered operands, the two calls split into their own loops
+- the 120 orders of the five declarations (none above 92.78 before the selected loop)
+worked:
+- selected[0..3] copied in one loop after the valueA copy: the whole prologue matches
+- teamName frames written in a two-step loop, so the record index is not folded into the displacement
+- slot handle written inline in each load_Icon call instead of a local set before the if
+next: find why the target recomputes `i + 2` and `j + i * 4 + 0x33`; register pressure (the target spills only g_Challenge, ours also g_d_GameSettings) is the likely link
 
 ## Open questions
 - `.data` is 4 bytes short. The target has a 4-byte object `gap_08_801000A4` after the jump table.
