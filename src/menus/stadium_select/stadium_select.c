@@ -456,7 +456,7 @@ void selectStadiumScreen(void) {
 // .text:0x00011340 size:0x358 mapped:0x806503D4
 void stadiumSelectControls(u8 idx) {
     int cur;
-    int v;
+    s32 v;
     u8 mode;
     u8 flag;
     u16 input0;

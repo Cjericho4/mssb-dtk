@@ -1,11 +1,15 @@
-# menus/menus/stadium_select/stadium_select  (.text 99.95%, 5/6 functions matched)
+# menus/menus/stadium_select/stadium_select  (.text 99.96%, 5/6 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| stadiumSelectControls | pending | 99.79 | right-wrap zero solved by default-then-override; remaining register differences not yet mapped on the combined text |
+| stadiumSelectControls | pending | 99.84 | two spots: input-address register (r5 vs r3) and the right wrap's copy direction (target `mr r4, r6` on ==6, ours `mr r6, r4` on !=6) |
 
 ## stadiumSelectControls
+remaining differences (objdiff, TARGET | OURS):
+- input reads: `add r5, r3, r5` + `lhz r4/r5, 0x4730/0x472e(r5)` | `add r3, r3, r5` + loads through r3. Only the address temp's register differs; the operands match.
+- right wrap: target `addi r4, r4, 1; cmpwi r4, 6; bne; mr r4, r6; stw r4` = `v = mc + 1; if (v == 6) v = Z; mc = v;` with Z a register holding 0 (the `li r6, 0` in the dispatch block). Ours `addi r4; cmpwi r4; beq; mr r6, r4; stw r6` (copy on the other arm). The plain `if (v == 6) v = next;` gives the target shape but MWCC folds `next` to `li r4, 0` (one reaching def, constant).
 worked:
+- `s32 v` (the type of menuCursors) puts the incremented cursor in r4 like the target (99.79 -> 99.84). Found by decomp-permuter as `long v`.
 - `if ((rerolling = lbl_803CBCD8[0]) != 0)` with the B-press reusing `rerolling`: puts the value in r0 like the target.
 - `mode` local for GameModeSelected reused by the R-trigger test.
 - A-press: `cursor = &menuCursors[0x11]; if (*cursor < 6)`, the lock test reads `cursorToStadIDMapping[*cursor]`, the success path reads `cursorToStadIDMapping[menuCursors[0x11]]` directly (the target's reload). Case 6 of selectStadiumScreen uses the same `cursor` pointer.
@@ -19,7 +23,7 @@ dead ends (current code):
 - A-press value in `v` or `cur`, cursor declared in the block, `6 > *cursor`, `<= 5`, success path through the pointer: tie or 96.8
 - input struct copy like the twin (`controllerInputStruct inputs`, field-wise or whole): 98.46 / 96.26
 - 721 declaration orders after the twin loop: none above 98.76 (before the s32 change)
-- s32 for v, cur, r, i: no change
+- s32 for cur, r, i: no change
 - pragma probes (opt_propagation, opt_lifetimes, opt_dead_assignments, opt_dead_code, opt_strength_reduction, opt_loop_invariants, opt_unroll_loops, peephole, register_coloring, optimization_level 3): none fixes the zero, so the modding exception does not apply yet
 - decomp-permuter 5 minutes (before the twin loop): an inline `*port` reader and `(long)6`, both superseded by the twin loop and the s32 typing
 - older: the dead ends for the port pointer form, ternary wrap (89.83), `++v == 6` (96.33), in-memory ++/-- (worse), base-pointer caches (88.34)
