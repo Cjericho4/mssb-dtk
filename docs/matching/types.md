@@ -48,6 +48,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - Prologue, address-load and loop-setup order all differ around one byte field the source reads as `(s8)p[off]` → declare the field s8
 - Prototype width differs between a REL and the DOL → test a u16 prototype with a project-wide report diff
 - Named enumerator's value differs from the .s immediate → check the enumerator's numeric value
+- cmpw operands reversed against a halfword field, and swapping them in the source changes nothing → read the field into an s16 local before the compare
 - u16 local reused through `&=` and `%=` → compound assignments, not one expression or a cast
 - Value assigned once is folded into its later use and swaps the divides → give the variable two assignments
 
@@ -245,3 +246,7 @@ seen: main/main/text/text
 ### Byte copies match but one load or store is scheduled a slot off → check the signedness of the destination field
 A u8 to s8 copy emits the same lbz/stb as u8 to u8, but the implicit conversion changes MWCC's scheduling. Two settings setters in challenge_results kept one lis or one stb a slot off through every statement order; declaring GameInitVariables.bJMatchRelated s8 (it is copied from a u8) took both from 96.69 and 94.70 to 100 and changed no other function in the project. An `(s8)` cast on any one byte copy in the block had the same effect, which pointed at a field type.
 seen: menus/menus/challenge/challenge_results
+
+### cmpw operands reversed against a halfword field, and swapping them in the source changes nothing → read the field into an s16 local before the compare
+fn_2_C7DC compares `inMemRoster[k][j].stats.CharID` (an s16 field, `lha`) with an s32 pick. `field == pick`, `pick == field`, `(s32)field == pick` and an s32 local all gave `cmpw r3, r0` (pick first); the target has `cmpw r0, r3`. `s16 id = field; if (id == pick)` gave the target's order (93.73 to 93.85) with no extra instruction. MWCC canonicalises the operand order, so only a change of type on the loaded side moves it.
+seen: menus/menus/character_select/character_select

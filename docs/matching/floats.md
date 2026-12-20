@@ -153,7 +153,8 @@ seen: main/main/ui/ui_keyframe
 
 ### Fused multiply-add takes `K, x` where the target has `x, K`, however the product is spelled → hold K in an f32 local
 `e += y * 20.0f` and `e += 20.0f * y` both compile to `fmadds f1, f20, fy, f1`: MWCC puts a literal first. 70 spellings of the pair did not move it. `f32 gravity = 20.0f;` and `e += y * gravity` keep the written order (`gravity * y` does not). The local also fits the other use of 20 in the function.
-seen: main/main/model/body_physics
+A constant read from a table (`fielderActionConstants[12]`) also goes first, even with a separate load per fmadds, and an f32 local for it is copy-propagated away. Putting the other operand in a local that has other uses in the function (`normOffX = x / dist; apex = normOffX * k + apex;`) gives `x, K`; a fresh local is propagated and does not. The FPR numbering then followed which values were read into locals: reading the ball path directly at each use instead of into ballX/ballY/ballZ/dist took wallJumpInitialization 99.90 to 100 (about 150 earlier spellings had not).
+seen: main/main/model/body_physics, game/game/fielding/fielder
 
 ### Target has `fmuls f1, f1, f0; fctiwz f0, f1`, ours `fmuls f0` / `fctiwz f0, f0` → convert into an f32 local, then `*=` it
 `lo + (s32)((f32)diff * mult)` put the product in a fresh FPR. `f32 x = hi - lo; x *= mult; value = lo + (s32)x;` keeps the product in the conversion's register. The same change also fixed a swap of two hoisted loop-invariant GPRs (r4/r5) that ~40 loop and declaration respellings had not moved: initFielders and resetInMemFielders 94.21/94.42 to 100. `x = diff; x *= mult` also matched; `x = diff;` followed by `(s32)(x * mult)` did not.

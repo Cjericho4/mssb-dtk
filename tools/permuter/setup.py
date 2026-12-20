@@ -6,14 +6,15 @@ usage (from the repo root, after `ninja`):
 
 SRC_C     the unit's source, e.g. src/game/pitching/pitcher.c
 FUNCTION  the function to permute
-HELPER    same-file static inline functions it calls, whose bodies must stay
+HELPER    other functions whose bodies must stay; rarely needed, because
+          the callees MWCC inlined are found from target.s
 
 Writes build/.match_grind/permuter/FUNCTION/ with:
     full.i         MWCC -E -P output of the whole unit
     base.c         full.i with every other function body cut to a prototype
-                   (bodies holding static data stay: that data moves the literal pool)
+                   (prep_base.py says which bodies stay)
     compile.sh     the unit's own compiler and cflags, read from build.ninja
-    target.o       the function from dtk's disassembly, assembled with binutils
+    target.s/.o    the function from dtk's disassembly, and assembled with binutils
     settings.toml  for decomp-permuter (mwcc, normalised objdump)
 Re-run it after any edit to the source or a header it includes.
 """
@@ -96,7 +97,9 @@ def main():
     mwcc = REPO / "build" / "compilers" / mw / "mwcceppc.exe"
     run = exe_prefix()
     subprocess.check_call(f'{run}"{mwcc}" {cflags} -E -P {src} -o "{d / "full.i"}"', cwd=REPO, shell=True)
-    subprocess.check_call([sys.executable, str(TOOLS / "prep_base.py"), str(d / "full.i"), str(d / "base.c"), fn, *helpers])
+    assemble_target(find_asm(src), fn, d / "target.o")
+    subprocess.check_call([sys.executable, str(TOOLS / "prep_base.py"), "--asm", str(d / "target.s"),
+                           str(d / "full.i"), str(d / "base.c"), fn, *helpers])
 
     wrap = f'"{(REPO / "build" / "tools" / "sjiswrap.exe").as_posix()}" ' if sjis else ""
     wrap = run + wrap
@@ -105,7 +108,6 @@ def main():
         "# called by decomp-permuter as: compile.sh in.c -o out.o (input is already preprocessed)\n"
         f'exec {wrap}"{mwcc.as_posix()}" {cflags} -c "$1" -o "$3"\n',
         encoding="utf-8", newline="\n")
-    assemble_target(find_asm(src), fn, d / "target.o")
     python = "python" if sys.platform == "win32" else Path(sys.executable).as_posix()
     (d / "settings.toml").write_text(
         f'func_name = "{fn}"\ncompiler_type = "mwcc"\n'

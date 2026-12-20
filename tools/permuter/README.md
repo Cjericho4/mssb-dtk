@@ -24,17 +24,29 @@ On Linux, `setup.py` runs the compiler through `build/tools/wibo` as the build d
 From the repo root, after `ninja`:
 
 ```
-python tools/permuter/setup.py src/game/pitching/pitcher.c pitchSetPhysicsConstants findFrameWhenUnhittable
+python tools/permuter/setup.py src/game/pitching/pitcher.c pitchSetPhysicsConstants
 ```
 
-The arguments after the function name are same-file `static inline` helpers it calls, whose bodies must stay. The script reads the unit's compiler and flags from `build.ninja`, so it works for any unit, DOL or REL. It writes `build/.match_grind/permuter/<function>/`:
+The script reads the unit's compiler and flags from `build.ninja`, so it works for any unit, DOL or REL. It writes `build/.match_grind/permuter/<function>/`:
 
 | File | What it is |
 |---|---|
-| `base.c` | The unit preprocessed by MWCC, with every other function body cut to a prototype. Bodies holding `static` data stay, because that data moves the literal pool. |
+| `base.c` | The unit preprocessed by MWCC, with every other function body cut to a prototype (see below for the bodies that stay). |
 | `compile.sh` | The unit's own compiler and cflags. |
-| `target.o` | The function from dtk's disassembly, assembled with binutils. |
+| `target.s`, `target.o` | The function from dtk's disassembly, and the same assembled with binutils. |
 | `settings.toml` | Points the permuter at `objdump_norm.py`, which renames literal-pool labels on both sides so they compare equal. |
+
+`base.c` keeps these bodies:
+
+- The function itself.
+- Every function it calls, directly or through another kept body, that is defined in the unit (or in a header) and that `target.s` never names. MWCC inlined those in the real build, so their bodies must stay. This covers non-static same-file functions MWCC inlines on its own (`-inline auto,deferred`) and header inlines such as `__fpclassifyf`/`__fpclassifyd`. They are marked `inline`, because decomp-permuter drops every function body that isn't. The script prints their names (`keeping inlined callees: ...`).
+- Functions that hold `static` data, because that data moves the literal pool.
+- Any function named after the target on the command line. You shouldn't need this any more; it's there for a callee the rule above misses.
+
+It also rewrites two things decomp-permuter's C parser gets wrong; neither changes the compiled code:
+
+- A struct or union member that is only a typedef name (`MiniGameStruct;` inside `MGMinigame`, an MWCC extension) is written out as an unnamed `struct { ... };` with the same members. The permuter crashed on it in `ast_util.py` ("'IdentifierType' object has no attribute 'type'").
+- Each `sizeof(...)` is put in parentheses. The permuter read `sizeof(StadiumObject) + (x)` as the size of a cast and printed C that MWCC rejects.
 
 Check the base score before a run. It should be non-zero for an unmatched function, and 0 for a matched one:
 
@@ -54,7 +66,7 @@ python permuter.py -j 4 --best-only --stop-on-zero ../mssb-dtk/build/.match_grin
 ```
 
 - A 5-minute test with `-j 4` tries about 6,000 candidates. Permuter time is capped at 30 minutes per function ([match.md](../../docs/agents/match.md)); a run can use more cores (`-j 12` on a 16-core machine). Two functions can run at once with half the cores each, but several agents running permuters on one machine slow each other down. `--speed 50` leaves the PC usable.
-- Check the base score against the real build before trusting a run. `setup.py` drops the bodies of non-static functions MWCC inlines on its own and of the header inlines `__fpclassifyf`/`__fpclassifyd`: make those `static inline` in `base.c`.
+- Check the base score against the real build before trusting a run: the instructions it marks should be the ones objdiff marks. If they aren't, look first for a callee kept or dropped wrongly. A same-file function whose name in the source differs from its name in dtk's `symbols.txt` looks inlined and is kept.
 - `--stop-on-zero` ends the run at an exact match. Stop it any time with Ctrl+C.
 - The status line shows iterations, compile errors (about 5% is normal: invalid random C) and the last score.
 

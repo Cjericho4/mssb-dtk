@@ -31,9 +31,19 @@ worked:
   return, t4 as int with a (s16) cast, s16 t2/t3/t5, no t3/t4/t5 locals, getBallFuturePath() for the lookups,
   a `fielders` pointer re-assigned at the top and at the else branch (97.1): no fix
 - decomp-permuter on the twin-order base (score 370), 7,700 iterations: best 350 is the near-first declaration order again
-next: make the else-branch g_Fielders base (lbz 0xb7a) colour after the li 3 / base_MoundCoordinates temps in that
-  branch, as the target does; the if branch colours its base first. Look for a source difference between the two
-  branches beyond s16 t4 and the runner test (an extra variable or copy that coalesces away).
+- with twin order: every local/direct split of t2..t5 (40 forms, both declaration orders, t4 s16/int): 99.07 best;
+  each else-branch use of t4/t5 replaced by a field re-read: 98.96-99.02; else branch flattened to else-if chains:
+  no change; runner test removed (probe): base still r3; whole if-branch body removed (probe): base still r3;
+  outer if inverted (probe): both bases r3
+- with twin order: a pointer local scoped to the else branch (g_Fielders, &g_Fielders[4], [5], [0], path):
+  97.13-98.96; a function-scope `fielder` assigned in several places (twin style): 95.49-98.71; getFielder(i),
+  fielderCanCatchFlyBall(i), fielderFramesToLanding(i) helpers with an inner pointer local: 98.71-98.96; each
+  branch body as its own static inline: 99.02-99.07 (t4/t5 colours change, base stays r3)
+next: needs a fresh reader. Lead from wallJumpInitialization: MWCC colours temporaries before locals, and a local
+  only keeps its own register when it is not copy-propagated. In the target the else-branch base behaves like a
+  local (coloured after li 3, the mound address and the future address, like the recomputed bases in the
+  fielder-1 block, which come from setFielderAutoMovement's `f`); ours is a CSE temporary like the if-branch base.
+  Look for a source form where the else-branch base is a non-propagated variable and the if-branch base is not.
 
 ## Open questions
 - Identify the standingStillInd and clamberStatus values used by updateFielderDirectionFacing. The field types are bytes.

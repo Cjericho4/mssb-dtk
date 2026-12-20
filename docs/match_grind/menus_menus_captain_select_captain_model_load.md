@@ -21,9 +21,15 @@ dead ends:
 - Counting-down two-pass loops over the buffers (`i = 1; i >= 0`, `while (i-- > 0)`, `i != -1`, `bufs[1 - i]`): 92.3 to 94.4.
 - A block local for `obj->_2C` in the first call, alone or with an entry local for the second call: 98.63; with the entry local in both buffer calls: 96.99.
 - decomp-permuter 20 more minutes at -j 2 (about 10,600 candidates, 25 minutes in total with the earlier run): nothing below the base score.
+- Second-call address through a comma expression, a pointer local set first, `int i = 1` / `u8 i = 1` / `i + 1` indexes, `&(bufs + 1)->effect`, a `CapBuffer *` local: all fold to the same code, 98.63.
+- Third argument as `seq & 0xFF`, `(u8)seq`, `seq + 0`, a block-local int or u8 copy, `anim = seq` for the buffer calls, `k = 5` for the second argument, a call through a function pointer, an inverted empty-then guard: 98.63. `(int)_CC` 98.22; reading the slot again through `hugeAnimStruct.objectPtrs[idx]` 97.40.
+- Static inline helpers taking `u8 seq` (all three calls, calls 2-3, call 1 only), with seq declared u8 or int, or with the table read passed straight in: 98.63.
+- decomp-permuter 5 more minutes at -j 2 on a base with the u8-parameter helpers (30 minutes in total, cap reached): nothing below the base score.
+- No matched twin: model.c calls actorRelated on `&obj->owner->blocks[i].effect` with `kind, seq` variables; other callers pass constants. nlopez99/mssb-decomp (rep_0568.c) has the same shape at the same 98.63.
+- A standalone test file (same offsets, GC/2.6, same flags) reproduces our order for every spelling above. It put `addi r3` before `mr r5` only when r5's source had another instruction in the same block: with seq a u8 function parameter, MWCC emits `clrlwi r31, r31, 24` in the second call's block, then `addi`, `mr r5`. The target has no such instruction.
 worked:
 - Use the two buffers at offsets 0x64 and 0. The effect in each starts at +4.
-next: needs a fresh reader. In the first call both orders put `mr r5` before `addi r3`; in the second the target puts `addi r3, r3, 0x68` first. One reading is that MWCC emits a "complex" argument first, so the target's first argument in call 2 still held a load or other operation when the arguments were ordered. Untested: forms of the first argument that keep an operation the optimizer removes later.
+next: needs a fresh reader. Lead from the test file: the scheduler delays `mr r5` when r5's source has another instruction in the same block (a u8 re-extension or a copy). Look for source where seq is re-narrowed or copied inside the `_CC` block and that instruction disappears after scheduling, for example seq read from a table of another type, or seq as a parameter of an outer inline that wraps the whole effect setup.
 
 ## Open questions
 - Identify the animation sequence 0x6B that marks the captain preview as settled.
