@@ -307,3 +307,7 @@ seen: main/main/frontend/game_setup_screen
 ### Saved-register rotation from a long-lived cached local → read the global directly in one branch
 characterSelectBPress cached `Static_Stats_Tables.captainSelectedID[port]` in `cap` and used it again in a late branch, so `cap` lived across most of the function and pushed `port` out of r31. Reading the global directly in that branch shortened `cap`'s live range and fixed the whole rotation (98.67 to 99.67). When a rotation survives every declaration order, look for a cached value whose last use is far from its others.
 seen: menus/menus/character_select/character_select
+
+### Target copies a zero from a register (`mr rX, rY`), ours folds it to `li` → give the zero more than one reaching definition
+stadiumSelectControls' right wrap is `if (v == 6) v = next;` where the target copies `next` from a register that got its zero earlier. A local set to a constant once is folded into a `li` at the use, even under `#pragma opt_propagation off`. Setting it on both incoming paths stops the fold and gives the `mr`, but adds a `li` on each path. So when a target keeps a constant in a register, look for a source shape where the variable has two definitions that meet before the use, with one `li` after the paths join.
+seen: menus/menus/stadium_select/stadium_select
