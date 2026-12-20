@@ -157,7 +157,8 @@ extern void fn_800B806C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 ar
 extern s32 getGXPerfCounter(u8 arg0);
 extern void fn_80048E00(u8 arg0, s32 arg1);
 extern void setGXPerfOverlayEnabled(s32 arg0);
-extern DbgViewState gStadiumView;
+// Common .bss owned by this TU (0x472B4-0x47674); the main reader.
+DbgViewState gStadiumView;
 extern u8 drawBufferIndex;
 extern void addDrawCallback(s32 arg0, void *arg1);
 extern void AdjustActorPointers(void *arg0);

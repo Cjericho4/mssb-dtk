@@ -23,18 +23,21 @@ debug/stadium_viewer/stadium_viewer.c:
 	.rodata     start:0x00000138 end:0x00000250
 	.data       start:0x000002A8 end:0x00000AB0
 	.bss        start:0x000000C0 end:0x00002FA8
+	.bss        start:0x000472B4 end:0x00047674 align:4 common
 
 debug/viewer_2d.c:
 	.text       start:0x00008624 end:0x00009EA0
 	.rodata     start:0x00000250 end:0x000002A8
 	.data       start:0x00000AB0 end:0x00000FC0
 	.bss        start:0x00002FA8 end:0x00002FD8
+	.bss        start:0x00047674 end:0x00047698 align:4 common
 
 debug/sound_test.c:
 	.text       start:0x00009EA0 end:0x0000C2DC
 	.rodata     start:0x000002A8 end:0x00000610
 	.data       start:0x00000FC0 end:0x00001DC0
 	.bss        start:0x00002FD8 end:0x00003070
+	.bss        start:0x00047698 end:0x0004BC30 align:4 common
 
 debug/character_viewer.c:
 	.text       start:0x0000C2DC end:0x00017EFC
@@ -80,7 +83,4 @@ debug/bat_sim.c:
 	.text       start:0x0002858C end:0x00029C5C
 	.rodata     start:0x00007BF0 end:0x00007E3C
 	.data       start:0x00011300 end:0x00011934
-	.bss        start:0x00047068 end:0x000472B0
-
-debug/viewer_state.c:
-	.bss        start:0x00047698 end:0x0004BC30 align:4
+	.bss        start:0x00047068 end:0x000472B4

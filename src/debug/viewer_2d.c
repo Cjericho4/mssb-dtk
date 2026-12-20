@@ -53,7 +53,8 @@ typedef struct DebugMenuState {
     /*0x11*/ u8 pad11[0x13];
 } DebugMenuState;
 
-extern DebugMenuState gViewer2D;
+// Common .bss owned by this TU (0x47674-0x47698); the only reader.
+DebugMenuState gViewer2D;
 
 #define SCENE_REC(scene, k) \
     ((UIRecord *)graphicsRelatedArray[((MenuScene *)(scene))->firstHandle + (k)].object)
@@ -136,7 +137,7 @@ static u16 lbl_1_bss_2FD4;
 static u16 lbl_1_bss_2FD2;
 static u8 lbl_1_bss_2FD1;
 static u8 gPhase;
-DrawingSceneStruct *lbl_1_bss_2FCC;
+static DrawingSceneStruct *lbl_1_bss_2FCC;
 static void *gTextBank;
 static s32 gLoadIndex;
 static u16 lbl_1_bss_2FC2;
@@ -144,7 +145,7 @@ static u16 gLoadFrame;
 static u16 lbl_1_bss_2FBE;
 static u16 lbl_1_bss_2FBC;
 static u16 lbl_1_bss_2FBA;
-u8 lbl_1_bss_2FB9;
+static u8 lbl_1_bss_2FB9;
 static u8 lbl_1_bss_2FB8;
 static u16 lbl_1_bss_2FB6;
 static u16 lbl_1_bss_2FB4;
@@ -153,11 +154,11 @@ static u8 lbl_1_bss_2FB1;
 static u8 lbl_1_bss_2FB0;
 static u8 gMode;
 static E(u8, BOOL) lbl_1_bss_2FAE;
-u16 lbl_1_bss_2FAC;
+static u16 lbl_1_bss_2FAC;
 static u8 lbl_1_bss_2FAB;
-s8 gTexturePage;
+static s8 gTexturePage;
 static u8 lbl_1_bss_2FA9;
-u8 lbl_1_bss_2FA8;
+static u8 lbl_1_bss_2FA8;
 
 static inline void drawThreeDigits(s32 value) {
     SCENE_REC(lbl_1_bss_2FCC, 0)->frame = 0x80000;

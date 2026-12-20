@@ -1040,10 +1040,9 @@ config.libs = [
         [
             Object(Matching, "debug/debug_menu.c"),
             Object(Matching, "debug/stadium_viewer/collision_draw.c"),
-            Object(Matching, "debug/stadium_viewer/stadium_viewer.c"),
-            Object(Matching, "debug/viewer_2d.c"),
-            Object(Matching, "debug/viewer_state.c"),
-            Object(Matching, "debug/sound_test.c"),
+            Object(Matching, "debug/stadium_viewer/stadium_viewer.c", extra_cflags=["-common on"]),
+            Object(Matching, "debug/viewer_2d.c", extra_cflags=["-common on"]),
+            Object(Matching, "debug/sound_test.c", extra_cflags=["-common on"]),
             Object(Matching, "debug/character_viewer.c"),
             Object(Matching, "debug/skin_test.c"),
             Object(Matching, "debug/test_scenes.c"),

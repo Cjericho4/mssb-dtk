@@ -960,4 +960,3 @@ See the corresponding entry in `docs/splits.md` for the limits of each layout.
 | `menus/main_menu.c`, `menus/text_744C8.c` | med | Menu state and cursor storage. |
 | `menus/character_select/grid_state.c` | med | Grid cursors and character select state. |
 | `menus/captain_select/captain_state.c` | med | Captain selection, camera, per-port buffers and options. |
-| `debug/viewer_state.c` | med | Viewer and sound test allocations. Large parts have no known fields. |
