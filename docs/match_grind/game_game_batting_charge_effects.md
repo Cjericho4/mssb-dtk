@@ -1,9 +1,8 @@
-# game/game/batting/charge_effects  (.text 99.35%, 10/13 functions matched)
+# game/game/batting/charge_effects  (.text 99.39%, 11/13 functions matched)
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | fn_3_C0854 | pending | 99.47 | register rotation of slot*32, -1 and effectId in the inlined release |
-| fn_3_C1004 | pending | 99.65 | r29/r30 swap from the inlined fn_3_C0D10 row base |
 | applyChargeAnimationEffect | pending | 97.64 | effectId arg compiles branchless; target branches before the fn_80027674 args |
 
 ## fn_3_C0854
@@ -20,19 +19,6 @@ worked:
 - getChargeEffectId return type u8/u32, local u32/s32, parameter s32: no change; parameter u32 or s16: C0854 98.56/93.39 and regresses chargeEffect_end.
 - loop forms: `s16`/`int actorIndex` local before the test (99.47/98.56), `ChargeSlot* s` local (98.83), do/while, s32 i: no change.
 next: check the actor lookup type. Effect ID locals and changes to the inlined slot release do not fix the register rotation. decomp-permuter 15 min at -j 2 (chargeEffect_end made static inline in base.c, base 75): no candidate below base. Neither chargeTex_setRowColor parameter types (u32/s32 row, s8 or int colours) nor s32 in findChargeSlot help. needs a fresh reader.
-
-## fn_3_C1004
-dead ends:
-- Open-coding findChargeSlot in this function: 99.65 to 99.08.
-- 2-D `chargeTexData[4][16]` indexing in the inlined fn_3_C0D10: this function fell to 84.82.
-- `i = (row + 2) * 16` for the second half in fn_3_C0D10: this function rose 1.23, but fn_3_C0D10 fell 10.66 (rejected).
-worked:
-- fn_3_C0D10 second half uses `int j = i + 0x20;` for the byte stores and copy source only, with destinations still `i + 0x22`, `i + 0x24`, `i + 0x28`: 93.18 to 99.65.
-- caller-side locals: `u8`/`int alpha` local and `int row = slot`: no change; `u8* color = chargeColor[slot]`: 88.63.
-- chargeTex_setRowColor first-half spellings (`1 + row`, `(chargeTexData + 1)[row]`, pointer form, `row + 0`): identical code; storing r before a or a `u8* p` row pointer breaks chargeTex_setRowColor itself.
-- match_sweep plain: nothing.
-- decomp-permuter, 15 min at -j 2 (chargeTex_setRowColor made static inline in base.c, base 100): no candidate below base.
-next: the swap is between row*16 and &chargeTexData[1] inside the inlined chargeTex_setRowColor, and applyChargeAnimationEffect has the same swap; a body change that keeps chargeTex_setRowColor at 100 and fixes both is the lead. needs a fresh reader.
 
 ## applyChargeAnimationEffect
 dead ends:

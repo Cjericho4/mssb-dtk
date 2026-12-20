@@ -180,6 +180,23 @@ static inline int findChargeSlot(int actorIndex) {
     return i;
 }
 
+static inline void chargeTex_writeRow(u8* tex, int row, u8 r, u8 g, u8 b, u8 a) {
+    tex[row] = a;
+    tex[row + 1] = r;
+    *(u16*)&tex[row + 2] = *(u16*)&tex[row];
+    *(u32*)&tex[row + 4] = *(u32*)&tex[row];
+    memcpy(&tex[row + 8], &tex[row], 8);
+    {
+        int j = row + 0x20;
+        tex[j] = g;
+        tex[j + 1] = b;
+        *(u16*)&tex[row + 0x22] = *(u16*)&tex[j];
+        *(u32*)&tex[row + 0x24] = *(u32*)&tex[j];
+        memcpy(&tex[row + 0x28], &tex[j], 8);
+    }
+    DCStoreRange(tex, sizeof(chargeTexData));
+}
+
 static inline int getChargeEffectId(int slot) {
     int effectId = 0x18;
     if (slot != 0) {
@@ -286,6 +303,7 @@ void chargeEffect_end(int actorIndex, BOOL immediate) {
 
 // .text:0x000C1004 size:0x1C8 mapped:0x80700098
 void fn_3_C1004(void) {
+    int row;
     ChargeFadeNode* node = (ChargeFadeNode*)currentDrawingItem;
     ChargeAnimActor* actor = ANIM_OBJ(node->actorIndex);
     int slot = findChargeSlot(node->actorIndex);
@@ -300,7 +318,9 @@ void fn_3_C1004(void) {
         chargeSlots[slot].actorIndex = -1;
         removeCurrentDrawingItem();
     }
-    chargeTex_setRowColor(slot, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2], node->alpha * node->timer / 10);
+    row = slot * 16;
+    chargeTex_writeRow(chargeTexData, row, chargeColor[slot][0], chargeColor[slot][1], chargeColor[slot][2],
+                       node->alpha * node->timer / 10);
     fn_80027918(getChargeEffectId(slot), node->timer / 10.0f);
 }
 
@@ -339,21 +359,7 @@ void fn_3_C0DD8(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapI
 // .text:0x000C0D10 size:0xC8 mapped:0x806FFDA4
 void chargeTex_setRowColor(int row, u8 r, u8 g, u8 b, u8 a) {
     row *= 16;
-
-    chargeTexData[row] = a;
-    chargeTexData[row + 1] = r;
-    *(u16*)&chargeTexData[row + 2] = *(u16*)&chargeTexData[row];
-    *(u32*)&chargeTexData[row + 4] = *(u32*)&chargeTexData[row];
-    memcpy(&chargeTexData[row + 8], &chargeTexData[row], 8);
-    {
-        int j = row + 0x20;
-        chargeTexData[j] = g;
-        chargeTexData[j + 1] = b;
-        *(u16*)&chargeTexData[row + 0x22] = *(u16*)&chargeTexData[j];
-        *(u32*)&chargeTexData[row + 0x24] = *(u32*)&chargeTexData[j];
-        memcpy(&chargeTexData[row + 0x28], &chargeTexData[j], 8);
-    }
-    DCStoreRange(chargeTexData, sizeof(chargeTexData));
+    chargeTex_writeRow(chargeTexData, row, r, g, b, a);
 }
 
 // .text:0x000C0CE8 size:0x28 mapped:0x806FFD7C
