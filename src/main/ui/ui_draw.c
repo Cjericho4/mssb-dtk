@@ -678,15 +678,14 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
 
 
 void fn_8000CC4C(UILayout* layout, u8* part, const void* src, u32 offset, u32 size) {
-    u8* blk;
-    u32 word;
+    u32 n;
     u8* rec;
-    u8* val;
     s32 i;
-    u8* idx;
     u32 len;
     s32 k;
-    u32 n;
+    s32 j;
+    u32 word;
+    u8* blk;
 
     rec = part + 4;
     for (i = 0; i < *(u16*)part; i++) {
@@ -699,14 +698,15 @@ void fn_8000CC4C(UILayout* layout, u8* part, const void* src, u32 offset, u32 si
             memcpy(rec + offset, src, size);
             break;
         case 2: {
-            u32 start = offset - 4;
-            u32 end = start + size;
+            /* count u16 word indices, padded to 4 bytes, then the u32 values */
+            u32 start;
+            u32 indexBytes;
 
-            idx = rec;
-            val = rec + (((((UILayoutDelta*)rec)->count + 1) << 1) & ~3) + 8;
+            indexBytes = ((((UILayoutDelta*)rec)->count + 1) << 1) & ~3;
+            start = offset - 4;
             for (k = 0; k < ((UILayoutDelta*)rec)->count; k++) {
-                word = *(u16*)(idx + 8) * 4;
-                if (word >= end) {
+                word = ((u16*)rec)[k + 4] * 4;
+                if (word >= start + size) {
                     break;
                 }
                 if (word + 4 > start) {
@@ -715,53 +715,54 @@ void fn_8000CC4C(UILayout* layout, u8* part, const void* src, u32 offset, u32 si
                         if (n > size) {
                             n = size;
                         }
-                        memcpy(val + 4 - n, src, n);
+                        memcpy((u8*)&((u32*)(rec + sizeof(UILayoutDelta) + indexBytes))[k] + 4 - n, src, n);
                     } else {
-                        n = end - word;
+                        n = start + size - word;
                         if (n < 4) {
-                            memcpy(val, (const u8*)src + size + 4 - n, n);
+                            memcpy(&((u32*)(rec + sizeof(UILayoutDelta) + indexBytes))[k],
+                                   (const u8*)src + size + 4 - n, n);
                         } else {
-                            memcpy(val, (const u8*)src + word - start, 4);
+                            memcpy(&((u32*)(rec + sizeof(UILayoutDelta) + indexBytes))[k],
+                                   (const u8*)src + word - start, 4);
                         }
                     }
                 }
-                idx += 2;
-                val += 4;
             }
             break;
         }
         case 3: {
-            u32 start = offset - 4;
-            u32 end = start + size;
+            /* count spans, then their bytes back to back */
+            u32 skip;
+            u32 start;
 
-            idx = rec;
-            blk = rec + ((UILayoutDelta*)rec)->count * 4 + 8;
-            for (k = 0; k < ((UILayoutDelta*)rec)->count; k++) {
-                word = *(u16*)(idx + 8);
-                len = *(u16*)(idx + 10);
-                if (word >= end) {
+            blk = rec + ((UILayoutDelta*)rec)->count * 4 + sizeof(UILayoutDelta);
+            start = offset - 4;
+            for (j = 0; j < ((UILayoutDelta*)rec)->count; j++) {
+                word = ((UILayoutSpan*)rec)[j + 2].offset;
+                len = ((UILayoutSpan*)rec)[j + 2].length;
+                if (word >= start + size) {
                     break;
                 }
                 if (word + len > start) {
-                    n = start - word;
-                    if (n < len) {
-                        n = len - n;
+                    skip = start - word;
+                    if (skip < len) {
+                        n = len - skip;
                         if (n > size) {
                             n = size;
                         }
-                        memcpy(blk + (start - word), src, n);
+                        memcpy(blk + skip, src, n);
                     } else {
-                        n = end - word;
-                        if (end < word + len) {
-                            memcpy(blk, (const u8*)src + (word - start), n);
+                        if (start + size < word + len) {
+                            n = start + size - word;
+                            word -= start;
+                            memcpy(blk, (const u8*)src + word, n);
                         } else {
-                            memcpy(blk, (const u8*)src + (word - start), len);
+                            word -= start;
+                            memcpy(blk, (const u8*)src + word, len);
                         }
                     }
-
                 }
                 blk += len;
-                idx += 4;
             }
             break;
         }

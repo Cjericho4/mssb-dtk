@@ -1,11 +1,10 @@
-# main/main/ui/ui_draw  (.text 98.21%, 10/15 functions matched)
+# main/main/ui/ui_draw  (.text 98.35%, 11/15 functions matched)
 readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC, AddVec2iToQuad
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | updateMenuOrBackgroundUI | pending | 97.00 | `from`/`to` swapped (target r17/r18) and the modulate loop's volatile registers |
 | updateHUDRelatedUI | pending | 98.04 | the modulate loop's product schedule; `&block` set first for two calls |
-| fn_8000CC4C | pending | 96.92 | register numbering of the case 2 and case 3 temporaries |
 | triggerDefaultHUDAction | pending | 94.02 | target spills `mtx` to the stack; ours keeps it in r14 |
 | fn_8000E2D4 | pending | 98.51 | registers |
 
@@ -41,16 +40,6 @@ worked:
 - Case 3's destination recomputed as `(u8*)&frames[i] + 4` at each use: 94.03. A parameter (`frame`, `arg6`) as the destination: 97.50 to 97.67.
 - `&block` for `AddVec2iToQuad` and `SetSpriteRect`: a block-scope `s32* vec2i = (s32*)&block;` at the top of case 1, `(void*)&block`, `(s32*)block.corners`, `&block.corners[0].x`: no change.
 next: the products in the modulate loop are scheduled in another order (rows 416-448), and the target sets `&block` (r5, r6) before the other address arguments of `AddVec2iToQuad` in case 1 and `SetSpriteRect` in cases 4-7.
-
-## fn_8000CC4C
-dead ends:
-- Permuter, about 15 minutes: the best (650 to 485) needed a dead `int` local. The readable part of it (`n = end - word` ahead of the compare) is applied.
-- Byte offset shared in a local across the two span-copy branches: 94.47.
-- nlopez99/mssb-decomp's body (srcEnd and end computed at the top, the record step written out): 95.92.
-worked:
-- The data parameter used directly as `src` (no `const u8* src = data;` copy), with `(const u8*)` casts at the pointer sums: the parameters now sit in r27-r31 as in the target (96.33 to 96.92).
-- Permuter, 8 minutes after the parameter change (485 to 350): only dead copies of `word` or `size` tests.
-next: register numbering of the case 2 and case 3 locals; needs a fresh reader.
 
 ## triggerDefaultHUDAction
 dead ends:
