@@ -246,7 +246,8 @@ seen: rep_3CE0, main/main/graphics/screen_capture, main/main/system/main
 
 ### Two loops in one function differ in counter use → share one counter, or keep two, whichever the target shows
 A second loop with its own counter can cost a saved register. A shared counter cut a frame from 540 to 528 bytes, while the target at 552 needed two saved registers, so check which one the target uses. Reusing `i` for the second loop dropped one function from 100 to 98.72. `u32 i` for both loops made the second init an `mr` instead of a `li` (99.60 to 100), while a separate `j = i` copy was 2 points worse. Test a found flag as the index after the loop (`pos == 6`) in place of a separate flag.
-seen: game/game/fielding/fielder, game/game/stadium/sta_c2, game/pitching/pitcher_stamina.c and 2 more
+MWCC gives a counter shared by several loops a separate register range per loop, and the ranges after the first get their registers before the declared locals. In loadPeachGarden the block loop shared `i` with four other loops and took r17. Its own counter `j`, declared right after `cfg`, took the target's r25. Declared last, `j` scored 99.27.
+seen: game/game/fielding/fielder, game/game/stadium/sta_c2, game/pitching/pitcher_stamina.c, game/game/stadium/sta_c4 and 2 more
 
 ### Compiler hoists or merges a load or store through a pointer or global → drop const, or use extern volatile
 With `const` on point parameters, MWCC hoisted all eight `lha` loads above the conversions. Removing `const` took one function from 52.69 to 100. Removing `const` from a descriptor pointer that the function writes through moved two functions to 100 (85.43 and 94.61). A loop that loads and stores one global twice lost a store without the qualifier (77.90). `extern volatile` kept both stores (88.10).
