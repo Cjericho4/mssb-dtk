@@ -2,7 +2,7 @@
 readability pass pending: fn_2_44414, fn_2_44368, fn_2_44238, fn_2_44184
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_2_44504 | exhausted | 99.01 | addressing of recruitmentStatus in the recruited loop (target add+lbz 0x31, ours addi+lbzx), plus register numbering |
+| fn_2_44504 | pending | 99.01 | addressing of recruitmentStatus in the recruited loop (target add+lbz 0x31, ours addi+lbzx), plus register numbering |
 | fn_2_430F4 | pending | 99.52 | shownOnPauseMenu test is cmplwi in ours, extsb. in the target |
 
 ## fn_2_44504

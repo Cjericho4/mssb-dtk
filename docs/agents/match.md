@@ -40,12 +40,12 @@ Run each with `--help` for usage.
 
 ## Register-only differences
 
-When a function's instructions, order, stack slots and constants already match and only register numbers differ, statement and declaration orders are usually spent. Work through these, in order, and log each attempt in the checkpoint:
+When a function's instructions, order, stack slots and constants already match and only register numbers differ, statement and declaration orders are usually spent. Do structural work first: a function at 95% with the wrong loop or block shape is a better use of time than a 99.9% register tie. Work through these, in order, and log each attempt in the checkpoint:
 
 1. **Inline helpers.** The original often called a small `static inline` accessor or vector helper whose inlined temporaries change the register numbering. Look for matched code that reads the same data and copy its helpers. The parameter type matters: `runner.c`'s `running_triggerSlideOrBodyCheck` matched only once its fielder getter took an `s32` index (`int` left one register pair swapped). Try the helper for one use as well as for all of them.
-2. **decomp-permuter.** For a function at about 98% or more with only register or ordering differences left. Set it up with `tools/permuter/README.md` and run a 5-minute test (`-j 4`). If the test finds a better candidate, copy it into the source by hand and confirm it in the real build: a lower permuter score doesn't always mean a higher objdiff %, because the permuter ignores literal-pool label names. Don't start long runs yourself: write the command into the checkpoint and say so in your report, so whoever started the run can leave it going overnight. Re-run `tools/permuter/setup.py` after any edit to the source or its headers.
+2. **decomp-permuter.** Last, and only for a function whose structure already matches, at about 98% or more with only register or ordering differences left. Set it up with `tools/permuter/README.md` and start with a 5-minute test (`-j 4`). **Permuter time is capped at 30 minutes per function**, restarts included, in every file: no overnight runs. Stop your own runs by their process ids. Before trusting a run, check its base score against the real build: `setup.py` drops the bodies of non-static functions MWCC inlines on its own and of the header inlines `__fpclassifyf`/`__fpclassifyd`, so make those `static inline` in `base.c` first. If a run finds a better candidate, copy it into the source by hand and confirm it in the real build: a lower permuter score doesn't always mean a higher objdiff %, because the permuter ignores literal-pool label names. Re-run `tools/permuter/setup.py` after any edit to the source or its headers.
    - **Read the best result even when it can't be used.** A candidate that changes what the code does (stadium_select's best stopped the cursor wrapping) still shows the register pattern the original has. Diff it against the source, work out which value it moves into which register, and write correct code that does the same. stadiumSelectControls went from 98.48% to 99.39% this way.
-   - **Restart from the best, and stop stalled runs.** A run rarely builds on its own best candidate, so when a run stops improving, start a new one with that candidate (confirmed in the real build first) as the base. A run with no gain after about a million tries is done: say so in the report so whoever started it can stop it.
+   - **Restart from the best, and stop stalled runs.** A run rarely builds on its own best candidate, so when a run stops improving, start a new one with that candidate (confirmed in the real build first) as the base, inside the same 30 minutes.
 3. **Combine near misses.** Before starting on a function, merge `main`: someone else may have improved it. When two changes each fix different registers, measure them together. pitchSetPhysicsConstants matched only when an identity inline found by the permuter (99.84%) met a separate change from another branch (99.85%).
 4. **Compiler version: skip it.** In 2026-12, building three register-swap functions with every GC/2.x and 3.x compiler changed none of them: 2.5 and 2.7 give the same code as 2.6, 2.0p1 breaks matched functions, and 3.0 breaks almost everything.
 
@@ -56,7 +56,7 @@ A pragma probe (try one, learn from it, remove it) still helps to locate the cau
 - **Never revert with git** (checkout, restore, stash, reset, clean). The tree holds uncommitted work; a `git checkout` once destroyed a finished function. Undo your own edits by restoring the exact prior text. When a function reaches 100%, copy the `.c` to `build/.match_grind/` so a cut-off run can't lose it.
 - **No regressions.** Re-diff the whole unit after every change, and drop any change that lowers another function. If you edit a header, re-diff every unit that includes it.
 - **No compiler tricks in committed code.** No `#pragma`, `asm`, or per-file compiler flag (`extra_cflags`, `mw_version`, `-inline`, `-O`) to force a match. You may try one to learn what the original source looked like ("with dont_inline it matches → the original didn't inline this helper"), then remove it and find the source that matches. Exception: settings the original build provably used, such as `-cpp_exceptions on` for DOL units with extab or `mw_version="GC/1.2.5n"` for Dolphin SDK code; state the evidence in the checkpoint. Existing pragmas in `src/` are known debt (listed in `docs/matching/README.md`); don't add new ones.
-- **Modding-priority exception** (decided 2026-12-18): these files block Gecko codes and need to reach Matching soon: game/pitching/pitcher.c, game/baserunning/runner.c, game/fielding/fielder.c, menus/stadium_select/stadium_select.c, menus/character_select/character_select.c, main/team_management/team_management_screens.c. In them, once a function's source-shape leads, inline helpers and the permuter are exhausted and logged (see "Register-only differences"), a `#pragma` may be committed to finish it. Scope it to that one function with `#pragma push` / `#pragma pop`, prefer the narrowest optimization switch that works, and add it to the known-debt list in `docs/matching/README.md` with the function name. No `asm` and no per-file flags. The pragma is debt to remove later.
+- **Modding-priority exception** (decided 2026-12-18): these files block Gecko codes and need to reach Matching soon: game/pitching/pitcher.c, game/baserunning/runner.c, game/fielding/fielder.c, menus/stadium_select/stadium_select.c, menus/character_select/character_select.c, main/team_management/team_management_screens.c. In them, once a function's source-shape leads, inline helpers and the permuter have been tried and logged (see "Register-only differences"), a `#pragma` may be committed to finish it. Scope it to that one function with `#pragma push` / `#pragma pop`, prefer the narrowest optimization switch that works, and add it to the known-debt list in `docs/matching/README.md` with the function name. No `asm` and no per-file flags. The pragma is debt to remove later.
 - **No match narrative in source comments** (percentages, registers, "to match the target"). A comment explains the code to a reader, like the `SQRT2_LINKAGE` note in `batter.c`.
 - **Never invent a struct or array shape to make a byte count fit.** A documented gap beats a guess.
 - In objdiff JSON, `left` = target and `right` = ours. Say which side you mean whenever you compare.
@@ -79,6 +79,10 @@ A wrong type looks like a register or scheduling problem, and no respelling fixe
 - **Object boundaries.** Several matrices or tables declared as one array, or one object declared as several, changes how addresses are formed.
 
 Prefer fixing a shared header over adding another local `extern`, and re-diff every unit that includes it.
+
+## Check behaviour against the binary
+
+Before register work, check that the C does what the target does: the direction of every comparison, the number and order of arguments at each call, and which field each load and store uses. A near-match can hide a real bug: an inverted `<` and a call missing its second argument have both turned up in functions at 98% and above. Mods build on this C, so a behaviour fix matters even when it doesn't change the score. Fix it, and list it under **Behaviour fixes** in your report.
 
 ## When logic matches but registers don't
 
@@ -109,7 +113,7 @@ Check `.data`/`.bss`/`.rodata` %, not just `.text`. Before blaming a size mismat
 # <unit>  (.text NN.NN%, N/M functions matched)
 readability pass pending: <100% functions not yet given the readability pass>
 | function | status | pct | what is left (one line) |
-<only functions below 100%; status pending or exhausted>
+<only functions below 100%; status is always pending>
 
 ## <function>
 dead ends:
@@ -122,14 +126,14 @@ next: <best untried lead>
 - <file-level unknowns: data layout, enum-shaped values, suspect names>
 ```
 
-No narrative, dates, session history, or intermediate scores; omit empty lines. A function is `exhausted` only when the checkpoint logs a try at each of these, or why it doesn't apply:
+No narrative, dates, session history, or intermediate scores; omit empty lines. There is no `exhausted` status: a function stays `pending` until it matches, so nobody skips it because of a label: in 2026-12 a contributor matched 24 functions that checkpoints had marked exhausted. Before you stop on a function in a run, its checkpoint logs a try at each of these, or why it doesn't apply:
 
 1. types checked, with typed structs in place of raw offsets;
 2. a matched twin looked for;
 3. helpers added or expanded by hand (`static inline`);
 4. earlier dead ends retried in pairs.
 
-An entry marked `exhausted` without all four is still open, so reopen it. Otherwise reopen it on new information: a changed header type, a newly matched twin, or a new lesson in `docs/matching/`. Put scratch files (backups, diff JSON, scripts) in the gitignored `build/.match_grind/`.
+Its `next:` line names the best untried idea, or says `needs a fresh reader` when you have none. Put scratch files (backups, diff JSON, scripts) in the gitignored `build/.match_grind/`.
 
 When every function is 100%: check that the functions are defined in the right order for the link (a wrong order leaves `extabindex` at 0%; DOL and REL units differ, see `docs/matching/flip-to-matching.md`), move any lesson that would help another file into `docs/matching/<topic>.md` (format in `docs/matching/README.md`), cut the checkpoint to its header line plus `Status: complete` and any real open question, and flip the unit to Matching per `docs/matching/flip-to-matching.md`.
 
@@ -138,8 +142,15 @@ When every function is 100%: check that the functions are defined in the right o
 - **Symbols**: rename a placeholder only after its function is 100%, with high confidence from more than one signal; follow [label-symbols.md](label-symbols.md) and [naming.md](../naming.md). Correct an existing real name only on evidence that contradicts it, and report it separately. A rename must leave every score unchanged.
 - **Files**: move a `rep_XXXX` file to a real name only at the `high`/`med` tiers in `docs/file_map.md` ("How each entry was derived"); treat borderline cases as `inferred` (folder only, no name). Update the include guard, includes, `configure.py`, the `splits.txt` key, the checkpoint name and `docs/file_map.md`; the rebuild must be byte-identical.
 
+## Commits and PRs
+
+- One commit per unit, or per function in a large unit, with its checkpoint update. A checkpoint change with no source change gets its own commit.
+- A change a reviewer might reject goes in its own commit, so it can be dropped: an unusual idiom (a goto, a comma expression, a stand-in function), a shared header or type edit, a data layout change.
+- The PR lists before and after per function, the units flipped to Matching, the `tools/report_compare.py` result against `main` (0 regressed) and the sha1 result.
+- Add a **Behaviour fixes** section for any change that makes the C do something different, and a **Worth a look** section for anything unusual.
+
 ## Stop and report
 
-Stop on a function when it meets the `exhausted` checklist; mark it and move on. Stop the run when there is no room for another function, after making the checkpoint current. Report: before → after % per function and per section, what's left and the next lead, any renames (old → new, evidence, scores unchanged), and anything that applies beyond this file.
+Stop on a function when its checkpoint logs all four checks and a `next:` line; move on to the next function. Stop the run when there is no room for another function, after making the checkpoint current. Report: before → after % per function and per section, what's left and the next lead, any renames (old → new, evidence, scores unchanged), and anything that applies beyond this file.
 
-When you mark a function `exhausted`, say so in the report, so whoever started the run can get a second opinion before parking the unit. The best one comes from a reviewer that hasn't seen your attempts: a new session, another model or a person, given the checkpoint and the current diff.
+When you leave a function at `next: needs a fresh reader`, say so in the report, so whoever started the run can get a second opinion before parking the unit. The best one comes from a reviewer that hasn't seen your attempts: a new session, another model or a person, given the checkpoint and the current diff.

@@ -9,13 +9,13 @@ Functions are defined highest address first (`-inline deferred`), after the stat
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_80027968 | exhausted | 94.97 | `divwu` by 7 for the hop count; prologue frame; gfx+0x90 pointer form (3052 vs 3012) |
-| fn_80031F34 | exhausted | 96.92 | `slwi` scheduled before `li r3,0x20` at the alloc call |
-| maybeTexOrSpriteRelated | exhausted | 98.64 | register assignment after the depth sort, 1436 bytes on both sides |
-| fn_8002B014 | exhausted | 98.19 | inlined sort's `n = count` copy before the alloc; list B link/removedTail registers |
-| fn_80031034 | exhausted | 99.93 | Six depth-sort count uses differ. Target uses r22 and the object uses r27. |
-| fn_8002B400 | exhausted | 98.78 | node[0x4E] zero from delay's register; delay/node register swap (1020 vs 1016) |
-| spawnDaisyStarEffect | exhausted | 99.15 | lifeLo/lifeRange/delayLo registers; float callee-saved groups; spill slots |
+| fn_80027968 | pending | 94.97 | `divwu` by 7 for the hop count; prologue frame; gfx+0x90 pointer form (3052 vs 3012) |
+| fn_80031F34 | pending | 96.92 | `slwi` scheduled before `li r3,0x20` at the alloc call |
+| maybeTexOrSpriteRelated | pending | 98.64 | register assignment after the depth sort, 1436 bytes on both sides |
+| fn_8002B014 | pending | 98.19 | inlined sort's `n = count` copy before the alloc; list B link/removedTail registers |
+| fn_80031034 | pending | 99.93 | Six depth-sort count uses differ. Target uses r22 and the object uses r27. |
+| fn_8002B400 | pending | 98.78 | node[0x4E] zero from delay's register; delay/node register swap (1020 vs 1016) |
+| spawnDaisyStarEffect | pending | 99.15 | lifeLo/lifeRange/delayLo registers; float callee-saved groups; spill slots |
 
 ## fn_80027968
 dead ends:
