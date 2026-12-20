@@ -1221,6 +1221,9 @@ Dolphin/MSL_C/MSL_Common/rand.c:
 	.text       start:0x8009D864 end:0x8009D884
 	.sdata      start:0x803CBA80 end:0x803CBA88
 
+Dolphin/MSL_C/MSL_Common/float.c:
+	.sdata      start:0x803CBA88 end:0x803CBA8C
+
 Dolphin/MSL_C/MSL_Common/string.c:
 	.text       start:0x8009D884 end:0x8009DA0C
 

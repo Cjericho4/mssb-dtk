@@ -373,6 +373,7 @@ config.libs = [
             Object(Matching, "Dolphin/MSL_C/MSL_Common/string.c"),
             Object(Matching, "Dolphin/MSL_C/MSL_Common/wchar_io.c"),
             Object(Matching, "Dolphin/MSL_C/PPC_EABI/uart_console_io_gcn.c"),
+            Object(Matching, "Dolphin/MSL_C/MSL_Common/float.c"),
             Object(Matching, "Dolphin/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_acos.c"),
             Object(Matching, "Dolphin/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_asin.c"),
             Object(Matching, "Dolphin/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_atan2.c"),
