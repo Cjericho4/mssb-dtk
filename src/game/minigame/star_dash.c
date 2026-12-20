@@ -623,7 +623,7 @@ void sD_UpdateStar(void) {
             sD_NewStarArc();
         }
         bestDist = 999.9f;
-        for (p = 0, best = -1; p < 4; p++) {
+        for (p = 0, best = -1; p < SD_PLAYER_COUNT; p++) {
             if (g_Minigame.playerSlots.fielderIndex[p] >= 0) {
                 fielder = &g_Fielders[g_Minigame.playerSlots.fielderIndex[p]];
                 if (!(fielder->hitbox_barrelCollisions + fielder->actionYOffset <
