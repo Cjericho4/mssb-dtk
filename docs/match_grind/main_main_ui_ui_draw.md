@@ -5,7 +5,7 @@ readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC,
 |---|---|---|---|
 | updateMenuOrBackgroundUI | pending | 93.32 | registers in the inlined modulateColors loop and the part loop |
 | updateHUDRelatedUI | pending | 95.43 | registers in the inlined modulateColors loop |
-| fn_8000CC4C | pending | 96.33 | register numbering only |
+| fn_8000CC4C | pending | 96.92 | register numbering of the case 2 and case 3 temporaries |
 | triggerDefaultHUDAction | pending | 91.93 | target spills `mtx` to the stack; ours keeps it in r14 |
 | fn_8000D8A4 | pending | 98.03 | saved-register numbering; segment count loaded through r0 and copied |
 | fn_8000DC9C | pending | 99.63 | same as fn_8000D8A4 |
@@ -28,7 +28,10 @@ next: register order in the modulate loop.
 dead ends:
 - Permuter, about 15 minutes: the best (650 to 485) needed a dead `int` local. The readable part of it (`n = end - word` ahead of the compare) is applied.
 - Byte offset shared in a local across the two span-copy branches: 94.47.
-next: register numbering of part/size/src in the record loop.
+- nlopez99/mssb-decomp's body (srcEnd and end computed at the top, the record step written out): 95.92.
+worked:
+- The data parameter used directly as `src` (no `const u8* src = data;` copy), with `(const u8*)` casts at the pointer sums: the parameters now sit in r27-r31 as in the target (96.33 to 96.92).
+next: register numbering of the case 2 and case 3 locals; permuter.
 
 ## triggerDefaultHUDAction
 dead ends:

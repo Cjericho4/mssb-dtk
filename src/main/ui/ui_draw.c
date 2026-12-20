@@ -661,8 +661,7 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
 }
 
 
-void fn_8000CC4C(UILayout* layout, u8* part, const void* data, u32 offset, u32 size) {
-    const u8* src = data;
+void fn_8000CC4C(UILayout* layout, u8* part, const void* src, u32 offset, u32 size) {
     u8* blk;
     u32 word;
     u8* rec;
@@ -704,9 +703,9 @@ void fn_8000CC4C(UILayout* layout, u8* part, const void* data, u32 offset, u32 s
                     } else {
                         n = end - word;
                         if (n < 4) {
-                            memcpy(val, src + size + 4 - n, n);
+                            memcpy(val, (const u8*)src + size + 4 - n, n);
                         } else {
-                            memcpy(val, src + word - start, 4);
+                            memcpy(val, (const u8*)src + word - start, 4);
                         }
                     }
                 }
@@ -738,9 +737,9 @@ void fn_8000CC4C(UILayout* layout, u8* part, const void* data, u32 offset, u32 s
                     } else {
                         n = end - word;
                         if (end < word + len) {
-                            memcpy(blk, src + (word - start), n);
+                            memcpy(blk, (const u8*)src + (word - start), n);
                         } else {
-                            memcpy(blk, src + (word - start), len);
+                            memcpy(blk, (const u8*)src + (word - start), len);
                         }
                     }
 
