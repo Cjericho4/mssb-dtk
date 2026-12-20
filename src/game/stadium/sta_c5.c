@@ -175,19 +175,24 @@ static u8 lbl_3_data_1BA6E = 1;
 static Vec lbl_3_data_1BA70 = {0.0f, 0.0f, 0.0f};
 static Vec lbl_3_data_1BA7C = {0.0f, 0.0f, 0.0f};
 
-static inline void dkPlayHazardSfx(int sfx) {
-    int stadiumID;
+static inline void dkPlayHazardSfxAt(int sfx, int* stadiumID) {
     u8 vol;
     u8 val;
     SND_VOICEID voice;
 
-    stadiumID = g_d_GameSettings.StadiumID;
+    *stadiumID = g_d_GameSettings.StadiumID;
     vol = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? lbl_3_data_84B8[sfx * 2]
-                                                                   : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2];
-    voice = sndFXStartEx(stadiumHazardSoundIDs[stadiumID] + sfx, vol, 0x3F, 0);
+                                                                   : stadiumHazardSoundFxRelated[*stadiumID * 0x1E + sfx * 2];
+    voice = sndFXStartEx(stadiumHazardSoundIDs[*stadiumID] + sfx, vol, 0x3F, 0);
     val = g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD ? lbl_3_data_84B8[sfx * 2 + 1]
-                                                                   : stadiumHazardSoundFxRelated[stadiumID * 0x1E + sfx * 2 + 1];
+                                                                   : stadiumHazardSoundFxRelated[*stadiumID * 0x1E + sfx * 2 + 1];
     sndFXCtrl(voice, 0x5B, val);
+}
+
+static inline void dkPlayHazardSfx(int sfx) {
+    int stadiumID;
+
+    dkPlayHazardSfxAt(sfx, &stadiumID);
 }
 
 static inline ActorObjectEntry* getJungleActor(u8 idx) {
@@ -915,6 +920,8 @@ void dkJungleBarrelCannonUpdate(StadiumObject* o) {
     }
 }
 
+static inline void chooseBarrelLauncher(int* launchers);
+
 // .text:0x000F4FBC size:0x710 mapped:0x80734050
 void handleBarrelFiring(DKJungleCannon* cannon) {
     Vec v;
@@ -923,6 +930,7 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
     f32 dot;
     f32 angle;
     f32 dist;
+    int index;
 
     if (!g_Ball.deadBallReason) {
         v.x = g_Ball.AtBat_Contact_BallPos.x - cannon->pos.x;
@@ -958,7 +966,7 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
             }
         }
         if (!barrelLaunchLocked) {
-            fn_3_F4DAC();
+            chooseBarrelLauncher(&index);
             barrelLaunchLocked = TRUE;
         }
         break;
@@ -980,7 +988,7 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
                 PSVECScale(&v2, 52.0f, &v);
             }
             dkBarrelLaunch(cannon->barrel, v.x, v.z);
-            dkPlayHazardSfx(0);
+            dkPlayHazardSfxAt(0, &index);
         }
         break;
     case 2:
@@ -999,40 +1007,28 @@ void handleBarrelFiring(DKJungleCannon* cannon) {
             fn_3_F4C4C(cannon);
             cannon->barrel->_C1 = 1;
             cannon->mode = 3;
-            dkPlayHazardSfx(0);
+            dkPlayHazardSfxAt(0, &index);
         }
         break;
     }
 }
 
-// .text:0x000F4DAC size:0x210 mapped:0x80733E40
-void fn_3_F4DAC(void) {
-    Vec landing;
-    Vec dir;
-    Vec forward = {0.0f, 0.0f, 1.0f};
-    u8 accum = 100 / nBarrelLaunchers;
-    u8 i = 0;
-    u8 roll;
-    f32 dist;
-    f32 angle;
-    f32 t;
-    DKJungleCannon* cannon;
+static const Vec dkForward = {0.0f, 0.0f, 1.0f};
 
-    landing.x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
-    landing.y = 0.0f;
-    landing.z = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
-    PSVECNormalize(&landing, &dir);
-    dist = PSVECMag(&landing);
-    angle = 57.29578f * (f32)acos(PSVECDotProduct(&dir, &forward));
+static inline void selectBarrel(int* launchers, Vec* dir, f32 angle, f32 dist, u8* i, u8* accum) {
+    f32 t;
+    u8 roll;
+    DKJungleCannon* cannon;
 
     if (angle < 18.0f) {
         roll = rng(100);
-        while (roll / accum != 0) {
-            accum += 100 / nBarrelLaunchers;
-            i++;
+        *launchers = nBarrelLaunchers;
+        while (roll / *accum != 0) {
+            *accum += 100 / *launchers;
+            (*i)++;
         }
-        cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[i + gFirstCannonPoolIndex];
-    } else if (dir.x < 0.0f) {
+        cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[*i + gFirstCannonPoolIndex];
+    } else if (dir->x < 0.0f) {
         cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[gFirstCannonPoolIndex];
     } else {
         cannon = (DKJungleCannon*)&stadiumObjectCollision.objects[gFirstCannonPoolIndex + 1];
@@ -1046,6 +1042,43 @@ void fn_3_F4DAC(void) {
             cannon->mode = 2;
         }
     }
+}
+
+static inline void barrelLanding(Vec* landing, Vec* dir, Vec* forward, f32* dist, f32* angle) {
+    landing->x = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.x;
+    landing->y = 0.0f;
+    landing->z = g_Ball.physicsSubstruct.ballLandingSpotOrHeldSpot.z;
+    PSVECNormalize(landing, dir);
+    *dist = PSVECMag(landing);
+    *angle = 57.29578f * (f32)acos(PSVECDotProduct(dir, forward));
+}
+
+static inline void chooseBarrelLauncher(int* launchers) {
+    Vec landing;
+    Vec dir;
+    Vec forward = dkForward;
+    u8 accum = 100 / nBarrelLaunchers;
+    u8 i = 0;
+    f32 dist;
+    f32 angle;
+
+    barrelLanding(&landing, &dir, &forward, &dist, &angle);
+    selectBarrel(launchers, &dir, angle, dist, &i, &accum);
+}
+
+// .text:0x000F4DAC size:0x210 mapped:0x80733E40
+void fn_3_F4DAC(void) {
+    int launchers;
+    Vec landing;
+    Vec dir;
+    Vec forward = dkForward;
+    u8 accum = 100 / nBarrelLaunchers;
+    u8 i = 0;
+    f32 dist;
+    f32 angle;
+
+    barrelLanding(&landing, &dir, &forward, &dist, &angle);
+    selectBarrel(&launchers, &dir, angle, dist, &i, &accum);
 }
 
 // .text:0x000F4D00 size:0xAC mapped:0x80733D94
