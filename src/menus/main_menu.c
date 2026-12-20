@@ -16,6 +16,8 @@
 #include "main/system/memory_stack.h"
 #include "main/file/assets.h"
 
+u8 lbl_2_bss_20[0x380];
+
 extern u32 lbl_803CB750[4];
 extern GameSetUpStep gameSetUpStep;
 extern u8 menuNumber[0x28];
@@ -26,7 +28,6 @@ extern u8 lbl_80366158[0x30];
 extern u8 lineUpInfoStruct[0x48];
 extern E(s16, CHAR_ID) lbl_2_data_E64[2][9];
 extern E(s16, CHAR_ID) lbl_2_data_E88[18];
-extern u8 lbl_2_bss_20[0x380];
 extern u8 lbl_803CBCE0[0x8];
 extern u8 cardCheck[0x5C];
 extern u8 audioFileDescriptors[0x39C];

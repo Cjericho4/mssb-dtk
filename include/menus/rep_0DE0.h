@@ -6,6 +6,7 @@
 #include "main/model/File_0x800bdd74.h"
 #include "HugeAnimStruct.h"
 #include "menus/menu_actor.h"
+#include "menus/records_flags.h"
 
 typedef MenuActorEntry Rep0DERec28;
 
@@ -23,6 +24,7 @@ typedef struct {
     /* 0x3C */ Vec unk3C;
     /* 0x48 */ Vec unk48;
     /* 0x54 */ s32 unk54;
+    /* 0x58 */ s32 unk58;
 } Rep0DEMtxBlock; // size 0x5C
 
 extern HugeAnimStruct *lbl_2_bss_340140;
@@ -35,8 +37,6 @@ extern f32 lbl_2_data_2E944[][6];
 extern Vec lbl_2_data_2E9E8;
 extern f32 lbl_2_data_2E9DC[];
 extern f32 lbl_2_bss_B2A0;
-extern u8 lbl_2_bss_33FBF0[];
-extern s8 lbl_2_bss_33FBF5;
 extern u8 lbl_2_bss_B2A4;
 extern u8 lbl_2_bss_B2A5;
 

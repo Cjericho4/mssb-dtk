@@ -57,6 +57,7 @@
 #include "main/model/File_0x8001fc4c.h"
 #include "game/match_setup/match_loading.h"
 #include "main/model/hand_items.h"
+#include "main/model/stadium_lights.h"
 #include "main/model/actor_object.h"
 #include "main/graphics/File_0x80052734.h"
 #include "main/text/text.h"
@@ -65,11 +66,6 @@ typedef struct _StadiumLightInput {
     Vec pos;
     GXColor color;
 } StadiumLightInput;
-
-typedef struct _StadiumLightParams {
-    u8 lights[4][10];
-    GXColor ambient;
-} StadiumLightParams;
 
 struct HandModelEntry;
 struct ModelSlotBlock;
@@ -220,7 +216,6 @@ typedef struct ModelLoadObject {
 
 int fn_800B3C04(s32 slot, StadiumModelNode* node, Mtx camera);
 
-extern StadiumLightParams inputParams[14];
 extern StadiumLightInput lbl_80367318[4];
 extern u8 lbl_803716B8[0x578];
 
@@ -954,7 +949,7 @@ static inline void applyStadiumLightParams(void) {
     g_d_GameSettings._54 = stadium;
 
     for (i = 0; i < 4; i++) {
-        characterLightingRelated(params->lights[i], &lbl_80367318[i]);
+        characterLightingRelated(&params->lights[i], &lbl_80367318[i]);
     }
 
     dir.x = lbl_80367318[0].pos.x;
@@ -4419,7 +4414,7 @@ void fn_80019A60(void) {
     task->currentDrawingItem->state = 0;
 
     for (i = 0; i < 4; i++) {
-        characterLightingRelated(inputParams[g_d_GameSettings._54].lights[i], &lbl_80367318[i]);
+        characterLightingRelated(&inputParams[g_d_GameSettings._54].lights[i], &lbl_80367318[i]);
     }
 
     LITClearAmbientOverride();
@@ -4552,7 +4547,7 @@ void fn_8001A25C(void) {
     task->currentDrawingItem->state = 0;
 
     for (i = 0; i < 4; i++) {
-        characterLightingRelated(inputParams[g_d_GameSettings._54].lights[i], &lbl_80367318[i]);
+        characterLightingRelated(&inputParams[g_d_GameSettings._54].lights[i], &lbl_80367318[i]);
     }
 
     LITClearAmbientOverride();

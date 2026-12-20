@@ -4,6 +4,7 @@
 #include "menus/menu_work_buffer.h"
 #include "main/text/text.h"
 #include "menus/records_work.h"
+#include "menus/records_flags.h"
 #include "musyx/musyx.h"
 #include "HugeAnimStruct.h"
 #include "main/ui/File_0x80034e20.h"
@@ -36,9 +37,7 @@ extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 extern s16 lbl_2_data_2E80[][3];
 extern s16 lbl_2_data_20C38[];
 extern s16 lbl_2_data_20C58[];
-extern u8 lbl_2_bss_33FBF0[];
 extern u8 *lbl_2_bss_1A823C;
-extern u8 lbl_2_bss_33FBF5[];
 extern u8 recordsScreenTextFileDescriptor[];
 extern u8 menuBarsFileDescriptorRecordsScreen[];
 extern u8 menuNumber[0x28];
@@ -2767,7 +2766,7 @@ void fn_2_5EB78(void) {
     s32 i;
     s32 j;
 
-    lbl_2_bss_33FBF5[0] = 0;
+    lbl_2_bss_33FBF5 = 0;
     for (i = 0; i < 4; i++) {
         flags[i] = FALSE;
     }

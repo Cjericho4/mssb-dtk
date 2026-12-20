@@ -380,7 +380,8 @@ See [the split history](splits.md) for the link evidence.
 | `text_50898.c` | `.text 0x512C0-0x53408`, `.data 0x1F8A4-0x1F8F0` | Code after the glyph helpers. Its jump table precedes the dictionary data. `NonMatching`. |
 | `text_53408.c` | `.text 0x53408-0x549B4` | Challenge map. The first dictionary callback and its table moved to `dictionary.c`. |
 | `dictionary.c` | `.text 0x549B4-0x579B4`, `.data 0x1F8F0-0x20BEC` | Dictionary task, main screen and row callbacks. |
-| `menu_work_buffer.c` | `.bss 0x1A8250-0x33FB4C` | Shared Challenge, Records and Dictionary workspace. High confidence in the range from the three clears and the last byte load. The original common symbol owner is unknown. |
+| `menu_work_buffer.c` | common `.bss 0x1034C-0x33FB4C` | Team-star state, camera, eight pointers and the Challenge, Records and Dictionary workspace. High confidence in the linked layout. The team-star fields past +8 remain unknown. |
+| `records_flags.c` | common `.bss 0x33FBF0-0x33FBF8` | Four actor control flags and a signed selector. High confidence from the writers in Records and the reads in `rep_0DE0.c`. |
 | `records_screen.c` | `.text 0x5979C-0x6832C`, `.data 0x29768-0x2A1E4` | Records screen and callbacks. Includes the former `text_5E84C.c`, `text_60F7C.c`, `text_636A4.c` and `text_65E50.c`. |
 | `challenge/challenge_map_actors.c` | `.data 0x2A340-0x2A3C0` | Selection code uses the 12-byte vector before the jump tables at `0x2A34C`. |
 | `captain_select/captain_select_overlay.c` | `.text 0x72814-0x73994`, `.data 0x2AC60-0x2B0EC` | Team-select overlay states (dispatcher `fn_2_7308C`, init `fn_2_73758` scheduled by `teamselect`, exit `fn_2_738C8`), with its debug-menu table copy and UI list. |
@@ -924,3 +925,34 @@ Ranked by un-decompiled bytes in files that contain code, the largest gaps are
 Four of those five are also the weakest-evidence rows in this document — the
 uncertainty and the work have the same cause, and naming them would firm up the
 map as much as it would advance the decomp.
+
+## Shared DOL data
+
+| File under `src/main/` | Confidence | Use |
+|---|---|---|
+| `team_management/menu_layouts.c` | high | Five UI lists for the team screens, menu loader, scout flags and star menu. |
+| `team_management/team_state.c` | med | Team management state. The physical range includes linker space. |
+| `team_management/roster_data.c` | high | Static and runtime stats, lineups and scores. |
+| `mcard/save_state.c` | high | Save mirror, records, unlocks and active Challenge state. |
+| `text/text_pools.c` | med | Glyph remap capacity and text channels. |
+| `model/animation_pools.c` | high | Shared actor and animation state. |
+| `ui/ui_pools.c` | high | Handles, UI records and texture slots. |
+
+### Character and viewer data (2026-12-19)
+
+Use the paths relative to `src/` unless the path starts with `libs/`.
+See the corresponding entry in `docs/splits.md` for the limits of each layout.
+
+| File | Confidence | Use |
+|---|---|---|
+| `main/team_management/character_tables.c` | high | Character scales and indices, game defaults, audio stream descriptors and initial records. |
+| `main/model/stadium_lights.c` | high | Four lights and one ambient color per set. |
+| `main/frontend/menu_header.c` | high | Title and ticker descriptors for 93 screens. |
+| `main/frontend/menu_state.c` | med | Jukebox nodes and current screen. |
+| `main/model/animation_pools.c` | med | Also holds the scene state and hand item queue. |
+| `libs/Musyx/src/synth_dbtab.c` | high | Attenuation, scale index and volume tables. |
+| `menus/camera_presets.c` | high | Camera poses and spring values. |
+| `menus/main_menu.c`, `menus/text_744C8.c` | med | Menu state and cursor storage. |
+| `menus/character_select/grid_state.c` | med | Grid cursors and character select state. |
+| `menus/captain_select/captain_state.c` | med | Captain selection, camera, per-port buffers and options. |
+| `debug/viewer_state.c` | med | Viewer and sound test allocations. Large parts have no known fields. |

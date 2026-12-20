@@ -9,7 +9,6 @@
 #include "C3/control/frustum.h"
 
 extern u8 *menuWork;
-extern f32 menuCameraSpringParams[][6];
 extern f32 lbl_2_bss_1A81D4[];
 extern f32 wrapAngleRad(f32 arg0);
 void fn_2_68DE8(s32 idx, void *dst);
@@ -28,16 +27,6 @@ typedef struct PadInput {
     /* 0x15 */ u8 triggerR;
     /* 0x16 */ u8 _16[0x20 - 0x16];
 } PadInput;
-
-typedef struct CamPreset {
-    /* 0x00 */ Vec eye;
-    /* 0x0C */ Vec target;
-    /* 0x18 */ f32 pitch;
-    /* 0x1C */ f32 yaw;
-    /* 0x20 */ f32 fov;
-} CamPreset;
-
-extern CamPreset menuCameraPresets[];
 
 extern PadInput g_PadInput[4];
 #define PAD_INPUTS g_PadInput

@@ -2,15 +2,6 @@
 #include "Dolphin/mtx.h"
 
 typedef struct {
-    /* 0x0 */ u16 height;
-    /* 0x2 */ u16 pitch;
-    /* 0x4 */ u16 yaw;
-    /* 0x6 */ u8 r;
-    /* 0x7 */ u8 g;
-    /* 0x8 */ u8 b;
-} LightParams;
-
-typedef struct {
     /* 0x0 */ Vec pos;
     /* 0xC */ u8 r;
     /* 0xD */ u8 g;

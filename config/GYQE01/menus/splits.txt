@@ -6,6 +6,36 @@ Sections:
 	.data       type:data align:8
 	.bss        type:bss align:8
 
+menus/menu_work_buffer.c:
+	.bss        start:0x0001034C end:0x0033FB4C align:4 common
+
+common_bss_33FB4C.s:
+	.bss        start:0x0033FB4C end:0x0033FBCC align:4 common
+
+common_bss_33FBCC.s:
+	.bss        start:0x0033FBCC end:0x0033FBF0 align:4 common
+
+menus/records_flags.c:
+	.bss        start:0x0033FBF0 end:0x0033FBF8 align:4 common
+
+common_bss_33FBF8.s:
+	.bss        start:0x0033FBF8 end:0x0034009C align:4 common
+
+common_bss_34009C.s:
+	.bss        start:0x0034009C end:0x00340140 align:4 common
+
+common_bss_340140.s:
+	.bss        start:0x00340140 end:0x003401BC align:4 common
+
+common_bss_3401BC.s:
+	.bss        start:0x003401BC end:0x003401C0 align:4 common
+
+common_bss_3401C0.s:
+	.bss        start:0x003401C0 end:0x00340234 align:4 common
+
+common_bss_340234.s:
+	.bss        start:0x00340234 end:0x00340DDC align:4 common
+
 menus/menu_rel.c:
 	.text       start:0x00000000 end:0x00000110
 	.rodata     start:0x00000000 end:0x00000010
@@ -58,6 +88,7 @@ menus/menu_utils.c:
 menus/main_menu.c:
 	.text       start:0x00001578 end:0x0000323C
 	.data       start:0x00000180 end:0x0000071C
+	.bss        start:0x00000020 end:0x000003A0
 
 menus/character_select/character_select.c:
 	.text       start:0x0000323C end:0x000112F4
@@ -100,6 +131,9 @@ menus/challenge/challenge_file_select.c:
 	.text       start:0x0001A1B4 end:0x0001A4C8
 	.rodata     start:0x00000690 end:0x000006E0
 	.data       start:0x00002B78 end:0x00002E40
+
+menus/camera_presets.c:
+	.data       start:0x000038E0 end:0x00003BF8
 
 menus/rep_06E0.c:
 	.rodata     start:0x000006E0 end:0x00000730
@@ -228,6 +262,7 @@ menus/captain_select/captain_select_overlay.c:
 menus/text_744C8.c:
 	.text       start:0x00073994 end:0x00076874
 	.data       start:0x0002B0F0 end:0x0002D920
+	.bss        start:0x0000A840 end:0x0000ABC0
 
 menus/text_76874.c:
 	.text       start:0x00076874 end:0x00078F78
@@ -294,8 +329,11 @@ menus/challenge/challenge_map_objects.c:
 	.data       start:0x000307F0 end:0x00030918
 	.bss        start:0x0000B640 end:0x0000B644
 
-menus/menu_work_buffer.c:
-	.bss        start:0x001A8250 end:0x0033FB4C align:4
+menus/character_select/grid_state.c:
+	.bss        start:0x0000F410 end:0x000100B4 align:4
+
+menus/captain_select/captain_state.c:
+	.bss        start:0x000100B8 end:0x0001034C align:4
 
 menus/text_92394.c:
 	.text       start:0x00092394 end:0x000927C8

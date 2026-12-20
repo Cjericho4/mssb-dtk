@@ -40,5 +40,8 @@ a rotate and insert. Keep the cache flush on the last pair of rows.
 - Check the range of the color table for extreme chroma values. A local
   instruction comparison covered 35 synthetic frames per format. The output
   bytes and cache-line addresses agreed for those frames. Playback is untested.
-- Recover the remaining static data and the pooled error strings. The
-  streaming code starts at 0x800AFBF0. See `docs/splits.md`.
+- Compare the exception tables after each code change. In the current object,
+  two bytes differ in `extab` (+0x58 and +0x60). Five differ in `extabindex`.
+  Check frame sizes and code lengths for the four functions above.
+  The color tables, error strings, and small data now match. Keep the unit
+  NonMatching until the code and both exception sections match.

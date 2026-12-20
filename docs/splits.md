@@ -3074,3 +3074,133 @@ for the entire tail together.
 Check the addresses and sizes in `menus.plf` as well as the REL hash.
 The REL stores the size of the zero-initialized section. It does not
 store a copy of the workspace.
+
+## 2026-12-19: DOL menu layouts and shared state
+
+These data-only units group shared objects by use. Their boundaries are
+link-tested. The original source file names are unknown.
+
+| Unit under `main/` | Range (end exclusive) | Evidence |
+|---|---|---|
+| `team_management/menu_layouts.c` | `.data 0x801000A8–0x80108AA8` | Five lists of 0x20-byte `UIRecordDescriptor` entries. Each list ends with one type 3 record. |
+| `team_management/team_state.c` | `.bss 0x803297E0–0x8034E478` | The existing `TeamManagementState_s` covers the physical allocation. Its last identified field ends at +0xCFA6. |
+| `team_management/roster_data.c` | `.bss 0x8034E9A0–0x80354768` | The static stats, two auxiliary tables, pitching and batting totals, scores, two lineups and live roster use the layouts in `UnknownHomes_Static.h` and `UnknownHomes_Game.h`. Each lineup has two teams of nine four-byte records. |
+| `mcard/save_state.c` | `.bss 0x80354768–0x80366158` | `save_data.c` copies the three Challenge slots into `SaveMirror` and 0x454 bytes from `options._148`. Two alignment bytes follow the 54 recruit flags before `g_Challenge`. |
+| `text/text_pools.c` | `.bss 0x80366218–0x80367318` | `text_init.c` writes halfwords. The distance to `screenTextArray` gives a capacity of 0x480. The text state ends at +0x800. |
+| `model/animation_pools.c` | `.bss 0x8036E548–0x8037169C` | The shared `HugeAnimStruct` header describes the 0x3154-byte actor and animation state. |
+| `ui/ui_pools.c` | common `.bss 0x80371C30–0x803C5090` | The handle table, UI records and texture slots reproduce the linker expansion below. |
+
+The first two descriptor lists start at 0x801000A8 and 0x801041C8.
+`teamManagementGraphics_initialLoad` selects between them. They have 521
+and 415 entries. The other three start at 0x801075A8, 0x80107688 and
+0x80108048. The menu graphics loader, scout flags and star menu use 7,
+78 and 83 entries respectively. Counts include the terminator. The macros
+preserve the order of anchors and parent handles within each row.
+
+### DOL common boundary
+
+Start the common tail at 0x80371C30. The UI allocator in `spani_default.c`
+iterates over 864 handles. The three tentative definitions occupy
+`864 * 8 + 864 * 0xC0 + 20 * 0x3C = 0x2A7B0` bytes. GC/1.3.2 reserves
+that sum for the first symbol. The records and slots therefore start at
+0x8039C3E0 and 0x803C4BE0. Keep the next 17 symbols in individual common
+splits up to the previous boundary at 0x803C6780. Grouping unrelated
+symbols would expand the first one again.
+
+The earlier groups retain ordinary BSS. The 0x24C98 team allocation
+includes a likely 0x17CE0 bytes of linker expansion (see the December 11
+analysis). Do not infer gameplay fields from that space. The proposed
+light and animation group still needs evidence. A trial with four
+`StadiumLightInput` entries, the 0x204C-byte animation copy and
+`hugeAnimStruct` produced a first symbol of 0x51E0. Retail needs 0x51E4.
+Keep the first two symbols generated until the four bytes are explained.
+
+## 2026-12-19: Reproduce the menus common allocation
+
+This supersedes the ordinary BSS split above. Start the common tail at
+0x1034C. Keep 0xB644–0x1034C generated. The earlier groups still have
+uncertain owners. Use the same common storage mode as the game REL.
+The order of tentative definitions in each object determines the order
+of the linked symbols.
+
+| Range | Source | Evidence |
+|---|---|---|
+| 0x1034C–0x33FB4C | `menu_work_buffer.c` | GC/1.3.2 expands the team-star symbol. The camera, eight pointers and one workspace follow it. |
+| 0x33FB4C–0x33FBF0 | Two generated common objects | Keep the 0x80 and 0x24 allocations separate. |
+| 0x33FBF0–0x33FBF8 | `records_flags.c` | Records writes four flag bytes and clears the selector. `rep_0DE0.c` uses the flags for actor control and the selector for a table index. |
+| 0x33FBF8–0x340DDC | Six generated common objects | The first 0x4A4 bytes have no known owner. Keep the next five symbols at their original addresses. |
+
+`challenge_loadTeamStarModelTask` sets the texture at +4 and the file
+pointer at +8. The 0x510 input size follows from the group boundaries.
+The bytes from +0xC remain unknown. The camera writes a word at +0x58
+in `menu_camera.c`, so the block occupies 0x5C bytes.
+`challengeModeScreen` assigns the two tables, the Challenge state and
+its +0x1610 view, the unlock flags, the menu control and the workspace.
+Records assigns the saved records pointer.
+
+Check the common sizes in the object and the final addresses in
+`menus.plf`. The first allocation is
+`0x510 + 0x5C + 8 * 4 + 0x1978FC = 0x197E88`.
+This places the camera at 0x1A81D4 and the workspace at 0x1A8250.
+There is only one workspace.
+
+The same rule expands the first Records symbol from four bytes to five.
+The selector then starts at 0x33FBF5. Separate common objects place the
+selector at 0x33FBF8 and fail the REL checksum. The next aligned
+address after the selector is 0x33FBF8. Keep the remaining space
+unassigned there.
+
+Objdiff excludes common symbols. The DOL and menus conversions remove
+346,960 and 3,345,040 bytes from its denominator. The latter includes
+the 1,669,372 bytes previously scored for the workspace. Compare reports
+on the same ranges. Check the BSS addresses separately from the hashes.
+
+## 2026-12-19 — Character, menu, audio and viewer data
+
+The ranges below exclude the end address. The REL offsets are relative
+to the specified section. These groups reproduce the layout. Some may
+span more than one original source file.
+
+### DOL
+
+| Source | Range | Evidence |
+|---|---|---|
+| `main/team_management/character_tables.c` | `.data 0x800E8300–0x800E8AA4`, `.rodata 0x800E63A0–0x800E6550` | See the field counts below. |
+| `main/model/stadium_lights.c` | `.data 0x800F7478–0x800F76E0` | `model.c` reads 14 sets. Each has four 10-byte inputs to `characterLightingRelated` and one ambient color. This does not resolve the output storage at 0x80367318. |
+| `main/frontend/menu_header.c` | Extend `.data` from 0x800FEF70 to 0x800FF540 | The screen number selects one of 93 16-byte descriptors after the UI list. |
+| `Musyx/synth_dbtab.c` | `.data 0x80112C40–0x801133C8` | `synth_dbtab.h` declares 194 halfwords, 1024 bytes and 129 floats. The last array takes 0x204 bytes. Leave the next 24 bytes unassigned. |
+| `main/frontend/menu_state.c` | `.bss 0x8034E478–0x8034E9A0` | The 0x50-byte file nodes have room for 16 entries before the 0x28-byte menu number. The stream table has only 15 entries. |
+| `main/model/animation_pools.c` | Extend `.bss` from 0x8037169C to 0x80371C30 | The scene state uses 0x1C bytes. The hand item queue uses the 0x578-byte extent of the ARAM view. The last 0x18 bytes have no known queue fields. |
+
+The two 54-entry character tables share the roster index. The Records
+screen maps 32 indices back to character IDs. Match transitions select
+triples. The game defaults start at 0x800E86FC. Use the existing
+`GameInitVariables`, `InningSettings` and `MenuControl` layouts. Preserve
+the nonzero bytes in fields with unknown roles.
+
+The 15 stream descriptors at 0x800E87B4 refer to the 15 paths in
+`.rodata`. The sound code reads the following volume bytes in pairs.
+Keep these tables with the character data. Separate objects align the
+defaults and descriptors to eight bytes and move their addresses by four.
+
+`fn_80064534` copies six groups of five records and two more groups of
+five. Each record has three words. The last group at 0x800E8A68 uses
+0x3C bytes, like the group at 0x800E8A2C. Its last word ends before
+0x800E8AA4. The next four bytes are zero. The file table starts at
+0x800E8AA8. The linker supplies the alignment here. This removes four
+bytes from the report total.
+
+### RELs
+
+| Source | Range | Evidence |
+|---|---|---|
+| `menus/camera_presets.c` | `.data 0x38E0–0x3BF8` | The camera reads 20 presets and three sets of six spring values. |
+| `menus/main_menu.c` | `.bss 0x20–0x3A0` | The screen advances a state byte. The existing allocation covers 0x380 bytes. |
+| `menus/text_744C8.c` | `.bss 0xA840–0xABC0` | The cursor code reads a word and the next array. The two allocations span 0x380 bytes as in the title screen. |
+| `menus/character_select/grid_state.c` | `.bss 0xF410–0x100B4` | The cursor block takes 0x58 bytes. Only offsets through 0x66 have known uses in the 0xC4C-byte CSS block. See the common allocation analysis above. |
+| `menus/captain_select/captain_state.c` | `.bss 0x100B8–0x1034C` | The select state, camera and light block precede four 0x64-byte buffers and 0x10 bytes of options state. |
+| `debug/viewer_state.c` | `.bss 0x47698–0x4BC30` | The 2D viewer reset covers the first 13 bytes of the 0x22D8-byte allocation. The listener, emitter and sound state precede a 0x21B8-byte selection block. Only its first 0x50 bytes have identified fields. |
+
+This updates the earlier instruction to leave 0xB644–0x1034C generated.
+Keep 0xB644–0xF410 and 0x100B4–0x100B8 generated. The physical
+extents do not establish the original common groups.

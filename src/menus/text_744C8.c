@@ -26,12 +26,14 @@
 
 extern GameSetUpStep gameSetUpStep;
 extern int menuCursors[0x16];
-extern s32 mainMenuCursorShown;
 extern u8 lbl_8037169C[];
 extern CssWork cssWork;
 extern Text00110Ctl *menuControlVariables;
 extern E(u8, CHAR_ID) challengeCaptainCharIDArray[][6];
-extern s32 lbl_2_bss_A844[0x37C / sizeof(s32)];
+
+s32 lbl_2_bss_A844[0x37C / sizeof(s32)];
+s32 mainMenuCursorShown;
+
 s32 getUIPartColor(MenuScene *scene, s32 arg1, s32 arg2, s32 size);
 s32 fn_2_8794(s32 arg0, s32 arg1);
 

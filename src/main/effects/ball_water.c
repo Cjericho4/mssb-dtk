@@ -1,3 +1,4 @@
+#include "main/team_management/default_records.h"
 #include "main/effects/File_0x80064344.h"
 #include "main/effects/dust.h"
 #include "Dolphin/mtx.h"
@@ -239,17 +240,7 @@ typedef struct {
     u8 _420[0x34];
 } MinigameRecords;
 
-/* Default record entry as stored in .data: every field a full word. */
-typedef struct {
-    s32 score;
-    s32 count;
-    s32 charID;
-} DefaultResultEntry;
-
 extern MinigameRecords lbl_803616CC;
-extern DefaultResultEntry lbl_800E88C4[6][5];
-extern DefaultResultEntry lbl_800E8A2C[5];
-extern DefaultResultEntry lbl_800E8A68[5];
 extern E(u8, CHAR_ID) recordsCharacterToCharID[32];
 extern void clearStatRecord(MiniGrandPrixScoreInput* input);
 

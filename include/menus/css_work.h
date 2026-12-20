@@ -3,6 +3,14 @@
 
 #include "mssbTypes.h"
 
+typedef struct CharacterGridCursors {
+    u8 _00[0x20];
+    s32 grid[2];
+    u8 _28[0x4C - 0x28];
+    s32 _4C;
+    u8 _50[0x58 - 0x50];
+} CharacterGridCursors;
+
 /* The two team-select work areas in the menus REL bss:
  * - cssWork (CssWork, 0xC4C bytes, only 0x00-0x66 used): character-select
  *   work area, shared with captain select (Z menu) and stadium select
