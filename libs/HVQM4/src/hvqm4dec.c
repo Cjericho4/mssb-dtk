@@ -1379,31 +1379,34 @@ static inline void copyRaw(u8* dst, s32 stride, u8** stream) {
 // bytes (mode 6), motion-compensate (mode 0) or run the full residual path (fn_800E3860).
 void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
     u8* lumaBase = cursor[0].ref + (x >> 1) + (((y >> 1) - 0x10) * w->plane[0].width - 0x20);
-    s32 i;
+    s32 i, j;
 
     for (i = 0; i < 3; i++) {
+        HVQM4PlaneCursor* c = &cursor[i];
+        u8* src = c->ref + ((x >> (w->plane[i].hShift + 1)) + (y >> (w->plane[i].vShift + 1)) * w->plane[i].width);
         u16* index = w->plane[i].blockIndex;
         s32* offset = w->plane[i].blockOffset;
-        u8* src = cursor->ref + ((x >> (w->plane[i].hShift + 1)) + (y >> (w->plane[i].vShift + 1)) * w->plane[i].width);
         u8 scale = w->plane[i].scale;
         u8** stream = &w->stream[i].ptr;
-        s32 j;
 
         for (j = 0; j < scale; j++) {
             s32 idx = *index++;
             s32 off = *offset++;
-            u8* dst = cursor->dstBuf + off;
-            u8 mode = cursor->data[idx * 2 + 1] & 0xF;
+            u8* dst = c->dstBuf + off;
+            u8 mode = c->data[idx * 2 + 1] & 0xF;
 
             if (mode == 6) {
                 copyRaw(dst, w->plane[i].width, stream);
-            } else if (mode == 0) {
-                fn_800E2C18(dst, w->plane[i].width, src + off, w->plane[i].width, x & 1, y & 1);
             } else {
-                fn_800E3860(w, dst, src + off, w->plane[i].width, mode, lumaBase, w->plane[0].width, i, x & 1, y & 1);
+                u8* ref = src + off;
+
+                if (mode == 0) {
+                    fn_800E2C18(dst, w->plane[i].width, ref, w->plane[i].width, x & 1, y & 1);
+                } else {
+                    fn_800E3860(w, dst, ref, w->plane[i].width, mode, lumaBase, w->plane[0].width, i, x & 1, y & 1);
+                }
             }
         }
-        cursor++;
     }
 }
 
