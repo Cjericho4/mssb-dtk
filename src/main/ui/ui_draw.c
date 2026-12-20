@@ -614,8 +614,8 @@ s32 updateHUDRelatedUI(u32* frame, UILayout* layout, int elementIndex, Mtx mtx, 
                             memcpy(HUD_SPRITE, m1, sizeof(Mtx));
                             HUD_SPRITE->w48 = block.colors[0].rgba;
                             HUD_SPRITE->w4C = block.colors[1].rgba;
-                            HUD_SPRITE->s50 = frames[0].scale.x;
-                            HUD_SPRITE->s52 = frames[0].scale.y;
+                            HUD_SPRITE->s50 = frames[0].pivot.x;
+                            HUD_SPRITE->s52 = frames[0].pivot.y;
                             HUD_SPRITE->v40 = 128.0f;
                             HUD_SPRITE->v44 = block.discRadius;
                             HUD_SPRITE->b54 = block.discSegments;
@@ -1431,12 +1431,12 @@ void fn_8000E7BC(UIAnimRecord* rec, void* mtxA, void* block, u32 flagBits) {
 
     quad[0] = 0.0f;
     quad[1] = 0.0f;
-    quad[6] = 1.0f;
-    quad[7] = 1.0f;
-    quad[2] = 1.0f;
+    quad[6] = 256.0f;
+    quad[7] = 256.0f;
+    quad[2] = 256.0f;
     quad[3] = 0.0f;
     quad[4] = 0.0f;
-    quad[5] = 1.0f;
+    quad[5] = 256.0f;
     AddVec2iToQuad(quad, (f32(*)[4])mtxA, vec2i);
 
     buf = (SpriteRectBuf*)lbl_80366188;
