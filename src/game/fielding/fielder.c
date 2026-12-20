@@ -14501,16 +14501,20 @@ int ballThrownToEmptyBaseCatchAttempt(int fielderIndex) {
                 fielder->actionStartingCoordinate.z = fielder->pos.z + dz * ratio;
             }
         } else {
+            f32 jogZ;
+            f32 jogX;
+
             initCatchAnimationState(fielderIndex, CATCH_ANIMATION_THROW_TO_EMPTY_BASE, g_Ball.framesUntilThrowReachesDest, TRUE, FALSE);
 
             dx = base_MoundCoordinates[locationThrownTo].x - fielder->pos.x;
             dz = base_MoundCoordinates[locationThrownTo].z - fielder->pos.z;
             dist = fielderSqrt(dx * dx + dz * dz);
 
-            velX = fielder->joggingSpeed * (dx / dist);
-            velZ = fielder->joggingSpeed * (dz / dist);
-            velX = 1.1f * velX;
-            velZ = 1.1f * velZ;
+            velZ = fielder->joggingSpeed;
+            jogX = velZ * (dx / dist);
+            jogZ = velZ * (dz / dist);
+            velX = 1.1f * jogX;
+            velZ = 1.1f * jogZ;
             fielder->actionStartingCoordinate.x = velX * (f32)g_Ball.framesUntilThrowReachesDest + fielder->pos.x;
             fielder->actionStartingCoordinate.z = velZ * (f32)g_Ball.framesUntilThrowReachesDest + fielder->pos.z;
         }

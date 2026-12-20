@@ -1,9 +1,8 @@
-# main/main/movie/movie  (.text 92.54%, 20/24 functions matched)
+# main/main/movie/movie  (.text 92.85%, 21/24 functions matched)
 
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_800AD6BC | pending | 83.88 | Schedule the aligned workspace sizes. |
-| fn_800ADC40 | pending | 93.42 | Keep the thread stack address and size as separate additions. |
 | YUV2RGB | pending | 56.88 | Recover table addressing and register lifetimes for RGBA8. |
 | YUV2RGB_ | pending | 48.84 | Recover the RGB565 pair packing sequence. |
 
@@ -13,13 +12,6 @@ The calculation includes two aligned textures and six aligned frames.
 The audio length rounds up to a multiple of the DMA length, then scales by 28.
 The target starts with the sampling factors in r4 and r0, then reuses r4 for
 the audio length. Test a shared block-size expression with fn_800AD500.
-
-## fn_800ADC40
-
-The control and decode stacks start at work offsets 0x2500 and 0x3500.
-The target adds the stack sizes in separate instructions before OSCreateThread.
-MWCC folds each sum. A local pointer, an array member and an inline helper
-with the size as an argument produced the same result.
 
 ## YUV2RGB
 

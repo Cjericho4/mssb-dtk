@@ -1,9 +1,8 @@
-# game/game/camera/camera  (.text 99.71%, 72/76 functions matched)
+# game/game/camera/camera  (.text 99.71%, 73/76 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
 | cameraRelated | pending | 99.94 | Elevation and yaw registers in the inlined minigame and results views |
 | cameraControl | pending | 99.91 | Elevation and yaw registers in three inlined view setups |
-| camera_matchLiveBall | pending | 99.87 | The two depth differences swap f1 and f2. Extra interpolation locals did not help. |
 | fn_3_19FA4 | pending | 97.35 | The second fn_3_19B3C copy re-forms the buffer address and both zoom blends schedule the conversions differently |
 
 ## cameraRelated
@@ -17,15 +16,6 @@ next: add or reorder the locals in cameraRelated itself. They change the colouri
 ## cameraControl
 The direct secondary mode checks match. Keep the script array stride at sizeof(CamScript). Inlining the view angle setup in both branches moved the same register differences to the next copy. Reusing one set of host locals did not fix them. Sharing a pitch and yaw local in the common macro also regresses the standalone helpers. Check the first copy independently of the second.
 
-
-## camera_matchLiveBall
-dead ends:
-- Reusing f0 in the weight calculation changes the schedule. Caching depth, factoring the two differences and reversing the multiply operands do not fix it.
-- The interpolated weight stored in a local before the depth correction: 99.89, and the depth and the starting weight then swap f3 and f4. Not in the source (a 0.02 gain). The lines below were measured on that form.
-- Reusing the stored ratio in the weight (98.04), `-=` on the depth, one expression without the weight local (99.87), the multiply operands swapped, the cached `cam` pointer (96.33), and the depth difference in a local before or after the weight (99.76): none fix the swap.
-- getCamera() for every camera read in the weight block (99.85), for the depth update only, or through a block local: no gain.
-- Weight split into a span local, a scale statement then an add (98.02), the start weight or the depth in a local, the correction in a local (99.39), `-=` with the weight first: no gain.
-next: Try an inline interpolation function and vary when the starting weight is read.
 
 ## fn_3_19FA4
 dead ends:

@@ -1,4 +1,4 @@
-# main/main/effects/particle_effects  (.text 99.58%, 62/69 functions matched)
+# main/main/effects/particle_effects  (.text 99.68%, 66/69 functions matched)
 readability pass pending: fn_800340F4, fn_80034120, fn_800335EC; GX enum names in every draw function except minigamesGXStuff, fn_80033CC8 and fn_80033B58 (codegen-neutral, do in one sweep)
 
 The 0x79A40-byte .bss now matches. The 1025 cosine entries end at 0x8017FD6C. The next 0x20C bytes have no known type. The rotation, inverse and view matrices start at 0x8017FF78, 0x8017FFA8 and 0x8017FFE0. The view matrix has 32-byte alignment. The four corners start at 0x80180010. Use the per-array declarations and check the symbols with nm. The layout follows nlopez99/mssb-decomp at 07169dc9d, a94c3534b and a84a9760d.
@@ -10,11 +10,7 @@ Functions are defined highest address first (`-inline deferred`), after the stat
 | function | status | pct | what is left |
 |---|---|---|---|
 | fn_80027968 | exhausted | 94.97 | `divwu` by 7 for the hop count; prologue frame; gfx+0x90 pointer form (3052 vs 3012) |
-| fn_80031F34 | exhausted | 96.92 | `slwi` scheduled before `li r3,0x20` at the alloc call |
 | maybeTexOrSpriteRelated | exhausted | 98.64 | register assignment after the depth sort, 1436 bytes on both sides |
-| fn_8002B014 | exhausted | 98.19 | inlined sort's `n = count` copy before the alloc; list B link/removedTail registers |
-| fn_80031034 | exhausted | 99.93 | Six depth-sort count uses differ. Target uses r22 and the object uses r27. |
-| fn_8002B400 | exhausted | 98.78 | node[0x4E] zero from delay's register; delay/node register swap (1020 vs 1016) |
 | spawnDaisyStarEffect | exhausted | 99.15 | lifeLo/lifeRange/delayLo registers; float callee-saved groups; spill slots |
 
 ## fn_80027968
@@ -25,14 +21,6 @@ worked:
 - `cur = *(u8**)(node + 4)` read before the node[0x59] ring update (from fn_80028628): 93.84 to 94.09.
 next: a non-constant divisor read from memory (struct field or non-const static) is untested. Also open: target keeps gfx in r27 and the identity blob base in r20 with a 0x10 smaller frame, and walks pts/colors/widths with `addi` from gfx+0x90 (ours copies with `mr`).
 
-## fn_80031F34
-The stand-alone copy of the depth sort; fn_8002B014 inlines it twice and fn_80031034 and maybeTexOrSpriteRelated share its body through `sortNodesByDepth(head, count, Mtx)`.
-dead ends:
-- Allocation size as n * 16, count << 4, count * 8 * 2, (u32)count * 16, 16 * count, 2 * (count * 8): same. As a sum of two products: 92.05.
-- `n = count` inside the if: fn_8002B014 98.19 to 99.42, this function 96.92 to 96.00. Rejected trade (checked in check-ins 40 and 44).
-- Early return guard: 97.38 here, fn_8002B014 94.48.
-next: none. A spelling that gives the stand-alone the early copy and the inlined copies the late one was not found.
-
 ## maybeTexOrSpriteRelated
 dead ends:
 - Sort through sortNodesByDepth / fn_80031F34: 91.79 to 96.70. The sort is written out here (no inner count re-test or copy in the target).
@@ -42,32 +30,6 @@ dead ends:
 worked:
 - Keep the explicit sort. Call fn_8003403C and fn_80033CC8 inside the loop. Both inline. All 359 instruction mnemonics now agree.
 next: check the live ranges at the sort. The target assigns alive to r24 and the node to r28. The current build uses r28 and r27.
-
-## fn_8002B014
-dead ends:
-- One shared inline for the two list loops: does not apply. The lists decrement different count fields and call different callbacks directly.
-- Removed-list init orders in both lists, a count local passed to the sort, block-local link/removed: 97.05 to 98.19. Sweep: 29 variants, nothing.
-worked:
-- u32 count (keeps the inline's own signed count test, as the target): 97.05, size 1004.
-- List B `removedHead = removedTail = NULL`: 98.19.
-next: none without the rejected fn_80031F34 trade.
-
-## fn_80031034
-dead ends:
-- Reordering texture and sort locals did not recover the count register.
-- The sort variants that align the register lower fn_80031F34 or fn_8002B014.
-worked:
-- Use SwirlParticle fields, unlink through the previous next pointer and share sortNodesByDepth.
-next: Check the lifetime of the 12-bit count across the inlined sort without changing its other callers.
-
-## fn_8002B400
-dead ends:
-- node[0x4E] = delay with every init spelling (`delay = i = 0`, `i = delay = 0`, separate, at declaration, after base1): 97.42 to 97.62.
-- Block-local node for loop 2, a for loop: same. Sweep: nothing.
-worked:
-- desc fields signed (divw); second loop's angle steps by 1 and delay by 2 (behaviour fix); loop 1 do/while.
-- Loop 1's 0x48 store written `= delay` with `delay = i = 0;`, and `s32 delay` declared before `s32 i`: 98.70.
-next: none. Target zeroes node[0x4E] from delay's register r30; delay r29 vs r30 and loop-2 node r30 vs r29.
 
 ## spawnDaisyStarEffect
 dead ends:
