@@ -919,7 +919,7 @@ config.libs = [
             Object(Matching, "game/stadium/sta_c6.c"),
             Object(Matching, "game/minigame/toy_field_hud.c"),
             Object(NonMatching, "game/stadium/sta_c5.c"),
-            Object(NonMatching, "game/stadium/sta_c4.c"),
+            Object(Matching, "game/stadium/sta_c4.c"),
             Object(NonMatching, "game/camera/camera_script.c"),
             Object(Matching, "game/minigame/minigame_framework.c"),
             Object(Matching, "game/minigame/bobomb_derby.c"),
