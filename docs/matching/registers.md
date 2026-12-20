@@ -57,6 +57,8 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Entry `mr` copies of parameters come after the first loads in the target → `void*` parameters with typed locals
 - Parameter is copied to a second saved register before a loop (`mr r31, r30`) → match its type to the callee's, `int` against `s32`
 - Long sum adds its first term last → put the constant or pointer first in the sum
+- Strength-reduced walk pointer gets the lowest saved register, target gives it r31 → cast the scene local inside the loop
+- Equal call argument kept in a saved register across two calls, target recomputes it → give one copy other signedness
 
 ### Statement, load, or store order differs from target → move one statement at a time
 Moving one store or load changed register use by several points: 96.29 to 99.87 for one block, and 90.46 to 97.71 when a reset moved to the end. Stores the target makes before a call go above it (81.9 to 100). Two adjacent field stores in the wrong order fixed three functions when swapped. The response is not monotone, so measure each move. For a block of three to five statements, test every valid order: hill-climbing from the source order once stopped short (99.74 against 100.0). A store that looks dead still counts for the compiler, so keep the stores the target has.
@@ -288,3 +290,11 @@ seen: menus/menus/captain_select/captain_select
 ### Stores to `a[p->field]` hoist each element address into a saved register → read the index into a local first
 fn_8000D8A4 closes its ring with six stores like `arrA[block->discSegments].y = arrA[0].y`. Ours hoisted `&arrA[0].y` and the other bases to the prologue and kept them in saved registers (`stmw r14` against the target's `r18`). `segments = block->discSegments;` followed by `arrA[segments].y = ...` computed them in place (89.46 to 93.01, and fn_8000DC9C the same way).
 seen: main/main/ui/ui_draw
+
+### Strength-reduced walk pointer gets the lowest saved register, target gives it r31 → cast the scene local inside the loop
+fn_800559EC loops over two ports and reads `gameSetUpStep` at `+0x5d` and `+0x31` through one walk pointer. The target gives the walk r31, then the scene r30 and the port r29, with the hoisted global bases below them. Every order of the function-scope declarations left the walk at the bottom (99.19). Keeping `DrawingSceneStruct *item = currentDrawingItem;` outside the loop and declaring `MenuScene *scene = (MenuScene *)item;` at the top of the loop body, with the case bodies as `static inline` step helpers, matched it (100). A decomp-permuter run found it as two copies of the scene pointer made inside the loop.
+seen: main/main/frontend/game_setup_screen
+
+### Equal call argument kept in a saved register across two calls, target recomputes it → give one copy other signedness
+newMenuRelated passes `i + 2` to two `load_Icon` calls in a row. Ours computed it once into a saved register; the target has `addi r7, r15, 2` before each call. Operand order, `2 + i` and splitting the loop did not change it. Writing one of them `i + 2U` (or `(u32)(i + 2)`) keeps MWCC from merging them (99.23 to 100). Both unsigned merges them again. Look for a cleaner source that gives the two expressions different types before using this.
+seen: main/main/frontend/game_setup_screen
