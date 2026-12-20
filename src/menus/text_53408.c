@@ -30,7 +30,7 @@ extern u8 cardCheck[];
 extern int menuCursors[];
 extern u8 menuNumber[];
 extern u8 menuHeaderScreens[];
-extern u8 lbl_2_bss_9E10[];
+u8 lbl_2_bss_9E10[0x358];
 
 void fn_2_52690(void);
 void fn_80035B50(int arg0);
