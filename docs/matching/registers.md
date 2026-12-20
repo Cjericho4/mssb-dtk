@@ -43,6 +43,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Callee-saved rotation stays wrong after every declaration order → split a sub-expression into a static inline helper
 - Pointer cursor in a loop adds mr copies or changes colouring → index the array by the loop counter
 - A global's first use sets a different base register → move the first use earlier in the source
+- Stores to `a[p->field]` hoist each element address into a saved register → read the index into a local first
 - Two-register swap between a tested field and a later read → read the field into a second pointer temp
 - One-use local or temp changes allocation across a routine → remove it and use the field or expression directly
 - Target recomputes `x - 1` that ours reuses from an earlier CSE → a no-op cast on one operand, `(u8)x - 1`
@@ -283,3 +284,7 @@ seen: main/main/file/File_0x800a6304
 ### Constant before a branch MWCC folds to `b` is in r4/r5, not r0 → the dead arm tested something that needed a load
 MWCC folds `li rZ, 0; cmplwi rZ, 0; beq` to `b` and deletes the dead arm's code after register allocation, so a load the arm made into r0 is gone but still pushed the zero off r0. captainSelect_handleInputs clears two debug-menu flags and then tests them. When the dead arm tested the flag it had just cleared, the test reused the zero's compare and the zero stayed in r0 (99.93). Testing a button on the input there instead gave the target's r4 (100). The bytes cannot show which value was tested.
 seen: menus/menus/captain_select/captain_select
+
+### Stores to `a[p->field]` hoist each element address into a saved register → read the index into a local first
+fn_8000D8A4 closes its ring with six stores like `arrA[block->discSegments].y = arrA[0].y`. Ours hoisted `&arrA[0].y` and the other bases to the prologue and kept them in saved registers (`stmw r14` against the target's `r18`). `segments = block->discSegments;` followed by `arrA[segments].y = ...` computed them in place (89.46 to 93.01, and fn_8000DC9C the same way).
+seen: main/main/ui/ui_draw
