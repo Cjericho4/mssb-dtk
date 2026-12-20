@@ -84,6 +84,10 @@ typedef struct OpeningBnr {
     /* 0x18E0 */ char comment[0x80];
 } OpeningBnr; // size 0x1960
 
+// Common .bss owned by this TU (0x803C7838): mcard.c is the only unit between
+// controller.c's commons and memory_stack.c's that uses it.
+McardState mcardState;
+
 extern u64 mcardSerialNo[2];
 extern char mcardFileName[CARD_FILENAME_MAX];
 extern u8 mcardComment[0x40];
@@ -1726,8 +1730,13 @@ void mcardSetResult(s32 result) {
     }
 }
 
-u8 mcardWorkArea[CARD_WORKAREA_SIZE] ATTRIBUTE_ALIGN(32);
-CARDStat mcardStat;
-u8 mcardComment[0x40];
-char mcardFileName[CARD_FILENAME_MAX];
-u64 mcardSerialNo[2];
+// Only mcard.c uses these. They are declared extern at the top and defined
+// static here, after every user: -common on would make non-static ones
+// common, and MWCC gives this reverse definition order only to objects
+// defined after their users (statics defined at the top come out in
+// first-use order). MWCC accepts the extern-then-static pair.
+static u8 mcardWorkArea[CARD_WORKAREA_SIZE] ATTRIBUTE_ALIGN(32);
+static CARDStat mcardStat;
+static u8 mcardComment[0x40];
+static char mcardFileName[CARD_FILENAME_MAX];
+static u64 mcardSerialNo[2];
