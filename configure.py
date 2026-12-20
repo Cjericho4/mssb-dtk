@@ -1024,7 +1024,7 @@ config.libs = [
             Object(Matching, "menus/challenge/challenge_map_hud.c", extra_cflags=["-common on"]),
             Object(NonMatching, "menus/challenge/challenge_map_models.c"),
             Object(Matching, "menus/rep_0FD8.c"),
-            Object(Matching, "menus/title_screen.c"),
+            Object(Matching, "menus/title_screen.c", extra_cflags=["-common on"]),
             Object(Matching, "menus/challenge/challenge_map_objects.c"),
             Object(Matching, "menus/text_92394.c"),
             Object(Matching, "menus/menu_camera.c"),
