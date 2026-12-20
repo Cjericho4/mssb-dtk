@@ -1,4 +1,4 @@
-# main/main/model/model  (unit 98.96%, .text 98.96%, 101/108 functions matched)
+# main/main/model/model  (unit 99.35%, .text 99.35%, 102/108 functions matched)
 readability pass: done for the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
 applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
@@ -9,7 +9,6 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 | practice_loadAllGraphics | pending | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
 | fn_80016344 | pending | 98.56 | saved registers and effect address order |
 | fn_80016710 | pending | 99.11 | r29/r30 swap and effect address order |
-| animationInitializationRunnerRelated | pending | 85.32 | target unrolls the 13-slot clear and the 9-slot carve; ours keeps loops |
 | fn_80018DEC | pending | 90.37 | 108 bytes short: the one-pass first carve loop stays unfolded in the target |
 | setupStadiumLights | pending | 97.94 | 4 bytes over: light pointer copied through r3 |
 | somethingFileHandlingLoadingRelated | pending | 95.51 | archive pointer reloads |
@@ -44,14 +43,6 @@ dead ends:
 - Paired slotOffset with reuse of the effect pointer and a narrower file index. Moving the offset ahead of the mode test and passing a local zero index lost the non-practice match.
 - The index-0 variants listed under fn_80016344 were measured on both callers; none raised this function.
 next: review how the compiler treats the constant effect index across actRelated. Check both callers together.
-
-## animationInitializationRunnerRelated
-dead ends:
-- Three 54-record max scans rewritten as pointer-walk helpers with the 9/6 fields unrolled per group: 44.41% (reverted; the draft was 68.82%).
-next: unroll shape (nine-slot carve, 13-slot clear).
-
-2026-12-10: the 13-slot clear with a second counter `t` (85.10 -> 85.32). Second counter on the carve loop
-77.50, on both 80.16, `u8 t` 84.77.
 
 ## fn_80018DEC
 dead ends: first loop for (n = 15; n > 14; n--): 81.03 (folded).
