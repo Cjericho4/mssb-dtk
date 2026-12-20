@@ -35,7 +35,7 @@ typedef struct _GameInitVariables {
     /*0x1A*/ u8 characterUnlocked[6]; // indexed like unlockableCharacter_noDupeNoGapCharID
     /*0x20*/ s16 _20[4][2];
     /*0x30*/ s16 challengeMinigame_baseCoinsEarned;
-    /*0x32*/ u8 bJMatchRelated;
+    /*0x32*/ s8 bJMatchRelated;
     /*0x33*/ u8 _33;
     /*0x34*/ u8 humanTeamNumber;
     /*0x35*/ u8 _35;
