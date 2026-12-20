@@ -1,20 +1,8 @@
-# menus/menus/text_42BE8  (.text 99.75%, 16/18 functions matched)
+# menus/menus/text_42BE8  (.text 99.98%, 17/18 functions matched)
 readability pass pending: fn_2_44414, fn_2_44368, fn_2_44238, fn_2_44184
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_2_44504 | pending | 99.01 | addressing of recruitmentStatus in the recruited loop (target add+lbz 0x31, ours addi+lbzx), plus register numbering |
 | fn_2_430F4 | pending | 99.52 | shownOnPauseMenu test is cmplwi in ours, extsb. in the target |
-
-## fn_2_44504
-worked:
-- phase-8 pairs written to the 0x197458 base (SORTED_KEY(m)), `i < k + 1`, the non-sentinel branch first, and LIST_A(i) re-read for the value: 99.0
-- (s32) casts on the u8 recruitment and scout bytes (the target uses cmpwi): kept
-dead ends:
-- s16 or s32 typed index macros (((s16 *)p)[0x1977A2/2 + i]) in place of byte offsets: 76.4. Only the typed index form gives addis/addi/sthx.
-- recruitmentStatus displacement forms (&tr-> form, raw byte offset, inline isRecruited): no gain
-
-- Explicit state or candidate locals with signed recruitment reads reached 98.98 at best. An int counter for the entire function also changed the sort.
-next: Keep the status displacement at +0x31 while the three unrolled bodies advance by 0x34. Check how the scratch list aliases the tracking array.
 
 ## fn_2_430F4
 worked:
