@@ -835,13 +835,13 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
 
 
     elem = *(UIPartList**)(layout->elementTable + elementIndex * 4 + 8);
-    colorTable = layout->colorTable;
     frameVal = *frame;
     result = 0;
     keys = (HUDKeyList*)elem->parts[0];
     elementIndex = elem->count;
     i = keys->count;
     key = &keys->entries[i];
+    colorTable = layout->colorTable;
     *arg6 = 0;
 
     /* The first part is the element's timeline, searched from its last key. */

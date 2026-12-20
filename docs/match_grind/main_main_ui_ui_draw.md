@@ -6,7 +6,7 @@ readability pass pending: handleUIAction, fn_8000E030, fn_8000E764, fn_8000E7BC,
 | updateMenuOrBackgroundUI | pending | 93.32 | registers in the inlined modulateColors loop and the part loop |
 | updateHUDRelatedUI | pending | 95.43 | registers in the inlined modulateColors loop |
 | fn_8000CC4C | pending | 96.92 | register numbering of the case 2 and case 3 temporaries |
-| triggerDefaultHUDAction | pending | 91.93 | target spills `mtx` to the stack; ours keeps it in r14 |
+| triggerDefaultHUDAction | pending | 93.70 | target spills `mtx` to the stack; ours keeps it in r14 |
 | fn_8000D8A4 | pending | 98.03 | saved-register numbering; segment count loaded through r0 and copied |
 | fn_8000DC9C | pending | 99.63 | same as fn_8000D8A4 |
 | fn_8000E2D4 | pending | 98.51 | registers |
@@ -37,6 +37,9 @@ next: register numbering of the case 2 and case 3 locals; permuter.
 dead ends:
 - Declaration order: moves nothing above 91.41.
 - Permuter, 10 minutes: only a dead `HUDSprite*` local.
+- First-part setup orders (`idx = remaining = count`, `next` from the records, `idx` first): within 0.05 either way.
+worked:
+- `colorTable = layout->colorTable` read after the key pointer is set, just before `*arg6 = 0` (permuter): 91.93 to 93.70.
 next: the target spills the `mtx` parameter to 0x8(r1) and keeps `layout` in r14, because its modulate loop uses r15-r19 where ours uses r12. Find the temporary that the target keeps live longer in the inline.
 
 ## fn_8000D8A4
