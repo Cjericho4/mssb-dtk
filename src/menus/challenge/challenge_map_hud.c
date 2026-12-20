@@ -22,6 +22,10 @@ extern u8 lbl_2_bss_33FBCC[];
 extern u8 *lbl_2_bss_3401BC;
 extern u8 menuCursors[];
 u8 lbl_2_bss_34009C[0xA4];
+// Nothing in the shipped game reads this 0x400-byte buffer. It is this unit's
+// first common (emitted last-defined first), so mwld gives it a 0x4A4 slot:
+// 0x400 plus lbl_2_bss_34009C's 0xA4, which lands right after it.
+u8 lbl_2_bss_33FBF8[0x400];
 extern struct {
     /* 0x0000 */ ChallengeState files[3];
     /* 0xCF18 */ u8 _CF18[0xCF5E - 0xCF18];

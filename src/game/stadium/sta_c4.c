@@ -1,5 +1,6 @@
 #define SQRT2_LINKAGE static
 #include "game/stadium/sta_c4.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_sta_c4
 #include "header_rep_data.h"
 #include "game/stadium/stadium_framework.h"
 #include "game/UnknownHomes_Game.h"
@@ -534,7 +535,7 @@ void fn_3_FB3D8(void* view) {
 void loadPeachGarden(void** files) {
     StadiumCrowdWave* wave;
     GardenBlockPlacement* cfg;
-    u8* slot;
+    s32 j;
     StadiumObject* o;
     GardenBlockObj* b;
     StadiumObject* f;
@@ -542,6 +543,7 @@ void loadPeachGarden(void** files) {
     s32 size;
     s32 i;
     s32 k;
+    s32 nDebris;
     s32 fountainIdx;
     BOOL shadowsDone;
 
@@ -605,19 +607,20 @@ void loadPeachGarden(void** files) {
     o = stadiumObjectCollision.objects;
     b = (GardenBlockObj*)o;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
-        slot = debrisSlots;
+        nDebris = 0;
         shadowsDone = FALSE;
         nBlockObj = 0xFFFF;
-        for (i = 0; i < GARDEN_BLOCK_COUNT; i++) {
-            b->index = i;
-            cfg = &blocks[i];
+        for (j = 0; j < GARDEN_BLOCK_COUNT; j++) {
+            b->index = j;
+            cfg = &blocks[j];
             if (cfg->type == GARDEN_BLOCK_DEBRIS) {
                 b->type = cfg->type;
                 if (nBlockObj == 0xFFFF) {
-                    nBlockObj = i;
+                    nBlockObj = j;
                 }
-                *slot++ = 0xFF;
-                o->model = (StadiumModel*)(GARDEN_ANIM_TABLE + (i + 5) * 0x90 + 0x34);
+                debrisSlots[nDebris] = 0xFF;
+                nDebris++;
+                o->model = (StadiumModel*)(GARDEN_ANIM_TABLE + (j + 5) * 0x90 + 0x34);
                 o->triangles = NULL;
                 o->callback = NULL;
                 o->func = NULL;
@@ -658,11 +661,11 @@ void loadPeachGarden(void** files) {
                     o->animActive = 0;
                     o->animIndex = -1;
                     o->drawPass = 1;
-                    i++;
+                    j++;
                     b = (GardenBlockObj*)++o;
                 }
-                fountainIdx = i;
-                i--;
+                fountainIdx = j;
+                j--;
                 o--;
             } else {
                 b->type = cfg->type;
@@ -749,18 +752,15 @@ void loadPeachGarden(void** files) {
         stadiumObjectCollision.crowd->fanCount = 0x20;
         stadiumObjectCollision.crowd->framesPerLoop = 6;
         stadiumObjectCollision.crowd->phaseRange = 5;
-        slot = (u8*)lbl_3_data_110A8;
-        for (i = 0; i < 0x20; slot += sizeof(GardenCrowdSeat), i++) {
-            const GardenCrowdSeat* seat = (const GardenCrowdSeat*)slot;
-
-            stadiumObjectCollision.crowd->fans[i * 3] = seat->type;
-            if (seat->frame < 6) {
-                stadiumObjectCollision.crowd->fans[i * 3 + 1] = seat->frame;
+        for (i = 0; i < 0x20; i++) {
+            stadiumObjectCollision.crowd->fans[i * 3] = lbl_3_data_110A8[i].type;
+            if (lbl_3_data_110A8[i].frame < 6) {
+                stadiumObjectCollision.crowd->fans[i * 3 + 1] = lbl_3_data_110A8[i].frame;
             } else {
                 stadiumObjectCollision.crowd->fans[i * 3 + 1] = rand() % 6;
             }
-            if (seat->phase < 5) {
-                stadiumObjectCollision.crowd->fans[i * 3 + 2] = seat->phase;
+            if (lbl_3_data_110A8[i].phase < 5) {
+                stadiumObjectCollision.crowd->fans[i * 3 + 2] = lbl_3_data_110A8[i].phase;
             } else {
                 stadiumObjectCollision.crowd->fans[i * 3 + 2] = rand() % stadiumObjectCollision.crowd->phaseRange;
             }
@@ -772,18 +772,15 @@ void loadPeachGarden(void** files) {
         stadiumObjectCollision.crowdAlt->fanCount = 0x10;
         stadiumObjectCollision.crowdAlt->framesPerLoop = 2;
         stadiumObjectCollision.crowdAlt->phaseRange = 8;
-        slot = (u8*)lbl_3_data_11138;
-        for (i = 0; i < 0x10; slot += sizeof(GardenCrowdSeat), i++) {
-            const GardenCrowdSeat* seat = (const GardenCrowdSeat*)slot;
-
-            stadiumObjectCollision.crowdAlt->fans[i * 3] = seat->type;
-            if (seat->frame >= 2) {
-                stadiumObjectCollision.crowdAlt->fans[i * 3 + 1] = seat->frame;
+        for (i = 0; i < 0x10; i++) {
+            stadiumObjectCollision.crowdAlt->fans[i * 3] = lbl_3_data_11138[i].type;
+            if (lbl_3_data_11138[i].frame >= 2) {
+                stadiumObjectCollision.crowdAlt->fans[i * 3 + 1] = lbl_3_data_11138[i].frame;
             } else {
                 stadiumObjectCollision.crowdAlt->fans[i * 3 + 1] = rand() % 6;
             }
-            if (seat->phase >= 8) {
-                stadiumObjectCollision.crowdAlt->fans[i * 3 + 2] = seat->phase;
+            if (lbl_3_data_11138[i].phase >= 8) {
+                stadiumObjectCollision.crowdAlt->fans[i * 3 + 2] = lbl_3_data_11138[i].phase;
             } else {
                 stadiumObjectCollision.crowdAlt->fans[i * 3 + 2] = rand() % stadiumObjectCollision.crowdAlt->phaseRange;
             }

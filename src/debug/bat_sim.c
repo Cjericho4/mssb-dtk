@@ -104,7 +104,7 @@ typedef struct DebugEnvData {
 
 
 
-static u8 gBatSimCamera[0xD8];
+static u8 gBatSimCamera[0xDC]; // a DbgCam: dbgCam_init sets its callback at 0xD8
 static MenuDescendState gBatSimMenu;
 static u8 gBatSim[0x154];
 

@@ -10,8 +10,8 @@ typedef union ViewerResetState {
         u8 unk2[10];
         u8 unkC;
     } fields;
-    u8 storage[0x22D8];
-} ViewerResetState;
+    u8 storage[0x18];
+} ViewerResetState; // mwld's common inflation gives it a 0x22D8 slot
 
 extern ViewerResetState lbl_1_common_bss_47698;
 

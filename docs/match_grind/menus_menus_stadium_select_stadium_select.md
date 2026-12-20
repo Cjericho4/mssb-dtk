@@ -35,9 +35,15 @@ dead ends (current code):
 - pragma probes (opt_propagation, opt_lifetimes, opt_dead_assignments, opt_dead_code, opt_strength_reduction, opt_loop_invariants, opt_unroll_loops, peephole, register_coloring, optimization_level 3): none fixes the zero, so the modding exception does not apply yet
 - decomp-permuter 5 minutes (before the twin loop): an inline `*port` reader and `(long)6`, both superseded by the twin loop and the s32 typing
 - older: the dead ends for the port pointer form, ternary wrap (89.83), `++v == 6` (96.33), in-memory ++/-- (worse), base-pointer caches (88.34)
+- zero and input reads copied into both the loop path and the challenge path (so the two tails are identical): MWCC 2.6 does not merge the tails, 93.58. Only the zero on both paths: 98.18 as above.
+- single-definition zeros fold in a scratch TU in every form tried: register/const/u8/s8 locals, inline helper parameters, the final value of an unrolled loop counter, a definition in a dead arm, a one-element array (`u32 z[1]`), a local struct field, `do { } while (0)` and `for (;;) { break; }` bodies.
+- a global zero store in the join block makes MWCC copy the stored zero (`mr`) as in matchEndGameScreenFunction, but adds a store the target lacks.
+- input address, more forms: `idx[Static_Stats_Tables.controllerInputs]`, `(idx + base)->`, `(base + idx)->`, and the twin's field-wise `controllerInputStruct inputs` copy in six declaration positions (field order processed, new: 99.84; with currentHeldInput or new first: 99.67). The `add` stays in r3.
+- diagnosis: keeping `idx` live past the reads moves the base to r4 and the `add` still takes r3, so the address takes the lowest free register. The target's r5 means r3 was still in use at register allocation.
+- pragma probes, also `opt_common_subs` (82.18 / 84.44) and `global_optimizer`: no change to either difference.
 measured, not kept:
 - `v = 0;` before the input reads and `if (menuCursors[0x11] + 1 != 6) v = menuCursors[0x11] + 1;` in the right branch: 99.07 on the old text, gives the hoisted `li r6, 0`; unnatural.
-next: needs a fresh reader. Find source where the right wrap's zero has two reaching definitions (or is not a visible constant) but is set once in the join block after the port check; the input-address register may follow from the same change. Permuter time is nearly spent (about 5 minutes left).
+next: find source where the right wrap's zero has two reaching definitions (or is not a visible constant) but is set once in the join block after the port check. One mechanism would explain both differences: code removed after register allocation, like the dead arm in captainSelect_handleInputs, that keeps r3 busy past the `add` and gives the zero a second definition. The target shows no folded test or extra store, so there is no candidate for it yet. Permuter time is nearly spent (about 5 minutes left).
 
 ## Open questions
 - lbl_803CBCD8[0] is the randomizer-active flag and [1] the remaining re-roll count; no names yet.

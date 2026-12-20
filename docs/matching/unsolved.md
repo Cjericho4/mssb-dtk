@@ -24,6 +24,7 @@ Target asm differs from ours in ways that no tried source form has fixed.
 - Branch shape at a shared tail, or a bne plus b pair → no lever yet
 - Zero loaded twice where the target copies it (`li; mr`), cases the reused-local lever does not fix → no lever yet
 - Indexed load with the offset first and an unfolded base (`addi r0, rT, 0x34; lwzx rD, rOff, r0`) → no natural form
+- Call's pointer argument loads into r4 while a pool constant's `lis` holds r3 → no source lever yet
 
 ### Global or table base kept live in one place, rebuilt in another → no lever yet
 The direction changes by function. The target rebuilds a global address in later blocks in `processScoreChanges` and `setFielderValues`. In `roster_init` it keeps the base live instead. `&g_Minigame` stays in one callee-saved register across inlined helpers in the target and is rebuilt in ours. `castleFireballMaybe` recomputes `addi r4,r30,0x9c` each iteration, where MWCC hoists `&obj->anchorPos`.
@@ -56,7 +57,7 @@ particle_effects fn_800324EC keeps a dead camera-translation Vec copy and a 32-w
 seen: debug/debug/bat_sim, debug/debug/test_scenes, menus/menus/rep_08E8, menus/menus/character_select/character_select, main/main/effects/particle_effects and 1 more
 
 ### Loop test or pointer walk form differs → no lever yet
-The target for `fn_2_7302C` is not a ctr loop. It branches to the test with `b`, then uses `cmpw` and `blt`. The `for`, `while`, `break` and inlined-bound forms all gave a ctr loop. In the 0xA8-element clear loop, a plain `i++` loop keeps the guard but pairs the store addresses wrong, and a hand-unrolled `i += 8` body drops the guard. In `frontend/start_game` the target walks the array with a ctr-driven pointer, and a `for` over `u8` pointers is untried. In DecompressDiskData the target runs a variable-count byte copy as a guardless, un-unrolled `mtctr`/`bdnz`, with r28-r30 saved but unused; every `for`/`while` unrolled 8x with a guard, every do/while kept `subic.`/`bne`, and compilers GC/1.3.2 to 3.0a3 agree, so the original loop may have been inline asm.
+The target for `fn_2_7302C` is not a ctr loop. It branches to the test with `b`, then uses `cmpw` and `blt`. The `for`, `while`, `break` and inlined-bound forms all gave a ctr loop. In the 0xA8-element clear loop, a plain `i++` loop keeps the guard but pairs the store addresses wrong, and a hand-unrolled `i += 8` body drops the guard. In `frontend/start_game` the target walks the array with a ctr-driven pointer, and a `for` over `u8` pointers is untried. In DecompressDiskData the target runs a variable-count byte copy as a guardless, un-unrolled `mtctr`/`bdnz`, with r28-r30 saved but unused; every `for`/`while` unrolled 8x with a guard, every do/while kept `subic.`/`bne`, and compilers GC/1.3.2 to 3.0a3 agree. The same function forms its base with the binary's only `lis r31, X@ha; addi r31, r31, X@l`, so the whole function was probably hand-written asm (diagnostics.md).
 seen: menus/menus/character_select/character_select_overlay, menus/menus/text_50898, main/main/frontend/start_game, main/main/ui/match_transition and 2 more
 
 ### Float pool value or placement differs → no lever yet
@@ -93,7 +94,8 @@ seen: debug/debug/skin_test, main/main/model/model, main/main/frontend/game_setu
 
 ### Store or instruction placement in the schedule differs → no source lever; reordering did not move it
 In `setDefaultInMemFielder` one store (`0xc0`) sits after `lis`, `addi` and `cmpwi` in ours, and before them in the target. Three placements scored 99.47%. In `fn_3_CD968` (`stadium_wario_palace.c`) the target stores one value in reverse order. `mulli` is scheduled late in the target and early in ours, and locals and helpers did not move it.
-seen: game/game/fielding/fielder, game/game/stadium/sta_c1, game/game/practice/free_fielding_practice
+Independent call-argument moves come out as `mr`, `addi`, `li` whatever their order in the source, because the scheduler that runs before register colouring breaks ties by opcode rank (mr 0, addi and other integer ops 2, li 4). So `addi r3; mr r5; li r4` before a call (fn_2_16A98) means the block held one more instruction when it was scheduled, which a later pass removed, such as a copy that colouring coalesced. A u8 parameter's `clrlwi` in the block gives that order but stays in the output. No tried C form left an instruction that disappears later.
+seen: game/game/fielding/fielder, game/game/stadium/sta_c1, game/game/practice/free_fielding_practice, menus/menus/captain_select/captain_model_load
 
 ### Data object order in .bss, .sbss or .rodata differs → cause not known
 The target keeps 1 to 2 byte counters (`dataSmpSDirNum`, `dataCurveNum`) and static `key` and `result` locals in `.sbss`. Ours puts them in `.bss`, and `.sbss` stayed at 91.43%. Two 18-byte `u8[2][9]` arrays 0x14 apart come out in the opposite order, whichever order they are declared in. `sta_c3` needs an unreferenced `const Vec` at the head of `.rodata`, and no source shape placed it.seen: main/Musyx/synthdata, main/main/team_management/team_management, game/game/stadium/sta_c3
@@ -113,3 +115,8 @@ seen: game/game/camera/camera_script, game/game/stadium/sta_c5, game/game/miniga
 ### Indexed load with the offset first and an unfolded base (`addi r0, rT, 0x34; lwzx rD, rOff, r0`) → no natural form
 Five `void f(int idx)` actor callbacks in minigame_models read the actor as `offset[table + 0x34]`; every other site in the unit reads `table[offset + 0x34]`. Any single expression folds the 0x34 into the displacement (48 to 74). A stepped entry pointer (`e = table->entries; e += idx;`) keeps the separate `addi` but puts the base first in the `lwzx` (99.58, 99.77). Only a pointer-typed offset added to an integer-typed, reassigned table local gives the target's operand order; it matches two callbacks and leaves the other three at 97 to 99.6 on register choice (the table should reuse the hugeAnimStruct address register and the entries address take r0).
 seen: game/game/minigame/minigame_models
+
+### Call's pointer argument loads into r4 while a pool constant's `lis` holds r3 → no source lever yet
+Before allocation a pooled float literal is `lis`, `addi @l`, `lfs 0`; the `addi` is folded only after allocation. The scheduler (Scheduler.c in doldecomp/mweppc) issues the `lis` first, then prefers the ready node that frees the most successors. A table `lwz` feeding the argument's `addi r3` frees one; an `lfs` whose `fmuls` also waits on the constant frees none. So the `lwz` issues early, overlaps the constant's registers and gets r4 (`lis r3; lwz r4; ...; addi r3, r4, k`).
+The target's `lwz r3` after the constant's `lfs` needs more nodes in that block at scheduling time. In a test, negating two of the three float arguments gave it (the floats then differ from the target); one negation, statement order, locals, inline helpers and pointer shapes did not. A pointer local's `addi` in the same block is folded before scheduling. Dead instructions stay until colouring, so a node missing from the final code can still steer it.
+seen: game/game/animation/scene_effects

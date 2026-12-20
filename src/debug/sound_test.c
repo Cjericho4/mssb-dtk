@@ -13,6 +13,16 @@
 #include "Dolphin/os.h"
 #include "main/file/assets.h"
 
+// Common .bss owned by this TU (0x47698-0x4BC30), emitted in reverse
+// definition order. mwld inflates the first one, lbl_1_common_bss_47698, to
+// 0x22D8 = 0x18 + 0x10 + 0x14 + 0xE4 + 0x21B8, so the five are one object's;
+// this unit reads the four after it (viewer_2d.c reads the first).
+SoundTestSelection lbl_1_common_bss_49A78;
+SndTestState gSndTest;
+SndTestEmitterParams gSndTestEmitterParams;
+SndTestListenerParams gSndTestListenerParams;
+ViewerResetState lbl_1_common_bss_47698;
+
 extern u8 fn_800211F0(void);
 extern s32 popSoundGroupChecked(void);
 extern void pushSoundGroup(s32 id, void *block);

@@ -2,7 +2,7 @@
 
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| DecompressDiskData | pending (asm kept) | 95.09 | The draft (from upstream) uses asm blocks (`mtctr`, `loop:`/`bdnz`, `li r28-r30, 0`) and `#pragma opt_unroll_factor_limit`. In plain C the best is 80.90: the target's guardless, un-unrolled mtctr/bdnz copy loop and the unused r28-r30 saves have no C form found. User decision (2026-12-10): keep the asm draft for now; don't replace it with the C form. |
+| DecompressDiskData | pending (asm kept) | 95.09 | The draft (from upstream) uses asm blocks (`mtctr`, `loop:`/`bdnz`, `li r28-r30, 0`) and `#pragma opt_unroll_factor_limit`. In plain C the best is 80.90: the target's guardless, un-unrolled mtctr/bdnz copy loop and the unused r28-r30 saves have no C form found. User decision (2026-12-10): keep the asm draft for now; don't replace it with the C form. The target looks like hand-written asm (see the evidence below). |
 
 ## DecompressDiskData
 worked:
@@ -21,7 +21,15 @@ dead ends:
 - `register` on any mix of dataFlag, repetition, lookBack, i and tP in the do/while (80.90) and `for` (11.93) forms: no change. The asm draft with `gDataDecompressorValues.` in place of `v->`: 90.52.
 - The copy loop in a `static inline` helper (do/while or `for`, returning tP or taking `v`): the same scores as the plain forms.
 - Observations, not yet used: the target's copy loop is exactly the remainder loop MWCC emits for `for (i = 0; i < repetition; i++)` (`mtctr; subf; lbz; stb; addi; bdnz`), minus the zero-trip guard and the 8x main loop. `stmw r27` saves r27-r31 as one range, so the real question is why lookBack got r27 rather than r30. The volatile registers are shifted too: the target loads into r5/r6 where ours uses r4/r5, and forms `v` with `lis r31` directly.
-next: none in C or clean asm. The open question is what makes the target save r28-r30 without using them; neither a C loop nor a clean asm block does. The plain C form above stays on record; the asm draft is kept by user decision.
+- More loop forms: do/while with signed `--n > 0` or `n-- != 1` (`subic.`/`cmplwi` loops), `for` with a u8 or u16 counter (`cmplw` loop with `clrlwi`), `for` with an int counter or an end pointer (guard and 8x unroll). None gives a ctr loop without a guard.
+- `v` formed in r31: `register DataVars *v`, `v` named inside an asm block, `(DataVars *)(u32)&...`, a u32 address local, `#pragma register_coloring off`: all give `lis r3` then `addi r31, r3`.
+- Whole-file compiler sweep: GC/1.3.2 to 2.7 keep the other seven functions at 100 and this one at 95.09. GC/1.0 to 1.2.5n and 3.0a3 to 3.0a5.2 drop the other functions to 34-77, so the file is a 1.3.2-2.7 build. 3.0a3 and later do form `v` as `lis r30/r31; addi` in one register like the target (asm draft 95.86), but still unroll with a guard.
+- Evidence that the original function was hand-written asm, not compiled C:
+  - `lis r31, X@ha; addi r31, r31, X@l` occurs nowhere else in the binary. The other 1,894 functions with a same-register lis/addi pair all use a volatile register, and 1.3.2-2.7 always build a saved-register address through a volatile temp.
+  - Every other variable-count ctr loop in the binary has a zero-trip guard.
+  - The unused r28-r30 fit asm that saved r27 and r31 with one `stmw r27`. Compiled code leaves unused saved registers only when code is deleted after register allocation (fn_2_EAE0, code after an infinite loop), and that cannot produce the `lis r31` pair.
+- Format reference: no other GameCube decomp has this decompressor; nlopez99/mssb-decomp holds the same asm draft (the source of ours). The format is the game's own bit-stream LZSS, not Yaz0 or LZ10: 1-bit flag (1 = literal), 8-bit literal, N-bit distance + 1, M-bit length + 2, and a field that spans two words keeps the leftover bits as its high part. MSSB-Editor's `crates/mssb-core/src/lzss.rs` implements it.
+next: no C lead. The function is probably hand-written asm in the original, so the choice is the user's: keep the asm draft (95.09), or allow an `asm` function that reproduces the target, which the no-new-asm rule forbids today. The plain C form above stays on record.
 
 ## Open questions
 - `compressedFlag - 1` in case 0 of ReadDataFromDisk looks like a compression-type enum. No enum exists in the repo, so it stays literal.

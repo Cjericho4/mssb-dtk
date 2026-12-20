@@ -1,7 +1,0 @@
-#include "debug/viewer_state.h"
-
-SoundTestSelection lbl_1_common_bss_49A78;
-SndTestState gSndTest;
-SndTestEmitterParams gSndTestEmitterParams;
-SndTestListenerParams gSndTestListenerParams;
-ViewerResetState lbl_1_common_bss_47698;

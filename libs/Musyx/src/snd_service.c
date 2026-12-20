@@ -120,12 +120,14 @@ void* sndBSearch(void* key, void* base, s32 num, s32 len, SND_COMPARE cmp) {
   return NULL;
 }
 
-extern f32 lbl_800E81B0;
+// 3.0, 0.5 and 0.0 for the Newton steps; sndSqrt reads the first two at
+// fixed offsets from the same lis.
+static const f32 lbl_800E81A8[3] = {3.0f, 0.5f, 0.0f};
 
 asm f64 sndSqrt(register f64 v) {
     nofralloc
-    lis r3, lbl_800E81B0@ha
-    lfs f3, lbl_800E81B0@l(r3)
+    lis r3, (lbl_800E81A8+8)@ha
+    lfs f3, (lbl_800E81A8+8)@l(r3)
     lfs f0, -0x7e58(r3)
     lfs f2, -0x7e54(r3)
     fcmpo cr0, f1, f3
@@ -147,8 +149,14 @@ asm f64 sndSqrt(register f64 v) {
     blr
 }
 
-extern u8 lbl_800E81B4[];
-extern f64 lbl_803CD268;
+// Paired-single coefficients: -1/3!, 1/5!, -1/7!, 1/9!, then 2/pi, pi/2, 0
+// and a small epsilon.
+static const u32 lbl_800E81B4[8] = {
+    0xBE2AAAAB, 0x3C088887, 0xB9500C03, 0x3638B94F,
+    0x3F22F983, 0x3FC90FDB, 0x00000000, 0x32CD4CA8,
+};
+// 2^52 + 2^31: the bias for the int-to-float conversion.
+static const f64 lbl_803CD268 = 4503601774854144.0;
 
 asm f32 sndCos(register f32 x) {
     nofralloc

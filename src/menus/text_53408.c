@@ -22,7 +22,6 @@
 extern u8 *menuControlVariables;
 extern u8 *challengeState;
 extern u8 *menuWork;
-extern u8 lbl_2_bss_33FBCC[];
 extern u8 lbl_2_bss_9E08[];
 extern u8 challengeMapTexturesFileDescriptor[];
 extern u8 skyPanoramaFileDescriptorChallengeMap[];
@@ -30,7 +29,14 @@ extern u8 cardCheck[];
 extern int menuCursors[];
 extern u8 menuNumber[];
 extern u8 menuHeaderScreens[];
-u8 lbl_2_bss_9E10[0x358];
+static u8 lbl_2_bss_9E10[0x358];
+
+// Common .bss owned by this TU (0x33FB4C-0x33FBF0), emitted in reverse
+// definition order. mwld inflates the first to 0x80 = 0x5C + 0x24, so the
+// two are one object's; text_50898.c reads them but cannot be the owner,
+// since -common on would also make its lbl_2_bss_9E08 (read here) common.
+u8 lbl_2_bss_33FBCC[0x24];
+u8 lbl_2_bss_33FB4C[0x5C]; // a MessageBoxOwner
 
 void fn_2_52690(void);
 void fn_80035B50(int arg0);

@@ -18,6 +18,7 @@ Source shapes for if/else, switch, return, goto and loop code that change the bl
 - MWCC folds equality or range tests the target keeps apart → negated conjunction, or read the field in each compare
 - Two-sided range test emitted as two compares → one unsigned subtract
 - Ternary gives wrong constant placement or branch form → if/else, or default then override; measure both
+- Target selects 0 or K with `li K; cmplwi; bne; li 0`, ours is a branchless `andc` select → enum constants in both arms
 - Separate return tests merge or split wrongly → one combined `||` return or separate statements; measure both
 - Multi-exit block with no goto → `do { ... break; ... } while (0)`
 - Compare operand or sense differs from the target → write the compare form the target shows
@@ -114,6 +115,11 @@ Constant stores that sit in different arms need an if/else. `cond ? 5 : 3` cost 
 Ternaries did win in some places. `a < b ? a : b` matched a distance helper (99.17% to 100%), and a clamp written as a ternary scored 98.75% against 81.5% for the if/else-if form. A ternary with a branch sense reversed against the asm scored 77.88%, and the if/else with the asm's compare order gave 79.06%. Measure both polarities.
 A float clamp `t = t > 1.f ? 1.f : (t < -1.f ? -1.f : t);` matched hwLowPassFrqToCoef (94.26 to 100), where the if/else-if form clamped in place. The sign is a result register apart from `t` (`lfs f3, 1.0; fcmpo f0, f3`, then `fmr f3, f0` on the in-range path) and a 16-byte larger frame, because the separate temporary gets its own stack slot.
 seen: game/game/fielding/fielder, main/main/system/sub, game/game/minigame/chain_chomp_sprint, game/game/stadium/sta_c1, and 7 more
+
+### Target selects 0 or K with `li K; cmplwi; bne; li 0`, ours is a branchless `andc` select → enum constants in both arms
+MWCC turns an int ternary with a 0 arm into `subfic/nor/srawi/andc` (or `neg/or/srawi/andc`), also from an if/else or a two-return inline after constant propagation, and the original compiler did the same in toy_field_hud and fielder. The select needs the 0 arm to be an int-typed constant (`COND_has_const` in gen_COND, PrimeDecomp/mwcc-tools `gc2/src/backend/InstrSelection.c`). Enum constants keep their enum type, so `p->kind == 1 ? ROW_A : ROW_B` gives `li 10; cmplwi; bne; li 0` in a temporary, recomputed at each use. One enum arm with one int arm converts both to int and selects again.
+`row = 10; if (kind == 1) row = 0;` gives the same branch but in a local. MWCC numbers locals before all code-generation temporaries and colours in reverse number order, so the local is coloured last and can take a higher register. piranhaPanic_updateBombExplosion went from 97.33 to 100 only with the enum ternary.
+seen: game/game/minigame/minigame_effects
 
 ### Separate return tests merge or split wrongly → one combined `||` return or separate statements; measure both
 Two sequential `if (A == -1) return 0;` tests gave 16 B over the target. One combined `if (A || B) return N;` reached 100%. Three groupings of the same size scored 94.18%, 99.86% and 99.67%. Splitting `loc < 0 || loc > 3` into two returns matched a target with two direct branches (98.97% to 99.82%), but the split was worse at another site.
