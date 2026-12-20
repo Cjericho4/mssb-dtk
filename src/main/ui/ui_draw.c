@@ -869,8 +869,7 @@ s32 triggerDefaultHUDAction(u32* frame, struct UILayout* layout, int elementInde
     /* The other parts are drawn from the last one down to the second. */
     do {
         part = *partPtr--;
-        remaining = part->count;
-        idx = remaining;
+        remaining = idx = part->count;
         rec = &((UIAnimPart*)part)->records[remaining];
         next = rec - 1;
 
