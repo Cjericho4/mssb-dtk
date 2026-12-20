@@ -6,8 +6,6 @@
 #include "main/ui/File_0x800363d8.h"
 #include <math.h>
 
-#pragma opt_unroll_loops off
-
 /* The UI sprite buffer the handlers fill: updateHUDRelatedUI reads it as a
  * HUDSprite, SetSpriteRect as a SpriteRectBuf, the others as raw bytes. */
 extern u8 lbl_80366188[];
