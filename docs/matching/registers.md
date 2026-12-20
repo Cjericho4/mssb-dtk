@@ -3,6 +3,7 @@
 Register numbers, stack slots, saved-register counts, and load or store order that differ from the target while the opcodes otherwise match.
 
 ## Index
+- A quaternion sample swaps the dot operands and the angle register → preserve the shared fraction only in Squad
 - An inlined sort moves one cursor to the wrong register → pass the local count by address
 - Statement, load, or store order differs from target → move one statement at a time
 - Same statements, different register numbers or stack slots → change local declaration order
@@ -317,3 +318,7 @@ seen: game/game/camera/camera_script
 ### An inlined sort moves one cursor to the wrong register → pass the local count by address
 
 In `maybeTexOrSpriteRelated`, typed particle nodes fixed most differences. The sort cursor still used r22 instead of r26. A static inline sort with a count parameter moved the cursor to r26 but moved the count to r29. Pass the address of the caller's local count instead. The countdown then uses r21. Keep the live group count separate. Only the particle removal loop changes that field.
+
+### A quaternion sample swaps the dot operands and the angle register → preserve the shared fraction only in Squad
+
+In `DoQuatAnimation`, cache the target components in the dot product. Declare them in Y, W, Z, X order. Use the cached values for the opposite quaternion. Pass the local time by address so the terminal sample can reuse it for the angle. Keep a separate step in `Squad`. Its first two calls need the same time fraction. Share the arc calculation at the call site. A separate inline arc function changed 21 instructions in `Squad`.
