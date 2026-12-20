@@ -1874,10 +1874,10 @@ void starDash_stopSparks2(s8 index) {
 
 // .text:0x14E894 size:0x8C
 void starDash_stopAllSparks(void) {
-    u32 i;
+    u32 i[1];
 
-    for (i = 0; i < MG_PLAYER_COUNT; i++) {
-        s8 index = i;
+    for (i[0] = 0; i[0] < MG_PLAYER_COUNT; i[0]++) {
+        s8 index = i[0];
         starDash_stopSparks(index);
     }
     freeParticleGroupsOfType(0x1E);
