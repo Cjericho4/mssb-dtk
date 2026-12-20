@@ -1,7 +1,7 @@
 Mario Superstar Baseball
 ========================
 
-[![Build Status]][actions] ![Code Progress] ![Functions Progress] ![Files Progress] ![Fuzzy Progress] ![Data Progress]
+[![Build Status]][actions] ![Code Progress] ![Functions Progress] ![Files Progress] ![Linked Progress] ![Fuzzy Progress] ![Data Progress]
 
 ![Game Code Progress] ![Menus Code Progress] ![DOL Code Progress]
 
@@ -10,6 +10,7 @@ Mario Superstar Baseball
 [Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode.json
 [Functions Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Ffunctions.json
 [Files Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Ffiles.json
+[Linked Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Flinked.json
 [Fuzzy Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Ffuzzy.json
 [Data Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fdata.json
 [Game Code Progress]: https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FProjectRio%2Fmssb-dtk%2Fbadges%2Fcode_game.json
@@ -30,6 +31,9 @@ What the measures count:
   ahead of Code bytes because small functions tend to be matched first.
 - **Files**: source files that match completely and are marked `Matching` in
   `configure.py`, out of all files. A file with one function left counts as 0.
+- **Linked**: bytes of code in those completely matched files, out of all code
+  bytes. These files are built from C source and linked into the game in
+  place of the original's code.
 - **Fuzzy match**: how closely all code matches, weighted by size, with partial
   credit for functions that are close but not exact. A function that is 99.9%
   matched counts as 99.9% here.
