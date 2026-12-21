@@ -1,4 +1,4 @@
-# main/main/model/model  (unit 99.88%, .text 99.88%, 106/108 functions matched)
+# main/main/model/model  (unit 99.95%, .text 99.95%, 106/108 functions matched)
 readability pass: done for setupStadiumLights and the six functions matched on 2026-12-10 (fn_8001196C, fn_80011BE4, fn_80014A18,
 fn_80015468, fn_800177B4, fn_8001F16C) and for fn_80011140, fn_800111B4, getAnimObjectActor, fn_80011358, LoadModel,
 applyOrClearCharacterAnimation, applyCharacterAnimation, updateModelAnimations, loadCharacterHandItemSets,
@@ -6,7 +6,7 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| practice_loadAllGraphics | pending | 97.25 | typeId re-zero-extended; base registers; release-loop address order |
+| practice_loadAllGraphics | pending | 99.07 | Slot and effect index registers swap. The lineup address uses a different load order. |
 | fn_80016710 | pending | 99.58 | r29/r30 swap in both effect paths |
 | setupStadiumLights | matched | 100.00 | Indexed lights and typed effect updates |
 
@@ -19,7 +19,16 @@ fn_800117CC and fn_800118AC. Check those four functions before changing the exte
 ## practice_loadAllGraphics
 dead ends:
 - Shared tail block for the 0x2D7C==0 / !=0 branches instead of a duplicated tail: about 48%.
-next: zero-extend typeId before match loop.
+- Converting the entire effect step to an inline helper combines the two paths.
+- Narrowing the slot in the shared helper reaches 99.13 here but lowers other scores.
+
+worked:
+- Use the existing findOrLoadPracticeEffect. Index the object array with the full sum.
+  Pass the slot as a byte. The character ID comes from the signed field at +0x252.
+- Use a signed slotOwner entry for the -1 sentinel. Read both owner blocks through ModelOwner.
+
+next: Keep the slot in r27 across the effect load. The first path uses r25 for the effect
+index. The second path uses r26. Check fn_80014A18 and its neighbors after each helper edit.
 
 2026-12-10: the effect search as `static inline findPracticeEffect` 94.86.
 ## fn_80016710
