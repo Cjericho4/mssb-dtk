@@ -968,15 +968,13 @@ void fn_3_19FA4(void) {
         lbl_3_data_A40_s* first = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013]];
         int j;
         lbl_3_data_A40_s* second = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013 + 1]];
-        {
-            f32 offset;
-            offset = (f32)g_pCamera->_000E * (second->_00.x - first->_00.x) / (f32)r31;
-            g_pCamera->_2858.x = offset + first->_00.x;
-            offset = (f32)g_pCamera->_000E * (second->_00.y - first->_00.y) / (f32)r31;
-            g_pCamera->_2858.y = offset + first->_00.y;
-            offset = (f32)g_pCamera->_000E * (second->_00.z - first->_00.z) / (f32)r31;
-            g_pCamera->_2858.z = offset + first->_00.z;
-        }
+        f32 offset;
+        offset = (f32)g_pCamera->_000E * (second->_00.x - first->_00.x) / (f32)r31;
+        g_pCamera->_2858.x = offset + first->_00.x;
+        offset = (f32)g_pCamera->_000E * (second->_00.y - first->_00.y) / (f32)r31;
+        g_pCamera->_2858.y = offset + first->_00.y;
+        offset = (f32)g_pCamera->_000E * (second->_00.z - first->_00.z) / (f32)r31;
+        g_pCamera->_2858.z = offset + first->_00.z;
         for (j = 0; j < 2; j++) {
             f32 a = shortAngleToRad_Capped(first->_10[j]);
             f32 b = shortAngleToRad_Capped(second->_10[j]);
@@ -996,10 +994,8 @@ void fn_3_19FA4(void) {
                 g_pCamera->_2874 = radianAngleReduction(g_pCamera->_2874);
             }
         }
-        {
-            f32 delta = (f32)g_pCamera->_000E * (second->_0C - first->_0C) / (f32)r31;
-            g_pCamera->_2878 = delta + first->_0C;
-        }
+        offset = (f32)g_pCamera->_000E * (second->_0C - first->_0C) / (f32)r31;
+        g_pCamera->_2878 = offset + first->_0C;
         CAM_AIM_FROM_RADIAN_ANGLES();
     }
 }
