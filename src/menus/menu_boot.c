@@ -16,7 +16,8 @@ extern GameSetUpStep gameSetUpStep;
 extern u8 lbl_80366158[];
 extern u32 lbl_803CB750;
 extern u32 lbl_2_bss_B644;
-extern DrawingSceneStruct *stadiumLoadQueue;
+static DrawingSceneStruct *stadiumLoadQueue;
+static u8 lbl_2_bss_0[4];
 
 s32 loadStadiumFileAsync(u8 a, u8 b);
 void cancelStadiumFileLoad(void);
