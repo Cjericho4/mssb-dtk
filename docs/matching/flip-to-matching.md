@@ -21,6 +21,7 @@ Problems that show up when a unit reaches 100% and is flipped to Object(Matching
 - `link fails with multiply-defined globals from auto_NN_..._bss.o → the unit's .bss is missing from its split`
 - `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
 - `sha1 fails with every common or .bss address after one object off by 4 → a u64 or f64 member over-aligns that object`
+- `rel make: "Failed to find symbol X in any module" → the unit owns a common .bss range: define X, add -common on`
 
 ## Procedure
 1. Confirm every function and every section (.text, .data, .rodata, .bss, extab) is 100% in objdiff.
@@ -104,3 +105,7 @@ seen: main/main/system/scene_task_list
 ### `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
 objdiff pairs functions by name, so it does not see their order. file/character_files stayed unlinked with all 20 functions at 100% because `fn_80022B14` was defined above `fn_80022A24`. Compare the relocations: `objdump -r -j extabindex` on the target and our object lists the functions in order. Put the definitions in address order and declare the later one above its caller.
 seen: main/main/file/character_files
+
+### `rel make: "Failed to find symbol X in any module" → the unit owns a common .bss range: define X, add -common on`
+splits.txt gives stadium_draw a `common` .bss range, 0xD714-0xDE94, which is exactly `g_UNK_StadiumDetails` (0x780 bytes). The NonMatching build links dtk's split object, which defines it. Our C object only declared it through a header, so after the flip no module defined it and `dtk rel make` stopped. Define the global in the unit and add `extra_cflags=["-common on"]`, as the other common owners in game.rel do. In a REL, `-common on` makes every uninitialised non-static global common, so make the unit's other `.bss` globals `static` (`lbl_3_bss_18`, already `scope:local` in symbols.txt). All four hashes passed.
+seen: game/game/stadium/stadium_draw

@@ -30,10 +30,11 @@
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 
-struct {
+static struct {
     void* fanObject;
     u8 _04[20];
 } lbl_3_bss_18;
+UNK_StadiumCollision g_UNK_StadiumDetails;
 extern u8 drawBufferIndex;
 extern void* getSceneMode(void);
 extern void GEOFreePaletteTextures(void* block);
