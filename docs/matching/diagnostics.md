@@ -31,6 +31,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - extab or extabindex stay 0% while .text is pending → check the unwind entry
 - Register colouring unexplained → micro TU, then the colouring simulator
 - Colouring order unclear → `scheduling off` and `once` separate it from scheduling
+- Schedule gap survives every statement order → enumerate the scheduler's ties to test reachability
 - Diff reads a stale or failed object → run ninja first, gate on exit 0
 - Worker or agent runs checkout, restore or stash → lost work
 - Worker report has wrong numbers → check one line against the .s
@@ -161,6 +162,10 @@ seen: debug/debug/skin_test, debug/debug/stadium_viewer/stadium_viewer, debug/de
 
 ### Colouring order unclear → `scheduling off` and `once` separate it from scheduling
 For a probe build only, wrap the function in `#pragma push`, `#pragma scheduling off` (or `once`) and `#pragma pop`. `off` shows the code generator's order after the global optimizer, coloured as it stands. `once` runs only the scheduler that follows colouring; in fn_2_C7DC its registers equalled `off`'s. In GC/2.6 a value whose interference degree reaches the register count is coloured first. The rest are coloured in descending virtual register number, and each takes the lowest free register. The global optimizer's common-subexpression temporaries (IRO_CommonSubs) are numbered below the code generator's values, in the order of their first repeats, so they are coloured last. In fn_2_C7DC `team*0x24`, `slot*4` and the zero-extended slot are such temporaries, which is why `slot*4` lands in r12. mwcc-tools' docs/oracle/cse.md describes how the temporaries are ordered.
+seen: menus/menus/character_select/character_select
+
+### Schedule gap survives every statement order → enumerate the scheduler's ties to test reachability
+oracle.trace's schedule view lists each block's instructions in code-generation order with the cycle of every pick, and memory_order names each access's alias. A store is ordered only against accesses with the same alias (a whole global table, say), so the dependence graph depends only on the order within each table. The code generator's order matters only where the pick ties. A Python port of gc2's Scheduler.c and MachineSimulation750.c matched every traced block of fn_2_C7DC, both passes, on 30 variants. Branching on every tie, for every per-table store order, then lists every schedule the pre-allocation pass can produce (under 10,000 per block here). Post-schedule each one with retail's registers and compare it with retail's block. If none matches, no reordering or rewording that keeps the same pre-allocation instructions can match. Look instead for a change to the instructions or dependences, and test each idea as a graph edit in the model first. The oracle's `files` overlay compiles a candidate in about a second without touching the tree.
 seen: menus/menus/character_select/character_select
 
 ### Diff reads a stale or failed object → run ninja first, gate on exit 0
