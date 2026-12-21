@@ -3403,7 +3403,13 @@ docs/common_bss.md:
   definitions in its object of globals that are defined for real
   elsewhere (or DOL globals, if the original REL link could see them; this
   build's cannot). Which globals they are is unknown, and a `0x2314`-byte
-  object would be a guess.
+  object would be a guess. Every ordinary `.bss` object below `0xB644` is
+  read only by its own unit (the one exception, `lbl_2_bss_9E08`, is read
+  by `text_50898` and `text_53408`, likely one TU). That fits a REL built
+  with `-common on` throughout: globals went to common and ordinary `.bss`
+  holds only statics. On that reading `lbl_2_bss_B644` cannot be the
+  ordinary `.bss` of a late unit, and the `0x2310` are tentative
+  definitions of initialised globals.
 - `0xD988-0xDCE8` (`0x360`, unreferenced) belongs to an object linked
   between `menu_music` and `character_select`: `yd_step`, `rep_0278` to
   `rep_0398`, `menu_utils` or `main_menu`. `0x360` is 864, the UI handle
