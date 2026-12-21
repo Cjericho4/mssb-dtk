@@ -897,7 +897,6 @@ void fn_3_19FA4(void) {
     }
     if (g_pCamera->_0014 != 0)
     {
-        f32 f28;
         lbl_3_data_A40_s* p = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013]];
         VEC_COPY(&g_pCamera->_2858, &p->_00);
         g_pCamera->_289C = p->_10[0];
@@ -979,11 +978,11 @@ void fn_3_19FA4(void) {
             f32 a = shortAngleToRad_Capped(first->_10[j]);
             f32 b = shortAngleToRad_Capped(second->_10[j]);
             f32 delta = b - a;
-            if (delta > 3.1415927f) {
-                delta = -(6.2831855f - delta);
+            if (delta > PI) {
+                delta = -(2.f * PI - delta);
             }
-            if (delta < -3.1415927f) {
-                delta = 6.2831855f + delta;
+            if (delta < -PI) {
+                delta = 2.f * PI + delta;
             }
             delta = delta * (f32)g_pCamera->_000E / (f32)r31;
             if (j == 0) {
