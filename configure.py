@@ -910,7 +910,7 @@ config.libs = [
             Object(Matching, "game/stadium/stadium_framework.c", extra_cflags=["-common on"]),
             Object(Matching, "game/animation/scene_effects.c", extra_cflags=["-common on"]),
             Object(Matching, "game/batting/charge_effects.c"),
-            Object(NonMatching, "game/stadium/sta_c1.c"),
+            Object(Matching, "game/stadium/sta_c1.c"),
             Object(Matching, "game/animation/keyframed_sprite_effect.c"),
             Object(Matching, "game/stadium/sta_c0.c"),
             Object(Matching, "game/pitching/perfect_pitch_gfx.c"),
