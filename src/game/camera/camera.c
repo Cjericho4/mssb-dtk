@@ -953,9 +953,10 @@ void fn_3_19FA4(void) {
         spline2D_evaluatePoints(t, &result, splinePoints, g_pCamera->_0012);
         g_pCamera->_2874 = shortAngleF32ToRad(result.x);
         {
+            int view = g_pCamera->_0004[g_pCamera->_0013];
             lbl_3_data_A40_s* second = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013 + 1]];
-            offset = (f32)g_pCamera->_000E * (second->_0C - cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013]]._0C) / (f32)r31;
-            g_pCamera->_2878 = offset + cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013]]._0C;
+            offset = (f32)g_pCamera->_000E * (second->_0C - cameraData_homePlateViews[view]._0C) / (f32)r31;
+            g_pCamera->_2878 = offset + cameraData_homePlateViews[view]._0C;
         }
         CAM_AIM_FROM_RADIAN_ANGLES();
         if (g_pCamera->_0010 < S16_MAX - 1) {

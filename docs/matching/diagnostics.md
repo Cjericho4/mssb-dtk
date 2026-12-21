@@ -45,6 +45,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - Large function differs only in saved registers → read scopes off the target, then search scopes and order together
 - Saved register built by `lis rN, X@ha; addi rN, rN, X@l` → likely hand-written asm, not compiled C
 - `views.cse` temporary "assigned where all uses meet" whose first occurrence is on a later line → expression propagation merged two statements
+- Two symmetric chains in the wrong order with their registers → find a variant whose pre-colouring schedule equals the target's final order, then trace.search it
 
 ### Compiler version sweep ties from GC/1.3.2 to 2.7 → version is not the lever
 Most units gave byte-identical output from GC/1.3.2 to 2.7. GC/1.2.5, 1.2.5n, 1.0 to 1.2.5 and 3.0a3 to 3.0a5 regressed many functions. A version counts as a win only if it helps the stuck functions and keeps every matched one. One 3.0 alpha lifted one function and dropped two others, so score every function for each version. GC/2.0p1 differs from 2.0 and 2.5 to 2.7: it broke 10 matched runner functions and one pitcher function.
@@ -212,4 +213,8 @@ seen: main/main/file/disk_read
 
 ### `views.cse` temporary "assigned where all uses meet" whose first occurrence is on a later line → expression propagation merged two statements
 In oracle.trace's `views.cse`, `@2903 = *(*first + 12)  [#3979 line 1001; first repeat #3986 line 1000; ... assigned where all uses meet]` means line 1000's assignment was pasted into line 1001's statement, and the temporary is set before the merged statement instead of in place. In `views.ir` the pasted tree sits under an `ETYPCON` for a float local. A sibling statement whose temporary is "assigned in place" shows the unmerged shape. The source fix is in floats.md (blend entry).
+seen: game/game/camera/camera
+
+### Two symmetric chains in the wrong order with their registers → find a variant whose pre-colouring schedule equals the target's final order, then trace.search it
+MWCC's scheduler breaks priority ties by list order (`selectinstruction` in mwcc-tools `gc2/src/backend/Scheduler.c`). Two equal chains, such as two array reads feeding one subtraction, are therefore scheduled in code generator order, and their virtual registers are numbered in the same order. In fn_3_19FA4 the target reads the start view first, but its colours need the end view's lha and mulli numbered first. On graphs with the other schedule, trace.target reported CONFLICT lines, and replaying every block order the code generator could produce found no realisable answer. A variant whose second "AFTER PEEPHOLE FORWARD" stage (after the pre-colouring scheduler) equals the target's final order changed that: trace.search on it needed one move, `number %79 (@2880) just after %425`. The IRO temporary for the start index times 20 had to become a code generator value numbered after the end view's multiply, and an int local for the index did that (floats.md, blend entries). Compare that stage with the target rows before searching.
 seen: game/game/camera/camera

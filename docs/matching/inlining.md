@@ -48,6 +48,7 @@ Matches where MWCC does or does not inline a same-file helper, and the source sh
 - SDK caller inlines one call to a helper and keeps another as a bl → port the SDK's layer of static helpers
 - Last pair of temporaries swaps registers after copy propagation → inline getter with an s32 parameter
 - Float registers permuted in one expression → identity inline around it
+- Cached global pointer local coloured after a loop's induction pointer → take it from a static inline getter
 
 ### Target keeps a bl to a helper our build inlines → find the source shape that keeps the call
 A `dont_inline` bracket on the helper restores the target's bl, so the original did not inline it. The pragma is only a probe. Try a second caller, a non-static definition, a call through a pointer, or another argument form. In fielder.c, 31 of 35 `dont_inline` wraps are single-caller helpers. Moving one statement into a loop stopped an inline in sta_c5. A depth-limited inline did not match a recursive walk. Under `-inline auto` the limit is a size count taken before optimisation, so a few nodes decide it. In HVQM4/hvqm4dec the Huffman decode stayed a bl once it ended `value = tree->left[node]; return value;` (no code change), and two accumulate helpers stayed a bl once their 16-step multiply-add loop was written out as 16 statements; a 16-step sum loop did the same but changed the helper's code. A one-line wrapper around a `static inline` body is also kept out of line, but its registers can differ.
@@ -236,3 +237,7 @@ seen: game/game/baserunning/runner
 
 ### Float registers permuted in one expression → identity inline around it
 `static inline f32 floatIdentity(f32 x) { return x; }` wrapped around one subtraction changes the order MWCC colours the float temporaries. pitchSetPhysicsConstants had five FPRs permuted at 99.69% through statement orders, helpers, pragmas and compiler versions. decomp-permuter found `dz = floatIdentity(ballZ - targetZ)` (99.84), and with a separate change that made the velocity products read the veloZ local (99.85 alone) the function matched at 100%. Two near misses can combine into a match: when two changes each move different registers, measure them together. Comment the helper as a register-order device.
+
+### Cached global pointer local coloured after a loop's induction pointer → take it from a static inline getter
+fn_3_195BC caches `g_pCamera` before an averaging loop. With `inMemCamera* cam = g_pCamera;` the local was coloured after the loop's induction pointer (r7 against the target's r5), and no declaration or statement order moved it. `static inline inMemCamera* getCamera(void) { return g_pCamera; }` with `cam = getCamera()` matched. The loop also needed a `p` cursor over `sp8`; the indexed form colours the counter last.
+seen: game/game/camera/camera

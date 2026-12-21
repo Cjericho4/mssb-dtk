@@ -1,35 +1,5 @@
-# game/game/camera/camera  (.text 99.99%, 75/76 functions matched)
-| function | status | pct | what is left (one line) |
-|---|---|---|---|
-| fn_3_19FA4 | pending | 99.89 | The spline-branch zoom loads the end view before the start view; the target loads the start view first |
-
-## fn_3_19FA4
-dead ends:
-- Caching the frame, duration or both zoom endpoints and reordering the zoom sum fail to fix the conversion schedule.
-- Last branch: one local for the offsets and the angle loop only fixes Z; one for the loop and the zoom only fixes the zoom. A function-scope local shared with the spline-branch zoom (any of four zoom spellings): no change there.
-- Spline-branch zoom (after the offset fix): frame count first 97.41 against 97.42, one expression 97.14, `f32 delta` initialised with the whole blend 97.15.
-- Spline-branch zoom, other spellings (against 98.60 before the end-view form): a `first` pointer local that stays a named local (used twice), any spelling: 98.60 or lower. Both views as expressions: lfsx, 99.17. The blend in its own local and pasted by expression propagation: 98.84 at best. The frame conversion in a named local first (`offset = frame; offset = offset * (end - start) / total`): the start view's chain then comes first as in the target, but the conversion and its constant swap FPRs (f2/f3), 99.85 to 99.87. A start-value local assigned before the blend: 98.33 to 98.67. An `s16*` local for `&_0004[_0013]`: 97.98 to 98.68 (it stays a named local and adds an addi).
-worked:
-- Spline-branch zoom with only the end view as a pointer local, the start view written out twice, and the function-scope `offset` (shared with the last branch) holding `frame * (end - start) / total`. IRO assigns the start value's CSE temporary in place inside the difference, so it is a low-numbered temporary (f4, as in the target), and the frame conversion stays a code generator value (f2, constant f3). The end pointer is pasted into its single use.
-- One `f32 offset` for the last branch, reused for the zoom after the angle loop. A local whose last assignment has one use in its flow node, and no read in another node, is pasted into that use by IRO's expression propagation; the merged statement reads the start value first and its CSE temporary is assigned before the statement. Sharing the local stopped that for the Z offset and the zoom (both then match).
-- `s32 i` in fn_3_19B3C (it stays 100%). The strength-reduced start of its `arg2[i]` loop is `buf + 0`, and IRO's CSE compares the constant's type: with an `int` counter it is `int 0` against the caller's `s32` loops' `long 0`, so the second copy re-formed the address instead of copying r26.
-- Scale the zoom difference separately, as in the angle loop.
-- Write the radian view update as a macro at both call sites instead of an inline function. Both copies then pair the pitch and the radius in f28, as the target does.
-- In the last branch, declare the angle loop's own counter between the two view pointers (the pointers then take r25 and r23 and the counter r24), compute each position offset into a local before adding the start value, and write the zoom offset as one expression with the frame count first.
-- Keep the view index in an int local in the first copy loop. The loop counter and the view address then take the target's r8 and r7.
-- A `f32*` local for the angle buffer (declared with the buffer, in a block, or assigned; used for both calls, the second call only, or the calls and loops): 94.55 to 95.38. The second call given `(f32*)buf.points` or `(f32*)&buf`: 96.39. `&buf.anglePoints[0]` or `&buf.points[0].x`: same code.
-- First copy loop with no local or with direct component reads: 95.85.
-- Zoom blend with int view indices (96.41 to 97.20, but the reads become lfsx where the target adds the offset first), as one expression with pointers (96.51), with the frame count as the first multiply operand (same).
-- Position blend in the last branch as one expression per component with the start value leading or trailing, or with the difference in a local first: the final add keeps the start value first, where the target has it second. Either declaration order of the two view pointers: same code.
-- Last-branch zoom with the difference in its own statement, a frame or total local, or no local: same or 0.01 to 0.04 lower. The same one-expression form in the spline branch: 96.62.
-- (Before the macro) fn_3_19FA4_updateView locals: the vector first, pitch, radius and yaw in all six orders declared before or after the other locals, and the radius stored back into the pitch local: 97.09 to 97.12 against 97.11. The target keeps the pitch and the radius in f28 and the yaw in f30. Ours pairs the pitch with the yaw.
-- Spline-branch zoom with the frame count first and the two conversions in separate statements, through frame and total locals in either order, in a nested block, or with compound assignments: 97.22 to 97.24 against 97.24. The target forms the conversion constant's address with addi there and loads it directly in the last branch. Ours does the reverse.
-- Last-branch position offsets in three locals (either order) or a Vec: 97.27. All three computed before the stores: 91.27. The Z component still reads the start view before the end view, where the target reads the end first.
-- f64 pitch or yaw in CAM_AIM_FROM_VIEW_ANGLES: no change to cameraRelated or cameraControl.
-next: the spline-branch zoom's load order. Replaying the frame-first graph (whose pre-colouring schedule equals the target's final order) with the target's GPRs: every order the code generator could produce that matches has the `_0013` index base (rlwinm, add) numbered before the `_000E` lha, then the conversion, then the end view's lha/mulli, then the start view's. Our end-view form already numbers end before start, but its index base comes after the conversion, and its pre-colouring schedule puts the end view's lha and mulli first. The scheduler breaks ties by list order, so the start view's chain can only go first through the post-colouring scheduler's register dependencies (a WAR on r3/r0). Find a spelling that computes the index base before the `_000E` load without a named local, then check whether the post-colouring schedule reorders the two views.
+# game/game/camera/camera  (.text 100.00%, 76/76 functions matched)
+Status: complete
 
 ## Open questions
-- fn_3_195BC matched once `cam` came from a `static inline getCamera()` returning `g_pCamera`: a plain `cam = g_pCamera` local was coloured after the loop's induction pointer (r7 against the target's r5), and no declaration or statement order moved it. Its averaging loop also needs the `p` cursor over `sp8`; the indexed form colours the counter last. The same getter is untested on the remaining functions, whose cached `cam` locals may have the same problem.
-- The family pattern is matched in camera_script.c (fn_3_1045A8 is 100%), but that file allocates the same source pattern differently. The original sources were not identical, so one fix will not carry across files.
-- The standalone helpers (fn_3_16900, fn_3_1785C, fn_3_161C0, fn_3_16058) are 100% on their own. Their inlined copies in cameraRelated differ. A helper change must keep the helper at 100% and fix the host at the same time.
-- fn_3_1C8AC_inline_2 (camera.c:368) is defined but never called.
+- Enum-shaped values with no enum: `_0015` (0 or 1) and fn_3_19B3C's first argument, which picks the view angle (0 the yaw, unwrapped across the half turn; 1 the pitch).
