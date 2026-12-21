@@ -2249,17 +2249,21 @@ void stadiumStar_installDrawHooks(void) {
 
 // .text:0x000BD80C size:0xCC mapped:0x806FC8A0
 void fn_3_BD80C(int arg) {
-    SceneStarMarker* star = &g_SceneEffects.starMarker;
-    HugeAnimStruct* h = &hugeAnimStruct;
-    VecXYZ* rot = &star->rot;
+    SceneStarMarker* star;
+    int i;
 
-    if (star->active != 0) {
-        CTRLSetTranslation(&h->actorTables[4]->entries[0].control, star->pos.x, star->pos.y, star->pos.z);
-        CTRLSetRotation(&h->actorTables[4]->entries[0].control, 57.295776f * rot->x, 57.295776f * rot->y,
-                        57.295776f * rot->z);
-        storeActorDrawArgs(&h->actorTables[4]->entries[0], 4, h->lights[0], h->lights[1], h->lights[2], h->lights[3]);
+    for (i = 0; i < 1; i++) {
+        star = &g_SceneEffects.starMarker + i;
+        if (star->active != 0) {
+            CTRLSetTranslation(&hugeAnimStruct.actorTables[4]->entries[i].control, star->pos.x, star->pos.y,
+                               star->pos.z);
+            CTRLSetRotation(&hugeAnimStruct.actorTables[4]->entries[i].control, RAD2DEG * star->rot.x,
+                            RAD2DEG * star->rot.y, RAD2DEG * star->rot.z);
+            storeActorDrawArgs(&hugeAnimStruct.actorTables[4]->entries[i], 4, hugeAnimStruct.lights[0],
+                               hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
+        }
     }
-    fn_800BD8C4(h->actorTables[4], arg);
+    fn_800BD8C4(hugeAnimStruct.actorTables[4], arg);
 }
 
 // .text:0x000BD7DC size:0x30 mapped:0x806FC870
