@@ -37,7 +37,7 @@ seen: main/Unknown (51 units), text/text_channel, system/scene_task_run, main/ma
 
 ### `sha1 fails with .rodata 0x50 bytes short in a second flipped unit → define REP_HEADER_DATA_FN per unit`
 `repHeaderData` in include/header_rep_data.h is a weak local static, named after the enclosing function. mwld folds identically named weak symbols, so one copy vanishes. Moving the include does not help. Add `#define REP_HEADER_DATA_FN getRepHeaderData_<unit>` before the include in each newly flipped unit of a module that already has a Matching unit using the header.
-seen: game/game/batting/batter, game/game/minigame/toy_field_hud, game/game/ball/foul_detection, at_bat_setup, and 1 more
+seen: game/game/batting/batter, game/game/minigame/toy_field_hud, game/game/ball/foul_detection, at_bat_setup, and 2 more (incl. game/game/camera/camera)
 
 ### `REL unit with out-of-order functions or .rodata → write the definitions in reverse address order`
 With `-inline deferred`, MWCC emits functions in reverse source order, and the literal pool follows. objdiff can still score 100% while the linked REL is laid out backwards. Write the definitions highest .text offset first, and keep static inline helpers above their callers. In captain_select, reversing 17 definitions moved .rodata from 58.70% to 97.78% and .text from 91.64% to 92.10%. No function regressed. objdiff.json sets reverse_fn_order for challenge/challenge_board.

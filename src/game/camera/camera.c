@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "game/camera/camera.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_camera
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/camera/camera_script.h"
