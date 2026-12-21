@@ -30,10 +30,11 @@
 #include "HugeAnimStruct.h"
 #include "main/file/assets.h"
 
-struct {
+static struct {
     void* fanObject;
     u8 _04[20];
 } lbl_3_bss_18;
+UNK_StadiumCollision g_UNK_StadiumDetails;
 extern u8 drawBufferIndex;
 extern void* getSceneMode(void);
 extern void GEOFreePaletteTextures(void* block);
@@ -723,6 +724,7 @@ void inningScoreDisplayRelated(u8 stadium) {
     s32 lastInning;
     s32 offset;
     u8 outline;
+    s16* runs[2]; // runs[t][2 + 19 * t] is g_Scores.scores[t].byInning[inning - 1]
 
     GXInitTexObjLOD(&texture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     firstVisibleInning = 1;
@@ -731,19 +733,21 @@ void inningScoreDisplayRelated(u8 stadium) {
     }
     lastInning = g_Scores.Inning;
     offset = 0;
-    for (inning = firstVisibleInning; inning <= lastInning; inning++) {
-        if (inning == g_Scores.Inning && g_Scores.scores[0].byInning[inning - 1] == 0 &&
+    for (inning = firstVisibleInning, runs[0] = (s16*)&g_Scores + firstVisibleInning; inning <= lastInning;
+         runs[0]++, inning++) {
+        if (inning == g_Scores.Inning && runs[0][2] == 0 &&
             g_Scores.halfInning == 0 && g_GameLogic.EventTriggers_EndOfGame == 0) {
             break;
         }
         drawStadiumScoreDigits(&texture, topInnings[stadium][0] + offset,
-                     topInnings[stadium][1], g_Scores.scores[0].byInning[inning - 1], 1,
+                     topInnings[stadium][1], runs[0][2], 1,
                      colors[stadium][0], colors[stadium][1], 0);
         offset += inningStep[stadium][0];
     }
     drawStadiumScoreDigits(&texture, topTotal[stadium][0], topTotal[stadium][1],
                  g_Scores.scores[0].total, digitSlots[stadium],
                  colors[stadium][0], colors[stadium][1], 0);
+    runs[1] = (s16*)&g_Scores + firstVisibleInning;
 
     if (g_GameLogic.EventTriggers_EndOfGame == 0) {
         lastInning = g_Scores.Inning + g_Scores.halfInning;
@@ -751,18 +755,18 @@ void inningScoreDisplayRelated(u8 stadium) {
         lastInning = g_Scores.inningLimit + 1;
     }
     offset = 0;
-    for (; firstVisibleInning < lastInning; firstVisibleInning++) {
+    for (; firstVisibleInning < lastInning; runs[1]++, firstVisibleInning++) {
         if (firstVisibleInning >= g_Scores.inningLimit && g_Scores.scores[1].total > g_Scores.scores[0].total) {
             outline = TRUE;
         } else {
             outline = FALSE;
         }
-        if (firstVisibleInning == g_Scores.Inning && g_Scores.scores[1].byInning[firstVisibleInning - 1] == 0 &&
+        if (firstVisibleInning == g_Scores.Inning && runs[1][21] == 0 &&
             outline == 0 && g_GameLogic.EventTriggers_EndOfGame == 0) {
             break;
         }
         drawStadiumScoreDigits(&texture, bottomInnings[stadium][0] + offset,
-                     bottomInnings[stadium][1], g_Scores.scores[1].byInning[firstVisibleInning - 1], 1,
+                     bottomInnings[stadium][1], runs[1][21], 1,
                      colors[stadium][0], colors[stadium][1], outline);
         offset += inningStep[stadium][0];
     }

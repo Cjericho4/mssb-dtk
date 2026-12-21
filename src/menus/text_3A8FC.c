@@ -30,7 +30,7 @@ void fn_2_90428(s32 slot);
 void fn_2_92654(s32 slot, u8 value);
 s32 playMenuSound(s32 value);
 void fn_2_4A6E8(void);
-extern s16 lbl_2_data_122A8[][2];
+s16 lbl_2_data_122A8[][2] = { { 3, 0 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 extern u8 lbl_800EFBA4[];
 s32 sndFXStartEx(u16 soundId, u8 volume, u8 pan, u8 studio);
 

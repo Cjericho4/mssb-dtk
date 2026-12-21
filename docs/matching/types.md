@@ -38,6 +38,7 @@ Problems where a C type (signedness, width, or a callee's return type) makes MWC
 - u64 field read as f32 calls __cvt routines, or a u64 argument → raw f32 pointer read, or a u64 parameter
 - Sign-bit or negative test (< 0, >= 0, >> 31) → write the test the target shows, since the spellings are not interchangeable
 - Field read again after a store, or a global read in each test → re-read the struct field at each use
+- Inlined helper re-forms an address its caller already holds (`buf + 0`) → give the helper's loop counter the caller's counter type
 - Byte copies match but one load or store is scheduled a slot off → check the signedness of the destination field
 - Table or array read signed by the target → type the table s8, or read it through an s8 row
 - Sentinel compare on an unsigned value (-1, 0xFF, 0xFFFF) → compare the target's immediate form, and return BOOL
@@ -250,3 +251,7 @@ seen: menus/menus/challenge/challenge_results
 ### cmpw operands reversed against a halfword field, and swapping them in the source changes nothing → read the field into an s16 local before the compare
 fn_2_C7DC compares `inMemRoster[k][j].stats.CharID` (an s16 field, `lha`) with an s32 pick. `field == pick`, `pick == field`, `(s32)field == pick` and an s32 local all gave `cmpw r3, r0` (pick first); the target has `cmpw r0, r3`. `s16 id = field; if (id == pick)` gave the target's order (93.73 to 93.85) with no extra instruction. MWCC canonicalises the operand order, so only a change of type on the loaded side moves it.
 seen: menus/menus/character_select/character_select
+
+### Inlined helper re-forms an address its caller already holds (`buf + 0`) → give the helper's loop counter the caller's counter type
+fn_3_19B3C is inlined twice into fn_3_19FA4. Strength reduction starts its `arg2[i]` loop at `buf + 0`, and IRO's CSE (`CheckCommonSub` in mwcc-tools `gc2/src/optimizer/IroCSE.c`) reuses an expression only when the types are equal, constants included. With an `int` counter the constant was `int 0` against the caller's `s32` loops' `long 0`, so the second inlined copy formed the address again instead of reusing r26. `s32 i` in the helper fixed it (97.35 to 97.47), and the helper stayed at 100%.
+seen: game/game/camera/camera

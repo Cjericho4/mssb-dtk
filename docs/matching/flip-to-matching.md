@@ -21,6 +21,7 @@ Problems that show up when a unit reaches 100% and is flipped to Object(Matching
 - `link fails with multiply-defined globals from auto_NN_..._bss.o → the unit's .bss is missing from its split`
 - `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
 - `sha1 fails with every common or .bss address after one object off by 4 → a u64 or f64 member over-aligns that object`
+- `dtk rel make: "Failed to find symbol X in any module" after a flip → define the split's common object with -common on`
 
 ## Procedure
 1. Confirm every function and every section (.text, .data, .rodata, .bss, extab) is 100% in objdiff.
@@ -37,7 +38,7 @@ seen: main/Unknown (51 units), text/text_channel, system/scene_task_run, main/ma
 
 ### `sha1 fails with .rodata 0x50 bytes short in a second flipped unit → define REP_HEADER_DATA_FN per unit`
 `repHeaderData` in include/header_rep_data.h is a weak local static, named after the enclosing function. mwld folds identically named weak symbols, so one copy vanishes. Moving the include does not help. Add `#define REP_HEADER_DATA_FN getRepHeaderData_<unit>` before the include in each newly flipped unit of a module that already has a Matching unit using the header.
-seen: game/game/batting/batter, game/game/minigame/toy_field_hud, game/game/ball/foul_detection, at_bat_setup, and 1 more
+seen: game/game/batting/batter, game/game/minigame/toy_field_hud, game/game/ball/foul_detection, at_bat_setup, and 2 more (incl. game/game/camera/camera)
 
 ### `REL unit with out-of-order functions or .rodata → write the definitions in reverse address order`
 With `-inline deferred`, MWCC emits functions in reverse source order, and the literal pool follows. objdiff can still score 100% while the linked REL is laid out backwards. Write the definitions highest .text offset first, and keep static inline helpers above their callers. In captain_select, reversing 17 definitions moved .rodata from 58.70% to 97.78% and .text from 91.64% to 92.10%. No function regressed. objdiff.json sets reverse_fn_order for challenge/challenge_board.
@@ -104,3 +105,7 @@ seen: main/main/system/scene_task_list
 ### `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
 objdiff pairs functions by name, so it does not see their order. file/character_files stayed unlinked with all 20 functions at 100% because `fn_80022B14` was defined above `fn_80022A24`. Compare the relocations: `objdump -r -j extabindex` on the target and our object lists the functions in order. Put the definitions in address order and declare the later one above its caller.
 seen: main/main/file/character_files
+
+### `dtk rel make: "Failed to find symbol X in any module" after a flip → define the split's common object with -common on`
+scene_effects declared `extern SceneFx g_SceneEffects;`, but its split owns the common `.bss` range that holds it (0x35154-0x355D4). After the flip no object defined the symbol, and `dtk rel make` failed while resolving game.plf. Defining `SceneFx g_SceneEffects;` in the unit and adding `extra_cflags=["-common on"]`, as its neighbours stadium_framework and minigame_framework have, linked with all four hashes passing. First check that the unit's other uninitialised globals are `static`: `-common on` would move the rest to the common area. See data-sections.md on common ranges. splits.txt gives stadium_draw a `common` .bss range, 0xD714-0xDE94, which is exactly `g_UNK_StadiumDetails` (0x780 bytes). The NonMatching build links dtk's split object, which defines it. Our C object only declared it through a header, so after the flip no module defined it and `dtk rel make` stopped. Define the global in the unit and add `extra_cflags=["-common on"]`, as the other common owners in game.rel do. In a REL, `-common on` makes every uninitialised non-static global common, so make the unit's other `.bss` globals `static` (`lbl_3_bss_18`, already `scope:local` in symbols.txt). All four hashes passed.
+seen: game/game/animation/scene_effects, game/game/stadium/stadium_draw

@@ -560,21 +560,19 @@ static inline BOOL castleGfxFinished(CastleGfxScene* scene, s32 i) {
 
 // .text:0x000C8650 size:0xD2C mapped:0x807076E4
 void loadBowserCastle(void** files) {
+    StadiumObject* o;
+    StadiumObject* entry;
+    u32* ids;
     CastleFireballEmitter* emitter;
     s32 n;
     s32 k;
     s32 j;
-    u16 padSlot;
+    u32 padSlot;
     u32 i;
     u32 idx;
-    u32 animCount;
     u32 fireCount;
+    u32 animCount;
     u8 done;
-    u32* ids;
-    StadiumObject* o;
-    CastleSlotPlacement* padCfg;
-    CastleFireSpawner* fireCfg;
-    CastleSlotPlacement* thwompCfg;
 
     stadiumObjectCollision.preUpdateFunc = updateGameStatusFlag;
     ids = stadiumObjectCollision._34 = _OSAllocFromHeap(4, 16 * sizeof(u32));
@@ -669,11 +667,12 @@ void loadBowserCastle(void** files) {
     o++;
     n++;
 
+    entry = o;
     if (g_d_GameSettings.GameModeSelected != GAME_TYPE_MINIGAMES) {
         lbl_3_bss_9DE5 = 0;
         lbl_3_bss_9DE4 = n;
-        for (j = 0, thwompCfg = thwompStaticValues; j < 10; j++, thwompCfg++) {
-            if (thwompCfg->usedFlag == 7) {
+        for (j = 0; j < 10; j++) {
+            if (thwompStaticValues[j].usedFlag == 7) {
                 done = TRUE;
             }
             if (done) {
@@ -682,25 +681,25 @@ void loadBowserCastle(void** files) {
                 }
                 break;
             }
-            ((CastleHazardObj*)o)->_A8 = j;
-            ((CastleHazardObj*)o)->hazardType = thwompCfg->usedFlag;
+            ((CastleHazardObj*)entry)->_A8 = j;
+            ((CastleHazardObj*)entry)->hazardType = thwompStaticValues[j].usedFlag;
             o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[2];
             o->triangles = files[ids[7]];
             o->callback = (void (*)(StadiumObject*))thwomp_slamControl;
             o->func = (int (*)(int, int, void*))thwomp_bounceOffSoundAndVisualFx;
-            o->hasShadow = thwompCfg->visible;
+            o->hasShadow = thwompStaticValues[j].visible;
             o->_90b1 = o->hasShadow && o->triangles != NULL;
             ((Control*)o)->type = 0;
-            CTRLSetTranslation((Control*)o, thwompCfg->x, thwompCfg->y, thwompCfg->z);
-            CTRLSetRotation((Control*)o, 0.0f, thwompCfg->rotation, 0.0f);
-            ((CastleThwompObj*)o)->pos.x = thwompCfg->x;
+            CTRLSetTranslation((Control*)o, thwompStaticValues[j].x, thwompStaticValues[j].y, thwompStaticValues[j].z);
+            CTRLSetRotation((Control*)o, 0.0f, thwompStaticValues[j].rotation, 0.0f);
+            ((CastleThwompObj*)entry)->pos.x = thwompStaticValues[j].x;
             n++;
-            ((CastleThwompObj*)o)->pos.y = thwompCfg->y;
-            ((CastleThwompObj*)o)->pos.z = thwompCfg->z;
-            ((CastleThwompObj*)o)->fallSpeed = 0.0f;
-            ((CastleThwompObj*)o)->state = THWOMP_PERCHED;
-            ((CastleThwompObj*)o)->framesOnGround = 0;
-            ((CastleThwompObj*)o)->checkForSlam = TRUE;
+            ((CastleThwompObj*)entry)->pos.y = thwompStaticValues[j].y;
+            ((CastleThwompObj*)entry)->pos.z = thwompStaticValues[j].z;
+            ((CastleThwompObj*)entry)->fallSpeed = 0.0f;
+            ((CastleThwompObj*)entry)->state = THWOMP_PERCHED;
+            ((CastleThwompObj*)entry)->framesOnGround = 0;
+            ((CastleThwompObj*)entry)->checkForSlam = TRUE;
             o->fadeByDepth = 0;
             o->alpha = 0xFF;
             o->preDraw = fn_3_C7444;
@@ -709,15 +708,15 @@ void loadBowserCastle(void** files) {
             o->animIndex = -1;
             o->drawPass = 1;
             o->shadowEnabled = 1;
-            o++;
+            entry = ++o;
             lbl_3_bss_9DE5++;
         }
 
         done = FALSE;
         lbl_3_bss_9DE3 = 0;
         lbl_3_bss_9DE2 = n;
-        for (j = 0, fireCfg = BowserStadFireSpawners; j < 10; j++, fireCfg++) {
-            if (fireCfg->usedFlag == 7) {
+        for (j = 0; j < 10; j++) {
+            if (BowserStadFireSpawners[j].usedFlag == 7) {
                 done = TRUE;
             }
             if (done) {
@@ -726,28 +725,28 @@ void loadBowserCastle(void** files) {
                 }
                 break;
             }
-            ((CastleHazardObj*)o)->_A8 = j;
-            ((CastleHazardObj*)o)->hazardType = fireCfg->usedFlag;
+            ((CastleHazardObj*)entry)->_A8 = j;
+            ((CastleHazardObj*)entry)->hazardType = BowserStadFireSpawners[j].usedFlag;
             o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[j + 3];
             o->triangles = NULL;
             o->callback = (void (*)(StadiumObject*))flameControl;
             o->func = NULL;
-            o->hasShadow = fireCfg->visible;
+            o->hasShadow = BowserStadFireSpawners[j].visible;
             o->_90b1 = o->hasShadow && o->triangles != NULL;
-            ((CastleFireObj*)o)->launchTimer = rng(240) + 1;
-            ((CastleFireObj*)o)->state = FLAME_IDLE;
-            ((CastleFireObj*)o)->velo.z = 0.0f;
-            ((CastleFireObj*)o)->velo.y = 0.0f;
-            ((CastleFireObj*)o)->velo.x = 0.0f;
-            ((CastleFireObj*)o)->launchAngleBase = fireCfg->launchAngleBase;
-            ((CastleFireObj*)o)->launchAngleSpread = fireCfg->launchAngleSpread;
+            ((CastleFireObj*)entry)->launchTimer = rng(240) + 1;
+            ((CastleFireObj*)entry)->state = FLAME_IDLE;
+            ((CastleFireObj*)entry)->velo.z = 0.0f;
+            ((CastleFireObj*)entry)->velo.y = 0.0f;
+            ((CastleFireObj*)entry)->velo.x = 0.0f;
+            ((CastleFireObj*)entry)->launchAngleBase = BowserStadFireSpawners[j].launchAngleBase;
+            ((CastleFireObj*)entry)->launchAngleSpread = BowserStadFireSpawners[j].launchAngleSpread;
             ((Control*)o)->type = 0;
-            CTRLSetTranslation((Control*)o, fireCfg->x, fireCfg->y, fireCfg->z);
-            CTRLSetRotation((Control*)o, 0.0f, fireCfg->rotation, 0.0f);
-            ((CastleFireObj*)o)->pos.x = fireCfg->x;
+            CTRLSetTranslation((Control*)o, BowserStadFireSpawners[j].x, BowserStadFireSpawners[j].y, BowserStadFireSpawners[j].z);
+            CTRLSetRotation((Control*)o, 0.0f, BowserStadFireSpawners[j].rotation, 0.0f);
+            ((CastleFireObj*)entry)->pos.x = BowserStadFireSpawners[j].x;
             n++;
-            ((CastleFireObj*)o)->pos.y = fireCfg->y;
-            ((CastleFireObj*)o)->pos.z = fireCfg->z;
+            ((CastleFireObj*)entry)->pos.y = BowserStadFireSpawners[j].y;
+            ((CastleFireObj*)entry)->pos.z = BowserStadFireSpawners[j].z;
             o->fadeByDepth = 1;
             o->alpha = 0xFF;
             o->effect = (StadiumObjectEffect*)&lbl_3_bss_9EB0;
@@ -757,7 +756,7 @@ void loadBowserCastle(void** files) {
             o->animIndex = 4;
             o->drawPass = 1;
             o->shadowEnabled = 1;
-            o++;
+            entry = ++o;
             lbl_3_bss_9DE3++;
         }
 
@@ -767,8 +766,8 @@ void loadBowserCastle(void** files) {
         done = FALSE;
         lbl_3_bss_9DE1 = 0;
         lbl_3_bss_9DE0 = n;
-        for (j = 0, padCfg = castleSlotPlacements; j < 10; j++, padCfg++) {
-            if (padCfg->usedFlag == 7) {
+        for (j = 0; j < 10; j++) {
+            if (castleSlotPlacements[j].usedFlag == 7) {
                 done = TRUE;
             }
             if (done) {
@@ -777,9 +776,9 @@ void loadBowserCastle(void** files) {
                 }
                 break;
             }
-            ((CastleHazardObj*)o)->_A8 = j;
-            ((CastleHazardObj*)o)->hazardType = padCfg->usedFlag;
-            if (((CastleHazardObj*)o)->hazardType == 4) {
+            ((CastleHazardObj*)entry)->_A8 = j;
+            ((CastleHazardObj*)entry)->hazardType = castleSlotPlacements[j].usedFlag;
+            if (((CastleHazardObj*)entry)->hazardType == 4) {
                 o->model = (StadiumModel*)&hugeAnimStruct.actorTables[3]->entries[idx];
                 o->triangles = files[ids[8]];
             } else {
@@ -788,11 +787,11 @@ void loadBowserCastle(void** files) {
             }
             o->callback = NULL;
             o->func = (int (*)(int, int, void*))bowserCastleStarPadsContaactFn;
-            o->hasShadow = padCfg->visible;
+            o->hasShadow = castleSlotPlacements[j].visible;
             o->_90b1 = o->hasShadow && o->triangles != NULL;
             ((Control*)o)->type = 0;
-            CTRLSetTranslation((Control*)o, padCfg->x, padCfg->y, padCfg->z);
-            CTRLSetRotation((Control*)o, 0.0f, padCfg->rotation, 0.0f);
+            CTRLSetTranslation((Control*)o, castleSlotPlacements[j].x, castleSlotPlacements[j].y, castleSlotPlacements[j].z);
+            CTRLSetRotation((Control*)o, 0.0f, castleSlotPlacements[j].rotation, 0.0f);
             o->fadeByDepth = 1;
             o->alpha = 0xFF;
             n++;
@@ -801,7 +800,7 @@ void loadBowserCastle(void** files) {
             o->animActive = 0;
             o->animIndex = -1;
             o->drawPass = 1;
-            o++;
+            entry = ++o;
             lbl_3_bss_9DE1++;
         }
     }

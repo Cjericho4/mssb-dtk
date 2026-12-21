@@ -1,6 +1,7 @@
 #define SQRT2_LINKAGE static
 #include "game/camera/camera.h"
 #include "game/UnknownHomes_Game.h"
+#define REP_HEADER_DATA_FN getRepHeaderData_camera
 #include "header_rep_data.h"
 #include "static/UnknownHomes_Static.h"
 #include "game/camera/camera_script.h"
@@ -873,6 +874,7 @@ void camera_zoomInDuringFielderAction_slide_clamber_wallJump(u8 arg4, u16 arg5, 
 void fn_3_19FA4(void) {
     int r31;
     s32 i;
+    f32 offset;
     if (g_pCamera->_000E < S16_MAX - 1) {
         g_pCamera->_000E++;
     } else {
@@ -895,7 +897,6 @@ void fn_3_19FA4(void) {
     }
     if (g_pCamera->_0014 != 0)
     {
-        f32 f28;
         lbl_3_data_A40_s* p = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013]];
         VEC_COPY(&g_pCamera->_2858, &p->_00);
         g_pCamera->_289C = p->_10[0];
@@ -952,11 +953,10 @@ void fn_3_19FA4(void) {
         spline2D_evaluatePoints(t, &result, splinePoints, g_pCamera->_0012);
         g_pCamera->_2874 = shortAngleF32ToRad(result.x);
         {
-            lbl_3_data_A40_s* first = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013]];
+            int view = g_pCamera->_0004[g_pCamera->_0013];
             lbl_3_data_A40_s* second = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013 + 1]];
-            f32 delta = second->_0C - first->_0C;
-            delta = delta * (f32)g_pCamera->_000E / (f32)r31;
-            g_pCamera->_2878 = delta + first->_0C;
+            offset = (f32)g_pCamera->_000E * (second->_0C - cameraData_homePlateViews[view]._0C) / (f32)r31;
+            g_pCamera->_2878 = offset + cameraData_homePlateViews[view]._0C;
         }
         CAM_AIM_FROM_RADIAN_ANGLES();
         if (g_pCamera->_0010 < S16_MAX - 1) {
@@ -968,24 +968,21 @@ void fn_3_19FA4(void) {
         lbl_3_data_A40_s* first = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013]];
         int j;
         lbl_3_data_A40_s* second = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013 + 1]];
-        {
-            f32 offset;
-            offset = (f32)g_pCamera->_000E * (second->_00.x - first->_00.x) / (f32)r31;
-            g_pCamera->_2858.x = offset + first->_00.x;
-            offset = (f32)g_pCamera->_000E * (second->_00.y - first->_00.y) / (f32)r31;
-            g_pCamera->_2858.y = offset + first->_00.y;
-            offset = (f32)g_pCamera->_000E * (second->_00.z - first->_00.z) / (f32)r31;
-            g_pCamera->_2858.z = offset + first->_00.z;
-        }
+        offset = (f32)g_pCamera->_000E * (second->_00.x - first->_00.x) / (f32)r31;
+        g_pCamera->_2858.x = offset + first->_00.x;
+        offset = (f32)g_pCamera->_000E * (second->_00.y - first->_00.y) / (f32)r31;
+        g_pCamera->_2858.y = offset + first->_00.y;
+        offset = (f32)g_pCamera->_000E * (second->_00.z - first->_00.z) / (f32)r31;
+        g_pCamera->_2858.z = offset + first->_00.z;
         for (j = 0; j < 2; j++) {
             f32 a = shortAngleToRad_Capped(first->_10[j]);
             f32 b = shortAngleToRad_Capped(second->_10[j]);
             f32 delta = b - a;
-            if (delta > 3.1415927f) {
-                delta = -(6.2831855f - delta);
+            if (delta > PI) {
+                delta = -(2.f * PI - delta);
             }
-            if (delta < -3.1415927f) {
-                delta = 6.2831855f + delta;
+            if (delta < -PI) {
+                delta = 2.f * PI + delta;
             }
             delta = delta * (f32)g_pCamera->_000E / (f32)r31;
             if (j == 0) {
@@ -996,10 +993,8 @@ void fn_3_19FA4(void) {
                 g_pCamera->_2874 = radianAngleReduction(g_pCamera->_2874);
             }
         }
-        {
-            f32 delta = (f32)g_pCamera->_000E * (second->_0C - first->_0C) / (f32)r31;
-            g_pCamera->_2878 = delta + first->_0C;
-        }
+        offset = (f32)g_pCamera->_000E * (second->_0C - first->_0C) / (f32)r31;
+        g_pCamera->_2878 = offset + first->_0C;
         CAM_AIM_FROM_RADIAN_ANGLES();
     }
 }
@@ -1064,7 +1059,7 @@ void fn_3_19CB0(s16 arg) {
 // .text:0x00019B3C size:0x174 mapped:0x80658BD0
 void fn_3_19B3C(int arg, f32* arg2) {
     int sp8[3];
-    int i;
+    s32 i;
     
     for (i = 0; i < g_pCamera->_0012; i++) {
         sp8[i] = cameraData_homePlateViews[g_pCamera->_0004[i]]._10[arg];
