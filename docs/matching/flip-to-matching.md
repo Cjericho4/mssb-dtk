@@ -21,6 +21,7 @@ Problems that show up when a unit reaches 100% and is flipped to Object(Matching
 - `link fails with multiply-defined globals from auto_NN_..._bss.o → the unit's .bss is missing from its split`
 - `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
 - `sha1 fails with every common or .bss address after one object off by 4 → a u64 or f64 member over-aligns that object`
+- `dtk rel make: "Failed to find symbol X in any module" after a flip → define the split's common object with -common on`
 
 ## Procedure
 1. Confirm every function and every section (.text, .data, .rodata, .bss, extab) is 100% in objdiff.
@@ -104,3 +105,7 @@ seen: main/main/system/scene_task_list
 ### `every function at 100% but extabindex at 0% and the flip fails sha1 → two functions are defined in the wrong order`
 objdiff pairs functions by name, so it does not see their order. file/character_files stayed unlinked with all 20 functions at 100% because `fn_80022B14` was defined above `fn_80022A24`. Compare the relocations: `objdump -r -j extabindex` on the target and our object lists the functions in order. Put the definitions in address order and declare the later one above its caller.
 seen: main/main/file/character_files
+
+### `dtk rel make: "Failed to find symbol X in any module" after a flip → define the split's common object with -common on`
+scene_effects declared `extern SceneFx g_SceneEffects;`, but its split owns the common `.bss` range that holds it (0x35154-0x355D4). After the flip no object defined the symbol, and `dtk rel make` failed while resolving game.plf. Defining `SceneFx g_SceneEffects;` in the unit and adding `extra_cflags=["-common on"]`, as its neighbours stadium_framework and minigame_framework have, linked with all four hashes passing. First check that the unit's other uninitialised globals are `static`: `-common on` would move the rest to the common area. See data-sections.md on common ranges.
+seen: game/game/animation/scene_effects
