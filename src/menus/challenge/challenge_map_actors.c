@@ -256,7 +256,8 @@ s16 sAngDistance(s16 a, s16 b);
 
 Vec lbl_2_data_2A340 = { 0.0f, 0.0f, 0.0f };
 extern u8 g_PadInput[];
-extern f32 lbl_2_bss_A170;
+static u8 lbl_2_bss_A174[0x6CC];
+static f32 lbl_2_bss_A170;
 s32 fn_2_8CC88(s32 p);
 void fn_2_46C88(s32 a, s32 b);
 void playMenuSound(s32 flag);
