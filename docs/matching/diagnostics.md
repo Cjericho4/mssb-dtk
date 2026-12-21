@@ -45,6 +45,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - Large function differs only in saved registers → read scopes off the target, then search scopes and order together
 - Saved register built by `lis rN, X@ha; addi rN, rN, X@l` → likely hand-written asm, not compiled C
 - Copy survives to colouring and no pass explains it → read oracle.trace's backend stage listings
+- An instruction appears or vanishes between passes → list every stage with the tracer
 
 ### Compiler version sweep ties from GC/1.3.2 to 2.7 → version is not the lever
 Most units gave byte-identical output from GC/1.3.2 to 2.7. GC/1.2.5, 1.2.5n, 1.0 to 1.2.5 and 3.0a3 to 3.0a5 regressed many functions. A version counts as a win only if it helps the stuck functions and keeps every matched one. One 3.0 alpha lifted one function and dropped two others, so score every function for each version. GC/2.0p1 differs from 2.0 and 2.5 to 2.7: it broke 10 matched runner functions and one pitcher function.
@@ -213,3 +214,6 @@ seen: main/main/file/disk_read
 ### Copy survives to colouring and no pass explains it → read oracle.trace's backend stage listings
 `mwcc-tools call oracle.trace project=. unit=<unit> function=<fn> views.stages=listing streams.stages=true` returns the pcode after every backend pass in the JSON result's `backend.stages`, a list of stage names and lines. The text view does not show it. Follow one block through AFTER VALUE NUMBERING, AFTER COPY PROPAGATION and AFTER REGISTER COLORING to see which pass keeps a `mr`. `'views.ir="<line>"'` (the value must be a quoted string) prints the linear IR of one source line, which shows whether the inliner substituted an argument or made a temporary. In objinit this showed a forwarded-load copy that value numbering could not fold, and the fix followed (inlining.md, "Inlined helper copies the caller's variable into r3").
 seen: main/main/model/objinit
+### An instruction appears or vanishes between passes → list every stage with the tracer
+`mwcc-tools call oracle.trace project=. unit=<unit> function=<fn> views.stages=listing views.schedule=true` gives the pcode after each optimizer and backend stage (`backend.stages`) and each pre-allocation scheduling pick with its reason (`document.functions[].schedule[].picks`). To trace an edited copy without touching the tree, pass the parameters as a JSON file (`call oracle.trace @params.json`) with `files` mapping the source path to the new text. In scene_effects fn_3_BD80C the listing showed a dead `li r3` that lived from constant propagation until colouring and steered the schedule, which a hand model of the scheduler had only guessed at. The pass sources in mwcc-tools' gc2/src (AddPropagation.c, CopyPropagation.c, Scheduler.c) give the exact rules.
+seen: game/game/animation/scene_effects

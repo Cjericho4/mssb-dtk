@@ -20,6 +20,7 @@ Loop shape problems: unrolling, rolled loops, counter types, pointer walks, and 
 - Loop of 13 entries with 12 unrolled groups and one bdnz step in the target → write 12 unrolled groups and one extra step
 - Target tests at the top of the loop, or enters it through `b test` → `for (;;)` with an early break, or `while`; measure both
 - Loop runs once, or its counter is 0 on entry → write the body once, with no back edge
+- One-entry code folds a member offset, or a call's `lwz` takes r4 behind a pool constant → one-trip `for` on a counter
 - Loop reloads a struct field or bound on each pass → read it once into locals before the loop, or keep the per-pass read; measure both
 - Variable-count copy loop gets the wrong unroll form → chain the initialisers, `offset = k = 0; for (; k < count; k++)`
 - Loop unrolls 8x where the target unrolls 4x or 2x → count down with `c > 0; c--`, or use `while (count-- != 0)`
@@ -107,6 +108,12 @@ seen: main/main/model/model, main/Unknown/File_0x80024fa4, debug/debug/character
 ### Loop runs once, or its counter is 0 on entry → write the body once, with no back edge
 The bone-search loops in the target run once. The counter is 0 on entry, so the back edge never runs, and one block with the inner walk matched. In debug character_viewer, a one-player loop `for (k = 0; k < 1; k++)` explained constants held in callee-saved FPRs; hoisting them out of that loop took one function from 92.5 to 97.3.
 seen: main/Unknown/File_0x80013680, main/Unknown/File_0x800127f8, debug/debug/character_viewer
+
+### One-entry code folds a member offset, or a call's `lwz` takes r4 behind a pool constant → one-trip `for` on a counter
+fn_3_BD80C draws the only actor of a table built with `ActorObjectInitTable(1)`. As straight-line code it folded the star marker's 0x3E4 into every load and loaded the rotation call's table pointer into r4 (99.37). `for (i = 0; i < 1; i++) { star = &g_SceneEffects.starMarker + i; ... entries[i] ... }` matched.
+The tracer's stage listing shows two effects. Add propagation runs while the marker `addi` is still based on the loop's pointer and leaves it; the loop pass then removes the one-trip loop, and no later pass folds the `addi`. Constant propagation turns `entries[i]` into a dead `li r3, 0x44` before each `addi r3`. The dead `li` lasts until colouring, so the pre-allocation scheduler issues the table `lwz` after the pool constant's `lfs` and it gets r3; without it the `lwz` issues right after the constant's `lis`, lives across the constant's address registers and gets r4.
+A walking `star++`, fixed `[0]` indices inside the loop, a `HugeAnimStruct*` local and a base-pointer local indexed as `stars[i]` scored 94.98 to 99.31.
+seen: game/game/animation/scene_effects
 
 ### Loop reloads a struct field or bound on each pass → read it once into locals before the loop, or keep the per-pass read; measure both
 In fielder, `->pos.x` and `->pos.z` reloaded on every pass, and two float locals read once before the loop matched. Caching a loop bound in challenge/challenge_map_objects regressed from 98.41 to 73.49, and the per-iteration read matched. A bound written inline in the condition, `i < (cond ? 1 : 0x14)`, stopped a full unroll that a `count` local caused (m_sound, 0.00 to 99.55).
