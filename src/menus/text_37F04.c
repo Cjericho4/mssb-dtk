@@ -8,6 +8,8 @@
 #include "game/challenge/challenge_state.h"
 #include "menus/menu_work.h"
 #include "main/text/text.h"
+#include "main/file/disk_read.h"
+#include "main/file/assets.h"
 
 // Per-scene flow node: the DrawingSceneStruct fields that these functions use
 // are read at different offsets, so this local view names them directly.
@@ -42,6 +44,8 @@ extern u8 *menuWork;
 s32 playMenuSound(int sfx);
 extern u8 lbl_800EFBA4[];
 u32 sndFXStartEx(u16, u8, u8, u8);
+
+AssetLoadInstructions challengeDialogueTextFileDescriptor = { ASSET_TEXT_CHALLENGE_DIALOGUE };
 
 #define CUR_NODE() ((FlowNode *)currentDrawingItem)
 #define BSS_1A8234_U8(off) (largeMenuTable[0x160000 + (off)])
