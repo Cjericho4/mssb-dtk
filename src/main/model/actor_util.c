@@ -164,45 +164,45 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
     ActMorphSet* set = setp;
     ActRelatedCtl* ctl = ctlp;
     ActRelatedDesc* desc = ACT_DESC(ctl);
-    ActRelatedKey* keys;
-    ActorBindExtra* extra;
-    ActorBindSkeleton* skel;
-    ActorBindNode* nodes;
-    u32* extraPtr;
-    u32 extraVal;
-    u8 hold = 0;
-    u32 idx;
-    s32 count;
-    u32 next;
-    s32 mode;
-    s32 slotA;
-    s32 slotB;
-    f32 t0;
-    f32 t1;
-    f32 w;
-    f32 wi;
-    s32 wA24;
-    s32 wB24;
-    s32 wA16;
     s32 wB16;
-    s32 g;
-    s32 groupOff;
-    s32 r;
-    s32 e;
-    s32 off;
-    s32 k;
-    u32 j;
-    ActMorphGroup* grp;
-    ActMorphRecord* rec;
-    ActMorphEntry* ent;
-    ActMorphEntry* entries;
-    s32 comps;
-    s32 elemSize;
-    u8* dst;
-    u8* srcA;
-    u8* srcB;
-    u32 data;
     u32 size;
+    u8* srcB;
+    u32* extraPtr;
+    s32 groupOff;
+    u32 data;
+    s32 wA16;
+    u32 elems;
+    u8* dst;
+    f32 t0;
+    s32 elemSize;
+    f32 wi;
+    ActorBindExtra* extra;
+    s32 k;
+    s32 wB24;
+    u32 extraVal;
+    ActorBindNode* nodes;
+    s32 slotB;
+    s32 count;
+    u32 idx;
+    ActRelatedKey* keys;
+    ActMorphEntry* ent;
+    ActorBindSkeleton* skel;
+    s32 wA24;
+    f32 w;
+    u8* srcA;
+    s32 j;
+    s32 g;
+    s32 e;
+    s32 r;
+    s32 comps;
+    s32 mode;
+    f32 t1;
+    u32 next;
+    s32 off;
+    ActMorphRecord* rec;
+    ActMorphGroup* grp;
+    u8 hold = 0;
+    s32 slotA;
 
     if (set == NULL || set->entries == NULL) {
         return;
@@ -313,10 +313,9 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                 continue;
             }
             ent = NULL;
-            entries = set->entries;
             do {
-                if (rec->id == entries[e].index && rec->kind == entries[e].kind) {
-                    ent = &entries[e];
+                if (rec->id == set->entries[e].index && rec->kind == set->entries[e].kind) {
+                    ent = &set->entries[e];
                     break;
                 }
                 e++;
@@ -352,7 +351,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                     if (rec->kind == 3) {
                         s32 stride = elemSize * comps;
                         for (k = 0; rec->spans[k].count != 0; k++) {
-                            u16 start = rec->spans[k].start;
+                            s32 start = rec->spans[k].start;
                             for (j = 0; j < rec->spans[k].count; j++) {
                                 u16* d = (u16*)dst + comps * (start + j);
                                 u16 a = *(u16*)(srcB + off);
@@ -366,7 +365,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                         }
                     } else if (elemSize == 1) {
                         for (k = 0; rec->spans[k].count != 0; k++) {
-                            u16 start = rec->spans[k].start;
+                            s32 start = rec->spans[k].start;
                             for (j = 0; j < rec->spans[k].count; j++) {
                                 u8* d = dst + (start + j) * (comps * elemSize);
                                 s32 c;
@@ -378,7 +377,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                         }
                     } else if (elemSize == 2) {
                         for (k = 0; rec->spans[k].count != 0; k++) {
-                            u16 start = rec->spans[k].start;
+                            s32 start = rec->spans[k].start;
                             for (j = 0; j < rec->spans[k].count; j++) {
                                 s32 di = comps * (start + j);
                                 s16* pb = (s16*)(srcB + off);
@@ -395,13 +394,13 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                 }
             }
 
-            size = ent->hi * ent->lo;
+            elems = ent->hi * ent->lo;
             rec = (ActMorphRecord*)((u8*)rec + grp->recordStride);
             switch (ent->kind) {
             case 0: {
                 ActorBindNode* nd = &nodes[ent->index];
                 data = nd->value;
-                size *= nd->size;
+                size = elems * nd->size;
                 break;
             }
             case 1: {
@@ -412,19 +411,19 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
                     a = skel->entries[ent->index].targets->a;
                     data = *a;
                 }
-                size *= *(u16*)((u8*)skel->entries[ent->index].targets->a + 4);
+                size = elems * *(u16*)((u8*)skel->entries[ent->index].targets->a + 4);
                 break;
             }
             case 2: {
                 u32* d = skel->entries[ent->index].targets->d;
                 data = *d;
-                size *= *(u16*)((u8*)d + 4);
+                size = elems * *(u16*)((u8*)d + 4);
                 break;
             }
             case 3: {
                 u32* b = skel->entries[ent->index].targets->b;
                 data = *b;
-                size *= *(u16*)((u8*)b + 4);
+                size = elems * *(u16*)((u8*)b + 4);
                 break;
             }
             case 4:
@@ -433,7 +432,7 @@ void fn_80024FA4(void* actorp, void* setp, void* ctlp, s32 slot) {
             case 7: {
                 ActorBindSubTarget* c = &skel->entries[ent->index].targets->c[ent->kind - 4];
                 data = c->value;
-                size *= c->size;
+                size = elems * c->size;
                 break;
             }
             }

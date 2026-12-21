@@ -10,6 +10,12 @@ resetGameStadiumStateOnExit, animateModelArmsGlovesBats and fn_8001F8A4. Older m
 | fn_80016710 | pending | 99.58 | r29/r30 swap in both effect paths |
 | setupStadiumLights | pending | 97.94 | 4 bytes over: light pointer copied through r3 |
 
+## Scale matrix copies
+
+The [matrix split](../splits.md#model-y-scale-matrices) preserves the four exact copies.
+A const declaration in this file moves the loads in applyYScale14Over15, fn_800116DC,
+fn_800117CC and fn_800118AC. Check those four functions before changing the external types.
+
 ## practice_loadAllGraphics
 dead ends:
 - Shared tail block for the 0x2D7C==0 / !=0 branches instead of a duplicated tail: about 48%.

@@ -3943,8 +3943,10 @@ void fn_3_FCF24(void) {
                 ctx->_0034[total].v[3] = CAM_SPLINE_SUM(3) / 6.0f;
                 ctx->_0034[total].v[4] = CAM_SPLINE_SUM(4) / 6.0f;
             } else {
-                w0 = (-1.0f * t3 + 2.0f * t2) - t;
+                w0 = 2.0f * t2;
                 w2 = t + (-3.0f * t3 + 4.0f * t2);
+                w0 = -1.0f * t3 + w0;
+                w0 -= t;
                 w1 = 2.0f + (3.0f * t3 - 5.0f * t2);
                 w3 = t3 - t2;
                 ctx->_0034[total].v[0] = CAM_SPLINE_SUM(0) / 2.0f;

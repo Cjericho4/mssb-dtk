@@ -1355,6 +1355,7 @@ void fn_2_C7DC(u8 slot, u8 team) {
     s32 pick;
     s32 j;
     s32 k;
+    LineUpInfo* lineup;
 
 retry:
     if (slot == 0) {
@@ -1380,10 +1381,12 @@ retry:
     }
 
     inMemRoster[team][slot].stats.CharID = pick;
-    lineUpInfoStruct[team][slot].battingOrder = slot;
-    lineUpInfoStruct[team][slot].rosterSlot = slot;
-    lbl_80353B98[team][slot].battingOrder = lbl_80353B98[team][slot].rosterSlot = slot;
-    lineUpInfoStruct[team][slot].fieldingPosition = slot;
+    lineup = lineUpInfoStruct[team];
+    lineup[slot].battingOrder = slot;
+    lineup[slot].rosterSlot = slot;
+    lineup[slot].fieldingPosition = slot;
+    lbl_80353B98[team][slot].rosterSlot = slot;
+    lbl_80353B98[team][slot].battingOrder = slot;
     lbl_80353B98[team][slot].fieldingPosition = slot;
 
     fn_2_C698(slot, team);

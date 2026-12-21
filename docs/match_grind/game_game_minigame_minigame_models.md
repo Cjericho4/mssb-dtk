@@ -39,6 +39,7 @@ next: Same register question as the piranha callbacks. Retry pmGetActor here onc
 ## mm_SetPiranhaBallColour
 dead ends:
 - A mesh, model, frame, kind, table or ball index local, in either order, and pmGetActor written out in the function: same code or worse (90.75).
+- For the ball callback, varying the table type, the 0x90 stride expression and the point where the code adds 0x34 gave only ten instruction sequences. None recovered the retail register order.
 next: See pmGetActor.
 
 ## mm_SetPiranhaColour

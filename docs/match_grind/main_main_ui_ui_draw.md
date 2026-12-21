@@ -52,6 +52,7 @@ worked:
 - Permuter, 21 minutes after the colorTable move (best 2960): only dead copies (`flags = arg4` passed in place of arg4 scores 94.08, `UIColor* = block.colors`), which all add one more live value; not applied.
 - Hill climb over single declaration moves after the modulateColors change (94.02): no move helps.
 - `next` from `records[remaining - 1]` first: 93.86; both from the records: 92.62.
+- Interleaving the eight channel and tint loads can recover the matrix spill. The best gain for this caller was 0.95 points. The same helper lost 0.84 in updateMenuOrBackgroundUI and 0.76 in updateHUDRelatedUI. Changes to the part pointer, flags and record counters alone did not recover the spill.
 next: the target spills the `mtx` parameter to 0x8(r1) and keeps `layout` in r14, because its modulate loop uses r15-r19 where ours uses r12. Find the temporary that the target keeps live longer in the inline. Ours gives `layout` r24, above the HUD base and the tints (target r14), and `mtx` r14; the target spills `colorTable` and `result` to 0x120/0x124 (ours 0x11c/0x118).
 
 ## fn_8000E2D4

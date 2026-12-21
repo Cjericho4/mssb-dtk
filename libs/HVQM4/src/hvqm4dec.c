@@ -173,31 +173,32 @@ void fn_800DFDD4(u8* src, s16* dst, s32 channels, u32 mode, u32 count, HVQM4Audi
     s32 high;
     s32 i;
 
-    if (src == NULL) {
+    if (src != NULL) {
+        if (mode == 1) {
+            for (i = 0; i < channels; i++) {
+                u8 lo = src[1];
+
+                state[i].sample = (u16)(src[0] << 8) | (u8)(lo & ~0x7F);
+                state[i].index = lo & 0x7F;
+                src += 2;
+            }
+            for (i = channels - 1; i >= 0; i--) {
+                *dst++ = state[i].sample;
+                if (state[i].ringEnd != NULL && dst > state[i].ringEnd) {
+                    dst = state[i].ringStart;
+                }
+            }
+            count--;
+        }
+        high = 1;
+    } else {
         return;
     }
-    if (mode == 1) {
-        for (i = 0; i < channels; i++) {
-            u8 lo = src[1];
-
-            state[i].sample = (lo & 0x80) | (src[0] << 8);
-            state[i].index = lo & 0x7F;
-            src += 2;
-        }
-        for (i = channels - 1; i >= 0; i--) {
-            *dst++ = state[i].sample;
-            if (state[i].ringEnd != NULL && dst > state[i].ringEnd) {
-                dst = state[i].ringStart;
-            }
-        }
-        count--;
-    }
-    high = 1;
     for (i = 0; i < channels; i++) {
         sample[i] = state[i].sample;
         index[i] = state[i].index;
     }
-    do {
+    while (count != 0) {
         for (i = 0; i < channels; i++) {
             s32 nibble;
 
@@ -253,7 +254,8 @@ void fn_800DFDD4(u8* src, s16* dst, s32 channels, u32 mode, u32 count, HVQM4Audi
             state[i].sample = sample[i];
             state[i].index = index[i];
         }
-    } while (--count != 0);
+        count--;
+    }
 }
 
 // Builds the saturation and reciprocal lookup tables.
@@ -1246,14 +1248,17 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, u8* base
     s32 dc;
     s32 contrast;
     u8 shift;
+    s32 rowOffset;
+    s32 col;
     u32 i;
+    u8* pixels;
     s32 mean;
 
     weighted = GetMCAotSum(w, acc, count - 1, base, blockStride, k);
     fn_800E2C18(pred, 4, ref, stride, xFrac, yFrac);
     mean = (pred[0] + pred[1] + pred[2] + pred[3] + pred[4] + pred[5] + pred[6] + pred[7] + pred[8] + pred[9] +
             pred[10] + pred[11] + pred[12] + pred[13] + pred[14] + pred[15] + 8) >> 4;
-    min = max = diff[0] = pred[0] - mean;
+    max = min = diff[0] = pred[0] - mean;
     if ((diff[1] = pred[1] - mean) < min) {
         min = diff[1];
     }
@@ -1348,28 +1353,28 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, u8* base
     shift = w->shift;
     dc = ((readEscaped(w, reader) >> w->shift2) << shift) - weighted;
     contrast = ((s32*)(tbl + 0x240))[max - min] * (readEscaped(w, reader) >> w->shift2);
+    pixels = pred;
     for (i = 0; i < 16; i++) {
         acc[i] = dc + contrast * diff[i] + acc[i];
     }
-    for (i = 0; i < 4; i++) {
-        u32 j;
-
-        for (j = 0; j < 4; j++) {
-            dst[j] = tbl[pred[i * 4 + j] + (acc[i * 4 + j] >> shift) + 0x80];
+    for (rowOffset = 0; rowOffset < 16; rowOffset += 4) {
+        for (col = 0; col < 4; col++) {
+            dst[col] = tbl[pixels[col] + (acc[rowOffset + col] >> shift) + 0x80];
         }
+        pixels += 4;
         dst += stride;
     }
 }
 
 // Copies a raw 4x4 block from the byte stream.
-static inline void copyRaw(u8* dst, s32 stride, u8** stream) {
+static inline void copyRaw(u8* dst, s32 stride, HVQM4Stream* stream) {
     s32 i;
+    s32 j;
 
     for (i = 0; i < 4; i++) {
-        dst[0] = *(*stream)++;
-        dst[1] = *(*stream)++;
-        dst[2] = *(*stream)++;
-        dst[3] = *(*stream)++;
+        for (j = 0; j < 4; j++) {
+            dst[j] = *stream->ptr++;
+        }
         dst += stride;
     }
 }
@@ -1377,32 +1382,36 @@ static inline void copyRaw(u8* dst, s32 stride, u8** stream) {
 // Predicted-picture block decode: for each block of the macroblock at (x, y) either copy raw
 // bytes (mode 6), motion-compensate (mode 0) or run the full residual path (fn_800E3860).
 void fn_800E3E3C(HVQM4Work* w, HVQM4PlaneCursor* cursor, s32 x, s32 y) {
-    u8* lumaBase = cursor[0].ref + (x >> 1) + (((y >> 1) - 0x10) * w->plane[0].width - 0x20);
-    s32 i;
+    u8* lumaBase = cursor->ref + ((x >> 1) - 0x20) + ((y >> 1) - 0x10) * w->plane[0].width;
+    s32 i, j;
 
     for (i = 0; i < 3; i++) {
+        HVQM4PlaneCursor* c = &cursor[i];
+        u8* src = c->ref + ((x >> (w->plane[i].hShift + 1)) + (y >> (w->plane[i].vShift + 1)) * w->plane[i].width);
         u16* index = w->plane[i].blockIndex;
         s32* offset = w->plane[i].blockOffset;
-        u8* src = cursor->ref + ((x >> (w->plane[i].hShift + 1)) + (y >> (w->plane[i].vShift + 1)) * w->plane[i].width);
-        u8 scale = w->plane[i].scale;
-        u8** stream = &w->stream[i].ptr;
-        s32 j;
+        s32 scale = w->plane[i].scale;
 
         for (j = 0; j < scale; j++) {
             s32 idx = *index++;
             s32 off = *offset++;
-            u8* dst = cursor->dstBuf + off;
-            u8 mode = cursor->data[idx * 2 + 1] & 0xF;
+            u8 mode = c->data[idx * 2 + 1] & 0xF;
+            u8* dst = c->dstBuf + off;
 
             if (mode == 6) {
+                HVQM4Stream* stream = &w->stream[i];
+
                 copyRaw(dst, w->plane[i].width, stream);
-            } else if (mode == 0) {
-                fn_800E2C18(dst, w->plane[i].width, src + off, w->plane[i].width, x & 1, y & 1);
             } else {
-                fn_800E3860(w, dst, src + off, w->plane[i].width, mode, lumaBase, w->plane[0].width, i, x & 1, y & 1);
+                u8* ref = src + off;
+
+                if (mode == 0) {
+                    fn_800E2C18(dst, w->plane[i].width, ref, w->plane[i].width, x & 1, y & 1);
+                } else {
+                    fn_800E3860(w, dst, ref, w->plane[i].width, mode, lumaBase, w->plane[0].width, i, x & 1, y & 1);
+                }
             }
         }
-        cursor++;
     }
 }
 
@@ -1576,7 +1585,7 @@ static inline s32 readMV(HVQM4Reader* reader, s32 shift) {
         int bit;
 
         READ_BIT(reader, bit);
-        val += (bit ? 1 : 0) << k;
+        val += (!bit ? 0 : 1) << k;
     }
     return val;
 }
@@ -1591,6 +1600,7 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
     s32 y;
     s32 x;
     s32 i;
+    u8* p;
 
     initMCHandler(w, cursor, outY, outU, outV);
     fn_800E423C(seq, cursor);
@@ -1598,9 +1608,11 @@ void fn_800E46D4(HVQM4Seq* seq, u8* outY, u8* outU, u8* outV) {
     y = 0;
     cursor[0].data2 = cursor[0].data = w->plane[0].data;
     refSet = -1;
-    cursor[1].outY = outY + w->plane[0].pixels;
+    p = outY + w->plane[0].pixels;
+    cursor[1].outY = p;
     cursor[1].data2 = cursor[1].data = w->plane[1].data;
-    cursor[2].outY = cursor[1].outY + w->plane[1].pixels;
+    p += w->plane[1].pixels;
+    cursor[2].outY = p;
     cursor[2].data2 = cursor[2].data = w->plane[2].data;
     for (; y < seq->height; y += 8) {
         cursor[0].dstBuf = cursor[0].outY;

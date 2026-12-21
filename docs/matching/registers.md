@@ -106,6 +106,8 @@ seen: game/game/batting/batter_ai, game/game/fielding/fielder, game/game/ball/ba
 
 ### Same statements, different register numbers or stack slots → change local declaration order
 MWCC assigns registers greedily in declaration order. That order also sets callee-saved numbers. Named locals rank in forward declaration order. Try one reversal of the small locals first. A full sweep helped some functions (one of 119 orders gave 100 in fn_3_1045A8) and did nothing in others, so stop after a full sweep of a small set. Each unit can need its own sweep: the same cos/sin pattern differed between camera.c and camera_script.c. A `register` hint had no effect at -O4. Renames and type changes that keep live ranges unchanged gave byte-identical output.
+Check the scope of each local before you permute declarations. In fn_800E3E3C, moving the stream pointer from the plane loop to the raw block case puts the pointer in r30 and the signed scale in r20. Passing the address directly to copyRaw loses the match. Read the mode before the destination pointer. Use nested loops for the four rows and four columns.
+In applyChargeAnimationEffect, declare one row offset and one alpha byte outside the conditional. In each arm, calculate alpha first, then the row offset. Pass both to chargeTex_writeRow. With separate row variables, the two arms can exchange the saved registers.
 seen: game/game/fielding/fielder, game/game/camera/camera_script, main/main/system/scene_task_list, game/game/stadium/sta_c6 and 21 more
 
 ### Global or pointer local used in several places → measure cached local against direct access

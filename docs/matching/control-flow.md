@@ -65,6 +65,7 @@ seen: game/game/pitching/pitcher, game/game/stadium/stadium_framework, debug/deb
 ### Early return guard has the wrong polarity → positive if with the body inside, else return
 When the target falls into the body, a negated early return gives the wrong branch sense or a separate exit block. `if (emitter == NULL) return;` written as `if (emitter != NULL) { ... } else { return; }` moved fn_3_16CC2C from 97.86 to 98.22. Writing `if (z > lo && z < hi) { action }` took one function from 70.52% to 98.03%. Building inside the if and returning in the else took fn_3_F6504 from 95.10% to 100%.
 Positive guards also gave the fused `blelr` or `bgelr` return the target emits. An unreachable `b epilogue` after a conditional branch goes away when the arm is written as `else { return; }`.
+Check the reverse case when the target has a branch over an unreachable branch to the epilogue. In fn_800DFDD4, put the header read and the high-nibble reset inside `if (src != NULL)`. Return in the else arm. Keep the sample copy after the conditional. MWCC emits both branches after the reset. An early null return removes them.
 seen: game/game/ball/ball_fielder_collision, game/game/fielding/fielder, game/game/stadium/sta_c5, main/main/graphics/gx_perf_overlay, and 6 more
 
 ### Arm that falls through comes out last → invert the outer test or swap the arms
@@ -119,6 +120,8 @@ seen: game/game/fielding/fielder, main/main/system/sub, game/game/minigame/chain
 ### Target selects 0 or K with `li K; cmplwi; bne; li 0`, ours is a branchless `andc` select → enum constants in both arms
 MWCC turns an int ternary with a 0 arm into `subfic/nor/srawi/andc` (or `neg/or/srawi/andc`), also from an if/else or a two-return inline after constant propagation, and the original compiler did the same in toy_field_hud and fielder. The select needs the 0 arm to be an int-typed constant (`COND_has_const` in gen_COND, PrimeDecomp/mwcc-tools `gc2/src/backend/InstrSelection.c`). Enum constants keep their enum type, so `p->kind == 1 ? ROW_A : ROW_B` gives `li 10; cmplwi; bne; li 0` in a temporary, recomputed at each use. One enum arm with one int arm converts both to int and selects again.
 `row = 10; if (kind == 1) row = 0;` gives the same branch but in a local. MWCC numbers locals before all code-generation temporaries and colours in reverse number order, so the local is coloured last and can take a higher register. piranhaPanic_updateBombExplosion went from 97.33 to 100 only with the enum ternary.
+
+Try enum constants when the two results are consecutive integers. In charge_effects, the integer values 0x17 and 0x18 produced a count-leading-zeros sequence. Use both enum constants in the same conditional expression. Put the nonzero slot first. MWCC loads 0x18, branches on equality and loads 0x17 on the other path. The shared getChargeEffectId helper matches the inline release in fn_3_C0854 and the last argument in applyChargeAnimationEffect. Check all callers.
 seen: game/game/minigame/minigame_effects
 
 ### Separate return tests merge or split wrongly → one combined `||` return or separate statements; measure both

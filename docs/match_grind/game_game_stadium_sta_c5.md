@@ -18,6 +18,7 @@ dead ends:
 - A byte counter for the barrel animation slot can reduce the number of register differences. It adds separate zero loads and lowers the full score. A separate byte offset and an inline actor getter also failed to match.
 - Barrel loop zeroes: `objIndex = i = 0` with the actor index set after, in the `for` or from `i` (99.02); the actor index chained with `i` either way (98.93, 98.20); all three chained (98.93); both counters in the `for` initialiser (99.02).
 - The actor index reusing klapCount, modelCount or barrelCount (99.03, or 99.06 with no block copy), the block copy removed (98.99) or reusing one of those locals (98.99).
+- Changing the barrel counters and the lifetime of the Klaptrap index reduced the raw instruction differences from 51 to 43. The object score fell from 99.36 to 99.25. Compare the register operands before using that count.
 next: Before the barrel loop the target loads zero into the loop counter (r30), stores that register to objIndex and copies it to the actor index (r28) and the object byte offset (r14). Ours stores the offset's zero and loads a second zero for the actor index. The counter and actor index registers are also swapped through the loop.
 
 ## Jungle draw order

@@ -951,6 +951,7 @@ See the corresponding entry in `docs/splits.md` for the limits of each layout.
 | File | Confidence | Use |
 |---|---|---|
 | `main/team_management/character_tables.c` | high | Character scales and indices, game defaults, audio stream descriptors and initial records. |
+| `main/model/y_scale.c` | low | Two 3-by-4 scale matrices at 0x800E6600. The data matches. The original file boundary is uncertain. |
 | `main/model/stadium_lights.c` | high | Four lights and one ambient color per set. |
 | `main/frontend/menu_header.c` | high | Title and ticker descriptors for 93 screens. |
 | `main/frontend/menu_state.c` | med | Jukebox nodes and current screen. |

@@ -1,4 +1,4 @@
-# main/HVQM4/hvqm4dec  (.text 99.07%, 28/33 functions matched)
+# main/HVQM4/hvqm4dec  (.text 99.76%, 29/33 functions matched)
 readability pass pending: none
 
 Build: `mw_version="GC/1.2.5"`, no extra flags (auto-inlining is on). The three helpers the target calls with bl are
@@ -11,11 +11,10 @@ they are not the original names.
 
 | function | status | pct | what is left |
 |---|---|---|---|
-| fn_800DFDD4 | pending | 96.62 | Header sample insert form; target hoists `channels - 8` into r10 |
-| fn_800E3860 | pending | 94.36 | Final store loop: target unrolls 2 rows per pass and indexes acc[i*4+1..3] with lwzx |
-| fn_800E3E3C | pending | 92.47 | Callee-saved numbering (target: w r31, cursor r29, plane r28) |
+| fn_800DFDD4 | pending | 99.88 | Nine register differences in the scalar header loop and its setup |
+| fn_800E3860 | pending | 98.25 | Frame 0x110 vs 0x100; the store loop's first column reads through an acc pointer set before the sum loop, ours through an offset counter |
 | fn_800E423C | pending | 98.48 | First tag bit: the target keeps the flag (and the shared constant 1) in its spill slot |
-| fn_800E46D4 | pending | 97.02 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above |
+| fn_800E46D4 | pending | 98.41 | Target frame 0x148 vs 0x110: 0x24 more below the cursor array, 0x14 above; callee-saved numbering |
 
 ## Shared helpers
 - SETUP_STREAM starts at the block base and advances by the header offset. The inline readTree takes the
@@ -36,11 +35,15 @@ they are not the original names.
 ## fn_800DFDD4
 worked:
 - channels is an int parameter; header byte src[1] read once (85.7 -> 91.2).
-- The channel-state write-back loop moved inside the do/while; the target stores it after every frame, same final
+- The channel-state write-back loop moved inside the frame loop; the target stores it after every frame, same final
   result (96.62, frame matches).
-dead ends:
-- Header sample in every spelling (operand order, hi/lo locals and types, `+` vs `|`, src[1] twice, masked forms).
-  The target builds it as rlwinm(lo & 0x80) + rlwimi(hi << 8).
+- Behaviour fix: the frame loop is `while (count != 0) { ...; count--; }`. The target enters at the bottom test
+  (`b` to `cmplwi r7, 0`) and decrements with a separate `subi`, so a count of 0 (mode 1 with one sample) decodes
+  nothing; the do/while ran the body first (96.62 -> 97.24).
+- Put header parsing and the high-nibble reset inside `if (src != NULL)`. Return in the else arm. MWCC keeps the two branches after the reset. There is no need for a loop there.
+- Use `(u16)(src[0] << 8) | (u8)(lo & ~0x7F)`. The low seven bits hold the index. The two casts and the complement mask make MWCC insert the high byte into the masked low byte in all eight unrolled iterations. A direct 0x80 mask reverses the insert.
+- The scalar loop uses r10 for the state pointer and r9/r6 for the bytes. Retail uses r6 and r10/r9. There are nine register differences including the pointer setup. Separate channel counters, byte locals and a walking state pointer did not fix them.
+next: compare the scalar pointer setup after loop unrolling with the state write-back loop. Keep the unrolled loads and the frame size.
 
 ## fn_800E3860
 worked:
@@ -48,19 +51,32 @@ worked:
 - Summed mean; unrolled diff/min/max pass; locals for shift and escape bounds; readEscaped; `mean` declared last
   (45 -> 93.77).
 - Store loop as nested `i`/`j` loops (u32 j) indexing pred/acc with `i * 4 + j` (93.77 -> 94.36).
+- `max = min = diff[0] = ...` gives the target's `mr r31, r30`; `min = max = ...` gives `addi r31, r30, 0`
+  (96.93 -> 97.09). Separate statements score 95.7 to 96.7.
+- Outer loop stepping the index (`for (i = 0; i < 16; i += 4)`, `pred[i + j]` / `acc[i + j]`): pred becomes one
+  pointer walked by 8 per pass with offsets 0..7 and the index counter steps by 8, as in the target
+  (94.36 -> 96.93). `(i << 2) + j` with `i < 4` gives the same code.
+- Start a walking prediction pointer before the sum loop. Use signed row and column counters for the stores.
+  The pointer advances four pixels per row (97.09 to 98.25). Starting it after the sum loop gives 96.28.
 dead ends:
 - Store-loop spellings (counters, row loops, sub-pointers, a storeBlock inline at 93.83 that still folds the indices).
 - Nested loops with s32 j (93.26) or `dst[i * stride + j]` (88.9); match_sweep (once, nothing).
-
-## fn_800E3E3C
-worked:
-- Same src form as fn_800E32E8; `static inline copyRaw` for the mode-6 copy (55.5 -> 92.18).
-- copyRaw as a 4-row loop stepping dst: frame 0x70 like the target (92.21).
-- No `plane` local, fields read as `w->plane[i].` (92.47).
-dead ends:
-- lumaBase in the reference's order (90.2) or with `/ 2` (89.8); `(x >> 1)` first (no change).
-- xOdd/yOdd locals (90); inline per-block or per-plane helpers (46, not inlined); a `src + off` temporary; copyRaw
-  with a second row pointer (87.8); match_sweep (2 rounds, nothing).
+- The four stores written out per row, with `i += 4` or `i * 4`, u32 or s32 index, `1 + i`, `(s32)i + 1`: the
+  frame becomes 0x100 like the target, but every acc read folds to `lwz n(r5)`; the target keeps `lwzx` for
+  columns 1 to 3 (91.6 to 94.9).
+- s32 or int index with s32 or u32 j (93.9 to 96.3); u8 or u16 (85.6); inner do/while (83.3); outer do/while
+  (87.3); `*dst++` (95.5); the index advanced inside the inner loop (86.8, 93.3); j at function scope (same).
+- A pointer stepped beside the index and not read (`p += 4` per row): removed, same code. Read as `p[j]` for all
+  four columns: every read becomes `lwz n(r5)` (93.4).
+- The diff/min/max pass as a loop: not fully unrolled (70.2).
+- GC/1.1 and 1.2.5n give the same code for this function; 1.3 and 1.3.2 break the unit.
+- A 4 by 4 accumulator, pointer aliases in the sum loop and separate row pointers in the output loop did not improve the score.
+next: the target sets r5 to acc before the sum loop (`addi r5, r1, 0x88`, `addi r4, r5, 0`), leaves it alone
+  there, then reads column 0 with `lwz 0(r5)` / `lwz 0x10(r5)` and steps it by 0x20, while columns 1 to 3 use a
+  fresh acc base with `(i + n) << 2`. A probe with `p = acc;` before the sum loop, `dst[0]` read through `*p`,
+  the inner loop from `j = 1` and `p += 4` gives exactly that (98.59; only r5/r6 swapped and the frame left), but
+  nobody would write the loop that way. Find the natural form that makes column 0 a pointer; then the frame
+  (ours has 0xC more below diff; no local or reader spelling changes it).
 
 ## fn_800E423C
 worked:
@@ -72,6 +88,7 @@ worked:
 dead ends:
 - No type conflicts or raw reads. The closest matched instruction runs in fn_800E0904 and fn_800E0CC8
   cover bit refill, not the initial mode flag.
+- Changing the tag constants to an enum, naming the flag and moving the shifts did not recover the spill.
 - First bit via READ_BIT, getBit, flag-return and out-parameter inlines, ternary or if/else with int/s32/u32
   flags, and reader locals. The target reuses the 1 stored at sp+0x84 as the mask shift. Ours keeps it in r5.
 - DC loop in the body: declaration and load order, counter scope and widths, explicit reader pointer. Cursor pointer
@@ -86,6 +103,7 @@ dead ends:
   through pointers or an RLDecoder struct): 85 to 89, the values go to memory. A `getBit` returning `bit ? 1 : 0` as
   s16 (the reference's 1.3 form) adds an extsh and shrinks the frame; as int/s32 it is neutral or loses the frame.
 - `tagFlag = !tagFlag` / `1 - tagFlag`; readRun inline for the run sums; match_sweep after the decode_PB_dc change.
+- Direct mask reads, a tagFlag shift count and inline output pointers did not reproduce the first spill. The direct forms also changed the frame or the branch order.
 next: The target's ternary result is the spilled flag itself (li 1, stw, lwz as the shift count; only the zero arm
   stores). Ours keeps it in r5 and stores at the join. Look for what lets the copy into the flag coalesce.
 
@@ -95,6 +113,11 @@ worked:
   (target: `li r23/r24, 0` inside the change branch, `add r24, r24, r6`; reference getMVector accumulates) (94.85 -> 96.47).
 - `refSet` declared before `w` (match_sweep) (97.02).
 - `static inline readMV(reader, shift)`; shift and range in locals; cursor set-up after the two calls (83.7 -> 94.85).
+- The second and third plane starts come from a local pointer (`p = outY + plane 0 pixels`, then `p += plane 1
+  pixels`): the target chains them in r3 and keeps outY (97.02 -> 97.44; `outY +=` scores the same but
+  overwrites the parameter's register).
+- readMV adds `(!bit ? 0 : 1) << k`: the target loads 1, tests the bit and loads 0 on the zero arm with one
+  `bne`. `(bit ? 1 : 0)` gives `beq` + `b` (97.44 -> 98.31; with the pointer 98.41).
 dead ends:
 - The reference's `getMVector(&mv, reader, bits)` as a static inline (96.11, frame 0x108); calling readMV from it
   leaves readMV out of line (74.4).
@@ -102,6 +125,13 @@ dead ends:
   inlines): each one alone scores the same (reset 96.36), all together with getMVector 95.4; frame not reached.
 - getBit in readMV (87.4; with an `int bit` local 94.85, frame 0x110); range wrap in an inline (73.3, 93.2 with
   getBit; frames 0x100 / 0x118); match_sweep (2 rounds, nothing).
+- readMV with `bit << k` or `(bit != 0) << k` (89.2); an `s32 one` set by if/else in either order (96.9 to 97.8);
+  the u8 bit read written out in place of READ_BIT (same). `mvx + x * 2` as the argument: same code.
+next: the frame. An unused local array does reserve stack under GC/1.2.5 (a probe `s32 unused[9]` after the
+  declarations grew the frame and scored 98.70), so the target's 0x24 below the cursor array and 0x14 above are
+  most likely locals the function declares and never uses, or locals of helpers it inlines. Their real shape is not
+  known; the public decoder's BpicPlaneDec is the place to look. Until then every stack offset and most
+  callee-saved numbers differ.
 
 ## Open questions
 - Mode 6 is the raw block path in IntraAotBlock and fn_800E3E3C. No HVQM4 mode enum is in the headers.
