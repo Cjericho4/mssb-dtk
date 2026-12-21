@@ -108,6 +108,18 @@ builds of the real units).
   defined in `roster_data.c`, and both used before `lbl_803C5144`) left
   `lbl_803C5144` at `0x140` with no inflation. A tentative definition that
   counts toward a common's inflation must come after it in the symbol table.
+  The same happens when the first common was already placed by an earlier
+  object: the object's other commons keep their own sizes.
+- The inflated slot is the laid-out size of all the object's commons in
+  symbol-table order, alignment padding included. It counts commons an
+  earlier object already placed and commons that any object, earlier or
+  later, defines for real. A real definition anywhere drops the common, and
+  a duplicate common goes to the first object in link order. This explains
+  menus `cssWork`'s slot: `0x68` plus the `0xBE4` of the `lbl_2_bss_DCE8`
+  group, which `character_select` placed earlier.
+- A common's alignment is its `st_value` in the object: 4 for arrays and
+  structs (a `u8` array too), 2 for `u16`, 1 for `u8`, 8 for `double`.
+  mwld places commons at that alignment.
 - objdiff counts no common symbols. Moving a matched ordinary `.bss` range
   into common takes its bytes out of both the data total and the matched
   data, so the matched figure drops without anything getting worse.
