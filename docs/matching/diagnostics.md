@@ -44,6 +44,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - Merged or parallel matching work lowers a function unseen → compare each with its own snapshot
 - Large function differs only in saved registers → read scopes off the target, then search scopes and order together
 - Saved register built by `lis rN, X@ha; addi rN, rN, X@l` → likely hand-written asm, not compiled C
+- Copy survives to colouring and no pass explains it → read oracle.trace's backend stage listings
 
 ### Compiler version sweep ties from GC/1.3.2 to 2.7 → version is not the lever
 Most units gave byte-identical output from GC/1.3.2 to 2.7. GC/1.2.5, 1.2.5n, 1.0 to 1.2.5 and 3.0a3 to 3.0a5 regressed many functions. A version counts as a win only if it helps the stuck functions and keeps every matched one. One 3.0 alpha lifted one function and dropped two others, so score every function for each version. GC/2.0p1 differs from 2.0 and 2.5 to 2.7: it broke 10 matched runner functions and one pitcher function.
@@ -208,3 +209,7 @@ seen: main/main/text/text
 ### Saved register built by `lis rN, X@ha; addi rN, rN, X@l` → likely hand-written asm, not compiled C
 GC/1.3.2 to 2.7 build a global's address for a saved register through a volatile temp (`lis r3; addi r31, r3`) in every C form tried: casts, `register`, a reference from an asm block, `register_coloring off`. In this binary the same-register pair lands in a saved register only in DecompressDiskData, which also has the only guardless variable-count `mtctr` loop and a `stmw r27` with r28-r30 unused. GC/3.0a3 and later do emit the pair, but they drop the other functions of the file, and the whole-file sweep fixes the version. Unused registers inside a stmw range otherwise come from code deleted after register allocation, as after the infinite loop in fn_2_EAE0. Treat such a function as asm in the original and leave the decision to the user.
 seen: main/main/file/disk_read
+
+### Copy survives to colouring and no pass explains it → read oracle.trace's backend stage listings
+`mwcc-tools call oracle.trace project=. unit=<unit> function=<fn> views.stages=listing streams.stages=true` returns the pcode after every backend pass in the JSON result's `backend.stages`, a list of stage names and lines. The text view does not show it. Follow one block through AFTER VALUE NUMBERING, AFTER COPY PROPAGATION and AFTER REGISTER COLORING to see which pass keeps a `mr`. `'views.ir="<line>"'` (the value must be a quoted string) prints the linear IR of one source line, which shows whether the inliner substituted an argument or made a temporary. In objinit this showed a forwarded-load copy that value numbering could not fold, and the fix followed (inlining.md, "Inlined helper copies the caller's variable into r3").
+seen: main/main/model/objinit
