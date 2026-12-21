@@ -1,12 +1,13 @@
-# game/game/camera/camera  (.text 99.72%, 75/76 functions matched)
+# game/game/camera/camera  (.text 99.74%, 75/76 functions matched)
 | function | status | pct | what is left (one line) |
 |---|---|---|---|
-| fn_3_19FA4 | pending | 97.35 | The second fn_3_19B3C copy re-forms the buffer address and both zoom blends schedule the conversions differently |
+| fn_3_19FA4 | pending | 97.47 | Both zoom blends colour the conversion constant's address differently, and the last branch's Z offset loads the start view first |
 
 ## fn_3_19FA4
 dead ends:
 - Caching the frame, duration or both zoom endpoints and reordering the zoom sum fail to fix the conversion schedule.
 worked:
+- `s32 i` in fn_3_19B3C (it stays 100%). The strength-reduced start of its `arg2[i]` loop is `buf + 0`, and IRO's CSE compares the constant's type: with an `int` counter it is `int 0` against the caller's `s32` loops' `long 0`, so the second copy re-formed the address instead of copying r26.
 - Scale the zoom difference separately, as in the angle loop.
 - Write the radian view update as a macro at both call sites instead of an inline function. Both copies then pair the pitch and the radius in f28, as the target does.
 - In the last branch, declare the angle loop's own counter between the two view pointers (the pointers then take r25 and r23 and the counter r24), compute each position offset into a local before adding the start value, and write the zoom offset as one expression with the frame count first.
@@ -20,7 +21,7 @@ worked:
 - Spline-branch zoom with the frame count first and the two conversions in separate statements, through frame and total locals in either order, in a nested block, or with compound assignments: 97.22 to 97.24 against 97.24. The target forms the conversion constant's address with addi there and loads it directly in the last branch. Ours does the reverse.
 - Last-branch position offsets in three locals (either order) or a Vec: 97.27. All three computed before the stores: 91.27. The Z component still reads the start view before the end view, where the target reads the end first.
 - f64 pitch or yaw in CAM_AIM_FROM_VIEW_ANGLES: no change to cameraRelated or cameraControl.
-next: The target holds the buffer address in r26 from the first copy loop and copies it for the float conversion loop of the second inlined fn_3_19B3C. Ours forms the stack address again there, though r26 still holds it. Compare the loop with fn_3_195BC.
+next: the spline-branch zoom: the target's final order equals our pre-colouring schedule; the colouring of the conversion constant's address (addi kept in r5) and the cameraData base (r4) differs, and the target multiplies the frame count first.
 
 ## Open questions
 - fn_3_195BC matched once `cam` came from a `static inline getCamera()` returning `g_pCamera`: a plain `cam = g_pCamera` local was coloured after the loop's induction pointer (r7 against the target's r5), and no declaration or statement order moved it. Its averaging loop also needs the `p` cursor over `sp8`; the indexed form colours the counter last. The same getter is untested on the remaining functions, whose cached `cam` locals may have the same problem.

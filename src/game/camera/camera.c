@@ -1064,7 +1064,7 @@ void fn_3_19CB0(s16 arg) {
 // .text:0x00019B3C size:0x174 mapped:0x80658BD0
 void fn_3_19B3C(int arg, f32* arg2) {
     int sp8[3];
-    int i;
+    s32 i;
     
     for (i = 0; i < g_pCamera->_0012; i++) {
         sp8[i] = cameraData_homePlateViews[g_pCamera->_0004[i]]._10[arg];
