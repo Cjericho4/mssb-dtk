@@ -494,20 +494,23 @@ extern void fn_800238E0(void* entries, s32 slot, s32 slot2, void* layout);
         STADIUM_HOOK()(CAMERA_VIEW(mode), 1, 1);         \
         STADIUM_HOOK() = NULL;                           \
     }
-#define DRAW_OVERLAY_TABLE()                                                                   \
-    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);                                                   \
-    GXSetCullMode(GX_CULL_BACK);                                                               \
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);               \
-    for (k = 0; (u16)k < ((ActorObjectTable*)HA_U32(0x68))->count; k++) {                      \
-        ActorObjectEntry* overlay = (ActorObjectEntry*)((u8*)HA_U32(0x68) + 0x34) + (u16)k;       \
-        if (overlay->actor != NULL && overlay->applyControl != 0) {                            \
-            void (*overlayCb)(void) = *(void (**)(void))((u8*)HA_U32(0x2D94) + (u16)k * 0x28); \
-            if (overlayCb != NULL) {                                                           \
-                overlayCb();                                                                   \
-            }                                                                                  \
-            sknRelated(overlay, CAMERA_VIEW(0));                                               \
-        }                                                                                      \
-    }
+#define DRAW_OVERLAY_TABLE(overlay)                                                                        \
+    do {                                                                                               \
+        u16 k;                                                                                         \
+        GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);                                                       \
+        GXSetCullMode(GX_CULL_BACK);                                                                   \
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);                   \
+        for (k = 0; k < hugeAnimStruct.actorTables[2]->count; k++) {                                   \
+            overlay = &hugeAnimStruct.actorTables[2]->entries[k];                                      \
+            if (overlay->actor != NULL && hugeAnimStruct.actorTables[2]->entries[k].applyControl != 0) { \
+                PMEffect* effect = &((PMEffect*)hugeAnimStruct.actorEntries)[k];                       \
+                if (effect->update != NULL) {                                                          \
+                    effect->update(k);                                                                 \
+                }                                                                                      \
+                sknRelated(overlay, CAMERA_VIEW(0));                                                   \
+            }                                                                                          \
+        }                                                                                              \
+    } while (0)
 
 #undef lbl_803CB7C4
 #undef lbl_803716B8
@@ -5868,7 +5871,6 @@ void fn_8001E488(void) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     for (i = 0; i < hugeAnimStruct.actorTables[0]->count; i++) {
         u8* obj = (u8*)hugeAnimStruct.objects[i];
-        MtxPtr camera;
         f32 x;
         f32 y;
 
@@ -5886,39 +5888,44 @@ void fn_8001E488(void) {
         y = *(f32*)(obj + 0x38) / 1280.0f;
         C_MTXFrustum(proj, -0.175f + y, 0.175f + y, 0.25f + x, -0.25f + x, 1.0f, 512.0f);
         GXSetProjection(proj, GX_PERSPECTIVE);
-        camera = (MtxPtr)((u8*)returnFloatFromModeIndex(0) + 0x40);
-        fn_8001DEA4(entry, 0, camera);
+        drawActorEntry(entry, 0, CAMERA_VIEW(0));
+    }
+}
+
+static inline void initStadiumLightColor(void* light, GXColor color) {
+    LITInitColor(light, &color);
+}
+
+static inline void applyStadiumLights(void) {
+    s32 i;
+    StadiumLightInput* light;
+    Vec dir;
+
+    light = lbl_80367318;
+    if (*HA(0x3085) != 0) {
+        adjustLightingParams(inputParams[g_d_GameSettings._54].ambient.a != 0, inputParams[g_d_GameSettings._54].ambient);
+        for (i = 0; i < 4; i++) {
+            LITInitAttn(hugeAnimStruct.lights[i], 1.0f, lbl_803CC4B8, lbl_803CC4B8, 1.0f,
+                        lbl_803CC4B8, lbl_803CC4B8);
+            LITInitPos(hugeAnimStruct.lights[i], light[i].pos.x, light[i].pos.y, light[i].pos.z);
+            initStadiumLightColor(hugeAnimStruct.lights[i], light[i].color);
+            dir.x = light[i].pos.x;
+            dir.y = light[i].pos.y;
+            dir.z = light[i].pos.z;
+            PSVECNormalize(&dir, &dir);
+            LITInitDir(hugeAnimStruct.lights[i], dir.x, dir.y, dir.z);
+            LITXForm(hugeAnimStruct.lights[i], CAMERA_VIEW(0));
+        }
     }
 }
 
 void setupStadiumLights(void) {
-    s32 i;
-    s32 k;
-    s32 mode;
-    GXColor color;
-    Vec dir;
-    StadiumLightInput* light;
+    int mode;
+    ActorObjectEntry* overlay;
 
     GXSetCurrentGXThread();
     if (*HA(0x307A) != 0) {
-        light = lbl_80367318;
-        if (*HA(0x3085) != 0) {
-            adjustLightingParams(inputParams[g_d_GameSettings._54].ambient.a != 0, inputParams[g_d_GameSettings._54].ambient);
-            for (i = 0; i < 4; i++, light++) {
-                LITInitAttn(*(void**)(HA(i * 4) + 0xAC), 1.0f, lbl_803CC4B8, lbl_803CC4B8, 1.0f,
-                            lbl_803CC4B8, lbl_803CC4B8);
-                LITInitPos(*(void**)(HA(i * 4) + 0xAC), light->pos.x, light->pos.y, light->pos.z);
-                color = light->color;
-                LITInitColor(*(void**)(HA(i * 4) + 0xAC), &color);
-                dir.x = light->pos.x;
-                dir.y = light->pos.y;
-                dir.z = light->pos.z;
-                PSVECNormalize(&dir, &dir);
-                LITInitDir(*(void**)(HA(i * 4) + 0xAC), dir.x, dir.y, dir.z);
-                LITXForm(*(void**)(HA(i * 4) + 0xAC), CAMERA_VIEW(0));
-            }
-        }
-
+        applyStadiumLights();
         mode = returnScissorMode() - 1;
         do {
             setScissorAndProjection(mode);
@@ -5926,7 +5933,7 @@ void setupStadiumLights(void) {
                 RUN_STADIUM_HOOK(mode, 0);
                 RUN_AND_CLEAR_STADIUM_HOOK(mode);
                 if (*(u16*)HA(0x3078) != 0) {
-                    DRAW_OVERLAY_TABLE();
+                    DRAW_OVERLAY_TABLE(overlay);
                 }
                 if (*HA(0x307E) != 0) {
                     fn_8003414C(CAMERA_VIEW(returnsCurrentMode()));
@@ -5940,7 +5947,7 @@ void setupStadiumLights(void) {
             } else if (*HA(0x307A) == 4) {
                 fn_8001E0D8(hugeAnimStruct.actorTables[0], mode, CAMERA_VIEW(mode));
                 if (*(u16*)HA(0x3078) != 0) {
-                    DRAW_OVERLAY_TABLE();
+                    DRAW_OVERLAY_TABLE(overlay);
                 }
                 fn_8003414C(CAMERA_VIEW(returnsCurrentMode()));
                 minigamesGXStuff();
@@ -5950,7 +5957,7 @@ void setupStadiumLights(void) {
                     fn_8001E0D8(hugeAnimStruct.actorTables[0], mode, CAMERA_VIEW(mode));
                     drawActorObjectTable(hugeAnimStruct.actorTables[1], CAMERA_VIEW(mode));
                     if (*(u16*)HA(0x3078) != 0) {
-                        DRAW_OVERLAY_TABLE();
+                        DRAW_OVERLAY_TABLE(overlay);
                     }
                     if (HA_U32(0x3074) != 0) {
                         ((void (*)(MtxPtr))HA_U32(0x3074))(CAMERA_VIEW(mode));
