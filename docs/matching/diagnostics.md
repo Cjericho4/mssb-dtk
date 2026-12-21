@@ -32,6 +32,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - Register colouring unexplained → micro TU, then the colouring simulator
 - Colouring order unclear → `scheduling off` and `once` separate it from scheduling
 - Schedule gap survives every statement order → enumerate the scheduler's ties to test reachability
+- Register gap that no respelling moves → test node shapes with `trace.replay`, find the pass with stage listings
 - Diff reads a stale or failed object → run ninja first, gate on exit 0
 - Worker or agent runs checkout, restore or stash → lost work
 - Worker report has wrong numbers → check one line against the .s
@@ -167,6 +168,10 @@ seen: menus/menus/character_select/character_select
 ### Schedule gap survives every statement order → enumerate the scheduler's ties to test reachability
 oracle.trace's schedule view lists each block's instructions in code-generation order with the cycle of every pick, and memory_order names each access's alias. A store is ordered only against accesses with the same alias (a whole global table, say), so the dependence graph depends only on the order within each table. The code generator's order matters only where the pick ties. A Python port of gc2's Scheduler.c and MachineSimulation750.c matched every traced block of fn_2_C7DC, both passes, on 30 variants. Branching on every tie, for every per-table store order, then lists every schedule the pre-allocation pass can produce (under 10,000 per block here). Post-schedule each one with retail's registers and compare it with retail's block. If none matches, no reordering or rewording that keeps the same pre-allocation instructions can match. Look instead for a change to the instructions or dependences, and test each idea as a graph edit in the model first. The oracle's `files` overlay compiles a candidate in about a second without touching the tree.
 seen: menus/menus/character_select/character_select
+### Register gap that no respelling moves → test node shapes with `trace.replay`, find the pass with stage listings
+mwcc-tools' `oracle.trace` lists each value's colouring order, neighbours and reason. `trace.load` then `trace.replay` with `["move", vreg, "after", other]` (renumber) and `["link", a, b]` (add an interference edge) shows which node shape gives the target's registers before you write C. In stadiumSelectControls the address `add` took the target's r5 only when renumbered beside the CSE temp for `idx*6` and linked to the base's lis and addi values, so the target holds both in one value with two definitions.
+`views.stages=listing` prints the PCode after each backend pass. It showed constant propagation turning `mr rX, rZ` back into `li rX, 0` when rZ has one reaching `li`, and deletedeadloads then deleting the dead `li`; a zero copied with `mr` in the target therefore comes from the second value numbering. Score C variants in process with `Unit.score` and a files overlay (seconds each, no rebuild); the real build still decides.
+seen: menus/menus/stadium_select/stadium_select
 
 ### Diff reads a stale or failed object → run ninja first, gate on exit 0
 Skipping the build made a diff read an old object and show false differences. A diff taken after a failed build printed the old baseline. Run ninja on the object before every diff, and discard any reading taken after a failed build.
