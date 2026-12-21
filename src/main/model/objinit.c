@@ -27,20 +27,20 @@ static inline void* objAlloc(u8** cursor, u32 size) {
 }
 
 static inline u8* getDisplayObj(struct DODisplayObj** obj, DODisplayDataPtr pal, u16 id, u8* cursor) {
-    u8** heap = &cursor;
-    u8* result;
+    u8* next = cursor;
+    u8** heap = &next;
     DODisplayLayout* layout;
 
     if (id >= pal->numDescriptors) {
         OSReport("Display object id %d is greater than number of objects %d", id, pal->numDescriptors);
         *obj = NULL;
-        result = cursor;
-    } else {
-        layout = pal->descriptorArray[id].layout;
-        *obj = objAlloc(heap, OBJ_ALIGN32(sizeof(struct DODisplayObj)));
-        result = *heap = fn_80023078(*obj, layout, *heap);
+        return cursor;
     }
-    return result;
+    layout = pal->descriptorArray[id].layout;
+    *obj = (struct DODisplayObj*)cursor;
+    *heap += OBJ_ALIGN32(sizeof(struct DODisplayObj));
+    *heap = fn_80023078(*obj, layout, *heap);
+    return *heap;
 }
 
 u8* f_InitBone(sBone* parent, ActorBone* node, Actor* actor, u16* index, sBone* bones, u8* cursor) {
