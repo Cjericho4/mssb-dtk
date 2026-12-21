@@ -873,6 +873,7 @@ void camera_zoomInDuringFielderAction_slide_clamber_wallJump(u8 arg4, u16 arg5, 
 void fn_3_19FA4(void) {
     int r31;
     s32 i;
+    f32 offset;
     if (g_pCamera->_000E < S16_MAX - 1) {
         g_pCamera->_000E++;
     } else {
@@ -952,11 +953,9 @@ void fn_3_19FA4(void) {
         spline2D_evaluatePoints(t, &result, splinePoints, g_pCamera->_0012);
         g_pCamera->_2874 = shortAngleF32ToRad(result.x);
         {
-            lbl_3_data_A40_s* first = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013]];
             lbl_3_data_A40_s* second = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013 + 1]];
-            f32 delta = second->_0C - first->_0C;
-            delta = delta * (f32)g_pCamera->_000E / (f32)r31;
-            g_pCamera->_2878 = delta + first->_0C;
+            offset = (f32)g_pCamera->_000E * (second->_0C - cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013]]._0C) / (f32)r31;
+            g_pCamera->_2878 = offset + cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013]]._0C;
         }
         CAM_AIM_FROM_RADIAN_ANGLES();
         if (g_pCamera->_0010 < S16_MAX - 1) {
@@ -968,7 +967,6 @@ void fn_3_19FA4(void) {
         lbl_3_data_A40_s* first = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013]];
         int j;
         lbl_3_data_A40_s* second = &cameraData_homePlateViews[g_pCamera->_0004[g_pCamera->_0013 + 1]];
-        f32 offset;
         offset = (f32)g_pCamera->_000E * (second->_00.x - first->_00.x) / (f32)r31;
         g_pCamera->_2858.x = offset + first->_00.x;
         offset = (f32)g_pCamera->_000E * (second->_00.y - first->_00.y) / (f32)r31;
