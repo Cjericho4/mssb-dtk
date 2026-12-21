@@ -16,6 +16,7 @@ extern GameSetUpStep gameSetUpStep;
 extern u8 lbl_80366158[];
 extern u32 lbl_803CB750;
 extern u32 lbl_2_bss_B644;
+static u8 lbl_2_bss_8[0x10];
 static DrawingSceneStruct *stadiumLoadQueue;
 static u8 lbl_2_bss_0[4];
 

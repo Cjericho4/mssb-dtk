@@ -2682,6 +2682,7 @@ lbl_2_data_30D04 = .data:0x00030D04; // type:object size:0x4E0
 lbl_2_data_311E4 = .data:0x000311E4; // type:object size:0xC0
 lbl_2_bss_0 = .bss:0x00000000; // type:object size:0x4 scope:local
 stadiumLoadQueue = .bss:0x00000004; // type:object size:0x4 scope:local data:4byte
+lbl_2_bss_8 = .bss:0x00000008; // type:object size:0x10 scope:local
 menuSoundEffectVolume = .bss:0x00000018; // type:object size:0x4 scope:local align:4 data:float
 menuSoundEffectFadeActive = .bss:0x0000001C; // type:object size:0x1 scope:local data:byte
 lbl_2_bss_20 = .bss:0x00000020; // type:object size:0x380 data:byte
