@@ -32,11 +32,13 @@ menus/rep_0150.c:
 menus/menu_boot.c:
 	.text       start:0x00000110 end:0x00000A70
 	.data       start:0x000000C8 end:0x00000128
+	.bss        start:0x00000000 end:0x00000018
 
 menus/menu_music.c:
 	.text       start:0x00000A70 end:0x000010FC
 	.rodata     start:0x000001A0 end:0x00000200
 	.data       start:0x00000128 end:0x00000138
+	.bss        start:0x00000018 end:0x00000020
 
 menus/yd_step.c:
 	.text       start:0x000010FC end:0x00001254
@@ -77,6 +79,7 @@ menus/captain_select/teamselect.c:
 	.text       start:0x00012238 end:0x00013BA4
 	.rodata     start:0x00000438 end:0x000004B0
 	.data       start:0x000015C8 end:0x000019E4
+	.bss        start:0x00000AE0 end:0x00001220
 
 menus/captain_select/debug_unlocks.c:
 	.text       start:0x00013BA4 end:0x00014574
@@ -90,6 +93,7 @@ menus/captain_select/captain_model_load.c:
 	.text       start:0x00016870 end:0x000194BC
 	.rodata     start:0x00000568 end:0x000005F0
 	.data       start:0x00001E28 end:0x00002798
+	.bss        start:0x00001220 end:0x00001598
 
 menus/options/options_screen.c:
 	.text       start:0x000194BC end:0x00019F2C
@@ -104,6 +108,7 @@ menus/challenge/challenge_file_select.c:
 	.text       start:0x0001A1B4 end:0x0001A4C8
 	.rodata     start:0x00000690 end:0x000006E0
 	.data       start:0x00002B78 end:0x00002E40
+	.bss        start:0x00001598 end:0x000015A0
 
 menus/camera_presets.c:
 	.data       start:0x000038E0 end:0x00003BF8
@@ -140,10 +145,11 @@ menus/challenge/challenge_movie.c:
 
 menus/text_37F04.c:
 	.text       start:0x00037D98 end:0x000399C0
+	.data       start:0x00012298 end:0x000122A8
 
 menus/text_3A8FC.c:
 	.text       start:0x000399C0 end:0x0003BD88
-	.data       start:0x000122B8 end:0x00012350
+	.data       start:0x000122A8 end:0x00012350
 
 menus/rep_0840.c:
 	.text       start:0x0003BD88 end:0x0003C03C
@@ -224,6 +230,7 @@ menus/challenge/challenge_map_actors.c:
 	.text       start:0x0006832C end:0x00071EC4
 	.rodata     start:0x00000B08 end:0x00000C50
 	.data       start:0x0002A1E8 end:0x0002A3C0
+	.bss        start:0x0000A170 end:0x0000A840
 
 menus/rep_0C50.c:
 	.rodata     start:0x00000C50 end:0x00000CA0
@@ -280,7 +287,7 @@ menus/rep_0DE0.c:
 	.text       start:0x0008563C end:0x0008782C
 	.rodata     start:0x00000DE0 end:0x00000F10
 	.data       start:0x0002E608 end:0x0002E9F8
-	.bss        start:0x0000B298 end:0x0000B2A8
+	.bss        start:0x0000B298 end:0x0000B2B8
 
 menus/rep_0F10.c:
 	.rodata     start:0x00000F10 end:0x00000F60

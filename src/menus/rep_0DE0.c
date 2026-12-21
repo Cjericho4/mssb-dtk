@@ -34,6 +34,7 @@ typedef struct {
     E(s16, BOOL) animated;
 } Rep0DEModelCell;
 
+u8 lbl_2_bss_B2A8[0x10];
 u8 lbl_2_bss_B2A5;
 u8 lbl_2_bss_B2A4;
 f32 lbl_2_bss_B2A0;

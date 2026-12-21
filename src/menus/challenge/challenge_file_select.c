@@ -36,7 +36,7 @@ enum {
     FILE_TASK_STEP_FINISH = 4,
 };
 
-extern int lbl_2_bss_1598;
+static int lbl_2_bss_1598;
 extern MenuControl *lbl_2_bss_1A823C;
 extern u8 *menuWork;
 extern u8 *challengeState;

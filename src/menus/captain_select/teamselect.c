@@ -33,7 +33,8 @@ extern struct {
 } g_TeamManagement;
 extern CapSelectState capSelectState;
 extern u8 lbl_2_bss_100B4;
-extern u16 lbl_2_bss_AE0;
+static u8 lbl_2_bss_AE4[0x73C];
+static u16 lbl_2_bss_AE0;
 extern int menuCursors[0x16];
 extern menuControlStruct* menuControlVariables;
 extern u8 challengeCaptainCharIDArray[12];

@@ -3351,6 +3351,91 @@ Notes:
   a file built with `-inline deferred`, whose source would then be in
   reverse address order. That was not tried.
 
+### Fourth pass (round 6): menus
+
+Ten menus ranges are folded. Four of the nine menus placeholders are gone,
+and `0x758` shrank to `stadium_select`'s part. The commits on `match/r6-3`
+give the evidence per fold. "The rule" below is the one used for
+`title_screen`, `text_744C8` and `stadium_select_ui`: an unreferenced block
+belongs to the unit whose objects come before it. Where other units sit in
+the same link slot, the rule picks the owner and the binary does not.
+
+| Range | Owner | Evidence |
+|---|---|---|
+| `.bss 0x0-0x8` | `menu_boot.c` | only reader of `stadiumLoadQueue` (`0x4`); `0x4` is 4 mod 8, so the section starts at `0x0` |
+| `.bss 0x8-0x18` | `menu_boot.c` | the rule only; `menu_music` links next and would link the same |
+| `.bss 0x18-0x20` | `menu_music.c` | only reader of `menuSoundEffectVolume` and `menuSoundEffectFadeActive` |
+| `.bss 0xAE0-0x1220` | `captain_select/teamselect.c` | only reader of the `u16` at `0xAE0`; the `0x73C` block by the rule (`debug_unlocks`, `captain_select` in the slot) |
+| `.bss 0x1220-0x1598` | `captain_select/captain_model_load.c` | only reader of `0x1224`, `0x1228`, `0x122C`; `0x1224` is 4 mod 8, so the section starts at `0x1220`; the `0x368` block by the rule (`options_screen`, `settings_reset`) |
+| `.bss 0x1598-0x15A0` | `challenge/challenge_file_select.c` | only reader of the `int`; the next word is alignment |
+| `.bss 0xA170-0xA840` | `challenge/challenge_map_actors.c` | only reader of the f32; the `0x6CC` block by the rule (`rep_0C50`, `rep_0CA0`, both overlays) |
+| `.bss 0xB2A8-0xB2B8` | `rep_0DE0.c` | the rule only (`rep_0F10`, `challenge/challenge_map_hud`) |
+| `.data 0x12298-0x122A8` | `text_37F04.c` | tie-break: it shows `TEXT_BANK_CHALLENGE` text, the bank this descriptor loads, and `text_3A8FC` never does |
+| `.data 0x122A8-0x122B8` | `text_3A8FC.c` | only reader; a TU's file data come before its jump tables |
+
+Left in menus:
+
+- `.bss 0x758-0xAE0`. `stadium_select` is the only reader of the flag at
+  `0x758`, and the `0x384` bytes after it go with it by the rule. Another
+  agent was matching `stadium_select.c`, so neither its split nor its
+  source changed. With the split line `.bss start:0x00000758
+  end:0x00000AE0`, the file must define the flag and the block (a `static
+  u8` of `0x384` declared before the flag, or the current `u8[0x388]`).
+- `.data 0x2E40-0x38E0` and `0x3BF8-0x4B90`. Shared Challenge tables read
+  by more than ten units, none in the slot. The candidates are the tail of
+  `challenge_file_select`'s `.data` (no jump tables; its last object ends
+  at `0x2E40`), `camera_presets`' TU, `rep_06E0`, `menu_tables_init` and
+  the head of `challenge_screen`'s `.data`. A data-only unit would link
+  them, as `camera_presets.c` does, but most readers declare them as `u8[]`,
+  so their types are not known.
+- `.bss 0xB644-0xF410` and `0x100B4-0x100B8`, in the common area below.
+
+The menus common area `0xB644-0x1034C`, with the mwld rules from
+docs/common_bss.md:
+
+- `menuMusicCurrentSong` takes `0x1C = 8 + 0x10 + 4`, so it,
+  `menuMusicSequenceIds` and `menuMusicGroupData` are `menu_music.c`'s only
+  commons, defined in the order GroupData, SequenceIds, CurrentSong. This
+  is proven.
+- `lbl_2_bss_B644` (read only by `menu_boot`) is a `u32` that takes
+  `0x2314`. It is the first common, and the next one (`0xD958`) starts
+  `menu_music`'s group. So the `0x2310` extra can only be tentative
+  definitions in its object of globals that are defined for real
+  elsewhere (or DOL globals, if the original REL link could see them; this
+  build's cannot). Which globals they are is unknown, and a `0x2314`-byte
+  object would be a guess. Every ordinary `.bss` object below `0xB644` is
+  read only by its own unit (the one exception, `lbl_2_bss_9E08`, is read
+  by `text_50898` and `text_53408`, likely one TU). That fits a REL built
+  with `-common on` throughout: globals went to common and ordinary `.bss`
+  holds only statics. On that reading `lbl_2_bss_B644` cannot be the
+  ordinary `.bss` of a late unit, and the `0x2310` are tentative
+  definitions of initialised globals.
+- `0xD988-0xDCE8` (`0x360`, unreferenced) belongs to an object linked
+  between `menu_music` and `character_select`: `yd_step`, `rep_0278` to
+  `rep_0398`, `menu_utils` or `main_menu`. `0x360` is 864, the UI handle
+  count.
+- `lbl_2_bss_DCE8` takes `0xBE4 = 0x48 + 0xB44 + 0x58`
+  (`lbl_2_bss_E8CC` and `menuCursors`, or `0xB40` + a 4-byte common at
+  `0xF40C` + `0x58`). `character_select` is the only reader of `DCE8` and
+  `E8CC`. `main_menu` reads `menuCursors` but links earlier, so it only has
+  an `extern`.
+- `cssWork` takes `0xC4C = 0x68 + 0xBE4`: it is the first common of a later
+  object that also defines the `DCE8` group (already placed). That object
+  links after `character_select` and before the owner of
+  `lbl_2_bss_100B4`; `stadium_select` is the first reader in that range.
+- `capSelectState`, `lbl_2_bss_1010C`, `10164`, `101AC` and `optionsWork`
+  keep their own sizes. Each is the only new common of its object, or its
+  object's first common was placed by an earlier object (then nothing is
+  inflated). Readers and link order point to the captain units and
+  `options_screen`.
+- `menu_work_buffer.c`'s group must then link after the `optionsWork` owner
+  and before `text_53408`; `challenge_screen` is its likely real owner.
+  `grid_state.c` and `captain_state.c` become commons too.
+
+So the conversion waits for `character_select.c` and `stadium_select.c`
+(being matched by others in round 6) and for an explanation of
+`lbl_2_bss_B644`'s `0x2310`.
+
 ### What is left, and why
 
 Commons still generated:
@@ -3396,13 +3481,9 @@ Generated objects with no provable owner:
   third one declared last; it could also be `wall_ball.c`'s only `.bss`
   or an 8-aligned tail of `bobomb_derby.c`'s. Revisit when
   `minigame_models.c` is matched.
-- menus `.bss 0x0` (`0x8-0x18` could end `menu_boot` or start `menu_music`),
-  `0x758` (`0x1224` is 4 mod 8, so the teamselect / captain units' split is
-  unknown), `0xA170` (`challenge_map_actors` reads only the first f32),
-  `0xB2A8`, `0xB644`, `0x100B4` (see 2026-12-17/19; `0xB644-0x1034C` has to
-  become common all at once), `.data 0x2E40`, `0x3BF8` (shared tables, left
-  on 2026-12-13), `0x12298` (the first 0x10 is `text_37F04`'s or
-  `text_3A8FC`'s).
+- menus `.bss 0x758-0xAE0` (`stadium_select.c`'s, left for its matcher),
+  `0xB644-0xF410` and `0x100B4` (the common area), `.data 0x2E40` and
+  `0x3BF8` (shared tables, left on 2026-12-13). See the fourth pass above.
 
 ## 2026-12-20 GYQE01 section and relocation checks
 

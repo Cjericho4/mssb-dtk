@@ -123,9 +123,11 @@ typedef struct {
 extern CapSelectState capSelectState;
 extern u8 lbl_2_bss_100B4;
 extern u8 lbl_2_bss_1010C[0x58];
-extern CapLoadTask *lbl_2_bss_1224;
-extern u8 *lbl_2_bss_1228;
-extern u8 *lbl_2_bss_122C;
+static u8 lbl_2_bss_1230[0x368];
+static u8 *lbl_2_bss_122C;
+static u8 *lbl_2_bss_1228;
+static CapLoadTask *lbl_2_bss_1224;
+static u8 lbl_2_bss_1220[4];
 extern CapBuffer lbl_2_bss_101AC[CAP_PORT_COUNT];
 
 extern ModelFileEntry CharacterHandFiles[];
