@@ -851,7 +851,7 @@ config.libs = [
             Object(Matching, "game/stadium/stadium_draw.c", extra_cflags=["-common on"]),
             Object(Matching, "game/ball/ball_physics.c"),
             Object(Matching, "game/batting/batter.c"),
-            Object(NonMatching, "game/camera/camera.c", extra_cflags=["-common on"]),
+            Object(Matching, "game/camera/camera.c", extra_cflags=["-common on"]),
             Object(Matching, "game/match_setup/ai_tables.c"),
             Object(Matching, "game/pitching/pitcher_stamina.c"),
             Object(Matching, "game/match_setup/ai_defaults.c"),
