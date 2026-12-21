@@ -98,7 +98,7 @@ typedef struct _SceneFx {
     /*0x47A*/ u8 _47A[0x6];
 } SceneFx; // size: 0x480
 
-extern SceneFx g_SceneEffects;
+SceneFx g_SceneEffects;
 extern struct { u8 _00[0x28]; u8 _28; } lbl_80366158;
 extern u8 drawBufferIndex;
 typedef struct _SceneQuad {
