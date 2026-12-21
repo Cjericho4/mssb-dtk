@@ -34,6 +34,7 @@ Float problems where our instructions differ from the target in operand order, f
 - `m[0][3] = m[0][0] * x` multiplies before m[0][0] is stored, target after → set all elements, then the products
 - Fused multiply-add takes `K, x` where the target has `x, K`, however the product is spelled → hold K in an f32 local
 - Target has `fmuls f1, f1, f0; fctiwz f0, f1`, ours `fmuls f0` / `fctiwz f0, f0` → convert into an f32 local, then `*=` it
+- Blend `v = k * (b - a) / n; out = v + a;` reads `a` early only at a local's last assignment → reuse the local in another block
 
 ### fmuls operand order wrong with a power-of-two constant → write `x / 2^n` with the variable first
 Target puts the variable first. `x * 0.5f`, `x * 0.00390625f`, `x * 0.0078125f` and `x * 0.0009765625f` put the constant first. `x / 2.0f`, `/ 4.0f`, `/ 64.0f`, `/ 256.0f`, `/ 1024.0f` matched. `/ 512.0f` lost where the result feeds `fnmsubs`. Per site, `* 0.5f` once won over `/ 2.0f` (98.61% to 99.70%). `/ 100.f` matched a target with no `0.01f` in .rodata.
@@ -163,3 +164,7 @@ seen: game/game/fielding/fielder
 ### Target runs all three fctiwz of a point before any store → round into `s32` locals, then store them
 fn_8000E2D4 rounds each transformed point to whole units. `pts[0].x = (s32)(...)` per component converted and stored one component at a time. The target computes x, y and z, runs the three `fctiwz`, then converts each back and stores. `x = ...; y = ...; z = ...;` into `s32` locals, then `pts[0].x = x;` and so on, gave that order (47.42 to 70.91).
 seen: main/main/ui/ui_draw
+
+### Blend `v = k * (b - a) / n; out = v + a;` reads `a` early only at a local's last assignment → reuse the local in another block
+IRO's expression propagation (`IRO_ExpressionPropagation` in mwcc-tools `gc2/src/optimizer/IroPropagate.c`) pastes a local's assignment into its use when the assignment has one later use in its flow node and the local is not read in another node. Each read counts for every earlier assignment of the local, so with one local reused for x, y and z only the z assignment has a single use. In the merged statement the trailing `+ a` is linearized before the product (with equal costs the right operand goes first), so the common-subexpression temporary for `a` is assigned before the statement and its load moves ahead of `b` and the conversions. In fn_3_19FA4 this swapped the z offset's two loads and changed the zoom's conversion registers. One `f32 offset` declared for the whole branch and reused for the zoom after the angle loop, which is another flow node, stopped both propagations (97.47 to 98.60).
+seen: game/game/camera/camera
