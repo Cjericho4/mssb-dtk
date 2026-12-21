@@ -64,6 +64,7 @@ Register numbers, stack slots, saved-register counts, and load or store order th
 - Long sum adds its first term last → put the constant or pointer first in the sum
 - Strength-reduced walk pointer gets the lowest saved register, target gives it r31 → cast the scene local inside the loop
 - Equal call argument kept in a saved register across two calls, target recomputes it → give one copy other signedness
+- Saved registers or spill choice differ around a loader's object loops → carry `entry = ++o` beside `o`
 - Two floating-point values swap registers in sibling cases → cache one operand inside the subtraction
 - Loop counter, count and base pointer in the wrong saved-register order, declaration order changes nothing → reuse an earlier local for the later live range
 - Loop pointers and bounds of a record walk take saved registers in the wrong order → index the record and write loop-invariant bounds inline
@@ -429,3 +430,7 @@ MWCC gives its own temporaries saved registers before the declared locals: stren
 - For `memcpy(blk, src + (word - start), end - word)`, the target computes the size first and keeps `word` in r4. `n = end - word; word -= start; memcpy(blk, (const u8*)src + word, n);` gives that order. Computing the size into `n` before the call without changing `word` still computes it last.
 fn_8000CC4C went from 96.92 to 100.
 seen: main/main/ui/ui_draw
+
+### Saved registers or spill choice differ around a loader's object loops → carry `entry = ++o` beside `o`
+The stadium loaders write type fields through a second pointer: `entry = o;` before the loops, `((CastleHazardObj*)entry)->hazardType = ...` inside them, and `entry = ++o;` at the end of each object (loadWarioPalace, loadDKJungle). entry never interferes with o, so it takes o's register and its copy disappears, but it adds a neighbour to every value live across the loops' calls, which changes the simplify order and the spill choice. In loadBowserCastle, carrying entry through the thwomp, fire and pad loops gave 99.85, and a u32 padSlot that had been spilled (97.12) then kept a register while the settings address spilled as in the target (100). Carrying entry through the first two objects or the tail loop as well scored 95.16 to 99.72. A pointer used only before the loop's calls takes a volatile register and changes nothing.
+seen: game/game/stadium/sta_c1
