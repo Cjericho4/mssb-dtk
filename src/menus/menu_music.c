@@ -9,8 +9,8 @@
 extern DrawingSceneStruct *currentDrawingItem;
 extern bool32 sndSeqGetValid(s32 seqId);
 
-extern f32 menuSoundEffectVolume;
-extern u8 menuSoundEffectFadeActive;
+static u8 menuSoundEffectFadeActive;
+static f32 menuSoundEffectVolume;
 MenuSongEntry menuSongTable[] = {
     { 0x1F, 0x13, 0 },
     { 0x1F, 0x14, 1 },

@@ -37,6 +37,7 @@ menus/menu_music.c:
 	.text       start:0x00000A70 end:0x000010FC
 	.rodata     start:0x000001A0 end:0x00000200
 	.data       start:0x00000128 end:0x00000138
+	.bss        start:0x00000018 end:0x00000020
 
 menus/yd_step.c:
 	.text       start:0x000010FC end:0x00001254
