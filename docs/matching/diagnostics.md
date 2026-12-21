@@ -31,6 +31,7 @@ Problems with trusting a match score or build, and signs that a gap is a source 
 - extab or extabindex stay 0% while .text is pending → check the unwind entry
 - Register colouring unexplained → micro TU, then the colouring simulator
 - Colouring order unclear → `scheduling off` and `once` separate it from scheduling
+- Register gap that no respelling moves → test node shapes with `trace.replay`, find the pass with stage listings
 - Diff reads a stale or failed object → run ninja first, gate on exit 0
 - Worker or agent runs checkout, restore or stash → lost work
 - Worker report has wrong numbers → check one line against the .s
@@ -156,6 +157,11 @@ seen: debug/debug/skin_test, debug/debug/stadium_viewer/stadium_viewer, debug/de
 ### Colouring order unclear → `scheduling off` and `once` separate it from scheduling
 For a probe build only, wrap the function in `#pragma push`, `#pragma scheduling off` (or `once`) and `#pragma pop`. `off` shows the code generator's order after the global optimizer, coloured as it stands. `once` runs only the scheduler that follows colouring; in fn_2_C7DC its registers equalled `off`'s. In GC/2.6 a value whose interference degree reaches the register count is coloured first. The rest are coloured in descending virtual register number, and each takes the lowest free register. The global optimizer's common-subexpression temporaries (IRO_CommonSubs) are numbered below the code generator's values, in the order of their first repeats, so they are coloured last. In fn_2_C7DC `team*0x24`, `slot*4` and the zero-extended slot are such temporaries, which is why `slot*4` lands in r12. mwcc-tools' docs/oracle/cse.md describes how the temporaries are ordered.
 seen: menus/menus/character_select/character_select
+
+### Register gap that no respelling moves → test node shapes with `trace.replay`, find the pass with stage listings
+mwcc-tools' `oracle.trace` lists each value's colouring order, neighbours and reason. `trace.load` then `trace.replay` with `["move", vreg, "after", other]` (renumber) and `["link", a, b]` (add an interference edge) shows which node shape gives the target's registers before you write C. In stadiumSelectControls the address `add` took the target's r5 only when renumbered beside the CSE temp for `idx*6` and linked to the base's lis and addi values, so the target holds both in one value with two definitions.
+`views.stages=listing` prints the PCode after each backend pass. It showed constant propagation turning `mr rX, rZ` back into `li rX, 0` when rZ has one reaching `li`, and deletedeadloads then deleting the dead `li`; a zero copied with `mr` in the target therefore comes from the second value numbering. Score C variants in process with `Unit.score` and a files overlay (seconds each, no rebuild); the real build still decides.
+seen: menus/menus/stadium_select/stadium_select
 
 ### Diff reads a stale or failed object → run ninja first, gate on exit 0
 Skipping the build made a diff read an old object and show false differences. A diff taken after a failed build printed the old baseline. Run ninja on the object before every diff, and discard any reading taken after a failed build.
